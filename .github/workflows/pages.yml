@@ -3,7 +3,8 @@ name: Website
 # Builds site/ and publishes it to GitHub Pages. The devices page is generated
 # from devices/*.yaml through `xtask catalog`, so the site cannot disagree with
 # the device files. The LAN Control page reads docs/lan-supported-devices.json,
-# and the reference page reads the signatures that `xtask api` extracts.
+# and the reference page reads the signatures that `xtask api` extracts. A
+# package added to site/lib/versions.ts adds its manifest to both path lists.
 
 on:
   push:
@@ -16,6 +17,13 @@ on:
       - "packages/rust/crates/*/args.json"
       - "packages/node/binding.d.cts"
       - "packages/python/govee_toolkit/_govee_toolkit.pyi"
+      # The version chips read these manifests (site/lib/versions.ts).
+      - "packages/rust/Cargo.toml"
+      - "packages/rust/crates/cli/Cargo.toml"
+      - "packages/rust/crates/dmx/Cargo.toml"
+      - "packages/python/pyproject.toml"
+      - "packages/node/package.json"
+      - "integrations/mcp/package.json"
       - ".github/workflows/pages.yml"
   # A draft pull request does not build the site: the build job is gated on
   # draft == false, and ready_for_review is what starts it.
@@ -29,6 +37,13 @@ on:
       - "packages/rust/crates/*/args.json"
       - "packages/node/binding.d.cts"
       - "packages/python/govee_toolkit/_govee_toolkit.pyi"
+      # The version chips read these manifests (site/lib/versions.ts).
+      - "packages/rust/Cargo.toml"
+      - "packages/rust/crates/cli/Cargo.toml"
+      - "packages/rust/crates/dmx/Cargo.toml"
+      - "packages/python/pyproject.toml"
+      - "packages/node/package.json"
+      - "integrations/mcp/package.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
