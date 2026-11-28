@@ -6,6 +6,7 @@ Changes to the desktop app in `apps/desktop`. It releases under
 
 ### Added
 
+- On macOS in `tauri dev`, About, Hide and Quit show the name of the app.
 - Studio in a window on macOS and Windows. The app runs the Studio server
   in its own process on the loopback port 4090.
 - The release carries a `.dmg` for macOS on Apple silicon, and a
