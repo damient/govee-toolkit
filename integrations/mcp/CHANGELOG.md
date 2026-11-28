@@ -11,10 +11,9 @@ policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
-- `set` paints `segment` through the zone mask of the device file. The paint
-  arms no channel, and the colors stay. The `native` resolution fails with
-  `native_zones_unreachable`.
-- Breaking: `stream` opens on `lan` alone, as the Node binding does. Another
+- **Breaking:** `set` paints `segment` by mask, and the colors stay. The
+  `native` resolution fails with `native_zones_unreachable`.
+- **Breaking:** `stream` opens on `lan` alone, as the Node binding does. Another
   mode fails with `no_segment_command`.
 
 ## [0.3.1] — 2026-11-23

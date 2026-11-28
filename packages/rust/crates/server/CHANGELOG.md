@@ -4,58 +4,38 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [0.2.0] — 2026-11-28
+
 ### Added
 
-- `GET /api/events` streams server-sent events: `applied` after each
-  `POST /api/apply`, `changed` after a write that changes the devices, the
-  rooms or the presets. A write that changes nothing sends no event.
+- Carries Studio 0.2.0: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
+- `GET /api/events` streams server-sent events: `applied` after
+  `POST /api/apply`, `changed` after a write that changes something.
 - `GET /api/devices/{id}/status` with `X-Studio-Share` also sends what it
   read as a `status` event.
-- Home follows the changes that another Studio sends, on the same server: a
-  phone shows a light that the desktop turns off. Refresh updates every Studio.
-  A change to the rooms reads only the rooms again, and an open light panel
-  shows a preset that another Studio saves.
-- `server` of `GET /api/settings` adds `desktop`, the version of the
-  desktop app that runs the server or `null`, and `os`. `Options` takes
-  `desktop`.
+- `server` of `GET /api/settings` adds `desktop` (the desktop app version,
+  or `null`) and `os`. `Options` takes `desktop`.
 - `POST /api/reset` takes `presets`: it removes every preset.
-- Studio checks for a new release once a day, from the `server-v` tags of
-  the repository, and shows it on Home. Settings > Updates checks at once.
-  Settings > Reset can reset the presets.
-- On Home, with no light on, the power button turns on every light shown
-  that answers.
-- `POST /api/apply` takes `scene`: a name or a code of the scene library
-  that `govee scenes fetch <SKU>` caches for each model.
-- `POST /api/apply` takes `draw`: one color per LED, stored on the device
-  through its `role: draw` entry. `features.draw` of
-  `GET /api/devices/{id}/status` gives the LED count, and the grid
-  `[columns, rows]` of `Supported::grid`, or `null`.
-- `GET /api/devices/{id}/status` adds `drawing`: the last `draw` that the
-  server sent to the device, kept in memory. A solid color, a white, a
-  segment or a scene that the device takes sets it back to `null`.
-- `/api/presets` keeps the presets of Studio in `presets.json`: a name, the
-  SKU that the preset was saved on, one of `color`, `kelvin` and `cells`,
-  and a brightness in percent. `POST` adds one preset, `PUT /api/presets/{id}`
-  replaces one and `DELETE /api/presets/{id}` deletes one, so a client with an
-  old list loses no preset. A backup carries `presets`.
-- `POST /api/apply` takes `segment` as `{ "colors": [...] }`: one color for
-  each zone, sent in one datagram where the frames share an envelope.
+- `POST /api/apply` takes `scene`: a name or a code of the library that
+  `govee scenes fetch <SKU>` caches.
+- `POST /api/apply` takes `draw`: one color per LED, through `role: draw`.
+  `features.draw` of the status gives the LED count and the grid, or `null`.
+- `GET /api/devices/{id}/status` adds `drawing`: the last `draw` sent, in
+  memory. A color, a white, a segment or a scene sets it to `null`.
+- `/api/presets` keeps the presets of Studio in `presets.json`, one per
+  `POST`, `PUT` or `DELETE`. A backup carries `presets`.
+- `POST /api/apply` takes `segment` as `{ "colors": [...] }`: one color per
+  zone, in one datagram.
 
 ### Changed
 
-- `GET /api/devices/{id}/status` answers 200 and
-  `{ "online": false, "reason", "code" }` for a device that does not answer,
-  in place of 502. A device that answers adds `"online": true`. Studio shows
-  the light offline, and the browser logs no error.
-- An SDK error gets the HTTP status of its `code`, and the body adds
-  `code`: 503 for a device that does not answer, 404, 400, 409, 422, 429,
-  502 only for a refusal from the device or the API, and 500 for the rest.
-  The README lists the table under "Errors". `POST /api/devices/{id}/identify`
-  answers 503 in place of 502 when the device does not answer.
-- The server drives every light over `lan` alone. `GET /api/devices` leaves
-  out an entry of `config.yaml` that does not enable `lan`, such as a `ble`
-  entry that the CLI wrote. `GET /api/devices/{id}/status` and
-  `POST /api/apply` use `lan`, whatever other mode the entry enables.
+- **Breaking:** `GET /api/devices/{id}/status` answers 200 and
+  `"online": false` for a device that does not answer, in place of 502.
+- An SDK error gets the HTTP status of its `code`, and the body adds `code`.
+  See "Errors" in the README. `identify` answers 503 in place of 502.
+- **Breaking:** the server drives every light over `lan` alone.
+  `GET /api/devices` leaves out an entry of `config.yaml` with no `lan`.
 
 ### Fixed
 
