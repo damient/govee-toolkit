@@ -6,6 +6,11 @@ Changes to the desktop app in `apps/desktop`. It releases under
 
 ### Added
 
+- Studio checks for a new release of the app once a day, from the
+  `desktop-v` tags of the repository. Home shows it, and the download
+  button gets the file for the system. On macOS, the app menu has
+  Check for Updates.
+- A link that opens a new window opens in the system browser.
 - On macOS in `tauri dev`, About, Hide and Quit show the name of the app.
 - Studio in a window on macOS and Windows. The app runs the Studio server
   in its own process on the loopback port 4090.

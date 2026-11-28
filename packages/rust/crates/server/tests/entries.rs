@@ -29,6 +29,7 @@ async fn an_entry_reaches_the_configuration_file_and_goes_again() {
     let options = Options {
         web: Web::None,
         storage: Some(Storage::in_dir(&dir)),
+        ..Options::default()
     };
     let config = dir.join("config.yaml");
     let id = "AA:BB:CC:DD:EE:FF".into();
@@ -58,6 +59,7 @@ async fn a_server_with_no_storage_cannot_write_entries() {
     let options = Options {
         web: Web::None,
         storage: None,
+        ..Options::default()
     };
     assert_eq!(
         put(&options, r#"{"remove":[]}"#).await,

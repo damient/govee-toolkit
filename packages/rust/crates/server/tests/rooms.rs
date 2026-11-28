@@ -23,6 +23,7 @@ async fn call(dir: &Path, method: &str, uri: &str, body: &str) -> (StatusCode, V
     let options = Options {
         web: Web::None,
         storage: Some(Storage::in_dir(dir)),
+        ..Options::default()
     };
     let request = Request::builder()
         .method(method)

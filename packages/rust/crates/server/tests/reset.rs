@@ -27,6 +27,7 @@ fn options(dir: &Path) -> Options {
     Options {
         web: Web::None,
         storage: Some(Storage::in_dir(dir)),
+        ..Options::default()
     }
 }
 

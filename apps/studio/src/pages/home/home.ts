@@ -13,6 +13,8 @@ import { pathOf } from "../../core/router.ts";
 import { ARROW, PLUS, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { latest } from "../../core/latest.ts";
+import { AVAILABLE, available } from "../../core/update.ts";
+import { updateAlert } from "../../shell/update.ts";
 
 const WAND =
   "M6 21L21 6l-3-3L3 18zM15 6l3 3M9 3a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2M19 13a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2";
@@ -109,6 +111,23 @@ async function pressPower(cards: HomeCard[], shown: HomeCard[], box: HTMLElement
   turnedOff = back ? turnedOff.filter((id) => !done.includes(id)) : done;
 }
 
+/** The alert goes before the grid, now or when the daily check finds a release. */
+function newer(grid: HTMLElement): void {
+  const show = (): boolean => {
+    if (!grid.isConnected) return true;
+    const update = available();
+    if (!update) return false;
+    grid.parentElement?.querySelector(".update-alert")?.remove();
+    grid.before(updateAlert(update));
+    return true;
+  };
+  if (show()) return;
+  const later = (): void => {
+    if (show()) window.removeEventListener(AVAILABLE, later);
+  };
+  window.addEventListener(AVAILABLE, later);
+}
+
 function board(box: HTMLElement, lights: Found[], list: Room[]): void {
   const room = readLocal("home.room", [ALL, ...list.map((item) => item.id)], ALL);
   const grid = document.createElement("div");
@@ -155,6 +174,7 @@ function board(box: HTMLElement, lights: Found[], list: Room[]): void {
   for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn }));
   grid.append(...cards.map((card) => card.node), addCard());
   box.append(top.node, grid, none);
+  newer(grid);
   filter(room, "");
 }
 

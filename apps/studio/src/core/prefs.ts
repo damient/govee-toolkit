@@ -22,6 +22,10 @@ export interface Server {
   version: string;
   /** The version of the govee-toolkit crate in the server. */
   sdk: string;
+  /** The version of the desktop app that runs the server, `null` for govee-server. */
+  desktop: string | null;
+  /** The operating system of the server, as Rust names it: `macos`, `windows`, `linux`. */
+  os: string;
 }
 
 function local(name: string): string | null {
@@ -61,7 +65,16 @@ let facts: Server | undefined;
 
 function isServer(value: unknown): value is Server {
   if (typeof value !== "object" || value === null) return false;
-  return "version" in value && typeof value.version === "string" && "sdk" in value && typeof value.sdk === "string";
+  return (
+    "version" in value &&
+    typeof value.version === "string" &&
+    "sdk" in value &&
+    typeof value.sdk === "string" &&
+    "desktop" in value &&
+    (value.desktop === null || typeof value.desktop === "string") &&
+    "os" in value &&
+    typeof value.os === "string"
+  );
 }
 
 function answer(body: unknown): void {
@@ -97,6 +110,11 @@ export async function save(change: Partial<Prefs>): Promise<void> {
 export function readLocal<T extends string>(name: string, allowed: readonly T[], fallback: T): T {
   const value = local(name);
   return allowed.find((option) => option === value) ?? fallback;
+}
+
+/** A value that this browser keeps, or `null`. */
+export function readText(name: string): string | null {
+  return local(name);
 }
 
 export function writeLocal(name: string, value: string): void {

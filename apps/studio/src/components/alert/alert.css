@@ -9,6 +9,7 @@
 .alert.error { --tone: var(--ember); }
 .alert-icon { flex: none; color: var(--tone); }
 .alert-icon svg { display: block; width: 20px; height: 20px; }
-.alert-text { display: flex; flex-direction: column; gap: 2px; }
+.alert-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .alert-title { margin: 0; font-weight: 600; }
 .alert-body { margin: 0; color: var(--muted); font-size: 14px; }
+.alert-actions { flex: none; display: flex; gap: 8px; }

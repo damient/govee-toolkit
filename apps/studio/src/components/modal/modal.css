@@ -15,3 +15,7 @@
 .modal .choices label { display: flex; gap: 12px; align-items: center; padding: 8px 0; font-size: 17px; cursor: pointer; }
 .modal .choices input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--ember); }
 .modal .summary { margin: -10px 0 22px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.modal.centered { text-align: center; }
+.modal.centered .buttons { justify-content: center; }
+.modal-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 4px auto 16px; border-radius: 50%; color: var(--accent-cyan); background: color-mix(in oklab, var(--accent-cyan) 14%, transparent); }
+.modal-icon svg { width: 36px; height: 36px; stroke-width: 2.25; }

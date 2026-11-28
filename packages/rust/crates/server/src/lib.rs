@@ -27,7 +27,7 @@ mod web;
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
-use axum::{Json, Router, middleware};
+use axum::{Extension, Json, Router, middleware};
 use tower_http::services::ServeDir;
 
 pub use crate::storage::Storage;
@@ -58,6 +58,9 @@ pub struct Options {
     pub web: Web,
     /// `None` keeps the settings in memory, and `/api/backup` answers 404.
     pub storage: Option<Storage>,
+    /// The version of the desktop app that runs the server, `None` for
+    /// `govee-server`. Studio compares it with the latest release.
+    pub desktop: Option<String>,
 }
 
 /// The source of the web UI.
@@ -131,6 +134,7 @@ fn routes(
         .merge(
             Router::new()
                 .route("/settings", get(settings::get).put(settings::put))
+                .layer(Extension(settings::Desktop(options.desktop.clone())))
                 .with_state(store),
         )
         .merge(

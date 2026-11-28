@@ -34,6 +34,8 @@
   "settings.versions": "Studio {studio} · Server {server} · SDK {sdk}",
   "settings.setup": "Lichter und Räume",
   "settings.setup.open": "Einrichtung öffnen",
+  "settings.update": "Updates",
+  "settings.update.check": "Nach Updates suchen",
   "settings.data": "Daten",
   "settings.data.export": "Exportieren",
   "settings.data.import": "Importieren",
@@ -41,6 +43,7 @@
   "settings.reset": "Zurücksetzen",
   "settings.reset.choose": "Wähle, was zurückgesetzt wird",
   "modal.cancel": "Abbrechen",
+  "modal.close": "Schließen",
   "data.confirm.title": "Aktuelle Konfiguration ersetzen?",
   "data.confirm.body": "Die Geräte und Einstellungen in dieser Datei ersetzen deine aktuellen. Du kannst sie danach wiederherstellen.",
   "data.confirm.import": "Importieren",
@@ -165,5 +168,15 @@
   "light.unknown": "Nicht geprüft: Die Suche ist nicht fertig geworden",
   "light.rename": "Umbenennen",
   "light.name": "Name",
-  "light.select": "{name} auswählen"
+  "light.select": "{name} auswählen",
+  "update.new.title": "Version {version} ist da",
+  "update.new.desktop": "Sie nutzen {current}. Laden Sie die neue Version und installieren Sie sie darüber: Ihre Lichter und Einstellungen bleiben.",
+  "update.new.server": "Sie nutzen {current}. Stoppen Sie govee-server, führen Sie diesen Befehl aus und starten Sie ihn neu:",
+  "update.download": "Herunterladen",
+  "update.failed.title": "Die neueste Version ist nicht abrufbar",
+  "update.failed.body": "Prüfen Sie die Verbindung, oder finden Sie die neueste Version auf der Website.",
+  "update.site": "Website öffnen",
+  "update.latest.title": "Sie nutzen die neueste Version",
+  "update.latest.body": "Version {current} ist die neueste Veröffentlichung.",
+  "update.alert": "Eine neue Version (v{version}) ist verfügbar"
 }

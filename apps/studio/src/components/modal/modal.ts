@@ -1,4 +1,5 @@
 import "./modal.css";
+import { icon } from "../icon/icon.ts";
 
 export interface Action<T> {
   label: string;
@@ -8,6 +9,8 @@ export interface Action<T> {
 }
 
 export interface Modal<T> {
+  /** A path of `icon.ts`, drawn large above a centered title. */
+  icon?: string;
   title: string;
   body?: string;
   /** A form or a list under the body. The caller reads its state after the answer. */
@@ -18,7 +21,15 @@ export interface Modal<T> {
   actions: readonly [Action<T>, ...Action<T>[]];
 }
 
-export function ask<T>(modal: Modal<T>): Promise<T> {
+function mark(path: string): HTMLElement {
+  const node = document.createElement("span");
+  node.className = "modal-icon";
+  node.append(icon(path));
+  return node;
+}
+
+/** The dialog with its text, and the empty row of buttons. */
+function frame<T>(modal: Modal<T>): [HTMLDialogElement, HTMLElement] {
   const dialog = document.createElement("dialog");
   dialog.className = "modal";
   const title = document.createElement("h2");
@@ -27,6 +38,10 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
   const buttons = document.createElement("div");
   buttons.className = "buttons";
   dialog.setAttribute("aria-labelledby", title.id);
+  if (modal.icon !== undefined) {
+    dialog.classList.add("centered");
+    dialog.append(mark(modal.icon));
+  }
   dialog.append(title);
   if (modal.body !== undefined) {
     const body = document.createElement("p");
@@ -35,6 +50,11 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
   }
   if (modal.content) dialog.append(modal.content);
   dialog.append(buttons);
+  return [dialog, buttons];
+}
+
+export function ask<T>(modal: Modal<T>): Promise<T> {
+  const [dialog, buttons] = frame(modal);
 
   return new Promise((resolve) => {
     const close = (value: T): void => {
