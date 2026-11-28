@@ -1,7 +1,7 @@
 ---
 title: Häufige Fragen
 description: Was Govee Toolkit ist, welche Govee-Leuchten es erreicht, und was du brauchst, um sie über WLAN, über Bluetooth oder über die Cloud zu steuern.
-source: 13017d272a409631523fd9d1aa938f4fea675c0e
+source: 8150d6ecd51c646b5bc4863f05c74b88bdbf8003
 ---
 
 ## Was ist Govee Toolkit? {#what-is-govee-toolkit} <!-- menu: Worum es geht -->
@@ -117,11 +117,6 @@ Ja. Der MCP-Server, `govee-toolkit-mcp`, läuft auf deinem Rechner und gibt
 einem Assistenten den Gerätekatalog und die Steuerung: Scan, Status, Ein/Aus,
 Helligkeit, Farbe, Segmente und Szenen. [MCP-Server]({{base}}docs/mcp/) erklärt die
 Einrichtung.
-
-## Funktioniert es mit Home Assistant, Homebridge oder Matter? {#does-it-work-with-home-assistant-homebridge-or-matter} <!-- menu: Home Assistant, Matter -->
-
-Als Nächstes auf der Roadmap: Home Assistant, Homebridge und Matter. [Die Roadmap]({{repo}}/blob/main/docs/roadmap.md) richtet sich
-danach, was Leute sich wünschen.
 
 ## Meine Leuchte antwortet nicht. Was prüfe ich? {#my-light-does-not-answer-what-do-i-check} <!-- menu: Fehlerbehebung -->
 

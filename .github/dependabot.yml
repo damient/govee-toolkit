@@ -92,15 +92,6 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: npm
-    directory: /integrations/homebridge
-    patterns: ["*"]
-    multi-ecosystem-group: dependencies
-    groups:
-      security:
-        applies-to: security-updates
-        patterns: ["*"]
-
-  - package-ecosystem: npm
     directory: /integrations/mcp
     patterns: ["*"]
     multi-ecosystem-group: dependencies

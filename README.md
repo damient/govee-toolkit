@@ -8,7 +8,7 @@ The cloud waits as a third mode for the days you are away. And the toolkit
 sends commands you have never seen before: the undocumented ones, read off the
 wire.
 
-[![status](https://img.shields.io/badge/status-stable-green)](docs/roadmap.md)
+[![status](https://img.shields.io/badge/status-stable-green)](docs/features.md)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![ci](https://github.com/damient/govee-toolkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damient/govee-toolkit/actions/workflows/ci.yml?query=branch%3Amain)
 
@@ -67,9 +67,6 @@ the device catalog and drive the lights. See
 Studio controls the lights from a window: the desktop app on Windows and
 macOS, or `govee-server` in a browser. See
 [`apps/studio/README.md`](apps/studio/README.md).
-
-Next come Home Assistant, Homebridge and Matter.
-[`docs/roadmap.md`](docs/roadmap.md) tracks the order.
 
 ## Contributing
 

@@ -48,7 +48,6 @@ chooses a transport.
 | Govee's own list of LAN-capable models | `docs/lan-supported-devices.json` (the table in `docs/lan-supported-devices.md` and the `models:` of `devices/listed/govee-lan.yaml` are generated from it) |
 | Full feature list | `docs/features.md` |
 | The DMX bridge: channels, patch, send policy | `docs/dmx.md` |
-| Ordering of the work | `docs/roadmap.md` |
 | The MCP server | `integrations/mcp/` |
 | The site in another language | `site/content/i18n/<lang>.json` (strings), `site/content/<lang>/` (pages) |
 | Studio, the app that controls the lights: server, web UI, desktop app | `packages/rust/crates/server/`, `apps/studio/`, `apps/desktop/` |
@@ -147,16 +146,14 @@ SKU.
   trace of refactored, renamed or deleted code: no "no longer", "used to",
   "previously", "this replaces the old X". Rewrite in the present. History that
   is load-bearing stays (a check that exists to stop a named regression, a
-  migration note the user must act on), and `docs/roadmap.md`, release notes and
-  commit messages are history by design.
-- **The README lists what works today.** Planned work lives in
-  `docs/features.md` and `docs/roadmap.md`, marked ✅ / 🚧 / 🔜.
+  migration note the user must act on), and release notes and commit
+  messages are history by design.
+- **The README and `docs/features.md` list what works today.** Neither
+  carries planned work.
 - **Avoid discouraging phrasing where it carries no technical information.**
   "Untested rather than unsupported" over "nothing works yet". Keep the blunt
   version when it is a real technical caveat: silent clamping, cloud-only
   features, and explicit failures must stay unambiguous.
-- Roadmap ordering is a starting point that follows what people ask for. Do not
-  present it as a commitment.
 - Do not claim affiliation with Govee anywhere; the trademark is used
   descriptively.
 

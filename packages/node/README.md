@@ -8,7 +8,7 @@ The cloud waits as a third mode for the days you are away. And the toolkit
 sends commands you have never seen before: the undocumented ones, read off the
 wire.
 
-[![status](https://img.shields.io/badge/status-stable-green)](https://github.com/damient/govee-toolkit/blob/main/docs/roadmap.md)
+[![status](https://img.shields.io/badge/status-stable-green)](https://github.com/damient/govee-toolkit/blob/main/docs/features.md)
 [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/damient/govee-toolkit/blob/main/LICENSE)
 [![ci](https://github.com/damient/govee-toolkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damient/govee-toolkit/actions/workflows/ci.yml?query=branch%3Amain)
 
@@ -55,9 +55,6 @@ The engine works over `lan`, over `ble` and over `cloud`, verified on real
 hardware: discovery, on/off, brightness, color, per-segment color, and live
 animation over `lan`. It is usable today from Rust, from Python
 and from Node.js.
-
-Next come a desktop app, then Home Assistant, Homebridge and Matter.
-[`docs/roadmap.md`](https://github.com/damient/govee-toolkit/blob/main/docs/roadmap.md) tracks the order.
 
 ## Contributing
 

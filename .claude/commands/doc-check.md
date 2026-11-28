@@ -176,8 +176,8 @@ as it is now. Refactored, renamed or deleted code leaves no trace in them.
 - Rewrite in the present: say what the thing is and what holds now.
 - **Exception:** history that is load-bearing stays. A check or a test that
   exists to stop a specific regression may name it, a migration note a user
-  needs to act on stays, and `CHANGELOG` entries, commit messages, `docs/
-  roadmap.md` and release notes are history by design — leave them alone.
+  needs to act on stays, and `CHANGELOG` entries, commit messages and release notes are history by
+  design. Leave them alone.
 
 **5. ASD-STE100.** Every comment and every line of prose the branch touched
 must follow the Simplified Technical English rules in `AGENTS.md`, "Writing".
