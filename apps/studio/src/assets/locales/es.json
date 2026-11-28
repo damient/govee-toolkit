@@ -34,6 +34,8 @@
   "settings.versions": "Studio {studio} · Servidor {server} · SDK {sdk}",
   "settings.setup": "Luces y habitaciones",
   "settings.setup.open": "Abrir la configuración",
+  "settings.update": "Actualizaciones",
+  "settings.update.check": "Buscar actualizaciones",
   "settings.data": "Datos",
   "settings.data.export": "Exportar",
   "settings.data.import": "Importar",
@@ -41,6 +43,7 @@
   "settings.reset": "Restablecer",
   "settings.reset.choose": "Elige qué restablecer",
   "modal.cancel": "Cancelar",
+  "modal.close": "Cerrar",
   "data.confirm.title": "¿Reemplazar la configuración actual?",
   "data.confirm.body": "Los dispositivos y ajustes de este archivo reemplazan los tuyos. Puedes restaurarlos después.",
   "data.confirm.import": "Importar",
@@ -165,5 +168,15 @@
   "light.unknown": "Sin comprobar: la búsqueda no terminó",
   "light.rename": "Renombrar",
   "light.name": "Nombre",
-  "light.select": "Seleccionar {name}"
+  "light.select": "Seleccionar {name}",
+  "update.new.title": "Ya está la versión {version}",
+  "update.new.desktop": "Usas la {current}. Descarga la nueva versión e instálala encima: tus luces y ajustes se conservan.",
+  "update.new.server": "Usas la {current}. Detén govee-server, ejecuta este comando y vuelve a iniciarlo:",
+  "update.download": "Descargar",
+  "update.failed.title": "No se pudo obtener la última versión",
+  "update.failed.body": "Revisa la conexión, o busca la última versión en el sitio.",
+  "update.site": "Abrir el sitio",
+  "update.latest.title": "Tienes la última versión",
+  "update.latest.body": "La versión {current} es la última publicada.",
+  "update.alert": "Hay una nueva versión (v{version}) disponible"
 }

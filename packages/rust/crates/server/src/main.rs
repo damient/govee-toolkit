@@ -47,6 +47,7 @@ async fn run(cli: Cli) -> std::io::Result<()> {
     let options = Options {
         web: cli.web.map_or(Web::Embedded, Web::Dir),
         storage: Some(Storage::system()?),
+        desktop: None,
     };
     tokio::select! {
         served = govee_toolkit_server::serve(listener, &options) => served,

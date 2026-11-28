@@ -7,6 +7,7 @@ import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
+import { checkNow } from "../../shell/update.ts";
 
 const THEME_LABELS: Record<Theme, Key> = {
   dark: "settings.theme.dark",
@@ -65,6 +66,21 @@ function languages(change: (code: Language) => void): HTMLElement {
   return select;
 }
 
+function checkButton(): HTMLButtonElement {
+  const node = document.createElement("button");
+  node.type = "button";
+  node.className = "button xs";
+  node.textContent = t("settings.update.check");
+  node.addEventListener("click", () => {
+    const facts = server();
+    node.disabled = true;
+    void checkNow(facts?.desktop ?? facts?.version ?? "?").finally(() => {
+      node.disabled = false;
+    });
+  });
+  return node;
+}
+
 function setupLink(): HTMLAnchorElement {
   const link = document.createElement("a");
   link.className = "button xs";
@@ -85,5 +101,6 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   line.className = "settings-versions";
   const facts = server();
   line.textContent = t("settings.versions", { studio: VERSION, server: facts?.version ?? "?", sdk: facts?.sdk ?? "?" });
-  view.append(lights, look, data, note, line);
+  const update = card(row("settings.update", checkButton()));
+  view.append(lights, look, update, data, note, line);
 }

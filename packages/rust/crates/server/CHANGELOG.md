@@ -6,6 +6,11 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `server` of `GET /api/settings` adds `desktop`, the version of the
+  desktop app that runs the server or `null`, and `os`. `Options` takes
+  `desktop`.
+- Studio checks for a new release once a day, from the `server-v` tags of
+  the repository, and shows it on Home. Settings > Updates checks at once.
 - `POST /api/apply` takes `scene`: a name or a code of the scene library
   that `govee scenes fetch <SKU>` caches for each model.
 - `POST /api/apply` takes `draw`: one color per LED, stored on the device

@@ -34,6 +34,8 @@
   "settings.versions": "Studio {studio} · Serveur {server} · SDK {sdk}",
   "settings.setup": "Lumières et pièces",
   "settings.setup.open": "Ouvrir la configuration",
+  "settings.update": "Mises à jour",
+  "settings.update.check": "Rechercher une mise à jour",
   "settings.data": "Données",
   "settings.data.export": "Exporter",
   "settings.data.import": "Importer",
@@ -41,6 +43,7 @@
   "settings.reset": "Réinitialiser",
   "settings.reset.choose": "Choisir quoi réinitialiser",
   "modal.cancel": "Annuler",
+  "modal.close": "Fermer",
   "data.confirm.title": "Remplacer la configuration actuelle ?",
   "data.confirm.body": "Les appareils et réglages de ce fichier remplacent les vôtres. Vous pourrez les restaurer ensuite.",
   "data.confirm.import": "Importer",
@@ -165,5 +168,15 @@
   "light.unknown": "Non vérifiée : la recherche ne s'est pas terminée",
   "light.rename": "Renommer",
   "light.name": "Nom",
-  "light.select": "Sélectionner {name}"
+  "light.select": "Sélectionner {name}",
+  "update.new.title": "La version {version} est sortie",
+  "update.new.desktop": "Vous utilisez la {current}. Téléchargez la nouvelle version et installez-la par-dessus : vos lumières et réglages restent.",
+  "update.new.server": "Vous utilisez la {current}. Arrêtez govee-server, lancez cette commande, puis redémarrez-le :",
+  "update.download": "Télécharger",
+  "update.failed.title": "Impossible de récupérer la dernière version",
+  "update.failed.body": "Vérifiez la connexion, ou trouvez la dernière version sur le site.",
+  "update.site": "Ouvrir le site",
+  "update.latest.title": "Vous avez la dernière version",
+  "update.latest.body": "La version {current} est la dernière publiée.",
+  "update.alert": "Une nouvelle version (v{version}) est disponible"
 }

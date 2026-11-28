@@ -8,13 +8,15 @@ import { watchCamera } from "./core/insets.ts";
 import { type Language, explain, language, load, t, translate } from "./core/i18n.ts";
 import { mobile } from "./pages/mobile/mobile.ts";
 import { mount, type Page, type Route } from "./shell/nav.ts";
-import { load as loadPrefs, save } from "./core/prefs.ts";
+import { load as loadPrefs, save, server } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
 import { soon } from "./pages/soon/soon.ts";
 import { splash } from "./shell/splash.ts";
 import { applyTheme, paint } from "./core/theme.ts";
+import { CHECK, checkNow } from "./shell/update.ts";
+import { watch } from "./core/update.ts";
 
 /** A change of language shows the splash at least this long. */
 const LANGUAGE_MS = 700;
@@ -106,6 +108,7 @@ async function boot(): Promise<void> {
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
   refresh = mount(byId("nav"), byId("view"), top, bottom, hidden);
+  watch();
 }
 
 function fail(error: unknown): void {
@@ -123,6 +126,11 @@ function change(code: Language): void {
 // `npm run dev` sends this event when a file in `assets/locales/` changes.
 addEventListener("studio:locale", () => {
   relabel(language()).catch(fail);
+});
+
+addEventListener(CHECK, () => {
+  const facts = server();
+  void checkNow(facts?.desktop ?? facts?.version ?? "?");
 });
 
 try {

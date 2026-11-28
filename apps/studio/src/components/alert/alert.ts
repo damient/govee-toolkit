@@ -13,6 +13,8 @@ export interface Alert {
   tone: keyof typeof ICONS;
   title: string;
   body?: string;
+  /** Buttons or links at the end of the line. */
+  actions?: HTMLElement[];
 }
 
 /** A line in the flow of a view. An error is read out at once. */
@@ -25,5 +27,10 @@ export function alert(box: Alert): HTMLElement {
   text.append(element("p", "alert-title", box.title));
   if (box.body !== undefined) text.append(element("p", "alert-body", box.body));
   node.append(mark, text);
+  if (box.actions !== undefined && box.actions.length > 0) {
+    const actions = element("div", "alert-actions");
+    actions.append(...box.actions);
+    node.append(actions);
+  }
   return node;
 }

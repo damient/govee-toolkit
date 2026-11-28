@@ -190,12 +190,22 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   copies from before an import, Restore shows on the same row and puts back
   that configuration.
   Only the computer of the server can export, import or restore.
+- Settings > Updates asks for the latest release at once (`update.ts` in
+  `core/` and `shell/`). The source is the tags of the repository on
+  GitHub: `desktop-vX.Y.Z` in the desktop app, `server-vX.Y.Z` with
+  `govee-server`. A modal gives the download for the system of the server,
+  the `cargo install` command, or a link to the site when the request
+  fails. Studio also asks once a day, keeps the answer in `localStorage`,
+  and shows a newer release on Home, between the bar and the lights. A
+  failure of the daily check shows nothing. The menu of the desktop app
+  on macOS sends `studio:update` to open the same check.
 - Settings > Reset opens a modal with a checkbox for the preferences, one
   for the device list, and All, which checks both. A second modal asks for
   a confirmation. The page reloads after the reset. Only the computer of
   the server can reset.
 - `modal.ts` shows a modal dialog with a title, an optional text, an
   optional form and buttons, and answers the button that the user picks.
+  An optional icon above the title centers the dialog.
   The caller reads the form after the answer. `ready` keeps the primary
   button disabled until the form holds a valid choice.
 - An error shows as a sentence: the server does not answer, the server is

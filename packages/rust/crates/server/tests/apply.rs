@@ -11,6 +11,7 @@ async fn apply(body: &str) -> StatusCode {
     let options = Options {
         web: Web::None,
         storage: None,
+        ..Options::default()
     };
     let request = Request::builder()
         .method("POST")

@@ -24,6 +24,7 @@ fn options(dir: &Path) -> Options {
     Options {
         web: Web::None,
         storage: Some(Storage::in_dir(dir)),
+        ..Options::default()
     }
 }
 
@@ -52,7 +53,12 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
     let dir = folder("settings");
     let (status, settings) = call(&options(&dir), get("/api/settings")).await;
     assert_eq!(status, StatusCode::OK);
-    let server = json!({ "version": env!("CARGO_PKG_VERSION"), "sdk": govee_toolkit::VERSION });
+    let server = json!({
+        "version": env!("CARGO_PKG_VERSION"),
+        "sdk": govee_toolkit::VERSION,
+        "desktop": null,
+        "os": std::env::consts::OS,
+    });
     assert_eq!(
         settings,
         json!({ "theme": "dark", "language": null, "advanced": false, "favorites": [], "server": server })
@@ -100,6 +106,7 @@ async fn a_server_with_no_storage_keeps_settings_in_memory_and_has_no_backup() {
     let options = Options {
         web: Web::None,
         storage: None,
+        ..Options::default()
     };
     let (status, _) = call(&options, get("/api/settings")).await;
     assert_eq!(status, StatusCode::OK);

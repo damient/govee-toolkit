@@ -34,6 +34,8 @@
   "settings.versions": "Studio {studio} · Server {server} · SDK {sdk}",
   "settings.setup": "Lights and rooms",
   "settings.setup.open": "Open setup",
+  "settings.update": "Updates",
+  "settings.update.check": "Check for updates",
   "settings.data": "Data",
   "settings.data.export": "Export",
   "settings.data.import": "Import",
@@ -41,6 +43,7 @@
   "settings.reset": "Reset",
   "settings.reset.choose": "Choose what to reset",
   "modal.cancel": "Cancel",
+  "modal.close": "Close",
   "data.confirm.title": "Replace the current configuration?",
   "data.confirm.body": "The devices and settings in this file replace your current ones. You can restore them afterwards.",
   "data.confirm.import": "Import",
@@ -165,5 +168,15 @@
   "light.unknown": "Not checked: the scan did not end",
   "light.rename": "Rename",
   "light.name": "Name",
-  "light.select": "Select {name}"
+  "light.select": "Select {name}",
+  "update.new.title": "Version {version} is out",
+  "update.new.desktop": "You run {current}. Download the new version and install it over this one: your lights and settings stay.",
+  "update.new.server": "You run {current}. Stop govee-server, run this command, then start it again:",
+  "update.download": "Download",
+  "update.failed.title": "Could not get the latest version",
+  "update.failed.body": "Check the connection, or find the latest version on the site.",
+  "update.site": "Open the site",
+  "update.latest.title": "You run the latest version",
+  "update.latest.body": "Version {current} is the latest release.",
+  "update.alert": "A new version (v{version}) is available"
 }

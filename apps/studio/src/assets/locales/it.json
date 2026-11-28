@@ -34,6 +34,8 @@
   "settings.versions": "Studio {studio} · Server {server} · SDK {sdk}",
   "settings.setup": "Luci e stanze",
   "settings.setup.open": "Apri la configurazione",
+  "settings.update": "Aggiornamenti",
+  "settings.update.check": "Cerca aggiornamenti",
   "settings.data": "Dati",
   "settings.data.export": "Esporta",
   "settings.data.import": "Importa",
@@ -41,6 +43,7 @@
   "settings.reset": "Ripristina",
   "settings.reset.choose": "Scegli cosa ripristinare",
   "modal.cancel": "Annulla",
+  "modal.close": "Chiudi",
   "data.confirm.title": "Sostituire la configurazione attuale?",
   "data.confirm.body": "I dispositivi e le impostazioni di questo file sostituiscono i tuoi. Puoi recuperarli in seguito.",
   "data.confirm.import": "Importa",
@@ -165,5 +168,15 @@
   "light.unknown": "Non verificata: la ricerca non è terminata",
   "light.rename": "Rinomina",
   "light.name": "Nome",
-  "light.select": "Seleziona {name}"
+  "light.select": "Seleziona {name}",
+  "update.new.title": "È uscita la versione {version}",
+  "update.new.desktop": "Usi la {current}. Scarica la nuova versione e installala sopra questa: luci e impostazioni restano.",
+  "update.new.server": "Usi la {current}. Ferma govee-server, esegui questo comando, poi riavvialo:",
+  "update.download": "Scarica",
+  "update.failed.title": "Impossibile ottenere l'ultima versione",
+  "update.failed.body": "Controlla la connessione, o trova l'ultima versione sul sito.",
+  "update.site": "Apri il sito",
+  "update.latest.title": "Hai l'ultima versione",
+  "update.latest.body": "La versione {current} è l'ultima pubblicata.",
+  "update.alert": "È disponibile una nuova versione (v{version})"
 }
