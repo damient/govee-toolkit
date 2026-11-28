@@ -5,6 +5,7 @@ import { watch } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
 import { basename, dirname, join, sep } from "node:path";
 import { apiPath, catalogPath, lanListPath, root } from "./config.ts";
+import { alive } from "./publish.ts";
 import type { Change } from "./serve.ts";
 
 const SOURCES = ["src", "content"];
@@ -62,24 +63,11 @@ export function watchSources(rebuild: (change: Change) => Promise<void>): void {
   console.log("watching src/, content/, the catalog and the LAN list …");
 }
 
-/**
- * Deletes the staging and `dist.previous-<pid>` directories of every build
- * whose process is gone. A build stopped halfway leaves them behind.
- */
+/** Deletes the staging directory of every build whose process is gone. A build stopped halfway leaves it behind. */
 export async function sweepStaging(): Promise<void> {
   const stale = (await readdir(root)).filter((name) => {
-    const pid = /^(?:\.dist-build|dist\.previous)-(\d+)$/u.exec(name)?.[1];
+    const pid = /^\.dist-build-(\d+)$/u.exec(name)?.[1];
     return pid !== undefined && !alive(Number(pid));
   });
   await Promise.all(stale.map((name) => rm(join(root, name), { recursive: true, force: true })));
-}
-
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    // `EPERM`: the process exists and belongs to another user.
-    return error instanceof Error && "code" in error && error.code === "EPERM";
-  }
 }

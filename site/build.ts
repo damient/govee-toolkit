@@ -1,7 +1,7 @@
 // Builds the static site into `dist/`. The inputs are in `README.md`. The site
 // never restates a device fact that the YAML carries.
 
-import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { assets } from "./lib/assets.ts";
@@ -20,6 +20,7 @@ import { isReference, readApi, readCatalog, readCategories, readJson } from "./l
 import { ENGLISH, LOCALES, type Locale, type T, forgetStrings, strings, translate } from "./lib/locales.ts";
 import { dmxBadge, modeBadges } from "./lib/mode-badge.ts";
 import { productSources } from "./lib/products.ts";
+import { publish } from "./lib/publish.ts";
 import { REFERENCE_URL, localReference, referenceNav, referencePage } from "./lib/reference.ts";
 import { breadcrumb, deviceData, homeData, redirect, robots, sitemapXml } from "./lib/seo.ts";
 import { type Change, notify, serve } from "./lib/serve.ts";
@@ -96,7 +97,7 @@ async function main(): Promise<void> {
   await writeFile(join(out, "robots.txt"), robots());
   await writeFile(join(out, "sitemap.xml"), sitemapXml(maps.site));
 
-  await publish();
+  await publish(out);
   const clock = new Date().toTimeString().slice(0, 8);
   const indexed = [...maps.site.values()].reduce((n, urls) => n + urls.size, 0);
   console.log(`${clock}  site -> ${relative(repo, dist)} (${indexed} pages, ${shared.devices.length} devices, ${LOCALES.length} languages)`);
@@ -225,17 +226,6 @@ function notFound(): Page {
     noindex: true,
     body: `<section class="slab"><h1>${t("404.title")}</h1><p class="lede">${t("404.text")}</p></section>`,
   };
-}
-
-// Two renames: `dist/` is missing for microseconds, not for a whole build.
-// `previous` carries the pid: two builds that publish at once (`npm run dev`
-// beside `tools/qa-site.sh`) must not delete the directory of the other.
-async function publish(): Promise<void> {
-  const previous = `${dist}.previous-${process.pid}`;
-  await rm(previous, { recursive: true, force: true });
-  if (existsSync(dist)) await rename(dist, previous);
-  await rename(out, dist);
-  await rm(previous, { recursive: true, force: true });
 }
 
 // `npm run dev`: a failed build leaves the server and the watch up.
