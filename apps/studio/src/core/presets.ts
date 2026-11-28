@@ -1,5 +1,6 @@
 // `/api/presets`: the server keeps the presets, so every client shows the same list.
 
+import { isStrings } from "./control.ts";
 import { request, send } from "./http.ts";
 
 /** A look saved on one model: `color`, `kelvin`, or `cells` with one color per zone or LED. */
@@ -15,12 +16,11 @@ export interface Preset {
   brightness?: number;
 }
 
+/** The longest preset name, in characters. The server refuses a longer one. */
+export const NAME_MAX = 64;
+
 let current: Preset[] = [];
 const changes = new EventTarget();
-
-function strings(list: unknown): boolean {
-  return Array.isArray(list) && list.every((item) => typeof item === "string");
-}
 
 function isPreset(value: unknown): value is Preset {
   if (typeof value !== "object" || value === null) return false;
@@ -34,7 +34,7 @@ function isPreset(value: unknown): value is Preset {
     (!("color" in value) || typeof value.color === "string") &&
     (!("kelvin" in value) || typeof value.kelvin === "number") &&
     (!("brightness" in value) || typeof value.brightness === "number") &&
-    (!("cells" in value) || strings(value.cells))
+    (!("cells" in value) || isStrings(value.cells))
   );
 }
 

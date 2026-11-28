@@ -1,4 +1,4 @@
-import { type Status, readStatus } from "./control.ts";
+import { type Status, isStrings, readStatus } from "./control.ts";
 import { CLIENT } from "./http.ts";
 
 /** What `POST /api/apply` changed on the lights in `ids`. A key that is missing did not change. */
@@ -32,13 +32,11 @@ export type ServerEvent = Applied | Changed | Read;
 
 const AREAS: readonly string[] = ["devices", "rooms", "presets", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
-const isColors = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === "string");
 
 function applied(body: object): Applied | null {
   const field = (key: string): unknown => Reflect.get(body, key);
   const ids = field("ids");
-  if (!isColors(ids)) return null;
+  if (!isStrings(ids)) return null;
   const [power, brightness, color, colorTemp, drawing] = ["power", "brightness", "color", "color_temp", "drawing"].map(
     (key) => field(key),
   );
@@ -47,7 +45,7 @@ function applied(body: object): Applied | null {
   if (typeof brightness === "number") event.brightness = brightness;
   if (typeof color === "string") event.color = color;
   if (typeof colorTemp === "number") event.colorTemp = colorTemp;
-  if (drawing === null || isColors(drawing)) event.drawing = drawing;
+  if (drawing === null || isStrings(drawing)) event.drawing = drawing;
   return event;
 }
 

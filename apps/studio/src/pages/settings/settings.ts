@@ -3,6 +3,7 @@ import { backup, fail } from "./data.ts";
 import { type Key, LANGUAGES, type Language, NAMES, language, t } from "../../core/i18n.ts";
 import { pathOf } from "../../core/router.ts";
 import { share } from "../../core/api.ts";
+import { element } from "../../core/dom.ts";
 import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
@@ -67,14 +68,11 @@ function languages(change: (code: Language) => void): HTMLElement {
 }
 
 function checkButton(): HTMLButtonElement {
-  const node = document.createElement("button");
+  const node = element("button", "button xs", t("settings.update.check"));
   node.type = "button";
-  node.className = "button xs";
-  node.textContent = t("settings.update.check");
   node.addEventListener("click", () => {
-    const facts = server();
     node.disabled = true;
-    void checkNow(facts?.desktop ?? facts?.version ?? "?").finally(() => {
+    void checkNow().finally(() => {
       node.disabled = false;
     });
   });

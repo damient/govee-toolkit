@@ -36,7 +36,7 @@ function newer(a: Version, b: Version): boolean {
   return false;
 }
 
-interface Running {
+export interface Running {
   current: string;
   desktop: boolean;
   os: string;
@@ -44,7 +44,7 @@ interface Running {
 }
 
 /** `null` before the settings load. */
-function running(): Running | null {
+export function running(): Running | null {
   const facts = server();
   if (!facts) return null;
   const desktop = facts.desktop !== null;

@@ -34,16 +34,18 @@ function choices(): [HTMLElement, () => ResetChoice] {
       all.indeterminate = checked > 0 && checked < inputs.length;
     });
   }
-  const chosen = (): ResetChoice => ({
-    prefs: inputs[0]?.checked === true,
-    devices: inputs[1]?.checked === true,
-    presets: inputs[2]?.checked === true,
-  });
+  const chosen = (): ResetChoice => {
+    const choice: ResetChoice = { prefs: false, devices: false, presets: false };
+    PARTS.forEach(({ part }, i) => {
+      choice[part] = inputs[i]?.checked === true;
+    });
+    return choice;
+  };
   return [group, chosen];
 }
 
 function some(choice: ResetChoice): boolean {
-  return choice.prefs || choice.devices || choice.presets;
+  return Object.values(choice).some(Boolean);
 }
 
 async function choose(): Promise<ResetChoice | undefined> {

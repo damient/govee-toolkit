@@ -9,17 +9,12 @@ import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { statusMark } from "../../components/light/mark.ts";
+import { white } from "../../components/light/white.ts";
+import { clamp } from "../../core/math.ts";
 
 export const POWER = "M7 6a7.75 7.75 0 1 0 10 0M12 4v8";
 /** What a click on a card leaves to the element itself. */
 const CONTROLS = "button, input, [tabindex]";
-
-/** The color of a white temperature, for the swatch. The steps are approximate. */
-function white(kelvin: number): string {
-  if (kelvin < 3500) return "#ffc98a";
-  if (kelvin < 5000) return "#ffe7c4";
-  return "#e8f0ff";
-}
 
 function shown(state: Status): string | null {
   if (state.on !== true) return null;
@@ -103,7 +98,7 @@ export class HomeCard {
   private readonly send = latest(
     async (level: number) => {
       await applyOne(this.found.id, { brightness: level });
-      this.dimmed({ id: this.found.id, ok: true, error: null }, level);
+      this.dimmed(level);
     },
     (failure) => {
       this.fail(explain(failure));
@@ -185,17 +180,14 @@ export class HomeCard {
   aim(percent: number): number | null {
     const range = this.state?.on === true ? this.state.range : null;
     if (range === null || range === undefined) return null;
-    const [low, high] = range;
-    const level = Math.min(high, Math.max(low, Math.round(percent)));
+    const level = clamp(Math.round(percent), range);
     this.level.value = String(level);
     return level;
   }
 
-  dimmed(answer: Outcome, level: number): void {
-    if (answer.ok) {
-      this.error.hidden = true;
-      if (this.state) this.state = { ...this.state, brightness: level };
-    } else this.fail(answer.error ?? "");
+  dimmed(level: number): void {
+    this.error.hidden = true;
+    if (this.state) this.state = { ...this.state, brightness: level };
   }
 
   /** The power state, or `null` while it is not known. */
@@ -261,7 +253,7 @@ export class HomeCard {
     this.events.changed();
   }
 
-  private fail(message: string): void {
+  fail(message: string): void {
     this.draw();
     this.error.hidden = false;
     this.error.textContent = message;
@@ -289,7 +281,7 @@ export class HomeCard {
       const [low, high] = state.range;
       this.level.min = String(low);
       this.level.max = String(high);
-      this.level.value = String(Math.min(high, Math.max(low, state.brightness ?? high)));
+      this.level.value = String(clamp(state.brightness ?? high, state.range));
       this.level.disabled = state.on !== true;
     }
     this.power.set(state.on === true);

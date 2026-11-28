@@ -2,6 +2,8 @@ import type { Preset } from "../../../core/presets.ts";
 import type { Change, Features } from "../../../core/control.ts";
 import type { Memory } from "./zones.ts";
 import { element } from "../../../core/dom.ts";
+import { clamp } from "../../../core/math.ts";
+import { white } from "../../../components/light/white.ts";
 import { explain, t } from "../../../core/i18n.ts";
 
 export type Look = Pick<Preset, "color" | "kelvin" | "cells">;
@@ -31,7 +33,7 @@ export function fits(preset: Preset, light: PresetLight): boolean {
 function presetChange(preset: Preset, light: PresetLight): Change | null {
   const { range, kept } = light;
   const level = preset.brightness;
-  const dim = level === undefined || range === null ? {} : { brightness: Math.min(range[1], Math.max(range[0], level)) };
+  const dim = level === undefined || range === null ? {} : { brightness: clamp(level, range) };
   if (preset.color !== undefined) return { color: preset.color, ...dim };
   if (preset.kelvin !== undefined) return { kelvin: preset.kelvin, ...dim };
   const cells = preset.cells ?? [];
@@ -39,10 +41,6 @@ function presetChange(preset: Preset, light: PresetLight): Change | null {
   if (light.leds) return { draw: cells, ...dim };
   return { segment: { colors: cells }, gradient: kept.gradient, ...dim };
 }
-
-const WARM = [255, 180, 107];
-const NEUTRAL = [255, 244, 229];
-const COLD = [205, 220, 255];
 
 /** `failed` also gets a preset that the light cannot apply. */
 export function playPreset(
@@ -61,20 +59,10 @@ export function playPreset(
   });
 }
 
-function mix(from: number[], to: number[], ratio: number): number[] {
-  const r = Math.min(1, Math.max(0, ratio));
-  return from.map((value, index) => Math.round(value + ((to[index] ?? value) - value) * r));
-}
-
-function whiteColor(kelvin: number): string {
-  const rgb = kelvin <= 6500 ? mix(WARM, NEUTRAL, (kelvin - 2000) / 4500) : mix(NEUTRAL, COLD, (kelvin - 6500) / 2500);
-  return `rgb(${rgb.join(" ")})`;
-}
-
 export function snapshot(preset: Preset, columns: number | null): HTMLElement {
   const box = element("span", "panel-snap");
   if (preset.cells === undefined) {
-    box.style.background = preset.color ?? whiteColor(preset.kelvin ?? 6500);
+    box.style.background = preset.color ?? white(preset.kelvin ?? 6500);
     return box;
   }
   box.classList.add("cells");

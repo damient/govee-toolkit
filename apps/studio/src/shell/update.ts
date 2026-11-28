@@ -1,5 +1,5 @@
 import "./update.css";
-import { type Update, check } from "../core/update.ts";
+import { type Update, check, running } from "../core/update.ts";
 import { language, t } from "../core/i18n.ts";
 import { alert } from "../components/alert/alert.ts";
 import { ask } from "../components/modal/modal.ts";
@@ -64,7 +64,8 @@ export async function offer(update: Update): Promise<void> {
 }
 
 /** Ask now, and answer in a modal: the newer release, the latest version already, or a failure. */
-export async function checkNow(current: string): Promise<void> {
+export async function checkNow(): Promise<void> {
+  const current = running()?.current ?? "?";
   let update: Update | null;
   try {
     update = await check();
