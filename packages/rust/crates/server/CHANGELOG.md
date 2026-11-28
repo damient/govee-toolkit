@@ -7,11 +7,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 ### Added
 
 - `GET /api/events` streams server-sent events: `applied` after each
-  `POST /api/apply`, `changed` after a write to devices, rooms or presets.
+  `POST /api/apply`, `changed` after a write that changes the devices, the
+  rooms or the presets. A write that changes nothing sends no event.
 - `GET /api/devices/{id}/status` with `X-Studio-Share` also sends what it
   read as a `status` event.
 - Home follows the changes that another Studio sends, on the same server: a
   phone shows a light that the desktop turns off. Refresh updates every Studio.
+  A change to the rooms reads only the rooms again, and an open light panel
+  shows a preset that another Studio saves.
 - `server` of `GET /api/settings` adds `desktop`, the version of the
   desktop app that runs the server or `null`, and `os`. `Options` takes
   `desktop`.
@@ -26,7 +29,7 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `POST /api/apply` takes `draw`: one color per LED, stored on the device
   through its `role: draw` entry. `features.draw` of
   `GET /api/devices/{id}/status` gives the LED count, and the grid
-  `[columns, rows]` that `measurements.segment_grid` records, or `null`.
+  `[columns, rows]` of `Supported::grid`, or `null`.
 - `GET /api/devices/{id}/status` adds `drawing`: the last `draw` that the
   server sent to the device, kept in memory. A solid color, a white, a
   segment or a scene that the device takes sets it back to `null`.

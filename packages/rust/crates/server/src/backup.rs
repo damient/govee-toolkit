@@ -23,7 +23,7 @@ use crate::share::{Local, Share};
 use crate::storage::{self, Storage};
 use crate::store::{self, Checked};
 use crate::studio::{Store, Studio};
-use crate::{compat, refuse};
+use crate::{compat, events, refuse};
 
 const FORMAT: &str = "govee-toolkit-backup";
 /// The parse error names fields that a user does not know.
@@ -101,12 +101,12 @@ pub(crate) async fn export(
         let settings = backup.store.get();
         let document = Document {
             format: FORMAT.to_owned(),
-            server: settings.server,
-            studio: settings.studio,
+            server: settings.server.clone(),
+            studio: settings.studio.clone(),
             config,
             credentials: key.map(|key| BTreeMap::from([(KEY_ENV.to_owned(), key)])),
-            rooms: Some(backup.rooms.get()),
-            presets: Some(backup.presets.get()),
+            rooms: Some(Rooms::clone(&backup.rooms.get())),
+            presets: Some(Presets::clone(&backup.presets.get())),
         };
         serde_json::to_string_pretty(&document).map_err(storage::invalid)
     })
@@ -192,7 +192,7 @@ fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) -> io::Resu
     storage::put(&storage.config, plan.config.as_deref(), false, keep)?;
     backup.rooms.set(plan.rooms, keep)?;
     backup.presets.set(plan.presets, keep)?;
-    backup.store.replace(plan.studio, keep)
+    backup.store.set(Some(plan.studio), keep)
 }
 
 async fn settle(backup: &Backup, share: bool) {
@@ -222,7 +222,10 @@ pub(crate) async fn import(
         return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
     }
     settle(&backup, share).await;
-    axum::Json(json!({ "imported": true })).into_response()
+    events::changed(
+        axum::Json(json!({ "imported": true })).into_response(),
+        vec!["all"],
+    )
 }
 
 fn copies(storage: &Storage) -> [std::path::PathBuf; 5] {
@@ -304,7 +307,8 @@ pub(crate) async fn restore(
     match restored {
         Ok(Some(share)) => {
             settle(&backup, share).await;
-            axum::Json(json!({ "restored": true })).into_response()
+            let answer = axum::Json(json!({ "restored": true })).into_response();
+            events::changed(answer, vec!["all"])
         }
         Ok(None) => refuse(StatusCode::CONFLICT, "there is no import to undo"),
         Err(error) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),

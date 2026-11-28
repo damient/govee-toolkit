@@ -14,7 +14,7 @@ use serde_json::json;
 
 use crate::devices::Sdk;
 use crate::store::NAME_MAX;
-use crate::{refuse, refuse_io, storage};
+use crate::{events, refuse, refuse_io, storage};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -81,16 +81,22 @@ pub(crate) async fn put(State(sdk): State<Arc<Sdk>>, Json(entries): Json<Entries
     }
     let path = storage.config.clone();
     let edits = entries.edits();
+    let mut changed = Vec::new();
     match storage::blocking(move || storage::edit_config(&path, &edits)).await {
-        Ok(true) => sdk.reload().await,
+        Ok(true) => {
+            sdk.reload().await;
+            changed.push("devices");
+        }
         Ok(false) => {}
         Err(error) => return refuse_io(&error),
     }
     let rooms = sdk.rooms();
-    if let Err(error) = storage::blocking(move || rooms.forget(&entries.remove)).await {
-        return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
+    match storage::blocking(move || rooms.forget(&entries.remove)).await {
+        Ok(true) => changed.push("rooms"),
+        Ok(false) => {}
+        Err(error) => return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
     }
-    Json(json!({})).into_response()
+    events::changed(Json(json!({})).into_response(), changed)
 }
 
 #[cfg(test)]

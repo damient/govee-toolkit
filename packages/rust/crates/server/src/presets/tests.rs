@@ -45,10 +45,11 @@ fn an_edit_changes_one_preset_of_the_server() {
             list.remove(at);
             Ok(())
         })
+        .unwrap()
         .unwrap();
     let names: Vec<&str> = presets.presets.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["A", "C"]);
-    assert_eq!(add("D").unwrap().presets[2].id, "preset-4");
+    assert_eq!(add("D").unwrap().unwrap().presets[2].id, "preset-4");
     let missing = store.edit(|list| place(list, "preset-2").map(|_| ()));
     assert_eq!(missing.unwrap_err().0, StatusCode::NOT_FOUND);
 }

@@ -14,7 +14,7 @@ use serde_json::json;
 use crate::backup::Backup;
 use crate::share::Local;
 use crate::studio::StudioSettings;
-use crate::{refuse, refuse_io, storage};
+use crate::{events, refuse, refuse_io, storage};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -69,5 +69,15 @@ pub(crate) async fn reset(
     if devices {
         backup.sdk.reload().await;
     }
-    Json(json!({ "prefs": prefs, "devices": devices, "presets": presets })).into_response()
+    let answer = Json(json!({ "prefs": prefs, "devices": devices, "presets": presets }));
+    let changed = [
+        (devices, "devices"),
+        (devices, "rooms"),
+        (presets, "presets"),
+    ];
+    let changed = changed
+        .into_iter()
+        .filter(|(on, _)| *on)
+        .map(|(_, what)| what);
+    events::changed(answer.into_response(), changed.collect())
 }

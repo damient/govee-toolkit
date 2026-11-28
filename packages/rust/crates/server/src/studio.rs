@@ -1,14 +1,11 @@
 //! `studio.json`. A change to the shape of the Studio settings raises
 //! [`VERSION`] and adds a row to [`crate::compat::TABLE`].
 
-use std::io;
-use std::path::PathBuf;
-use std::sync::{Mutex, MutexGuard, PoisonError};
-
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::{compat, storage};
+use crate::compat;
+use crate::store::{Checked, JsonStore};
 
 pub(crate) const VERSION: &str = "0.1.0";
 
@@ -192,74 +189,29 @@ impl From<Language> for String {
     }
 }
 
-#[derive(Debug, Default)]
-pub(crate) struct Store {
-    /// `None` keeps the content in memory alone.
-    path: Option<PathBuf>,
-    data: Mutex<Studio>,
-}
-
-impl Store {
-    /// A file that does not exist is the default.
-    pub(crate) fn open(path: Option<PathBuf>) -> io::Result<Self> {
-        let mut studio = Studio::default();
-        if let Some(path) = &path
-            && let Some(text) = storage::read(path)?
-        {
-            let value = serde_json::from_str(&text)
-                .map_err(|e| storage::invalid(format!("{}: {e}", path.display())))?;
-            studio = Studio::from_value(value)
-                .map_err(|e| storage::invalid(format!("{}: {e}", path.display())))?;
-        }
-        Ok(Self {
-            path,
-            data: Mutex::new(studio),
-        })
+impl Checked for Studio {
+    fn checked(self) -> Result<Self, String> {
+        Ok(self)
     }
 
-    fn lock(&self) -> MutexGuard<'_, Studio> {
-        self.data.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    pub(crate) fn get(&self) -> Studio {
-        self.lock().clone()
-    }
-
-    /// The content stays as it was when the write fails.
-    pub(crate) fn update(&self, change: impl FnOnce(&mut Studio)) -> io::Result<Studio> {
-        let mut data = self.lock();
-        let mut next = data.clone();
-        change(&mut next);
-        if next != *data {
-            self.save(&next, false)?;
-            *data = next;
-        }
-        Ok(data.clone())
-    }
-
-    /// `keep` makes a `.import.bak` copy of the file first.
-    pub(crate) fn replace(&self, studio: Studio, keep: bool) -> io::Result<()> {
-        let mut data = self.lock();
-        self.save(&studio, keep)?;
-        *data = studio;
-        Ok(())
-    }
-
-    fn save(&self, studio: &Studio, keep: bool) -> io::Result<()> {
-        let Some(path) = &self.path else {
-            return Ok(());
-        };
-        storage::put(path, Some(&storage::json_text(studio)?), false, keep)
+    fn parse(text: &str) -> Result<Self, String> {
+        Self::from_value(serde_json::from_str(text).map_err(|e| e.to_string())?)
     }
 }
+
+pub(crate) type Store = JsonStore<Studio>;
 
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
 
+    use std::io;
+    use std::path::PathBuf;
+
     use serde_json::json;
 
     use super::*;
+    use crate::storage;
 
     fn path(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("govee-studio-{name}-{}", std::process::id()));
@@ -270,7 +222,7 @@ mod tests {
     #[test]
     fn a_missing_file_is_the_default() {
         let store = Store::open(Some(path("missing"))).unwrap();
-        assert_eq!(store.get(), Studio::default());
+        assert_eq!(*store.get(), Studio::default());
         assert_eq!(store.get().studio.settings.theme, Theme::Dark);
         assert!(!store.get().server.settings.share);
     }
