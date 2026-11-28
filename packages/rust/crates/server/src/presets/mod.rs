@@ -12,7 +12,7 @@ use serde_json::json;
 
 use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
 use crate::studio::Hex;
-use crate::{refuse, storage};
+use crate::{events, refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 const PRESETS: usize = 256;
@@ -156,12 +156,13 @@ fn place(list: &[Preset], id: &str) -> Result<usize, Refusal> {
 }
 
 impl Store {
-    /// A failed check or write leaves the presets as they were.
+    /// A failed check or write leaves the presets as they were. `None` when
+    /// the edit changes nothing.
     fn edit(
         &self,
         edit: impl FnOnce(&mut Vec<Preset>) -> Result<(), Refusal>,
-    ) -> Result<Presets, Refusal> {
-        self.update(|presets| {
+    ) -> Result<Option<Arc<Presets>>, Refusal> {
+        self.try_update(|presets| {
             edit(&mut presets.presets)?;
             let list = std::mem::take(&mut presets.presets);
             presets.presets = valid(list).map_err(|e| Refusal(StatusCode::BAD_REQUEST, e))?;
@@ -182,9 +183,11 @@ async fn change(
     store: Arc<Store>,
     edit: impl FnOnce(&mut Vec<Preset>) -> Result<(), Refusal> + Send + 'static,
 ) -> Response {
-    let edited = storage::blocking(move || Ok(store.edit(edit))).await;
+    let shared = Arc::clone(&store);
+    let edited = storage::blocking(move || Ok(shared.edit(edit))).await;
     match edited {
-        Ok(Ok(presets)) => answer(&presets),
+        Ok(Ok(Some(presets))) => events::changed(answer(&presets), vec!["presets"]),
+        Ok(Ok(None)) => answer(&store.get()),
         Ok(Err(Refusal(status, error))) => refuse(status, &error),
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }

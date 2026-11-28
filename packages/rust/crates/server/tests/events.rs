@@ -31,7 +31,7 @@ async fn next_event(body: &mut Body) -> Value {
 }
 
 #[tokio::test]
-async fn a_write_that_succeeds_reaches_every_reader() {
+async fn a_write_that_changes_the_state_reaches_every_reader() {
     let app = router(&Options {
         web: Web::None,
         storage: None,
@@ -49,7 +49,9 @@ async fn a_write_that_succeeds_reaches_every_reader() {
 
     assert_eq!(put_rooms(&app, "{").await, StatusCode::BAD_REQUEST);
     assert_eq!(put_rooms(&app, r#"{"rooms":[]}"#).await, StatusCode::OK);
-    // The refused write sent nothing: the first event is the second write.
+    let room = r#"{"rooms":[{"name":"Desk"}]}"#;
+    assert_eq!(put_rooms(&app, room).await, StatusCode::OK);
+    // The refused write and the write that changed nothing sent nothing.
     assert_eq!(
         next_event(&mut body).await,
         json!({ "v": 1, "kind": "changed", "what": "rooms", "client": "tab-1" })

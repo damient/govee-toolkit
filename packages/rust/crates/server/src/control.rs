@@ -31,7 +31,7 @@ pub(crate) async fn status(
         handle.ensure_known().await?;
         let call = handle.resolve()?;
         let supported = Supported::of(call.spec(), call.mode());
-        let features = apply::features(&supported, call.spec());
+        let features = apply::features(&supported);
         Ok::<_, govee_toolkit::Error>((call.status().await?, supported, features))
     }
     .await;
@@ -52,7 +52,7 @@ pub(crate) async fn status(
                 if let Some(fields) = event.as_object_mut() {
                     fields.insert("id".to_owned(), json!(id));
                 }
-                events.publish("status", event, &headers);
+                events.publish("status", event, events::client(&headers));
             }
             Json(record).into_response()
         }

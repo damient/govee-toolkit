@@ -4,7 +4,6 @@ use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
-use govee_toolkit::codec::Device;
 use govee_toolkit::{
     Applied, Args, DeviceId, Devices, Drawing, Error, Filter, Outcome, Painting, Resolution,
     Supported, Verb,
@@ -13,30 +12,20 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::devices::{MODE, Sdk};
-use crate::events::Events;
+use crate::events::{self, Events};
 use crate::fault::failed;
 use crate::refuse;
 use crate::studio::Hex;
 
-pub(crate) fn features(supported: &Supported, spec: &Device) -> Value {
+pub(crate) fn features(supported: &Supported) -> Value {
     let segments = supported.segments.map(|segments| segments.zones);
     json!({
         "color": supported.color,
         "color_temp": supported.color_temp,
         "segments": segments,
         "gradient": segments.is_some() && supported.gradient,
-        "draw": supported.draw.map(|cells| draw(spec, cells)),
+        "draw": supported.draw.map(|cells| json!({ "cells": cells, "grid": supported.grid })),
     })
-}
-
-fn draw(spec: &Device, cells: usize) -> Value {
-    let grid = spec
-        .measurements
-        .extra
-        .get("segment_grid")
-        .and_then(|grid| serde_json::from_value::<[usize; 2]>(grid.clone()).ok())
-        .filter(|[columns, rows]| columns * rows == cells);
-    json!({ "cells": cells, "grid": grid })
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -161,13 +150,7 @@ pub(crate) async fn apply(
     if verbs.is_empty() && colors.is_none() {
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
     }
-    // A change that repaints every LED replaces the drawing.
-    let solid = verbs.iter().any(|verb| {
-        matches!(
-            verb,
-            Verb::Color(_) | Verb::ColorTemp(_) | Verb::Scene(_) | Verb::Segment(_)
-        )
-    });
+    let solid = verbs.iter().any(Verb::repaints);
     let applied = async {
         let govee = sdk.get().await?;
         let devices = govee.devices(Filter::ids(ids.clone()), Some(MODE)).await?;
@@ -214,7 +197,11 @@ pub(crate) async fn apply(
         .collect();
     if !taken.is_empty() {
         let drawing = effect.map(|drawing| json!(drawing.as_deref()));
-        events.publish("applied", applied_event(change, &taken, drawing), &headers);
+        events.publish(
+            "applied",
+            applied_event(change, &taken, drawing),
+            events::client(&headers),
+        );
     }
     Json(json!({ "devices": devices })).into_response()
 }

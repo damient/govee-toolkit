@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
-use crate::{refuse, storage};
+use crate::{events, refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 /// In characters.
@@ -65,14 +65,10 @@ impl Checked for Rooms {
 }
 
 impl Rooms {
-    fn forget(&mut self, ids: &[DeviceId]) -> bool {
-        let mut changed = false;
+    fn forget(&mut self, ids: &[DeviceId]) {
         for room in &mut self.rooms {
-            let before = room.devices.len();
             room.devices.retain(|id| !ids.contains(id));
-            changed |= room.devices.len() != before;
         }
-        changed
     }
 }
 
@@ -116,12 +112,13 @@ fn valid(rooms: Vec<Room>) -> Result<Vec<Room>, String> {
 pub(crate) type Store = JsonStore<Rooms>;
 
 impl Store {
-    pub(crate) fn forget(&self, ids: &[DeviceId]) -> io::Result<()> {
-        self.update(|rooms| {
+    /// Answers `true` when a room listed one of `ids`.
+    pub(crate) fn forget(&self, ids: &[DeviceId]) -> io::Result<bool> {
+        let changed = self.try_update(|rooms| {
             rooms.forget(ids);
             Ok::<_, io::Error>(())
         })?;
-        Ok(())
+        Ok(changed.is_some())
     }
 }
 
@@ -147,12 +144,12 @@ pub(crate) async fn put(State(store): State<Arc<Store>>, Json(body): Json<Put>) 
         },
         Err(error) => return refuse(StatusCode::BAD_REQUEST, &error),
     };
-    if rooms == store.get() {
+    if rooms == *store.get() {
         return answer(&rooms);
     }
     let kept = rooms.clone();
     match storage::blocking(move || store.set(Some(kept), false)).await {
-        Ok(()) => answer(&rooms),
+        Ok(()) => events::changed(answer(&rooms), vec!["rooms"]),
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }
@@ -205,10 +202,12 @@ mod tests {
             ],
             ..Rooms::default()
         };
-        assert!(rooms.forget(&[DeviceId::new("aa")]));
+        rooms.forget(&[DeviceId::new("aa")]);
         assert_eq!(rooms.rooms[0].devices, [DeviceId::new("BB")]);
         assert_eq!(rooms.rooms[1].devices, Vec::<DeviceId>::new());
-        assert!(!rooms.forget(&[DeviceId::new("CC")]));
+        let before = rooms.clone();
+        rooms.forget(&[DeviceId::new("CC")]);
+        assert_eq!(rooms, before);
     }
 
     #[test]

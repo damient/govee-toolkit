@@ -6,7 +6,7 @@ use std::convert::Infallible;
 use std::sync::Arc;
 
 use axum::extract::{Request, State};
-use axum::http::{HeaderMap, Method};
+use axum::http::HeaderMap;
 use axum::middleware::Next;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
@@ -39,12 +39,15 @@ impl Events {
         Self(broadcast::channel(CAPACITY).0)
     }
 
-    /// `client` comes from the headers of the request. With no reader, the
-    /// event goes nowhere.
-    pub(crate) fn publish(&self, kind: &str, event: Value, headers: &HeaderMap) {
-        let client = headers.get(CLIENT).and_then(|value| value.to_str().ok());
+    /// `client` is [`client`] of the request. With no reader, the event goes
+    /// nowhere.
+    pub(crate) fn publish(&self, kind: &str, event: Value, client: Option<&str>) {
         self.0.send(encode(kind, event, client)).ok();
     }
+}
+
+pub(crate) fn client(headers: &HeaderMap) -> Option<&str> {
+    headers.get(CLIENT).and_then(|value| value.to_str().ok())
 }
 
 fn encode(kind: &str, mut event: Value, client: Option<&str>) -> Arc<str> {
@@ -74,31 +77,28 @@ pub(crate) async fn stream(State(events): State<Events>) -> Response {
         .into_response()
 }
 
-/// What a successful write changed, by its path inside `/api`. `/apply`
-/// publishes its own event.
-fn area(method: &Method, path: &str) -> Option<&'static str> {
-    if method == Method::GET || method == Method::HEAD {
-        return None;
+/// A response extension: what the request wrote. `watch` publishes one
+/// `changed` event for each area.
+#[derive(Debug, Clone)]
+pub(crate) struct Changed(Vec<&'static str>);
+
+/// Mark `response` with the areas that the request wrote. An empty list
+/// publishes nothing.
+pub(crate) fn changed(mut response: Response, areas: Vec<&'static str>) -> Response {
+    if !areas.is_empty() {
+        response.extensions_mut().insert(Changed(areas));
     }
-    match path {
-        "/devices" => Some("devices"),
-        "/rooms" => Some("rooms"),
-        "/presets" => Some("presets"),
-        "/backup" | "/backup/restore" | "/reset" => Some("all"),
-        _ if path.starts_with("/presets/") => Some("presets"),
-        _ => None,
-    }
+    response
 }
 
-/// Publish `changed` after a write that succeeded.
 pub(crate) async fn watch(State(events): State<Events>, request: Request, next: Next) -> Response {
-    let Some(what) = area(request.method(), request.uri().path()) else {
-        return next.run(request).await;
-    };
-    let headers = request.headers().clone();
+    let client = request.headers().get(CLIENT).cloned();
     let response = next.run(request).await;
-    if response.status().is_success() {
-        events.publish("changed", json!({ "what": what }), &headers);
+    if let Some(Changed(areas)) = response.extensions().get::<Changed>() {
+        let client = client.as_ref().and_then(|value| value.to_str().ok());
+        for what in areas {
+            events.publish("changed", json!({ "what": what }), client);
+        }
     }
     response
 }

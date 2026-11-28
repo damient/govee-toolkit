@@ -36,7 +36,7 @@ pub(crate) async fn get(
     State(store): State<Arc<Store>>,
     Extension(desktop): Extension<Desktop>,
 ) -> Response {
-    answer(store.get().studio.settings, &desktop)
+    answer(store.get().studio.settings.clone(), &desktop)
 }
 
 pub(crate) async fn put(
@@ -47,7 +47,7 @@ pub(crate) async fn put(
     let Value::Object(changes) = body else {
         return refuse(StatusCode::BAD_REQUEST, "expected an object");
     };
-    let mut merged = match serde_json::to_value(store.get().studio.settings) {
+    let mut merged = match serde_json::to_value(&store.get().studio.settings) {
         Ok(Value::Object(current)) => current,
         _ => serde_json::Map::new(),
     };
@@ -58,7 +58,7 @@ pub(crate) async fn put(
     };
     let saved = storage::blocking(move || store.update(|studio| studio.studio.settings = prefs));
     match saved.await {
-        Ok(studio) => answer(studio.studio.settings, &desktop),
+        Ok(studio) => answer(studio.studio.settings.clone(), &desktop),
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }
