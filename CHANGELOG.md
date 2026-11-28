@@ -9,13 +9,14 @@ shipped.
 
 | Package | Changelog | Version |
 | ------- | --------- | ------- |
-| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.18.0 |
-| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.13.0 |
+| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.19.0 |
+| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.14.0 |
 | `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.5.0 |
-| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.1.0 |
-| `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.10.0 |
-| `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.9.0 |
-| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | unreleased |
+| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.2.0 |
+| `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.11.0 |
+| `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.10.0 |
+| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.2.0 |
+| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.1.0 |
 | `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.3.1 |
 
 ## Catalog
@@ -24,6 +25,13 @@ The catalog has no version of its own. A package embeds the catalog at
 build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
+
+### 2026-11-28
+
+#### Added
+
+- `devices/schema.yaml`: the SDK reads `measurements.segment_grid`, the
+  `[columns, rows]` of the `role: draw` cells, when its product is the count.
 
 ### 2026-11-25
 

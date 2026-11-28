@@ -7,6 +7,8 @@ releases apart and keeps
 [its own changelog](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.19.0] — 2026-11-28
+
 ### Added
 
 - `Verb::repaints()`: `true` for a verb that repaints every LED, which
@@ -29,10 +31,8 @@ releases apart and keeps
   `SceneParam` and `SceneType`.
 - `Error::Scenes` carries `scenes::Error`: codes `scene_list_missing`,
   `unknown_scene`, `ambiguous_scene` and `scene_fetch_failed`, among others.
-- `DeviceHandle::draw()` stores a `Drawing` of the LEDs through `role: draw`.
-  It takes a cell list, or spreads the zones of `Drawing::resolution` over
-  every LED. `Drawing::args` sets the other arguments by name. The device
-  keeps the drawing after the sender stops.
+- `DeviceHandle::draw()` stores a `Drawing` of the LEDs through `role: draw`:
+  a cell list, or zones spread over every LED. The device keeps it.
 - `Supported::draw`: the LED count of `role: draw`.
 - `Resolved::role_args()` reads supplied arguments under the types of the
   entry that claims a role.
@@ -49,23 +49,14 @@ releases apart and keeps
 
 ### Changed
 
-- A minor release can add a variant to a public enum and a field to a public
-  struct, also without `#[non_exhaustive]`. Write a `_` arm in a `match` on
-  an enum of the crate. See
-  [`docs/versioning.md`](../../docs/versioning.md#what-a-minor-release-can-add).
-- Breaking: `DeviceHandle::segment()` takes `role: segment_color_masked`
-  alone, on every mode. On `lan`, the H6022 and the H61A0 paint the 15 groups
-  of the mask in `ptReal`, and arm no channel, so the colors stay and
-  `devStatus` answers. `Resolution::Native` fails with
-  `native_zones_unreachable`: paint every LED with `DeviceHandle::draw()`, or
-  stream with `DeviceHandle::open_stream()`. Fewer zones than the groups of
-  the mask spread over those groups.
-- `DeviceHandle::segment()` sends the `segment_gradient` frame and the masked
-  frames in one `ptReal` datagram over `lan`. The firmware drops a command
-  that follows two others at once.
-- Breaking: `DeviceHandle::open_stream()` takes `role: segment_color` alone,
-  which only `lan` declares. On `ble` and `cloud` it fails with
-  `no_segment_command`. Paint those modes with `DeviceHandle::segment()`.
+- A minor release can add an enum variant or a struct field: write a `_` arm.
+  See [`docs/versioning.md`](../../docs/versioning.md#what-a-minor-release-can-add).
+- **Breaking:** `DeviceHandle::segment()` takes `role: segment_color_masked`
+  alone. `Resolution::Native` fails: use `draw()` or `open_stream()`.
+- `DeviceHandle::segment()` paints the 15 mask groups of the H6022 and the
+  H61A0 over `lan`, in one `ptReal` datagram. The colors stay.
+- **Breaking:** `DeviceHandle::open_stream()` takes `role: segment_color`
+  alone: `ble` and `cloud` fail with `no_segment_command`. Use `segment()`.
 - `DeviceHandle::gradient()` reaches `lan` on the H6022 and the H61A0,
   through the `ble` frame in `ptReal`.
 - `stream::reach()` and `describe` report what `segment()` reaches: the 15
@@ -78,12 +69,10 @@ releases apart and keeps
 
 ### Fixed
 
-- `segment()` arms no channel. A mode that declared `role: segment_enable`
-  and no `role: segment_color` got an arming frame and a settle wait before
-  each masked paint, against what `Segments::armed` states.
-- A `lan` scan reply from a tracked device counts as an answer for its
-  breaker. A device that answers a scan again is open to the next command,
-  and it no longer waits for the cooldown of `Degraded` or `Down`.
+- `segment()` arms no channel. A mode with `role: segment_enable` sent an
+  arming frame and a settle wait before each masked paint.
+- A `lan` scan reply counts as an answer for the breaker of the device: the
+  next command goes out with no `Degraded` or `Down` cooldown.
 
 ## [1.18.0] — 2026-11-23
 

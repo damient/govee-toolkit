@@ -4,6 +4,8 @@ Changes to `govee-toolkit` (Python), the binding over the Rust core in
 [`../rust`](../rust). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.11.0] — 2026-11-28
+
 ### Added
 
 - `fetch_scenes(sku)` stores the scene library of a model over `cloud`, and
@@ -16,11 +18,12 @@ Changes to `govee-toolkit` (Python), the binding over the Rust core in
 
 ### Changed
 
-- Breaking: `DeviceHandle.open_stream()` opens on `lan` alone. Another mode
+- **Breaking:** `DeviceHandle.open_stream()` opens on `lan` alone. Another mode
   fails with `no_segment_command`. Paint `ble` and `cloud` with `segment()`.
-- Breaking: `segment()` paints the 15 groups of the mask over `lan` on the
-  H6022 and the H61A0, in `ptReal`. It arms no channel, and the colors stay.
-  A native resolution fails with `native_zones_unreachable`: stream instead.
+- **Breaking:** `segment()` paints by mask. A native resolution fails with
+  `native_zones_unreachable`: stream instead.
+- `segment()` paints the 15 mask groups of the H6022 and the H61A0 over
+  `lan`, in `ptReal`. The colors stay.
 - The binding builds on PyO3 0.30.
 
 ## [1.10.0] — 2026-11-23
