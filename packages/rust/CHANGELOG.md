@@ -9,6 +9,10 @@ releases apart and keeps
 
 ### Added
 
+- `Verb::repaints()`: `true` for a verb that repaints every LED, which
+  replaces a drawing.
+- `Supported::grid`: `[columns, rows]` of the cells of `draw`, from
+  `measurements.segment_grid` of the device file.
 - A `payload:` reads `${frames}`: a list with the base64 of each frame the
   command builds. `ptReal` uses it to carry `ble` frames over `lan`.
 - `codec::frame::Token::Span` and `Token::SpanEnd`: a length field over the
