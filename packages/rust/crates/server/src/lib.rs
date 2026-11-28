@@ -13,6 +13,7 @@ mod control;
 mod devices;
 mod drawings;
 mod entries;
+mod events;
 mod fault;
 mod presets;
 mod reset;
@@ -105,6 +106,7 @@ fn routes(
         rooms: Arc::clone(&rooms),
         presets: Arc::clone(&presets),
     });
+    let events = events::Events::new();
     let api = Router::new()
         .route("/devices", get(devices::list).put(entries::put))
         .route("/devices/{id}/identify", post(devices::identify))
@@ -146,7 +148,13 @@ fn routes(
                 )
                 .route("/reset", post(reset::reset))
                 .with_state(backup),
-        );
+        )
+        .layer(middleware::from_fn_with_state(
+            events.clone(),
+            events::watch,
+        ))
+        .route("/events", get(events::stream).with_state(events.clone()))
+        .layer(Extension(events));
     let mut app = Router::new().nest("/api", api);
     match &options.web {
         Web::Embedded => {

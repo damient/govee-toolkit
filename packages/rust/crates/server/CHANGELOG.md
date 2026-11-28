@@ -6,6 +6,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `GET /api/events` streams server-sent events: `applied` after each
+  `POST /api/apply`, `changed` after a write to devices, rooms or presets.
+- `GET /api/devices/{id}/status` with `X-Studio-Share` also sends what it
+  read as a `status` event.
+- Home follows the changes that another Studio sends, on the same server: a
+  phone shows a light that the desktop turns off. Refresh updates every Studio.
 - `server` of `GET /api/settings` adds `desktop`, the version of the
   desktop app that runs the server or `null`, and `os`. `Options` takes
   `desktop`.

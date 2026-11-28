@@ -1,19 +1,27 @@
 use std::sync::Arc;
 
-use axum::Json;
 use axum::extract::{Path, State};
+use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
+use axum::{Extension, Json};
 use govee_toolkit::{DeviceId, Supported};
 use serde_json::json;
 
 use crate::apply;
 use crate::devices::{MODE, Sdk};
+use crate::events::{self, Events};
 use crate::fault::failed;
 
 /// `brightness_range` is `null` when the mode that answered has none. The first
 /// call for a device that no transport knows scans until the device answers.
-/// A device that does not answer gets `200` and `online: false`.
-pub(crate) async fn status(State(sdk): State<Arc<Sdk>>, Path(id): Path<String>) -> Response {
+/// A device that does not answer gets `200` and `online: false`. With the
+/// [`events::SHARE`] header, a device that answers also gets a `status` event.
+pub(crate) async fn status(
+    State(sdk): State<Arc<Sdk>>,
+    Extension(events): Extension<Events>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
     let govee = match sdk.get().await {
         Ok(govee) => govee,
         Err(error) => return failed(&error),
@@ -38,6 +46,14 @@ pub(crate) async fn status(State(sdk): State<Arc<Sdk>>, Path(id): Path<String>) 
                     "drawing".to_owned(),
                     sdk.drawings().get(&DeviceId::new(&id)),
                 );
+            }
+            if headers.contains_key(events::SHARE) {
+                let mut event = record.clone();
+                if let Some(fields) = event.as_object_mut() {
+                    fields.insert("id".to_owned(), json!(id));
+                    fields.insert("client".to_owned(), json!(events::client(&headers)));
+                }
+                events.publish("status", event);
             }
             Json(record).into_response()
         }

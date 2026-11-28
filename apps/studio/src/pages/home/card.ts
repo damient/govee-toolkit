@@ -168,10 +168,10 @@ export class HomeCard {
     return powerButton(this.name, press, true);
   }
 
-  /** Never rejects. */
-  read(): Promise<void> {
+  /** Never rejects. With `share`, the other pages get the state that the light answers. */
+  read(share = false): Promise<void> {
     this.slot.replaceChildren(statusMark(t("light.checking"), loading({ size: "s" })));
-    return status(this.found.id).then(
+    return status(this.found.id, share).then(
       (answer) => {
         this.settle(answer);
       },
@@ -253,7 +253,8 @@ export class HomeCard {
     this.events.changed();
   }
 
-  private settle(state: Status | null): void {
+  /** Show a state that the light answered, here or on another page. */
+  settle(state: Status | null): void {
     this.state = state;
     if (state !== null) this.drawing = state.drawing;
     this.draw();

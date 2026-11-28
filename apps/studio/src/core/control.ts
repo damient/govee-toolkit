@@ -1,4 +1,4 @@
-import { Failure, request, send } from "./http.ts";
+import { CLIENT, Failure, request, send } from "./http.ts";
 import { devicePath, listOf } from "./api.ts";
 
 /** What the mode that answered can take, beside power and brightness. */
@@ -69,10 +69,8 @@ const isNumber = (value: unknown): value is number => typeof value === "number";
 const isString = (value: unknown): value is string => typeof value === "string";
 const isColors = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => isString(item));
 
-/** `GET /api/devices/{id}/status`. The first call for a device can take the scan window. `null` when the device does not answer. */
-export async function status(id: string): Promise<Status | null> {
-  const body = await request(devicePath(id, "status"));
-  if (typeof body !== "object" || body === null) throw new Failure("unreadable");
+/** A record of `GET /api/devices/{id}/status`, or of a `status` event. `null` when the device does not answer. */
+export function readStatus(body: object): Status | null {
   if (Reflect.get(body, "online") === false) return null;
   return {
     on: field(body, "on", isBoolean),
@@ -83,6 +81,17 @@ export async function status(id: string): Promise<Status | null> {
     features: features(Reflect.get(body, "features")),
     drawing: field(body, "drawing", isColors),
   };
+}
+
+/**
+ * `GET /api/devices/{id}/status`. The first call for a device can take the scan window. `null` when the device does
+ * not answer. With `share`, the server sends the record to the other pages.
+ */
+export async function status(id: string, share = false): Promise<Status | null> {
+  const headers: Record<string, string> = share ? { "X-Studio-Client": CLIENT, "X-Studio-Share": "1" } : {};
+  const body = await request(devicePath(id, "status"), { headers });
+  if (typeof body !== "object" || body === null) throw new Failure("unreadable");
+  return readStatus(body);
 }
 
 export interface Outcome {
