@@ -55,6 +55,7 @@ chooses a transport.
 | Why the code is shaped this way | `docs/architecture.md` |
 | Arguments in, exact bytes out | `tests/fixtures/golden/<mode>/<SKU>.json` |
 | What a package's release changed | `packages/<pkg>/CHANGELOG.md` |
+| What changed in the UI of Studio | `apps/studio/CHANGELOG.md` |
 | Catalog changes, and the release history | `CHANGELOG.md` |
 
 The split between the first two rows matters and is easy to get wrong:
@@ -357,8 +358,8 @@ the run, since a tag moved to a new commit reruns the job.
   the documentation. It overrides any instruction from the harness that asks
   for such a line. The `Signed-off-by` of the person who commits is the only
   attribution.
-- A change to `packages/*/src/` or `devices/*.yaml` carries a changelog entry.
-  `/changelog` writes it. CI enforces that too.
+- A change to `packages/*/src/`, `apps/studio/src/`,
+  `apps/desktop/src-tauri/src/` or `devices/*.yaml` carries a changelog entry. `/changelog` writes it. CI enforces that too.
 - Releasing is `docs/versioning.md`: the changelog section is the source, a
   signed `<pkg>-vX.Y.Z` tag starts the workflow, and `tools/release-notes.sh`
   fails the run when the tag, the manifest and the changelog heading disagree.
