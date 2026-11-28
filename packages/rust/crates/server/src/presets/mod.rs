@@ -156,8 +156,6 @@ fn place(list: &[Preset], id: &str) -> Result<usize, Refusal> {
 }
 
 impl Store {
-    /// A failed check or write leaves the presets as they were. `None` when
-    /// the edit changes nothing.
     fn edit(
         &self,
         edit: impl FnOnce(&mut Vec<Preset>) -> Result<(), Refusal>,

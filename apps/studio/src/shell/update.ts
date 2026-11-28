@@ -34,13 +34,11 @@ function command(): HTMLElement {
   return pre;
 }
 
-/** The installer for the system of the server, or the site for another system. */
 function downloadUrl(update: Update): string {
   const file = FILES[update.os];
   return file === undefined ? site() : DOWNLOAD + file;
 }
 
-/** Show the newer release, with the download for this system or the command for govee-server. */
 export async function offer(update: Update): Promise<void> {
   const title = t("update.new.title", { version: update.latest });
   if (!update.desktop) {
@@ -63,7 +61,6 @@ export async function offer(update: Update): Promise<void> {
   if (download) open(downloadUrl(update));
 }
 
-/** Ask now, and answer in a modal: the newer release, the latest version already, or a failure. */
 export async function checkNow(): Promise<void> {
   const current = running()?.current ?? "?";
   let update: Update | null;
@@ -93,7 +90,6 @@ export async function checkNow(): Promise<void> {
   });
 }
 
-/** The line of Home that tells of a newer release. */
 export function updateAlert(update: Update): HTMLElement {
   const more = document.createElement("button");
   more.type = "button";

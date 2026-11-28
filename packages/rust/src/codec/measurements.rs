@@ -135,8 +135,7 @@ impl Ble {
 /// [`Measurements::resolution_changepoints`],
 /// [`Measurements::arm_settle_ms`], [`Measurements::status_settle_ms`],
 /// [`Ble::write_budget_hz`] and
-/// [`Ble::write_drain_ms`]. [`Supported::grid`](crate::Supported::grid)
-/// reads `segment_grid` from [`Measurements::extra`].
+/// [`Ble::write_drain_ms`].
 /// Everything else a device file records lands in [`Measurements::extra`],
 /// untouched.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]

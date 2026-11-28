@@ -83,10 +83,7 @@ export function readStatus(body: object): Status | null {
   };
 }
 
-/**
- * `GET /api/devices/{id}/status`. The first call for a device can take the scan window. `null` when the device does
- * not answer. With `share`, the server sends the record to the other pages.
- */
+/** `GET /api/devices/{id}/status`. The first call can take the scan window. `share` sends the record to the other pages. */
 export async function status(id: string, share = false): Promise<Status | null> {
   const headers: Record<string, string> = share ? { "X-Studio-Client": CLIENT, "X-Studio-Share": "1" } : {};
   const body = await request(devicePath(id, "status"), { headers });

@@ -24,20 +24,19 @@ pub(crate) trait Checked:
 {
     fn checked(self) -> Result<Self, String>;
 
-    /// The content of the file.
     fn parse(text: &str) -> Result<Self, String> {
         let value: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
         value.checked()
     }
 }
 
-/// A reader takes a snapshot and never waits on a file write.
 #[derive(Debug, Default)]
 pub(crate) struct JsonStore<T> {
     /// `None` keeps the content in memory alone.
     path: Option<PathBuf>,
     data: Mutex<Arc<T>>,
-    /// Held across a file write, so that two writes stay in order.
+    /// Held across a file write, so that writes stay in order and a reader
+    /// never waits on one.
     writer: Mutex<()>,
 }
 
@@ -76,9 +75,8 @@ impl<T: Checked> JsonStore<T> {
         Ok(())
     }
 
-    /// `change` works on a copy: an error from it or from the write leaves
-    /// the content as it was. Answers `None` when the copy is unchanged, and
-    /// then writes nothing.
+    /// `change` works on a copy: an error leaves the content as it was.
+    /// Answers `None`, and writes nothing, when the copy is unchanged.
     pub(crate) fn try_update<E: From<io::Error>>(
         &self,
         change: impl FnOnce(&mut T) -> Result<(), E>,
@@ -95,8 +93,7 @@ impl<T: Checked> JsonStore<T> {
         Ok(Some(self.get()))
     }
 
-    /// [`JsonStore::try_update`] for a change that cannot fail. Answers the
-    /// content after the change.
+    /// [`JsonStore::try_update`] for a change that cannot fail.
     pub(crate) fn update(&self, change: impl FnOnce(&mut T)) -> io::Result<Arc<T>> {
         let changed = self.try_update(|data| {
             change(data);

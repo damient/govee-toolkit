@@ -18,8 +18,7 @@ export interface Bar {
   busy(on: boolean): void;
 }
 
-/** `off` turns off the lights shown, `on` turns back on the lights that `off` turned off. */
-/** `on` turns back on the lights that the button turned off, `all` turns on every light shown that answers. */
+/** `off` turns off the lights shown, `on` turns them back on, `all` turns on every light shown that answers. */
 export type Action = "off" | "on" | "all" | null;
 
 export interface BarOptions {

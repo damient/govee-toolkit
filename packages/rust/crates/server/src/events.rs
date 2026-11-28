@@ -1,6 +1,4 @@
-//! `GET /api/events`: the changes that the server takes, as server-sent
-//! events, so that every open Studio shows them. Each event is one JSON
-//! object with `v` and `kind`.
+//! `GET /api/events`. The crate README describes each event.
 
 use std::convert::Infallible;
 use std::sync::Arc;
@@ -15,20 +13,16 @@ use serde_json::{Value, json};
 use tokio::sync::broadcast;
 use tokio::sync::broadcast::error::RecvError;
 
-/// The events that a slow reader can fall behind by. Past that, it gets
-/// `changed` over `all` and reads the state again.
+/// A reader that falls this many events behind gets `changed` over `all`.
 const CAPACITY: usize = 64;
 
 /// The value of `v`. Increase it on a change that an older Studio cannot read.
 const VERSION: u8 = 1;
 
-/// The request header that names the Studio tab that sends a request. The
-/// event of the request carries it back as `client`.
+/// Names the Studio tab of a request. Its event carries it back as `client`.
 pub(crate) const CLIENT: &str = "x-studio-client";
 
-/// The request header that asks `GET /api/devices/{id}/status` to send what
-/// it read to every reader. Studio sets it on a read that the user asks for:
-/// a read just after power on can still answer `on: false`.
+/// Asks the status route to publish what it read as a `status` event.
 pub(crate) const SHARE: &str = "x-studio-share";
 
 #[derive(Debug, Clone)]
@@ -39,8 +33,7 @@ impl Events {
         Self(broadcast::channel(CAPACITY).0)
     }
 
-    /// `client` is [`client`] of the request. With no reader, the event goes
-    /// nowhere.
+    /// With no reader, the event goes nowhere.
     pub(crate) fn publish(&self, kind: &str, event: Value, client: Option<&str>) {
         self.0.send(encode(kind, event, client)).ok();
     }
@@ -77,13 +70,10 @@ pub(crate) async fn stream(State(events): State<Events>) -> Response {
         .into_response()
 }
 
-/// A response extension: what the request wrote. `watch` publishes one
-/// `changed` event for each area.
+/// A response extension that [`watch`] publishes as one `changed` per area.
 #[derive(Debug, Clone)]
 pub(crate) struct Changed(Vec<&'static str>);
 
-/// Mark `response` with the areas that the request wrote. An empty list
-/// publishes nothing.
 pub(crate) fn changed(mut response: Response, areas: Vec<&'static str>) -> Response {
     if !areas.is_empty() {
         response.extensions_mut().insert(Changed(areas));

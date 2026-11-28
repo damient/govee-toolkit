@@ -556,9 +556,8 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # mode with no value gets no wait.
                         #
                         # `segment_grid` is `[columns, rows]` of the cells of
-                        # the `role: draw` entry, for a unit whose LEDs form a
-                        # grid. The product must equal the cell count, or the
-                        # SDK ignores it.
+                        # the `role: draw` entry. The SDK ignores a grid whose
+                        # product is not the cell count.
                         #
                         # `ble.write_budget_hz` is the sustained rate the `ble`
                         # transport paces its writes to, at or under the

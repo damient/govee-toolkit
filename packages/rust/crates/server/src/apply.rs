@@ -206,8 +206,6 @@ pub(crate) async fn apply(
     Json(json!({ "devices": devices })).into_response()
 }
 
-/// The fields of the request that the lights in `taken` took. `drawing` is
-/// `null` when a solid change replaces the drawing.
 fn applied_event(change: Value, taken: &[&DeviceId], drawing: Option<Value>) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,

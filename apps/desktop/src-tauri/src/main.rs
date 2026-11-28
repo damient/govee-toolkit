@@ -27,8 +27,6 @@ fn web() -> Web {
 #[cfg(target_os = "macos")]
 mod menu;
 
-/// A link with `target="_blank"` opens in the system browser. The webview
-/// opens no second window.
 fn open_outside(url: &Url) {
     if !matches!(url.scheme(), "http" | "https") {
         return;
