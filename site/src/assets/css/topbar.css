@@ -41,19 +41,19 @@
 /* On a page whose head draws the beam (the home page and the product
    pages), the bar sits over the beam, so it starts bare. The
    ground and the line arrive together, with `data-past-top`. */
-.has-beam .topbar {
+body:has(.aurora) .topbar {
   background: transparent;
   backdrop-filter: none;
   transition: background .35s ease;
 }
-.has-beam .topbar:not([data-past-top]) .topline { opacity: 0; }
-.has-beam .topbar[data-past-top] {
+body:has(.aurora) .topbar:not([data-past-top]) .topline { opacity: 0; }
+body:has(.aurora) .topbar[data-past-top] {
   background: var(--bar-bg);
   backdrop-filter: blur(14px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .topline, .has-beam .topbar { transition: none; }
+  .topline, body:has(.aurora) .topbar { transition: none; }
 }
 .topbar .shell { display: flex; align-items: center; gap: 24px; height: var(--bar-h); }
 .wordmark {
@@ -125,7 +125,7 @@
   }
   /* The panel hides the page, so the bar over it carries the same ground at
      full strength. The two read as one surface. */
-  .topbar[data-menu="open"], .has-beam .topbar[data-menu="open"] {
+  .topbar[data-menu="open"], body:has(.aurora) .topbar[data-menu="open"] {
     background: var(--ink);
     backdrop-filter: none;
   }

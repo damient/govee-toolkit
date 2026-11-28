@@ -54,19 +54,26 @@ export function tabsExtension(): MarkedExtension {
         if (!isTabs(token)) return false;
         const { group, panes } = token;
         count += 1;
-        const id = (pane: Pane) => `${group}-${count}-${slugify(pane.label)}`;
-        const buttons = panes
-          .map((pane, i) => `<button type="button" role="tab" id="tab-${id(pane)}" aria-controls="pane-${id(pane)}"`
-            + ` data-tab="${escapeAttr(slugify(pane.label))}" aria-selected="${i === 0}" tabindex="${i === 0 ? "0" : "-1"}">`
-            + `${escapeHtml(pane.label)}</button>`)
-          .join("");
-        const bodies = panes
-          .map((pane, i) => `<div class="tab-pane" role="tabpanel" id="pane-${id(pane)}" aria-labelledby="tab-${id(pane)}"`
-            + ` data-tab="${escapeAttr(slugify(pane.label))}"${i === 0 ? "" : " hidden"}>\n${this.parser.parse(pane.tokens)}</div>`)
-          .join("\n");
-        return `<div class="choice" data-tabs="${escapeAttr(group)}">\n`
-          + `<div class="tabs" role="tablist" aria-label="${escapeAttr(group.charAt(0).toUpperCase() + group.slice(1))}">${buttons}</div>\n${bodies}\n</div>\n`;
+        const label = group.charAt(0).toUpperCase() + group.slice(1);
+        return tabList(group, label, `${group}-${count}`, panes.map((pane) => [pane.label, this.parser.parse(pane.tokens)]));
       },
     }],
   };
+}
+
+/** The markup that `choices.ts` wires, one button and one pane per entry.
+ * `prefix` keeps the identifiers unique inside the page. */
+export function tabList(group: string, label: string, prefix: string, panes: [name: string, html: string][], klass = ""): string {
+  const tabs = panes.map(([name, html]) => ({ name, html, slug: slugify(name), id: `${prefix}-${slugify(name)}` }));
+  const buttons = tabs
+    .map((tab, i) => `<button type="button" role="tab" id="tab-${tab.id}" aria-controls="pane-${tab.id}"`
+      + ` data-tab="${escapeAttr(tab.slug)}" aria-selected="${i === 0}" tabindex="${i === 0 ? "0" : "-1"}">`
+      + `${escapeHtml(tab.name)}</button>`)
+    .join("");
+  const bodies = tabs
+    .map((tab, i) => `<div class="tab-pane" role="tabpanel" id="pane-${tab.id}" aria-labelledby="tab-${tab.id}"`
+      + ` data-tab="${escapeAttr(tab.slug)}"${i === 0 ? "" : " hidden"}>\n${tab.html}</div>`)
+    .join("\n");
+  return `<div class="choice${klass === "" ? "" : ` ${klass}`}" data-tabs="${escapeAttr(group)}">\n`
+    + `<div class="tabs" role="tablist" aria-label="${escapeAttr(label)}">${buttons}</div>\n${bodies}\n</div>\n`;
 }

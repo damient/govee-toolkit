@@ -26,7 +26,6 @@ export interface Frame {
   /** `src/layout.html`, with its strings in the language. */
   layout: string;
   css: string;
-  docsHome: string;
   vars: Record<string, string>;
 }
 
@@ -77,11 +76,9 @@ export async function emit(
   await writeFile(file, html);
 }
 
-// Docs pages light the Developers link: the guides and the reference serve the SDK.
 function topNav(current: string, t: T): string {
-  const here = current === "docs" ? "developers" : current;
   const link = (url: string, key: string, label: string) => {
-    const on = key === here ? ' aria-current="page"' : "";
+    const on = key === current ? ' aria-current="page"' : "";
     return `<a href="${base}${url}"${on}>${label}</a>`;
   };
   return [

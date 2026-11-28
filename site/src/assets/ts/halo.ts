@@ -3,8 +3,7 @@
 // elements keep their neutral ring.
 const hover = (): boolean => matchMedia("(hover: hover)").matches;
 
-const place = (element: HTMLElement, event: PointerEvent): void => {
-  const box = element.getBoundingClientRect();
+const move = (element: HTMLElement, event: PointerEvent, box: DOMRect): void => {
   element.style.setProperty("--mx", `${event.clientX - box.left}px`);
   element.style.setProperty("--my", `${event.clientY - box.top}px`);
 };
@@ -20,7 +19,13 @@ export function halo(grid: HTMLElement): void {
   if (!hover()) return;
   const cards = [...grid.children].filter((card): card is HTMLElement => card instanceof HTMLElement);
   grid.addEventListener("pointermove", (event) => {
-    for (const card of cards) place(card, event);
+    // Read every box before the first write: a write between two reads forces
+    // one style recalc per card.
+    const boxes = cards.map((card) => card.getBoundingClientRect());
+    cards.forEach((card, i) => {
+      const box = boxes[i];
+      if (box) move(card, event, box);
+    });
   });
   grid.addEventListener("pointerleave", () => {
     for (const card of cards) clear(card);
@@ -31,7 +36,7 @@ export function halo(grid: HTMLElement): void {
 export function glow(button: HTMLElement): void {
   if (!hover()) return;
   button.addEventListener("pointermove", (event) => {
-    place(button, event);
+    move(button, event, button.getBoundingClientRect());
   });
   button.addEventListener("pointerleave", () => {
     clear(button);

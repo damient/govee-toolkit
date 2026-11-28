@@ -4,19 +4,20 @@
 
 import type { T } from "./locales.ts";
 
-// [channel, string key, data key, start value]
-const FADERS: [number, string, string, number][] = [
-  [1, "desk.dimmer", "dim", 210],
-  [2, "desk.mode", "mode", 0],
-  [3, "desk.white", "white", 0],
-  [4, "desk.red", "r", 255],
-  [5, "desk.green", "g", 61],
-  [6, "desk.blue", "b", 0],
+// [string key, data key, start value], in channel order.
+const FADERS: [string, string, number][] = [
+  ["desk.dimmer", "dim", 210],
+  ["desk.mode", "mode", 0],
+  ["desk.white", "white", 0],
+  ["desk.red", "r", 255],
+  ["desk.green", "g", 61],
+  ["desk.blue", "b", 0],
 ];
 
 /** The desk markup. The faders are `<input type="range">`, 0 to 255 as on the wire. */
 export function deskHtml(t: T): string {
-  const faders = FADERS.map(([channel, label, key, value]) => {
+  const faders = FADERS.map(([label, key, value], i) => {
+    const channel = i + 1;
     const name = t(label);
     return `<div class="fader ${key}">`
     + `<b aria-hidden="true">${channel}</b>`
