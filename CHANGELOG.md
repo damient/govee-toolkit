@@ -17,7 +17,7 @@ shipped.
 | `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.10.0 |
 | Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.2.0 |
 | Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.1.0 |
-| `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.3.1 |
+| `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.4.0 |
 
 ## Catalog
 
