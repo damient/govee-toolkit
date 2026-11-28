@@ -111,11 +111,6 @@ assistant the device catalog and the controls: scan, status, power,
 brightness, color, segments and scenes. [MCP server]({{base}}docs/mcp/) explains the
 setup.
 
-## Does it work with Home Assistant, Homebridge or Matter? <!-- menu: Home Assistant, Matter -->
-
-Next on the roadmap: Home Assistant, Homebridge and Matter. [The roadmap]({{repo}}/blob/main/docs/roadmap.md) follows what
-people ask for.
-
 ## My light does not answer. What do I check? <!-- menu: Troubleshooting -->
 
 Check these first:

@@ -137,7 +137,7 @@ Full text: <https://developercertificate.org/>.
 | `packages/rust/` | The protocol core, and the reference implementation |
 | `packages/` | SDKs (python, node) plus the DMX bridge |
 | `apps/` | The web UI of Studio, which `govee-server` embeds, and its Tauri desktop app, released as installers on GitHub |
-| `integrations/` | Matter bridge, Home Assistant, Homebridge |
+| `integrations/` | The MCP server |
 | `tools/` | Local CI mirror and pointers to the development tools |
 | `tests/fixtures/` | Real UDP / BLE captures per SKU, and the conformance vectors |
 

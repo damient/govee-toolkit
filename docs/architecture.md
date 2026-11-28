@@ -148,12 +148,11 @@ read once and the bytes go over the mode the values were read for.
   in one prebuilt addon per platform. The runners build Linux and Windows on
   `x86_64` and `aarch64`, and macOS on `aarch64`. A thin TypeScript layer over
   the addon carries the asynchronous iterators and the disposer, which an addon
-  cannot declare. It serves the MCP server and the Homebridge plugin.
+  cannot declare. It serves the MCP server.
 - **Python**: `PyO3` / `maturin`, in `packages/python`: the facade as an
   `asyncio` API, in `abi3` wheels. The runners build Linux, macOS and Windows on
   `x86_64` and `aarch64`; containers cross-build the Linux `armv7`, musl
-  `x86_64`, musl `aarch64` and musl `armv7` wheels. It serves the Home Assistant
-  component, which runs on the last four.
+  `x86_64`, musl `aarch64` and musl `armv7` wheels.
 
 Each surface states the default of an optional parameter in its own
 signature: the Python stub, an `@param [name=value]` line of the Node doc
