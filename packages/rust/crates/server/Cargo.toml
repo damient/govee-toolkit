@@ -30,6 +30,7 @@ axum = { version = "0.8", default-features = false, features = [
   "tokio",
 ] }
 clap = { version = "4", features = ["derive"] }
+futures-util = { version = "0.3", default-features = false }
 govee-toolkit = { path = "../..", version = "1.18", default-features = false }
 mime_guess = "2"
 serde = { version = "1", features = ["derive"] }

@@ -36,6 +36,9 @@ export async function request(path: string, init: RequestInit = {}): Promise<unk
   return body;
 }
 
+/** The ID of this page. The server puts it in the `client` of the event of a write that the page sends. */
+export const CLIENT = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
 export function send(path: string, method: string, body: string): Promise<unknown> {
-  return request(path, { method, headers: { "Content-Type": "application/json" }, body });
+  return request(path, { method, headers: { "Content-Type": "application/json", "X-Studio-Client": CLIENT }, body });
 }

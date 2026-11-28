@@ -73,6 +73,14 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   - Every change goes through `/api/apply`. A change goes to the light at
     once, with one request in flight at most (`core/latest.ts`). A change to
     a light that is off turns it on in the same request.
+  - Home reads `/api/events` (`core/events.ts`), so a change that another
+    Studio sends to the same server shows on the cards. A write to the
+    lights or the rooms reads Home again. Each write carries
+    `X-Studio-Client`, so that a page skips its own events. The Refresh
+    button sends `X-Studio-Share`, so the state that it reads shows on every
+    page. A read when a card opens does not: just after power on, a light
+    can still answer `on: false`. The open panel does not follow these
+    events.
   - A card after the lights opens the setup. With no light, Home shows a
     welcome card that opens the setup. Settings also opens the setup.
 - A click on a light that answers opens its panel (`panel/`), on the right of

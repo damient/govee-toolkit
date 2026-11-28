@@ -2,6 +2,7 @@ import "./home.css";
 import { ALL, type BarOptions, bar } from "./bar.ts";
 import { type Found, type Room, devices, rooms } from "../../core/api.ts";
 import { apply } from "../../core/control.ts";
+import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
 import { HomeCard } from "./card.ts";
 import { explain, t } from "../../core/i18n.ts";
@@ -77,7 +78,7 @@ function together(cards: HomeCard[], shown: () => HomeCard[], box: HTMLElement):
   );
   return {
     async refresh() {
-      await Promise.all(cards.map((card) => card.read()));
+      await Promise.all(cards.map((card) => card.read(true)));
     },
     level: () => meanLevel(shown()),
     dim: send,
@@ -134,14 +135,29 @@ function newer(grid: HTMLElement): void {
   window.addEventListener(AVAILABLE, later);
 }
 
-function board(box: HTMLElement, lights: Found[], list: Room[]): void {
+/** Show on the cards a change that another page sent. */
+function follow(cards: HomeCard[], event: Applied): void {
+  for (const card of cards.filter((item) => event.ids.includes(item.found.id))) {
+    if (card.snapshot() === null) {
+      void card.read();
+      continue;
+    }
+    if (event.power !== undefined) card.update({ on: event.power });
+    if (event.brightness !== undefined) card.update({ brightness: event.brightness });
+    if (event.color !== undefined) card.update({ color: event.color, kelvin: 0 });
+    if (event.colorTemp !== undefined) card.update({ kelvin: event.colorTemp });
+    if (event.drawing !== undefined) card.drawn(event.drawing);
+  }
+}
+
+/** Fill `cards`, which `follow` reads. */
+function board(box: HTMLElement, lights: Found[], list: Room[], cards: HomeCard[]): void {
   const room = readLocal("home.room", [ALL, ...list.map((item) => item.id)], ALL);
   const grid = document.createElement("div");
   grid.className = "light-grid";
   const none = document.createElement("p");
   none.className = "home-none";
   none.textContent = t("home.none");
-  const cards: HomeCard[] = [];
   const shown = (): HomeCard[] => cards.filter((card) => card.node.hidden !== true);
 
   const refresh = (): void => {
@@ -189,20 +205,32 @@ export function home(view: HTMLElement): void {
   // The answer can come after a move to another page: it then fills a detached box.
   const box = document.createElement("div");
   box.className = "home";
-  box.append(loading({ block: true }));
   view.append(box);
-  Promise.all([devices(), rooms()]).then(
-    ([lights, list]) => {
-      if (!box.isConnected) return;
-      box.replaceChildren();
-      if (lights.length > 0) board(box, lights, list);
-      else {
-        box.remove();
-        welcome(view);
-      }
-    },
-    (failure: unknown) => {
-      box.replaceChildren(alert({ tone: "error", title: explain(failure) }));
-    },
-  );
+  const cards: HomeCard[] = [];
+  const load = (): void => {
+    box.replaceChildren(loading({ block: true }));
+    Promise.all([devices(), rooms()]).then(
+      ([lights, list]) => {
+        if (!box.isConnected) return;
+        box.replaceChildren();
+        cards.length = 0;
+        if (lights.length > 0) board(box, lights, list, cards);
+        else {
+          stop();
+          box.remove();
+          welcome(view);
+        }
+      },
+      (failure: unknown) => {
+        box.replaceChildren(alert({ tone: "error", title: explain(failure) }));
+      },
+    );
+  };
+  const stop = listen((event) => {
+    if (!box.isConnected) stop();
+    else if (event.kind === "applied") follow(cards, event);
+    else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
+    else if (event.what !== "presets") load();
+  });
+  load();
 }

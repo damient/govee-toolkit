@@ -1,18 +1,19 @@
 use std::sync::Arc;
 
-use axum::Json;
 use axum::extract::State;
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
+use axum::{Extension, Json};
 use govee_toolkit::codec::Device;
 use govee_toolkit::{
     Applied, Args, DeviceId, Devices, Drawing, Error, Filter, Outcome, Painting, Resolution,
     Supported, Verb,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::devices::{MODE, Sdk};
+use crate::events::{self, Events};
 use crate::fault::failed;
 use crate::refuse;
 use crate::studio::Hex;
@@ -38,14 +39,14 @@ fn draw(spec: &Device, cells: usize) -> Value {
     json!({ "cells": cells, "grid": grid })
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(untagged)]
 pub(crate) enum Zones {
     Listed(Listed),
     Every(Every),
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Listed {
     /// Zero-based.
@@ -53,7 +54,7 @@ pub(crate) struct Listed {
     color: Hex,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Every {
     /// As many as `features.segments`.
@@ -89,7 +90,7 @@ impl Zones {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Apply {
     ids: Vec<String>,
@@ -135,7 +136,12 @@ fn outcome(id: &DeviceId, error: Option<&Error>) -> Value {
 
 /// One outcome per device, in the order of `ids`. When a device fails, the
 /// others go ahead.
-pub(crate) async fn apply(State(sdk): State<Arc<Sdk>>, Json(mut body): Json<Apply>) -> Response {
+pub(crate) async fn apply(
+    State(sdk): State<Arc<Sdk>>,
+    Extension(events): Extension<Events>,
+    headers: HeaderMap,
+    Json(mut body): Json<Apply>,
+) -> Response {
     if body.ids.is_empty() {
         return refuse(StatusCode::BAD_REQUEST, "`ids` is empty");
     }
@@ -150,6 +156,7 @@ pub(crate) async fn apply(State(sdk): State<Arc<Sdk>>, Json(mut body): Json<Appl
     let colors: Option<Vec<[u8; 3]>> = drawing
         .as_ref()
         .map(|draw| draw.iter().map(Hex::rgb).collect());
+    let change = serde_json::to_value(&body).unwrap_or(Value::Null);
     let verbs = body.verbs();
     if verbs.is_empty() && colors.is_none() {
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
@@ -197,7 +204,43 @@ pub(crate) async fn apply(State(sdk): State<Arc<Sdk>>, Json(mut body): Json<Appl
             outcome(id, error)
         })
         .collect();
+    let taken: Vec<&DeviceId> = ids
+        .iter()
+        .filter(|id| !errors.iter().any(|(failed, _)| failed == id))
+        .collect();
+    if !taken.is_empty() {
+        let drawing = match drawing {
+            Some(drawing) => Some(json!(&*drawing)),
+            None if solid => Some(Value::Null),
+            None => None,
+        };
+        events.publish("applied", applied_event(change, &taken, drawing, &headers));
+    }
     Json(json!({ "devices": devices })).into_response()
+}
+
+/// The fields of the request that the lights in `taken` took. `drawing` is
+/// `null` when a solid change replaces the drawing.
+fn applied_event(
+    change: Value,
+    taken: &[&DeviceId],
+    drawing: Option<Value>,
+    headers: &HeaderMap,
+) -> Value {
+    let mut fields = match change {
+        Value::Object(fields) => fields,
+        _ => serde_json::Map::new(),
+    };
+    fields.retain(|_, value| !value.is_null());
+    fields.insert(
+        "ids".to_owned(),
+        json!(taken.iter().map(ToString::to_string).collect::<Vec<_>>()),
+    );
+    if let Some(drawing) = drawing {
+        fields.insert("drawing".to_owned(), drawing);
+    }
+    fields.insert("client".to_owned(), json!(events::client(headers)));
+    Value::Object(fields)
 }
 
 /// A member that failed a verb gets `Ok`: `applied` holds its failure.
