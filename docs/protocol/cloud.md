@@ -1,6 +1,6 @@
 # Govee Cloud API (`cloud` mode)
 
-`cloud` is one of the three modes a user can enable per device — see
+`cloud` is one of the three modes a user can enable per device: see
 [`../modes.md`](../modes.md). It is opt-in and never enabled implicitly.
 
 It reaches a device from anywhere, at the cost of an internet round-trip: high
@@ -59,7 +59,7 @@ This API does not carry a command name. It names a **capability**, an
 }
 ```
 
-The device files hold those names, under the `cloud:` command table — see
+The device files hold those names, under the `cloud:` command table: see
 [`../../devices/schema.yaml`](../../devices/schema.yaml). The SDK builds the
 capability object from the file and wraps it in the request; no capability name
 is written in code.
@@ -175,3 +175,26 @@ Three limits hold here:
   you repeat it.
 
 <!-- TODO: detailed per-capability table, mode by mode -->
+
+## 7. The scene library
+
+The scene library is a separate endpoint. It is not part of the API in §2,
+and no mode sends a command through it. `govee scenes fetch` reads it once
+per model and stores the answer in the cache. A scene then goes out over
+`ble` or `lan` ([`ble.md`](ble.md) 6.5).
+
+| Method | URL |
+| ------ | --- |
+| GET | `https://app2.govee.com/appsku/v1/light-effect-libraries?sku=<SKU>` |
+
+- **No account and no API key.** The request carries neither.
+- **The `AppVersion` header is necessary.** Without it, the answer is an
+  empty list. The values `5.6.01`, `7.0.0` and `7.6.20` gave the same answer.
+- **The answer** is `data.categories[]`. Each category has a
+  `categoryName` and `scenes[]`. Each scene has a `sceneName` and
+  `lightEffects[]`, one entry per variant of the scene.
+- **Each variant** gives a `sceneCode` (16 bits), a `sceneType` and a
+  `scenceParam` in base64. `scence` is the library's own spelling. An empty
+  `scenceParam` is a scene that the firmware stores.
+- **`specialEffect[]`** can replace the parameters for some models. An entry
+  whose `supportSku` lists the model wins over the shared `scenceParam`.

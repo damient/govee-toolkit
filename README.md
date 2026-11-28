@@ -64,7 +64,11 @@ An MCP server, `govee-toolkit-mcp`, lets an AI assistant on your machine read
 the device catalog and drive the lights. See
 [the MCP guide](https://gvetk.com/docs/mcp/).
 
-Next come a desktop app, then Home Assistant, Homebridge and Matter.
+Studio controls the lights from a window: the desktop app on Windows and
+macOS, or `govee-server` in a browser. See
+[`apps/studio/README.md`](apps/studio/README.md).
+
+Next come Home Assistant, Homebridge and Matter.
 [`docs/roadmap.md`](docs/roadmap.md) tracks the order.
 
 ## Contributing
