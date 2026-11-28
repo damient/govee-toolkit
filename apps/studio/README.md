@@ -114,7 +114,8 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   - The refresh button reads the status of every light again.
   - The power button turns off the lights shown that are on, then turns back
     on these lights only. Studio keeps that list until a reload, or until
-    the user turns a light on from its card or its panel.
+    the user turns a light on from its card or its panel. With no light on
+    and no such list, it turns on every light shown that answers.
 - `/setup` has no entry in the navigation. Its first step shows the
   lights of `config.yaml` at once (`/api/devices`), and runs a `lan` scan
   in the background (`/api/scan`). It shows one card per light

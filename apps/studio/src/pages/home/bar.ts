@@ -19,7 +19,8 @@ export interface Bar {
 }
 
 /** `off` turns off the lights shown, `on` turns back on the lights that `off` turned off. */
-export type Action = "off" | "on" | null;
+/** `on` turns back on the lights that the button turned off, `all` turns on every light shown that answers. */
+export type Action = "off" | "on" | "all" | null;
 
 export interface BarOptions {
   rooms: Room[];
@@ -77,7 +78,7 @@ function powerButton(click: () => void): { button: HTMLButtonElement; set: (acti
   button.addEventListener("click", click);
   const tip = tooltip(button, t("home.power.off"));
   const set = (action: Action): void => {
-    const label = t(action === "on" ? "home.power.on" : "home.power.off");
+    const label = t(action === "on" ? "home.power.on" : action === "all" ? "home.power.all" : "home.power.off");
     button.disabled = action === null;
     // Cyan while it turns lights off: some of them are on.
     button.setAttribute("aria-pressed", String(action === "off"));

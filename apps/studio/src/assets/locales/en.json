@@ -77,6 +77,7 @@
   "home.add": "Add a light",
   "home.power.on": "Turn back on the lights you turned off",
   "home.power.off": "Turn off the lights shown",
+  "home.power.all": "Turn on the lights shown",
   "home.none": "No light matches.",
   "home.light.on": "Turn on {name}",
   "home.light.off": "Turn off {name}",

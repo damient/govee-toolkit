@@ -13,6 +13,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - Studio checks for a new release once a day, from the `server-v` tags of
   the repository, and shows it on Home. Settings > Updates checks at once.
   Settings > Reset can reset the presets.
+- On Home, with no light on, the power button turns on every light shown
+  that answers.
 - `POST /api/apply` takes `scene`: a name or a code of the scene library
   that `govee scenes fetch <SKU>` caches for each model.
 - `POST /api/apply` takes `draw`: one color per LED, stored on the device
