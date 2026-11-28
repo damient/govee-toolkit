@@ -13,7 +13,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::devices::Sdk;
-use crate::rooms::NAME_MAX;
+use crate::store::NAME_MAX;
 use crate::{refuse, refuse_io, storage};
 
 #[derive(Debug, Default, Deserialize)]

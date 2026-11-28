@@ -10,13 +10,12 @@ use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::store::{Checked, JsonStore};
+use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
 use crate::studio::Hex;
 use crate::{refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 const PRESETS: usize = 256;
-const NAME_MAX: usize = 64;
 const SKU_MAX: usize = 32;
 /// More than the LED count of a device file.
 const CELLS_MAX: usize = 1024;
@@ -79,11 +78,7 @@ fn valid(presets: Vec<Preset>) -> Result<Vec<Preset>, String> {
     if presets.len() > PRESETS {
         return Err(format!("there are more than {PRESETS} presets"));
     }
-    let mut next = presets
-        .iter()
-        .filter_map(|preset| preset.id.strip_prefix("preset-")?.parse::<u64>().ok())
-        .max()
-        .unwrap_or(0);
+    let mut next = last_id(presets.iter().map(|preset| preset.id.as_str()), "preset-");
     let mut out: Vec<Preset> = Vec::with_capacity(presets.len());
     for mut preset in presets {
         let name = preset.name.trim().to_owned();
@@ -141,7 +136,24 @@ fn look(preset: &Preset, name: &str) -> Result<(), String> {
 
 pub(crate) type Store = JsonStore<Presets>;
 
-type Refusal = (StatusCode, String);
+#[derive(Debug)]
+struct Refusal(StatusCode, String);
+
+impl From<std::io::Error> for Refusal {
+    fn from(error: std::io::Error) -> Self {
+        Self(StatusCode::INTERNAL_SERVER_ERROR, error.to_string())
+    }
+}
+
+fn missing(id: &str) -> Refusal {
+    Refusal(StatusCode::NOT_FOUND, format!("there is no preset `{id}`"))
+}
+
+fn place(list: &[Preset], id: &str) -> Result<usize, Refusal> {
+    list.iter()
+        .position(|preset| preset.id == id)
+        .ok_or_else(|| missing(id))
+}
 
 impl Store {
     /// A failed check or write leaves the presets as they were.
@@ -149,24 +161,13 @@ impl Store {
         &self,
         edit: impl FnOnce(&mut Vec<Preset>) -> Result<(), Refusal>,
     ) -> Result<Presets, Refusal> {
-        let mut data = self.lock();
-        let mut list = data.presets.clone();
-        edit(&mut list)?;
-        let presets = Presets {
-            presets: valid(list).map_err(|e| (StatusCode::BAD_REQUEST, e))?,
-            ..Presets::default()
-        };
-        self.write(Some(&presets), false)
-            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
-        *data = presets.clone();
-        Ok(presets)
+        self.update(|presets| {
+            edit(&mut presets.presets)?;
+            let list = std::mem::take(&mut presets.presets);
+            presets.presets = valid(list).map_err(|e| Refusal(StatusCode::BAD_REQUEST, e))?;
+            Ok(())
+        })
     }
-}
-
-fn place(list: &[Preset], id: &str) -> Result<usize, Refusal> {
-    list.iter()
-        .position(|preset| preset.id == id)
-        .ok_or_else(|| (StatusCode::NOT_FOUND, format!("there is no preset `{id}`")))
 }
 
 fn answer(presets: &Presets) -> Response {
@@ -184,7 +185,7 @@ async fn change(
     let edited = storage::blocking(move || Ok(store.edit(edit))).await;
     match edited {
         Ok(Ok(presets)) => answer(&presets),
-        Ok(Err((status, error))) => refuse(status, &error),
+        Ok(Err(Refusal(status, error))) => refuse(status, &error),
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }
@@ -207,11 +208,12 @@ pub(crate) async fn replace(
     Json(mut preset): Json<Preset>,
 ) -> Response {
     change(store, move |list| {
-        let at = place(list, &id)?;
+        let slot = list
+            .iter_mut()
+            .find(|kept| kept.id == id)
+            .ok_or_else(|| missing(&id))?;
         preset.id = id;
-        if let Some(slot) = list.get_mut(at) {
-            *slot = preset;
-        }
+        *slot = preset;
         Ok(())
     })
     .await

@@ -51,9 +51,8 @@ pub(crate) async fn status(
                 let mut event = record.clone();
                 if let Some(fields) = event.as_object_mut() {
                     fields.insert("id".to_owned(), json!(id));
-                    fields.insert("client".to_owned(), json!(events::client(&headers)));
                 }
-                events.publish("status", event);
+                events.publish("status", event, &headers);
             }
             Json(record).into_response()
         }

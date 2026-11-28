@@ -11,24 +11,24 @@ use crate::studio::Hex;
 
 /// Lost when the server stops, and stale after another controller draws.
 #[derive(Debug, Default)]
-pub(crate) struct Drawings(Mutex<HashMap<String, Arc<[Hex]>>>);
+pub(crate) struct Drawings(Mutex<HashMap<DeviceId, Arc<[Hex]>>>);
 
 impl Drawings {
     pub(crate) fn set(&self, id: &DeviceId, colors: &Arc<[Hex]>) {
-        self.lock().insert(id.to_string(), Arc::clone(colors));
+        self.lock().insert(id.clone(), Arc::clone(colors));
     }
 
     pub(crate) fn clear(&self, id: &DeviceId) {
-        self.lock().remove(&id.to_string());
+        self.lock().remove(id);
     }
 
     pub(crate) fn get(&self, id: &DeviceId) -> Value {
         self.lock()
-            .get(&id.to_string())
+            .get(id)
             .map_or(Value::Null, |colors| json!(&colors[..]))
     }
 
-    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, Arc<[Hex]>>> {
+    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<DeviceId, Arc<[Hex]>>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }

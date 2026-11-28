@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::devices::{MODE, Sdk};
-use crate::events::{self, Events};
+use crate::events::Events;
 use crate::fault::failed;
 use crate::refuse;
 use crate::studio::Hex;
@@ -187,6 +187,13 @@ pub(crate) async fn apply(
         .iter()
         .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
     let errors: Vec<(&DeviceId, &Error)> = applied.failures().chain(drawn).collect();
+    // `Some(None)`: a solid change replaces the drawing.
+    let effect: Option<Option<Arc<[Hex]>>> = match (drawing, solid) {
+        (Some(drawing), _) => Some(Some(drawing)),
+        (None, true) => Some(None),
+        (None, false) => None,
+    };
+    let mut taken: Vec<&DeviceId> = Vec::new();
     let devices: Vec<Value> = ids
         .iter()
         .map(|id| {
@@ -195,38 +202,26 @@ pub(crate) async fn apply(
                 .find(|(failed, _)| *failed == id)
                 .map(|(_, error)| *error);
             if error.is_none() {
-                match &drawing {
-                    Some(drawing) => sdk.drawings().set(id, drawing),
-                    None if solid => sdk.drawings().clear(id),
+                taken.push(id);
+                match &effect {
+                    Some(Some(drawing)) => sdk.drawings().set(id, drawing),
+                    Some(None) => sdk.drawings().clear(id),
                     None => {}
                 }
             }
             outcome(id, error)
         })
         .collect();
-    let taken: Vec<&DeviceId> = ids
-        .iter()
-        .filter(|id| !errors.iter().any(|(failed, _)| failed == id))
-        .collect();
     if !taken.is_empty() {
-        let drawing = match drawing {
-            Some(drawing) => Some(json!(&*drawing)),
-            None if solid => Some(Value::Null),
-            None => None,
-        };
-        events.publish("applied", applied_event(change, &taken, drawing, &headers));
+        let drawing = effect.map(|drawing| json!(drawing.as_deref()));
+        events.publish("applied", applied_event(change, &taken, drawing), &headers);
     }
     Json(json!({ "devices": devices })).into_response()
 }
 
 /// The fields of the request that the lights in `taken` took. `drawing` is
 /// `null` when a solid change replaces the drawing.
-fn applied_event(
-    change: Value,
-    taken: &[&DeviceId],
-    drawing: Option<Value>,
-    headers: &HeaderMap,
-) -> Value {
+fn applied_event(change: Value, taken: &[&DeviceId], drawing: Option<Value>) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,
         _ => serde_json::Map::new(),
@@ -239,7 +234,6 @@ fn applied_event(
     if let Some(drawing) = drawing {
         fields.insert("drawing".to_owned(), drawing);
     }
-    fields.insert("client".to_owned(), json!(events::client(headers)));
     Value::Object(fields)
 }
 

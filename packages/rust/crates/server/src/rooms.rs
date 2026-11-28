@@ -13,12 +13,11 @@ use govee_toolkit::DeviceId;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::store::{Checked, JsonStore};
+use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
 use crate::{refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 /// In characters.
-pub(crate) const NAME_MAX: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -78,11 +77,7 @@ impl Rooms {
 }
 
 fn valid(rooms: Vec<Room>) -> Result<Vec<Room>, String> {
-    let mut next = rooms
-        .iter()
-        .filter_map(|room| room.id.strip_prefix("room-")?.parse::<u64>().ok())
-        .max()
-        .unwrap_or(0);
+    let mut next = last_id(rooms.iter().map(|room| room.id.as_str()), "room-");
     let mut out: Vec<Room> = Vec::with_capacity(rooms.len());
     for room in rooms {
         let name = room.name.trim().to_owned();
@@ -122,10 +117,10 @@ pub(crate) type Store = JsonStore<Rooms>;
 
 impl Store {
     pub(crate) fn forget(&self, ids: &[DeviceId]) -> io::Result<()> {
-        let mut next = self.get();
-        if next.forget(ids) {
-            self.set(Some(next), false)?;
-        }
+        self.update(|rooms| {
+            rooms.forget(ids);
+            Ok::<_, io::Error>(())
+        })?;
         Ok(())
     }
 }
