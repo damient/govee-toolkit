@@ -91,6 +91,23 @@ async fn a_reset_of_the_devices_keeps_the_prefs_and_the_other_keys() {
 }
 
 #[tokio::test]
+async fn a_reset_of_the_presets_keeps_the_prefs_and_the_devices() {
+    let dir = folder("presets");
+    light_theme(&dir).await;
+    let preset = r##"{"name":"Red","sku":"H61A0","color":"#ff0000"}"##;
+    let (status, _) = call(&dir, "POST", "/api/presets", preset).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = call(&dir, "POST", "/api/reset", r#"{"presets":true}"#).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, presets) = call(&dir, "GET", "/api/presets", "").await;
+    assert_eq!(presets, json!({ "presets": [] }));
+    let (_, settings) = call(&dir, "GET", "/api/settings", "").await;
+    assert_eq!(settings["theme"], "light");
+    assert_eq!(config(&dir), CONFIG);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
 async fn a_reset_of_nothing_is_refused() {
     let dir = folder("nothing");
     for body in ["{}", r#"{"all":true}"#] {

@@ -54,6 +54,7 @@
   "reset.title": "Choose what to reset",
   "reset.prefs": "Preferences: theme and language",
   "reset.devices": "Device list: names, modes, groups, rooms",
+  "reset.presets": "Presets",
   "reset.all": "All",
   "reset.sure.title": "Reset now?",
   "reset.sure.body": "These go back to their defaults, with no undo. Export a backup first to keep a copy.",
