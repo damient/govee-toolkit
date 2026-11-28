@@ -245,7 +245,6 @@ export class HomeCard {
     this.events.changed();
   }
 
-  /** Show a state that the light answered, here or on another page. */
   settle(state: Status | null): void {
     this.state = state;
     if (state !== null) this.drawing = state.drawing;

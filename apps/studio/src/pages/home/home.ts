@@ -123,7 +123,6 @@ async function pressPower(cards: HomeCard[], shown: HomeCard[], box: HTMLElement
   await switchAll(shown.filter((card) => card.on() === false), true, box);
 }
 
-/** The alert goes before the grid, now or when the daily check finds a release. */
 function newer(grid: HTMLElement, signal: AbortSignal): void {
   const show = (): boolean => {
     if (!grid.isConnected) return true;
@@ -140,7 +139,6 @@ function newer(grid: HTMLElement, signal: AbortSignal): void {
   window.addEventListener(AVAILABLE, later, { signal });
 }
 
-/** Show on the cards a change that another page sent. */
 function follow(cards: HomeCard[], event: Applied): void {
   for (const card of cards.filter((item) => event.ids.includes(item.found.id))) {
     if (card.snapshot() === null) {
@@ -157,7 +155,6 @@ function follow(cards: HomeCard[], event: Applied): void {
   }
 }
 
-/** The room tab that this browser keeps, or "All" when the room is gone. */
 function picked(list: Room[]): string {
   return readLocal("home.room", [ALL, ...list.map((item) => item.id)], ALL);
 }

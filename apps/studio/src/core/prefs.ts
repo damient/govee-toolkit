@@ -28,7 +28,6 @@ export interface Server {
   os: string;
 }
 
-/** A value that this browser keeps, or `null`. */
 export function readText(name: string): string | null {
   try {
     return localStorage.getItem(PREFIX + name);

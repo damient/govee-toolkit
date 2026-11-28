@@ -25,9 +25,8 @@ pub struct Supported {
     pub gradient: bool,
     /// The `count:` on the cells of `draw`, where it has an entry.
     pub draw: Option<usize>,
-    /// `[columns, rows]` of the cells of `draw`, from
-    /// `measurements.segment_grid`. `None` for a strip, and where the grid
-    /// does not hold [`Supported::draw`] cells.
+    /// `[columns, rows]` from `measurements.segment_grid`, where it holds
+    /// [`Supported::draw`] cells. `None` for a strip.
     pub grid: Option<[usize; 2]>,
 }
 

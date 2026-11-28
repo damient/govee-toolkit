@@ -1,6 +1,3 @@
-// The latest release comes from the tags of the repository: `desktop-vX.Y.Z` for the desktop app,
-// `server-vX.Y.Z` for govee-server. The API of GitHub admits 60 requests an hour from one address.
-
 import { readText, server, writeLocal } from "./prefs.ts";
 
 const REPO = "damient/govee-toolkit";
@@ -12,13 +9,9 @@ const TIMEOUT_MS = 8000;
 export const AVAILABLE = "studio:available";
 
 export interface Update {
-  /** The version that runs. */
   current: string;
-  /** The version of the latest release. */
   latest: string;
-  /** `true` in the desktop app, `false` with govee-server. */
   desktop: boolean;
-  /** The operating system of the server, as Rust names it. */
   os: string;
 }
 
@@ -43,7 +36,6 @@ export interface Running {
   prefix: string;
 }
 
-/** `null` before the settings load. */
 export function running(): Running | null {
   const facts = server();
   if (!facts) return null;
@@ -90,7 +82,6 @@ function remember(update: Update | null): void {
   if (update) window.dispatchEvent(new CustomEvent(AVAILABLE));
 }
 
-/** The newer release that the last check found, or `null`. */
 export function available(): Update | null {
   return known;
 }
@@ -107,7 +98,7 @@ export async function check(): Promise<Update | null> {
   return update;
 }
 
-/** One request a day at most. A failure stays silent, and the next hour tries again. */
+/** One request a day: GitHub admits 60 an hour from one address. A failure stays silent until the next hour. */
 async function daily(): Promise<void> {
   const run = running();
   if (!run) return;
@@ -117,14 +108,10 @@ async function daily(): Promise<void> {
     remember(compare(run, latest === "" ? null : latest));
     return;
   }
-  try {
-    await check();
-  } catch {
-    // Offline, rate-limited or blocked: the check by hand reports it.
-  }
+  await check().catch(() => null);
 }
 
-/** Start the daily check. Call it after the settings load. */
+/** Call it after the settings load. */
 export function watch(): void {
   void daily();
   setInterval(() => void daily(), HOUR_MS);

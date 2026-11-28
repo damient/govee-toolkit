@@ -14,8 +14,8 @@ use crate::fault::failed;
 
 /// `brightness_range` is `null` when the mode that answered has none. The first
 /// call for a device that no transport knows scans until the device answers.
-/// A device that does not answer gets `200` and `online: false`. With the
-/// [`events::SHARE`] header, a device that answers also gets a `status` event.
+/// A device that does not answer gets `200` and `online: false`.
+/// [`events::SHARE`] publishes a `status` event for a device that answers.
 pub(crate) async fn status(
     State(sdk): State<Arc<Sdk>>,
     Extension(events): Extension<Events>,

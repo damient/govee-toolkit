@@ -7,9 +7,7 @@ export interface Applied {
   ids: string[];
   power?: boolean;
   brightness?: number;
-  /** `#RRGGBB`. */
   color?: string;
-  /** In kelvin. */
   colorTemp?: number;
   /** One `#RRGGBB` per LED, or `null` when a solid change replaced the drawing. */
   drawing?: string[] | null;
@@ -21,7 +19,6 @@ export interface Changed {
   what: "devices" | "rooms" | "presets" | "all";
 }
 
-/** What a light answered to a read that another page shared. */
 export interface Read {
   kind: "status";
   id: string;

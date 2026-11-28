@@ -12,7 +12,6 @@ use serde_json::{Value, json};
 use crate::studio::{Store, StudioSettings};
 use crate::{refuse, storage};
 
-/// The version of the desktop app, from [`crate::Options::desktop`].
 #[derive(Debug, Clone)]
 pub(crate) struct Desktop(pub(crate) Option<String>);
 

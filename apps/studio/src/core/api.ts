@@ -64,7 +64,6 @@ export interface ResetChoice {
   prefs: boolean;
   /** The `devices:` entries of the configuration file (names, modes, groups), and the rooms. */
   devices: boolean;
-  /** The saved presets. */
   presets: boolean;
 }
 

@@ -28,7 +28,6 @@ function mark(path: string): HTMLElement {
   return node;
 }
 
-/** The dialog with its text, and the empty row of buttons. */
 function frame<T>(modal: Modal<T>): [HTMLDialogElement, HTMLElement] {
   const dialog = document.createElement("dialog");
   dialog.className = "modal";

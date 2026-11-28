@@ -13,7 +13,6 @@ export interface Alert {
   tone: keyof typeof ICONS;
   title: string;
   body?: string;
-  /** Buttons or links at the end of the line. */
   actions?: HTMLElement[];
 }
 

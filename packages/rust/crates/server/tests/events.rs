@@ -19,7 +19,6 @@ async fn put_rooms(app: &Router, body: &str) -> StatusCode {
     app.clone().oneshot(request).await.unwrap().status()
 }
 
-/// The JSON of the next `data:` line.
 async fn next_event(body: &mut Body) -> Value {
     let frame = body.frame().await.unwrap().unwrap();
     let text = String::from_utf8(frame.into_data().unwrap().to_vec()).unwrap();

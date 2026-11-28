@@ -1,5 +1,4 @@
-//! The menu of the app on macOS. `WKWebView` has no reload shortcut, and the
-//! default menu has no Reload.
+//! `WKWebView` has no reload shortcut, and the default menu has no Reload.
 
 use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu};
 use tauri::{App, Manager, Wry};
@@ -7,7 +6,6 @@ use tauri::{App, Manager, Wry};
 const RELOAD: &str = "reload";
 const UPDATE: &str = "update";
 
-/// Studio listens for this event and opens the update check.
 const CHECK: &str = "window.dispatchEvent(new Event('studio:update'))";
 
 pub(crate) fn install(app: &App) -> tauri::Result<()> {
@@ -51,8 +49,7 @@ pub(crate) fn install(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
-/// About, Hide and Quit take the process name. Outside a bundle, as in
-/// `tauri dev`, that is the executable name, not `productName`.
+/// Under `tauri dev`, About, Hide and Quit carry the executable name.
 fn rename(submenu: &Submenu<Wry>, name: &str) -> tauri::Result<()> {
     let Some(exe) = std::env::current_exe()?
         .file_stem()

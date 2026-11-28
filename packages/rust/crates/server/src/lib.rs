@@ -59,8 +59,7 @@ pub struct Options {
     pub web: Web,
     /// `None` keeps the settings in memory, and `/api/backup` answers 404.
     pub storage: Option<Storage>,
-    /// The version of the desktop app that runs the server, `None` for
-    /// `govee-server`. Studio compares it with the latest release.
+    /// The version of the desktop app, `None` for `govee-server`.
     pub desktop: Option<String>,
 }
 

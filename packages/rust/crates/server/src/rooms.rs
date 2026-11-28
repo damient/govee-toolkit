@@ -17,7 +17,6 @@ use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
 use crate::{events, refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
-/// In characters.
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
