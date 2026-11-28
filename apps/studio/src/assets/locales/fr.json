@@ -77,6 +77,7 @@
   "home.add": "Ajouter une lumière",
   "home.power.on": "Rallumer les lumières que vous avez éteintes",
   "home.power.off": "Éteindre les lumières affichées",
+  "home.power.all": "Allumer les lumières affichées",
   "home.none": "Aucune lumière ne correspond.",
   "home.light.on": "Allumer {name}",
   "home.light.off": "Éteindre {name}",

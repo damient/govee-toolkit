@@ -77,6 +77,7 @@
   "home.add": "Aggiungi una luce",
   "home.power.on": "Riaccendi le luci che hai spento",
   "home.power.off": "Spegni le luci mostrate",
+  "home.power.all": "Accendi le luci mostrate",
   "home.none": "Nessuna luce corrisponde.",
   "home.light.on": "Accendi {name}",
   "home.light.off": "Spegni {name}",

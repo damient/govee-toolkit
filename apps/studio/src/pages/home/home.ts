@@ -103,12 +103,18 @@ async function switchAll(cards: HomeCard[], on: boolean, box: HTMLElement): Prom
 }
 
 async function pressPower(cards: HomeCard[], shown: HomeCard[], box: HTMLElement): Promise<void> {
-  const back = turnedOff.length > 0;
-  const targets = back
-    ? cards.filter((card) => turnedOff.includes(card.found.id))
-    : shown.filter((card) => card.on() === true);
-  const done = await switchAll(targets, back, box);
-  turnedOff = back ? turnedOff.filter((id) => !done.includes(id)) : done;
+  if (turnedOff.length > 0) {
+    const done = await switchAll(cards.filter((card) => turnedOff.includes(card.found.id)), true, box);
+    turnedOff = turnedOff.filter((id) => !done.includes(id));
+    return;
+  }
+  const lit = shown.filter((card) => card.on() === true);
+  if (lit.length > 0) {
+    turnedOff = await switchAll(lit, false, box);
+    return;
+  }
+  // A light that does not answer has no state: it stays out.
+  await switchAll(shown.filter((card) => card.on() === false), true, box);
 }
 
 /** The alert goes before the grid, now or when the daily check finds a release. */
@@ -140,7 +146,8 @@ function board(box: HTMLElement, lights: Found[], list: Room[]): void {
 
   const refresh = (): void => {
     if (turnedOff.length > 0) top.show("on");
-    else top.show(shown().some((card) => card.on() === true) ? "off" : null);
+    else if (shown().some((card) => card.on() === true)) top.show("off");
+    else top.show(shown().some((card) => card.on() === false) ? "all" : null);
   };
 
   const filter = (current: string, query: string): void => {

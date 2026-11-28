@@ -77,6 +77,7 @@
   "home.add": "Licht hinzufügen",
   "home.power.on": "Die Lichter wieder einschalten, die du ausgeschaltet hast",
   "home.power.off": "Die angezeigten Lichter ausschalten",
+  "home.power.all": "Die angezeigten Lichter einschalten",
   "home.none": "Kein Licht passt.",
   "home.light.on": "{name} einschalten",
   "home.light.off": "{name} ausschalten",
