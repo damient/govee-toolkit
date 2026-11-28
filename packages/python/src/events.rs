@@ -65,12 +65,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
 ///
 /// It requests nothing: it reports the answers a status request or a
 /// verification already brought back.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "StatusStream"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "StatusStream")]
 #[derive(Debug)]
 pub(crate) struct StatusStream {
     statuses: Arc<Mutex<watch::Receiver<Option<CoreStatus>>>>,

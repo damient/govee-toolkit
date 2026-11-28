@@ -16,7 +16,7 @@ use pyo3::prelude::*;
 use crate::conv::to_py;
 
 /// A device's health in one mode.
-#[pyclass(frozen, skip_from_py_object, module = "govee_toolkit", name = "Health")]
+#[pyclass(frozen, module = "govee_toolkit", name = "Health")]
 #[derive(Debug, Clone)]
 pub(crate) struct Health {
     inner: CoreHealth,
@@ -59,7 +59,7 @@ impl From<CoreHealth> for Health {
 }
 
 /// A device the SDK knows about.
-#[pyclass(frozen, skip_from_py_object, module = "govee_toolkit", name = "Device")]
+#[pyclass(frozen, module = "govee_toolkit", name = "Device")]
 #[derive(Debug, Clone)]
 pub(crate) struct Device {
     inner: CoreDevice,
@@ -126,7 +126,7 @@ impl From<CoreDevice> for Device {
 }
 
 /// A command that was served.
-#[pyclass(frozen, skip_from_py_object, module = "govee_toolkit", name = "Served")]
+#[pyclass(frozen, module = "govee_toolkit", name = "Served")]
 #[derive(Debug, Clone)]
 pub(crate) struct Served {
     inner: CoreServed,
@@ -175,12 +175,7 @@ impl From<CoreServed> for Served {
 }
 
 /// What a device reported about itself. No firmware fills every field.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "DeviceStatus"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "DeviceStatus")]
 #[derive(Debug, Clone)]
 pub(crate) struct DeviceStatus {
     inner: CoreStatus,
@@ -249,7 +244,7 @@ impl From<CoreStatus> for DeviceStatus {
 }
 
 /// What one command's `reply:` layouts captured.
-#[pyclass(frozen, skip_from_py_object, module = "govee_toolkit", name = "Reply")]
+#[pyclass(frozen, module = "govee_toolkit", name = "Reply")]
 #[derive(Debug, Clone)]
 pub(crate) struct Reply {
     inner: CoreReply,
@@ -282,12 +277,7 @@ impl From<CoreReply> for Reply {
 }
 
 /// What one identify walk covered, and what it failed at.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "WalkReport"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "WalkReport")]
 #[derive(Debug, Clone)]
 pub(crate) struct WalkReport {
     inner: CoreWalkReport,

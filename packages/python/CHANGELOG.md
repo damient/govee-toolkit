@@ -21,6 +21,7 @@ Changes to `govee-toolkit` (Python), the binding over the Rust core in
 - Breaking: `segment()` paints the 15 groups of the mask over `lan` on the
   H6022 and the H61A0, in `ptReal`. It arms no channel, and the colors stay.
   A native resolution fails with `native_zones_unreachable`: stream instead.
+- The binding builds on PyO3 0.30.
 
 ## [1.10.0] — 2026-11-23
 

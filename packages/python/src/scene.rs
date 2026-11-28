@@ -7,7 +7,7 @@ use crate::conv::{self, to_py};
 use crate::errors::map;
 
 /// One scene of a model's library.
-#[pyclass(frozen, skip_from_py_object, module = "govee_toolkit", name = "Scene")]
+#[pyclass(frozen, module = "govee_toolkit", name = "Scene")]
 #[derive(Debug, Clone)]
 pub(crate) struct Scene {
     inner: CoreScene,

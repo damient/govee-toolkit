@@ -16,7 +16,7 @@ use crate::types::{Device, WalkReport};
 
 /// The SDK. Start one and keep it: it holds the catalog, the configuration
 /// and one transport per mode.
-#[pyclass(frozen, skip_from_py_object, module = "govee_toolkit", name = "Govee")]
+#[pyclass(frozen, module = "govee_toolkit", name = "Govee")]
 #[derive(Debug, Clone)]
 pub(crate) struct Govee {
     pub(crate) inner: CoreGovee,
