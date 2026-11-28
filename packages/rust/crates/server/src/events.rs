@@ -39,25 +39,25 @@ impl Events {
         Self(broadcast::channel(CAPACITY).0)
     }
 
-    /// With no reader, the event goes nowhere.
-    pub(crate) fn publish(&self, kind: &str, mut event: Value) {
-        if let Some(fields) = event.as_object_mut() {
-            fields.insert("v".to_owned(), json!(VERSION));
-            fields.insert("kind".to_owned(), json!(kind));
-        }
-        self.0.send(Arc::from(event.to_string())).ok();
+    /// `client` comes from the headers of the request. With no reader, the
+    /// event goes nowhere.
+    pub(crate) fn publish(&self, kind: &str, event: Value, headers: &HeaderMap) {
+        let client = headers.get(CLIENT).and_then(|value| value.to_str().ok());
+        self.0.send(encode(kind, event, client)).ok();
     }
 }
 
-pub(crate) fn client(headers: &HeaderMap) -> Option<String> {
-    headers
-        .get(CLIENT)
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_owned)
+fn encode(kind: &str, mut event: Value, client: Option<&str>) -> Arc<str> {
+    if let Some(fields) = event.as_object_mut() {
+        fields.insert("v".to_owned(), json!(VERSION));
+        fields.insert("kind".to_owned(), json!(kind));
+        fields.insert("client".to_owned(), json!(client));
+    }
+    Arc::from(event.to_string())
 }
 
 fn lagged() -> Arc<str> {
-    Arc::from(json!({ "v": VERSION, "kind": "changed", "what": "all" }).to_string())
+    encode("changed", json!({ "what": "all" }), None)
 }
 
 pub(crate) async fn stream(State(events): State<Events>) -> Response {
@@ -92,14 +92,13 @@ fn area(method: &Method, path: &str) -> Option<&'static str> {
 
 /// Publish `changed` after a write that succeeded.
 pub(crate) async fn watch(State(events): State<Events>, request: Request, next: Next) -> Response {
-    let what = area(request.method(), request.uri().path());
-    let client = client(request.headers());
+    let Some(what) = area(request.method(), request.uri().path()) else {
+        return next.run(request).await;
+    };
+    let headers = request.headers().clone();
     let response = next.run(request).await;
-    match what {
-        Some(what) if response.status().is_success() => {
-            events.publish("changed", json!({ "what": what, "client": client }));
-        }
-        _ => {}
+    if response.status().is_success() {
+        events.publish("changed", json!({ "what": what }), &headers);
     }
     response
 }

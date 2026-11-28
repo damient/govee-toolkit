@@ -9,6 +9,16 @@ use serde::de::DeserializeOwned;
 
 use crate::storage;
 
+/// The longest name of a room, a device or a preset, in characters.
+pub(crate) const NAME_MAX: usize = 64;
+
+/// The highest `n` of the ids `{prefix}{n}`, or 0.
+pub(crate) fn last_id<'a>(ids: impl Iterator<Item = &'a str>, prefix: &str) -> u64 {
+    ids.filter_map(|id| id.strip_prefix(prefix)?.parse::<u64>().ok())
+        .max()
+        .unwrap_or(0)
+}
+
 pub(crate) trait Checked: Sized + Default + Clone + Serialize + DeserializeOwned {
     fn checked(self) -> Result<Self, String>;
 }
@@ -50,8 +60,27 @@ impl<T: Checked> JsonStore<T> {
         Ok(())
     }
 
+    /// `change` works on a copy: an error from it or from the write leaves
+    /// the content as it was. An unchanged copy writes nothing.
+    pub(crate) fn update<E: From<io::Error>>(
+        &self,
+        change: impl FnOnce(&mut T) -> Result<(), E>,
+    ) -> Result<T, E>
+    where
+        T: PartialEq,
+    {
+        let mut data = self.lock();
+        let mut next = data.clone();
+        change(&mut next)?;
+        if next != *data {
+            self.write(Some(&next), false)?;
+            *data = next;
+        }
+        Ok(data.clone())
+    }
+
     /// The caller holds the lock.
-    pub(crate) fn write(&self, value: Option<&T>, keep: bool) -> io::Result<()> {
+    fn write(&self, value: Option<&T>, keep: bool) -> io::Result<()> {
         let Some(path) = &self.path else {
             return Ok(());
         };
