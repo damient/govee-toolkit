@@ -54,6 +54,7 @@
   "reset.title": "Choisir quoi réinitialiser",
   "reset.prefs": "Préférences : thème et langue",
   "reset.devices": "Liste des appareils : noms, modes, groupes, pièces",
+  "reset.presets": "Presets",
   "reset.all": "Tout",
   "reset.sure.title": "Réinitialiser maintenant ?",
   "reset.sure.body": "Ces éléments reviennent à leurs valeurs par défaut, sans retour possible. Exportez d'abord une sauvegarde pour en garder une copie.",

@@ -54,6 +54,7 @@
   "reset.title": "Wähle, was zurückgesetzt wird",
   "reset.prefs": "Einstellungen: Design und Sprache",
   "reset.devices": "Geräteliste: Namen, Modi, Gruppen, Räume",
+  "reset.presets": "Presets",
   "reset.all": "Alles",
   "reset.sure.title": "Jetzt zurücksetzen?",
   "reset.sure.body": "Diese Punkte gehen auf ihre Standardwerte zurück, ohne Rückgängig. Exportiere zuerst eine Sicherung, um eine Kopie zu behalten.",

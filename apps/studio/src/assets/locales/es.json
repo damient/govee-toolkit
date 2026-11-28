@@ -54,6 +54,7 @@
   "reset.title": "Elige qué restablecer",
   "reset.prefs": "Preferencias: tema e idioma",
   "reset.devices": "Lista de dispositivos: nombres, modos, grupos, habitaciones",
+  "reset.presets": "Presets",
   "reset.all": "Todo",
   "reset.sure.title": "¿Restablecer ahora?",
   "reset.sure.body": "Estos elementos vuelven a sus valores por defecto, sin deshacer. Exporta antes una copia de seguridad para conservarla.",

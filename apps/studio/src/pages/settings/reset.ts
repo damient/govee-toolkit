@@ -6,6 +6,7 @@ import { ask } from "../../components/modal/modal.ts";
 const PARTS: readonly { key: Key; part: keyof ResetChoice }[] = [
   { key: "reset.prefs", part: "prefs" },
   { key: "reset.devices", part: "devices" },
+  { key: "reset.presets", part: "presets" },
 ];
 
 function checkbox(group: HTMLElement, key: Key): HTMLInputElement {
@@ -36,12 +37,13 @@ function choices(): [HTMLElement, () => ResetChoice] {
   const chosen = (): ResetChoice => ({
     prefs: inputs[0]?.checked === true,
     devices: inputs[1]?.checked === true,
+    presets: inputs[2]?.checked === true,
   });
   return [group, chosen];
 }
 
 function some(choice: ResetChoice): boolean {
-  return choice.prefs || choice.devices;
+  return choice.prefs || choice.devices || choice.presets;
 }
 
 async function choose(): Promise<ResetChoice | undefined> {

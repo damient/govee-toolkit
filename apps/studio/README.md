@@ -200,7 +200,8 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   failure of the daily check shows nothing. The menu of the desktop app
   on macOS sends `studio:update` to open the same check.
 - Settings > Reset opens a modal with a checkbox for the preferences, one
-  for the device list, and All, which checks both. A second modal asks for
+  for the device list, one for the presets, and All, which checks them
+  all. A second modal asks for
   a confirmation. The page reloads after the reset. Only the computer of
   the server can reset.
 - `modal.ts` shows a modal dialog with a title, an optional text, an

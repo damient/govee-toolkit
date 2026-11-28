@@ -23,6 +23,8 @@ pub(crate) struct Reset {
     prefs: bool,
     #[serde(default)]
     devices: bool,
+    #[serde(default)]
+    presets: bool,
 }
 
 /// Only a client on this machine can reset.
@@ -35,13 +37,18 @@ pub(crate) async fn reset(
         Ok(storage) => storage,
         Err((status, error)) => return refuse(status, error),
     };
-    if !body.prefs && !body.devices {
+    if !body.prefs && !body.devices && !body.presets {
         return refuse(StatusCode::BAD_REQUEST, "choose what to reset");
     }
     let path = storage.config.clone();
     let rooms = Arc::clone(&backup.rooms);
     let store = Arc::clone(&backup.store);
-    let Reset { prefs, devices } = body;
+    let saved = Arc::clone(&backup.presets);
+    let Reset {
+        prefs,
+        devices,
+        presets,
+    } = body;
     let written = storage::blocking(move || {
         if devices {
             storage::edit_config(&path, &[DeviceEdit::RemoveAll])?;
@@ -49,6 +56,9 @@ pub(crate) async fn reset(
         }
         if prefs {
             store.update(|studio| studio.studio.settings = StudioSettings::default())?;
+        }
+        if presets {
+            saved.set(None, false)?;
         }
         Ok(())
     })
@@ -59,5 +69,5 @@ pub(crate) async fn reset(
     if devices {
         backup.sdk.reload().await;
     }
-    Json(json!({ "prefs": prefs, "devices": devices })).into_response()
+    Json(json!({ "prefs": prefs, "devices": devices, "presets": presets })).into_response()
 }
