@@ -190,6 +190,13 @@ moves only with a row in `compat::TABLE`.
 A `node` cut also sets the version in `packages/node/Cargo.toml`, and in
 `packages/node/binding.cjs`, which CI compares with a fresh `napi build`.
 
+An `mcp` cut sets the version in `integrations/mcp/package.json` and its lock
+file. The site shows the version of each package. The site build reads it from
+the manifest (`site/lib/versions.ts`), and `pages.yml` rebuilds the site when
+a manifest of that list changes on main. Do not write a version in a page.
+After the merge, check that the `Website` workflow ran on the commit. If it did
+not, run it with `gh workflow run pages.yml`.
+
 Then update the `Version` column of the index table in the root file, and run
 `tools/release-notes.sh <pkg> <pkg>-vX.Y.Z` for every package that moved.
 

@@ -11,6 +11,8 @@ import { versionOf } from "./json.ts";
 
 // One package, one manifest and one registry. The key is the name a page
 // writes as `{{version_<key>}}` and `{{registry_<key>}}`.
+// A manifest added here goes in the paths of .github/workflows/pages.yml too,
+// or a release of that package does not rebuild the site.
 const PACKAGES = {
   rust: {
     manifest: "packages/rust/Cargo.toml",
