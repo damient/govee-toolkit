@@ -42,6 +42,19 @@ impl Verb {
         }
     }
 
+    /// `true` for a verb that repaints every LED, which replaces a drawing.
+    #[must_use]
+    pub fn repaints(&self) -> bool {
+        match self {
+            Self::Color(_)
+            | Self::ColorTemp(_)
+            | Self::Segment(_)
+            | Self::Music(_)
+            | Self::Scene(_) => true,
+            Self::Power(_) | Self::Brightness(_) | Self::Gradient(_) => false,
+        }
+    }
+
     /// Power on goes first, so that the later verbs reach a lit device.
     fn rank(&self) -> u8 {
         match self {

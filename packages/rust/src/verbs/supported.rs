@@ -25,6 +25,10 @@ pub struct Supported {
     pub gradient: bool,
     /// The `count:` on the cells of `draw`, where it has an entry.
     pub draw: Option<usize>,
+    /// `[columns, rows]` of the cells of `draw`, from
+    /// `measurements.segment_grid`. `None` for a strip, and where the grid
+    /// does not hold [`Supported::draw`] cells.
+    pub grid: Option<[usize; 2]>,
 }
 
 /// The zones of [`Supported::segments`].
@@ -43,6 +47,10 @@ impl Supported {
     #[must_use]
     pub fn of(device: &Device, mode: Mode) -> Self {
         let has = |role| device.entry_for(mode, role).is_some();
+        let draw = match bound(device, mode, Role::Draw, ArgRole::Zones) {
+            Some(ArgBound::Zones(cells)) => Some(cells),
+            _ => None,
+        };
         Self {
             power: has(Role::Power),
             brightness: range(device, mode, Role::Brightness, ArgRole::Brightness),
@@ -57,12 +65,16 @@ impl Supported {
                 _ => None,
             },
             gradient: has(Role::SegmentGradient),
-            draw: match bound(device, mode, Role::Draw, ArgRole::Zones) {
-                Some(ArgBound::Zones(cells)) => Some(cells),
-                _ => None,
-            },
+            draw,
+            grid: draw.and_then(|cells| grid(device, cells)),
         }
     }
+}
+
+fn grid(device: &Device, cells: usize) -> Option<[usize; 2]> {
+    let grid = device.measurements.extra.get("segment_grid")?;
+    let [columns, rows] = serde_json::from_value::<[usize; 2]>(grid.clone()).ok()?;
+    (columns.checked_mul(rows)? == cells).then_some([columns, rows])
 }
 
 fn bound(device: &Device, mode: Mode, role: Role, arg: ArgRole) -> Option<ArgBound> {

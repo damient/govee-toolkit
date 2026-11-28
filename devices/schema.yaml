@@ -520,10 +520,11 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # Always record the unit's length with them. These are
                         # properties of a unit, not only of a SKU.
                         #
-                        # Free-form except for six entries an SDK reads:
+                        # Free-form except for seven entries an SDK reads:
                         # `frame_rate`, `resolution_changepoints`,
                         # `arm_settle_ms`, `status_settle_ms`,
-                        # `ble.write_budget_hz` and `ble.write_drain_ms`.
+                        # `segment_grid`, `ble.write_budget_hz` and
+                        # `ble.write_drain_ms`.
                         #
                         # `resolution_changepoints` is every zone count at
                         # which this unit refines, as a list:
@@ -553,6 +554,11 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # a command from which every `devStatus` read reports
                         # the new state. A status request waits that long. A
                         # mode with no value gets no wait.
+                        #
+                        # `segment_grid` is `[columns, rows]` of the cells of
+                        # the `role: draw` entry, for a unit whose LEDs form a
+                        # grid. The product must equal the cell count, or the
+                        # SDK ignores it.
                         #
                         # `ble.write_budget_hz` is the sustained rate the `ble`
                         # transport paces its writes to, at or under the
