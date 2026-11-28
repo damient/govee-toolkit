@@ -1,5 +1,4 @@
-//! An `int` argument with `default:`: the codec sends it where the caller
-//! leaves the argument out.
+//! The codec sends the `default:` of an argument that the caller leaves out.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 

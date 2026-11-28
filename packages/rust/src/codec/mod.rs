@@ -5,7 +5,7 @@
 //! `tools/check-no-io.sh` fails the build if anything network-shaped is
 //! imported here.
 //!
-//! Two rules shape the API. No SKU and no command name appears in this code —
+//! Two rules shape the API. No SKU and no command name appears in this code:
 //! a device file describes its own commands, so adding a device is adding
 //! YAML. And nothing is approximated: an argument outside its declared range,
 //! or a command a mode does not carry, is a typed error. The firmware clamps
@@ -113,7 +113,7 @@ struct Inner {
 impl Catalog {
     /// The catalog compiled into this build.
     ///
-    /// Parsing is cheap but not free — build one and keep it.
+    /// Parsing is cheap but not free. Build one and keep it.
     ///
     /// # Errors
     ///
@@ -380,7 +380,6 @@ impl Inner {
     }
 }
 
-/// Bytes as lowercase hex.
 pub(crate) fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write as _;
     bytes.iter().fold(String::new(), |mut out, b| {

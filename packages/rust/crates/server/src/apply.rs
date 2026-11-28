@@ -28,8 +28,6 @@ pub(crate) fn features(supported: &Supported, spec: &Device) -> Value {
     })
 }
 
-/// The LED count of the `draw` entry, and `[columns, rows]` when the file
-/// records a `measurements.segment_grid` of that many cells.
 fn draw(spec: &Device, cells: usize) -> Value {
     let grid = spec
         .measurements
@@ -40,7 +38,6 @@ fn draw(spec: &Device, cells: usize) -> Value {
     json!({ "cells": cells, "grid": grid })
 }
 
-/// A `segment`: one color over a list of zones, or one color per zone.
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub(crate) enum Zones {
@@ -77,8 +74,7 @@ impl Zones {
                 (Some(zones), vec![color.rgb()], Resolution::default())
             }
             Self::Every(Every { colors }) => {
-                // The count of the list, so that the mask takes one color
-                // each and spreads nothing.
+                // An exact count: the mask spreads no color.
                 let count = u16::try_from(colors.len()).unwrap_or(u16::MAX);
                 let colors = colors.iter().map(Hex::rgb).collect();
                 (None, colors, Resolution::Exact(count))
@@ -204,8 +200,7 @@ pub(crate) async fn apply(State(sdk): State<Arc<Sdk>>, Json(mut body): Json<Appl
     Json(json!({ "devices": devices })).into_response()
 }
 
-/// Draw `colors` on every member that took every verb. A member that failed
-/// before gets `Ok`, since its failure is already in `applied`.
+/// A member that failed a verb gets `Ok`: `applied` holds its failure.
 async fn draw_each(
     devices: &Devices<'_>,
     applied: &Applied,

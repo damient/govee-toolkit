@@ -41,7 +41,6 @@ export function filter(input: HTMLInputElement): void {
   apply();
 }
 
-// The SKU button copies the SKU. A click anywhere else on the row opens the model page.
 export function rowLink(body: HTMLElement): void {
   body.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;

@@ -1,5 +1,3 @@
-//! `status`: the state of every device of the target, one line each.
-
 use govee_toolkit::codec::Mode;
 use govee_toolkit::exit::{Failure, Writer};
 use govee_toolkit::{DeviceId, DeviceStatus, Devices};

@@ -6,7 +6,6 @@ import { element } from "../../../core/dom.ts";
 import { menu } from "../../../components/menu/menu.ts";
 import { t } from "../../../core/i18n.ts";
 
-/** What a row of the list does with its preset. */
 export interface PresetActions {
   apply(preset: Preset): void;
   edit(preset: Preset): void;
@@ -45,7 +44,7 @@ function row(preset: Preset, columns: number | null, actions: PresetActions): HT
   return wrap;
 }
 
-/** The tab of the presets that the light can apply. `shown` gets `true` while the tab has a preset. */
+/** Only the presets that the light can apply. `shown` gets `true` while the tab has one. */
 export function presetsTab(light: PresetLight, actions: PresetActions, shown: (on: boolean) => void): Tab {
   const node = element("div", "panel-pane panel-presets");
   let count = 0;

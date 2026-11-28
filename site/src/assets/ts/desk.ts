@@ -1,8 +1,4 @@
-// The fader desk of the DMX pages, with the slot rules of `docs/dmx.md`:
-// - dimmer 0 is off, 1 to 255 is the brightness.
-// - white 0 sends no white, so the color shows. White 1 to 255 is a white
-//   temperature that replaces the color.
-// - the mode channel changes nothing that a lamp shows.
+// The slot rules of `docs/dmx.md`: dimmer 0 is off, and white 1 to 255 replaces the color.
 
 // A typical white range. Each model declares its own in its device file.
 const KELVIN: [number, number] = [2000, 9000];

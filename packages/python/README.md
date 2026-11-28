@@ -18,15 +18,15 @@ wire.
 [![govee-toolkit on PyPI](https://img.shields.io/pypi/v/govee-toolkit?logo=python&logoColor=white&label=govee-toolkit)](https://pypi.org/project/govee-toolkit/)
 [![govee-toolkit on npm](https://img.shields.io/npm/v/govee-toolkit?logo=npm&logoColor=white&label=govee-toolkit)](https://www.npmjs.com/package/govee-toolkit)
 
-<!-- TODO: demo GIF here — a strip running per-segment colors. -->
+<!-- TODO: demo GIF here: a strip running per-segment colors. -->
 
 ## What it does
 
 - Switch a device on and off, and set the brightness, the color and the white
   temperature.
 - Address every segment of a strip on its own, not only the preset effects.
-- Drive a strip frame by frame in real time: music reactive, screen ambilight,
-  or your own source.
+- Drive a strip frame by frame in real time over `lan`: music reactive, screen
+  ambilight, or your own source.
 - Play a scene of your model's library by name or by code:
   `await fetch_scenes("H6022")` stores the library once, then
   `await device.scene("Aurora")` plays it.

@@ -1,5 +1,3 @@
-//! What can go wrong between a scene name and the scene's parameters.
-
 use std::path::PathBuf;
 
 use crate::error::Category;
@@ -24,7 +22,7 @@ pub enum Error {
         query: String,
     },
 
-    /// The name matches more than one scene. The full names tell them apart.
+    /// The name matches more than one scene.
     #[error("`{query}` matches more than one scene of `{sku}`: {}", .matches.join(", "))]
     Ambiguous {
         /// The model.
@@ -62,8 +60,7 @@ pub enum Error {
 }
 
 impl Error {
-    /// A stable, language-neutral identifier, in the namespace of
-    /// [`crate::Error::code`].
+    /// A stable identifier, in the namespace of [`crate::Error::code`].
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
@@ -76,7 +73,7 @@ impl Error {
         }
     }
 
-    /// The family this failure belongs to.
+    /// The family of the failure.
     #[must_use]
     pub fn category(&self) -> Category {
         match self {

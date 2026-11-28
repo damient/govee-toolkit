@@ -2,8 +2,8 @@
 title: Fehlerbehebung
 slug: troubleshooting
 order: 9
-description: Nichts antwortet auf den Scan, ein Befehl bewirkt nichts, ein Wert wird abgelehnt — was jeder Fall bedeutet.
-source: 3efc01557d239fe5fdbfe28919096d20636a6be3
+description: Nichts antwortet auf den Scan, ein Befehl bewirkt nichts, ein Wert wird abgelehnt: was jeder Fall bedeutet.
+source: 166394c2a693430d21f8eb74828458116f6ce95b
 ---
 
 # Fehlerbehebung
@@ -48,7 +48,7 @@ beiden Fällen nichts. Eine fehlgeschlagene Abfrage und eine nicht implementiert
 Funktion sehen von außen gleich aus.
 
 Kommt der Befehl von `send`, deklariert die Gerätedatei vielleicht etwas, das
-dieses Modell nicht hat. Kommt er von einem Verb, melde ihn — das ist ein
+dieses Modell nicht hat. Kommt er von einem Verb, melde ihn: das ist ein
 echter Befund.
 
 ## Ein Wert wird abgelehnt {#a-value-is-refused}

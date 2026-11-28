@@ -8,7 +8,7 @@ use govee_toolkit::profile::{self, Personality, Profile, Scale, Slot};
 
 /// How many channels `personality` takes on `device`, as a table cell.
 ///
-/// `—` where the device serves it through nothing, and the count with a note
+/// `-` where the device serves it through nothing, and the count with a note
 /// where the table is wider than one universe.
 fn width(device: &Device, personality: Personality) -> String {
     match Profile::of(device, personality) {
@@ -16,7 +16,7 @@ fn width(device: &Device, personality: Personality) -> String {
         Err(profile::Error::TooWide { channels, .. }) => {
             format!("{channels}, over one universe")
         }
-        Err(_) => "—".to_owned(),
+        Err(_) => "-".to_owned(),
     }
 }
 
@@ -81,7 +81,7 @@ fn scale_of(device: &Device, personality: Personality, slot: Slot) -> Option<Sca
 
 fn range(scale: Option<Scale>) -> String {
     scale.map_or_else(
-        || "—".to_owned(),
+        || "-".to_owned(),
         |scale| {
             let [min, max] = scale.range();
             format!("{min} to {max}")
@@ -90,5 +90,5 @@ fn range(scale: Option<Scale>) -> String {
 }
 
 fn steps(scale: Option<Scale>) -> String {
-    scale.map_or_else(|| "—".to_owned(), |scale| scale.steps().to_string())
+    scale.map_or_else(|| "-".to_owned(), |scale| scale.steps().to_string())
 }

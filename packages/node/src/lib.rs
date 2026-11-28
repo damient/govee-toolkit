@@ -35,7 +35,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const CORE_VERSION: &str = govee_toolkit::VERSION;
 
 /// Every mode name the core knows. A build carries a transport for those its
-/// features name — `Govee.modes()` answers which.
+/// features name. `Govee.modes()` answers which.
 #[napi]
 #[must_use]
 pub fn modes() -> Vec<&'static str> {

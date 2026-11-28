@@ -7,7 +7,7 @@ re-implementing it.
 
 The protocol is small and stable: UDP, a JSON envelope, and one
 variable-length raw frame with an XOR checksum
-([`protocol/lan.md`](protocol/lan.md)). What changes is the data — new SKUs,
+([`protocol/lan.md`](protocol/lan.md)). What changes is the data: new SKUs,
 new opcodes, new per-family capabilities. So the part that would be duplicated
 barely moves, and the part that moves constantly is YAML anyone can write.
 Three ports of one protocol means three places a frame can be built wrong.
@@ -18,26 +18,29 @@ stream, no data races on a socket per device, and a single static binary.
 ## Layers
 
 ```
-devices/*.yaml             data — what a SKU does, and the bytes for it
+devices/*.yaml             data: what a SKU does, and the bytes for it
        │
-src/codec/                 codec — no I/O, no SKU names, no command names
+src/codec/                 codec: no I/O, no SKU names, no command names
        │                   src/profile/ derives the DMX channel table from the
        │                   same data, and does no I/O either
        │
-src/transport/             shared by every mode — the Transport trait, device
+src/transport/             shared by every mode: the Transport trait, device
        │                   identity, errors, the breaker
        │
-src/lan/                   transport — UDP, discovery, device cache
-src/ble/                   transport — GATT, scan, one link, paced writes
-src/cloud/                 transport — HTTPS, the account's device list,
+src/lan/                   transport: UDP, discovery, device cache
+src/ble/                   transport: GATT, scan, one link, paced writes
+src/cloud/                 transport: HTTPS, the account's device list,
        │                   one request per device per interval
        │
-src/stream/                segment channel — armed once, fed frames on a clock
+src/stream/                segment channel: armed once, fed frames on a clock
+       │
+src/scenes/                scene library of a model: fetched once with the
+       │                   `cloud` feature, read from the cache at send time
        │
 src/exit.rs                what a binary writes to the process streams, and
        │                   the code it exits with
        │
-src/ (crate root)          facade — modes, configuration, events
+src/ (crate root)          facade: modes, configuration, events
        │
   ┌────┴────┐
 node       python
@@ -55,8 +58,8 @@ this one carries the longer name.
 
 ### Why one crate and not four
 
-One package is the simpler thing to publish, to version and to explain —
-`cargo add govee-toolkit`, one version, one tag — and a Rust user gains nothing
+One package is the simpler thing to publish, to version and to explain
+(`cargo add govee-toolkit`, one version, one tag), and a Rust user gains nothing
 from seeing three names on crates.io when two of them are transitive.
 
 Splitting the layers into crates would buy one thing: a compiler-enforced
@@ -67,17 +70,17 @@ explicitly:
   `src/profile/` imports `std::net`, `std::fs`, `std::thread`, `tokio` or
   `socket2`, or writes an `async fn` or an `.await`.
 - `cargo check --no-default-features` is a CI job. With the transport feature
-  off, the codec has to keep compiling on its own — no socket, no async runtime.
+  off, the codec has to keep compiling on its own: no socket, no async runtime.
 
 `src/codec/` interprets the device files; it contains no per-SKU logic and never
-will. Adding a device is adding YAML — see
+will. Adding a device is adding YAML: see
 [`../devices/README.md`](../devices/README.md).
 
 ## Mode dispatch, and the `Transport` trait
 
 A mode is one implementation of `Transport`: given a device and the bytes the
 codec built, send them and report what came back. `src/transport/` holds what
-every mode shares — the trait, the transport-neutral error, the circuit breaker,
+every mode shares: the trait, the transport-neutral error, the circuit breaker,
 device status and the event types. `src/lan/` and `src/ble/` implement it, and
 each keeps the inherent surface that the trait cannot express.
 
@@ -94,7 +97,7 @@ the user's explicit list; the trait only removes the repetition. See
 Discovery is two questions, so the trait asks two. `Transport::scan` enumerates
 what is there and spends the whole window. `Transport::scan_for` looks for one
 device and returns at its answer. The facade builds one precondition on the
-second — `DeviceHandle::ensure_known` — so the CLI and every binding get it
+second (`DeviceHandle::ensure_known`), so the CLI and every binding get it
 from the crate rather than write it again.
 
 One resolver turns targets into handles. `Govee::device` gives the handle of
@@ -130,9 +133,9 @@ whole send path with no Bluetooth on the machine.
 A binding reads Python or JavaScript values, calls the crate and hands back
 what the crate answered. Nothing else lives there: no command name, no mode
 name, no default value, no record shape and no error class name. Where a
-surface must print an answer, the crate builds it — `Event::to_json` for an
+surface must print an answer, the crate builds it (`Event::to_json` for an
 event, `describe` for a device file, `summary::Summary` for the line a binding
-prints beside a value — so the CLI, the bindings and an application read one
+prints beside a value), so the CLI, the bindings and an application read one
 shape. `Category::class_name` names the error class a binding raises, so one
 failure carries one name in every language. Where a surface must read a value,
 the crate reads it: `DeviceHandle::args` takes what a caller supplied and reads
@@ -141,12 +144,12 @@ one color from three channels. A surface that reads values and then sends
 holds one `DeviceHandle::resolve`, so the mode, the SKU and the device file are
 read once and the bytes go over the mode the values were read for.
 
-- **Node** — `napi-rs`, in `packages/node`: the facade as a promise-based API,
+- **Node**: `napi-rs`, in `packages/node`: the facade as a promise-based API,
   in one prebuilt addon per platform. The runners build Linux and Windows on
   `x86_64` and `aarch64`, and macOS on `aarch64`. A thin TypeScript layer over
   the addon carries the asynchronous iterators and the disposer, which an addon
   cannot declare. It serves the MCP server and the Homebridge plugin.
-- **Python** — `PyO3` / `maturin`, in `packages/python`: the facade as an
+- **Python**: `PyO3` / `maturin`, in `packages/python`: the facade as an
   `asyncio` API, in `abi3` wheels. The runners build Linux, macOS and Windows on
   `x86_64` and `aarch64`; containers cross-build the Linux `armv7`, musl
   `x86_64`, musl `aarch64` and musl `armv7` wheels. It serves the Home Assistant
@@ -207,9 +210,9 @@ that `paths::config_dir()` gives, beside `config.yaml`. `studio.json` holds
 the settings of the server and the settings of Studio, so a browser and
 the desktop app show the same ones. `rooms.json` holds the rooms of the
 lights, and `presets.json` the presets. They are data of the server, not
-preferences of Studio. The page keeps
-no state of its own except a copy of the theme for the first paint. A fixed port keeps the origin of the
-page, and with it that copy.
+preferences of Studio. The page keeps no state of its own except a copy of
+the theme for the first paint. A fixed port keeps the origin of the page, and
+with it that copy.
 
 The server calls the crate directly, with no binding between the two. Like the
 CLI, it holds no protocol logic. The Tauri crate stays outside the workspace
@@ -236,7 +239,7 @@ nothing.
 
 The crate **compiles the catalog in**, at build time, which keeps the SDK a
 single artifact: no data file to install, no path to configure. Loading
-an external catalog at runtime is deferred — it ships a device fix without a
+an external catalog at runtime is deferred: it ships a device fix without a
 release, and it also lets a file nobody reviewed decide what bytes reach your
 hardware ([`security.md`](security.md)).
 
@@ -249,7 +252,7 @@ Some operations the SDK starts by itself: it verifies a write, it opens a
 segment stream, it puts a device on a network. Each one needs a command, and
 no command name may live in code. A device file therefore marks the entry with
 a `role:`, and the entry's arguments with an argument `role:`. The SDK looks
-the entry up by role and fills what it must — `devices/schema.yaml` lists them.
+the entry up by role and fills what it must. `devices/schema.yaml` lists them.
 
 That is what keeps a multi-step operation generic. Wi-Fi provisioning is four
 writes in a fixed order, and the order does not change between devices even
@@ -267,7 +270,7 @@ silent override.
 ## Conformance vectors
 
 `tests/fixtures/golden/` holds arguments-in, bytes-out vectors. Every
-implementation runs them and must produce identical output — the same envelope,
+implementation runs them and must produce identical output: the same envelope,
 the same frame, and the same failure code for a call that must fail. A port
 that drifts fails there before it reaches hardware. See
 [`../tests/fixtures/README.md`](../tests/fixtures/README.md).
@@ -275,8 +278,8 @@ that drifts fails there before it reaches hardware. See
 ## What this costs
 
 Contributors adding a SKU write YAML and never touch Rust. Contributors adding a
-*command shape* the frame language cannot express — an unusual checksum, a
-conditional field — do have to touch the core. The language is deliberately
+*command shape* the frame language cannot express (an unusual checksum, a
+conditional field) do have to touch the core. The language is deliberately
 broader than the one device that exists today so that stays rare.
 
 Adding a SKU still means a release of every package, because the catalog is

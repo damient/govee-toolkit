@@ -18,7 +18,7 @@ wire.
 [![govee-toolkit on PyPI](https://img.shields.io/pypi/v/govee-toolkit?logo=python&logoColor=white&label=govee-toolkit)](https://pypi.org/project/govee-toolkit/)
 [![govee-toolkit on npm](https://img.shields.io/npm/v/govee-toolkit?logo=npm&logoColor=white&label=govee-toolkit)](https://www.npmjs.com/package/govee-toolkit)
 
-<!-- TODO: demo GIF here — a strip running per-segment colors. -->
+<!-- TODO: demo GIF here: a strip running per-segment colors. -->
 
 ## What it does
 

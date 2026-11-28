@@ -7,7 +7,6 @@ export interface Preset {
   /** Empty until the server gives one. */
   id: string;
   name: string;
-  /** The model that the preset was saved on. */
   sku: string;
   color?: string;
   kelvin?: number;
@@ -45,12 +44,10 @@ function answer(body: unknown): void {
   changes.dispatchEvent(new Event("presets"));
 }
 
-/** The presets as the server last gave them. */
 export function presets(): readonly Preset[] {
   return current;
 }
 
-/** Runs `listener` after each change of the list. The caller removes it with the function that this returns. */
 export function onPresets(listener: () => void): () => void {
   changes.addEventListener("presets", listener);
   return () => {
@@ -58,7 +55,6 @@ export function onPresets(listener: () => void): () => void {
   };
 }
 
-/** `GET /api/presets`. */
 export async function loadPresets(): Promise<void> {
   answer(await request("/api/presets"));
 }
@@ -67,17 +63,16 @@ function path(id: string): string {
   return `/api/presets/${encodeURIComponent(id)}`;
 }
 
-/** `PUT /api/presets/{id}`: `preset` replaces the preset `id`, in its place. */
+/** `preset` replaces the preset `id` at its position. */
 export async function updatePreset(id: string, preset: Omit<Preset, "id">): Promise<void> {
   answer(await send(path(id), "PUT", JSON.stringify(preset)));
 }
 
-/** `DELETE /api/presets/{id}`. */
 export async function deletePreset(id: string): Promise<void> {
   answer(await request(path(id), { method: "DELETE" }));
 }
 
-/** `POST /api/presets`: the server adds `preset` to its own list, so a list that another client changed stays whole. */
+/** The server adds `preset`, so a list that another client changed stays whole. */
 export async function addPreset(preset: Omit<Preset, "id">): Promise<void> {
   answer(await send("/api/presets", "POST", JSON.stringify(preset)));
 }

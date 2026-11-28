@@ -28,7 +28,7 @@
           "id": "devices",
           "title": "devices",
           "summary": "Name several devices at once, then list them or send them one command.",
-          "detail": "A target is an identity (`1C:8B:…`), a SKU (`H6159`), a configured name (`kitchen`) or a group (`ambient`). Prefix it with `id:`, `sku:`, `name:` or `group:` where the kind is ambiguous. With no target, it selects every device a scan finds. The first call that reads a SKU, or every device, scans once. Each member answers its own outcome, and a member that fails stops no other one.",
+          "detail": "A target is an identity (`1C:8B:...`), a SKU (`H6159`), a configured name (`kitchen`) or a group (`ambient`). Prefix it with `id:`, `sku:`, `name:` or `group:` where the kind is ambiguous. With no target, it selects every device a scan finds. The first call that reads a SKU, or every device, scans once. Each member answers its own outcome, and when a member fails, the others go ahead.",
           "api": [
             "Govee::devices"
           ],
@@ -101,7 +101,7 @@
             "status"
           ],
           "summary": "Ask the device for its current state.",
-          "detail": "`last_status` returns the state already known and sends nothing.",
+          "detail": "`govee status` takes a target, as `devices` does, and prints one line per device. `last_status` returns the state already known and sends nothing.",
           "api": [
             "DeviceHandle::status",
             "DeviceHandle::last_status"
@@ -580,7 +580,7 @@
           "id": "send",
           "title": "send",
           "summary": "Send one entry of the device file, by name.",
-          "detail": "It works for a model this build has never heard of: the device file declares every argument, and the core checks its range. `read` does the same for an entry that answers.",
+          "detail": "It works for a model this build has never heard of: the device file declares every argument, and the core checks its range. `read` does the same for an entry that answers. `govee send` takes a target, as `devices` does: when a device file does not declare the entry, that device fails and the others go ahead.",
           "api": [
             "DeviceHandle::send",
             "DeviceHandle::read"

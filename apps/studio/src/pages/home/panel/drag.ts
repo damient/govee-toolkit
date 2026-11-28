@@ -1,14 +1,10 @@
-/** What a drag over the cells tells the panel. */
 export interface DragEvents {
-  /** A press starts a drag. */
   begin(): void;
-  /** The selection changed. Outside a drag, a key press or a button changed it. */
+  /** Outside a drag, a key press or a button changed the selection. */
   changed(): void;
-  /** The drag ends. */
   end(): void;
 }
 
-/** The cells from `from` to `to`: a range on a strip, a rectangle on a grid of `columns`. */
 function span(from: number, to: number, columns: number | null, count: number): number[] {
   if (columns === null) {
     const [low, high] = from < to ? [from, to] : [to, from];
@@ -26,7 +22,6 @@ function span(from: number, to: number, columns: number | null, count: number): 
   return cells;
 }
 
-/** Set `picked` to `base`, with `cells` added, or taken out when `adding` is `false`. */
 function reset(picked: Set<number>, base: Set<number>, cells: number[], adding: boolean): void {
   picked.clear();
   for (const cell of base) picked.add(cell);
@@ -36,21 +31,15 @@ function reset(picked: Set<number>, base: Set<number>, cells: number[], adding: 
   }
 }
 
-/** Shift, Ctrl or Cmd: keep the selection. */
 export const held = (event: MouseEvent | KeyboardEvent): boolean => event.shiftKey || event.ctrlKey || event.metaKey;
 
-/** The index of the cell under the pointer, or `-1`. A touch drag keeps its first target, so read the point. */
+/** A touch drag keeps its first target, so read the point. */
 function cellAt(cells: HTMLElement[], event: PointerEvent): number {
   const target = document.elementFromPoint(event.clientX, event.clientY);
   return target instanceof HTMLElement ? cells.indexOf(target) : -1;
 }
 
-/**
- * A press starts a new selection, and a drag selects the cells from the press to the pointer: a range on
- * a strip, a rectangle on a grid. With Shift, Ctrl or Cmd, the press keeps the selection, and the drag
- * adds the span, or takes it out when the pressed cell was selected. The selection ends with the drag,
- * after the paint, unless the press held one of those keys.
- */
+/** With Shift, Ctrl or Cmd held, a drag from a selected cell takes the span out. Else the selection ends with the drag. */
 export function dragSelect(
   area: HTMLElement,
   cells: HTMLElement[],
@@ -101,7 +90,7 @@ export function dragSelect(
   area.addEventListener("pointerleave", stop);
 }
 
-/** The release of the last of Shift, Ctrl and Cmd ends the selection. The watch stops once `node` leaves the page. */
+/** The watch stops once `node` leaves the page. */
 export function clearOnRelease(node: HTMLElement, picked: Set<number>, draw: () => void): void {
   const release = (event: KeyboardEvent): void => {
     if (!node.isConnected) {

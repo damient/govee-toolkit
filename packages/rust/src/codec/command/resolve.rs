@@ -163,9 +163,8 @@ fn check_len(command: &str, name: &str, len: usize, max_len: Option<usize>) -> R
 
 /// Replace `"${name}"` placeholders in the `payload:` template.
 ///
-/// Only a whole string is a placeholder. Two names are reserved: `${frame}`
-/// resolves to the base64 of the one frame the command declares, and
-/// `${frames}` to a list with the base64 of each frame the command builds.
+/// Only a whole string is a placeholder. `${frame}` is the base64 of the one
+/// frame, and `${frames}` a list with the base64 of each frame.
 pub(super) fn substitute(
     command: &str,
     template: &serde_json::Value,
@@ -231,11 +230,8 @@ pub(super) fn substitute(
     })
 }
 
-/// The frames a payload can carry.
 pub(super) struct Frames<'a> {
-    /// What `${frame}` names: the frame of a command that declares one.
     pub(super) single: Option<&'a [u8]>,
-    /// What `${frames}` names: every frame of a `frame:` or a chunked body.
     pub(super) all: &'a [Vec<u8>],
 }
 

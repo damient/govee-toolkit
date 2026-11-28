@@ -172,7 +172,6 @@ fn music(effect: i64, sensitivity: i64, soft: bool, color: Option<&str>) -> Resu
     })
 }
 
-/// The devices that a target names: an identity, a SKU, a name or a group.
 async fn selected<'a>(
     govee: &'a Govee,
     target: &str,

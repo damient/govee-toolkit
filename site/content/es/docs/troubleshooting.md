@@ -3,7 +3,7 @@ title: Solución de problemas
 slug: troubleshooting
 order: 9
 description: Nada responde al escaneo, un comando no hace nada, se rechaza un valor: qué significa cada caso.
-source: 3efc01557d239fe5fdbfe28919096d20636a6be3
+source: 166394c2a693430d21f8eb74828458116f6ce95b
 ---
 
 # Solución de problemas

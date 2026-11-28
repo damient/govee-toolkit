@@ -28,15 +28,13 @@ export interface BarOptions {
   pick(room: string, query: string): void;
   /** A click on the power button. */
   power(): void;
-  /** Read the state of every light again. The promise settles when all have answered. */
+  /** Settles when every light has answered. */
   refresh(): Promise<void>;
-  /** The start value of the brightness slider, in percent. */
+  /** The start value of the slider, in percent. */
   level(): number;
-  /** A move of the brightness slider, in percent. */
   dim(percent: number): void;
 }
 
-/** The rooms as tabs, and as a dropdown that takes their place at phone width. */
 function roomPicker(rooms: Room[], current: string, pick: (room: string) => void): HTMLElement {
   const wrap = element("div", "home-rooms");
   const group = element("div", "seg home-tabs");

@@ -7,17 +7,16 @@ import { CLOSE, STAR, icon } from "../../../components/icon/icon.ts";
 
 export const WHITE = "#ffffff";
 const BASE = ["#ff0000", "#ff7a00", "#ffd400", "#00ff14", "#0050ff", "#8a2bff", "#ff2bd6", WHITE];
-/** The base colors of a drawing. Black leaves a LED unlit. */
+/** Black leaves a LED unlit. */
 export const DRAW_BASE = [...BASE, "#000000"];
 
-/** Fires when the favorites change, so that every color part shows the same list. */
 const changes = new EventTarget();
 
 function announce(): void {
   changes.dispatchEvent(new Event("favorites"));
 }
 
-/** The color that the panel shows first: the color of the light, or white when it reports black (white mode or off). */
+/** White when the light reports black: white mode or off. */
 export function startColor(state: Status): string {
   const hex = state.color?.toLowerCase() ?? "#000000";
   return hex === "#000000" ? WHITE : hex;
@@ -30,9 +29,8 @@ export interface White {
   on: boolean;
   /** A pick of the white swatch. */
   pick(): void;
-  /** The temperature of the slider, in kelvin. */
   kelvin(): number;
-  /** Move the slider to `kelvin`, and send nothing. */
+  /** Sends nothing. */
   set(kelvin: number): void;
 }
 
@@ -53,7 +51,6 @@ function swatch(hex: string, pick: (hex: string) => void): HTMLButtonElement {
   return button;
 }
 
-/** A favorite swatch. The cross removes the color from the favorites. */
 function favorite(hex: string, pick: (hex: string) => void, remove: (hex: string) => void): HTMLElement {
   const wrap = document.createElement("span");
   wrap.className = "panel-favorite";
@@ -87,7 +84,7 @@ function wheelToggle(wheelNode: HTMLElement, changed: () => void): HTMLButtonEle
   return button;
 }
 
-/** Redraw `part` when the favorites change. A weak reference lets a closed panel go before the next change. */
+/** The weak reference lets a closed panel go before the next change. */
 function follow(part: ColorPart): void {
   const weak = new WeakRef(part);
   const redraw = (): void => {
@@ -114,7 +111,7 @@ export class ColorPart {
   /** The first swatch when it shows a color that no other swatch has. A drag of the wheel recolors it. */
   private extra: HTMLElement | null = null;
 
-  /** `failed` shows an error of the save of the favorites. `titled` `false` leaves the title to a tab. `base` follows the favorites. */
+  /** `failed` shows a failed save of the favorites. `titled` `false` leaves the title to a tab. */
   constructor(
     start: string,
     pick: (hex: string) => void,
@@ -161,12 +158,11 @@ export class ColorPart {
     follow(this);
   }
 
-  /** The color that the swatches and the wheel show. */
   color(): string {
     return this.current;
   }
 
-  /** Show `hex` as the current color, and send nothing. */
+  /** Sends nothing. */
   show(hex: string): void {
     this.current = hex;
     this.circle.set(hex);
@@ -207,7 +203,6 @@ export class ColorPart {
     announce();
   }
 
-  /** The base colors on the first row. The color of the wheel and the favorites on the second row. */
   draw(): void {
     const favorites = prefs().favorites;
     const extra = !this.base.includes(this.current) && !favorites.includes(this.current);
@@ -219,7 +214,6 @@ export class ColorPart {
     this.mark();
   }
 
-  /** Ring the swatch of the current color. The favorite button shows with the wheel, for a new color. */
   private mark(): void {
     const listed = [...this.node.querySelectorAll<HTMLElement>(".panel-swatch")];
     if (!listed.some((button) => button.dataset["color"] === this.current)) {

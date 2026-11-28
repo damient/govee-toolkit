@@ -62,9 +62,9 @@ four forms:
 | `ambient` | every device in the group `ambient` |
 | `H6159` | every known device of that model |
 
-A command that controls a light, such as `on` or `brightness`, takes an
-identity, a name or a group. `govee devices` and `govee identify` take any
-number of targets, a model included.
+A command that controls a light, such as `on`, `brightness`, `send` or
+`status`, takes one target: an identity, a name, a group or a model.
+`govee devices` and `govee identify` take any number of targets.
 
 A command that controls a light reads the name or the group straight from
 `config.yaml`. `govee devices` lists what is already known, so scan first: a

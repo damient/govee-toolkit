@@ -11,20 +11,15 @@ import { element } from "../../../core/dom.ts";
 import { presetsTab } from "./preset-list.ts";
 
 
-/** The parts of the panel that an edit sets to the values of a preset. The panel fills them as it builds them. */
+/** The panel fills these parts as it builds them. An edit sets them to the values of a preset. */
 export interface PresetView {
   color: ColorPart | null;
   white: White | null;
-  /** The brightness sliders of the tabs. */
   levels: Slider[];
   tabs: Tabs | null;
 }
 
-/**
- * The presets of one light: the tab, the button under each tab, and the edit
- * of a preset. An edit applies the preset, opens its tab with its values, and
- * makes the buttons save into the preset.
- */
+/** An edit applies the preset, opens its tab with its values, and makes the buttons save into the preset. */
 export class PresetsUi {
   readonly view: PresetView = { color: null, white: null, levels: [], tabs: null };
   private readonly light: PresetLight;
@@ -34,7 +29,7 @@ export class PresetsUi {
   private editing: Preset | null = null;
   private readonly refreshers: (() => void)[] = [];
 
-  /** `run` sends one change and shows it. `brightness` gives the level of the light, in percent. */
+  /** `brightness` answers in percent. */
   constructor(
     light: PresetLight,
     run: (change: Change) => Promise<void>,
@@ -65,7 +60,7 @@ export class PresetsUi {
     );
   }
 
-  /** The buttons under the content of a tab. They save `look` and the brightness. */
+  /** The buttons save `look` and the brightness. */
   adder(look: () => Look): HTMLElement {
     const wrap = element("div", "panel-preset-actions");
     const save = element("button", "button xs");

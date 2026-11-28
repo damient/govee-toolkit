@@ -34,7 +34,6 @@ const pill = (value: Support, t: T): string =>
 /** A key such as `segment_brightness` as a reader reads it. */
 export const label = (key: string, t: T): string => t.or(`cap.${key}`, key.replaceAll("_", " "));
 
-/** The device list of one view: every model, the tested ones or one category. */
 export function renderIndex(template: string, devices: Device[], view: ListView, t: T): string {
   const rows = members(devices, view);
   const suffix = view.kind === "all" ? "" : `_${view.kind}`;
@@ -50,8 +49,7 @@ export function renderIndex(template: string, devices: Device[], view: ListView,
   });
 }
 
-// The capabilities that any mode reaches, one mark each. A model that no mode
-// reaches shows its state instead.
+// A model that no mode reaches shows its state instead.
 function capsCell(d: Device, t: T): string {
   // Two capabilities that share a mark show once. The model page names both.
   const caps = [...new Set(reached(d).flatMap((m) => d.modes?.[m]?.capabilities ?? []))]

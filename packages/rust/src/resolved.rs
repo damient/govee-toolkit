@@ -91,9 +91,8 @@ impl<'a> Resolved<'a> {
         }
     }
 
-    /// [`Resolved::args`] for the entry that claims `role` on this mode. A
-    /// mode with no such entry takes no arguments, and the verb then reports
-    /// the missing role.
+    /// [`Resolved::args`] for the entry that claims `role` on this mode, and
+    /// no arguments where no entry claims it.
     ///
     /// # Errors
     ///
@@ -157,9 +156,7 @@ impl<'a> Resolved<'a> {
             .await
     }
 
-    /// Send several commands in order, with the frames of commands that
-    /// share an envelope in one datagram ([`crate::codec::encode_batch`]).
-    /// Answers the last send, and `None` for an empty list.
+    /// [`crate::codec::encode_batch`], then send. `None` for an empty list.
     pub(crate) async fn send_batch(&self, commands: &[(String, Args)]) -> Result<Option<Served>> {
         let named: Vec<(&str, &Args)> = commands
             .iter()

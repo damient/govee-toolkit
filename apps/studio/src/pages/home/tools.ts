@@ -3,7 +3,6 @@ import { element } from "../../core/dom.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
 
-/** An icon button of the Home bar, with `label` as its name and its tooltip. */
 export function toolButton(path: string, label: string): HTMLButtonElement {
   const button = element("button", "icon-button home-tool");
   button.type = "button";
@@ -29,7 +28,7 @@ function dismiss(wrap: HTMLElement, close: () => void): () => void {
   };
 }
 
-/** A search button that opens the field. The field stays open while it holds a query. */
+/** The field stays open while it holds a query. */
 export function search(find: (query: string) => void): HTMLElement {
   const wrap = element("div", "home-search");
   const button = toolButton(SEARCH, t("home.search.open"));
@@ -68,7 +67,7 @@ export function search(find: (query: string) => void): HTMLElement {
   return wrap;
 }
 
-/** A brightness button that opens a slider. `level` gives the start value, in percent. */
+/** `level` gives the start value, in percent. */
 export function brightness(level: () => number, dim: (percent: number) => void): HTMLElement {
   const wrap = element("div", "home-bright");
   const button = toolButton(SUN, t("home.level"));

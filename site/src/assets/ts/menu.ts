@@ -50,7 +50,6 @@ export function langMenu(box: HTMLDetailsElement): void {
       // Storage blocked: the choice holds for this visit only.
     }
   });
-  // A click outside the menu or Escape closes it.
   document.addEventListener("click", (event) => {
     if (box.open && event.target instanceof Node && !box.contains(event.target)) box.open = false;
   });

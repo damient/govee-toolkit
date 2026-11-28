@@ -168,7 +168,7 @@ export class HomeCard {
     return powerButton(this.name, press, true);
   }
 
-  /** Ask the light for its state. The promise settles with the answer, and never rejects. */
+  /** Never rejects. */
   read(): Promise<void> {
     this.slot.replaceChildren(statusMark(t("light.checking"), loading({ size: "s" })));
     return status(this.found.id).then(
@@ -181,7 +181,7 @@ export class HomeCard {
     );
   }
 
-  /** Show `percent` in the range of a light that is on and has a brightness, and answer that level. `null` for another light. */
+  /** Show `percent` in the range of the light and answer that level. `null` when the light is off or has no brightness. */
   aim(percent: number): number | null {
     const range = this.state?.on === true ? this.state.range : null;
     if (range === null || range === undefined) return null;
@@ -191,7 +191,6 @@ export class HomeCard {
     return level;
   }
 
-  /** Keep the level that `answer` took, or show its error. */
   dimmed(answer: Outcome, level: number): void {
     if (answer.ok) {
       this.error.hidden = true;
@@ -217,12 +216,11 @@ export class HomeCard {
     this.events.changed();
   }
 
-  /** The colors of the drawing that the card shows, or `null`. */
   drawingNow(): string[] | null {
     return this.drawing;
   }
 
-  /** Show a drawing that the light took, or `null` when a solid color replaces it. */
+  /** `null` when a solid color replaces the drawing. */
   drawn(colors: string[] | null): void {
     this.drawing = colors === null ? null : [...colors];
     this.draw();

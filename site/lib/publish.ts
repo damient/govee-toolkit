@@ -1,6 +1,5 @@
-// Moves a finished build to `dist/`. Two builds can publish at once
-// (`npm run dev` beside `tools/qa-site.sh`): a lock file makes the second
-// wait until the first has done its two renames.
+// Two builds can publish at once (`npm run dev` beside `tools/qa-site.sh`):
+// a lock file makes the second wait until the first has done its two renames.
 
 import { existsSync } from "node:fs";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
@@ -10,7 +9,7 @@ import { dist } from "./config.ts";
 const previous = `${dist}.previous`;
 const lock = `${dist}.lock`;
 
-/** Replaces `dist/` with `out`. `dist/` is missing for microseconds, not for a whole build. */
+/** `dist/` is missing for microseconds, not for a whole build. */
 export async function publish(out: string): Promise<void> {
   await take();
   try {
@@ -23,7 +22,6 @@ export async function publish(out: string): Promise<void> {
   }
 }
 
-/** True while the process runs. */
 export function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -34,9 +32,7 @@ export function alive(pid: number): boolean {
   }
 }
 
-// The `wx` flag creates the file or fails, so one process holds it. A build
-// stopped during its renames leaves the file: its process is gone, so the
-// file is stale.
+// A build stopped during its renames leaves a stale lock: its process is gone.
 async function take(): Promise<void> {
   try {
     await writeFile(lock, String(process.pid), { flag: "wx" });

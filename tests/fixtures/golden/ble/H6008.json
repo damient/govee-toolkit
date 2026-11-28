@@ -1,5 +1,5 @@
 {
-  "description": "Conformance vectors for H6008 over ble. Every SDK — the Rust core, its bindings and any hand-written port — must produce exactly these bytes for these arguments. The wire carries no envelope here, so a vector states `frames_hex` and no `message`. These are the plaintext frames the codec builds; on this unit the transport encodes them under the session seed of docs/protocol/ble.md 9 before they reach the air, which is a transport step and not part of the bytes below. The `33 05 0D` frames are sub-mode 13, colour and white in one layout. `host_color` is the separate host colour channel of docs/protocol/ble.md 8: short, and its last byte is a sum, not the XOR the 20-byte frames carry. See ../README.md.",
+  "description": "Conformance vectors for H6008 over ble. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bytes for these arguments. The wire carries no envelope here, so a vector states `frames_hex` and no `message`. These are the plaintext frames the codec builds. On this unit the transport encodes them under the session seed of docs/protocol/ble.md 9 before they reach the air, which is a transport step and not part of the bytes below. The `33 05 0D` frames are sub-mode 13, colour and white in one layout. `host_color` is the separate host colour channel of docs/protocol/ble.md 8: short, and its last byte is a sum, not the XOR the 20-byte frames carry. See ../README.md.",
   "sku": "H6008",
   "mode": "ble",
   "vectors": [
@@ -12,7 +12,7 @@
       "frames_hex": [
         "3301010000000000000000000000000000000033"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt — the bulb came back on"
+      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt: the bulb came back on"
     },
     {
       "name": "power off",
@@ -23,7 +23,7 @@
       "frames_hex": [
         "3301000000000000000000000000000000000032"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt — the bulb went off"
+      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt: the bulb went off"
     },
     {
       "name": "brightness, lowest",
@@ -58,7 +58,7 @@
       "frames_hex": [
         "33050dff000000000000000000000000000000c4"
       ],
-      "source": "captured over the encoded link; read back as sub-mode 13 payload ff 00 00 00 00 …"
+      "source": "captured over the encoded link. Read back as sub-mode 13 payload ff 00 00 00 00 ..."
     },
     {
       "name": "colour, full green",
@@ -85,7 +85,7 @@
       "frames_hex": [
         "33050d0000001964000000000000000000000046"
       ],
-      "source": "captured over the encoded link; read back as sub-mode 13 payload 00 00 00 19 64 …"
+      "source": "captured over the encoded link. Read back as sub-mode 13 payload 00 00 00 19 64 ..."
     },
     {
       "name": "white, warm. Kelvin 2700",
@@ -99,7 +99,7 @@
       "frames_hex": [
         "33050d0000000a8c0000000000000000000000bd"
       ],
-      "source": "captured over the encoded link; read back as sub-mode 13 payload 00 00 00 0a 8c …"
+      "source": "captured over the encoded link. Read back as sub-mode 13 payload 00 00 00 0a 8c ..."
     },
     {
       "name": "host colour, full blue. The clear channel of docs/protocol/ble.md 8",
@@ -112,7 +112,7 @@
       "frames_hex": [
         "a502830000ff29"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/color.txt — the unit rendered blue"
+      "source": "captured, tests/fixtures/ble-captures/H6008/color.txt: the unit rendered blue"
     },
     {
       "name": "status, both reads",
@@ -122,7 +122,7 @@
         "aa010000000000000000000000000000000000ab",
         "aa040000000000000000000000000000000000ae"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt — read back on = true, brightness"
+      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt: read back on = true, brightness"
     },
     {
       "name": "read the live sub-mode",
@@ -131,7 +131,7 @@
       "frames_hex": [
         "aa050000000000000000000000000000000000af"
       ],
-      "source": "captured over the encoded link — answered sub-mode 13 after a colour write"
+      "source": "captured over the encoded link: answered sub-mode 13 after a colour write"
     },
     {
       "name": "read the soft version",
@@ -140,7 +140,7 @@
       "frames_hex": [
         "aa060000000000000000000000000000000000ac"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt — answered \"1.01.25\""
+      "source": "captured, tests/fixtures/ble-captures/H6008/encoded.txt: answered \"1.01.25\""
     },
     {
       "name": "channel probe, the host colour channel of docs/protocol/ble.md 8",
@@ -149,7 +149,7 @@
       "frames_hex": [
         "a5029037"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/channel_probe.txt — answered five bytes on both units"
+      "source": "captured, tests/fixtures/ble-captures/H6008/channel_probe.txt: answered five bytes on both units"
     },
     {
       "name": "which endpoint the device asks for",
@@ -158,7 +158,7 @@
       "frames_hex": [
         "aaab000000000000000000000000000000000001"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/provision.txt — the unit answered type 2 and no hidden-network flag"
+      "source": "captured, tests/fixtures/ble-captures/H6008/provision.txt: the unit answered type 2 and no hidden-network flag"
     },
     {
       "name": "wake the wi-fi module",
@@ -169,7 +169,7 @@
       "frames_hex": [
         "3317010000000000000000000000000000000025"
       ],
-      "source": "captured, tests/fixtures/ble-captures/H6008/provision.txt — written before the transfer, and nothing answers it"
+      "source": "captured, tests/fixtures/ble-captures/H6008/provision.txt: written before the transfer, and nothing answers it"
     },
     {
       "name": "transfer with no endpoint block",

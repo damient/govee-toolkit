@@ -1,6 +1,4 @@
-//! Painting zones, against a simulated device. Neither the raw channel nor
-//! `ptReal` answers, so a paint is only observable as the datagrams it puts
-//! on the wire.
+//! `ptReal` answers nothing: these tests read the datagrams on the wire.
 
 #![allow(
     clippy::unwrap_used,
@@ -37,7 +35,6 @@ fn frames(simulator: &Simulator) -> Vec<String> {
         .collect()
 }
 
-/// The frames of every `ptReal` datagram, in the order they arrived.
 fn ptreal(simulator: &Simulator) -> Vec<Vec<String>> {
     simulator
         .received()
@@ -84,15 +81,12 @@ fn gradient(colors: &[[u8; 3]], resolution: Resolution) -> Paint<'_> {
 /// tests/fixtures/golden/lan/H61A0.json.
 const GRADIENT_OFF: &str = "33a3000000000000000000000000000000000090";
 
-/// The zones that the mask field of a masked frame names.
 fn mask(frame: &str) -> u16 {
     let field = u16::from_str_radix(&frame[24..28], 16).expect("hex");
     field.swap_bytes()
 }
 
-/// One datagram carries the setting and one frame per distinct color. Three
-/// zones spread over the 15 groups of the mask, so no group keeps an old
-/// color.
+/// Three zones spread over the 15 groups of the mask.
 #[tokio::test]
 async fn a_paint_of_every_zone_goes_in_one_datagram() {
     let rig = rig().await;
@@ -120,8 +114,7 @@ async fn a_paint_of_every_zone_goes_in_one_datagram() {
     );
 }
 
-/// The app count of the device file is 10 zones: one color spreads over the
-/// 15 groups of the mask.
+/// The app count is 10 zones, and the mask has 15 groups.
 #[tokio::test]
 async fn one_color_paints_every_group_of_the_mask() {
     let rig = rig().await;
@@ -170,7 +163,6 @@ async fn the_gradient_alone_goes_out_in_ptreal() {
     );
 }
 
-/// The setting rides in the datagram of the mask.
 #[tokio::test]
 async fn a_gradient_paint_carries_the_setting_first() {
     let rig = rig().await;
@@ -232,9 +224,7 @@ async fn a_zone_list_takes_one_color() {
     assert_eq!(error.code(), "zone_list_color_count");
 }
 
-/// The mask frame is the `ble` frame inside `ptReal`. It paints the normal
-/// mode, not the raw channel, so nothing arms that channel first. The
-/// `interpolation off, in ptReal` and `red over zones 0 to 4, in ptReal`
+/// The `interpolation off, in ptReal` and `red over zones 0 to 4, in ptReal`
 /// vectors of tests/fixtures/golden/lan/H61A0.json, in one datagram.
 #[tokio::test]
 async fn a_zone_list_goes_out_in_ptreal_and_arms_nothing() {

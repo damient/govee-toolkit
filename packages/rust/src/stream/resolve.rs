@@ -35,16 +35,12 @@ pub(crate) enum Painter {
         /// none.
         limit: usize,
     },
-    /// One stored drawing carries every LED, and the device keeps it after
-    /// the sender stops.
+    /// One stored drawing carries every LED.
     Cells {
-        /// The device file entry.
         command: String,
-        /// The argument the LED indices go in.
         cells: String,
-        /// The argument the colors go in, one per LED.
         colors: String,
-        /// How many LEDs the drawing names: the `count:` on the cell argument.
+        /// The `count:` on the cell argument.
         limit: usize,
     },
 }
@@ -59,15 +55,11 @@ impl Painter {
     }
 }
 
-/// What the painter serves, which decides the role it takes.
+/// The verb that the painter serves, which decides the role it takes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Purpose {
-    /// One paint of the zones of the mask: [`crate::DeviceHandle::segment`].
     Paint,
-    /// One stored drawing of every LED: [`crate::DeviceHandle::draw`].
     Draw,
-    /// A flow of frames on the armed channel:
-    /// [`crate::DeviceHandle::open_stream`].
     Stream,
 }
 
@@ -111,8 +103,7 @@ pub(crate) fn plan(
     purpose: Purpose,
 ) -> Result<Plan> {
     let painter = painter(device, mode, options.gradient, purpose)?;
-    // The arming entry belongs to the whole-frame channel. A mask or a stored
-    // drawing paints as soon as the device is on.
+    // Only the whole-frame channel arms.
     let enable = match (&painter, device.command_for(mode, Role::SegmentEnable)) {
         (Painter::Whole { .. }, Some(command)) => Some(Enable {
             arg: arg_named(device, mode, command, ArgRole::Enable)?.to_owned(),
@@ -121,7 +112,7 @@ pub(crate) fn plan(
         _ => None,
     };
     // Where the painting frame has no room for the setting, the file names a
-    // command that carries it alone. A stored drawing renders none.
+    // command that carries it alone. A stored drawing renders no gradient.
     let separate = match &painter {
         Painter::Masked { .. } => true,
         Painter::Whole { gradient, .. } => gradient.is_none(),
@@ -170,9 +161,6 @@ fn carries_gradient(painter: &Painter) -> bool {
     )
 }
 
-/// The painting role that `purpose` takes on `mode`: the masked command for
-/// a paint, the whole-frame channel for a stream, the stored drawing for a
-/// drawing.
 pub(crate) fn painter(
     device: &Device,
     mode: Mode,
@@ -223,8 +211,7 @@ fn unbounded(device: &Device, mode: Mode, command: &str) -> Error {
     }
 }
 
-/// The colors argument, the zone argument and the bound of a command that
-/// names its zones: a masked paint or a stored drawing.
+/// The colors argument, the zone argument and the bound.
 fn mask_args(device: &Device, mode: Mode, command: &str) -> Result<(String, String, usize)> {
     Ok((
         arg_named(device, mode, command, ArgRole::Colors)?.to_owned(),

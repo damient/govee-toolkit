@@ -109,8 +109,7 @@ pub enum Error {
     },
 
     /// A command the SDK invokes on its own does not mark the argument the
-    /// SDK has to fill. Mark it with an argument `role:` —
-    /// `devices/schema.yaml`.
+    /// SDK has to fill. Mark it with an argument `role:`.
     #[error(
         "{sku}: `commands.{mode}.{command}` marks no argument `role: {arg_role}`, so there is nothing to put the value in"
     )]
@@ -147,7 +146,7 @@ pub enum Error {
     },
 
     /// A paint stated a different number of colors than the zone count it was
-    /// asked for. One color fills every zone; a list states them all.
+    /// asked for. One color fills every zone, and a list states them all.
     #[error("{sku}: this paints {expected} zones, not {got} colors")]
     ColorCountMismatch {
         /// The SKU asked for.
@@ -193,7 +192,7 @@ pub enum Error {
         zones: usize,
     },
 
-    /// A stream was asked for native resolution over a mode that paints by
+    /// A paint asked for native resolution over a mode that paints by
     /// zone mask. No per-pixel channel sits behind such a mode: ask for
     /// [`Resolution::App`](crate::stream::Resolution::App),
     /// [`Resolution::Groups`](crate::stream::Resolution::Groups) or an
@@ -202,7 +201,7 @@ pub enum Error {
     NativeZonesUnreachable {
         /// The SKU asked for.
         sku: String,
-        /// The mode the stream was opened on.
+        /// The mode asked for.
         mode: Mode,
     },
 
@@ -221,19 +220,19 @@ pub enum Error {
         limit: usize,
     },
 
-    /// A stream opened on a mode whose device file bounds its zone mask by
+    /// A paint over a mode whose device file bounds its zone mask by
     /// nothing.
     ///
     /// The bound is the `count:` on the argument marked `role: zones`, or the
     /// width of the mask field. A dropped mask looks exactly like an applied
-    /// one, so a file declaring neither cannot arm a stream.
+    /// one, so a file that declares neither cannot paint.
     #[error("{sku}: mode `{mode}`, command `{command}` bounds its zone mask by nothing")]
     ZoneMaskUnbounded {
         /// The SKU asked for.
         sku: String,
-        /// The mode the stream was opened on.
+        /// The mode asked for.
         mode: Mode,
-        /// The device file entry marked `role: segment_color_masked`.
+        /// The device file entry that paints by mask.
         command: String,
     },
 

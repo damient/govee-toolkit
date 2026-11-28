@@ -117,7 +117,7 @@ pub(crate) enum Command {
     /// The walk drives `lan`, and the mode `--mode` names where it names one.
     /// It substitutes no other mode.
     ///
-    /// A target names an identity (`1C:8B:…`), a SKU (`H6159`), a name the
+    /// A target names an identity (`1C:8B:...`), a SKU (`H6159`), a name the
     /// configuration gives a device (`kitchen`), or a group the configuration
     /// gives (`ambient`). `id:`, `sku:`, `name:` and `group:` state the kind
     /// where the target alone does not.
@@ -209,8 +209,8 @@ pub(crate) enum Command {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Scenes {
-    /// Fetch the scene library of a model from the cloud, and store it in the
-    /// cache folder. The request carries no account and no key.
+    /// Fetch the scene library of a model over `cloud`, with no key, and cache
+    /// it.
     Fetch {
         /// The model, such as `H61A0`.
         sku: String,

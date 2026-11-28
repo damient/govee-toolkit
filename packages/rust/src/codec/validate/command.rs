@@ -188,8 +188,7 @@ fn check_chunk(name: &str, command: &Command, problems: &mut Vec<String>) -> Opt
     }
 }
 
-/// `has_frame`: the command declares one `frame:`. `one_way`: it declares a
-/// `frame:` or a chunked `body:`, and no list of exchanges.
+/// `one_way`: a `frame:` or a chunked `body:`, and no list of exchanges.
 fn check_payload(mode: Mode, command: &Command, has_frame: bool, one_way: bool) -> Vec<String> {
     let mut problems = Vec::new();
     let mut placeholders = Vec::new();
@@ -213,7 +212,7 @@ fn check_payload(mode: Mode, command: &Command, has_frame: bool, one_way: bool) 
             ));
         }
     }
-    // A command that declares an envelope — a `cmd:`, a `payload:`, or both —
+    // A command that declares an envelope (a `cmd:`, a `payload:`, or both)
     // has somewhere to name the frame, so it must. Only `ble` may declare
     // neither: its wire carries the frame on its own.
     let wrapped =

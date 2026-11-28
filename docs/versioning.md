@@ -6,7 +6,7 @@ breaks.
 
 ## Where the changelogs are
 
-Each package keeps its own —
+Each package keeps its own:
 [`rust`](../packages/rust/CHANGELOG.md),
 [`cli`](../packages/rust/crates/cli/CHANGELOG.md),
 [`python`](../packages/python/CHANGELOG.md),
@@ -15,8 +15,8 @@ Each package keeps its own —
 [`server`](../packages/rust/crates/server/CHANGELOG.md),
 [`mcp`](../integrations/mcp/CHANGELOG.md),
 [`desktop`](../apps/desktop/CHANGELOG.md). The root
-[`CHANGELOG.md`](../CHANGELOG.md) carries what belongs to no package — the
-device catalog, the documentation, the tooling and CI — and indexes the eight.
+[`CHANGELOG.md`](../CHANGELOG.md) carries what belongs to no package (the
+device catalog, the documentation, the tooling and CI), and indexes the eight.
 
 ## Semver
 
@@ -75,14 +75,14 @@ Release `rust-vX.Y.Z` first when one pull request changes both.
 
 The CLI's public surface is its command line, not a Rust API: the subcommands,
 the exit codes and the JSON output. A change to any of the three is breaking,
-and `cargo-semver-checks` cannot see it — the changelog entry is what records
+and `cargo-semver-checks` cannot see it. The changelog entry is what records
 it.
 
 A transport is a **cargo feature**, and a feature is public API. `lan` is on by
-default. Every transport turns `transport` on, which carries the facade — the
-configuration, the error, the event and the `Transport` trait. Name a mode, not
+default. Every transport turns `transport` on, which carries the facade (the
+configuration, the error, the event and the `Transport` trait). Name a mode, not
 that feature. Adding a feature (`ble`, `cloud`) is a minor change. Removing
-one, or moving an item out of the default set, is breaking — a user who builds
+one, or moving an item out of the default set, is breaking: a user who builds
 with `--no-default-features` is relying on exactly what is left, and the
 codec-only build is a supported configuration, checked in CI.
 
@@ -150,13 +150,13 @@ types and removes the lint settings.
 The catalog is data, and it is versioned as data rather than as code:
 
 - `devices/*.yaml` declares `schema_version`. An unknown value is a **typed
-  error** — a file is never read as if it were the version the build happens to
+  error**: a file is never read as if it were the version the build happens to
   understand.
 - The generated [`catalog.json`](architecture.md#the-catalog-as-an-artifact)
   carries its own version, independent of any package version.
 - **Adding a SKU is additive** and never a breaking change. It ships in a patch
   release.
-- **Changing what an existing command means is breaking** — a renamed command, a
+- **Changing what an existing command means is breaking**: a renamed command, a
   changed argument range, a payload that produces different bytes for the same
   arguments. It is a breaking bump, and it changes the conformance vector, which
   is how a port finds out.
@@ -170,10 +170,10 @@ The changelog is the source, and the release is derived from it:
 1. The pull request puts the `## [X.Y.Z] — YYYY-MM-DD` heading above the
    entries that have accumulated at the top of the changelog, and bumps the
    version in the package manifest. Both are reviewed there.
-2. A signed tag names the package and the version — `git tag -s rust-v0.3.0 -m
+2. A signed tag names the package and the version: `git tag -s rust-v0.3.0 -m
    rust-v0.3.0 && git push origin rust-v0.3.0`. Push each tag alone: GitHub
-   starts no workflow for a push of more than three tags. Push `rust-v…`
-   before `cli-v…`, `dmx-v…` and `server-v…`, which need the core on
+   starts no workflow for a push of more than three tags. Push `rust-v...`
+   before `cli-v...`, `dmx-v...` and `server-v...`, which need the core on
    crates.io.
 3. The tag starts the package's release workflow. Its first step,
    `tools/ci-passed.sh`, waits for CI on the tagged commit and fails the run
@@ -193,7 +193,7 @@ that release, so the links stay valid from one version to the next.
 No registry token is stored in the repository: each workflow publishes through
 the registry's trusted publishing, which trades the job's OIDC identity for a
 short-lived token. It is configured once per package, on the registry, against
-this repository and the workflow file name — crates.io under the crate's
+this repository and the workflow file name: crates.io under the crate's
 settings, PyPI and npm under the project's. A publish from a workflow the
 registry does not know about is refused.
 
@@ -211,7 +211,7 @@ version twice.
 
 The release history is the repository's releases page, written by that
 workflow. The root [`../CHANGELOG.md`](../CHANGELOG.md) carries the version each
-manifest declares, and the catalog's own changelog — dated rather than
+manifest declares, and the catalog's own changelog, dated rather than
 numbered, since a package embeds the catalog at build time and the date is
 what a release pins.
 
@@ -227,7 +227,7 @@ checked in CI.
 
 - It is **raised in the same commit as the feature that needs it**, never after
   the fact, and the commit says which feature.
-- **A raise is a minor bump** — `x.y` → `x.(y+1)`. It is not a patch: someone
+- **A raise is a minor bump**: `x.y` → `x.(y+1)`. It is not a patch: someone
   pinned to an older toolchain finds out from the version number, not from a
   failed build.
 - MSRV is not chased upward for its own sake.
@@ -238,10 +238,10 @@ checked in CI.
   replacement named in the message, and stays for **at least one minor release**
   before it is removed.
 - Removal happens in a breaking bump, and only for something that has been
-  deprecated in a released version — never deprecated and removed in the same
+  deprecated in a released version, never deprecated and removed in the same
   one.
 - A configuration key follows the same path: it keeps working, and warns once at
-  startup, for at least one minor release. It is never silently ignored — an
+  startup, for at least one minor release. It is never silently ignored: an
   ignored key reads as a setting that did not work.
 - A device file command is deprecated in the device file, not in code.
 - A default behavior that changes, such as a file location, follows the same
@@ -269,9 +269,7 @@ Each public surface deprecates in its own way:
 `cargo-semver-checks` runs on every pull request, against the crate on
 crates.io as the baseline: a change to the public API that the version in the
 manifest does not account for fails there, not on a registry that never takes a
-version back. The lint settings in `packages/rust/Cargo.toml` follow
-[What a minor release can add](#what-a-minor-release-can-add). The rest of
-what CI runs is in
+version back. The rest of what CI runs is in
 [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 npm holds the name under a `0.0.0` placeholder; the first real release of the

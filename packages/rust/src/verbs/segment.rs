@@ -1,8 +1,7 @@
 //! Paint zones.
 //!
 //! A `role: segment_color_masked` command carries one color and the zones that
-//! take it, and leaves the other zones alone. A paint of every zone sends one
-//! such frame per distinct color.
+//! take it, and leaves the other zones alone.
 
 use super::fill;
 use crate::codec::{ArgRole, Args, Role};
@@ -58,16 +57,9 @@ impl Painting {
 }
 
 impl DeviceHandle<'_> {
-    /// Paint zones.
-    ///
-    /// Takes `role: segment_color_masked`: one frame per distinct color,
-    /// each naming the zones of the mask that take it. Where the mode marks
-    /// `role: segment_gradient`, the setting goes first. Where the frames
-    /// share an envelope, one datagram carries all of them
-    /// ([`crate::codec::encode_batch`]).
-    ///
-    /// The paint arms no channel. A stream owns the whole-frame channel, and
-    /// [`DeviceHandle::draw`] paints every LED.
+    /// Paint zones: one frame per distinct color, after the gradient setting
+    /// where the mode marks one. Frames that share an envelope go in one
+    /// datagram ([`crate::codec::encode_batch`]). The paint arms no channel.
     ///
     /// Serves [`Role::SegmentColorMasked`] and [`Role::SegmentGradient`].
     ///
@@ -81,7 +73,7 @@ impl DeviceHandle<'_> {
         let call = self.resolve()?;
         let (mode, sku, device) = (call.mode(), call.sku(), call.spec());
 
-        // A zone list names its zones, so the count of every zone is not read.
+        // A zone list reads no zone count.
         let resolution = match paint.zones {
             Some(_) => Resolution::App,
             None => paint.resolution,
@@ -145,7 +137,7 @@ impl DeviceHandle<'_> {
     ///
     /// The interpolation wraps from the last zone back to the first, so one
     /// lit zone at one end also lights the other. The setting stays until
-    /// something changes it — `docs/protocol/state.md` 5.
+    /// something changes it (`docs/protocol/state.md` 5).
     ///
     /// This needs a mode whose file marks `role: segment_gradient`, a command
     /// that carries the setting alone. A mode that carries it inside the

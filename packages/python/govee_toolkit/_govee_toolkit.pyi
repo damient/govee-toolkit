@@ -52,12 +52,12 @@ PERSONALITIES: tuple[str, ...]
 
 def _legacy_warning() -> str | None: ...
 async def fetch_scenes(sku: str) -> list[Scene]:
-    """Fetch the scene library of a model over `cloud`, and store it in the cache.
-    Needs no device and no enabled mode.
+    """Fetch the scene library of a model over `cloud`, and cache it. Needs no device
+    and no enabled mode.
     """
 
 def load_scenes(sku: str) -> list[Scene]:
-    """The scene library that `fetch_scenes()` stored for a model. Sends no request."""
+    """The scene library that `fetch_scenes()` stored. Sends no request."""
 
 class GoveeError(Exception):
     """Anything that went wrong between a call and the bytes on the wire."""
@@ -178,9 +178,7 @@ class Scene:
 
     @property
     def name(self) -> str:
-        """The name in the library. A scene with more than one effect gives each effect
-        its own entry: `Aurora A`, `Aurora B`.
-        """
+        """Each effect of a scene has its own entry: `Aurora A`, `Aurora B`."""
     @property
     def category(self) -> str:
         """The category in the library."""
@@ -189,9 +187,7 @@ class Scene:
         """The code that the device reports back for the scene."""
     @property
     def scene_type(self) -> int:
-        """The type of the parameters. A device file entry declares the types that it
-        plays.
-        """
+        """The type of the parameters."""
     @property
     def param(self) -> bytes:
         """The parameters. Empty for a scene that the firmware stores."""
@@ -466,7 +462,7 @@ class DeviceHandle:
         resolution: Resolution = "app",
         gradient: bool = False,
     ) -> Served:
-        """Paint the segments once, through the zone mask, on every mode.
+        """Paint the segments once.
 
         One color fills every zone, and a list states them all. `bytes` carries three
         bytes for every zone. A zone list takes one color. It arms no channel, and the
@@ -482,12 +478,10 @@ class DeviceHandle:
         resolution: Resolution = "app",
         args: dict[str, Arg] | None = None,
     ) -> Served:
-        """Store a drawing of the LEDs, on the entry marked `role: draw`.
-
-        Without `cells`, `colors` states one color, or one per zone of `resolution`.
-        With `cells`, it states one color, or one per cell. `args` gives the other
-        arguments of the entry, by name. The device keeps playing the drawing after the
-        call.
+        """Store a drawing of the LEDs, which the device keeps playing. `colors` holds
+        one color, or one per cell of `cells` (the other LEDs show the background), or
+        one per zone of `resolution` without `cells`. `args` names the other arguments
+        of the entry.
         """
 
     async def scene(self, scene: str | int | Scene) -> Served:
@@ -523,9 +517,8 @@ class DeviceHandle:
         rate: Rate = "measured",
         gradient: bool = False,
     ) -> SegmentStream:
-        """Open the raw segment channel and paint it frame by frame.
-
-        The channel exists on `lan` alone: another mode fails with `no_segment_command`.
+        """Open the raw segment channel and paint it frame by frame, over `lan` alone:
+        another mode fails with `no_segment_command`.
 
         Power the device on first: arming a dark strip paints nothing. The channel holds
         the colors only while it is armed, and the device goes back to the color it
@@ -660,9 +653,7 @@ class Devices:
         resolution: Resolution = "app",
         gradient: bool = False,
     ) -> builtins.list[Outcome]:
-        """`DeviceHandle.segment()` on every member, against its own zones, through the
-        zone mask on every mode.
-        """
+        """`DeviceHandle.segment()` on every member, against its own zones."""
     async def scene(self, query: str | int) -> builtins.list[Outcome]:
         """Play the scene that a name, a shared name or a code gives, on every member.
         Each member reads the cached library of its own model.

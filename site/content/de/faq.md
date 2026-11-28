@@ -1,7 +1,7 @@
 ---
 title: Häufige Fragen
 description: Was Govee Toolkit ist, welche Govee-Leuchten es erreicht, und was du brauchst, um sie über WLAN, über Bluetooth oder über die Cloud zu steuern.
-source: e290c00ed743d71ab8f736a7316468768037d409
+source: 13017d272a409631523fd9d1aa938f4fea675c0e
 ---
 
 ## Was ist Govee Toolkit? {#what-is-govee-toolkit} <!-- menu: Worum es geht -->
@@ -14,7 +14,7 @@ Source, unter der MIT-Lizenz.
 ## Ist es ein offizielles Govee-Produkt? {#is-it-an-official-govee-product} <!-- menu: Offiziell oder nicht -->
 
 Nein. Es ist ein unabhängiges Projekt, nicht mit Govee verbunden, nicht von
-Govee gesponsert oder unterstützt. Der Name „Govee“ bezeichnet die Leuchten,
+Govee gesponsert oder unterstützt. Der Name "Govee" bezeichnet die Leuchten,
 mit denen es funktioniert.
 
 ## Funktioniert meine Govee-Leuchte damit? {#does-my-govee-light-work-with-it} <!-- menu: Kompatible Leuchten -->
@@ -99,7 +99,7 @@ auch seine eigenen Musikeffekte: Seine Modellseite nennt die Modi, die sie
 
 ## Kann ich die Szenen meiner Leuchte abspielen? {#can-i-play-the-scenes-of-my-light} <!-- menu: Szenen -->
 
-Ja, auf einem Modell, dessen Seite „Eine Szene abspielen“ nennt. `govee scenes
+Ja, auf einem Modell, dessen Seite "Eine Szene abspielen" nennt. `govee scenes
 fetch <Modell>` speichert die Szenenbibliothek des Modells einmal, ohne Konto.
 `govee scene <Gerät> "<Name>"` spielt dann eine Szene über ihren Namen oder
 ihren Code. Du kannst auch eine eigene Zeichnung auf dem Gerät speichern, und
@@ -120,8 +120,7 @@ Einrichtung.
 
 ## Funktioniert es mit Home Assistant, Homebridge oder Matter? {#does-it-work-with-home-assistant-homebridge-or-matter} <!-- menu: Home Assistant, Matter -->
 
-Als Nächstes auf der Roadmap: eine Desktop-App, dann Home Assistant, Homebridge
-und Matter. [Die Roadmap]({{repo}}/blob/main/docs/roadmap.md) richtet sich
+Als Nächstes auf der Roadmap: Home Assistant, Homebridge und Matter. [Die Roadmap]({{repo}}/blob/main/docs/roadmap.md) richtet sich
 danach, was Leute sich wünschen.
 
 ## Meine Leuchte antwortet nicht. Was prüfe ich? {#my-light-does-not-answer-what-do-i-check} <!-- menu: Fehlerbehebung -->

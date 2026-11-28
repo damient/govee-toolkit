@@ -116,12 +116,12 @@ impl DeviceHandle {
         )
     }
 
-    /// Paint the segments once, through the zone mask of the device file.
+    /// Paint the segments once.
     ///
     /// One color fills every zone. An array of colors, or a `Uint8Array` of
     /// three bytes per zone, states them all. A zone list takes one color.
-    /// The paint arms no channel, and the colors stay. The `'native'`
-    /// resolution throws `native_zones_unreachable`: stream instead.
+    /// The paint arms no channel, and the colors stay. `'native'` throws
+    /// `native_zones_unreachable`: stream instead.
     ///
     /// @param [resolution='app']
     /// @param [gradient=false]
@@ -167,12 +167,9 @@ impl DeviceHandle {
         )
     }
 
-    /// Play a scene. A name or a code reads the library that
-    /// `fetchScenes()` stored for the model of the device. A `Scene` goes
-    /// out as it is.
-    ///
-    /// Over `lan` the device answers nothing: a scene that it does not play
-    /// looks like one that it plays.
+    /// Play a scene. A name or a code reads the library that `fetchScenes()`
+    /// stored for the model. Over `lan` the device answers nothing: a scene
+    /// that it does not play looks like one that it plays.
     #[napi]
     pub fn scene<'env>(
         &self,
@@ -192,14 +189,10 @@ impl DeviceHandle {
         }
     }
 
-    /// Store a drawing of the LEDs. The device keeps playing it after the
-    /// sender stops.
-    ///
-    /// `cells` names the LEDs, zero-based, and the other LEDs show the
-    /// background. `colors` holds one color, or one color per cell. Without
-    /// `cells`, it holds one color per zone of `resolution`. `args` sets the
-    /// other arguments of the drawing entry by name, such as `speed`. The
-    /// resolution defaults to `'app'`.
+    /// Store a drawing of the LEDs, which the device keeps playing. `colors`
+    /// holds one color, or one per cell of `cells` (the other LEDs show the
+    /// background), or one per zone of `resolution` without `cells`. `args`
+    /// names the other arguments of the entry.
     #[napi]
     pub fn draw<'env>(
         &self,
@@ -224,7 +217,6 @@ impl DeviceHandle {
         let supplied = conv::read(env, input::args(at("args"), conv::STYLE))?;
         self.served(env, move |owned| async move {
             let device = owned.handle();
-            // The mode that serves the device now gives the types.
             let args = device.resolve()?.role_args(Role::Draw, supplied)?;
             let drawing = Drawing {
                 cells: cells.as_deref(),

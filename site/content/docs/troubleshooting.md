@@ -2,7 +2,7 @@
 title: Troubleshooting
 slug: troubleshooting
 order: 9
-description: Nothing answers the scan, a command does nothing, a value is refused — what each one means.
+description: Nothing answers the scan, a command does nothing, a value is refused: what each one means.
 ---
 
 # Troubleshooting
@@ -45,7 +45,7 @@ The firmware ignores a command it does not know, and it answers nothing either
 way. A failed probe and an unimplemented feature look the same from outside.
 
 If the command comes from `send`, the device file may declare something this
-model does not carry. If it comes from a verb, report it — that is a real
+model does not carry. If it comes from a verb, report it: that is a real
 finding.
 
 ## A value is refused

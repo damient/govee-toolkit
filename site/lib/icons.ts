@@ -78,8 +78,7 @@ export function badgeIcon(name: string): string {
   return svg(BADGES.get(name), "mode-icon");
 }
 
-/** The `{{card_icon.<name>}}` and `{{mode_icon.<mode>}}` values of a page template,
- * one per file of `src/icons/card/` and `src/icons/mode/`. */
+/** `{{card_icon.<name>}}` and `{{mode_icon.<mode>}}`, one per file of `src/icons/card/` and `src/icons/mode/`. */
 export function cardIcons(): Record<string, string> {
   const entries: [string, string][] = [
     ...[...CARDS].map(([name, found]): [string, string] => [`card_icon.${name}`, svg(found, "card-icon")]),

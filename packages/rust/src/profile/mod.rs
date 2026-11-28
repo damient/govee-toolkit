@@ -6,7 +6,7 @@
 //! See `docs/dmx.md`.
 //!
 //! The module does no I/O, so the bridge, the catalog task, the site and the
-//! bindings read one table. Keep it that way — `tools/check-no-io.sh`
+//! bindings read one table. Keep it that way: `tools/check-no-io.sh`
 //! re-checks it.
 
 mod channel;

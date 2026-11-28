@@ -25,17 +25,16 @@ export function memory(id: string, count: number): Memory {
 
 export interface ZonesPart {
   node: HTMLElement;
-  /** The zones selected, zero-based. Empty: a pick paints the whole light. */
+  /** The zones selected, zero-based. */
   selected(): number[];
   /** Show the colors of `kept`. */
   draw(): void;
 }
 
-/** The zones of `segment`, or the LEDs of `draw`. */
 export interface Layout {
   /** `true`: each cell is one LED of a drawing. */
   leds: boolean;
-  /** The column count of a grid, row 0 at the top. `null` shows one row. */
+  /** Row 0 at the top. `null` shows one row. */
   columns: number | null;
 }
 
@@ -48,16 +47,13 @@ function textButton(text: string, click: (event: MouseEvent) => void): HTMLButto
   return button;
 }
 
-/** The narrowest cell of a strip, in CSS pixels. Under it, the strip goes on to the next row. */
+/** In CSS pixels. Under it, the strip goes on to the next row. */
 const CELL_MIN = 24;
 
-/** A computed length such as `10px`. `0` for `normal`. */
+/** `0` for `normal`. */
 const px = (value: string): number => Number(value.replace("px", "")) || 0;
 
-/**
- * Fold a strip that does not fit into rows, as the strip folds back: each second row runs from right
- * to left. The last cell of a row carries the `turn` mark, which draws the link to the row under it.
- */
+/** Each second row runs from right to left, as the strip folds back. `turn` draws the link to the next row. */
 function snake(area: HTMLElement, cells: HTMLElement[]): void {
   const fold = (): void => {
     const style = getComputedStyle(area);
@@ -82,7 +78,7 @@ function snake(area: HTMLElement, cells: HTMLElement[]): void {
   new ResizeObserver(fold).observe(area);
 }
 
-/** A pointer selects in `dragSelect`. `toggle` runs for a key press, which has no pointer and arrives with `detail` 0. */
+/** A pointer selects in `dragSelect`. A key press arrives with `detail` 0. */
 function cellButton(name: string, toggle: (event: MouseEvent) => void): HTMLButtonElement {
   const cell = document.createElement("button");
   cell.type = "button";
@@ -128,7 +124,6 @@ export function zonesPart(kept: Memory, layout: Layout, events: DragEvents): Zon
       cell.setAttribute("aria-pressed", String(picked.has(zone)));
     });
   };
-  /** Paint the selection, then end it unless Shift, Ctrl or Cmd is held. */
   const paint = (event: MouseEvent): void => {
     draw();
     events.changed();

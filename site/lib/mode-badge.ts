@@ -29,7 +29,6 @@ export function modeMark(mode: Mode): string {
   return mark(mode, modeIcon(mode), mode);
 }
 
-/** The DMX badge with the icon alone, for a row of capability marks. */
 export function dmxMark(): string {
   return mark("dmx", badgeIcon("dmx"), "DMX");
 }

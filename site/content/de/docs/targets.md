@@ -3,7 +3,7 @@ title: Namen und Gruppen
 slug: targets
 order: 4
 description: Gib einem Gerät einen Namen, fasse mehrere Geräte in einer Gruppe zusammen, und steuere sie über diesen Namen statt über eine MAC-Adresse.
-source: 363675951b17dbdc5e606db0fbbadd2c283c3a6f
+source: 6f86f83ce0836815312dc94f52041381fc3945c4
 ---
 
 # Namen und Gruppen
@@ -67,9 +67,9 @@ hat eine von vier Formen:
 | `ambient` | jedes Gerät in der Gruppe `ambient` |
 | `H6159` | jedes bekannte Gerät dieses Modells |
 
-Ein Befehl, der eine Leuchte steuert, etwa `on` oder `brightness`, nimmt eine
-Identität, einen Namen oder eine Gruppe an. `govee devices` und
-`govee identify` nehmen beliebig viele Ziele an, auch ein Modell.
+Ein Befehl, der eine Leuchte steuert, etwa `on`, `brightness`, `send` oder
+`status`, nimmt ein Ziel an: eine Identität, einen Namen, eine Gruppe oder ein
+Modell. `govee devices` und `govee identify` nehmen beliebig viele Ziele an.
 
 Ein Befehl, der eine Leuchte steuert, liest den Namen oder die Gruppe direkt aus
 `config.yaml`. `govee devices` listet, was schon bekannt ist. Scanne also zuerst:

@@ -1,6 +1,3 @@
-# Nothing here is measured: what one unit answered belongs in that unit's
-# device file, under `verified:`.
-
 schema_version: 1
 
 family: "ble-reads"

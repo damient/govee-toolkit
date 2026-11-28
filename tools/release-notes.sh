@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks a release tag against the package it names, and prints the changelog
-# section for it — the body of the GitHub release.
+# section for it: the body of the GitHub release.
 #
 #   tools/release-notes.sh rust rust-v0.3.0
 #   tools/release-notes.sh cli cli-v0.1.0

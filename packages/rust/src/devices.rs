@@ -201,9 +201,7 @@ impl<'a> Devices<'a> {
             .await
     }
 
-    /// [`DeviceHandle::scene_named`] on every member. Each member reads the
-    /// library of its own model, where the same name can carry another code.
-    /// The members of one model share one read of the cache.
+    /// [`DeviceHandle::scene_named`] on every member, in its model's library.
     pub async fn scene(&self, query: &str) -> Vec<Outcome> {
         let read: Mutex<HashMap<String, Arc<Vec<Scene>>>> = Mutex::default();
         let read = &read;

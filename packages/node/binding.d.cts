@@ -201,10 +201,8 @@ export declare class DeviceHandle {
    */
   provisionWifi(network: string, password: string, utcOffsetHours?: number | undefined | null, utcOffsetMinutes?: number | undefined | null): Promise<string>
   /**
-   * Open the raw segment channel and paint it frame by frame.
-   *
-   * The channel exists on `lan` alone: another mode fails with
-   * `no_segment_command`.
+   * Open the raw segment channel and paint it frame by frame, over `lan`
+   * alone: another mode fails with `no_segment_command`.
    *
    * Power the device on first: arming a dark strip paints nothing. The
    * channel holds the colors only while it is armed, and the device goes
@@ -252,12 +250,12 @@ export declare class DeviceHandle {
    */
   music(effect: number, sensitivity?: number | undefined | null, soft?: boolean | undefined | null, color?: [number, number, number] | Uint8Array): Promise<Served>
   /**
-   * Paint the segments once, through the zone mask of the device file.
+   * Paint the segments once.
    *
    * One color fills every zone. An array of colors, or a `Uint8Array` of
    * three bytes per zone, states them all. A zone list takes one color.
-   * The paint arms no channel, and the colors stay. The `'native'`
-   * resolution throws `native_zones_unreachable`: stream instead.
+   * The paint arms no channel, and the colors stay. `'native'` throws
+   * `native_zones_unreachable`: stream instead.
    *
    * @param [resolution='app']
    * @param [gradient=false]
@@ -269,23 +267,16 @@ export declare class DeviceHandle {
    */
   gradient(on: boolean): Promise<Served>
   /**
-   * Play a scene. A name or a code reads the library that
-   * `fetchScenes()` stored for the model of the device. A `Scene` goes
-   * out as it is.
-   *
-   * Over `lan` the device answers nothing: a scene that it does not play
-   * looks like one that it plays.
+   * Play a scene. A name or a code reads the library that `fetchScenes()`
+   * stored for the model. Over `lan` the device answers nothing: a scene
+   * that it does not play looks like one that it plays.
    */
   scene(scene: string | number | Scene): Promise<Served>
   /**
-   * Store a drawing of the LEDs. The device keeps playing it after the
-   * sender stops.
-   *
-   * `cells` names the LEDs, zero-based, and the other LEDs show the
-   * background. `colors` holds one color, or one color per cell. Without
-   * `cells`, it holds one color per zone of `resolution`. `args` sets the
-   * other arguments of the drawing entry by name, such as `speed`. The
-   * resolution defaults to `'app'`.
+   * Store a drawing of the LEDs, which the device keeps playing. `colors`
+   * holds one color, or one per cell of `cells` (the other LEDs show the
+   * background), or one per zone of `resolution` without `cells`. `args`
+   * names the other arguments of the entry.
    */
   draw(drawing: { cells?: Array<number>, colors: [number, number, number] | Array<[number, number, number]> | Uint8Array, resolution?: number | 'app' | 'native' | 'groups', args?: Record<string, boolean | number | string | Uint8Array | Array<number> | Array<[number, number, number]>> }): Promise<Served>
 }
@@ -337,9 +328,8 @@ export declare class Devices {
    */
   segment(colors: [number, number, number] | Array<[number, number, number]> | Uint8Array, zones?: Array<number> | undefined | null, resolution?: number | 'app' | 'native' | 'groups', gradient?: boolean | undefined | null): Promise<Array<Outcome>>
   /**
-   * `DeviceHandle.scene()` on every member, by name or code. Each member
-   * reads the library of its own model, where one name can carry another
-   * code.
+   * `DeviceHandle.scene()` on every member, by name or code. Each model has
+   * its own library, where one name can carry another code.
    */
   scene(query: string | number): Promise<Array<Outcome>>
   /** Set the interpolation between zones on every member. */
@@ -616,9 +606,7 @@ export declare class WalkReport {
 export declare const CORE_VERSION: string
 
 /**
- * Fetch the scene library of `sku` from the cloud, and store it in the
- * cache. The request carries no account and no key.
- *
+ * Fetch the scene library of `sku` over `cloud`, with no key, and cache it.
  * Rejects with `scene_fetch_failed`, `scene_list_unreadable` or `bad_sku`.
  */
 export declare function fetchScenes(sku: string): Promise<Array<Scene>>
@@ -627,16 +615,14 @@ export declare function fetchScenes(sku: string): Promise<Array<Scene>>
 export declare function legacyWarning(): string | null
 
 /**
- * The scene library of `sku` that `fetchScenes()` stored. Reads the cache
- * alone.
- *
- * Throws `scene_list_missing`, `scene_list_unreadable` or `bad_sku`.
+ * The scene library of `sku` that `fetchScenes()` stored. Throws
+ * `scene_list_missing`, `scene_list_unreadable` or `bad_sku`.
  */
 export declare function loadScenes(sku: string): Array<Scene>
 
 /**
  * Every mode name the core knows. A build carries a transport for those its
- * features name — `Govee.modes()` answers which.
+ * features name. `Govee.modes()` answers which.
  */
 export declare function modes(): Array<string>
 
@@ -645,10 +631,7 @@ export declare function personalities(): Array<string>
 
 /** One scene that a model plays. */
 export interface Scene {
-  /**
-   * The library's name. Each effect of one scene has its own entry:
-   * `Aurora A`, `Aurora B`.
-   */
+  /** Each effect of a scene has its own entry: `Aurora A`, `Aurora B`. */
   name: string
   /** The library's category. */
   category: string

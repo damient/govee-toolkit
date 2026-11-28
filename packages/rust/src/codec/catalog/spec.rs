@@ -133,24 +133,13 @@ impl ArgSpec {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ArgRole {
-    /// Whether to arm or disarm, on a
-    /// [`Role::SegmentEnable`](super::Role::SegmentEnable) command. `1` arms.
+    /// Whether to arm or disarm. `1` arms.
     Enable,
-    /// One RGB triple per zone, on a
-    /// [`Role::SegmentColor`](super::Role::SegmentColor) command, or the single
-    /// triple a [`Role::SegmentColorMasked`](super::Role::SegmentColorMasked)
-    /// frame paints its zones, or one triple per LED on a
-    /// [`Role::Draw`](super::Role::Draw) command.
+    /// One RGB triple per zone or per LED, or one triple for a masked paint.
     Colors,
-    /// Which zones a
-    /// [`Role::SegmentColorMasked`](super::Role::SegmentColorMasked) command
-    /// paints, or which LEDs a
-    /// [`Role::Draw`](super::Role::Draw) command paints,
-    /// zero-based.
+    /// The zones or the LEDs that a paint names, zero-based.
     Zones,
-    /// Whether the firmware interpolates between zones, on a
-    /// [`Role::SegmentColor`](super::Role::SegmentColor) command. Optional: a
-    /// command declaring no argument for it is sent none.
+    /// Whether the firmware interpolates between zones. Optional.
     Gradient,
     /// Whether the device is on, captured from a reply. Non-zero is on.
     On,
@@ -165,9 +154,7 @@ pub enum ArgRole {
     Green,
     /// The blue component of the same triple.
     Blue,
-    /// The white temperature, in kelvin. What a
-    /// [`Role::ColorTemp`](super::Role::ColorTemp) command sets, and what a
-    /// reply reports: `0` reports a device in color mode.
+    /// The white temperature, in kelvin. A reply reports `0` in color mode.
     ColorTemp,
     /// The red component of the RGB rendering of that temperature, which the
     /// SDK computes from the kelvin value. Optional.
@@ -176,8 +163,7 @@ pub enum ArgRole {
     WhiteGreen,
     /// The blue component of the same rendering.
     WhiteBlue,
-    /// The network name to join, on a
-    /// [`Role::WifiProvision`](super::Role::WifiProvision) command.
+    /// The network name to join.
     Network,
     /// The password of that network. Plaintext on the wire.
     Password,
@@ -191,12 +177,9 @@ pub enum ArgRole {
     TimezoneMinutes,
     /// The firmware's `IoT` protocol version. The SDK sends `0`.
     IotVersion,
-    /// The endpoint the device must talk to, on a
-    /// [`Role::WifiProvision`](super::Role::WifiProvision) command that carries
-    /// one. The SDK derives it from [`ArgRole::ApiType`].
+    /// The endpoint, which the SDK derives from [`ArgRole::ApiType`].
     ApiUrl,
-    /// Which endpoint the device asks for, captured from a
-    /// [`Role::WifiApiType`](super::Role::WifiApiType) reply.
+    /// Which endpoint the device asks for, captured from a reply.
     ApiType,
     /// Whether provisioning must carry the hidden-network flag, captured from
     /// the same reply. No command encodes that flag yet.
@@ -216,13 +199,11 @@ pub enum ArgRole {
     /// What a chunked transfer was answered with, captured from its
     /// acknowledgement. `0` says the device accepted the transfer.
     AckStatus,
-    /// The 16-bit code of a scene, as the scene library gives it.
+    /// The 16-bit code of a scene.
     SceneCode,
-    /// The parameters of a scene, as the scene library gives them, sent as
-    /// they are.
+    /// The parameters of a scene, sent as the scene library gives them.
     SceneParam,
-    /// The type the scene library gives a scene. Its `range:` names the types
-    /// that the entry's transfer plays.
+    /// The type of a scene. Its `range:` names the types that the entry plays.
     SceneType,
 }
 

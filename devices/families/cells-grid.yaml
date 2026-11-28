@@ -1,6 +1,4 @@
-# Nothing here is measured: what one unit answered belongs in that unit's
-# device file, under `verified:`. The device file sets the cell count with an
-# override on `cells` and `colors`.
+# A device file sets the cell count: an override on `cells` and `colors`.
 
 schema_version: 1
 
@@ -39,9 +37,8 @@ commands:
         motion: &motion { type: int, range: [0, 255], default: 255 }
         ack_status: { type: int, range: [0, 255], role: ack_status }
       notes: &notes >-
-        A cell is row * columns + column, row 0 at the top. `colors` holds one
-        color for every cell, or one per cell. The other cells show the
-        background. Motion 255 holds the drawing still, and 0 twinkles. 1 to 8
+        A cell is row * columns + column, row 0 at the top. The other cells
+        show the background. Motion 255 holds the drawing still, and 0 twinkles. 1 to 8
         move it up, down, left, right, then up-left, up-right, down-left and
         down-right. 9 and 10 turn it clockwise and anticlockwise. The firmware
         answers nothing for another value. The device keeps playing the

@@ -45,7 +45,6 @@ function system(): Language | undefined {
   return undefined;
 }
 
-/** The language that the user picked, else the language of the system or browser, else English. */
 export function language(): Language {
   const picked = prefs().language;
   if (picked !== null && isLanguage(picked)) return picked;

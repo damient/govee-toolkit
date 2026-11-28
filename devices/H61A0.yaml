@@ -1,4 +1,4 @@
-# On Govee's official LAN-control list — see ../docs/lan-supported-devices.md.
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
 
 schema_version: 1
 
@@ -37,7 +37,7 @@ capabilities:
   segment_brightness:
   segments:
     count: 10             # zones the Govee app exposes
-    native_pixels: 42     # measured on a 3 m unit — see measurements below
+    native_pixels: 42     # measured on a 3 m unit, see measurements below
     groups: 15            # the width that the `ble` mask reaches
 
 modes:
@@ -50,9 +50,8 @@ modes:
       Requires LAN Control enabled in the Govee Home app. Reaches the segment
       channel, including beyond the 10 zones the app exposes. It also paints
       the 15 zones of the ble mask, through `ptReal`, and leaves the other
-      zones alone. Brightness is
-      global here: the segment channel carries color only. See
-      docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
+      zones alone. Brightness is global here: the segment channel carries
+      color only. See docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
       through the `ble` frame of sub-mode 19 in `ptReal`. See
       docs/protocol/lan.md 2.4.
   ble:
@@ -190,8 +189,8 @@ overrides:
   lan:
     music:
       notes_append: >-
-        Trap: effect 0 renders nothing, over lan and over ble: the rope keeps
-        the effect before it. See `verified:`.
+        Trap: effect 0 renders nothing, and the rope keeps the effect before
+        it. See `verified:`.
 
     draw_cells:
       notes_append: >-
@@ -256,7 +255,7 @@ overrides:
         Sub-mode 19. The device listens on its own microphone. `effect`
         selects the rendering: 1 to 7 each render one. Trap: 0, 8 to 15, 50
         and 255 render nothing here, and the rope keeps what the frame before
-        it left. Two sessions disagree on 0, see `verified:`. An
+        it left. Two sessions disagree on 0: see `verified:`. An
         effect this frame cannot render is not one the device lacks: 50
         renders over `music_effect` below, which carries the parameters this
         frame has no room for. Nothing maps an identifier to an effect. `soft`
@@ -353,7 +352,7 @@ verified:
     docs/protocol/lan.md 1, "Consecutive commands".
     The zone mask is read by the firmware and not ignored: painting zones 0-2
     over a rope already painted left the rest alone. `gradient` was told apart
-    from a fade over time the same way — the boundary between two differently
+    from a fade over time the same way: the boundary between two differently
     painted zones is what it changes. The wrap was established over lan on this
     unit: one zone red at the controller and the nine others black leaves the
     free end dark at `gradient` 0, and lights it red at `gradient` 1. Five
@@ -364,9 +363,9 @@ verified:
     own. Over lan (2026-11-25), a rope painted zone 0 red and the rest black
     by mask left the free end dark at 0 and lit it red at 1, by eye. A stored
     drawing of LEDs 0 to 3 in red left the free end dark at 1: the drawing
-    renders no interpolation. Over ble, a rope
-    painted zone 0 red and the rest black under `gradient` 0 lit its free end
-    when `33 A3 01` followed, with no color frame between the two. Over cloud,
+    renders no interpolation. Over ble, a rope painted zone 0 red and the
+    rest black under `gradient` 0 lit its free end when `33 A3 01` followed,
+    with no color frame between the two. Over cloud,
     `gradientToggle` 0 and 1 were each sent to the control endpoint and each
     took effect on the rope, in both directions; the endpoint answered
     `"status":"success"` to both. This is what establishes that the control
@@ -384,8 +383,8 @@ verified:
     none of the eight was mapped to an effect name. `soft` was told apart over
     three alternations: 1 is the softer of the two. `color_mode` 1 played the
     rope green and nothing else. `sensitivity` is stored and read back, and 0,
-    99 and 255 all reacted —
-    what the value changes was NOT told apart on this unit. The sub-mode read at
+    99 and 255 all reacted.
+    What the value changes was NOT told apart on this unit. The sub-mode read at
     0xAA 0x05 answered 21 before any music frame and 19 after each one, with
     every field of the frame it was given. Wi-Fi provisioning over 0xA1 was
     exercised on this unit. `read_dynamic_api` answered api_type 2 and
@@ -398,7 +397,7 @@ verified:
     The chunked music channel at 0xA3 0x41 was exercised on the same unit, over
     raw GATT. Effects 50 to 55 were each sent as a transfer followed by the
     sub-mode frame, with the parameters the vendor app computes for 42 ICs. All
-    six were accepted — the device answered `A3 41 <effect> 00` — and all
+    six were accepted (the device answered `A3 41 <effect> 00`), and all
     six
     rendered, each visibly different from the others. This is what makes 50
     render, against the nothing it renders over the single frame. NONE of the
@@ -415,8 +414,8 @@ verified:
     Color and white temperature are mutually exclusive over this API, as they
     are over lan and ble.
     `power` 1 restored the white temperature that the run before it left. The
-    device keeps its color setting through a power off — see
-    docs/protocol/state.md.
+    device keeps its color setting through a power off (see
+    docs/protocol/state.md).
     The state answer reported 12 keys, `online` included. Seven of them are
     outside the table this file declares: segmentedBrightness,
     segmentedColorRgb, musicMode, lightScene, diyScene, gradientToggle and
@@ -436,7 +435,7 @@ verified:
     sits at the controller and the power cable, the blue one at the free end,
     and the two blocks have the same length. The reduced brightness that an
     earlier `segmentedBrightness` left on zones 0 and 1 was still there at the
-    start of this run — see docs/protocol/state.md. A `segmentedBrightness` of
+    start of this run (see docs/protocol/state.md). A `segmentedBrightness` of
     100 on those two zones put the level back, and a `colorRgb` write after it
     cleared the per-zone green and painted the whole rope one color.
     `musicMode` was exercised on the same unit, with sound in the room.
@@ -465,7 +464,7 @@ verified:
     ble reports neither the color nor the temperature, so the rendering was
     judged by eye and NOT read back. The mask must name every zone the frame
     can address: a mask stopping at the 10 zones the app exposes left zones 10
-    to 14 — the last third of the rope — holding the color they had, and the
+    to 14 (the last third of the rope) holding the color they had, and the
     15 bits this file declares paint the whole rope. Painting every zone one
     color over ble was exercised the same way, at red, blue and green: all 15
     zones take the color.

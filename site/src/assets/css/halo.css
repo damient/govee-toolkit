@@ -1,7 +1,5 @@
-/* A card has a neutral border. The accent shows where the pointer is:
-   `halo.ts` writes the pointer position in `--mx` and `--my` on every card of
-   a `[data-halo]` grid, so the light spills onto the neighbours. With
-   JavaScript blocked, or on a touch screen, the border stays neutral. */
+/* `halo.ts` writes the pointer position in `--mx` and `--my` on every card of
+   a `[data-halo]` grid. */
 
 .card, .mode-card, .product-card, .path {
   position: relative; isolation: isolate; overflow: hidden;

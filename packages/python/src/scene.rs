@@ -1,5 +1,3 @@
-//! The scene library of a model, and the scene a call names.
-
 use govee_toolkit::{Error, OwnedDevice, Scene as CoreScene, Served, input, scenes};
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
@@ -17,8 +15,7 @@ pub(crate) struct Scene {
 
 #[pymethods]
 impl Scene {
-    /// The name in the library. A scene with more than one effect gives each
-    /// effect its own entry: `Aurora A`, `Aurora B`.
+    /// Each effect of a scene has its own entry: `Aurora A`, `Aurora B`.
     #[getter]
     fn name(&self) -> String {
         self.inner.name.clone()
@@ -36,8 +33,7 @@ impl Scene {
         self.inner.code
     }
 
-    /// The type of the parameters. A device file entry declares the types
-    /// that it plays.
+    /// The type of the parameters.
     #[getter]
     fn scene_type(&self) -> i64 {
         self.inner.scene_type
@@ -67,24 +63,21 @@ fn wrap(library: Result<Vec<CoreScene>, scenes::Error>) -> PyResult<Vec<Scene>> 
     Ok(library.into_iter().map(|inner| Scene { inner }).collect())
 }
 
-/// Fetch the scene library of a model over `cloud`, and store it in the
-/// cache. Needs no device and no enabled mode.
+/// Fetch the scene library of a model over `cloud`, and cache it. Needs no
+/// device and no enabled mode.
 #[pyfunction]
 fn fetch_scenes(py: Python<'_>, sku: String) -> PyResult<Bound<'_, PyAny>> {
     future_into_py(py, async move { wrap(scenes::fetch(&sku).await) })
 }
 
-/// The scene library that `fetch_scenes()` stored for a model. Sends no
-/// request.
+/// The scene library that `fetch_scenes()` stored. Sends no request.
 #[pyfunction]
 fn load_scenes(sku: &str) -> PyResult<Vec<Scene>> {
     wrap(scenes::load(sku))
 }
 
-/// What `DeviceHandle.scene()` plays.
 pub(crate) enum Chosen {
     Scene(CoreScene),
-    /// A name, a shared name or a code, found in the cached library.
     Query(String),
 }
 

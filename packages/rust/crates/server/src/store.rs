@@ -1,5 +1,4 @@
-//! A JSON file that the server holds in memory and writes through, so that
-//! every client reads the same content.
+//! A JSON file that the server holds in memory and writes through.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -10,10 +9,7 @@ use serde::de::DeserializeOwned;
 
 use crate::storage;
 
-/// The content of a [`JsonStore`].
 pub(crate) trait Checked: Sized + Default + Clone + Serialize + DeserializeOwned {
-    /// The content as the server keeps it, or a message that names what is
-    /// not valid.
     fn checked(self) -> Result<Self, String>;
 }
 
@@ -54,7 +50,7 @@ impl<T: Checked> JsonStore<T> {
         Ok(())
     }
 
-    /// Write the file, where the store has one. The caller holds the lock.
+    /// The caller holds the lock.
     pub(crate) fn write(&self, value: Option<&T>, keep: bool) -> io::Result<()> {
         let Some(path) = &self.path else {
             return Ok(());
@@ -64,7 +60,7 @@ impl<T: Checked> JsonStore<T> {
     }
 }
 
-/// The content of `path`, checked. `None` where the file does not exist.
+/// `None` where the file does not exist.
 pub(crate) fn read<T: Checked>(path: &Path) -> io::Result<Option<T>> {
     let Some(text) = storage::read(path)? else {
         return Ok(None);

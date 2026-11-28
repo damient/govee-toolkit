@@ -13,7 +13,6 @@ export function tally(devices: Device[]): [string, number][] {
   return [...count].toSorted(([a], [b]) => a.localeCompare(b));
 }
 
-/** What a list page shows: every model, the models tested on hardware, or one category. */
 export type ListView = { kind: "all" } | { kind: "tested" } | { kind: "category"; name: string };
 
 const TESTED_URL = "devices/tested/";
@@ -21,7 +20,6 @@ const TESTED_URL = "devices/tested/";
 /** A model that a device file describes and that somebody verified on a unit. */
 const isTested = (d: Device): boolean => d.listing === undefined && d.verified?.date !== undefined;
 
-/** The models one view lists. */
 export function members(devices: Device[], view: ListView): Device[] {
   if (view.kind === "tested") return devices.filter((d) => isTested(d));
   if (view.kind === "category") return devices.filter((d) => d.category === view.name);
@@ -31,8 +29,6 @@ export function members(devices: Device[], view: ListView): Device[] {
 const option = (url: string, text: string, on: boolean): string =>
   `<option value="{{base}}${escapeAttr(url)}"${on ? " selected" : ""}>${escapeHtml(text)}</option>`;
 
-/** The options of the category select. Each value is the URL of its page.
- * The categories sort by their name in the language of the page. */
 export function categoryOptions(devices: Device[], view: ListView, t: T): string {
   const all = option("devices/", t("list.all_categories"), view.kind === "all");
   const tested = option(TESTED_URL, `${t("list.tested")} (${members(devices, { kind: "tested" }).length})`, view.kind === "tested");
@@ -49,8 +45,6 @@ export function deviceTrail(d: Device, t: T): Crumb[] {
   return [[t("page.devices"), "devices/"], ...middle, [d.sku, `devices/${d.sku}/`]];
 }
 
-/** The page of the tested models, then one page per category, in one language,
- * rendered from the template of the devices page. */
 export function categoryPages(
   devices: Device[],
   render: (template: string, devices: Device[], view: ListView, t: T) => string,

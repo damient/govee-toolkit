@@ -1,6 +1,5 @@
-//! The last drawing that the server sent to each light, so that a client that
-//! opens later can show it. The light keeps playing a drawing after the
-//! request, and answers no read of it.
+//! The last drawing that the server sent to each light. The light answers no
+//! read of a drawing, so a client that opens later reads it here.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -10,8 +9,7 @@ use serde_json::{Value, json};
 
 use crate::studio::Hex;
 
-/// Lost when the server stops. Another controller can replace the drawing
-/// without the server knowing.
+/// Lost when the server stops, and stale after another controller draws.
 #[derive(Debug, Default)]
 pub(crate) struct Drawings(Mutex<HashMap<String, Arc<[Hex]>>>);
 
@@ -24,7 +22,6 @@ impl Drawings {
         self.lock().remove(&id.to_string());
     }
 
-    /// `#rrggbb` for each LED, or `null` with no drawing.
     pub(crate) fn get(&self, id: &DeviceId) -> Value {
         self.lock()
             .get(&id.to_string())

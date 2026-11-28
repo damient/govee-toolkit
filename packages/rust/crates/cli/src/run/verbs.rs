@@ -25,9 +25,8 @@ pub(super) async fn run(writer: Writer, members: &Devices<'_>, verb: Verb) -> Re
     settle(writer, members.len(), failures)
 }
 
-/// Report the failures of a run over `members` devices. A set of one member
-/// exits with the error itself. A larger set writes one line per failure to
-/// stderr, and exits with the code of the first one.
+/// A set of one member exits with the error itself. A larger set warns once
+/// per failure, and exits with the code of the first one.
 pub(super) fn settle(
     writer: Writer,
     members: usize,

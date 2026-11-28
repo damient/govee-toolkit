@@ -1,7 +1,3 @@
-/* The English home page and the product pages (Studio, DMX, SDK). */
-
-/* --- Two columns -------------------------------------------------------- */
-
 .split { display: grid; gap: clamp(28px, 4vw, 56px); align-items: center; }
 .split > * { min-width: 0; }
 
@@ -17,8 +13,6 @@
 }
 .product-head > .shell { position: relative; z-index: 1; }
 .spotlight .lede { margin-bottom: 0; }
-
-/* --- Product cards ------------------------------------------------------ */
 
 .product-cards { display: grid; gap: 14px; margin-top: 2.4em; }
 
@@ -37,8 +31,6 @@
 .product-card .more { margin-top: auto; font-weight: 500; color: var(--text); }
 .product-card .more::after { content: " \2192"; color: var(--accent); }
 
-/* --- Lists and badges --------------------------------------------------- */
-
 .ticks { list-style: none; margin: 1.6em 0 0; padding: 0; }
 .ticks li { position: relative; padding-left: 1.6em; color: var(--prose); }
 .ticks li + li { margin-top: .6em; }
@@ -48,22 +40,16 @@
   box-shadow: 0 0 10px 0 var(--ember);
 }
 .cards.soon .card { --accent: var(--muted); }
-/* --- Visuals ------------------------------------------------------------ */
-
-/* The recording of Studio. It runs on mock data: no real light. */
 .shot {
   display: block; width: 100%; height: auto; aspect-ratio: 16 / 10;
   border-radius: var(--radius); border: 1px solid var(--line-strong); background: #0a0d14;
   box-shadow: 0 24px 60px -20px rgb(0 0 0 / 60%);
 }
 
-/* The code tabs of the SDK. */
 .sdk-code .terminal + .terminal { margin-top: 10px; }
 .closer { text-align: center; }
 .closer .lede { margin-inline: auto; margin-bottom: 2em; }
 .closer .cta-links { justify-content: center; }
-
-/* --- Home --------------------------------------------------------------- */
 
 .hero-meta { margin: 1.4em 0 0; color: var(--muted); font-size: .95rem; }
 .hero-meta a { color: var(--text); }
@@ -77,14 +63,11 @@
 .card-links a { color: var(--prose); }
 .card-links a:hover { color: var(--text); }
 
-/* --- Run Studio --------------------------------------------------------- */
-
-/* One card per system. `platforms.ts` shows the steps of the chosen one. */
+/* `platforms.ts` shows the steps of the chosen system. */
 .get-tabs { display: grid; gap: 14px; margin-top: 2.2em; }
 
 @media (min-width: 760px) { .get-tabs { grid-template-columns: repeat(3, 1fr); } }
 .get-card, .get-pane { --accent: var(--accent-blue); --on-accent: #fff; }
-/* Black in the light theme, white in the dark one. */
 :is(.get-card, .get-pane).macos { --accent: var(--text); --on-accent: var(--ink); }
 .get-pane.dmx { --accent: var(--accent-cyan); --on-accent: #16151a; }
 :is(.get-card, .get-pane).linux { --accent: light-dark(#c47f00, var(--accent-amber)); --on-accent: #16151a; }

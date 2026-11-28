@@ -320,7 +320,7 @@ fn capability_table(devices: &[serde_json::Value]) -> String {
                 {
                     "✅"
                 } else {
-                    "—"
+                    "-"
                 }
             })
             .collect();

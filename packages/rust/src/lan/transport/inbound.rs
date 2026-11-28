@@ -153,8 +153,7 @@ impl Shared {
                 false
             }
         };
-        // A scan reply is an answer over this mode. Without it, a device that
-        // is back stays refused for the whole `Down` cooldown.
+        // A scan reply is an answer: it ends the `Down` cooldown of a device.
         if tracked_before {
             self.record(&device.id, true, Instant::now());
         }

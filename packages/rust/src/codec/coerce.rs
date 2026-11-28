@@ -18,7 +18,7 @@ const INTS: &str = "a list of whole numbers";
 pub enum Supplied {
     /// One whole number.
     Int(i64),
-    /// Text. Every declared type reads text — see [`read`] for the syntax.
+    /// Text. Every declared type reads text. See [`read`] for the syntax.
     Text(String),
     /// Bytes to send as they are.
     Bytes(Vec<u8>),
@@ -45,7 +45,7 @@ impl Supplied {
 
 /// Read one supplied value under the type `spec` declares.
 ///
-/// Text reads under every declared type — [`rgb`], [`zones`], [`bytes`] and
+/// Text reads under every declared type: [`rgb`], [`zones`], [`bytes`] and
 /// [`list`] give the syntax. A flat list of three numbers is one color under
 /// `rgb_list`, byte values under `bytes`, and zone indices under `zones`.
 ///

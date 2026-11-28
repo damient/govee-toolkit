@@ -1,15 +1,7 @@
-//! The library of each model, as the cache folder keeps it.
-
 use std::path::PathBuf;
 
 use super::{Error, Scene, parse};
 
-/// The cache file of `sku`.
-///
-/// # Errors
-///
-/// [`Error::BadSku`] if `sku` is empty or holds a character other than an
-/// ASCII letter, a digit or `-`. The name becomes a file name.
 pub(super) fn file(sku: &str) -> Result<PathBuf, Error> {
     let fits = !sku.is_empty() && sku.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     if !fits {
@@ -27,7 +19,7 @@ pub(super) fn file(sku: &str) -> Result<PathBuf, Error> {
 /// # Errors
 ///
 /// [`Error::NotFetched`] if the cache holds none, [`Error::Unreadable`] if the
-/// file does not read as a library, and [`Error::BadSku`] as for the file name.
+/// file does not read as a library, and [`Error::BadSku`].
 pub fn load(sku: &str) -> Result<Vec<Scene>, Error> {
     let path = file(sku)?;
     let text = match std::fs::read_to_string(&path) {
@@ -48,12 +40,10 @@ pub fn load(sku: &str) -> Result<Vec<Scene>, Error> {
 }
 
 /// Check that `text` reads as a library of `sku`, then write it to the cache.
-/// Returns the scenes it holds.
 ///
 /// # Errors
 ///
-/// As for [`parse`], plus [`Error::Unreadable`] if the file cannot be
-/// written.
+/// As for [`parse`], and [`Error::Unreadable`] if the write fails.
 pub fn store(sku: &str, text: &str) -> Result<Vec<Scene>, Error> {
     let path = file(sku)?;
     let scenes = parse(sku, text, &path)?;
@@ -61,7 +51,6 @@ pub fn store(sku: &str, text: &str) -> Result<Vec<Scene>, Error> {
     Ok(scenes)
 }
 
-/// Write `text` to the cache file `path`, which [`file`] gave.
 pub(super) fn write(path: &std::path::Path, text: &str) -> Result<(), Error> {
     let put = || -> std::io::Result<()> {
         if let Some(dir) = path.parent() {

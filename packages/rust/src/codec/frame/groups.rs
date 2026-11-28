@@ -1,13 +1,7 @@
-//! Indices grouped by color, for a layout that names each color once.
-
 use super::fields::too_long;
 use crate::codec::error::{Error, Result};
 
-/// The group count, then for each color the index count, the color and the
-/// indices, one byte each. Groups follow the order in which each color first
-/// appears, and indices the order the caller gave.
-///
-/// `colors` holds one color for every index, or one color per index.
+/// Groups keep the order of first appearance, and indices the caller's order.
 pub(super) fn groups(
     command: &str,
     (cells_name, cells): (&str, &[u16]),

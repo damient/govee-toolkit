@@ -1,7 +1,6 @@
 import { paint, wire } from "./tablist.ts";
 
-// One system at a time in `#get`. The address `#get-<os>` opens that system,
-// else the first card is open on load. With JavaScript blocked, every pane shows.
+// `#get-<os>` opens that system. With JavaScript blocked, every pane shows.
 export function platforms(element: HTMLElement): void {
   const buttons = [...element.querySelectorAll<HTMLButtonElement>("button[data-os]")];
   const panes = [...element.querySelectorAll<HTMLElement>(".get-pane")];

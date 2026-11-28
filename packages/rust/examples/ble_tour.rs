@@ -197,8 +197,7 @@ async fn read_everything(device: &govee_toolkit::DeviceHandle<'_>) -> Result<(),
     Ok(())
 }
 
-/// One zone at a time, by mask: each paint leaves the other zones alone. A
-/// stream takes the `lan` channel alone.
+/// One zone at a time, by mask: each paint leaves the other zones alone.
 async fn paint_zones(device: &govee_toolkit::DeviceHandle<'_>) -> Result<(), Error> {
     device
         .segment(&Paint {

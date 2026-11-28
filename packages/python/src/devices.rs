@@ -187,8 +187,7 @@ impl Devices {
         })
     }
 
-    /// `DeviceHandle.segment()` on every member, against its own zones,
-    /// through the zone mask on every mode.
+    /// `DeviceHandle.segment()` on every member, against its own zones.
     #[pyo3(
         signature = (colors, zones=None, resolution=None, gradient=false),
         text_signature = "($self, colors, zones=None, resolution='app', gradient=False)"

@@ -1,85 +1,44 @@
-//! The roles a command claims, so the SDK finds it without a name of its own.
-
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-/// What a command is for, when the SDK must pick one without being told.
+/// What a command is for. `devices/schema.yaml` lists the arguments of each.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Role {
-    /// Reports the device's state. This is what fire-and-verify sends after a
-    /// command, and what a `status()` call encodes.
+    /// Reports the state. Fire-and-verify sends it after a command.
     Status,
-    /// Turns the device on and off. Must declare an argument marked
-    /// [`ArgRole::On`](super::ArgRole::On). `1` turns on.
+    /// Turns the device on and off.
     Power,
-    /// Sets the brightness. Must declare an argument marked
-    /// [`ArgRole::Brightness`](super::ArgRole::Brightness), in the unit that
-    /// argument's `range:` gives.
+    /// Sets the brightness.
     Brightness,
-    /// Sets one color over the whole device. Must declare arguments marked
-    /// [`ArgRole::Red`](super::ArgRole::Red),
-    /// [`ArgRole::Green`](super::ArgRole::Green) and
-    /// [`ArgRole::Blue`](super::ArgRole::Blue).
+    /// Sets one color over the whole device.
     Color,
-    /// Sets the white temperature, and the white it renders. Must declare an
-    /// argument marked [`ArgRole::ColorTemp`](super::ArgRole::ColorTemp), plus
-    /// the three white components where the frame carries the rendering.
+    /// Sets the white temperature.
     ColorTemp,
-    /// Arms and disarms the raw segment channel. Must declare an argument
-    /// marked [`ArgRole::Enable`](super::ArgRole::Enable).
+    /// Arms and disarms the raw segment channel.
     SegmentEnable,
-    /// Paints every zone at once. Must declare an argument marked
-    /// [`ArgRole::Colors`](super::ArgRole::Colors); one marked
-    /// [`ArgRole::Gradient`](super::ArgRole::Gradient) is supplied when
-    /// declared.
+    /// Paints every zone at once.
     SegmentColor,
-    /// Paints one color over the zones a mask names, so a stream over it
-    /// costs one write per distinct color. Must declare an argument marked
-    /// [`ArgRole::Colors`](super::ArgRole::Colors) and one marked
-    /// [`ArgRole::Zones`](super::ArgRole::Zones).
+    /// Paints one color over the zones that a mask names.
     SegmentColorMasked,
-    /// Paints every LED at once and stores the result, so the colors stay
-    /// after the sender stops and arm no channel. Must declare an argument
-    /// marked [`ArgRole::Colors`](super::ArgRole::Colors) and one marked
-    /// [`ArgRole::Zones`](super::ArgRole::Zones), which takes every LED.
+    /// Paints every LED and stores it. It stays after the sender stops.
     Draw,
-    /// Sets zone interpolation, on a mode that carries it in a frame of its
-    /// own. Must declare an argument marked
-    /// [`ArgRole::Gradient`](super::ArgRole::Gradient).
+    /// Sets zone interpolation in a frame of its own.
     SegmentGradient,
-    /// Wakes the Wi-Fi module before provisioning, and releases it after. Must
-    /// declare an argument marked [`ArgRole::Enable`](super::ArgRole::Enable).
+    /// Wakes the Wi-Fi module before provisioning, and releases it after.
     WifiLink,
-    /// Reports which endpoint the device asks provisioning for. Must capture a
-    /// field marked [`ArgRole::ApiType`](super::ArgRole::ApiType). A file that
-    /// declares none makes the SDK provision without an endpoint.
+    /// Reports the endpoint that the device asks provisioning for.
     WifiApiType,
-    /// Carries the network credentials. Must declare arguments marked
-    /// [`ArgRole::Network`](super::ArgRole::Network),
-    /// [`ArgRole::Password`](super::ArgRole::Password),
-    /// [`ArgRole::RunMode`](super::ArgRole::RunMode),
-    /// [`ArgRole::TimezoneHours`](super::ArgRole::TimezoneHours),
-    /// [`ArgRole::TimezoneMinutes`](super::ArgRole::TimezoneMinutes) and
-    /// [`ArgRole::IotVersion`](super::ArgRole::IotVersion).
+    /// Carries the network credentials.
     WifiProvision,
-    /// The same, plus an argument marked
-    /// [`ArgRole::ApiUrl`](super::ArgRole::ApiUrl). The SDK sends this one when
-    /// [`Role::WifiApiType`] reports a type.
+    /// The credentials and the endpoint that [`Role::WifiApiType`] reports.
     WifiProvisionWithApi,
-    /// Plays an effect the device renders from its own microphone. Must
-    /// declare an argument marked [`ArgRole::Effect`](super::ArgRole::Effect);
-    /// the SDK fills the other music arguments where the entry declares them.
+    /// Plays an effect that the device renders from its own microphone.
     Music,
-    /// Uploads the parameters of a scene, then plays it. Must declare
-    /// arguments marked [`ArgRole::SceneCode`](super::ArgRole::SceneCode),
-    /// [`ArgRole::SceneParam`](super::ArgRole::SceneParam) and
-    /// [`ArgRole::SceneType`](super::ArgRole::SceneType).
+    /// Uploads the parameters of a scene, then plays it.
     Scene,
-    /// Plays a scene that the firmware stores, by its code alone. Must
-    /// declare an argument marked
-    /// [`ArgRole::SceneCode`](super::ArgRole::SceneCode).
+    /// Plays a scene that the firmware stores, by its code alone.
     SceneBuiltin,
 }
 

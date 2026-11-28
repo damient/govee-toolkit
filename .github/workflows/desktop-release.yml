@@ -1,6 +1,4 @@
-# Builds the desktop app on a desktop-vX.Y.Z tag, for macOS and Windows.
-# The versioned release gets the installers. The release `desktop-latest`
-# gets the same files under names without a version, for the site links.
+# Builds the desktop app on a desktop-vX.Y.Z tag. See docs/versioning.md.
 # A manual run builds the installers as workflow artifacts and publishes nothing.
 name: Desktop release
 
@@ -42,7 +40,6 @@ jobs:
     strategy:
       matrix:
         include:
-          # Apple silicon only: the build ships no Intel binary.
           - os: macos-latest
             target: aarch64-apple-darwin
             rust-targets: aarch64-apple-darwin
@@ -75,8 +72,8 @@ jobs:
         run: |
           npm ci --prefix apps/studio
           npm ci --prefix apps/desktop
-      # With no certificate, the app gets an ad-hoc signature: Gatekeeper
-      # then asks the user to allow the app in Privacy & Security.
+      # With no certificate, macOS gets an ad-hoc signature, and Gatekeeper
+      # asks the user to allow the app in Privacy & Security.
       - name: Build the installers
         working-directory: apps/desktop
         env:
@@ -145,8 +142,7 @@ jobs:
         run: |
           gh release upload "$GITHUB_REF_NAME" --clobber \
             "$RUNNER_TEMP"/artifacts/installers-*/*
-      # The site links to /releases/download/desktop-latest/<file>. The names
-      # carry no version, so a link stays valid from one release to the next.
+      # The site links to /releases/download/desktop-latest/<file>.
       - name: Move the tag desktop-latest to this commit
         run: git push --force origin "$GITHUB_SHA:refs/tags/desktop-latest"
       - name: Update the release desktop-latest
