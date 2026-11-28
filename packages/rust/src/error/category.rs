@@ -1,7 +1,4 @@
-//! The family of a failure, which a binding maps to an error class.
-
-/// What kind of failure an [`Error`](super::Error) is. A binding maps this to
-/// the exception or the error class it raises.
+/// The family of an [`Error`](super::Error), which a binding maps to a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Category {
@@ -14,7 +11,7 @@ pub enum Category {
 }
 
 impl Category {
-    /// The name of the class every failure belongs to, whatever its category.
+    /// The class that every failure belongs to.
     pub const BASE_CLASS: &'static str = "GoveeError";
 
     /// A stable, language-neutral name.
@@ -27,8 +24,7 @@ impl Category {
         }
     }
 
-    /// The name a binding gives the error class of this category. Every
-    /// binding raises the same name for the same failure.
+    /// The error class that every binding raises for this category.
     #[must_use]
     pub fn class_name(self) -> &'static str {
         match self {

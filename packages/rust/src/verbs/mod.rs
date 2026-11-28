@@ -5,7 +5,7 @@
 //! name and no argument name lives in this crate.
 //!
 //! A file that marks no entry for a role fails with [`Error::NoRoleCommand`].
-//! Nothing is approximated — see `docs/modes.md`.
+//! Nothing is approximated (see `docs/modes.md`).
 
 mod draw;
 mod identify;
@@ -175,12 +175,8 @@ fn marked<'a>(device: &'a Device, mode: Mode, command: &str, arg_role: ArgRole) 
         .and_then(|spec| spec.arg_for(arg_role))
 }
 
-/// One color for each of `count` cells: one color repeated, or a list of
-/// `count`.
-///
 /// A list must state every cell: the firmware reads the count off the frame
-/// and groups the LEDs around it, so a shorter list re-groups them rather than
-/// leaving the rest alone.
+/// and re-groups the LEDs around a shorter list.
 fn fill(sku: &str, colors: &[[u8; 3]], count: usize) -> Result<Vec<[u8; 3]>> {
     match colors {
         [one] => Ok(vec![*one; count]),

@@ -1,23 +1,23 @@
-# govee-toolkit — device definition schema.
+# govee-toolkit: device definition schema.
 #
 # This is a reference, not a device. See README.md for the how-to, and any
 # device file beside it for a real entry.
 
 schema_version: 1
 
-sku: ""                 # required — e.g. "H61A0"
-family: ""              # required — e.g. "rgbic-strip"
-name: ""                # required — human-readable model name
-aliases: []             # optional — other SKUs VERIFIED to share this definition
-candidate_aliases: []   # optional — SKUs that look like the same product, but
+sku: ""                 # required, e.g. "H61A0"
+family: ""              # required, e.g. "rgbic-strip"
+name: ""                # required: human-readable model name
+aliases: []             # optional: other SKUs VERIFIED to share this definition
+candidate_aliases: []   # optional: SKUs that look like the same product, but
                         # nobody verified. Verify one before you move it into
                         # aliases. A family resemblance is not evidence.
 
-# optional — shared command tables to pull in, by the `family:` each declares.
+# optional: shared command tables to pull in, by the `family:` each declares.
 # A fragment lives in `families/` and holds a dialect several SKUs speak to the
 # byte: same frames, same ranges, same argument roles, and no measurement. The
-# loader merges its commands into `commands:` below, so nothing downstream —
-# validation, the encoder, `catalog.json` — can tell an included entry from a
+# loader merges its commands into `commands:` below, so nothing downstream
+# (validation, the encoder, `catalog.json`) can tell an included entry from a
 # local one.
 #
 #   include:
@@ -59,13 +59,13 @@ modes:
   # device, in the runtime config. See ../docs/modes.md.
   #
   # support: full | capped | partial | none | unknown
-  #   full    — the mode reaches every capability the hardware has
-  #   capped  — it reaches every capability the transport carries, and the
+  #   full:    the mode reaches every capability the hardware has
+  #   capped:  it reaches every capability the transport carries, and the
   #             transport carries less
-  #   partial — a capability is out of reach because this file does not reach
+  #   partial: a capability is out of reach because this file does not reach
   #             it yet
-  #   none    — somebody established that the hardware cannot do this mode
-  #   unknown — nobody probed it. This is the default. A failed probe and an
+  #   none:    somebody established that the hardware cannot do this mode
+  #   unknown: nobody probed it. This is the default. A failed probe and an
   #             unimplemented feature look identical from outside
   #
   # capabilities: the names above this mode reaches; "all" means every
@@ -95,24 +95,19 @@ modes:
 
 commands:
   # One table per mode. A command absent from a mode is not reachable in
-  # that mode — the SDK must fail explicitly rather than approximate it.
+  # that mode. The SDK must fail explicitly rather than approximate it.
   #
   # These entries are executable, not descriptive: an SDK builds the bytes from
   # what this file says and holds no per-SKU logic of its own.
   #
-  # `payload:` — the msg.data template. A string that is exactly "${name}" is
-  # replaced by the argument `name`; every other string is a literal. Two
-  # names are reserved. "${frame}" holds the base64 of the frame built below.
-  # "${frames}" holds a list with the base64 of each frame the command builds,
-  # from a `frame:` or from a `body:` and its `chunk:`. A `lan` entry that
-  # carries `body:` must carry it with "${frames}". `ptReal` uses it to carry
-  # `ble` frames over `lan` (../docs/protocol/lan.md 2.9):
+  # `payload:`: the msg.data template. A string that is exactly "${name}" is
+  # replaced by the argument `name`; every other string is a literal. "${frame}"
+  # is reserved and holds the base64 of the frame built below. "${frames}" is
+  # reserved and holds a list, one base64 item per frame the command builds,
+  # for `ptReal` (../docs/protocol/lan.md 2.9). A `lan` entry with a `body:`
+  # must use it.
   #
-  #   cmd: "ptReal"
-  #   frame: "33 05 15 01 (${colors}:rgb)×${nb} 00 00 00 00 00 ${zones:mask16} <pad:20> <xor>"
-  #   payload: { command: "${frames}" }
-  #
-  # `frame:` — the byte layout of a raw-channel frame, whitespace-separated:
+  # `frame:`: the byte layout of a raw-channel frame, whitespace-separated:
   #
   #   BB                     a literal byte, two hex digits
   #   ${name}                one byte, from the integer argument `name`
@@ -141,25 +136,21 @@ commands:
   #   <sum>                  low byte of the sum of every preceding byte. Must
   #                          come last. A layout carries <xor> or <sum>, never
   #                          both.
-  #   <span:16le> … </span>  a length field that counts the bytes between the
-  #                          two tokens. `<span:8>` is one byte, `<span:16>`
-  #                          two bytes big-endian, `<span:16le>` two bytes
-  #                          least significant first. Spans can nest, and each
-  #                          one must close.
-  #   ${cells,colors:groups} the zone argument `cells`, grouped by the colors of
-  #                          the list argument `colors`: a group count, then
-  #                          for each color the index count, the color and the
-  #                          indices, one byte each. `colors` holds one color
-  #                          for every index, or one per index. An index named
-  #                          twice is an error.
+  #   <span:16le> ... </span> the count of the bytes between the two tokens,
+  #                          least significant first. `<span:8>` and
+  #                          `<span:16>` (big-endian) also exist. Spans nest,
+  #                          and each one must close.
+  #   ${cells,colors:groups} the zone argument `cells` grouped by the colors of
+  #                          `colors`, in the layout of ../docs/protocol/ble.md
+  #                          6.3. `colors` holds one color, or one per index.
   #
   # Three errors, because the field would carry something other than what the
   # caller asked for:
   #   - a string or a span longer than its length field can count;
   #   - a zone index past the width of its mask;
-  #   - an index past 255 in a group.
+  #   - an index past 255, or named twice, in a group field.
   #
-  # `body:` and `chunk:` — a payload longer than one frame, for a wire whose
+  # `body:` and `chunk:`: a payload longer than one frame, for a wire whose
   # frames have a fixed size. `body:` is a frame layout with no checksum.
   # `chunk:` says how to cut it and what to wrap each slice in. Declare the two
   # together, and neither `frame:` nor `frames:` beside them:
@@ -186,9 +177,9 @@ commands:
   #                    frame. The header layout must then read `${chunk:bytes}`,
   #                    and a layout that reads it must set this. Omit both and
   #                    the header carries no body.
-  #   then: "…"        one frame sent AFTER the footer, for a wire that stores
+  #   then: "..."      one frame sent AFTER the footer, for a wire that stores
   #                    the transfer and plays it with a second frame.
-  #   reply: "…"       the acknowledgement the whole transfer expects, in the
+  #   reply: "..."     the acknowledgement the whole transfer expects, in the
   #                    `reply:` grammar below. The device answers the transfer
   #                    once, after the footer, so the frames before it go out
   #                    unanswered. Declare it only where somebody read the
@@ -208,9 +199,9 @@ commands:
   #     footer: "A3 FF ${chunk:bytes} <pad:20> <xor>"
   #     then:   "33 05 13 ${effect} ${sensitivity} <pad:20> <xor>"
   #
-  # `reply:` — the layout of the answer a `frame:` asks for, in the same
+  # `reply:`: the layout of the answer a `frame:` asks for, in the same
   # grammar in the matching direction. It only matches bytes, so it refuses the
-  # tokens that build bytes — <xor>, <len:…>, <op:…>, <pad:…> and a repeat
+  # tokens that build bytes: <xor>, <len:…>, <op:…>, <pad:…> and a repeat
   # group. What it takes:
   #
   #   BB                     that literal byte, which the reply must carry
@@ -227,7 +218,7 @@ commands:
   # that does not match is another command's answer, and the codec reads
   # nothing partial out of it. Bytes past the layout are ignored.
   #
-  # `frames:` — a list of send/reply pairs. The codec sends them in order and
+  # `frames:`: a list of send/reply pairs. The codec sends them in order and
   # merges the captures into one set of fields, so one entry can read several
   # values. Every step must declare both halves. A step with no `reply:` would
   # go out on a read and report nothing:
@@ -238,7 +229,7 @@ commands:
   #     - send:  "AA 04 <pad:20> <xor>"
   #       reply: "AA 04 ${level}"
   #
-  # `args:` — one entry per argument, sent or captured:
+  # `args:`: one entry per argument, sent or captured:
   #   { type: int, range: [min, max] }        inclusive bounds
   #   { type: int, range: <cap>.<param> }     the bounds `capabilities:` gives
   #   { type: int }                           no bound; see below
@@ -251,10 +242,7 @@ commands:
   # report success for a value the device did not apply.
   #
   # An `int` takes `default: <n>`, which the codec sends when the caller
-  # gives none. A default outside the `range` is an error in the file. Use it
-  # where a role verb fills some arguments and leaves the others out:
-  #
-  #   motion: { type: int, range: [0, 255], default: 255 }
+  # gives none. A default outside the `range` is an error in the file.
   #
   # Leave `range` out only on a mode that refuses a value it does not accept.
   # An identifier set that differs per SKU is the case: a shared table that
@@ -275,8 +263,8 @@ commands:
   # hardware.
   #
   # Any kind takes an optional `role:`. It names the argument for an SDK that
-  # fills it, or reads it back, on its own initiative — see the command `role:`
-  # below. At most one argument per command can claim a given role, and each
+  # fills it, or reads it back, on its own initiative (see the command `role:`
+  # below). At most one argument per command can claim a given role, and each
   # role has a fixed type:
   #
   #   enable      int       the flag a `segment_enable` command arms on
@@ -284,8 +272,8 @@ commands:
   #                         the single triple a `segment_color_masked` frame
   #                         paints; one triple per LED for a `draw` command
   #   zones       zones     which zones a `segment_color_masked` command
-  #                         paints, which LEDs a `draw` command paints, and which a `color_temp` frame with a mask
-  #                         applies to
+  #                         paints, which LEDs a `draw` command paints, and
+  #                         which a `color_temp` frame with a mask applies to
   #   gradient    int       whether the firmware interpolates between zones,
   #                         on a `segment_color` or `segment_gradient` command
   #   "on"        int       the flag a `power` command sets, and the field a
@@ -313,6 +301,9 @@ commands:
   #   ack_status  int       the status a chunked transfer is acknowledged
   #                         with, captured by the `reply:` in its `chunk:`
   #                         block: 0 accepts the transfer
+  #   scene_code  int       the code of a scene of the scene library
+  #   scene_param bytes     the parameters of that scene
+  #   scene_type  int       the type of that scene
   #
   # Quote `role: "on"`: a YAML 1.1 reader takes a bare `on` for true.
   # A captured field with no role reaches the caller under the name this file
@@ -325,8 +316,8 @@ commands:
     #   frame: ""                     # for raw-channel commands, the byte layout
     #   reply: ""                     # the answer that frame asks for
     #   frames: [ { send, reply } ]   # several exchanges instead of one frame
-    #   body: ""                      # a payload longer than one frame…
-    #   chunk: { size, head_size, header, data, footer, then }  # …how to cut it
+    #   body: ""                      # a payload longer than one frame...
+    #   chunk: { size, head_size, header, data, footer, then }  # ...how to cut it
     #   args: { <name>: { type, range, role } }
     #   notes: ""                     # behavior worth knowing before calling it
     #
@@ -350,17 +341,15 @@ commands:
     #                   device showed.
     #   segment_enable  arms and disarms the raw segment channel. Unclaimed:
     #                   nothing is armed, which is what a mode whose zones are
-    #                   always addressable looks like. Where the mode also
-    #                   claims `segment_color`, the channel is that command's,
-    #                   and a `segment_color_masked` paint arms nothing.
-    #   segment_color   paints every zone at once, on the armed channel. A
-    #                   stream takes this role.
+    #                   always addressable looks like. The channel belongs
+    #                   to `segment_color`: a masked paint arms nothing.
+    #   segment_color   paints every zone at once. A stream takes this role.
     #   segment_color_masked
     #                   paints one color over the zones a mask names. The
     #                   `segment` verb takes this role.
-    #   draw            stores a drawing of the LEDs, which the device keeps
-    #                   after the sender stops. The `draw` verb takes this
-    #                   role, and fills the colors and the LEDs alone.
+    #   draw            stores a drawing that the device keeps after the sender
+    #                   stops. The `draw` verb fills the colors and the LEDs:
+    #                   the caller or a `default:` gives the other arguments.
     #   segment_gradient
     #                   sets whether the firmware interpolates between zones,
     #                   where the mode carries that outside the painting frame.
@@ -369,12 +358,15 @@ commands:
     #   music           plays an effect the device renders from its own
     #                   microphone. The effect identifiers are the mode's own:
     #                   the same number names another effect over another
-    #                   mode. No entry stops the effect — an SDK ends it with
+    #                   mode. No entry stops the effect: an SDK ends it with
     #                   another command.
+    #   scene           plays a scene of the scene library from its parameters.
+    #   scene_builtin   plays a scene that the device stores, from its code. The
+    #                   SDK takes it for a scene with no parameters.
     #
     # Four more put a device on a Wi-Fi network. An SDK runs them in one
     # order that no key here expresses: wake, wait, transfer, release. Declare
-    # all four or none — `provision_wifi()` fails on a file that claims some.
+    # all four or none. `provision_wifi()` fails on a file that claims some.
     #
     #   wifi_link       wakes the Wi-Fi module before the transfer, and
     #                   releases it after.
@@ -424,12 +416,9 @@ commands:
     #                   `role: green` and `role: blue`, where this file
     #                   declares them. Declare the last four together or not
     #                   at all.
-    #   scene           one each of `role: scene_code`, `role: scene_param`
-    #                   and `role: scene_type`. The range of the last names
-    #                   the library types that the transfer plays, and the
-    #                   SDK refuses a scene of another type.
-    #   scene_builtin   one argument marked `role: scene_code`. The SDK sends
-    #                   it for a scene that the scene library gives no parameters.
+    #   scene           `role: scene_code`, `role: scene_param` and
+    #                   `role: scene_type`, whose range bounds the scene types.
+    #   scene_builtin   one argument marked `role: scene_code`.
     #   wifi_link       one marked `role: enable`.
     #   wifi_api_type   one captured field marked `role: api_type`. A second,
     #                   `role: hide_ssid`, records whether the device wants the
@@ -449,8 +438,8 @@ commands:
     #                                 # `cmd:` and no `payload:` here
     #   reply: ""                     # the answer that frame asks for
     #   frames: [ { send, reply } ]   # several exchanges instead of one frame
-    #   body: ""                      # a payload longer than one frame…
-    #   chunk: { size, head_size, header, data, footer, then }  # …how to cut it
+    #   body: ""                      # a payload longer than one frame...
+    #   chunk: { size, head_size, header, data, footer, then }  # ...how to cut it
     #   args: { <name>: { type, range, role } }
     #   notes: ""                     # behavior worth knowing before calling it
     #
@@ -485,7 +474,7 @@ commands:
     # three keep the argument names the `lan` and `ble` layouts give them, so
     # one command takes the same arguments over every mode.
 
-# optional — what this file changes in a command an `include:` brought in. The
+# optional: what this file changes in a command an `include:` brought in. The
 # model keeps the shared layout, and an override patches one field of it:
 #
 #   overrides:
@@ -502,9 +491,9 @@ commands:
 #       ping:
 #         drop: true
 #
-# `args:` patches one bound per argument — `range:` or `default:` on an `int`,
-# `max_len:` on an `rgb_list`, a `string` or a `bytes`, `count:` on a `zones`. `drop:`
-# removes the command, and takes no other field.
+# `args:` patches one bound per argument: `range:` or `default:` on an
+# `int`, `max_len:` on an `rgb_list`, a `string` or a `bytes`, `count:` on a
+# `zones`. `drop:` removes the command, and takes no other field.
 #
 # `notes:` replaces what the table says, and `notes_append:` keeps it and adds
 # one more thing after it, joined with a space. Write `notes_append:` where the
@@ -520,14 +509,14 @@ commands:
 # answer.
 overrides: {}
 
-# optional — the physical size of the SKU, in metres. `length_m` is the lit
+# optional: the physical size of the SKU, in metres. `length_m` is the lit
 # length of a strip; `width_m` and `height_m` give a surface. Take the size
 # from the product specification or measure it; never derive it from a pixel
 # count. Leave the block out where nobody knows the size.
 geometry: {}
 
-measurements: {}        # optional — numbers taken from a physical unit:
-                        # native_pixels, latency, sustainable frame rate…
+measurements: {}        # optional: numbers taken from a physical unit:
+                        # native_pixels, latency, sustainable frame rate...
                         # Always record the unit's length with them. These are
                         # properties of a unit, not only of a SKU.
                         #
@@ -545,8 +534,8 @@ measurements: {}        # optional — numbers taken from a physical unit:
                         # frame states, so a count between two of these renders
                         # as the lower one. The SDK refuses such a count rather
                         # than let the firmware approximate the frame. Sweep
-                        # the counts to measure them — see
-                        # ../docs/protocol/lan.md 2.3 — and leave the list out
+                        # the counts to measure them (see
+                        # ../docs/protocol/lan.md 2.3) and leave the list out
                         # where nobody swept them.
                         #
                         # `arm_settle_ms` is how long the SDK waits after the
@@ -613,12 +602,12 @@ verified:
 # to many models that nobody verified:
 #
 #   schema_version: 1
-#   listing: ""         # required — the name that `describe` and catalog.json
+#   listing: ""         # required: the name that `describe` and catalog.json
 #                       # give each of its models
-#   source: ""          # required — the repository path of the model list
-#   device: {}          # required — the body of a device file, with no `sku`
+#   source: ""          # required: the repository path of the model list
+#   device: {}          # required: the body of a device file, with no `sku`
 #                       # and no `name`
-#   models:             # required — one entry per SKU
+#   models:             # required: one entry per SKU
 #     - { sku: "", name: "" }
 #
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU

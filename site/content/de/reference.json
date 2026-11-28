@@ -1,5 +1,5 @@
 {
-  "$source": "7df8dfd5afc149b55ab6cc4a29a460a1fac49637",
+  "$source": "72df6eb849a55bdac34681980f533f8b1caea77e",
   "intro": "Jede Aktion, aus der govee-CLI, aus Rust, Python, Node.js oder von einem DMX-Pult.",
   "groups": {
     "find": "Geräte finden",
@@ -15,7 +15,7 @@
     },
     "devices": {
       "summary": "Mehrere Geräte auf einmal benennen, dann auflisten oder ihnen einen Befehl senden.",
-      "detail": "Ein Ziel ist eine Identität (`1C:8B:…`), eine SKU (`H6159`), ein konfigurierter Name (`kitchen`) oder eine Gruppe (`ambient`). Stelle `id:`, `sku:`, `name:` oder `group:` voran, wo die Art mehrdeutig ist. Ohne Ziel wählt es jedes Gerät, das ein Scan findet. Der erste Aufruf, der eine SKU oder jedes Gerät liest, scannt einmal. Jedes Mitglied liefert sein eigenes Ergebnis, und wenn ein Mitglied scheitert, machen die anderen weiter."
+      "detail": "Ein Ziel ist eine Identität (`1C:8B:...`), eine SKU (`H6159`), ein konfigurierter Name (`kitchen`) oder eine Gruppe (`ambient`). Stelle `id:`, `sku:`, `name:` oder `group:` voran, wo die Art mehrdeutig ist. Ohne Ziel wählt es jedes Gerät, das ein Scan findet. Der erste Aufruf, der eine SKU oder jedes Gerät liest, scannt einmal. Jedes Mitglied liefert sein eigenes Ergebnis, und wenn ein Mitglied scheitert, machen die anderen weiter."
     },
     "device": {
       "summary": "Ein Handle für ein Gerät holen, per Identität oder per Name.",
@@ -31,7 +31,7 @@
     },
     "status": {
       "summary": "Das Gerät nach seinem aktuellen Zustand fragen.",
-      "detail": "`last_status` liefert den schon bekannten Zustand und sendet nichts."
+      "detail": "`govee status` nimmt ein Ziel, wie `devices`, und gibt eine Zeile pro Gerät aus. `last_status` liefert den schon bekannten Zustand und sendet nichts."
     },
     "watch": {
       "summary": "Ereignissen folgen: Ein Gerät erscheint, ein Modus ändert seinen Zustand."
@@ -127,7 +127,7 @@
     },
     "send": {
       "summary": "Einen Eintrag der Gerätedatei senden, per Name.",
-      "detail": "Es funktioniert für ein Modell, das dieser Build nie gesehen hat: Die Gerätedatei deklariert jedes Argument, und der Kern prüft seinen Bereich. `read` macht dasselbe für einen Eintrag, der antwortet."
+      "detail": "Es funktioniert für ein Modell, das dieser Build nie gesehen hat: Die Gerätedatei deklariert jedes Argument, und der Kern prüft seinen Bereich. `read` macht dasselbe für einen Eintrag, der antwortet. `govee send` nimmt ein Ziel, wie `devices`: Wenn eine Gerätedatei den Eintrag nicht deklariert, scheitert dieses Gerät, und die anderen machen weiter."
     },
     "provision": {
       "summary": "Ein neues Gerät über Bluetooth in ein WLAN bringen.",

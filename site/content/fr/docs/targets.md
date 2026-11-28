@@ -3,7 +3,7 @@ title: Noms et groupes
 slug: targets
 order: 4
 description: Donnez un nom à un appareil, réunissez plusieurs appareils dans un groupe, et pilotez-les par ce nom plutôt que par une adresse MAC.
-source: 363675951b17dbdc5e606db0fbbadd2c283c3a6f
+source: 6f86f83ce0836815312dc94f52041381fc3945c4
 ---
 
 # Noms et groupes
@@ -64,9 +64,9 @@ l'une de quatre formes :
 | `ambient` | tous les appareils du groupe `ambient` |
 | `H6159` | tous les appareils connus de ce modèle |
 
-Une commande qui pilote une lumière, comme `on` ou `brightness`, accepte une
-identité, un nom ou un groupe. `govee devices` et `govee identify` acceptent un
-nombre quelconque de cibles, modèle compris.
+Une commande qui pilote une lumière, comme `on`, `brightness`, `send` ou
+`status`, accepte une cible : une identité, un nom, un groupe ou un modèle.
+`govee devices` et `govee identify` acceptent un nombre quelconque de cibles.
 
 Une commande qui pilote une lumière lit le nom ou le groupe directement dans
 `config.yaml`. `govee devices` liste ce qui est déjà connu, alors faites d'abord un

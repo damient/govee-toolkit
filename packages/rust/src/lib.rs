@@ -2,23 +2,23 @@
 //! including undocumented commands.
 //!
 //! Unofficial, and not affiliated with Govee. The protocol is implemented once,
-//! here; every other language binds to this crate — see `docs/architecture.md`.
+//! here. Every other language binds to this crate (see `docs/architecture.md`).
 //!
 //! # Layers
 //!
-//! - [`codec`] — `devices/*.yaml` in, exact bytes out. No I/O, no SKU name, no
+//! - [`codec`]: `devices/*.yaml` in, exact bytes out. No I/O, no SKU name, no
 //!   command name.
-//! - [`profile`] — the DMX channel table a device file derives. No I/O.
-//! - [`transport`] — what every mode shares: the `Transport` trait, the device
-//!   identity, the breaker and the errors.
-//! - [`lan`] — UDP: discovery, a device cache, one shared socket.
-//! - [`ble`] — GATT: one connection per device, and paced writes.
-//! - [`cloud`] — the documented HTTPS API: any device the account owns,
-//!   throttled.
-//! - [`stream`] — the raw segment channel, armed once and fed frames.
-//! - [`exit`] — what a binary writes to the process streams, and the code it
+//! - [`profile`]: the DMX channel table a device file derives. No I/O.
+//! - [`transport`]: what every mode shares (the `Transport` trait, the device
+//!   identity, the breaker and the errors).
+//! - [`lan`] (UDP): discovery, a device cache, one shared socket.
+//! - [`ble`] (GATT): one connection per device, and paced writes.
+//! - [`cloud`]: the documented HTTPS API (any device the account owns,
+//!   throttled).
+//! - [`stream`]: the raw segment channel, armed once and fed frames.
+//! - [`exit`]: what a binary writes to the process streams, and the code it
 //!   exits with.
-//! - The facade, at the crate root — configuration, mode selection and events.
+//! - The facade, at the crate root: configuration, mode selection and events.
 //!
 //! # Features
 //!
@@ -33,7 +33,7 @@
 //! breaker state it already holds. It never sends a trial command and waits
 //! for a timeout. A device no enabled mode reaches is an error, and a command
 //! the chosen mode does not carry fails rather than being approximated.
-//! Every command reports which mode served it — `docs/modes.md`.
+//! Every command reports which mode served it (`docs/modes.md`).
 //!
 //! ```no_run
 //! use govee_toolkit::{Args, Config, Filter, Govee};

@@ -10,12 +10,10 @@ export interface Features {
   segments: number | null;
   /** `Change.gradient` works. */
   gradient: boolean;
-  /** The LEDs of `Change.draw`, or `null` when the mode has no drawing. */
   draw: Draw | null;
 }
 
 export interface Draw {
-  /** The LED count. */
   cells: number;
   /** `[columns, rows]`, row 0 at the top, or `null` for a strip. */
   grid: [number, number] | null;
@@ -58,7 +56,7 @@ export interface Status {
   /** The bounds of `Change.brightness`, or `null` when the device has no brightness. */
   range: [number, number] | null;
   features: Features;
-  /** The last drawing that the server sent to the light, `#RRGGBB` for each LED, or `null`. */
+  /** The last drawing that the server sent, one `#RRGGBB` per LED. */
   drawing: string[] | null;
 }
 
@@ -114,11 +112,11 @@ export interface Change {
   color?: string;
   /** A white temperature, in `Features.colorTemp`. */
   kelvin?: number;
-  /** One color over the zero-based zones, which `Features.segments` counts, and the other zones keep their color. Or one color for each zone. */
+  /** Zero-based zones, and the other zones keep their color. Or one color for each zone. */
   segment?: { zones: number[]; color: string } | { colors: string[] };
   /** A `segment` carries it: a paint with no `gradient` sets it off. */
   gradient?: boolean;
-  /** `#RRGGBB` for each LED that `Features.draw` counts. The device keeps the drawing after the request. */
+  /** The device keeps the drawing after the request. */
   draw?: string[];
 }
 

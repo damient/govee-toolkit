@@ -1,5 +1,3 @@
-//! `${frames}`: every frame of a command, in base64, inside one envelope.
-
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use base64::Engine as _;

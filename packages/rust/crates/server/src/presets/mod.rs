@@ -1,9 +1,5 @@
-//! `presets.json` and `/api/presets`. A preset is a look saved on one model: a
-//! solid color, a white, or one color per zone or LED, with a brightness.
-//! Studio shows a color or a white for every model that can play it. The server
-//! keeps the file so that every client reads the same presets. Each route
-//! changes one preset in the list that the server holds, so a client with an
-//! old list loses no preset.
+//! `presets.json` and `/api/presets`. Each route changes one preset in the list
+//! that the server holds, so a client with an old list loses no preset.
 
 use std::sync::Arc;
 
@@ -20,7 +16,6 @@ use crate::{refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 const PRESETS: usize = 256;
-/// In characters.
 const NAME_MAX: usize = 64;
 const SKU_MAX: usize = 32;
 /// More than the LED count of a device file.
@@ -44,11 +39,9 @@ impl Default for Presets {
     }
 }
 
-/// One of `color`, `kelvin` and `cells`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Preset {
-    /// Kept across a rename.
     #[serde(default)]
     id: String,
     name: String,
@@ -148,12 +141,10 @@ fn look(preset: &Preset, name: &str) -> Result<(), String> {
 
 pub(crate) type Store = JsonStore<Presets>;
 
-/// The status and the message of a change that the server refuses.
 type Refusal = (StatusCode, String);
 
 impl Store {
-    /// Apply `edit` to the list, check it, then write it. A failed check or
-    /// write leaves the presets as they were.
+    /// A failed check or write leaves the presets as they were.
     fn edit(
         &self,
         edit: impl FnOnce(&mut Vec<Preset>) -> Result<(), Refusal>,
@@ -198,8 +189,6 @@ async fn change(
     }
 }
 
-/// `POST /api/presets`: one preset, which the server adds to the end of its
-/// list.
 pub(crate) async fn add(
     State(store): State<Arc<Store>>,
     Json(mut preset): Json<Preset>,
@@ -212,8 +201,6 @@ pub(crate) async fn add(
     .await
 }
 
-/// `PUT /api/presets/{id}`: the preset replaces the one with this `id`, in its
-/// place.
 pub(crate) async fn replace(
     State(store): State<Arc<Store>>,
     AxumPath(id): AxumPath<String>,
@@ -230,7 +217,6 @@ pub(crate) async fn replace(
     .await
 }
 
-/// `DELETE /api/presets/{id}`.
 pub(crate) async fn remove(
     State(store): State<Arc<Store>>,
     AxumPath(id): AxumPath<String>,

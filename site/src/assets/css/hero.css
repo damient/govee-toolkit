@@ -78,10 +78,8 @@
   background: transparent; color: var(--text); box-shadow: none;
 }
 
-/* The light follows the pointer, the way it does on a card. `halo.ts` writes
-   the pointer position in `--mx` and `--my`. The fill keeps one color on
-   hover, so the text contrast holds: the light is the ring, the shine and,
-   on the primary button, an orange glow. */
+/* `halo.ts` writes the pointer position in `--mx` and `--my`. The fill keeps
+   one color on hover, so the text contrast holds. */
 .btn::after {
   content: ""; position: absolute; inset: -1px; z-index: 1; padding: 1px;
   border-radius: inherit; pointer-events: none;

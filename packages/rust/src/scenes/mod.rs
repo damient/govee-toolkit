@@ -1,9 +1,6 @@
-//! The scenes that a model plays, from the library that the cloud serves per
-//! model.
-//!
-//! [`fetch`] stores that library in the cache folder. [`load`] reads it back,
-//! so a scene goes out over any mode with no network call at send time. The
-//! library is the user's own copy: no scene ships with this crate.
+//! The scene library that the cloud serves per model. [`fetch`] caches it,
+//! so a scene goes out over any mode with no network call at send time. No
+//! scene ships with this crate.
 
 mod cache;
 mod error;

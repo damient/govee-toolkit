@@ -7,7 +7,7 @@
 //! change at any release.
 //!
 //! This is the one module of the crate that writes to the process streams.
-//! The library writes through `tracing` — see `docs/architecture.md`.
+//! The library writes through `tracing` (see `docs/architecture.md`).
 
 // The `print` lints protect a host application from a library, and nothing
 // here runs inside one.

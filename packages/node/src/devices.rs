@@ -248,9 +248,8 @@ impl Devices {
         })
     }
 
-    /// `DeviceHandle.scene()` on every member, by name or code. Each member
-    /// reads the library of its own model, where one name can carry another
-    /// code.
+    /// `DeviceHandle.scene()` on every member, by name or code. Each model has
+    /// its own library, where one name can carry another code.
     #[napi]
     pub fn scene<'env>(
         &self,

@@ -1,5 +1,5 @@
 {
-  "$source": "7df8dfd5afc149b55ab6cc4a29a460a1fac49637",
+  "$source": "72df6eb849a55bdac34681980f533f8b1caea77e",
   "intro": "Chaque action, depuis la CLI govee, Rust, Python, Node.js ou une console DMX.",
   "groups": {
     "find": "Trouver les appareils",
@@ -15,7 +15,7 @@
     },
     "devices": {
       "summary": "Désigner plusieurs appareils à la fois, puis les lister ou leur envoyer une commande.",
-      "detail": "Une cible est une identité (`1C:8B:…`), un SKU (`H6159`), un nom configuré (`kitchen`) ou un groupe (`ambient`). Préfixez-la par `id:`, `sku:`, `name:` ou `group:` quand le type est ambigu. Sans cible, la sélection prend chaque appareil qu'un scan trouve. Le premier appel qui lit un SKU, ou tous les appareils, fait un scan une fois. Chaque membre renvoie son propre résultat, et quand un membre échoue, les autres continuent."
+      "detail": "Une cible est une identité (`1C:8B:...`), un SKU (`H6159`), un nom configuré (`kitchen`) ou un groupe (`ambient`). Préfixez-la par `id:`, `sku:`, `name:` ou `group:` quand le type est ambigu. Sans cible, la sélection prend chaque appareil qu'un scan trouve. Le premier appel qui lit un SKU, ou tous les appareils, fait un scan une fois. Chaque membre renvoie son propre résultat, et quand un membre échoue, les autres continuent."
     },
     "device": {
       "summary": "Obtenir un handle vers un appareil, par identité ou par nom.",
@@ -31,7 +31,7 @@
     },
     "status": {
       "summary": "Demander à l'appareil son état actuel.",
-      "detail": "`last_status` renvoie l'état déjà connu et n'envoie rien."
+      "detail": "`govee status` prend une cible, comme `devices`, et affiche une ligne par appareil. `last_status` renvoie l'état déjà connu et n'envoie rien."
     },
     "watch": {
       "summary": "Suivre les événements : un appareil apparaît, l'état de santé d'un mode change."
@@ -127,7 +127,7 @@
     },
     "send": {
       "summary": "Envoyer une entrée du fichier d'appareil, par son nom.",
-      "detail": "Cela fonctionne pour un modèle que cette version ne connaît pas : le fichier d'appareil déclare chaque argument, et le cœur vérifie sa plage. `read` fait de même pour une entrée qui répond."
+      "detail": "Cela fonctionne pour un modèle que cette version ne connaît pas : le fichier d'appareil déclare chaque argument, et le cœur vérifie sa plage. `read` fait de même pour une entrée qui répond. `govee send` prend une cible, comme `devices` : quand un fichier d'appareil ne déclare pas l'entrée, cet appareil échoue et les autres continuent."
     },
     "provision": {
       "summary": "Connecter un nouvel appareil à un réseau Wi-Fi, en Bluetooth.",

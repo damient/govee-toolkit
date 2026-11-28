@@ -1,7 +1,7 @@
 ---
 title: Questions fréquentes
 description: Ce qu'est Govee Toolkit, quelles lumières Govee il atteint, et ce qu'il vous faut pour les piloter en Wi-Fi, en Bluetooth ou par le cloud.
-source: e290c00ed743d71ab8f736a7316468768037d409
+source: 13017d272a409631523fd9d1aa938f4fea675c0e
 ---
 
 ## Qu'est-ce que Govee Toolkit ? {#what-is-govee-toolkit} <!-- menu: Ce que c'est -->
@@ -118,8 +118,7 @@ en place.
 
 ## Fonctionne-t-il avec Home Assistant, Homebridge ou Matter ? {#does-it-work-with-home-assistant-homebridge-or-matter} <!-- menu: Home Assistant, Matter -->
 
-C'est la suite de la feuille de route : une application de bureau, puis Home
-Assistant, Homebridge et Matter. [La feuille de route]({{repo}}/blob/main/docs/roadmap.md)
+C'est la suite de la feuille de route : Home Assistant, Homebridge et Matter. [La feuille de route]({{repo}}/blob/main/docs/roadmap.md)
 suit ce que les gens demandent.
 
 ## Ma lumière ne répond pas. Que vérifier ? {#my-light-does-not-answer-what-do-i-check} <!-- menu: Dépannage -->

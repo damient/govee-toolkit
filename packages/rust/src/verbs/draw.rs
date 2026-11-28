@@ -1,5 +1,3 @@
-//! Store a drawing of the LEDs.
-
 use super::fill;
 use crate::codec::{ArgValue, Args};
 use crate::device::DeviceHandle;
@@ -11,39 +9,30 @@ use crate::stream::{Resolution, StreamOptions, paint};
 /// One drawing of a device's LEDs.
 #[derive(Debug, Clone, Copy)]
 pub struct Drawing<'a> {
-    /// The LEDs to draw, zero-based. The other LEDs show the background.
-    /// `None` draws every LED.
+    /// Zero-based LED indices, or `None` for every LED. The other LEDs show
+    /// the background.
     pub cells: Option<&'a [u16]>,
-    /// One color draws every cell. A longer list states one cell each. With
-    /// no cell list, the list states one zone each, and must be as long as
-    /// the zone count [`Drawing::resolution`] resolves: the SDK spreads the
-    /// zones over the LEDs.
+    /// One color, or one per cell. Without `cells`, one per zone of
+    /// [`Drawing::resolution`], which the SDK spreads over the LEDs.
     pub colors: &'a [[u8; 3]],
-    /// How many zones the colors state, read where the drawing names no cell
-    /// list.
+    /// The zone count of `colors` where `cells` is `None`.
     pub resolution: Resolution,
-    /// Other arguments of the drawing command, by the names the device file
-    /// gives them: the background, the speed, the effect. An argument left out
-    /// takes the `default:` of the device file.
+    /// Other arguments, by device file name. A missing one takes its
+    /// `default:`.
     pub args: &'a Args,
 }
 
 impl DeviceHandle<'_> {
-    /// Store a drawing of the LEDs.
-    ///
-    /// Takes `role: draw`. The device keeps playing the drawing after the
-    /// sender stops, and arms no channel. The drawing renders no zone
+    /// Store a drawing of the LEDs. Serves
+    /// [`Role::Draw`](crate::codec::Role::Draw). The device keeps playing it
+    /// after the sender stops. It arms no channel and renders no zone
     /// interpolation.
-    ///
-    /// Serves [`Role::Draw`](crate::codec::Role::Draw).
     ///
     /// # Errors
     ///
-    /// [`Error::NoRoleCommand`], [`Error::NoRoleArg`],
+    /// [`Error::NoRoleCommand`], [`Error::NoRoleArg`], [`Error::Codec`],
     /// [`Error::ZoneCountUnknown`], [`Error::ZoneCountUnsupported`],
-    /// [`Error::ColorCountMismatch`], [`Error::Codec`] for a cell or an
-    /// argument the command does not declare, plus what
-    /// [`DeviceHandle::send`] fails with.
+    /// [`Error::ColorCountMismatch`], and the errors of [`DeviceHandle::send`].
     pub async fn draw(&self, drawing: &Drawing<'_>) -> Result<Served> {
         let call = self.resolve()?;
         let (mode, sku) = (call.mode(), call.sku());

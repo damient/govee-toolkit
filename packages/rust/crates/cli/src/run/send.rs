@@ -1,7 +1,6 @@
-//! `send`: one device file entry, named as the file names it, to every
-//! device of the target. For each device, the crate resolves the mode once
-//! and reads every value under the type the entry declares for it — see
-//! [`govee_toolkit::DeviceHandle::resolve`].
+//! `send`: one device file entry, named as the file names it, to each device
+//! of the target. The crate reads every value under the type that the entry
+//! declares for the mode (see [`govee_toolkit::DeviceHandle::resolve`]).
 //!
 //! An entry that declares a `reply:` is read, and what the layout captured is
 //! printed under the names the device file gives the fields.
@@ -13,8 +12,6 @@ use serde_json::json;
 
 use crate::run::verbs::{report, settle};
 
-/// Send the entry to every member. A member whose file does not declare it
-/// fails, and the others go ahead.
 pub(super) async fn run(
     writer: Writer,
     members: &Devices<'_>,
@@ -45,8 +42,6 @@ pub(super) async fn run(
     settle(writer, members.len(), failures)
 }
 
-/// What the `reply:` layout captured, under the names the device file gives
-/// the fields.
 fn fields(writer: Writer, mode: Mode, command: &str, reply: &Reply) {
     let fields = reply.fields.to_json();
     let text = fields

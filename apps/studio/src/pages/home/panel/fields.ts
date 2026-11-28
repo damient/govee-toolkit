@@ -23,9 +23,8 @@ export function switchRow(text: string, on: boolean, click: (on: boolean) => voi
 
 export interface Slider {
   row: HTMLElement;
-  /** The bar under the knob, as the color bar of a card. */
   track: HTMLElement;
-  /** Move the knob to `level`, and send nothing. */
+  /** Sends nothing. */
   set: (level: number) => void;
 }
 

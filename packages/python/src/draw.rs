@@ -1,5 +1,3 @@
-//! The arguments of `DeviceHandle.draw()`, read before the call.
-
 use govee_toolkit::codec::{Role, Supplied};
 use govee_toolkit::input::Value;
 use govee_toolkit::{DeviceHandle, Drawing, Error, Resolution, Served, input};
@@ -34,8 +32,6 @@ impl Drawn {
         })
     }
 
-    /// Reads the arguments under the types of the entry that claims
-    /// `role: draw` on the mode that serves the device now.
     pub(crate) async fn send(self, device: DeviceHandle<'_>) -> Result<Served, Error> {
         let args = device.resolve()?.role_args(Role::Draw, self.supplied)?;
         device

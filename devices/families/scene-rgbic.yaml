@@ -1,6 +1,3 @@
-# Nothing here is measured: what one unit answered belongs in that unit's
-# device file, under `verified:`.
-
 schema_version: 1
 
 family: "scene-rgbic"
@@ -35,9 +32,6 @@ commands:
       frame: &label "33 05 04 ${code:16le} <pad:20> <xor>"
       args:
         code: *code
-      notes: &builtin_notes >-
-        A scene that the firmware stores, named by its code. The scene library
-        gives it no parameters.
   lan:
     scene:
       cmd: "ptReal"
@@ -63,4 +57,3 @@ commands:
       payload: { command: "${frames}" }
       args:
         code: *code
-      notes: *builtin_notes

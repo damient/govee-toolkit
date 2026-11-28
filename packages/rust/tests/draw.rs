@@ -1,6 +1,4 @@
-//! Storing a drawing of the LEDs, against a simulated device. `ptReal`
-//! answers nothing, so a drawing is only observable as the datagrams it puts
-//! on the wire.
+//! `ptReal` answers nothing: these tests read the datagrams on the wire.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
@@ -23,7 +21,6 @@ async fn rig() -> Rig {
     .await
 }
 
-/// The frames of every `ptReal` datagram, in the order they arrived.
 fn ptreal(simulator: &Simulator) -> Vec<Vec<String>> {
     simulator
         .received()
@@ -86,8 +83,7 @@ async fn a_drawing_of_every_led_takes_the_defaults() {
     assert_eq!(ptreal(&rig.simulator).len(), 1, "one datagram, no arming");
 }
 
-/// The SDK spreads the zones over the LEDs: the firmware groups nothing in a
-/// stored drawing.
+/// The firmware groups nothing in a stored drawing.
 #[tokio::test]
 async fn a_zone_count_spreads_over_every_led() {
     let zones = rig().await;
@@ -114,8 +110,7 @@ async fn a_zone_count_spreads_over_every_led() {
     assert_eq!(drawn(&zones.simulator).await, drawn(&leds.simulator).await);
 }
 
-/// A caller value wins over the default: the effect is the first byte of the
-/// body, in the header frame.
+/// The effect is the first byte of the body, in the header frame.
 #[tokio::test]
 async fn an_argument_from_the_caller_wins_over_the_default() {
     let rig = rig().await;

@@ -62,51 +62,59 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   keep the view. `govee-server` answers `index.html` for a path with no dot
   outside `/api`. The files of the build have absolute paths for this
   reason.
-- Home shows the lights of `config.yaml` (`/api/devices`), one card per
-  light (`card.ts`). Each card asks its light for its state
-  (`/api/devices/{id}/status`). A dot on the icon is green when the light
-  answers and gray when it does not. When the light answers, the card
-  shows a power button and the color. When the device file gives a range,
-  it also shows a brightness slider on the color bar, which sends the level
-  while the knob moves. A light turned on is read again for its color. Every
-  change goes through `/api/apply`. A click on a light that answers opens
-  its panel (`panel/`), on the right of the page, or full screen on a
-  phone (`components/sheet/`), with a back button. The head holds the
-  power button. The body holds icon tabs: Color, Draw (or Segments) and
-  Presets. Color and Draw each hold a brightness slider, and a move of one
-  moves the other. Color holds the base colors and a chip that shows a color
-  wheel on a first row, then the current color when no swatch has it and the
-  favorites, and the white temperature. Draw holds the LEDs or the segments,
-  and the gradient. It shows each part that `features` of the
-  status gives for the mode that answered. A change goes to the light at
-  once, with one request in flight at most (`core/latest.ts`). A change to
-  a light that is off turns it on in the same request. With
-  segments selected, a color paints these segments. With none, it paints
-  the whole light. The white swatch sends the white temperature where the
-  mode has one, and shows its slider. The favorite button shows with the
-  wheel, for a color that is not a base color or a favorite. A cross on a
-  favorite removes it. The favorites are a setting of the server, so every
-  light and every client shows the same list. Studio keeps the colors of
-  the segments and the gradient until a reload: the status of a light does
-  not give them. "Add preset" under Color and Draw saves the look of the tab
-  and the brightness as a preset (`presets.ts`, `preset-ui.ts`,
-  `preset-list.ts`), which `govee-server` keeps in `presets.json`. The
-  Presets tab shows while the light can apply a preset: a drawing or a
-  segment paint of its SKU, and every color and white that its mode takes. A
-  click applies the preset. Its menu edits it (the panel applies it, opens its
-  tab with its values, and "Update preset" saves into it) or deletes it after
-  a confirmation. A drawing applies only to a light with as many LEDs. The bar
-  (`bar.ts`) holds the rooms, then a search button, a brightness button, a
-  refresh button and a power button. On a phone, a dropdown replaces the
-  tabs of the rooms. The search button opens a field for the name or the
-  SKU (`tools.ts`). The brightness button opens a slider in percent. The
-  slider sends the level to the lights shown that are on, each in the range
-  of its device file. The refresh button reads the status of every light
-  again. The power button turns off the lights shown that are on, then
-  turns back on these lights only. Studio keeps that list until a reload, or
-  until the user turns a light on from its card or its panel. A card after
-  the lights opens the setup. With no light, Home shows a
-  welcome card that opens the setup. Settings also opens the setup.
+- Home shows the lights of `config.yaml` (`/api/devices`):
+  - One card per light (`card.ts`). Each card asks its light for its state
+    (`/api/devices/{id}/status`). A dot on the icon is green when the light
+    answers and gray when it does not.
+  - When the light answers, the card shows a power button and the color.
+    When the device file gives a range, the card also shows a brightness
+    slider on the color bar, which sends the level while the knob moves. A
+    light turned on is read again for its color.
+  - Every change goes through `/api/apply`. A change goes to the light at
+    once, with one request in flight at most (`core/latest.ts`). A change to
+    a light that is off turns it on in the same request.
+  - A card after the lights opens the setup. With no light, Home shows a
+    welcome card that opens the setup. Settings also opens the setup.
+- A click on a light that answers opens its panel (`panel/`), on the right of
+  the page, or full screen on a phone (`components/sheet/`):
+  - The head holds the power button. The body holds icon tabs: Color, Draw
+    (or Segments) and Presets. The panel shows each part that `features` of
+    the status gives for the mode that answered.
+  - Color and Draw each hold a brightness slider. A move of one moves the
+    other.
+  - Color holds the base colors and a chip that shows a color wheel. A
+    second row holds the current color when no swatch has it, and the
+    favorites. The white swatch sends the white temperature where the mode
+    has one, and shows its slider.
+  - The favorite button shows with the wheel, for a color that is not a base
+    color or a favorite. A cross on a favorite removes it. The favorites are
+    a setting of the server, so every client shows the same list.
+  - Draw holds the LEDs or the segments, and the gradient. A color becomes
+    the brush, and a cell that the selection takes gets the brush at once.
+    With Shift, Ctrl or Cmd held, the selection stays, and a new color
+    repaints it.
+  - The status gives the last drawing that the server sent. Studio keeps the
+    colors of the segments and the gradient until a reload.
+- "Add preset" under Color and Draw saves the look of the tab and the
+  brightness as a preset (`presets.ts`, `preset-ui.ts`, `preset-list.ts`).
+  `govee-server` keeps it in `presets.json`:
+  - The Presets tab shows while the light can apply a preset: a drawing or a
+    segment paint of its SKU, and every color and white that its mode takes.
+    A drawing applies only to a light with as many LEDs.
+  - A click applies the preset. Its menu edits it or deletes it after a
+    confirmation. An edit applies the preset and opens its tab with its
+    values, and "Update preset" saves into it.
+- The bar of Home (`bar.ts`) holds the rooms, then a search button, a
+  brightness button, a refresh button and a power button:
+  - On a phone, a dropdown replaces the tabs of the rooms.
+  - The search button opens a field for the name or the SKU (`tools.ts`).
+  - The brightness button opens a slider in percent. The slider sends the
+    level to the lights shown that are on, each in the range of its device
+    file.
+  - The refresh button reads the status of every light again.
+  - The power button turns off the lights shown that are on, then turns back
+    on these lights only. Studio keeps that list until a reload, or until
+    the user turns a light on from its card or its panel.
 - `/setup` has no entry in the navigation. Its first step shows the
   lights of `config.yaml` at once (`/api/devices`), and runs a `lan` scan
   in the background (`/api/scan`). It shows one card per light

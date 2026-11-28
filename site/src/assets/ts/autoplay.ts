@@ -1,5 +1,3 @@
-// A recording plays once, when half of it is on screen in a visible tab, and
-// only when the reader accepts motion. With JavaScript blocked, the poster stays.
 export function autoplay(video: HTMLVideoElement): void {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let inView = false;

@@ -12,8 +12,7 @@ use crate::fault::failed;
 
 /// `brightness_range` is `null` when the mode that answered has none. The first
 /// call for a device that no transport knows scans until the device answers.
-/// A device that does not answer gets `200` with `online: false`, `reason` and
-/// `code`: that is a state of the light, not a fault of the request.
+/// A device that does not answer gets `200` and `online: false`.
 pub(crate) async fn status(State(sdk): State<Arc<Sdk>>, Path(id): Path<String>) -> Response {
     let govee = match sdk.get().await {
         Ok(govee) => govee,

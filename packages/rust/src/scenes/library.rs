@@ -1,5 +1,3 @@
-//! The library answer: categories, scenes, and the effects of each scene.
-
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde::{Deserialize, Serialize};
@@ -9,18 +7,15 @@ use super::Error;
 /// One scene that a model plays.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Scene {
-    /// The library's name. A scene with more than one effect gives each effect
-    /// its own entry, named with the effect's letter: `Aurora A`, `Aurora B`.
+    /// The library's name, plus the effect's letter: `Aurora A`.
     pub name: String,
     /// The library's category.
     pub category: String,
     /// The code that the device reports back for the scene.
     pub code: u16,
-    /// The library's type for the parameters. A device file entry declares
-    /// the types that it plays.
+    /// The library's type for the parameters.
     pub scene_type: i64,
-    /// The parameters, as the library gives them. Empty for a scene that the
-    /// firmware stores.
+    /// Empty for a scene that the firmware stores.
     #[serde(with = "hex")]
     pub param: Vec<u8>,
 }
@@ -72,8 +67,6 @@ struct Effect {
     specials: Vec<Special>,
 }
 
-/// Parameters that replace the shared ones on the models that `supportSku`
-/// names.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Special {
@@ -83,13 +76,13 @@ struct Special {
     support_sku: Vec<String>,
 }
 
-/// Read a library answer for `sku`. Where an effect carries parameters for
-/// `sku` of its own, those replace the shared ones.
+/// Read a library answer for `sku`. Parameters that an effect gives `sku`
+/// alone replace the shared ones.
 ///
 /// # Errors
 ///
-/// [`Error::Unreadable`] if the text is not a library answer, or if a
-/// parameter is not base64. `path` only names the source in that error.
+/// [`Error::Unreadable`], which names `path`, if the text is not a library
+/// answer or a parameter is not base64.
 pub fn parse(sku: &str, text: &str, path: &std::path::Path) -> Result<Vec<Scene>, Error> {
     let unreadable = |reason: String| Error::Unreadable {
         path: path.to_owned(),
@@ -174,7 +167,6 @@ pub fn find<'a>(sku: &str, scenes: &'a [Scene], query: &str) -> Result<&'a Scene
     }
 }
 
-/// `Aurora B` shares the name `aurora`.
 fn shares_name(name: &str, query: &str) -> bool {
     name.rsplit_once(' ')
         .is_some_and(|(base, _)| base.eq_ignore_ascii_case(query))

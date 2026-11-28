@@ -40,7 +40,7 @@ pub(super) fn zone_count(
         });
     }
     // `App` and `Native` come from the device file, which states that they
-    // render. The measured groupings are the whole-frame channel's.
+    // render. The measured groupings belong to the whole-frame channel.
     if let (Resolution::Exact(_), Painter::Whole { .. }) = (resolution, painter)
         && let Some(rendered) = device.measurements.renders_as(count)
         && rendered != count
@@ -70,8 +70,7 @@ pub(super) fn zone_count(
     })
 }
 
-/// Fewer zones than the groups the mask reaches spread over those groups, so
-/// no group keeps the color it had.
+/// Fewer zones than groups spread over every group: none keeps its old color.
 fn masked_spread(device: &Device, painter: &Painter, count: usize, limit: usize) -> Option<Spread> {
     let Painter::Masked { .. } = painter else {
         return None;
@@ -115,8 +114,7 @@ fn groups(device: &Device, mode: Mode, painter: &Painter) -> Result<(usize, Opti
     Ok((usize::try_from(groups).unwrap_or(usize::MAX), spread))
 }
 
-/// A stored drawing names every LED, so the SDK spreads the zones the
-/// resolution names over them. The firmware groups nothing here.
+/// The firmware groups nothing in a stored drawing.
 fn cells(
     device: &Device,
     mode: Mode,
@@ -179,7 +177,6 @@ mod tests {
                 resolution,
                 ..StreamOptions::default()
             },
-            // `lan` declares the whole-frame channel, which a stream takes.
             if mode == Mode::Lan {
                 Purpose::Stream
             } else {

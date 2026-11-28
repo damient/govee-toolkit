@@ -1,7 +1,7 @@
 //! One device, bound to the SDK that reaches it.
 //!
 //! Every method here goes through the mode the user enabled. Nothing falls back
-//! to another one — see `docs/modes.md`.
+//! to another one (see `docs/modes.md`).
 
 use std::time::Duration;
 
@@ -167,7 +167,7 @@ impl<'a> DeviceHandle<'a> {
     /// The mode is chosen first, then the command is encoded **for that
     /// mode**. A command that mode does not carry fails with
     /// [`crate::codec::Error::UnknownCommand`] rather than being
-    /// approximated — `docs/modes.md`.
+    /// approximated (`docs/modes.md`).
     ///
     /// # Errors
     ///
@@ -246,10 +246,10 @@ impl<'a> DeviceHandle<'a> {
     /// [`Error::ModeNotImplemented`] if this build carries no transport for
     /// the chosen mode, [`Error::MissingCredential`] if it carries one that
     /// has no credential,
-    /// [`Error::NoRoleCommand`] if the mode marks no entry
-    /// `role: segment_color`, which is the case on every mode except `lan`,
-    /// or if [`StreamOptions::gradient`](crate::StreamOptions::gradient) asks
-    /// for interpolation the mode carries nowhere,
+    /// [`Error::NoRoleCommand`] if the device file marks no entry
+    /// `role: segment_color`, or if
+    /// [`StreamOptions::gradient`](crate::StreamOptions::gradient) asks for
+    /// interpolation the mode carries nowhere,
     /// [`Error::ZoneCountUnknown`] if the count asked for is not recorded for
     /// this unit, [`Error::ZoneCountUnsupported`] if the
     /// mode paints fewer zones than a count the caller states,

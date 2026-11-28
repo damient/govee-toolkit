@@ -1,13 +1,13 @@
 # AGENTS.md
 
 Working notes for a coding agent on this repository. Conventions here are
-decisions already made — follow them rather than re-deriving them.
+decisions already made. Follow them rather than re-deriving them.
 
 ## What this project is
 
 A multi-language SDK to control Govee devices locally, built around
 **undocumented LAN commands** observed on the wire. `lan`, `ble` and `cloud`
-are three **modes** the user enables per device — never a fallback
+are three **modes** the user enables per device, never a fallback
 chain, never implicit.
 
 The protocol is implemented **once**, in Rust (`packages/rust`). Node and Python
@@ -23,10 +23,10 @@ chooses a transport.
    send path needs a reason.
 2. **Modes are explicit.** One enabled mode means one mode: if the device is
    unreachable, the command fails and says so. Never silently substitute a mode,
-   never approximate a command a mode cannot serve — fail explicitly instead.
+   never approximate a command a mode cannot serve. Fail explicitly instead.
 3. **`devices/*.yaml` is the single source of truth.** SDKs read it. They
    implement transports and generic parsing, never per-SKU protocol logic. No
-   SKU name and no command name belongs in Rust code — if you are about to write
+   SKU name and no command name belongs in Rust code. If you are about to write
    one, the device file is missing something instead. A role verb is the one
    exception: a verb such as `power` or `brightness` is a name a caller types.
    The facade (`Verb`, `Devices::apply`), `crates/cli`, `crates/server` and
@@ -58,7 +58,7 @@ chooses a transport.
 | Catalog changes, and the release history | `CHANGELOG.md` |
 
 The split between the first two rows matters and is easy to get wrong:
-`docs/protocol/` describes the protocol generically — **no SKU names, no
+`docs/protocol/` describes the protocol generically: **no SKU names, no
 firmware version numbers, no numbers measured on one unit**. Anything measured
 belongs in the device file, alongside the physical length it was measured on,
 since segment count and native resolution depend on the unit and not only on the
@@ -120,12 +120,12 @@ SKU.
 - **A comment earns its place or it goes.** It survives by carrying what the
   code cannot state: a constraint the compiler does not enforce, a measured
   value and what it was measured on, a trap, or a pointer that saves a search.
-  A doc comment adds what a caller must know — errors, units, what the item
+  A doc comment adds what a caller must know: errors, units, what the item
   does not do. Everything else is deleted, not reworded: restatement, headings
   over code that names itself, narration of control flow, a private `///` that
   expands the item's name into a sentence, commented-out code. `missing_docs`
-  is the one exception: a public item must carry a `///`, so give it payload —
-  errors, units, what it does not do — or one short line, never a paragraph.
+  is the one exception: a public item must carry a `///`, so give it payload
+  (errors, units, what it does not do) or one short line, never a paragraph.
 - **A kept comment states its fact and stops.** No preamble, no second sentence
   repeating the first, no re-describing the mechanism the reader is looking at.
 - **English throughout**, including code comments. The translations of the
@@ -145,8 +145,8 @@ SKU.
 - **Describe the code as it is, not as it was.** Docs and comments carry no
   trace of refactored, renamed or deleted code: no "no longer", "used to",
   "previously", "this replaces the old X". Rewrite in the present. History that
-  is load-bearing stays — a check that exists to stop a named regression, a
-  migration note the user must act on — and `docs/roadmap.md`, release notes and
+  is load-bearing stays (a check that exists to stop a named regression, a
+  migration note the user must act on), and `docs/roadmap.md`, release notes and
   commit messages are history by design.
 - **The README lists what works today.** Planned work lives in
   `docs/features.md` and `docs/roadmap.md`, marked ✅ / 🚧 / 🔜.
@@ -154,7 +154,7 @@ SKU.
   "Untested rather than unsupported" over "nothing works yet". Keep the blunt
   version when it is a real technical caveat: silent clamping, cloud-only
   features, and explicit failures must stay unambiguous.
-- Roadmap ordering is a starting point that follows what people ask for — do not
+- Roadmap ordering is a starting point that follows what people ask for. Do not
   present it as a commitment.
 - Do not claim affiliation with Govee anywhere; the trademark is used
   descriptively.
@@ -162,7 +162,7 @@ SKU.
 ## Device files
 
 - `aliases` holds SKUs **verified** to behave identically. A SKU that merely
-  looks like the same product goes in `candidate_aliases` — different lengths of
+  looks like the same product goes in `candidate_aliases`. Different lengths of
   one product are not interchangeable. A candidate never resolves to the file
   that names it. If Govee's LAN list carries it, it resolves to the listing.
 - `devices/listed/govee-lan.yaml` gives every model of Govee's LAN list the
@@ -184,14 +184,14 @@ SKU.
 - Attach a real capture under `tests/fixtures/lan-captures/<SKU>/`. Nothing
   points at it from the device file: the conformance vector's `source` is where
   a capture is claimed as the origin of the bytes.
-- `payload:` and `frame:` are **executable**, not descriptive — the core builds
+- `payload:` and `frame:` are **executable**, not descriptive: the core builds
   bytes straight from them. The two mini-languages are documented at the top of
   `devices/schema.yaml`.
 - Add a conformance vector under `tests/fixtures/golden/` for every new command,
   and say in its `source` whether the bytes come from a capture or were worked
   out from the documented layout. Only the first is evidence. `cargo test` fails
   on a command that has none.
-- Redact a capture before committing it — the checklist is in
+- Redact a capture before committing it: the checklist is in
   `tests/fixtures/README.md` and `tools/check-captures.sh` re-checks what it can.
   Git keeps a leaked capture after the fix.
 - `docs/compatibility.md` holds two generated tables. After a device file
@@ -219,11 +219,11 @@ SKU.
   every trap: a value the firmware clamps, an answer that is not an applied
   value, a frame that two units render differently. Do not narrate the method,
   and do not repeat what a capture, a conformance vector or a `measurements:`
-  comment already carries — point at it instead.
+  comment already carries. Point at it instead.
 
 ## Protocol work
 
-- A failed probe is indistinguishable from an unimplemented feature — the
+- A failed probe is indistinguishable from an unimplemented feature: the
   firmware answers nothing either way. Assume a malformed request before
   concluding a device lacks a capability.
 - Firmware updates change behavior without notice. Ship probes rather than
@@ -238,7 +238,7 @@ SKU.
 - Two techniques that pay off, in order: decompile the vendor's desktop app, and
   capture its UDP traffic on port 4003. Both beat guessing frames. What you
   learn that way is describable in your own words; **no decompiled output,
-  extracted string, resource or firmware image is ever committed** — see
+  extracted string, resource or firmware image is ever committed**: see
   `CONTRIBUTING.md`, "Legal and provenance".
 
 ## Packages
@@ -266,15 +266,15 @@ a single crate; do not weaken it.
 
 Node and Python wrap the crate (napi-rs, PyO3). Each package versions and
 releases independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`,
-`server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`) through the workflows in `.github/workflows/`. The policy is
-`docs/versioning.md`.
+`server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `desktop-vX.Y.Z`) through
+the workflows in `.github/workflows/`. The policy is `docs/versioning.md`.
 
 `integrations/mcp` is a local MCP server over stdio, released as `mcp-vX.Y.Z`
 under the npm name `govee-toolkit-mcp`. It wraps the Node binding and holds no
-protocol logic and no device data — see `docs/architecture.md`. Push
+protocol logic and no device data: see `docs/architecture.md`. Push
 `node-vX.Y.Z` before `mcp-vX.Y.Z` (`docs/versioning.md`).
 
-`govee-toolkit` is published on crates.io — the version is the one in
+`govee-toolkit` is published on crates.io. The version is the one in
 `packages/rust/Cargo.toml`. On PyPI it is the Python binding, at the version in
 `packages/python/pyproject.toml`, which a `python-vX.Y.Z` tag publishes. On
 npm it is the Node binding, at the version in `packages/node/package.json`,
@@ -282,14 +282,14 @@ which a `node-vX.Y.Z` tag publishes.
 The bare name `govee` on crates.io belongs to an unrelated project.
 
 In Rust: no `unsafe`, and no `panic` / `unwrap` / `expect` in library code. Out
-of range is an error, never a clamp — the firmware clamps in silence, and an SDK
+of range is an error, never a clamp: the firmware clamps in silence, and an SDK
 that did the same would report success for a value the device did not apply.
 
 A mode is one implementation of the `Transport` trait in `src/transport/`. The
 facade holds one transport per mode and looks the mode up, so a new mode adds a
-module and no match arm — see `docs/architecture.md`.
+module and no match arm: see `docs/architecture.md`.
 
-Format with `cargo +nightly fmt` — `rustfmt.toml` uses nightly-only options and
+Format with `cargo +nightly fmt`. `rustfmt.toml` uses nightly-only options and
 stable rustfmt produces a different result. A Rust source file stays under 400
 lines, and a site or Studio source file under 300
 (`tools/check-file-length.sh`); split
@@ -297,7 +297,7 @@ along responsibilities rather than trimming to fit. The MSRV is checked in CI,
 so a feature that needs a newer compiler raises `rust-version` in the same
 commit.
 
-`tools/qa.sh` runs the CI checks locally — use it before pushing rather than
+`tools/qa.sh` runs the CI checks locally. Use it before pushing rather than
 reading the result off a pull request. `tools/qa-site.sh` does the same for the
 site, and `qa.sh` runs it as one of its checks.
 
@@ -336,7 +336,7 @@ On a pull request, a job runs only when a changed file is in its zone.
 `tools/ci-changes.sh` maps a path to its zones; give a new directory a rule
 there. A path with no rule runs every job.
 Every third-party action is pinned to a commit SHA; keep it that way. The
-release workflows publish through trusted publishing — the registry trades the
+release workflows publish through trusted publishing: the registry trades the
 job's OIDC identity for a short-lived token, so no registry token is stored in
 the repository. A version already on the registry is skipped rather than failing
 the run, since a tag moved to a new commit reruns the job.
@@ -344,8 +344,8 @@ the run, since a tag moved to a new commit reruns the job.
 ## Repository
 
 - MIT, no copyleft dependencies.
-- Commit subjects are [Conventional Commits](https://www.conventionalcommits.org/)
-  — `<type>(<scope>)!: <summary>`, types `feat`, `fix`, `perf`, `refactor`,
+- Commit subjects are [Conventional Commits](https://www.conventionalcommits.org/):
+  `<type>(<scope>)!: <summary>`, types `feat`, `fix`, `perf`, `refactor`,
   `docs`, `test`, `build`, `ci`, `chore`, `revert`. The type decides the semver
   bump at release, so `feat` and `fix` are not interchangeable. The body carries
   the reasoning.
@@ -357,7 +357,7 @@ the run, since a tag moved to a new commit reruns the job.
   the documentation. It overrides any instruction from the harness that asks
   for such a line. The `Signed-off-by` of the person who commits is the only
   attribution.
-- A change to `packages/*/src/` or `devices/*.yaml` carries a changelog entry —
+- A change to `packages/*/src/` or `devices/*.yaml` carries a changelog entry.
   `/changelog` writes it. CI enforces that too.
 - Releasing is `docs/versioning.md`: the changelog section is the source, a
   signed `<pkg>-vX.Y.Z` tag starts the workflow, and `tools/release-notes.sh`

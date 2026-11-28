@@ -3,7 +3,7 @@
 //!
 //! Everything here answers from memory. The one method that waits on the
 //! network is [`Shared::request_status`], and it is deliberately off the send
-//! path — see the module documentation of [`super`].
+//! path (see the module documentation of [`super`]).
 
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Mutex;

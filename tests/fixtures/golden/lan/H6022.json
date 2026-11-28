@@ -1,5 +1,5 @@
 {
-  "description": "Conformance vectors for H6022 over lan. Every SDK — the Rust core, its bindings and any hand-written port — must produce exactly these bytes for these arguments. See ../README.md.",
+  "description": "Conformance vectors for H6022 over lan. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bytes for these arguments. See ../README.md.",
   "sku": "H6022",
   "mode": "lan",
   "vectors": [

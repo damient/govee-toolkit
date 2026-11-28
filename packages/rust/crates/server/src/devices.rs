@@ -1,8 +1,5 @@
 //! `GET /api/devices` reads `config.yaml` and answers at once. `GET /api/scan`
 //! answers when the `lan` scan window ends.
-//!
-//! The server drives every light over [`MODE`] alone. `config.yaml` is shared
-//! with the CLI, so it can hold an entry that this mode does not reach.
 
 use std::sync::Arc;
 
@@ -19,8 +16,8 @@ use crate::fault::failed;
 use crate::storage::Storage;
 use crate::{refuse, rooms};
 
-/// The one mode of the server. A light that the configuration does not enable
-/// for it stays out of `GET /api/devices`.
+/// The one mode of the server. `config.yaml` is shared with the CLI, so a light
+/// that it does not enable for this mode stays out of `GET /api/devices`.
 pub(crate) const MODE: Mode = Mode::Lan;
 
 /// Starts on the first request, so that a UI-only server opens no socket.
@@ -129,7 +126,6 @@ fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
     })
 }
 
-/// The entries that [`MODE`] reaches.
 fn reached(config: &Config) -> impl Iterator<Item = (&DeviceId, &DeviceConfig)> {
     config
         .devices

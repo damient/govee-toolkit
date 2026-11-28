@@ -2,8 +2,8 @@
 title: Dépannage
 slug: troubleshooting
 order: 9
-description: Rien ne répond au scan, une commande ne fait rien, une valeur est refusée — ce que chaque cas signifie.
-source: 3efc01557d239fe5fdbfe28919096d20636a6be3
+description: Rien ne répond au scan, une commande ne fait rien, une valeur est refusée : ce que chaque cas signifie.
+source: 166394c2a693430d21f8eb74828458116f6ce95b
 ---
 
 # Dépannage
@@ -48,7 +48,7 @@ les deux cas. Vue de l'extérieur, une sonde qui échoue ressemble à une foncti
 implémentée.
 
 Si la commande vient de `send`, le fichier d'appareil déclare peut-être quelque
-chose que ce modèle ne possède pas. Si elle vient d'un verbe, signalez-le — c'est
+chose que ce modèle ne possède pas. Si elle vient d'un verbe, signalez-le : c'est
 une vraie découverte.
 
 ## Une valeur est refusée {#a-value-is-refused}

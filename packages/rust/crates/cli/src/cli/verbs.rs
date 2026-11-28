@@ -70,7 +70,7 @@ pub(crate) enum Verb {
         zones: Option<String>,
         /// How many zones the frame states: `app`, `groups`, or a count. A
         /// count the unit renders as a smaller one is refused. `native`
-        /// fails: paint every LED with `send <device> draw_cells`, or `stream`.
+        /// fails: use `stream`, or `send` with the entry of `role: draw`.
         #[arg(long, default_value_t = Resolution::default().to_string(), value_name = "RESOLUTION")]
         resolution: String,
         /// One `#RRGGBB` for every zone, or one per zone, comma-separated.
@@ -124,8 +124,8 @@ pub(crate) enum Verb {
 
     /// Play a scene from the scene library of the device's model.
     ///
-    /// `scenes fetch` stores that list once. This verb reads it and sends no
-    /// request to the cloud. The device answers nothing on `lan`: look at it.
+    /// Run `scenes fetch` first. The device answers nothing on `lan`: look at
+    /// it.
     Scene {
         /// The devices: an identity, a SKU, a name or a group.
         device: String,

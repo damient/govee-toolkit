@@ -1,5 +1,3 @@
-// The home page and the product pages Studio, DMX and SDK, in every language.
-
 import { codeBlock, highlight } from "./code.ts";
 import { deskHtml } from "./desk.ts";
 import { fill } from "./html.ts";
@@ -8,7 +6,6 @@ import type { T } from "./locales.ts";
 import { tabList } from "./tabs.ts";
 import type { Source } from "./types.ts";
 
-/** The pages of one language. */
 export function productSources(t: T): Source[] {
   const parts = (template: string) =>
     fill(template, { ...cardIcons(), sdk_tabs: sdkTabs(t("docs.copy"), t("ref.language")), dmx_desk: deskHtml(t) });

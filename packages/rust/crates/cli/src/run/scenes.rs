@@ -1,5 +1,3 @@
-//! `scenes fetch` and `scenes list`: the scene library of one model.
-
 use govee_toolkit::exit::{Failure, Writer};
 use govee_toolkit::{Scene, scenes};
 use serde_json::json;

@@ -3,7 +3,7 @@ title: Nomi e gruppi
 slug: targets
 order: 4
 description: Dai un nome a un dispositivo, metti più dispositivi in un gruppo, e comandali con quel nome invece che con un indirizzo MAC.
-source: 363675951b17dbdc5e606db0fbbadd2c283c3a6f
+source: 6f86f83ce0836815312dc94f52041381fc3945c4
 ---
 
 # Nomi e gruppi
@@ -64,9 +64,9 @@ di quattro forme:
 | `ambient` | ogni dispositivo del gruppo `ambient` |
 | `H6159` | ogni dispositivo noto di quel modello |
 
-Un comando che controlla una luce, come `on` o `brightness`, accetta
-un'identità, un nome o un gruppo. `govee devices` e `govee identify` accettano
-qualsiasi numero di target, modello compreso.
+Un comando che controlla una luce, come `on`, `brightness`, `send` o `status`,
+accetta un target: un'identità, un nome, un gruppo o un modello.
+`govee devices` e `govee identify` accettano qualsiasi numero di target.
 
 Un comando che controlla una luce legge il nome o il gruppo direttamente da
 `config.yaml`. `govee devices` elenca ciò che è già noto, quindi fai prima una

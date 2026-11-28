@@ -147,9 +147,7 @@ pub fn encode(device: &Device, mode: Mode, command: &str, args: &Args) -> Result
         (None, None) => (Vec::new(), Vec::new()),
     };
 
-    // `${frame}` names one frame, so a chunked command and a list of exchanges
-    // have none to name. `${frames}` names every frame of a one-way send, so
-    // a list of exchanges has none either. The validator refuses both cases.
+    // The validator refuses `${frame}` on chunks, and both names on exchanges.
     let single = (spec.frame.is_some() && spec.frames.is_empty())
         .then(|| frames.first().map(Vec::as_slice))
         .flatten();
@@ -178,7 +176,6 @@ pub fn encode(device: &Device, mode: Mode, command: &str, args: &Args) -> Result
     })
 }
 
-/// The `lan` envelope, and `None` where the wire carries no name.
 fn envelope(cmd: &str, data: &serde_json::Value) -> Option<serde_json::Value> {
     (!cmd.is_empty()).then(|| serde_json::json!({ "msg": { "cmd": cmd, "data": data } }))
 }

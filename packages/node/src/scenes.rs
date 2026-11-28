@@ -1,5 +1,3 @@
-//! The scene library of a model, as the cache holds it.
-
 // A doc comment here is the JSDoc, which names the error codes in prose.
 #![allow(clippy::missing_errors_doc)]
 
@@ -16,8 +14,7 @@ use crate::promise::promise;
 /// One scene that a model plays.
 #[napi(object)]
 pub struct Scene {
-    /// The library's name. Each effect of one scene has its own entry:
-    /// `Aurora A`, `Aurora B`.
+    /// Each effect of a scene has its own entry: `Aurora A`, `Aurora B`.
     pub name: String,
     /// The library's category.
     pub category: String,
@@ -42,9 +39,7 @@ impl From<CoreScene> for Scene {
     }
 }
 
-/// Fetch the scene library of `sku` from the cloud, and store it in the
-/// cache. The request carries no account and no key.
-///
+/// Fetch the scene library of `sku` over `cloud`, with no key, and cache it.
 /// Rejects with `scene_fetch_failed`, `scene_list_unreadable` or `bad_sku`.
 #[napi]
 pub fn fetch_scenes(env: &Env, sku: String) -> napi::Result<PromiseRaw<'_, Vec<Scene>>> {
@@ -57,23 +52,19 @@ pub fn fetch_scenes(env: &Env, sku: String) -> napi::Result<PromiseRaw<'_, Vec<S
     })
 }
 
-/// The scene library of `sku` that `fetchScenes()` stored. Reads the cache
-/// alone.
-///
-/// Throws `scene_list_missing`, `scene_list_unreadable` or `bad_sku`.
+/// The scene library of `sku` that `fetchScenes()` stored. Throws
+/// `scene_list_missing`, `scene_list_unreadable` or `bad_sku`.
 #[napi]
 pub fn load_scenes(env: &Env, sku: String) -> napi::Result<Vec<Scene>> {
     let library = map(env, scenes::load(&sku).map_err(Into::into))?;
     Ok(library.into_iter().map(Scene::from).collect())
 }
 
-/// What `DeviceHandle.scene()` plays.
 pub(crate) enum Query {
     Named(String),
     Scene(CoreScene),
 }
 
-/// A number reads as the code of the scene.
 pub(crate) fn named(env: &Env, value: &Unknown<'_>) -> napi::Result<String> {
     conv::read(env, input::scene(&conv::value(env, value)?))
 }

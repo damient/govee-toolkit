@@ -12,8 +12,7 @@
   /* The beam runs behind the top bar, which is 62px tall and sits over the
      hero, and past the lower edge of the hero. It is cut by neither. */
   inset: -62px 0 auto;
-  /* One height on every page, so the beam falls at the same place whatever
-     the head holds. The two values are the height of the home hero. */
+  /* One height on every page: the height of the home hero. */
   height: 840px;
   z-index: 0;
   pointer-events: none;
@@ -133,8 +132,7 @@
 
 @media (min-width: 960px) { .aurora { height: 690px; } }
 
-/* One variant per product page. It changes the colors and nothing else. The
-   tokens are set on the beam alone: nothing else on the page sees them. */
+/* The tokens sit on the beam alone, so nothing else on the page sees them. */
 .aurora[data-beam="studio"] {
   --accent-ember: #ff2d87;
   --accent-amber: #ff7ac0;

@@ -1,6 +1,4 @@
-// The state of the top bar on a page whose head draws the beam. The bar sits
-// over the beam, so the bar starts bare: no ground and no line.
-// Both arrive as soon as the reader leaves the top of the page.
+// The bar sits over the beam, so it starts bare: no ground and no line.
 
 // How far the reader must scroll, in pixels.
 const DEPTH = 70;

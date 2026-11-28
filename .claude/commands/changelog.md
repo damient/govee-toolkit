@@ -5,8 +5,8 @@ allowed-tools: Bash, Read, Edit, Write, Glob, Grep
 
 Write the changelog entries for what the current branch changed.
 
-Arguments: $ARGUMENTS — a package name (`rust`, `python`, `node`) narrows the
-work to that file. A version against a package name — `rust 0.9`, `cli 0.4` —
+Arguments: $ARGUMENTS. A package name (`rust`, `python`, `node`) narrows the
+work to that file. A version against a package name (`rust 0.9`, `cli 0.4`)
 cuts that version as well; see "Cutting a version". `--pr` also brings the pull
 request title and body in step with the same set of changes.
 
@@ -29,10 +29,10 @@ history is the git log.
 CI draws the same line: a pull request touching `packages/*/src/`, a `build.rs`
 or a `devices/*.yaml` fails without a changed `CHANGELOG.md`, and the
 `no-changelog` label is the exception. A branch that touches none of them owes
-nothing — say so and stop rather than inventing an entry.
+nothing. Say so and stop rather than inventing an entry.
 
 A change that touches both a package and the catalog gets an entry in each,
-written from that file's point of view — the package entry names the API, the
+written from that file's point of view: the package entry names the API, the
 root entry names the data. Never the same sentence twice.
 
 ## Format
@@ -46,7 +46,7 @@ of its own, and no link to a specification.
 
 ### Added
 
-- `Govee::subscribe()` — the event stream, one `Event` per mode transition.
+- `Govee::subscribe()`: the event stream, one `Event` per mode transition.
 
 ### Changed
 
@@ -56,7 +56,7 @@ of its own, and no link to a specification.
 - In a package file, one `##` heading per version: `## [X.Y.Z] — YYYY-MM-DD`,
   newest first. A version the manifest already declares carries its number with
   no date, and gains the date on the day it is tagged.
-- In the root file, the catalog's headings are dates — `### 2026-09-05`,
+- In the root file, the catalog's headings are dates: `### 2026-09-05`,
   newest first, sections at `####`. The catalog has no version of its own: a
   package embeds it at build time, so the date is what a release pins.
 - In a package file, entries for work whose version is not settled sit under
@@ -69,16 +69,16 @@ of its own, and no link to a specification.
   `tools/release-notes.sh` needs the number to find the section anyway.
 - Sections, in this order, and only the ones with entries: `Added`, `Changed`,
   `Deprecated`, `Removed`, `Fixed`, `Security`. The commit type says which one:
-  `feat` is `Added` — `Changed` when it reshapes something that existed — `fix`
+  `feat` is `Added` (`Changed` when it reshapes something that existed), `fix`
   is `Fixed`, and `perf` and `refactor` are `Changed` when a caller can tell,
   nothing otherwise. `docs`, `test`, `build`, `ci` and `chore` earn no entry,
   unless one of them changed a device file: what the commit touched decides,
   not the type it declared.
 - A bullet is one change, stated as a fact in the present tense. Lead with the
-  public name — the item, the command, the file, the SKU — then what it does.
+  public name (the item, the command, the file, the SKU), then what it does.
 - **A bullet is two lines at most**, wrapped at 80 columns: about 150
   characters, or 24 words. Cut words until the fact fits, and keep the public
-  name and the behavior — they are what the reader came for. A bullet that
+  name and the behavior: they are what the reader came for. A bullet that
   needs a third line is two changes, or it is one fact and a link.
 - A breaking change opens with `**Breaking:**` and says what to do instead.
 - An entry links to the doc that carries the detail rather than reproducing it.
@@ -90,7 +90,7 @@ Write what exists and what it does. The reader is looking for what changed for
 them, and everything on the page is something they can use.
 
 - State behavior, not absence. "Enabling `ble` reports the mode as unavailable"
-  — not "`ble` is not implemented".
+  (not "`ble` is not implemented").
 - No status prose about what has not happened: nothing shipped, no
   implementation yet, nobody using it, not part of this release. A version with
   no entries has no heading; that is the whole statement.
@@ -123,7 +123,7 @@ convention or slipped past CI. Read it and place it by what it changed.
 1. Group the commits by what a reader of that file would call one change. Two
    commits that fix and then refine the same thing are one entry; one commit
    that adds a capability and a device file is one entry per file.
-2. Read the entries already at the top of the file — most branches extend an
+2. Read the entries already at the top of the file. Most branches extend an
    existing list rather than starting one. Merge into it; do not append a second
    bullet on a subject already covered.
 3. Clean every bullet you touch, and every bullet in the sections you write
@@ -138,7 +138,7 @@ convention or slipped past CI. Read it and place it by what it changed.
    behavior comes from a capture or from the documented layout. Never state a
    capability or a measurement the file does not carry.
 6. An MSRV raise, a new cargo feature, a changed argument range and a renamed
-   command each get their own entry — see `docs/versioning.md` for which bump
+   command each get their own entry: see `docs/versioning.md` for which bump
    they force.
 7. `tools/release-notes.sh <pkg> <pkg>-vX.Y.Z` prints the section as the release
    will carry it. Run it when the branch bumps a version: it is what the release
@@ -174,7 +174,7 @@ disagree:
 Then update the `Version` column of the index table in the root file, and run
 `tools/release-notes.sh <pkg> <pkg>-vX.Y.Z` for every package that moved.
 
-A version the manifest declares and no tag shipped is unreleased — `git tag
+A version the manifest declares and no tag shipped is unreleased: `git tag
 --list` is the check. Entries above such a heading belong in its section, not
 under a new one, and a first version breaks nothing: state what the package
 does, and drop the `**Breaking:**` framing and the `Fixed` bullets for code
@@ -186,7 +186,7 @@ that never shipped.
 Write the new body to a file and edit the pull request with it:
 
 ```bash
-gh pr edit "$number" --title '…' --body-file /tmp/pr-body.md
+gh pr edit "$number" --title '...' --body-file /tmp/pr-body.md
 ```
 
 The body describes the branch's result, not its route: what the code does now,
@@ -199,8 +199,8 @@ what does not need a paragraph.
 
 Report the files touched and the entries added, as a list. Then the bump the
 commit types imply, so the version is a reading rather than a guess: a `!` or a
-`BREAKING CHANGE:` trailer is the breaking bump — the major one, and `0.x`
-to `0.(x+1)` for `mcp` — a `feat` is the minor one, a `fix` or a `perf` the
+`BREAKING CHANGE:` trailer is the breaking bump (the major one, and `0.x`
+to `0.(x+1)` for `mcp`), a `feat` is the minor one, a `fix` or a `perf` the
 patch. Name the highest one in the range and the commit that forces it.
 
 Do not tag, commit or push, and bump no manifest the arguments did not ask

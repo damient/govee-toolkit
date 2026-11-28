@@ -13,7 +13,7 @@ compare devices.
 
 ## Personalities
 
-A cell holds how many channels the personality takes. `—` says the device file
+A cell holds how many channels the personality takes. `-` says the device file
 gives the bridge no way to drive one channel of it: a capability the hardware
 does not have, a capability `lan` does not reach, or a measurement nobody made.
 A personality wider than 512 channels is an error when the patch loads, and it
@@ -22,7 +22,7 @@ is never truncated to fit.
 <!-- generated: dmx-personalities -->
 | SKU | Name | `full` | `segment` | `pixel` |
 | --- | ---- | ------ | --------- | ------- |
-| [H6008](../devices/H6008.yaml) | Smart LED Bulb RGBWW | 6 | — | — |
+| [H6008](../devices/H6008.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6022](../devices/H6022.yaml) | Table Lamp 2 | 6 | 48 | 399 |
 | [H61A0](../devices/H61A0.yaml) | 3m RGBIC LED Neon Rope Lights | 6 | 48 | 129 |
 <!-- /generated -->
@@ -34,7 +34,7 @@ is the white temperature.
 
 A device whose every zone is one addressable LED serves `pixel` alone, because
 `segment` would lay out the same table. Where the device file declares
-`capabilities.segments.groups`, `segment` lays out that many zones instead —
+`capabilities.segments.groups`, `segment` lays out that many zones instead:
 see [`dmx.md`](dmx.md) 1.2.
 
 ## Scaled channels

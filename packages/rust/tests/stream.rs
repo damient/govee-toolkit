@@ -179,7 +179,7 @@ async fn dropping_disarms_the_channel() {
     );
 }
 
-/// A handle can outlive the runtime it was opened on — a binding holding one
+/// A handle can outlive the runtime it was opened on: a binding holding one
 /// past `block_on`, or a test that shuts the runtime down first. Disarming from
 /// `Drop` means signalling the emitting task, never spawning one: nothing goes
 /// out here, because nothing is left to send it, and the drop stays silent.
@@ -341,9 +341,8 @@ async fn a_stream_does_not_power_the_device_on() {
         .expect("power reaches the device");
 }
 
-/// The firmware renders nothing when the paint follows the arming frame at
-/// once, and answers nothing either way. See `docs/protocol/lan.md` 2.3 and
-/// `measurements.arm_settle_ms` of `devices/H61A0.yaml`.
+/// The firmware drops a paint that follows the arming frame at once, in
+/// silence (`docs/protocol/lan.md` 2.3).
 #[tokio::test]
 async fn opening_waits_for_the_channel_to_arm() {
     let rig = rig().await;

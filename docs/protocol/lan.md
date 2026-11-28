@@ -1,6 +1,6 @@
 # Govee LAN protocol (`lan` mode)
 
-`lan` is the default mode — see [`../modes.md`](../modes.md). Lowest latency,
+`lan` is the default mode: see [`../modes.md`](../modes.md). Lowest latency,
 full capability coverage, and it never leaves the local network.
 
 Two parts: the LAN protocol documented by Govee, and the undocumented commands
@@ -10,7 +10,7 @@ observed on the wire.
 > signature, payloads are plaintext, and a discovery reply can be sent by any
 > host on the segment claiming any identity. Anyone on the same layer-2 network
 > can control the devices. The trust boundary is the network, and the answer is
-> to segment it — [`../security.md`](../security.md).
+> to segment it (see [`../security.md`](../security.md)).
 
 The official part below follows Govee's WLAN guide
 (<https://app-h5.govee.com/user-manual/wlan-guide>, retrieved 2026-09-04). The
@@ -25,7 +25,7 @@ models that expose the LAN switch are listed in
 
 "LAN Control" must be enabled for the device in the Govee Home app: add the
 device, make sure its Wi-Fi is connected, then turn on the LAN switch in the
-device settings. Not every SKU exposes the switch — see
+device settings. Not every SKU exposes the switch: see
 [`../lan-supported-devices.md`](../lan-supported-devices.md).
 
 ### Ports and addresses
@@ -127,7 +127,7 @@ the device as unreachable.
 
 ### Latency notes
 
-- Reuse one UDP socket per device (or a shared one) — never recreate it per
+- Reuse one UDP socket per device (or a shared one). Never recreate it per
   send.
 - Do not re-run a multicast scan before each command: scan at startup plus a
   periodic background refresh, with a persistent on-disk cache.
@@ -153,7 +153,7 @@ never answers with an error:
 
 | Sent | Applied |
 | ---- | ------- |
-| `brightness` below the minimum | the minimum — `0` does **not** turn a device off |
+| `brightness` below the minimum | the minimum. `0` does **not** turn a device off |
 | `brightness` above 100 | 100 |
 | a negative `brightness` | ignored, previous value kept |
 | `colorTemInKelvin` below range | the low bound |
@@ -164,12 +164,12 @@ resets `color` to `{0,0,0}` in the status; setting an RGB color resets
 `colorTemInKelvin` to `0`. `devStatus` therefore also reports which of the two
 modes a device is in.
 
-**An unknown command is ignored in silence** — no error, no ACK. So is a
+**An unknown command is ignored in silence**: no error, no ACK. So is a
 malformed frame on the raw channel of 2.3. A failed probe is indistinguishable
 from an unimplemented feature: assume a malformed request before concluding the
 device does not support something.
 
-### 2.2 `status` — an undocumented fifth command
+### 2.2 `status`: an undocumented fifth command
 
 Distinct from `devStatus`, and the only extra command name known to answer:
 
@@ -178,23 +178,24 @@ Distinct from `devStatus`, and the only extra command name known to answer:
 ```
 
 The `pt` field decodes to a frame of the raw dialect described in 2.3, checksum
-included. Its value is static — unchanged by power, color, temperature or
-brightness — so it reads as a capability descriptor rather than a data channel,
+included. Its value is static (unchanged by power, color, temperature or
+brightness), so it reads as a capability descriptor rather than a data channel,
 and writing it back has no observable effect.
 
 It is still useful while probing writes: a machine-readable observation
 channel, instead of watching the device.
 
-### 2.3 Per-segment color — the `razer` raw channel
+### 2.3 Per-segment color: the `razer` raw channel
 
-The command is **`razer`**, carrying a base64 frame in `data.pt`. Not `ptReal`,
-`pt` or `ptIotOp` — those belong to the cloud channel (2.5).
+The command is **`razer`**, carrying a base64 frame in `data.pt`. `pt` and
+`ptIotOp` belong to the cloud channel of the phone controller. `ptReal` carries
+`ble` frames instead (§2.9).
 
 The dialect is **variable-length and prefixed `0xBB`**, distinct from the
 20-byte `0x33` frames used over BLE. Frames do not port between the two.
 
 ```
-BB <len_hi> <len_lo> <opcode> <payload…> <XOR of every preceding byte>
+BB <len_hi> <len_lo> <opcode> <payload...> <XOR of every preceding byte>
 ```
 
 `len` is the length of the **payload alone**, 16-bit, header and checksum
@@ -238,7 +239,7 @@ stream. The firmware answers nothing, so the following `0xB0` frames reach a
 dead channel and paint nothing. Send no `turn` while the channel is armed: the
 armed channel is proof the unit is on. A `brightness` sent the same way applies
 and keeps the channel, on every model measured so far. Which of the two a model
-does is a per-SKU fact — record it in `devices/<SKU>.yaml`.
+does is a per-SKU fact. Record it in `devices/<SKU>.yaml`.
 
 **A white command ends the channel.** A `colorwc` with a non-zero
 `colorTemInKelvin` sent while the channel is armed applies the white over the
@@ -253,7 +254,7 @@ goes unanswered from the arming frame to the disarm, whether or not frames
 flow. Two consequences: a caller that verifies a command reads nothing while a
 stream runs, and the throughput measurement of §2.7 cannot be taken that way
 on such a unit. Measure the rate by watching the unit instead.
-Which a model does is a per-SKU fact — record it in `devices/<SKU>.yaml`.
+Which a model does is a per-SKU fact. Record it in `devices/<SKU>.yaml`.
 
 **The `gradient` byte.** With `1` the firmware interpolates between zones and
 wraps from the last back to the first, so a single lit zone at one end also
@@ -262,7 +263,7 @@ follows the zone order, not the shape of the unit. On a grid whose chain
 folds back at each row, the two ends of one row touch but are not
 neighbours in the zone order, so the firmware does not blend them. A
 pattern that turns around such a row jumps at that edge. Which default a model
-uses is a per-SKU fact — in the vendor's own desktop app it is a user setting
+uses is a per-SKU fact: in the vendor's own desktop app it is a user setting
 overridden for a list of models.
 
 **Zone count is not fixed at 10.** `nbSeg` is a single byte and the length
@@ -273,7 +274,7 @@ addressable LEDs, which the protocol never reports.
 **Measuring the native resolution.** Asking for `n` zones makes the firmware
 group LEDs into blocks of `ceil(N/n)`, so the rendering only changes when that
 block size changes. Sweep `n` upwards, note every value where the pattern
-refines, and solve for the `N` whose changepoints match — the sequence is
+refines, and solve for the `N` whose changepoints match. The sequence is
 usually unique enough to identify `N` exactly.
 
 This resolution depends on the **physical length** of the unit, not only on the
@@ -287,44 +288,42 @@ last zone of a row is then the zone above it, not the zone at the start of the
 next row. A client that paints a grid must reverse every second row there, or
 every second row moves the other way. Paint one column to see which layout a
 unit has: the right one draws a straight line, and the other draws a zigzag.
-The layout is a property of the unit — record it in `devices/<SKU>.yaml`.
+The layout is a property of the unit. Record it in `devices/<SKU>.yaml`.
 
 ### 2.4 Music mode
 
 Two kinds of music reach a device over `lan`.
 
 **On the device.** The device listens on its own microphone. The music frame
-of [`ble.md`](ble.md) 2.7 travels in `ptReal` (2.9), byte for byte. The phone
+of [`ble.md`](ble.md) 2.7 travels in `ptReal` (§2.9), byte for byte. The phone
 controller sends music this way over its cloud channel. The device file
-records the effects that a unit rendered. `devStatus` reports no
-music state.
+records the effects that a unit rendered. `devStatus` reports no music state.
 
 **On the host.** The desktop controller captures audio, computes a spectrum,
-groups the LEDs and streams the result over the `razer` channel of 2.3. The
+groups the LEDs and streams the result over the `razer` channel of §2.3. The
 device only obeys. Audio capture is a host concern. On macOS, a capture of
 the system audio needs a loopback device, and a microphone is directly
 accessible.
 
-### 2.5 Per-segment brightness — not on this transport
+### 2.5 Per-segment brightness: not on this transport
 
 Over LAN, brightness is global. The segment channel of 2.3 carries color only,
 and no command changes that.
 
-`ptReal` (2.9) carries `ble` frames, and `ble` has a per-zone brightness
+`ptReal` (§2.9) carries `ble` frames, and `ble` has a per-zone brightness
 frame. Nobody has probed that frame inside `ptReal`. Until a unit renders it, a
-device file spells per-zone brightness over `lan` `capped`, not `partial`. See
-[`cloud.md`](cloud.md).
+device file spells per-zone brightness over `lan` `capped`, not `partial`.
 
 ### 2.6 Sensors / telemetry
 
-_TODO — nothing probed yet on a SKU that reports sensors._
+_TODO: nothing probed yet on a SKU that reports sensors._
 
 ### 2.7 Throughput
 
 Write commands never answer, so a device's headroom cannot be measured directly.
 Measure it indirectly: time `devStatus` round-trips at rest, then again **during**
 a stream of segment frames. A rising RTT or dropped replies mark saturation.
-This needs a unit that answers while the channel is armed, and some do not —
+This needs a unit that answers while the channel is armed, and some do not:
 see §2.3. Where it answers nothing, watch the unit as the next paragraph
 says.
 
@@ -364,7 +363,8 @@ replies.
 
 The phone controller sends the same command over its cloud channel. Some
 firmwares also execute it from UDP 4003. One datagram can carry several
-frames, a chunked transfer included.
+frames: a chunked transfer of [`ble.md`](ble.md) 6 goes in one datagram, the
+frame that plays it included.
 
 - The firmware answers nothing, and the `ble` answers (`AA ...`) do not come
   back over `lan`. A sender cannot know that a frame was accepted.
@@ -372,7 +372,7 @@ frames, a chunked transfer included.
   Do not use it to check a `ptReal` write: look at the device.
 - A firmware executes some frames and drops others in silence. Record in the
   device file each frame that a unit rendered.
-- A frame that sets a normal-mode color ends the raw segment channel of 2.3.
+- A frame that sets a normal-mode color ends the raw segment channel of §2.3.
   The device then shows its stored zones, with the new frame applied.
 
 The zone interpolation frame of [`ble.md`](ble.md) 2.6 travels the same way,
@@ -382,11 +382,6 @@ no interpolation.
 A drawing held still paints every LED without the raw segment channel. The
 device keeps it after the sender stops, and it keeps its answer to
 `devStatus`. A `role: draw` entry declares it in a device file.
-
-A chunked transfer of [`ble.md`](ble.md) 6 goes in one datagram, the frame
-that plays it included. One firmware stored and played a drawing of
-[`ble.md`](ble.md) 6.3 this way, and a scene of [`ble.md`](ble.md) 6.5 in
-12 frames.
 
 A device file declares it with `payload: { command: "${frames}" }`. See
 `devices/schema.yaml`.
@@ -398,6 +393,6 @@ A device file declares it with `payload: { command: "${frames}" }`. See
 3. Document the protocol above; record what the SKU supports in its device file.
 4. Add the entry to `devices/<sku>.yaml` of each SKU that answered it.
 
-A failed probe on this protocol is indistinguishable from an ignored one — no
+A failed probe on this protocol is indistinguishable from an ignored one: no
 error is ever returned. Assume a malformed frame before assuming an unsupported
 feature.

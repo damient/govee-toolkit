@@ -15,7 +15,7 @@ use crate::codec::error::Result;
 impl Frame {
     /// Emit the bytes.
     ///
-    /// `args` must already be resolved and validated — see
+    /// `args` must already be resolved and validated. See
     /// [`crate::codec::command`].
     ///
     /// # Errors
@@ -297,7 +297,6 @@ mod tests {
         );
     }
 
-    /// One group per color, in the order each color first appears.
     #[test]
     fn groups_name_each_color_once() {
         let frame = Frame::parse("x", "${cells,colors:groups}").unwrap();

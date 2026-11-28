@@ -4,8 +4,7 @@ use axum::response::{IntoResponse, Response};
 use govee_toolkit::{Category, Error};
 use serde_json::json;
 
-/// The HTTP status of an SDK failure. The match reads `Error::code`, which
-/// the SDK keeps stable.
+/// The match reads `Error::code`, which the SDK keeps stable.
 pub(crate) fn status_of(error: &Error) -> StatusCode {
     match error.code() {
         _ if error.is_offline() => StatusCode::SERVICE_UNAVAILABLE,
@@ -14,9 +13,7 @@ pub(crate) fn status_of(error: &Error) -> StatusCode {
         "target_not_understood" | "ambiguous_target" => StatusCode::BAD_REQUEST,
         "out_of_range" => StatusCode::UNPROCESSABLE_ENTITY,
         "rate_limited" => StatusCode::TOO_MANY_REQUESTS,
-        // The device or the API answered, and the answer is a refusal.
         "api" | "provision_refused" => StatusCode::BAD_GATEWAY,
-        // The files cannot be read: a fault of this computer.
         "config" | "env" | "local_devices" => StatusCode::INTERNAL_SERVER_ERROR,
         _ => match error.category() {
             Category::Codec => StatusCode::UNPROCESSABLE_ENTITY,
@@ -27,7 +24,6 @@ pub(crate) fn status_of(error: &Error) -> StatusCode {
     }
 }
 
-/// `{"error", "code"}` with the status of [`status_of`].
 pub(crate) fn failed(error: &Error) -> Response {
     let body = json!({ "error": error.to_string(), "code": error.code() });
     (status_of(error), Json(body)).into_response()

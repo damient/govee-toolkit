@@ -1,15 +1,14 @@
 //! Streaming colors to a device's zones over the raw segment channel.
 //!
-//! The channel is armed once, then fed frames — `docs/protocol/lan.md` 2.3.
+//! The channel is armed once, then fed frames (`docs/protocol/lan.md` 2.3).
 //! Nothing acknowledges a frame, and the firmware drops a malformed one in
 //! silence, so the stream verifies nothing. A rate above what the firmware
 //! accepts makes the light freeze, and that ceiling falls as frames grow: the
 //! rate comes from the zone count and from a value measured on a physical unit
 //! (`docs/protocol/lan.md` 2.7).
 //!
-//! A stream takes the `role: segment_color` command alone, the one channel
-//! that takes frames at a rate. Only `lan` declares it, so a stream opens on
-//! `lan` alone. [`crate::DeviceHandle::segment`] paints the other modes.
+//! A stream takes the `role: segment_color` command alone.
+//! [`crate::DeviceHandle::segment`] paints by mask.
 //!
 //! A unit can answer no status while the channel is armed
 //! (`docs/protocol/lan.md` 2.3). The SDK therefore verifies no command it
@@ -227,7 +226,7 @@ impl SegmentStream {
 
     /// Paint every zone black.
     ///
-    /// The channel stays armed and frames keep going out — this is not
+    /// The channel stays armed and frames keep going out. This is not
     /// [`SegmentStream::close`], and not the same as powering the device off.
     ///
     /// # Errors

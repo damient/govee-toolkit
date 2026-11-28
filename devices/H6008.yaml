@@ -1,4 +1,4 @@
-# On Govee's official LAN-control list — see ../docs/lan-supported-devices.md.
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
 # Govee's own list names it "Wi-Fi+BLE RGBWW LED Bulb".
 
 schema_version: 1
@@ -204,7 +204,7 @@ verified:
     ble mode reaches every capability, over the encoded link of
     docs/protocol/ble.md 9. The unit advertises as `GVH6008` plus four hex
     digits, which carry the last two bytes of its Wi-Fi MAC with the final byte
-    one higher — that held on both units. It accepts one GATT link, carries the
+    one higher. That held on both units. It accepts one GATT link, carries the
     write and notify characteristics of docs/protocol/ble.md 1.1, and no
     `2b12` characteristic. Its advertisement field reads `43 88 ec 00 01 01`:
     the encoding flag set, layout version 3, pactType 1, pactCode 1. A

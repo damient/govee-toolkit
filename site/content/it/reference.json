@@ -1,5 +1,5 @@
 {
-  "$source": "7df8dfd5afc149b55ab6cc4a29a460a1fac49637",
+  "$source": "72df6eb849a55bdac34681980f533f8b1caea77e",
   "intro": "Ogni azione, dalla CLI govee, da Rust, Python, Node.js o da una console DMX.",
   "groups": {
     "find": "Trovare i dispositivi",
@@ -15,7 +15,7 @@
     },
     "devices": {
       "summary": "Indica più dispositivi insieme, poi elencali o invia loro un comando.",
-      "detail": "Un target è un'identità (`1C:8B:…`), uno SKU (`H6159`), un nome configurato (`kitchen`) o un gruppo (`ambient`). Aggiungi il prefisso `id:`, `sku:`, `name:` o `group:` dove il tipo è ambiguo. Senza target, seleziona ogni dispositivo che una scansione trova. La prima chiamata che legge uno SKU, o tutti i dispositivi, esegue una scansione. Ogni membro restituisce il proprio esito, e quando un membro fallisce, gli altri vanno avanti."
+      "detail": "Un target è un'identità (`1C:8B:...`), uno SKU (`H6159`), un nome configurato (`kitchen`) o un gruppo (`ambient`). Aggiungi il prefisso `id:`, `sku:`, `name:` o `group:` dove il tipo è ambiguo. Senza target, seleziona ogni dispositivo che una scansione trova. La prima chiamata che legge uno SKU, o tutti i dispositivi, esegue una scansione. Ogni membro restituisce il proprio esito, e quando un membro fallisce, gli altri vanno avanti."
     },
     "device": {
       "summary": "Ottieni un handle per un dispositivo, per identità o per nome.",
@@ -31,7 +31,7 @@
     },
     "status": {
       "summary": "Chiedi al dispositivo il suo stato attuale.",
-      "detail": "`last_status` restituisce lo stato già noto e non invia niente."
+      "detail": "`govee status` prende un target, come `devices`, e stampa una riga per dispositivo. `last_status` restituisce lo stato già noto e non invia niente."
     },
     "watch": {
       "summary": "Segui gli eventi: un dispositivo compare, lo stato di salute di una modalità cambia."
@@ -127,7 +127,7 @@
     },
     "send": {
       "summary": "Invia una voce del file del dispositivo, per nome.",
-      "detail": "Funziona anche per un modello che questa build non conosce: il file del dispositivo dichiara ogni argomento, e il nucleo ne controlla l'intervallo. `read` fa lo stesso per una voce che risponde."
+      "detail": "Funziona anche per un modello che questa build non conosce: il file del dispositivo dichiara ogni argomento, e il nucleo ne controlla l'intervallo. `read` fa lo stesso per una voce che risponde. `govee send` prende un target, come `devices`: quando un file del dispositivo non dichiara la voce, quel dispositivo fallisce e gli altri vanno avanti."
     },
     "provision": {
       "summary": "Collega un nuovo dispositivo a una rete Wi-Fi, via Bluetooth.",

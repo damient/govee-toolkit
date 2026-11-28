@@ -113,8 +113,7 @@ setup.
 
 ## Does it work with Home Assistant, Homebridge or Matter? <!-- menu: Home Assistant, Matter -->
 
-Next on the roadmap: a desktop app, then Home Assistant, Homebridge and
-Matter. [The roadmap]({{repo}}/blob/main/docs/roadmap.md) follows what
+Next on the roadmap: Home Assistant, Homebridge and Matter. [The roadmap]({{repo}}/blob/main/docs/roadmap.md) follows what
 people ask for.
 
 ## My light does not answer. What do I check? <!-- menu: Troubleshooting -->

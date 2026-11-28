@@ -42,8 +42,7 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// The content of `rooms.json`. A backup with no `rooms` holds no room.
     #[serde(default)]
     rooms: Option<Rooms>,
-    /// The content of `presets.json`. A backup with no `presets` holds no
-    /// preset.
+    /// The content of `presets.json`. A backup without it holds no preset.
     #[serde(default)]
     presets: Option<Presets>,
 }

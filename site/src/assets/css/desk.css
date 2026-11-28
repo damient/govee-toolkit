@@ -1,6 +1,3 @@
-/* The fader desk of the DMX pages. Each fader is a vertical
-   `<input type="range">` with a rectangular cap, as on a lighting desk. */
-
 .desk {
   --lamp: rgb(210 50 0);
   --lamp-glow: .8;
@@ -8,7 +5,6 @@
   background: var(--code-bg); border: 1px solid var(--code-line);
 }
 
-/* The light that the faders drive. */
 .desk-lamp {
   height: 14px; margin: 0 4px 24px; border-radius: 7px;
   background: var(--lamp);
@@ -53,7 +49,6 @@
 .fader input::-webkit-slider-runnable-track { width: var(--cap); background: none; }
 .fader input::-moz-range-track { width: var(--cap); background: none; }
 
-/* The cap: a dark rectangle with one line across it, lit in the channel color. */
 .fader input::-webkit-slider-thumb {
   appearance: none; width: var(--cap); height: 20px; border-radius: 4px; box-sizing: border-box;
   background:

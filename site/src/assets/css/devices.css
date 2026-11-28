@@ -167,8 +167,7 @@ a.mbadge-device:hover { --tint: var(--text); }
 .usage .ref-entry:last-child { padding-bottom: 0; }
 .is-device .usage h3 { font-size: 1.05rem; margin: 0 0 .6em; }
 
-/* What this model bounds, under the code. The mode badge stands on a row only
-   where the modes disagree on the range. */
+/* The mode badge stands on a row only where the modes disagree on the range. */
 .ref-code { min-width: 0; }
 .bounds { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .ref-code .bounds { margin-top: 12px; }
@@ -179,7 +178,6 @@ a.mbadge-device:hover { --tint: var(--text); }
   background: var(--panel-2); border: 1px solid var(--line);
   border-radius: 6px; padding: 0 9px; height: 26px; box-sizing: border-box;
 }
-/* A mode mark fits the height of a plain row. */
 .bounds .mbadge-mini { padding: 2px; }
 .bounds li code { background: none; border: 0; padding: 0; color: var(--text); }
 

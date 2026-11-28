@@ -40,7 +40,6 @@ function addCard(): HTMLAnchorElement {
   return link;
 }
 
-/** The mean brightness of the lights shown that are on, in percent. 100 when none is on. */
 function meanLevel(cards: HomeCard[]): number {
   const levels = cards.flatMap((card) => {
     const state = card.snapshot();
@@ -49,7 +48,7 @@ function meanLevel(cards: HomeCard[]): number {
   return levels.length > 0 ? Math.round(levels.reduce((sum, level) => sum + level, 0) / levels.length) : 100;
 }
 
-/** One request for each level: the lights of one range take one request together. */
+/** The lights that take one level share one request. */
 async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
   const groups = new Map<number, HomeCard[]>();
   for (const card of cards) {

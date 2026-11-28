@@ -18,8 +18,7 @@ const CSS_DIR = `src${sep}assets${sep}css${sep}`;
  */
 export function watchSources(rebuild: (change: Change) => Promise<void>): void {
   // One build at a time: two builds of one process share the staging directory,
-  // and the second empties it while the first writes. A change during a build
-  // runs one more build after it.
+  // and the second empties it while the first writes.
   let busy = false;
   let pending: Change | undefined;
   const run = async (change: Change): Promise<void> => {
@@ -60,10 +59,10 @@ export function watchSources(rebuild: (change: Change) => Promise<void>): void {
       if (file === name) touch(name);
     });
   }
-  console.log("watching src/, content/, the catalog and the LAN list …");
+  console.log("watching src/, content/, the catalog and the LAN list");
 }
 
-/** Deletes the staging directory of every build whose process is gone. A build stopped halfway leaves it behind. */
+/** A build stopped halfway leaves its staging directory behind. */
 export async function sweepStaging(): Promise<void> {
   const stale = (await readdir(root)).filter((name) => {
     const pid = /^\.dist-build-(\d+)$/u.exec(name)?.[1];

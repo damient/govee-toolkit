@@ -1,22 +1,19 @@
 import { icon } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 
-/** One function of the light panel. A new function (music, scenes) adds one item to the list. */
 export interface Tab {
   id: string;
   /** A path of `icon.ts`. */
   icon: string;
   label: string;
   node: HTMLElement;
-  /** The tab starts hidden. `Tabs.show` shows it. */
   hidden?: boolean;
 }
 
 export interface Tabs {
   node: HTMLElement;
-  /** Show or hide the tab `id`. A hidden tab that is selected gives the selection to the first tab shown. */
+  /** A hidden tab that is selected gives the selection to the first tab shown. */
   show(id: string, shown: boolean): void;
-  /** Select the tab `id`. */
   select(id: string): void;
 }
 
@@ -46,7 +43,7 @@ function neighbour(open: Tab[], id: string, step: number): Tab | undefined {
   return open[(at + step + open.length) % open.length];
 }
 
-/** The tabs over their panels. With one tab shown, the bar hides. The arrow keys move between the tabs shown. */
+/** With one tab shown, the bar hides. The arrow keys move between the tabs shown. */
 export function tabs(list: Tab[], start: string, label: string): Tabs {
   const wrap = element("div", "panel-tabs");
   const bar = tabBar(label);

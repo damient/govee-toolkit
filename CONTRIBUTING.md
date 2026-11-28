@@ -28,14 +28,14 @@ here, and the boundary is not negotiable.
 - Captures must come from **hardware you own**, on **your own network**. Do not
   submit traffic captured from someone else's device or network.
 - No credential, account token, API key, or personally identifying network
-  detail in anything committed. Redact before committing — the checklist is in
+  detail in anything committed. Redact before committing: the checklist is in
   [`tests/fixtures/README.md`](tests/fixtures/README.md#redaction-checklist),
   and `tools/check-captures.sh` enforces the shapes it can. A pull request that
   carries one is **closed, not fixed up in place**: git history keeps what a
   later commit removes, so the branch has to go rather than be amended.
 
 A pull request that crosses these lines is closed on sight, whatever it
-contains otherwise. It is not a judgement of the contributor — it is that the
+contains otherwise. It is not a judgement of the contributor. It is that the
 repository cannot hold that content at all.
 
 The "Govee" trademark is used descriptively, to identify compatible devices.
@@ -50,7 +50,7 @@ Subjects follow [Conventional Commits](https://www.conventionalcommits.org/):
 ```
 
 `type` is one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`,
-`ci`, `chore`, `revert`. `scope` is optional and lowercase — `lan`, `codec`,
+`ci`, `chore`, `revert`. `scope` is optional and lowercase: `lan`, `codec`,
 `stream`, `devices`, `node`, `python`, `ci`. A `!`, or a `BREAKING CHANGE:`
 trailer, marks a change that breaks the public API.
 
@@ -117,16 +117,16 @@ Full text: <https://developercertificate.org/>.
 
 ## Where to ask
 
-- **Issue forms** — bug, new device, undocumented command, docs. Pick the form
+- **Issue forms**: bug, new device, undocumented command, docs. Pick the form
   that matches; each one asks for what is actually needed to act on it (SKU,
   firmware version, capture, mode). Prefer a form over a blank issue.
-- **Questions and ideas** — GitHub Discussions.
-- **Security** — never a public issue. Report through a **private security
+- **Questions and ideas**: GitHub Discussions.
+- **Security**: never a public issue. Report through a **private security
   advisory**: [`SECURITY.md`](SECURITY.md).
-- **Conduct** — [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) applies everywhere
+- **Conduct**: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) applies everywhere
   in the project.
-- **How a change gets decided** — [`GOVERNANCE.md`](GOVERNANCE.md): who merges,
-  and what a device file needs before it does.
+- **How a change gets decided**: [`GOVERNANCE.md`](GOVERNANCE.md) (who merges,
+  and what a device file needs before it does).
 
 ## Monorepo layout
 
@@ -136,7 +136,7 @@ Full text: <https://developercertificate.org/>.
 | `docs/` | Mode model (`modes.md`), architecture and per-protocol documentation |
 | `packages/rust/` | The protocol core, and the reference implementation |
 | `packages/` | SDKs (python, node) plus the DMX bridge |
-| `apps/` | The web UI of Studio and its Tauri desktop app (not published) |
+| `apps/` | The web UI of Studio, which `govee-server` embeds, and its Tauri desktop app, released as installers on GitHub |
 | `integrations/` | Matter bridge, Home Assistant, Homebridge |
 | `tools/` | Local CI mirror and pointers to the development tools |
 | `tests/fixtures/` | Real UDP / BLE captures per SKU, and the conformance vectors |
@@ -159,7 +159,7 @@ The Rust side is one published crate, `govee-toolkit`, rooted at
 `lan` is a default feature, `ble` is opt-in, and `cloud` joins them when it
 lands. With default
 features off the codec builds on its own, and CI checks that it still does.
-`tools/check-no-io.sh` is what keeps the codec free of sockets — under
+`tools/check-no-io.sh` is what keeps the codec free of sockets. Under
 `src/codec/`, do not import `std::net`, `std::fs`, `std::thread`, `tokio` or
 `socket2`, and do not write an `async fn` or an `.await`.
 
@@ -167,12 +167,12 @@ Registry names elsewhere are `govee-toolkit` on PyPI and npm.
 
 SDKs **read** `devices/*.yaml`: they implement the transports and generic
 parsing, and no protocol logic of their own. The protocol is implemented once,
-in `packages/rust` — Node and Python bind to that core. See
+in `packages/rust`. Node and Python bind to that core. See
 [`docs/architecture.md`](docs/architecture.md).
 
 `lan`, `ble` and `cloud` are **modes**, not a fallback chain: the user enables
 one or several per device. A contribution must not make a mode implicit, and
-must not silently substitute one mode for another — see
+must not silently substitute one mode for another: see
 [`docs/modes.md`](docs/modes.md).
 
 ## Adding a SKU
@@ -202,7 +202,7 @@ Details: [`devices/README.md`](devices/README.md).
    `source` whether the bytes come from a capture or were worked out from the
    documented layout. Only the first is evidence.
 
-A failed probe and an unimplemented feature look identical — the firmware
+A failed probe and an unimplemented feature look identical: the firmware
 answers nothing either way. Assume a malformed request before concluding a
 device lacks a capability, and say which of the two you observed.
 
@@ -290,7 +290,7 @@ the `.env` it read and not this file, so a wrong path here is silent.
 Two other paths reach the same key, and both are for an operator rather than a
 contributor: the `GOVEE_API_KEY` variable on its own, and a file of its own
 that `cloud.key_file` names in `config.yaml`. The key
-never goes in `config.yaml` itself — people paste that file into bug reports.
+never goes in `config.yaml` itself: people paste that file into bug reports.
 See [`docs/security.md`](docs/security.md).
 
 ## Tests
@@ -310,7 +310,7 @@ equivalent package for your distribution. Without them the build stops at
 `pkg_config failed`, which names no package.
 
 `qa.sh` reports a check whose tool is not installed as **skipped**, and names
-the install command — a skip is not a pass, and it exits non-zero for one, so
+the install command. A skip is not a pass, and it exits non-zero for one, so
 a missing toolchain is discovered here rather than on the pull request. The
 workflow stays the authority; `qa.sh` is a mirror of it kept in step by hand.
 
@@ -333,7 +333,7 @@ RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo +nightly doc --no-deps \
 ../../tools/check-captures.sh                         # capture redaction
 ```
 
-`rustfmt.toml` uses options that only nightly rustfmt implements — import
+`rustfmt.toml` uses options that only nightly rustfmt implements: import
 grouping and comment wrapping. CI formats with nightly, so `cargo fmt` on stable
 will disagree with it. Use `cargo +nightly fmt`.
 
@@ -401,9 +401,9 @@ The MSRV in `packages/rust/Cargo.toml` is checked on every push. Raise it in the
 same commit as the feature that needs it, never after the fact.
 
 CI runs the test suite on **Linux, macOS and Windows**. This is not
-box-ticking: multicast socket behavior differs on each — interface selection,
+box-ticking: multicast socket behavior differs on each (interface selection,
 loopback of one's own datagrams, what binding to the wildcard address actually
-joins — and discovery is the part that breaks. A change to the socket setup is
+joins), and discovery is the part that breaks. A change to the socket setup is
 not done until the three of them are green.
 
 `cargo test` also validates every `devices/*.yaml` and replays the conformance
@@ -416,7 +416,7 @@ it in-process on loopback ports; `cargo run -p govee-toolkit-sim` runs one on
 the real ports for manual testing.
 
 The Python and Node suites arrive with their packages. Every implementation
-runs the same conformance vectors as the core — that is the whole reason the
+runs the same conformance vectors as the core. That is the whole reason the
 vectors exist.
 
 ## Releases

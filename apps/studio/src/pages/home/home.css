@@ -39,7 +39,7 @@
 .home-power[aria-pressed="true"] { background: var(--accent-cyan); color: #fff; box-shadow: 0 0 14px rgb(0 194 181 / 45%); }
 .home-power:disabled { cursor: default; opacity: .5; }
 .home-power:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-/* On the column of the power buttons of the cards: their padding plus their border. */
+/* Aligns with the power buttons of the cards: their padding plus their border. */
 .home-end > .home-power { margin: 0 15px 0 12px; }
 
 .home-card.offline { cursor: default; }
@@ -85,7 +85,6 @@
 .home-card.lit .light-icon { color: var(--text); }
 .home-none { margin: 0; color: var(--muted); font: 500 13px/1.6 var(--mono); }
 
-/* Phone: a dropdown in place of the tabs, on one row with the actions. The open search takes the free width. */
 @media (max-width: 700px) {
   .home-bar { flex-wrap: nowrap; gap: 8px; }
   .home-rooms { flex: 0 1 auto; }

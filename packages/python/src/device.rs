@@ -246,11 +246,11 @@ impl DeviceHandle {
         )
     }
 
-    /// Paint the segments once, through the zone mask, on every mode.
+    /// Paint the segments once.
     ///
     /// One color fills every zone, and a list states them all. `bytes`
-    /// carries three bytes for every zone. A zone list takes one color. It
-    /// arms no channel, and the colors stay. `resolution="native"` raises
+    /// carries three bytes for every zone. A zone list takes one color.
+    /// It arms no channel, and the colors stay. `resolution="native"` raises
     /// `native_zones_unreachable`: stream instead.
     #[pyo3(
         signature = (colors, zones=None, resolution=None, gradient=false),
@@ -270,12 +270,10 @@ impl DeviceHandle {
         })
     }
 
-    /// Store a drawing of the LEDs, on the entry marked `role: draw`.
-    ///
-    /// Without `cells`, `colors` states one color, or one per zone of
-    /// `resolution`. With `cells`, it states one color, or one per cell.
-    /// `args` gives the other arguments of the entry, by name. The device
-    /// keeps playing the drawing after the call.
+    /// Store a drawing of the LEDs, which the device keeps playing. `colors`
+    /// holds one color, or one per cell of `cells` (the other LEDs show the
+    /// background), or one per zone of `resolution` without `cells`. `args`
+    /// names the other arguments of the entry.
     #[pyo3(
         signature = (colors, *, cells=None, resolution=None, args=None),
         text_signature = "($self, colors, *, cells=None, resolution='app', args=None)"
@@ -345,10 +343,8 @@ impl DeviceHandle {
         })
     }
 
-    /// Open the raw segment channel and paint it frame by frame.
-    ///
-    /// The channel exists on `lan` alone: another mode fails with
-    /// `no_segment_command`.
+    /// Open the raw segment channel and paint it frame by frame, over `lan`
+    /// alone: another mode fails with `no_segment_command`.
     ///
     /// Power the device on first: arming a dark strip paints nothing. The
     /// channel holds the colors only while it is armed, and the device goes

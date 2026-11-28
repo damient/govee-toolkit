@@ -1,4 +1,4 @@
-# On Govee's official LAN-control list — see ../docs/lan-supported-devices.md.
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
 
 schema_version: 1
 
@@ -49,8 +49,8 @@ modes:
       Requires LAN Control enabled in the Govee Home app. The four documented
       commands answer and read back through `devStatus`, and the segment
       channel of docs/protocol/lan.md 2.3 paints. The 15 zones of the ble
-      mask paint through `ptReal` as well. Brightness is global here:
-      the segment channel carries color only. Music runs off the lamp's own
+      mask paint through `ptReal` as well. Brightness is global here: the
+      segment channel carries color only. Music runs off the lamp's own
       microphone, through the `ble` frame of sub-mode 19 in `ptReal`. See
       docs/protocol/lan.md 2.4.
   ble:
@@ -64,8 +64,8 @@ modes:
       and the white temperature share sub-mode 13, one colour over the whole
       lamp. Segments are narrower here than over lan: zones are addressed
       through a mask 15 bits wide, against the 132 LEDs the lan raw channel
-      reaches. Music runs off the lamp's own microphone, at sub-mode 19. Wi-Fi provisioning works from here, through
-      `provision_wifi()`. One connection at a time: a connected lamp stops
+      reaches. Music runs off the lamp's own microphone, at sub-mode 19. Wi-Fi
+      provisioning works from here, through `provision_wifi()`. One connection at a time: a connected lamp stops
       advertising. See docs/protocol/ble.md.
   cloud:
     support: capped
@@ -84,9 +84,9 @@ modes:
       request every few seconds. See docs/protocol/cloud.md 5 and 6.
 
 commands:
-  ble:
   # Every frame here is 20 bytes: proType, commandType, payload, then a XOR of
   # the 19 bytes before it. See docs/protocol/ble.md 1.2.
+  ble:
     colortemp:
       role: color_temp
       frame: "33 05 0D 00 00 00 ${kelvin:16} 00 00 00 <pad:20> <xor>"
@@ -166,7 +166,7 @@ overrides:
       notes_append: >-
         It reports the fields of a sub-mode 13 frame, so `color` and
         `colortemp` read back here. Under sub-mode 21 the payload is zero, and
-        under sub-mode 19 it never echoes what was written — see `verified:`.
+        under sub-mode 19 it never echoes what was written (see `verified:`).
         See docs/protocol/ble.md 3.
 
     read_segment_count:
@@ -202,15 +202,15 @@ overrides:
         Whether the firmware interpolates between zones. The same setting the
         lan segment channel carries as its `gradient` argument. TODO: nothing
         established what this unit does with the byte. The diffuser blurs the
-        edge between two zones, so the eye reads no difference either way —
-        see `verified:`.
+        edge between two zones, so the eye reads no difference either way
+        (see `verified:`).
 
     music:
       notes: >-
         Sub-mode 19. The lamp listens on its own microphone. `effect` selects
         the rendering: 0 to 7 each render one. A value above 7 renders one
         same effect rather than nothing, so a rendering is not evidence that
-        the identifier names an effect of its own — see `verified:`.
+        the identifier names an effect of its own (see `verified:`).
         `color_mode` 0 leaves the colours to the firmware and 1 imposes the
         triplet. TODO: nothing established what this unit does with `soft` or
         with `sensitivity`. No read reports what was written: `read_mode`
@@ -286,7 +286,7 @@ verified:
 
     Brightness is percent and the firmware clamps: 101, 200 and 255 each read
     back as 100. It stores 0, and 0 renders the minimum rather than turning the
-    lamp off — `devStatus` keeps reporting `onOff` 1 through it, so only
+    lamp off. `devStatus` keeps reporting `onOff` 1 through it, so only
     `power` turns the lamp off.
 
     The white range was measured by anchoring the lamp at 4000 K and then
@@ -414,7 +414,7 @@ verified:
     read: against a lamp painted blue, zones 0 to 2 lit red at the base and
     zones 8 to 14 lit green at the top, each leaving the rest blue. The 15
     zones divide the 132 LEDs, so one zone is 8.8 LEDs and a zone boundary
-    falls inside a ring rather than between two rings — the edge of a painted
+    falls inside a ring rather than between two rings: the edge of a painted
     block stops part way along a ring. A zone index above 14 is refused here
     rather than sent.
 
@@ -500,8 +500,7 @@ verified:
     (2026-11-24), and judged by eye. Green over the top ring and blue over the
     bottom ring, on black, motion 0, rendered as sent and twinkled. One red
     column, motion 3, speed 100, turned around the lamp, and turned clearly
-    slower at speed 10. Motion 1 twinkled
-    and scrolled up, and motion 255 held the drawing still. The drawing stays
+    slower at speed 10. Motion 1 twinkled and scrolled up, and motion 255 held the drawing still. The drawing stays
     after the sender stops. Over ble only the phone controller sent this
     transfer: the lamp answered `A3 58 00`, then `33 05 00`.
 

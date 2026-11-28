@@ -1,5 +1,5 @@
 {
-  "$source": "7df8dfd5afc149b55ab6cc4a29a460a1fac49637",
+  "$source": "72df6eb849a55bdac34681980f533f8b1caea77e",
   "intro": "Cada acción, desde la CLI govee, Rust, Python, Node.js o una consola DMX.",
   "groups": {
     "find": "Encontrar dispositivos",
@@ -15,7 +15,7 @@
     },
     "devices": {
       "summary": "Designa varios dispositivos a la vez, y después lístalos o envíales un comando.",
-      "detail": "Un destino es una identidad (`1C:8B:…`), un SKU (`H6159`), un nombre configurado (`kitchen`) o un grupo (`ambient`). Añade el prefijo `id:`, `sku:`, `name:` o `group:` cuando el tipo sea ambiguo. Sin destino, selecciona todos los dispositivos que encuentra un escaneo. La primera llamada que lee un SKU, o todos los dispositivos, escanea una vez. Cada miembro responde con su propio resultado, y cuando un miembro falla, los demás siguen."
+      "detail": "Un destino es una identidad (`1C:8B:...`), un SKU (`H6159`), un nombre configurado (`kitchen`) o un grupo (`ambient`). Añade el prefijo `id:`, `sku:`, `name:` o `group:` cuando el tipo sea ambiguo. Sin destino, selecciona todos los dispositivos que encuentra un escaneo. La primera llamada que lee un SKU, o todos los dispositivos, escanea una vez. Cada miembro responde con su propio resultado, y cuando un miembro falla, los demás siguen."
     },
     "device": {
       "summary": "Obtén un handle para un dispositivo, por identidad o por nombre.",
@@ -31,7 +31,7 @@
     },
     "status": {
       "summary": "Pide al dispositivo su estado actual.",
-      "detail": "`last_status` devuelve el estado ya conocido y no envía nada."
+      "detail": "`govee status` toma un destino, como `devices`, e imprime una línea por dispositivo. `last_status` devuelve el estado ya conocido y no envía nada."
     },
     "watch": {
       "summary": "Sigue los eventos: aparece un dispositivo, cambia el estado de un modo."
@@ -127,7 +127,7 @@
     },
     "send": {
       "summary": "Envía una entrada del archivo del dispositivo, por su nombre.",
-      "detail": "Funciona con un modelo que esta compilación no conoce: el archivo del dispositivo declara cada argumento, y el núcleo comprueba su rango. `read` hace lo mismo con una entrada que responde."
+      "detail": "Funciona con un modelo que esta compilación no conoce: el archivo del dispositivo declara cada argumento, y el núcleo comprueba su rango. `read` hace lo mismo con una entrada que responde. `govee send` toma un destino, como `devices`: cuando un archivo de dispositivo no declara la entrada, ese dispositivo falla y los demás siguen."
     },
     "provision": {
       "summary": "Conecta un dispositivo nuevo a una red Wi-Fi, por Bluetooth.",

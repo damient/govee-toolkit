@@ -19,7 +19,7 @@ Gerät, welche Wege erlaubt sind.
 
 ## Was jeder Modus braucht {#what-each-mode-needs}
 
-{{badge_lan}}: schalte „LAN Control“ für das Gerät in der Govee Home App ein,
+{{badge_lan}}: schalte "LAN Control" für das Gerät in der Govee Home App ein,
 und bring das Gerät und deinen Computer ins selbe Netzwerk. Gast-WLAN und manche
 Mesh-Systeme trennen sie. Die Live-Animation der Segmente läuft über diesen Modus.
 

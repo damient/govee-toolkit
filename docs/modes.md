@@ -1,7 +1,7 @@
 # Modes
 
 A **mode** is a way of talking to a device: `lan`, `ble` or `cloud`. None of
-them is a fallback for another — they are three transports with different
+them is a fallback for another. They are three transports with different
 trade-offs, and **the user chooses which ones to enable, per device**.
 
 | Mode | Latency | Range | Capabilities | Requires |
@@ -10,10 +10,9 @@ trade-offs, and **the user chooses which ones to enable, per device**.
 | `ble` | low | Bluetooth range | depends on the SKU family | a Bluetooth adapter on the host, and the device not already connected to something else |
 | `cloud` | highest (internet round-trip) | anywhere | segments in color and in brightness, music. Throttled | a Govee API key, subject to rate limits |
 
-The `lan` row is why a device that does music and per-segment brightness reads
-as `capped` over `lan` in [`compatibility.md`](compatibility.md): the transport
-carries neither, on any device. See [`protocol/lan.md`](protocol/lan.md) 2.4 and
-2.5.
+The `lan` row is why a device that does per-segment brightness reads as
+`capped` over `lan` in [`compatibility.md`](compatibility.md). See
+[`protocol/lan.md`](protocol/lan.md) 2.5.
 
 Details per mode: [`protocol/lan.md`](protocol/lan.md),
 [`protocol/ble.md`](protocol/ble.md), [`protocol/cloud.md`](protocol/cloud.md).
@@ -33,14 +32,14 @@ Three `ble` constraints change what an application can do with it:
   the two, so `ble` enabled for a device is not enough to reach it. The
   application must tell the transport which address belongs to which identity,
   through `ble::Transport::bind`. A device seen only over Bluetooth has no Wi-Fi
-  MAC until something declares it — see `protocol/ble.md` 1.3.
+  MAC until something declares it: see `protocol/ble.md` 1.3.
 
 ## Two levels
 
-1. **What the device supports** — declared in `devices/<SKU>.yaml` under
+1. **What the device supports**: declared in `devices/<SKU>.yaml` under
    `modes:`. This is hardware fact, not a preference; it is the same for
    everyone and is not user-editable.
-2. **What the user enables** — declared in the runtime configuration. Only a
+2. **What the user enables**: declared in the runtime configuration. Only a
    mode supported by the device can be enabled; enabling an unsupported one is a
    configuration error, reported at startup.
 
@@ -74,8 +73,12 @@ The configuration folder holds:
 - `presets.json`: the presets of Studio, which `govee-server` keeps.
 - `devices/`: the device files of the user, when `catalog.local_devices` is on.
 
-The cache folder holds `devices.json`, the result of the last discovery. It
-can be deleted at any time.
+The cache folder holds:
+
+- `devices.json`: the result of the last discovery. It can be deleted at any
+  time.
+- `scenes/`: one scene library per model, which `govee scenes fetch` writes.
+  A scene plays from this copy, and sends no request to the cloud.
 
 ## Selecting modes per device
 
@@ -95,7 +98,7 @@ defaults:
 
 devices:
   "AA:BB:CC:DD:EE:FF":
-    modes: [lan]            # single mode — strict, never switches
+    modes: [lan]            # single mode: strict, never switches
   "11:22:33:44:55:66":
     modes: [lan, ble]       # preferred lan, may switch to ble
   "99:88:77:66:55:44":
@@ -111,9 +114,9 @@ stops no other one: the result names each member that failed, and why.
 A key the file does not define is refused rather than ignored: a misspelled
 option that was silently dropped would read as a setting that did not work.
 
-Three other sections are optional. `lan:` tunes the transport — scan window,
+Three other sections are optional. `lan:` tunes the transport: scan window,
 refresh interval, cache location, breaker thresholds. `cloud:` tunes the cloud
-transport — where the API lives, the request timeout, the throttle and the same
+transport: where the API lives, the request timeout, the throttle and the same
 breaker thresholds:
 
 ```yaml
@@ -140,7 +143,7 @@ replaces one is logged, every run.
 
 `cloud` mode needs a Govee API key. It is read from the `GOVEE_API_KEY`
 environment variable, from a `.env` file, or from the file `cloud.key_file`
-points at — one the operator can lock down on its own. The environment wins over
+points at, one the operator can lock down on its own. The environment wins over
 `.env`, `.env` wins over the file, and a build that finds no key starts without
 the mode: a device that enables `cloud` then fails with
 `MissingCredential`, which names what to set. That is a different error from
@@ -166,7 +169,7 @@ one, driven by the per-device circuit breaker:
 - Three consecutive failures take a mode to `DEGRADED`: the SDK moves to the
   next enabled mode, and after a 30 s cooldown lets one command through to probe
   the preferred one. Two consecutive answers bring it back to `OK`.
-- Six take it to `DOWN`, which is the same shape with a five-minute cooldown —
+- Six take it to `DOWN`, which is the same shape with a five-minute cooldown:
   a mode silent for minutes is not worth probing every 30 seconds.
 - A `lan` scan reply counts as an answer. It lets the next command through
   before the cooldown ends, and that command is the second answer.
@@ -195,8 +198,8 @@ The cache serves a command sent by identity, and nothing else:
   scan in this process. That selection pays for a scan, so a cached entry that
   stayed silent is not selected.
 
-A command never scans. A scan costs a window, and the send path must not pay it
-— that is what makes the `lan` fast path fast. A device no mode knows fails with
+A command never scans. A scan costs a window, and the send path must not pay it.
+That is what makes the `lan` fast path fast. A device no mode knows fails with
 `UnknownDevice` instead.
 
 `DeviceHandle::ensure_known` is where an application pays that cost, once,
@@ -208,22 +211,22 @@ The `govee` CLI calls it for every subcommand that names a device.
 
 A `ble` scan that looks for one device listens a second time when the first
 window hears nothing from that device. The device can be silent because it has
-just dropped a link — see [`protocol/ble.md`](protocol/ble.md) 1.1. Another
+just dropped a link: see [`protocol/ble.md`](protocol/ble.md) 1.1. Another
 device on the air must not end the search, so `ensure_known` over `ble` can
 cost two windows.
 
 ## Capability differences between modes
 
-Modes are not interchangeable, and neither is a superset of the other. The segment
-stream exists on `lan` alone: `ble` and `cloud` paint zones with `segment` and
-carry no stream. `lan` does not reach the per-segment brightness that
+Modes are not interchangeable, and neither is a superset of the other. The
+segment stream exists on `lan` alone: `ble` and `cloud` paint zones with
+`segment` and carry no stream. `lan` does not reach the per-segment brightness that
 `cloud` and `ble` carry. `ble` does not reach the network
 ([`protocol/cloud.md`](protocol/cloud.md)). When several modes are enabled and
 the SDK switches, a command unsupported by the active mode **fails explicitly**
 rather than being silently approximated.
 
 `devices/<SKU>.yaml` declares capabilities per mode, so an application can know
-in advance what it loses on a switch — and, for each capability a mode does not
+in advance what it loses on a switch, and, for each capability a mode does not
 reach, whether that is a boundary of the transport or a question nobody has
 answered yet. See [`compatibility.md`](compatibility.md).
 

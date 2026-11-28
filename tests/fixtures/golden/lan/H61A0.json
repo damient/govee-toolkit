@@ -1,5 +1,5 @@
 {
-  "description": "Conformance vectors for H61A0 over lan. Every SDK — the Rust core, its bindings and any hand-written port — must produce exactly these bytes for these arguments. See ../README.md.",
+  "description": "Conformance vectors for H61A0 over lan. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bytes for these arguments. See ../README.md.",
   "sku": "H61A0",
   "mode": "lan",
   "vectors": [
@@ -60,7 +60,7 @@
       "command": "raw_status",
       "args": {},
       "message": { "msg": { "cmd": "status", "data": {} } },
-      "source": "docs/protocol/lan.md 2.2 — undocumented; the envelope is taken from the device file, the reply shape was observed but the request was not captured"
+      "source": "docs/protocol/lan.md 2.2: undocumented. The envelope is taken from the device file, the reply shape was observed but the request was not captured"
     },
     {
       "name": "arm the segment channel",
@@ -68,7 +68,7 @@
       "args": { "on": 1 },
       "frame_hex": "bb0001b1010a",
       "message": { "msg": { "cmd": "razer", "data": { "pt": "uwABsQEK" } } },
-      "source": "docs/protocol/lan.md 2.3 — captured frame, checksum included"
+      "source": "docs/protocol/lan.md 2.3: captured frame, checksum included"
     },
     {
       "name": "disarm the segment channel",
@@ -76,7 +76,7 @@
       "args": { "on": 0 },
       "frame_hex": "bb0001b1000b",
       "message": { "msg": { "cmd": "razer", "data": { "pt": "uwABsQAL" } } },
-      "source": "docs/protocol/lan.md 2.3 — derived from the frame layout, not captured; this is what a stream sends on close"
+      "source": "docs/protocol/lan.md 2.3: derived from the frame layout, not captured. This is what a stream sends on close"
     },
     {
       "name": "one lit zone at native resolution, 42 zones on the 3 m unit",
@@ -84,7 +84,7 @@
       "args": { "gradient": 0, "colors": [[255, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]] },
       "frame_hex": "bb0080b0002aff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005e",
       "message": { "msg": { "cmd": "razer", "data": { "pt": "uwCAsAAq/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXg==" } } },
-      "source": "docs/protocol/lan.md 2.3 — derived from the frame layout, not captured; nb_seg is a single byte, so 42 zones is well inside the protocol's range"
+      "source": "docs/protocol/lan.md 2.3: derived from the frame layout, not captured. nb_seg is a single byte, so 42 zones is well inside the protocol's range"
     },
     {
       "name": "two hard-edged zones, red then green, nb_seg derived from colors",

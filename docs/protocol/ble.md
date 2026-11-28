@@ -1,6 +1,6 @@
 # Govee BLE protocol (`ble` mode)
 
-`ble` is one of the three modes a user can enable per device — see
+`ble` is one of the three modes a user can enable per device: see
 [`../modes.md`](../modes.md). It is opt-in and never enabled implicitly.
 
 It works within Bluetooth range, and the device does not need to be on the
@@ -63,7 +63,7 @@ The BCC is the XOR of bytes 0 to 18. `proType` says what kind of frame it is:
 | `0xAA` | single read, answered on the notify characteristic |
 | `0xA1` | multi-packet write, Wi-Fi provisioning |
 | `0xA3` | multi-packet write, music effects |
-| `0xA5` | colour from the host. Short frames, and a different checksum — see §8 |
+| `0xA5` | colour from the host. Short frames, and a different checksum: see §8 |
 
 A device file writes the layout as a `frame:` that ends in `<pad:20> <xor>`,
 which is this shape. `0xA5` is the exception at both ends: its frames are
@@ -79,7 +79,7 @@ read the SKU out of the name:
 | ---- | --- |
 | `GBK_<SKU>_<4 hex digits>` | the second underscore-separated field |
 | `GV<SKU><4 hex digits>`, the SKU starting `H` or `R` | the five characters after `GV` |
-| `ihoment_…`, `Govee_…`, `Minger_…` | older name prefixes |
+| `ihoment_...`, `Govee_...`, `Minger_...` | older name prefixes |
 
 The first two forms were both seen on units here; the third is reported rather
 than seen. In the `GV` form the four hex digits carry the last two bytes of the
@@ -128,7 +128,7 @@ its frames:
 | 0: flags | 1..2: signature 88 EC | 3..4: pactType, big-endian | 5: pactCode |
 ```
 
-Bit `0x40` of the flags byte says the device takes encoded frames only — see
+Bit `0x40` of the flags byte says the device takes encoded frames only: see
 §9. The low nibble of the flags byte is a version of the layout; nothing here
 depends on it. `pactType` and `pactCode` name a firmware protocol generation.
 
@@ -139,7 +139,7 @@ device file records nothing from this field. It is read live at each scan,
 because a firmware update can raise the encoding bit on a device that shipped
 without it.
 
-## 2. Writes — `proType` `0x33`
+## 2. Writes: `proType` `0x33`
 
 Every frame below is padded with zeros to byte 18, and byte 19 is the BCC.
 
@@ -178,7 +178,7 @@ what follows. Three layouts are known:
 ```
 
 A device answers a sub-mode it does not implement with a success code and then
-plays nothing — see §1.4. Read §3 back to tell the two apart.
+plays nothing: see §1.4. Read §3 back to tell the two apart.
 
 Color and white are mutually exclusive. A color temperature zeroes the leading
 RGB triplet and carries the RGB **rendering** of that temperature in the second
@@ -214,7 +214,7 @@ leaves the last two bytes zero, which is what the zero padding of §1.2 holds
 anyway, so a 2-byte mask builds the same frame on such a unit. A longer unit of
 the same product has more zones, and the field is what says a firmware can
 address up to 32 of them. How many a given unit reads is a property of that
-unit — read it with `aa 0f` (§3) and record it in its device file.
+unit. Read it with `aa 0f` (§3) and record it in its device file.
 
 ### 2.5 Per-zone brightness
 
@@ -222,7 +222,7 @@ unit — read it with `aa 0f` (§3) and record it in its device file.
 33 05 15 03 <one level per zone>
 ```
 
-All zones at once, one byte each, in zone order — as many bytes as the unit has
+All zones at once, one byte each, in zone order: as many bytes as the unit has
 zones. There is no mask here: to leave a zone alone, the frame must repeat the
 current level of that zone.
 
@@ -239,7 +239,7 @@ Trap: a level frame sent in a sub-mode that ignores it changes nothing and
 reports nothing. Paint the zones with §2.3 first, then dim them.
 
 The phone controller does not expose this setting, so the frame above is the only
-way to change it. Read the levels back with `aa a5 <group>` (§3) — three zones
+way to change it. Read the levels back with `aa a5 <group>` (§3): three zones
 per group, and the only read that reports them.
 
 ### 2.6 Zone interpolation
@@ -281,7 +281,7 @@ turns a colour fade off was found.
 The device listens on its own microphone and renders what it hears. The
 sub-mode byte is a property of the family: two families answer to 19, and 14,
 17, 3 and 22, which other dialects carry, are acknowledged with a success code
-and then played by nothing — see §1.4. The device file says which one its unit
+and then played by nothing: see §1.4. The device file says which one its unit
 takes.
 
 The fields:
@@ -289,7 +289,7 @@ The fields:
 - `effect` selects the rendering. Which identifiers a firmware renders is a
   property of the family: one renders `0..7`, another renders a music effect at
   `0` and at `1`, a fixed white at `2`, and nothing above that. An identifier is
-  not a name — a device file records the ones somebody watched on its unit, and
+  not a name: a device file records the ones somebody watched on its unit, and
   this project maps none of them to an effect.
 - `sensitivity` is how loud a sound must be to move the light. The phone
   controller drives it over a hundred values.
@@ -316,15 +316,15 @@ Four traps:
   effect of its own: walk the identifiers from a state that renders nothing,
   such as a solid color, and compare the renderings to each other.
 
-## 3. Reads — `proType` `0xAA`
+## 3. Reads: `proType` `0xAA`
 
 Each read is answered on the notify characteristic, under the same two leading
 bytes it was asked with.
 
 | Frame | Answer |
 | ----- | ------ |
-| `aa 01` | `aa 01 <0\|1>` — power |
-| `aa 04` | `aa 04 <1..100>` — brightness |
+| `aa 01` | `aa 01 <0\|1>`: power |
+| `aa 04` | `aa 04 <1..100>`: brightness |
 | `aa 0f` | segment count, one byte |
 | `aa 40` | IC count, 16-bit big-endian; matches the LAN native resolution |
 | `aa 05` | the live sub-mode, then its payload |
@@ -338,7 +338,7 @@ bytes it was asked with.
 
 A read frame can carry a sub-type byte, as `aa 07 03` does. The same frame
 without it gets no answer at all, which looks exactly like an unimplemented
-read — see §7.
+read: see §7.
 
 Four of these are traps:
 
@@ -350,16 +350,16 @@ Four of these are traps:
   established the byte layout of its answer, so the device file sends the read
   and declares no `reply:` for it.
 - **`aa 07 11` gets no reply at all.** That is indistinguishable from an
-  unimplemented feature — see §7. The sub-type is what the answer depends on:
+  unimplemented feature: see §7. The sub-type is what the answer depends on:
   `aa 07 03` answers on the same device.
 - **Four version reads, and how many modules they name depends on the device.**
   One unit answers `aa 06` with what `aa 21` answers, and `aa 07 03` with what
   `aa 20` answers: two values. Another answers four values that all differ.
-  So an answer to `aa 06` or to `aa 07 03` is a version and nothing more — the
+  So an answer to `aa 06` or to `aa 07 03` is a version and nothing more. The
   device file records what its unit answered, and names neither after a
   module.
 
-## 4. Wi-Fi provisioning — `proType` `0xA1`, `commandType` `0x11`
+## 4. Wi-Fi provisioning: `proType` `0xA1`, `commandType` `0x11`
 
 Plaintext. No encoding, no seed exchange, no session token: anything within
 Bluetooth range during provisioning sees the network password.
@@ -367,10 +367,10 @@ Bluetooth range during provisioning sees the network password.
 `provision_wifi()` runs the whole of this. Provisioning is four writes, in
 this order:
 
-1. `33 17 01` — wake the Wi-Fi module. See §2 for the `0x33` frame format.
+1. `33 17 01`: wake the Wi-Fi module. See §2 for the `0x33` frame format.
 2. Wait 3 s.
 3. The `A1 11` transfer below.
-4. `33 17 00` — release the module.
+4. `33 17 00`: release the module.
 
 Step 1 is not optional. A transfer sent on its own left the unit off the
 network. The same transfer, 3 s after `33 17 01`, put it on the network and
@@ -389,7 +389,7 @@ optionally followed by
 ```
 
 An empty password is the single byte `0x00`. `runMode` and `iotVer` are `0` in
-production. `tz_h` and `tz_min` are separate bytes, hours and minutes — not a
+production. `tz_h` and `tz_min` are separate bytes, hours and minutes, not a
 combined offset in minutes, and not a fraction. Nobody observed a negative
 offset.
 
@@ -410,7 +410,7 @@ A1 11 <i> <16 bytes>           i = 1..nb_packets
 A1 11 FF ...                   end
 ```
 
-Worked example — SSID `Test`, password `abc`, UTC+2, no API block:
+Worked example: SSID `Test`, password `abc`, UTC+2, no API block:
 
 ```
 payload  04 54657374 03 616263 00 02 00 00           (13 bytes)
@@ -450,7 +450,7 @@ about that device.
 A repaint over §2.3 costs one write per distinct color, so a frame rate over
 this mode falls with the number of colors in it.
 
-## 6. Chunked writes — `proType` `0xA3`
+## 6. Chunked writes: `proType` `0xA3`
 
 A payload too long for one frame travels here. The cutting differs from §4 in
 three ways, and each one is what makes a transfer built like §4 fail:
@@ -482,7 +482,7 @@ A3 FF    <last piece, up to 17 bytes>                      closing frame
 Byte 2 of the header is `0x01` on every transfer seen here. Byte 3 counts the
 frames: `2` where the body fits the header and the closing frame, and one more
 per data frame after that. The header holds `15 - n` payload bytes, where `n`
-is the number of command bytes after byte 3 — two of them for music, so 13.
+is the number of command bytes after byte 3: two of them for music, so 13.
 
 Each piece is zero-padded out to its 17 bytes before the checksum, so a short
 last piece looks like a full one with zeros after it.
@@ -491,7 +491,7 @@ A device file writes this as a `chunk:` block with a `head_size:`, a footer
 that reads `${chunk:bytes}`, and `${total}` in the header. See
 `devices/schema.yaml`.
 
-### 6.2 Music effects — `commandType` `0x41`
+### 6.2 Music effects: `commandType` `0x41`
 
 The sub-command byte is the effect. The body is
 
@@ -518,9 +518,9 @@ them through uninterpreted.
 
 Status comes back on the notify characteristic as `A3 <commandType>
 <sub-command> <status>`; `0` means accepted. An accepted transfer is not a
-rendered effect — §7 — and neither is the sub-mode read of §3 echoing it back.
+rendered effect (§7), and neither is the sub-mode read of §3 echoing it back.
 
-Worked example — effect `0x32`, the seven-colour palette the phone controller sends
+Worked example: effect `0x32`, the seven-colour palette the phone controller sends
 with no saved one, and a three-byte tail:
 
 ```
@@ -530,7 +530,7 @@ closing  a3ff0000ff00ffff8b00ff0300630000000000b7
 plays it 3305133263000000000000000000000000000074
 ```
 
-### 6.3 Grid drawings — `commandType` `0x58`
+### 6.3 Grid drawings: `commandType` `0x58`
 
 A device whose phone controller shows a grid of cells stores a drawing here,
 and plays it with a motion. The device keeps playing it after the sender
@@ -571,7 +571,7 @@ The phone controller sends code 800 (`20 03`). Status comes back as
 A device file writes the lengths with `<span:16le>` and `</span>`, and the
 groups with `${cells,colors:groups}`. See `devices/schema.yaml`.
 
-### 6.4 Strip drawings — `commandType` `0x03`
+### 6.4 Strip drawings: `commandType` `0x03`
 
 A strip stores a drawing over its LEDs here, and plays it with an effect. The
 header carries 14 body bytes. The groups have the layout of §6.3:
@@ -625,10 +625,10 @@ A3 FF <last piece>                                  closing frame
 
 A failed probe and an unimplemented feature look identical: the firmware answers
 nothing either way. Assume a malformed request before concluding that a device
-lacks a capability, and re-check after a firmware update — behavior changes
+lacks a capability, and re-check after a firmware update. Behavior changes
 without notice.
 
-## 8. Colour from the host — `proType` `0xA5`
+## 8. Colour from the host: `proType` `0xA5`
 
 The host computes a colour and writes one frame per colour. The frames are
 shorter than 20 bytes and the last byte is the **sum** of the bytes before it,
@@ -690,7 +690,7 @@ device of a generation takes:
 
 | Step | Frame, plaintext | Answer, plaintext |
 | ---- | ---------------- | ----------------- |
-| 1 | `E7 01 <padding> <xor>` | `E7 01 <16-byte session seed> …` |
+| 1 | `E7 01 <padding> <xor>` | `E7 01 <16-byte session seed> ...` |
 | 2 | `E7 02 <padding> <xor>` | the same frame, echoed back |
 
 The padding carries nothing. The session seed covers every frame after step 2.

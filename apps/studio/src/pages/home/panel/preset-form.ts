@@ -3,7 +3,6 @@ import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
 import { presets } from "../../../core/presets.ts";
 
-/** `Preset #n`, with `n` above the count of presets and a name that no preset has. */
 function defaultName(): string {
   const taken = new Set(presets().map((preset) => preset.name));
   let n = presets().length + 1;
@@ -33,7 +32,7 @@ function nameField(value: string): HTMLInputElement {
   return input;
 }
 
-/** The name of a preset, or `null` on a cancel. `start` fills the field, else `Preset #n`. */
+/** `null` on a cancel. */
 export async function askName(start: string | null): Promise<string | null> {
   const input = nameField(start ?? defaultName());
   const saved = await ask({
@@ -48,7 +47,6 @@ export async function askName(start: string | null): Promise<string | null> {
   return saved ? input.value.trim() : null;
 }
 
-/** `true` when the user confirms the deletion of the preset `name`. */
 export function confirmDelete(name: string): Promise<boolean> {
   return ask({
     title: t("panel.preset.delete.title", { name }),

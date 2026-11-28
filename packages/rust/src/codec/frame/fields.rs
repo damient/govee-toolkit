@@ -10,8 +10,6 @@ pub(super) fn write_len(out: &mut [u8], pos: usize, len: usize) {
     }
 }
 
-/// Fill in the length field at `pos`, `width` bytes wide, with the count of
-/// the bytes after it.
 pub(super) fn write_span(
     out: &mut [u8],
     command: &str,

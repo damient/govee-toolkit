@@ -61,8 +61,7 @@ export function tabsExtension(): MarkedExtension {
   };
 }
 
-/** The markup that `choices.ts` wires, one button and one pane per entry.
- * `prefix` keeps the identifiers unique inside the page. */
+/** `choices.ts` wires the markup. `prefix` keeps the identifiers unique inside the page. */
 export function tabList(group: string, label: string, prefix: string, panes: [name: string, html: string][], klass = ""): string {
   const tabs = panes.map(([name, html]) => ({ name, html, slug: slugify(name), id: `${prefix}-${slugify(name)}` }));
   const buttons = tabs

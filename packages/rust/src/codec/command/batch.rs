@@ -1,6 +1,3 @@
-//! Several commands of one device, with the frames of commands that share an
-//! envelope carried in one envelope.
-
 use super::resolve::{Frames, placeholder, substitute};
 use super::{Encoded, encode, envelope};
 use crate::codec::Args;
@@ -9,14 +6,8 @@ use crate::codec::error::Result;
 
 /// Encode several commands of one device, in order.
 ///
-/// Consecutive commands go out in one envelope where all of these hold:
-///
-/// - They carry the same `cmd` and the same `payload:` template.
-/// - The template names `${frames}` and no other placeholder.
-/// - No frame expects an answer.
-///
-/// Every other command keeps an envelope of its own. A mode with no envelope
-/// keeps one [`Encoded`] per command.
+/// Consecutive commands share one envelope when they carry one `payload:`
+/// that names `${frames}` alone, and no frame expects an answer.
 ///
 /// # Errors
 ///
@@ -49,13 +40,10 @@ pub fn encode_batch(
     batch.into_iter().map(Run::finish).collect()
 }
 
-/// Consecutive commands that share one envelope.
 struct Run<'a> {
-    /// The first command, which names the run in an error.
     command: &'a str,
     template: Option<&'a serde_json::Value>,
     encoded: Encoded,
-    /// More than one command: the message is built again from every frame.
     merged: bool,
 }
 
@@ -73,8 +61,6 @@ impl Run<'_> {
     }
 }
 
-/// The template of a command that can share its envelope, and `None` for
-/// every other command.
 fn shared<'a>(
     device: &'a Device,
     mode: Mode,

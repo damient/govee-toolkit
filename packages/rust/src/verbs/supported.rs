@@ -23,8 +23,7 @@ pub struct Supported {
     pub segments: Option<Segments>,
     /// `gradient` has an entry.
     pub gradient: bool,
-    /// The LED count of `draw`, or `None` without an entry or a `count:` on
-    /// its cells.
+    /// The `count:` on the cells of `draw`, where it has an entry.
     pub draw: Option<usize>,
 }
 
@@ -34,8 +33,7 @@ pub struct Supported {
 pub struct Segments {
     /// The zone count of the entry.
     pub zones: usize,
-    /// Always `false`: [`DeviceHandle::segment`](crate::DeviceHandle::segment)
-    /// paints by mask and arms no channel on any mode.
+    /// Always `false`.
     #[deprecated(since = "1.19.0", note = "`segment()` arms no channel on any mode")]
     pub armed: bool,
 }

@@ -2,8 +2,8 @@
 title: Risoluzione dei problemi
 slug: troubleshooting
 order: 9
-description: Niente risponde alla scansione, un comando non fa niente, un valore viene rifiutato — cosa significa ognuno.
-source: 3efc01557d239fe5fdbfe28919096d20636a6be3
+description: Niente risponde alla scansione, un comando non fa niente, un valore viene rifiutato: cosa significa ognuno.
+source: 166394c2a693430d21f8eb74828458116f6ce95b
 ---
 
 # Risoluzione dei problemi
@@ -48,7 +48,7 @@ entrambi i casi. Un sondaggio fallito e una funzione non implementata sembrano
 uguali dall'esterno.
 
 Se il comando viene da `send`, il file del dispositivo può dichiarare qualcosa
-che questo modello non supporta. Se viene da un verbo, segnalalo — è una vera
+che questo modello non supporta. Se viene da un verbo, segnalalo: è una vera
 scoperta.
 
 ## Un valore viene rifiutato {#a-value-is-refused}

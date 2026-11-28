@@ -22,15 +22,12 @@ class LightPanel {
   private readonly controls = element("div", "panel-controls");
   private readonly kept: Memory | null;
   private readonly zones: ZonesPart | null;
-  /** The colors of the zone tab. A zone that the selection takes gets its color at once. */
+  /** A zone that the selection takes gets this color at once. */
   private brush: ColorPart | null = null;
-  /** The colors at the start of a drag. A LED that the drag takes out of the selection gets its color back. */
+  /** A LED that the drag takes out of the selection gets its color back from here. */
   private before: (string | null)[] | null = null;
-  /** The brightness sliders of the tabs. */
   private readonly levels: Slider[] = [];
-  /** The presets of the light, or `null` with no SKU. */
   private readonly presets: PresetsUi | null;
-  /** The tabs, once built. The presets tab shows when the model has a preset. */
   private bar: Tabs | null = null;
   /** `true`: the zones are the LEDs of `Change.draw`, else the zones of `Change.segment`. */
   private readonly leds: boolean;
@@ -40,7 +37,6 @@ class LightPanel {
   private showPower: (lit: boolean) => void = () => {
     // The button does not exist before `show`.
   };
-  /** Send one change and show it. */
   private readonly run = async (change: Change): Promise<void> => {
     await this.change(change);
     this.took(change);
@@ -85,7 +81,6 @@ class LightPanel {
     this.presets = this.presetsUi(state, layout.columns);
     if (this.presets) this.presets.view.levels = this.levels;
     const panes = this.panes(state);
-    // A light with no color tab shows its brightness alone.
     const alone = panes.length === 0 ? this.level(state) : null;
     if (alone !== null) this.controls.append(alone);
     if (this.presets !== null && panes.length > 0)
@@ -100,7 +95,7 @@ class LightPanel {
     this.on = state.on === true;
   }
 
-  /** A brightness slider of a tab. Every tab has one, and a move shows on the others. `null` when the light has no brightness. */
+  /** Every tab has one, and a move shows on the others. */
   private level(state: Status): HTMLElement | null {
     if (state.range === null) return null;
     const name = t("panel.brightness");
@@ -119,7 +114,6 @@ class LightPanel {
     return new PresetsUi(light, this.run, this.fail, () => this.card.snapshot()?.brightness ?? null);
   }
 
-  /** The color of the whole light, then the paint of the zones when the light has zones and a color. */
   private panes(state: Status): Tab[] {
     const { color } = state.features;
     const split = this.zones !== null && color;
@@ -203,7 +197,7 @@ class LightPanel {
     this.send({ color: hex });
   };
 
-  /** Paint the zones selected with `hex`. With no zone selected, `hex` only becomes the brush. A drawing sends every LED: the others would go black. */
+  /** With no zone selected, `hex` only becomes the brush. A drawing sends every LED, or the others go black. */
   private readonly paint = (hex: string): void => {
     const kept = this.kept;
     if (kept === null) return;

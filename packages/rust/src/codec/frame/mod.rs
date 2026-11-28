@@ -2,15 +2,7 @@
 //!
 //! A device file writes a frame as a whitespace-separated token string, so the
 //! layout stays next to its command and no SKU name reaches this code.
-//! `devices/schema.yaml` lists the tokens.
-//!
-//! Four rules, each of them an error. A `<span:…>` closes with a `</span>`
-//! later in the same layout. `<len:16>` counts the bytes after
-//! `<op:...>` up to but excluding the checksum, so a layout declaring it must
-//! put `<op:...>` immediately after. A checksum — `<xor>` or `<sum>`, and one
-//! of the two at most — comes last and `<pad:...>` immediately before it. And
-//! a string past what its length prefix counts, or a zone past the width of
-//! its mask, is refused.
+//! `devices/schema.yaml` lists the tokens and the rules.
 
 use crate::codec::error::{Error, Result};
 
@@ -71,8 +63,7 @@ pub enum Token {
         /// What one item looks like.
         item: RepeatItem,
     },
-    /// A length field `width` bytes wide. It counts the bytes from after it
-    /// up to the matching [`Token::SpanEnd`].
+    /// A length field that counts the bytes up to [`Token::SpanEnd`].
     Span {
         /// `1` or `2`.
         width: usize,
@@ -81,8 +72,7 @@ pub enum Token {
     },
     /// The end of the innermost open [`Token::Span`].
     SpanEnd,
-    /// Indices grouped by color, one byte each: the group count, then for
-    /// each group the index count, the color and the indices.
+    /// Indices grouped by color, as `devices/schema.yaml` lays them out.
     Groups {
         /// The zone argument that holds the indices.
         cells: String,
@@ -121,11 +111,7 @@ impl Frame {
     ///
     /// # Errors
     ///
-    /// [`Error::FrameSyntax`] if a token is unrecognized, if `<len:16>`,
-    /// `<op:…>`, `<pad:…>` or a checksum appear more than once or in an
-    /// impossible position, if `<xor>` and `<sum>` appear together, if
-    /// `<len:16>` is not immediately followed by `<op:…>`, or if a
-    /// `<span:…>` and a `</span>` do not pair up.
+    /// [`Error::FrameSyntax`] if the layout breaks a rule of the schema.
     pub fn parse(command: &str, source: &str) -> Result<Self> {
         let bad = |reason: String| Error::FrameSyntax {
             command: command.to_owned(),
@@ -224,7 +210,6 @@ impl Frame {
     }
 }
 
-/// Every `<span:…>` closes, after it opens.
 fn balanced(tokens: &[Token]) -> std::result::Result<(), &'static str> {
     let mut open = 0usize;
     for token in tokens {
