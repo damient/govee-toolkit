@@ -598,7 +598,8 @@ The phone controller sends code 800 (`20 03`). Status comes back as
 ### 6.5 Scenes: `commandType` `0x01` and `0x02`
 
 A scene is a code and a parameter block. The scene library lists them: the
-cloud serves one library per model, without an account. Each scene gives a
+cloud serves one library per model, without an account
+([`cloud.md`](cloud.md) 7). Each scene gives a
 type, a 16-bit code and base64 parameters. The header carries 14 body bytes,
 and the body is the parameter block as the library gives it:
 

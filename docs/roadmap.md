@@ -9,7 +9,7 @@ ask for. Open an issue if something matters to you.
 | # | Milestone | Status |
 | - | --------- | ------ |
 | 1 | Studio — Rust server, web UI, raw payload field | 🚧 In progress |
-| 2 | Desktop app (Tauri) around Studio | 🚧 In progress |
+| 2 | Desktop app (Tauri) around Studio | ✅ Available |
 | 3 | Matter bridge — one integration, every controller | 🔜 Planned |
 | 4 | Home Assistant custom component (LAN power + brightness first) | 🔜 Planned |
 | 5 | Homebridge plugin | 🔜 Planned |

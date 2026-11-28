@@ -57,7 +57,7 @@ One core, in Rust. The other packages bind to it. See [`architecture.md`](archit
 | --- | ------- |
 | 🚧 | **Studio**, the web app (`govee-server`, `apps/studio`): a local Rust server and a web UI. Finds the lights with a `lan` scan, names them and sorts them in rooms, and sets power, brightness, color, white temperature and zones. Settings keep the theme and the language, export and import a backup, and share Studio with a phone on the network |
 | 🔜 | Studio controls: per-mode state badges, raw payload field, latency log |
-| 🚧 | **Desktop app** (`apps/desktop`, Tauri): Studio in a window on Windows and macOS, with its server in process. On Linux, `govee-server` serves Studio to a browser |
+| ✅ | **Desktop app** (`apps/desktop`, Tauri): Studio in a window on Windows and macOS, with its server in process. On Linux, `govee-server` serves Studio to a browser |
 | 🔜 | Desktop app: auto-discovery on launch, tray icon |
 | ✅ | **Device simulator** (`packages/rust/crates/sim`): a fake `lan` device on UDP and a fake `ble` peripheral on GATT, both with fault injection, so tests run without hardware or an adapter |
 | ✅ | **DMX bridge** (`packages/rust/crates/dmx`): the `govee-dmx` node receives DMX on the network and drives devices and segments over `lan`. Art-Net carries the DMX in. See [`dmx.md`](dmx.md) |
