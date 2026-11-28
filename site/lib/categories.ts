@@ -16,10 +16,10 @@ export function tally(devices: Device[]): [string, number][] {
 /** What a list page shows: every model, the models tested on hardware, or one category. */
 export type ListView = { kind: "all" } | { kind: "tested" } | { kind: "category"; name: string };
 
-export const TESTED_URL = "devices/tested/";
+const TESTED_URL = "devices/tested/";
 
 /** A model that a device file describes and that somebody verified on a unit. */
-export const isTested = (d: Device): boolean => d.listing === undefined && d.verified?.date !== undefined;
+const isTested = (d: Device): boolean => d.listing === undefined && d.verified?.date !== undefined;
 
 /** The models one view lists. */
 export function members(devices: Device[], view: ListView): Device[] {

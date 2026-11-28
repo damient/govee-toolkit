@@ -83,7 +83,6 @@
   --code-dim: light-dark(#5c5a66, #82808c);
 
   /* A LED zone that is off. */
-  --zone-off: light-dark(#e4e1de, #1a1f2b);
 
   /* Which face of the theme button shows. `light-dark()` carries a color, so
      the two selectors below carry these four. */
@@ -107,6 +106,7 @@
   --shell: 1600px;
   --gutter: clamp(20px, 4.5vw, 80px);
   --radius: 14px;
+  --radius-card: 16px;
 }
 
 /* The site starts dark whatever the system says. Light is the reader's

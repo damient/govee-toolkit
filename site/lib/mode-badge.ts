@@ -15,6 +15,9 @@ const badge = (kind: string, iconHtml: string, text: string, href?: string): str
     ? `<span class="mbadge mbadge-${kind}">${iconHtml}${text}</span>`
     : `<a class="mbadge mbadge-${kind}" href="${escapeAttr(href)}">${iconHtml}${text}</a>`;
 
+const mark = (kind: string, iconHtml: string, name: string): string =>
+  `<span class="mbadge mbadge-${kind} mbadge-mini" data-tip="${name}">${iconHtml}<span class="visually-hidden">${name}</span></span>`;
+
 /** One badge, naming the mode. */
 export function modeBadge(mode: Mode): string {
   return badge(mode, modeIcon(mode), mode.toUpperCase());
@@ -23,14 +26,12 @@ export function modeBadge(mode: Mode): string {
 /** The same badge with the icon alone, for a row that already carries a word.
  * The name stays in the markup, for a screen reader and for a pointer. */
 export function modeMark(mode: Mode): string {
-  return `<span class="mbadge mbadge-${mode} mbadge-mini" data-tip="${mode}">${modeIcon(mode)}`
-    + `<span class="visually-hidden">${mode}</span></span>`;
+  return mark(mode, modeIcon(mode), mode);
 }
 
 /** The DMX badge with the icon alone, for a row of capability marks. */
 export function dmxMark(): string {
-  return `<span class="mbadge mbadge-dmx mbadge-mini" data-tip="DMX">${badgeIcon("dmx")}`
-    + `<span class="visually-hidden">DMX</span></span>`;
+  return mark("dmx", badgeIcon("dmx"), "DMX");
 }
 
 /** One badge, saying the model answers a DMX channel table. It names an

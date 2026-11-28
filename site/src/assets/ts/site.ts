@@ -11,7 +11,6 @@ import { dots } from "./dots.ts";
 import { platforms } from "./platforms.ts";
 import { docSelect, langMenu, menu } from "./menu.ts";
 import { spy } from "./spy.ts";
-import { strip } from "./strip.ts";
 import { tabs } from "./tabs.ts";
 import { theme } from "./theme.ts";
 import { topbar } from "./topbar.ts";
@@ -24,7 +23,6 @@ const wire = <E extends Element>(selector: string, type: new () => E, setup: (el
   }
 };
 
-wire("[data-strip]", HTMLElement, strip);
 wire("[data-desk]", HTMLElement, desk);
 wire("[data-topbar]", HTMLElement, topbar);
 wire("[data-dots]", HTMLElement, dots);

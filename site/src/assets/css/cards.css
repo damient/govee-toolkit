@@ -11,14 +11,6 @@
 .card > h3 { margin: 0 0 .45em; }
 .card p { color: var(--muted); font-size: .95rem; margin: 0; }
 
-/* The mark rides beside the words, so the text keeps room for it. */
-.card.marked > h3, .card.marked p { padding-right: 104px; }
-.card-mark {
-  position: absolute; top: 50%; right: 30px; transform: translateY(-50%);
-  width: 40px; height: 40px; color: var(--muted); opacity: .8;
-}
-.card.marked:hover .card-mark { color: var(--accent); opacity: 1; }
-
 /* --- Modes -------------------------------------------------------------- */
 
 .mode-cards { display: grid; gap: 14px; margin: 2.2em 0 0; }

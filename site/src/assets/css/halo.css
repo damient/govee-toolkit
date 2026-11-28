@@ -5,7 +5,7 @@
 
 .card, .mode-card, .product-card, .path {
   position: relative; isolation: isolate; overflow: hidden;
-  border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel);
 }
 .card, .mode-card { padding: 24px 22px; }
 .product-card { padding: 28px 26px 24px; }

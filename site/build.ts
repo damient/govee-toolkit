@@ -23,21 +23,7 @@ import { productSources } from "./lib/products.ts";
 import { REFERENCE_URL, localReference, referenceNav, referencePage } from "./lib/reference.ts";
 import { breadcrumb, deviceData, homeData, redirect, robots, sitemapXml } from "./lib/seo.ts";
 import { type Change, notify, serve } from "./lib/serve.ts";
-import type { Api, Crumb, Device, NavEntry, Reference } from "./lib/types.ts";
-
-/** A hand-written page under `src/pages/`. */
-interface Source {
-  src: string;
-  url: string;
-  nav: string;
-  title: string | null;
-  klass?: string;
-  noindex?: boolean;
-  render?: (template: string, devices: Device[]) => string;
-  trail?: Crumb[];
-  description?: string;
-  jsonld?: Record<string, unknown>[];
-}
+import type { Api, Device, NavEntry, Reference, Source } from "./lib/types.ts";
 
 interface Shared {
   layout: string;
@@ -125,7 +111,7 @@ async function localePages(locale: Locale, { layout, devices, reference, api, cs
     ...(ref === null ? [] : [referenceNav(t)]),
   ].toSorted((a, b) => a.order - b.order);
   const docsHome = nav[0]?.url ?? REFERENCE_URL;
-  const frame: Frame = { layout: translate(layout, t), css, docsHome, vars: { base, repo: repoUrl, badge_dmx: dmxBadge(), ...modeBadges() } };
+  const frame: Frame = { layout: translate(layout, t), css, vars: { base, repo: repoUrl, badge_dmx: dmxBadge(), ...modeBadges() } };
   const pages: Draft[] = [
     ...(await sourcePages([...sources(t), ...categoryPages(devices, renderIndex, locale)], devices, locale)),
     ...docPages(docs, nav, docsHome, locale),
@@ -202,7 +188,8 @@ function docPages(docs: Doc[], nav: NavEntry[], docsHome: string, locale: Locale
   const t = strings(locale);
   return docs.map((doc) => ({
     url: `docs/${doc.slug}/`,
-    nav: "docs",
+    // The guides and the reference serve the SDK, so they light its link.
+    nav: "developers",
     title: doc.title,
     description: doc.description,
     klass: "is-doc",
@@ -215,7 +202,7 @@ function refPage(reference: Reference, api: Api, nav: NavEntry[], docsHome: stri
   const t = strings(locale);
   return {
     url: REFERENCE_URL,
-    nav: "docs",
+    nav: "developers",
     title: t("ref.title"),
     description: reference.intro,
     klass: "is-doc",

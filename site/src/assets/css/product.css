@@ -48,8 +48,6 @@
   box-shadow: 0 0 10px 0 var(--ember);
 }
 .cards.soon .card { --accent: var(--muted); }
-
-@media (min-width: 1000px) { .cards.soon { grid-template-columns: repeat(3, 1fr); } }
 /* --- Visuals ------------------------------------------------------------ */
 
 /* The recording of Studio. It runs on mock data: no real light. */
@@ -110,7 +108,7 @@
 
 .get-pane {
   margin-top: 14px; padding: clamp(22px, 3vw, 34px);
-  border: 1px solid var(--line); border-radius: 16px;
+  border: 1px solid var(--line); border-radius: var(--radius-card);
   background: var(--panel);
 }
 .get-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; counter-reset: step; }

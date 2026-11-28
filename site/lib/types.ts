@@ -157,3 +157,16 @@ export interface TocEntry {
 
 /** A `[label, url]` pair of a breadcrumb trail. */
 export type Crumb = [string, string];
+
+/** A hand-written page under `src/pages/`. */
+export interface Source {
+  src: string;
+  url: string;
+  nav: string;
+  title: string | null;
+  klass?: string;
+  render?: (template: string, devices: Device[]) => string;
+  trail?: Crumb[];
+  description?: string;
+  jsonld?: Record<string, unknown>[];
+}

@@ -37,12 +37,10 @@ export const label = (key: string, t: T): string => t.or(`cap.${key}`, key.repla
 /** The device list of one view: every model, the tested ones or one category. */
 export function renderIndex(template: string, devices: Device[], view: ListView, t: T): string {
   const rows = members(devices, view);
-  const heading = view.kind === "all"
-    ? t("list.heading")
-    : view.kind === "tested" ? t("list.heading_tested") : t("list.heading_category", { name: t.category(view.name) });
-  const scope = view.kind === "all"
-    ? t("list.scope")
-    : view.kind === "tested" ? t("list.scope_tested") : t("list.scope_category", { name: t.category(view.name) });
+  const suffix = view.kind === "all" ? "" : `_${view.kind}`;
+  const vars = view.kind === "category" ? { name: t.category(view.name) } : undefined;
+  const heading = t(`list.heading${suffix}`, vars);
+  const scope = t(`list.scope${suffix}`, vars);
   return fill(template, {
     devices_rows: rows.map((d) => row(d, t)).join("\n"),
     devices_categories: categoryOptions(devices, view, t),
