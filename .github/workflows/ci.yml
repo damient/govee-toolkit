@@ -30,8 +30,9 @@ env:
 # action means adding a pattern under Settings > Actions before it will run.
 
 jobs:
-  # A push to main takes every job: a release tags a commit of main, and
-  # tools/ci-passed.sh waits for its run.
+  # A push to main diffs against the commit before the push. A zone that the
+  # push leaves alone passed CI on the commit before it, since main is
+  # protected. A manual run, or a push with no earlier commit, takes every job.
   changes:
     name: Changed zones
     if: github.event.pull_request.draft != true
@@ -50,20 +51,22 @@ jobs:
       - id: zones
         env:
           EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if [ "$EVENT" = pull_request ]; then
+          # `before` is all zeros on the first push of a branch, and a force
+          # push can name a commit that the clone does not hold.
+          if [ "$EVENT" != workflow_dispatch ] \
+            && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             git diff --name-only "$BASE_SHA...$HEAD_SHA" | tools/ci-changes.sh
           else
             printf '%s\n' core=true python=true node=true mcp=true docs=true apps=true
           fi | tee -a "$GITHUB_OUTPUT"
 
-  # Branch protection requires each `Rust core (<os>)` check by name. A skipped
-  # job never expands its matrix, so the steps skip instead.
   rust:
     name: Rust core (${{ matrix.os }})
     needs: changes
+    if: needs.changes.outputs.core == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -81,19 +84,16 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.changes.outputs.core == 'true'
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
-        if: needs.changes.outputs.core == 'true'
         with:
           toolchain: stable
           components: clippy
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
-        if: needs.changes.outputs.core == 'true' && matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest'
         with:
           toolchain: nightly
           components: rustfmt
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        if: needs.changes.outputs.core == 'true'
         with:
           workspaces: packages/rust
       # fmt, clippy and doc are platform-independent — running them once on
@@ -102,7 +102,7 @@ jobs:
       # wrapping). RUSTUP_TOOLCHAIN overrides rust-toolchain.toml for this step
       # only.
       - name: Format
-        if: needs.changes.outputs.core == 'true' && matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest'
         run: cargo fmt --all --check
         env:
           RUSTUP_TOOLCHAIN: nightly
@@ -110,23 +110,22 @@ jobs:
       # headers to compile here. macOS and Windows carry their radio stack in
       # the platform SDK and need nothing.
       - name: D-Bus headers
-        if: needs.changes.outputs.core == 'true' && matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev
       - name: Clippy
-        if: needs.changes.outputs.core == 'true' && matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest'
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       # Also validates devices/*.yaml and runs the conformance vectors in
       # tests/fixtures/golden/.
       - name: Test
-        if: needs.changes.outputs.core == 'true'
         run: cargo test --workspace --all-features
       # The codec has to keep building on its own: no socket, no async runtime.
       # `tools/check-no-io.sh` guards the imports, this guards the build.
       - name: Codec alone
-        if: needs.changes.outputs.core == 'true' && matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest'
         run: cargo check --no-default-features
       - name: Documentation
-        if: needs.changes.outputs.core == 'true' && matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest'
         run: cargo doc --workspace --no-deps --all-features
         env:
           RUSTDOCFLAGS: -D warnings
@@ -135,7 +134,7 @@ jobs:
       # `doc(cfg(...))` is nightly-only, so this step is where a broken
       # published build is caught, rather than the docs.rs log after a release.
       - name: docs.rs build
-        if: needs.changes.outputs.core == 'true' && matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest'
         run: cargo doc --no-deps --all-features
         env:
           RUSTUP_TOOLCHAIN: nightly
@@ -618,3 +617,37 @@ jobs:
       - name: Clippy on the desktop app
         working-directory: apps/desktop/src-tauri
         run: cargo clippy -- -D warnings
+
+  # Branch protection requires this check alone. A skipped job reports no
+  # failure here, and a skipped matrix job reports no check under its
+  # expanded name, so a check per job cannot be required.
+  passed:
+    name: CI passed
+    if: always() && github.event.pull_request.draft != true
+    needs:
+      - changes
+      - rust
+      - msrv
+      - lint
+      - catalog
+      - captures
+      - dco
+      - commits
+      - changelog
+      - semver
+      - deny
+      - python
+      - node
+      - mcp
+      - docs
+      - apps
+    runs-on: ubuntu-latest
+    steps:
+      - name: No job failed or was cancelled
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          if printf '%s' "$RESULTS" | grep -qE '"(failure|cancelled)"'; then
+            exit 1
+          fi
