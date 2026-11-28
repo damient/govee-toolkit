@@ -25,13 +25,13 @@
     "lint:html": "html-validate \"src/**/*.html\""
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "esbuild": "0.28.2",
-    "html-validate": "11.21.0",
-    "oxlint": "1.93.0",
-    "oxlint-tsgolint": "7.0.2006",
-    "stylelint": "18.0.0",
-    "stylelint-config-standard": "41.0.0",
+    "html-validate": "11.23.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "stylelint": "18.1.0",
+    "stylelint-config-standard": "41.1.0",
     "typescript": "7.0.2",
     "uqr": "0.1.3"
   }

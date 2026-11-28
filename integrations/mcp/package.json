@@ -34,9 +34,9 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",
-    "@types/node": "26.6.6",
-    "oxlint": "1.93.0",
-    "oxlint-tsgolint": "7.0.2006",
+    "@types/node": "26.6.11",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2"
   }
 }
