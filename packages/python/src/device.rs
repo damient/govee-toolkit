@@ -24,12 +24,7 @@ use crate::types::{DeviceStatus, Health, Reply, Served};
 
 /// A handle on one identity. It holds no state of its own: every answer comes
 /// from the SDK it was made by.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "DeviceHandle"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "DeviceHandle")]
 #[derive(Debug, Clone)]
 pub(crate) struct DeviceHandle {
     pub(crate) inner: OwnedDevice,

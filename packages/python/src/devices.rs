@@ -15,12 +15,7 @@ use crate::scene;
 use crate::types::{Device, Served};
 
 /// What one member answered.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "Outcome"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "Outcome")]
 #[derive(Debug)]
 pub(crate) struct Outcome {
     id: String,
@@ -97,12 +92,7 @@ pub(crate) fn outcomes<T: Answer>(outcomes: &[CoreOutcome<T>]) -> Vec<Outcome> {
 /// The devices that `Govee.devices()` selects. A verb runs on every member at
 /// once, answers one `Outcome` per member, and raises for nothing a member
 /// does.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "Devices"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "Devices")]
 #[derive(Debug, Clone)]
 pub(crate) struct Devices {
     pub(crate) inner: OwnedDevices,

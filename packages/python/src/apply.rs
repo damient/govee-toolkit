@@ -8,12 +8,7 @@ use crate::conv::to_py;
 use crate::devices::{Outcome, outcomes};
 
 /// What `DeviceHandle.invoke()` did with a command.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "Invoked"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "Invoked")]
 #[derive(Debug)]
 pub(crate) struct Invoked {
     id: String,
@@ -76,12 +71,7 @@ impl Invoked {
 }
 
 /// What one verb of `Devices.apply()` answered.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "AppliedStep"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "AppliedStep")]
 #[derive(Debug)]
 pub(crate) struct AppliedStep {
     step: &'static str,
@@ -108,12 +98,7 @@ impl AppliedStep {
 }
 
 /// What `Devices.apply()` answered.
-#[pyclass(
-    frozen,
-    skip_from_py_object,
-    module = "govee_toolkit",
-    name = "Applied"
-)]
+#[pyclass(frozen, module = "govee_toolkit", name = "Applied")]
 #[derive(Debug)]
 pub(crate) struct Applied {
     reached: Vec<Py<Outcome>>,
