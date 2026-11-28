@@ -14,7 +14,8 @@ export interface Route {
   min?: "tablet" | "desktop";
   /** `narrow` centers the content at one width. A view is full width otherwise. */
   width?: "narrow";
-  render(view: HTMLElement): void;
+  /** `signal` aborts when the view goes. */
+  render(view: HTMLElement, signal: AbortSignal): void;
 }
 
 export interface Page extends Route {
@@ -112,6 +113,7 @@ export function mount(nav: HTMLElement, view: HTMLElement, top: Page[], bottom: 
     }
   };
 
+  let shown = new AbortController();
   const show = (): void => {
     const id = currentId();
     const page = routes.find((p) => p.id === id);
@@ -125,8 +127,10 @@ export function mount(nav: HTMLElement, view: HTMLElement, top: Page[], bottom: 
     }
     const inMore = pages.findIndex((p) => p.id === page.id) >= TABS && page.min === undefined;
     nav.querySelector(".more")?.classList.toggle("current", inMore);
+    shown.abort();
+    shown = new AbortController();
     clear(view, page);
-    page.render(view);
+    page.render(view, shown.signal);
   };
 
   listen(show);

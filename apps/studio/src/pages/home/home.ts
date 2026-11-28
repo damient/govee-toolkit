@@ -124,7 +124,7 @@ async function pressPower(cards: HomeCard[], shown: HomeCard[], box: HTMLElement
 }
 
 /** The alert goes before the grid, now or when the daily check finds a release. */
-function newer(grid: HTMLElement): void {
+function newer(grid: HTMLElement, signal: AbortSignal): void {
   const show = (): boolean => {
     if (!grid.isConnected) return true;
     const update = available();
@@ -137,7 +137,7 @@ function newer(grid: HTMLElement): void {
   const later = (): void => {
     if (show()) window.removeEventListener(AVAILABLE, later);
   };
-  window.addEventListener(AVAILABLE, later);
+  window.addEventListener(AVAILABLE, later, { signal });
 }
 
 /** Show on the cards a change that another page sent. */
@@ -157,22 +157,22 @@ function follow(cards: HomeCard[], event: Applied): void {
   }
 }
 
-/** Fill `cards`, which `follow` reads. */
-function board(box: HTMLElement, lights: Found[], list: Room[], cards: HomeCard[]): void {
-  const room = readLocal("home.room", [ALL, ...list.map((item) => item.id)], ALL);
-  const grid = document.createElement("div");
-  grid.className = "light-grid";
-  const none = document.createElement("p");
-  none.className = "home-none";
-  none.textContent = t("home.none");
-  const shown = (): HomeCard[] => cards.filter((card) => card.node.hidden !== true);
+/** The room tab that this browser keeps, or "All" when the room is gone. */
+function picked(list: Room[]): string {
+  return readLocal("home.room", [ALL, ...list.map((item) => item.id)], ALL);
+}
 
+/** Fill `cards`, which `follow` reads. Answer the function that shows a new list of rooms. */
+function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal): (next: Room[]) => void {
+  let list = start;
+  const grid = element("div", "light-grid");
+  const none = element("p", "home-none", t("home.none"));
+  const shown = (): HomeCard[] => cards.filter((card) => card.node.hidden !== true);
   const refresh = (): void => {
     if (turnedOff.length > 0) top.show("on");
     else if (shown().some((card) => card.on() === true)) top.show("off");
     else top.show(shown().some((card) => card.on() === false) ? "all" : null);
   };
-
   const filter = (current: string, query: string): void => {
     writeLocal("home.room", current);
     const members = list.find((item) => item.id === current)?.devices;
@@ -182,10 +182,9 @@ function board(box: HTMLElement, lights: Found[], list: Room[], cards: HomeCard[
     none.hidden = shown().length > 0;
     refresh();
   };
-
-  const top = bar({
+  const options = (): BarOptions => ({
     rooms: list,
-    room,
+    room: picked(list),
     pick: filter,
     power() {
       top.busy(true);
@@ -196,7 +195,7 @@ function board(box: HTMLElement, lights: Found[], list: Room[], cards: HomeCard[
     },
     ...together(cards, shown, box),
   });
-
+  let top = bar(options());
   const turnedOn = (): void => {
     turnedOff = [];
     refresh();
@@ -204,16 +203,24 @@ function board(box: HTMLElement, lights: Found[], list: Room[], cards: HomeCard[
   for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn }));
   grid.append(...cards.map((card) => card.node), addCard());
   box.append(top.node, grid, none);
-  newer(grid);
-  filter(room, "");
+  newer(grid, signal);
+  filter(picked(list), "");
+  return (next) => {
+    list = next;
+    const old = top.node;
+    top = bar(options());
+    old.replaceWith(top.node);
+    filter(picked(list), "");
+  };
 }
 
-export function home(view: HTMLElement): void {
+export function home(view: HTMLElement, signal: AbortSignal): void {
   // The answer can come after a move to another page: it then fills a detached box.
   const box = document.createElement("div");
   box.className = "home";
   view.append(box);
   const cards: HomeCard[] = [];
+  let setRooms: ((next: Room[]) => void) | null = null;
   const load = (): void => {
     box.replaceChildren(loading({ block: true }));
     Promise.all([devices(), rooms()]).then(
@@ -221,7 +228,8 @@ export function home(view: HTMLElement): void {
         if (!box.isConnected) return;
         box.replaceChildren();
         cards.length = 0;
-        if (lights.length > 0) board(box, lights, list, cards);
+        setRooms = null;
+        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal);
         else {
           stop();
           box.remove();
@@ -234,12 +242,13 @@ export function home(view: HTMLElement): void {
     );
   };
   const stop = listen((event) => {
-    if (!box.isConnected) stop();
-    else if (event.kind === "applied") follow(cards, event);
+    if (event.kind === "applied") follow(cards, event);
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
     // An open light panel shows the new list through `onPresets`.
     else if (event.what === "presets") loadPresets().catch(() => null);
+    else if (event.what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
     else load();
   });
+  signal.addEventListener("abort", stop);
   load();
 }

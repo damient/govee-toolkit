@@ -74,8 +74,9 @@ page: move the shared code to `components/`, `shell/` or `core/`.
     once, with one request in flight at most (`core/latest.ts`). A change to
     a light that is off turns it on in the same request.
   - Home reads `/api/events` (`core/events.ts`), so a change that another
-    Studio sends to the same server shows on the cards. A write to the
-    lights or the rooms reads Home again. Each write carries
+    Studio sends to the same server shows on the cards. A change to the
+    rooms reads the rooms again, a change to the presets reads the
+    presets, and a change to the lights reads Home again. Each write carries
     `X-Studio-Client`, so that a page skips its own events. The Refresh
     button sends `X-Studio-Share`, so the state that it reads shows on every
     page. A read when a card opens does not: just after power on, a light
