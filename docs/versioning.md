@@ -18,6 +18,10 @@ Each package keeps its own:
 [`CHANGELOG.md`](../CHANGELOG.md) carries what belongs to no package (the
 device catalog, the documentation, the tooling and CI), and indexes the eight.
 
+Studio keeps [its own changelog](../apps/studio/CHANGELOG.md) and a version in
+`apps/studio/package.json`, with no tag. `server` and `desktop` carry it. Each
+of their releases names the Studio version that it carries.
+
 ## Semver
 
 Every package follows [semantic versioning](https://semver.org/). `rust`,

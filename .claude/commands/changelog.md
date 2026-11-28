@@ -15,6 +15,7 @@ request title and body in step with the same set of changes.
 | Change | File |
 | ------ | ---- |
 | A package's public API, features, behavior | `packages/<pkg>/CHANGELOG.md` |
+| What a user sees or does in Studio (`apps/studio/`) | `apps/studio/CHANGELOG.md` |
 | `devices/*.yaml`, `devices/schema.yaml`, the conformance vectors | `CHANGELOG.md` |
 
 The catalog is shared, so its changelog is shared: one entry serves the three
@@ -26,8 +27,13 @@ A change to the docs, `tools/`, the CI or the repository layout gets no entry.
 It ships to nobody, its rules live in `CONTRIBUTING.md` and `docs/`, and its
 history is the git log.
 
-CI draws the same line: a pull request touching `packages/*/src/`, a `build.rs`
-or a `devices/*.yaml` fails without a changed `CHANGELOG.md`, and the
+Studio is the UI that `server` and `desktop` carry. A change to its views goes
+in its own file. The `server` file keeps the HTTP API, and the `desktop` file
+keeps the window, the installers and the menu.
+
+CI draws the same line: a pull request touching `packages/*/src/`,
+`apps/studio/src/`, `apps/desktop/src-tauri/src/`, a `build.rs` or a
+`devices/*.yaml` fails without a changed `CHANGELOG.md`, and the
 `no-changelog` label is the exception. A branch that touches none of them owes
 nothing. Say so and stop rather than inventing an entry.
 
@@ -170,6 +176,19 @@ disagree:
    `apps/desktop/src-tauri`, which takes the crates by path: run
    `cargo metadata --format-version 1 --offline > /dev/null` there. It
    records the new local version and moves no other crate.
+
+Settings in Studio shows the Studio, server, SDK and desktop versions. The
+build reads the last three from the manifests above. Studio has no tag: cut
+it when its changelog has entries above the newest heading, and a `server` or
+`desktop` cut follows. The cut is the heading in `apps/studio/CHANGELOG.md`,
+and the version in `apps/studio/package.json` and its lock file. The `studio`
+commit types give the bump. The `server` and `desktop` sections then open
+with "Carries Studio X.Y.Z", a link to that changelog. Do not touch `VERSION`
+in `crates/server/src/studio.rs`: it is the format of the settings, and it
+moves only with a row in `compat::TABLE`.
+
+A `node` cut also sets the version in `packages/node/Cargo.toml`, and in
+`packages/node/binding.cjs`, which CI compares with a fresh `napi build`.
 
 Then update the `Version` column of the index table in the root file, and run
 `tools/release-notes.sh <pkg> <pkg>-vX.Y.Z` for every package that moved.

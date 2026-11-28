@@ -328,7 +328,7 @@ jobs:
         run: |
           changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
           needs_entry=$(printf '%s\n' "$changed" \
-            | grep -E '^(packages/[^/]+/(crates/[^/]+/)?(src/|build.rs)|devices/[^/]+\.yaml)' \
+            | grep -E '^(packages/[^/]+/(crates/[^/]+/)?(src/|build.rs)|apps/studio/src/|apps/desktop/src-tauri/(src/|build.rs)|devices/[^/]+\.yaml)' \
             || true)
           if [ -z "$needs_entry" ]; then
             echo "No code or catalog change in this range."
@@ -339,8 +339,9 @@ jobs:
             exit 0
           fi
           echo "::error::this range changes code or the catalog and no CHANGELOG.md"
-          echo "A package's behavior goes in packages/<pkg>/CHANGELOG.md, the"
-          echo "catalog in the root CHANGELOG.md. Run /changelog, or label the"
+          echo "A package's behavior goes in packages/<pkg>/CHANGELOG.md, the UI"
+          echo "of Studio in apps/studio/CHANGELOG.md, the desktop app in"
+          echo "apps/desktop/CHANGELOG.md, the catalog in the root CHANGELOG.md. Run /changelog, or label the"
           echo "pull request 'no-changelog' when an entry is genuinely not owed."
           exit 1
 

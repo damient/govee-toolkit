@@ -15,9 +15,9 @@
 - [ ] A conformance vector under `tests/fixtures/golden/` for every new command,
       with its `source` saying whether the bytes come from a capture or were
       worked out from the documented layout.
-- [ ] A changelog entry for what changed — `packages/<pkg>/CHANGELOG.md` for a
-      package's behavior, the root `CHANGELOG.md` for the catalog, the docs,
-      the tooling and CI.
+- [ ] A changelog entry for what changed: `packages/<pkg>/CHANGELOG.md` for a
+      package's behavior, `apps/studio/CHANGELOG.md` for the UI of Studio,
+      the root `CHANGELOG.md` for the catalog, the docs, the tooling and CI.
 - [ ] Every commit subject is `<type>(<scope>)!: <summary>`, and every commit
       carries `Signed-off-by:` (`git commit -s`).
 - [ ] Anything not verified on hardware is left as `?` or `TODO`, not filled in
