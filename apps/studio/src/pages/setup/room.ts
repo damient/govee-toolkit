@@ -3,10 +3,8 @@ import { familyIcon } from "../../components/family/family.ts";
 import { menu } from "../../components/menu/menu.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { EDIT, TRASH, icon } from "../../components/icon/icon.ts";
+import { CLOSE, EDIT, TRASH, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
-
-const CLOSE = "M6 6l12 12M18 6L6 18";
 
 export interface RoomActions {
   /** Answer an error to show, or `null` when the name is kept. */

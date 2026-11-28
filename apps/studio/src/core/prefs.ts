@@ -28,7 +28,8 @@ export interface Server {
   os: string;
 }
 
-function local(name: string): string | null {
+/** A value that this browser keeps, or `null`. */
+export function readText(name: string): string | null {
   try {
     return localStorage.getItem(PREFIX + name);
   } catch {
@@ -44,7 +45,7 @@ function keep(name: string, value: string): void {
   }
 }
 
-let current: Prefs = { theme: local("theme") ?? "dark", language: null, advanced: false, favorites: [] };
+let current: Prefs = { theme: readText("theme") ?? "dark", language: null, advanced: false, favorites: [] };
 
 function isPrefs(value: unknown): value is Prefs {
   if (typeof value !== "object" || value === null) return false;
@@ -108,13 +109,8 @@ export async function save(change: Partial<Prefs>): Promise<void> {
 
 /** A layout choice of this screen, which stays in this browser: `fallback` when it is missing or unknown. */
 export function readLocal<T extends string>(name: string, allowed: readonly T[], fallback: T): T {
-  const value = local(name);
+  const value = readText(name);
   return allowed.find((option) => option === value) ?? fallback;
-}
-
-/** A value that this browser keeps, or `null`. */
-export function readText(name: string): string | null {
-  return local(name);
 }
 
 export function writeLocal(name: string, value: string): void {

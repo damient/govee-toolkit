@@ -67,7 +67,7 @@ const field = <T>(body: object, key: string, check: (value: unknown) => value is
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 const isNumber = (value: unknown): value is number => typeof value === "number";
 const isString = (value: unknown): value is string => typeof value === "string";
-const isColors = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => isString(item));
+export const isStrings = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => isString(item));
 
 /** A record of `GET /api/devices/{id}/status`, or of a `status` event. `null` when the device does not answer. */
 export function readStatus(body: object): Status | null {
@@ -79,7 +79,7 @@ export function readStatus(body: object): Status | null {
     kelvin: field(body, "color_temp_kelvin", isNumber),
     range: field(body, "brightness_range", isPair),
     features: features(Reflect.get(body, "features")),
-    drawing: field(body, "drawing", isColors),
+    drawing: field(body, "drawing", isStrings),
   };
 }
 

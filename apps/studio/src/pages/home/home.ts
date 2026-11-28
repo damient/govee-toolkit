@@ -1,7 +1,8 @@
 import "./home.css";
 import { ALL, type BarOptions, bar } from "./bar.ts";
 import { type Found, type Room, devices, rooms } from "../../core/api.ts";
-import { apply } from "../../core/control.ts";
+import { type Status, apply } from "../../core/control.ts";
+import { loadPresets } from "../../core/presets.ts";
 import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
 import { HomeCard } from "./card.ts";
@@ -64,7 +65,11 @@ async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
         members.map((card) => card.found.id),
         { brightness: level },
       );
-      for (const answer of answers) members.find((card) => card.found.id === answer.id)?.dimmed(answer, level);
+      for (const answer of answers) {
+        const card = members.find((member) => member.found.id === answer.id);
+        if (answer.ok) card?.dimmed(level);
+        else card?.fail(answer.error ?? "");
+      }
     }),
   );
 }
@@ -142,10 +147,12 @@ function follow(cards: HomeCard[], event: Applied): void {
       void card.read();
       continue;
     }
-    if (event.power !== undefined) card.update({ on: event.power });
-    if (event.brightness !== undefined) card.update({ brightness: event.brightness });
-    if (event.color !== undefined) card.update({ color: event.color, kelvin: 0 });
-    if (event.colorTemp !== undefined) card.update({ kelvin: event.colorTemp });
+    const change: Partial<Status> = {};
+    if (event.power !== undefined) change.on = event.power;
+    if (event.brightness !== undefined) change.brightness = event.brightness;
+    if (event.color !== undefined) Object.assign(change, { color: event.color, kelvin: 0 });
+    if (event.colorTemp !== undefined) change.kelvin = event.colorTemp;
+    if (Object.keys(change).length > 0) card.update(change);
     if (event.drawing !== undefined) card.drawn(event.drawing);
   }
 }
@@ -230,7 +237,9 @@ export function home(view: HTMLElement): void {
     if (!box.isConnected) stop();
     else if (event.kind === "applied") follow(cards, event);
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
-    else if (event.what !== "presets") load();
+    // An open light panel shows the new list through `onPresets`.
+    else if (event.what === "presets") loadPresets().catch(() => null);
+    else load();
   });
   load();
 }

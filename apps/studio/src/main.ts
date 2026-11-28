@@ -8,7 +8,7 @@ import { watchCamera } from "./core/insets.ts";
 import { type Language, explain, language, load, t, translate } from "./core/i18n.ts";
 import { mobile } from "./pages/mobile/mobile.ts";
 import { mount, type Page, type Route } from "./shell/nav.ts";
-import { load as loadPrefs, save, server } from "./core/prefs.ts";
+import { load as loadPrefs, save } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
@@ -129,8 +129,7 @@ addEventListener("studio:locale", () => {
 });
 
 addEventListener(CHECK, () => {
-  const facts = server();
-  void checkNow(facts?.desktop ?? facts?.version ?? "?");
+  void checkNow();
 });
 
 try {

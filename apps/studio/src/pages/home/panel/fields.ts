@@ -1,3 +1,4 @@
+import { clamp } from "../../../core/math.ts";
 import { element } from "../../../core/dom.ts";
 
 export interface Switch {
@@ -43,7 +44,7 @@ export function slider(
   input.type = "range";
   input.min = String(low);
   input.max = String(high);
-  input.value = String(Math.min(high, Math.max(low, level ?? high)));
+  input.value = String(clamp(level ?? high, [low, high]));
   input.addEventListener("input", () => {
     change(Number(input.value));
   });
@@ -51,7 +52,7 @@ export function slider(
   if (text !== null) row.append(element("span", "panel-label", text));
   row.append(track);
   const set = (next: number): void => {
-    input.value = String(Math.min(high, Math.max(low, next)));
+    input.value = String(clamp(next, [low, high]));
   };
   return { row, track, set };
 }

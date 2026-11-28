@@ -1,7 +1,7 @@
 import { ask } from "../../../components/modal/modal.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
-import { presets } from "../../../core/presets.ts";
+import { NAME_MAX, presets } from "../../../core/presets.ts";
 
 function defaultName(): string {
   const taken = new Set(presets().map((preset) => preset.name));
@@ -13,7 +13,7 @@ function defaultName(): string {
 function nameField(value: string): HTMLInputElement {
   const input = element("input", "panel-preset-name");
   input.value = value;
-  input.maxLength = 64;
+  input.maxLength = NAME_MAX;
   // `showModal` focuses the first button without it, and Enter then answers that button.
   input.autofocus = true;
   input.setAttribute("aria-label", t("panel.preset.name"));
