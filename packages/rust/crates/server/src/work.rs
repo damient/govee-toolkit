@@ -29,6 +29,10 @@ impl Folder {
         Some(set.unwrap_or_else(|| storage.work.clone()))
     }
 
+    pub(crate) fn storage(&self) -> Option<&Storage> {
+        self.storage.as_ref()
+    }
+
     pub(crate) fn trash(&self) -> Option<&Trash> {
         self.storage.as_ref().map(|storage| &storage.trash)
     }

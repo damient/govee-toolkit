@@ -1,29 +1,31 @@
-//! The seam between the player and `crates/stage`. The routes, the state
+//! The seam between the player and what plays: the routes, the state
 //! machine and the preview talk to [`Engine`] and [`Session`] alone.
-//! [`Unavailable`] stands in until the engine, the audio output and the
-//! streams land.
+//! `stage.rs` is the engine of the server.
 
 use std::fmt;
 use std::path::PathBuf;
+use std::sync::Arc;
 
-use govee_toolkit::DeviceId;
+use govee_toolkit_stage::{Modules, Music, RoomPixels, Scene};
 use serde::{Deserialize, Serialize};
 
-use crate::model::{Scene, Stage};
+use super::lights::LightPlan;
 
 /// What `load` reads before it gives the engine a track and a scene.
-// The engine of `crates/stage` reads every field.
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub(crate) struct Load {
+    /// The audio file. A build without the audio output does not read it.
+    #[cfg_attr(not(feature = "audio"), allow(dead_code))]
     pub(crate) audio: PathBuf,
-    /// The bytes of `music.json`.
-    pub(crate) music: Vec<u8>,
+    /// `duration` of `track.json`, in seconds. A build without the audio
+    /// output keeps the time with it.
+    #[cfg_attr(feature = "audio", allow(dead_code))]
+    pub(crate) duration: f64,
+    pub(crate) music: Arc<Music>,
     pub(crate) scene: Scene,
-    /// The devices of the room in `rooms.json`, in order.
-    pub(crate) devices: Vec<DeviceId>,
-    /// `None` when the room has no layout yet.
-    pub(crate) stage: Option<Stage>,
+    pub(crate) room: RoomPixels,
+    pub(crate) modules: Modules,
+    pub(crate) plans: Vec<LightPlan>,
 }
 
 /// Where the frames go. The preview always gets them.
@@ -65,11 +67,8 @@ pub(crate) struct Frame {
 }
 
 /// Why `load` failed.
-#[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Refusal {
-    /// This build has no engine.
-    Unavailable(String),
     /// The track, the music data or the scene does not load.
     Invalid(String),
 }
@@ -108,18 +107,6 @@ pub(crate) trait Session: Send + fmt::Debug {
     /// The faults since the last call: an effect that trapped, a stream
     /// that failed.
     fn faults(&mut self) -> Vec<Fault>;
-}
-
-/// The engine of a build without `crates/stage`: every load fails.
-#[derive(Debug, Default)]
-pub(crate) struct Unavailable;
-
-impl Engine for Unavailable {
-    fn load(&self, _: Load) -> Result<Box<dyn Session>, Refusal> {
-        Err(Refusal::Unavailable(
-            "this build of the server cannot play a scene yet".to_owned(),
-        ))
-    }
 }
 
 /// `GSF1`, `t` as f64, the pixel count as u32, then the RGB bytes. Little

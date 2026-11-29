@@ -11,6 +11,7 @@ use axum::extract::multipart::Field;
 use axum::extract::{Multipart, Path, Request, State};
 use axum::http::{StatusCode, header};
 use axum::response::IntoResponse;
+use govee_toolkit_stage::{Music, MusicData, Scene, Track};
 use serde_json::json;
 use tokio::io::AsyncWriteExt;
 use tower::ServiceExt;
@@ -18,11 +19,18 @@ use tower_http::services::ServeFile;
 
 use super::{Answer, Failure, Library, blocking, json_file};
 use crate::events;
-use crate::model::{Scene, Track, check_music};
 use crate::work::{slug, unique};
 
-/// The audio formats that the player reads.
-const AUDIO: &[&str] = &["mp3", "wav", "flac", "ogg", "m4a"];
+/// The audio formats that the player decodes. `m4a` is a format of
+/// `track.json` too, but its decoders are not under a permissive license.
+const AUDIO: &[&str] = &["mp3", "wav", "flac", "ogg"];
+
+/// Checks `music.json` and answers its duration.
+pub(crate) fn music_of(bytes: &[u8]) -> Result<Music, String> {
+    let data: MusicData =
+        serde_json::from_slice(bytes).map_err(|e| format!("`music.json` is not valid: {e}"))?;
+    Music::new(data).map_err(|e| format!("`music.json`: {e}"))
+}
 
 /// What an import read before it writes the track.
 #[derive(Debug, Default)]
@@ -84,15 +92,15 @@ async fn read(mut multipart: Multipart, dir: &FsPath) -> Result<Import, Failure>
             }
             "music" if import.music.is_none() => {
                 let bytes = field.bytes().await.map_err(invalid)?;
-                let duration = check_music(&bytes).map_err(Failure::Invalid)?;
-                import.music = Some((bytes.to_vec(), duration));
+                let music = music_of(&bytes).map_err(Failure::Invalid)?;
+                import.music = Some((bytes.to_vec(), music.duration()));
             }
             "title" => import.title = Some(field.text().await.map_err(invalid)?),
             "scene" => {
                 let bytes = field.bytes().await.map_err(invalid)?;
                 let scene: Scene = serde_json::from_slice(&bytes)
                     .map_err(|e| invalid(format!("a scene is not valid: {e}")))?;
-                scene.check().map_err(Failure::Invalid)?;
+                scene.check().map_err(invalid)?;
                 import.scenes.push(scene);
             }
             other => return Err(invalid(format!("the import does not take `{other}`"))),

@@ -8,13 +8,13 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use futures_util::StreamExt;
+use govee_toolkit_stage::Scene;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::Message;
 use tower::ServiceExt;
 
 use super::engine::{Engine, Fault, Frame, Load, Output, Refusal, Session};
-use crate::model::Scene;
 use crate::{Options, Storage, Web};
 
 /// The calls that the fake sessions saw.
@@ -48,7 +48,7 @@ impl Engine for Fake {
             duration: self.duration,
             t: 0.0,
             playing: false,
-            pixels: load.devices.len(),
+            pixels: load.room.len(),
             faults: Vec::new(),
         }))
     }
@@ -134,7 +134,17 @@ fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
         json!({ "version": 1, "title": "Song",
         "audio": "audio.mp3", "duration": duration }),
     );
-    write(&track.join("music.json"), json!({ "version": 1 }));
+    write(
+        &track.join("music.json"),
+        json!({ "version": 1, "duration": duration, "fps": 50,
+        "tempo": 120, "beats": [0.5], "downbeats": [0.5], "series": { "rms": [0, 1] } }),
+    );
+    write(
+        &dir.join("stages.json"),
+        json!({ "version": "0.1.0", "stages": [{
+        "room": "room-1", "size": [4, 4, 3],
+        "lights": [{ "device": "AA", "position": [1, 1, 1] }, { "device": "BB", "position": [2, 2, 1] }] }] }),
+    );
     write(
         &track.join("scenes/calm.json"),
         json!({ "version": 1, "name": "Calm",
@@ -155,7 +165,9 @@ fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
         storage: Some(Storage::in_dir(&dir)),
         ..Options::default()
     };
-    let app = crate::routes(&options, None, engine).unwrap().0;
+    let app = crate::routes(&options, None, move |_| engine as Arc<dyn Engine>)
+        .unwrap()
+        .0;
     (dir, app, log)
 }
 

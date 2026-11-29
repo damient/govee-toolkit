@@ -59,9 +59,9 @@ async fn a_layout_needs_its_room_and_a_valid_shape() {
     assert_eq!(status, StatusCode::NOT_FOUND);
     call(&app, "PUT", "/api/rooms", r#"{"rooms":[{"name":"A"}]}"#).await;
 
-    let mut both = layout();
-    both["lights"][1]["position"] = json!([0, 0, 0]);
-    let (status, _) = call(&app, "PUT", "/api/stages/room-1", &both.to_string()).await;
+    let mut neither = layout();
+    neither["lights"][1]["path"] = json!(null);
+    let (status, _) = call(&app, "PUT", "/api/stages/room-1", &neither.to_string()).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     let mut other = layout();
     other["room"] = json!("room-9");
@@ -74,5 +74,24 @@ async fn a_layout_needs_its_room_and_a_valid_shape() {
     assert_eq!((status, read), (StatusCode::OK, json!({ "stages": [] })));
     let (status, _) = call(&app, "DELETE", "/api/stages/room-1", "").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
+async fn the_pixels_of_a_room_follow_its_layout() {
+    let dir = folder("stages-pixels");
+    let app = app(&dir);
+    let (status, _) = call(&app, "GET", "/api/stages/room-1/pixels", "").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let rooms = json!({ "rooms": [{ "name": "A", "devices": ["AA", "BB"] }] }).to_string();
+    call(&app, "PUT", "/api/rooms", &rooms).await;
+    let layout =
+        json!({ "size": [4, 4, 3], "lights": [{ "device": "AA", "position": [1, 1, 1] }] });
+    call(&app, "PUT", "/api/stages/room-1", &layout.to_string()).await;
+    let (status, body) = call(&app, "GET", "/api/stages/room-1/pixels", "").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    // AA has no SKU in config.yaml: one pixel. BB has no placement: none.
+    assert_eq!(body["pixels"].as_array().unwrap().len(), 1);
+    assert_eq!(body["pixels"][0]["light"], "AA");
     std::fs::remove_dir_all(&dir).unwrap();
 }

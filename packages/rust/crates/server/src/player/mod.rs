@@ -5,23 +5,34 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::Duration;
 
+use govee_toolkit_stage::Scene;
 use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::sync::broadcast;
 use tokio::task::JoinHandle;
 
 use crate::events::Events;
-use crate::model::Scene;
 
+mod audio;
+#[cfg(feature = "audio")]
+mod decode;
 pub(crate) mod engine;
+mod lan;
+mod lights;
 mod routes;
+#[cfg(test)]
+mod session_tests;
+#[cfg(feature = "audio")]
+mod speaker;
+mod stage;
 #[cfg(test)]
 mod tests;
 mod ws;
 
-pub(crate) use engine::{Engine, Unavailable};
+pub(crate) use engine::Engine;
 use engine::{Fault, Frame, Output, Session, encode};
 pub(crate) use routes::{Sources, routes};
+pub(crate) use stage::{Hardware, Stage};
 
 /// 30 frames a second at most.
 const FRAME: Duration = Duration::from_micros(33_334);
@@ -191,7 +202,7 @@ impl Player {
 
     /// The live edit: renders `scene` from now, and writes nothing.
     pub(crate) fn scene(&self, scene: Scene) -> Result<Value, Refused> {
-        scene.check().map_err(Refused::Invalid)?;
+        scene.check().map_err(|e| Refused::Invalid(e.to_string()))?;
         let mut inner = self.inner();
         let room = inner.loaded.as_ref().map(|l| l.room.clone());
         let playing = inner.status == Status::Playing;

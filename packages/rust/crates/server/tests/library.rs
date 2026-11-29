@@ -98,7 +98,7 @@ async fn a_scene_is_created_copied_checked_and_moved_to_the_trash() {
     let (status, _) = call(&app, "PUT", &uri, &scene.to_string()).await;
     assert_eq!(status, StatusCode::OK);
     let (_, read) = call(&app, "GET", &uri, "").await;
-    assert_eq!(read["offset_ms"], 40);
+    assert_eq!(read["offset_ms"], 40.0);
 
     scene["layers"][0]["effect"] = json!("flame");
     let (status, _) = call(&app, "PUT", &uri, &scene.to_string()).await;

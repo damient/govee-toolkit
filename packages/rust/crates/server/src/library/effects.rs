@@ -14,7 +14,6 @@ use serde_json::json;
 
 use super::{Answer, Failure, Library, blocking};
 use crate::events;
-use crate::model::manifest;
 use crate::work::is_id;
 
 const NO_MODULE: &str = "there is no effect module with this id";
@@ -33,10 +32,10 @@ pub(crate) async fn import(
     Query(query): Query<Replace>,
     body: Bytes,
 ) -> Answer {
-    let manifest = manifest(&body).map_err(Failure::Invalid)?;
-    let id = manifest.id.clone();
     let saved = Arc::clone(&library);
-    blocking(move || {
+    let module = blocking(move || {
+        let module = saved.load(&body).map_err(Failure::Invalid)?;
+        let id = module.id().to_owned();
         let path = saved.effects()?.join(format!("{id}.wasm"));
         let _writer = saved.writer();
         if path.exists() && !query.replace {
@@ -45,12 +44,12 @@ pub(crate) async fn import(
             )));
         }
         crate::storage::write(&path, &body, false)?;
-        Ok(())
+        Ok(module)
     })
     .await?;
     let answer = (
         StatusCode::CREATED,
-        Json(json!({ "id": manifest.id, "manifest": manifest })),
+        Json(json!({ "id": module.id(), "manifest": module.manifest() })),
     );
     Ok(events::changed(answer.into_response(), vec!["library"]))
 }

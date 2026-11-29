@@ -1,21 +1,23 @@
 //! The routes of `/api/player`.
 
 use std::fs;
-use std::sync::Arc;
+use std::sync::{Arc, Arc as Shared};
 
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
+use govee_toolkit_stage::{RoomPixels, Scene};
 use serde::Deserialize;
 
 use super::engine::{Load, Refusal};
+use super::lights::plans;
 use super::{Loaded, OutputChange, Player, Refused};
 use crate::events::client;
+use crate::library::tracks::music_of;
 use crate::library::{Failure, Library, SCENE_MAX, blocking};
-use crate::model::Scene;
-use crate::{refuse, rooms, stages};
+use crate::{facts, refuse, rooms, stages};
 
 /// What `load` reads.
 #[derive(Debug, Clone)]
@@ -46,23 +48,31 @@ struct LoadBody {
 }
 
 fn read(sources: &Sources, body: &LoadBody) -> Result<Load, Failure> {
-    let (dir, track) = sources.library.track(&body.track)?;
-    let scene = sources.library.scene(&body.track, &body.scene)?;
-    let music = fs::read(dir.join("music.json"))?;
+    let library = &sources.library;
+    let (dir, track) = library.track(&body.track)?;
+    let scene = library.scene(&body.track, &body.scene)?;
+    let music = music_of(&fs::read(dir.join("music.json"))?).map_err(Failure::Invalid)?;
     let devices = sources.rooms.get().devices(&scene.room).unwrap_or_default();
     let stage = sources
         .stages
         .get()
-        .stages
-        .iter()
-        .find(|stage| stage.room == scene.room)
-        .cloned();
+        .stage(&scene.room)
+        .cloned()
+        .ok_or_else(|| {
+            Failure::Conflict(
+                "the room of the scene has no layout: place its lights first".to_owned(),
+            )
+        })?;
+    let skus = facts::skus(library.folder().storage());
+    let room = RoomPixels::build(&stage, &facts::room(&devices, &skus));
     Ok(Load {
         audio: dir.join(&track.audio),
-        music,
+        duration: track.duration,
+        music: Shared::new(music),
+        plans: plans(&scene, &room, &skus),
+        modules: library.modules()?,
         scene,
-        devices,
-        stage,
+        room,
     })
 }
 
@@ -91,9 +101,6 @@ async fn load(
     match loaded {
         Ok((Ok(session), loaded)) => {
             Json(sources.player.load(session, loaded, client(&headers))).into_response()
-        }
-        Ok((Err(Refusal::Unavailable(error)), _)) => {
-            refuse(StatusCode::SERVICE_UNAVAILABLE, &error)
         }
         Ok((Err(Refusal::Invalid(error)), _)) => refuse(StatusCode::BAD_REQUEST, &error),
         Err(failure) => failure.into_response(),

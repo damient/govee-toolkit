@@ -6,11 +6,11 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
+use govee_toolkit_stage::Scene;
 use serde_json::{Value, json};
 
 use super::{Answer, Failure, Library, NO_SCENE, blocking, json_file};
 use crate::events;
-use crate::model::Scene;
 use crate::store::NAME_MAX;
 use crate::work::{slug, unique};
 
@@ -29,7 +29,7 @@ pub(crate) async fn put(
     Path((track, id)): Path<(String, String)>,
     Json(scene): Json<Scene>,
 ) -> Answer {
-    scene.check().map_err(Failure::Invalid)?;
+    scene.check().map_err(|e| Failure::Invalid(e.to_string()))?;
     let saved = blocking(move || {
         let (dir, _) = library.track(&track)?;
         let path = Library::scene_path(&dir, &id)?;
@@ -83,7 +83,7 @@ pub(crate) async fn create(
     let (id, scene) = blocking(move || {
         let mut scene = scene_of(&library, &track, body)?;
         scene.name = scene.name.trim().chars().take(NAME_MAX).collect();
-        scene.check().map_err(Failure::Invalid)?;
+        scene.check().map_err(|e| Failure::Invalid(e.to_string()))?;
         let (dir, _) = library.track(&track)?;
         let _writer = library.writer();
         let id = unique(&slug(&scene.name, "scene"), |id| {

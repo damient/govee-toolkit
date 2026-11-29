@@ -14,9 +14,9 @@ mod devices;
 mod drawings;
 mod entries;
 mod events;
+mod facts;
 mod fault;
 mod library;
-mod model;
 mod player;
 mod presets;
 mod reset;
@@ -109,7 +109,7 @@ pub enum Web {
 /// `InvalidData` when `studio.json`, `rooms.json`, `stages.json` or
 /// `presets.json` does not parse, or the read error.
 pub fn router(options: &Options) -> io::Result<Router> {
-    Ok(routes(options, None, Arc::new(player::Unavailable))?.0)
+    Ok(routes(options, None, hardware)?.0)
 }
 
 /// The routes of Stage: the layouts, the library and the player.
@@ -127,15 +127,23 @@ fn stage(
         rooms: Arc::clone(rooms),
         stages: Arc::clone(stages),
     };
-    stages::routes(Arc::clone(stages), Arc::clone(rooms))
+    stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(folder))
         .merge(library::routes(library))
         .merge(player::routes(sources))
+}
+
+/// The engine of the player: the audio output and the lights over `lan`.
+fn hardware(sdk: &Arc<devices::Sdk>) -> Arc<dyn player::Engine> {
+    let outputs = Arc::new(player::Hardware {
+        sdk: Arc::clone(sdk),
+    });
+    Arc::new(player::Stage { outputs })
 }
 
 fn routes(
     options: &Options,
     listen: Option<SocketAddr>,
-    engine: Arc<dyn player::Engine>,
+    engine: impl FnOnce(&Arc<devices::Sdk>) -> Arc<dyn player::Engine>,
 ) -> io::Result<(Router, Arc<share::Share>)> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
@@ -146,6 +154,7 @@ fn routes(
     )?);
     let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&store)));
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
+    let engine = engine(&sdk);
     let share = Arc::new(share::Share::new(listen, Arc::clone(&store)));
     let backup = Arc::new(backup::Backup {
         storage,
@@ -242,11 +251,7 @@ fn routes(
 ///
 /// As for [`router`], or the listener error.
 pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Result<()> {
-    let (app, share) = routes(
-        options,
-        Some(listener.local_addr()?),
-        Arc::new(player::Unavailable),
-    )?;
+    let (app, share) = routes(options, Some(listener.local_addr()?), hardware)?;
     share.restore();
     listener.set_nonblocking(true)?;
     let service = app.into_make_service_with_connect_info::<SocketAddr>();

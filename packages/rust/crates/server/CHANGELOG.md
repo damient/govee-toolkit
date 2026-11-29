@@ -20,13 +20,18 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   the audio answers range requests, a scene is created, copied, replaced
   after a check and deleted, and an effect module is imported, exported and
   deleted. A deletion moves the item to the trash of the system.
-- `/api/player` and `/api/player/ws`: the routes, the state and the preview
-  of the player of Stage. A load answers 503 until the engine of Stage is
-  in the build. `/api/events` sends `player` after each change of state.
+- `/api/player` and `/api/player/ws`: the player of Stage. It renders with
+  `govee-toolkit-stage`, plays the audio on this computer (feature `audio`,
+  on by default: wav, flac, ogg, mp3), and drives the lights of the room
+  over `lan`. `/api/events` sends `player` after each change of state.
+- `GET /api/stages/{room}/pixels`: the pixels of a room.
+- `GET /api/devices` and `GET /api/scan` add `length_m`, the length of a
+  strip from its device file.
 
 ### Changed
 
 - **Breaking:** `Storage` adds `work` and `trash`.
+- On Linux, the build needs the ALSA headers for the `audio` feature.
 
 ## [0.3.0] — 2026-11-29
 

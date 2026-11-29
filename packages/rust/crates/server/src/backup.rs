@@ -17,10 +17,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::devices::Sdk;
-use crate::model::Stages;
 use crate::presets::{self, Presets};
 use crate::rooms::{self, Rooms};
 use crate::share::{Local, Share};
+use crate::stages::Layouts;
 use crate::storage::{self, Storage};
 use crate::store::{self, Checked};
 use crate::studio::{Store, Studio};
@@ -48,7 +48,7 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     presets: Option<Presets>,
     /// The content of `stages.json`. A backup without it holds no layout.
     #[serde(default)]
-    stages: Option<Stages>,
+    stages: Option<Layouts>,
 }
 
 #[derive(Debug)]
@@ -112,7 +112,7 @@ pub(crate) async fn export(
             credentials: key.map(|key| BTreeMap::from([(KEY_ENV.to_owned(), key)])),
             rooms: Some(Rooms::clone(&backup.rooms.get())),
             presets: Some(Presets::clone(&backup.presets.get())),
-            stages: Some(Stages::clone(&backup.stages.get())),
+            stages: Some(Layouts::clone(&backup.stages.get())),
         };
         serde_json::to_string_pretty(&document).map_err(storage::invalid)
     })
@@ -139,7 +139,7 @@ struct Plan {
     credentials: Option<String>,
     rooms: Option<Rooms>,
     presets: Option<Presets>,
-    stages: Option<Stages>,
+    stages: Option<Layouts>,
 }
 
 fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
@@ -180,7 +180,7 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
     };
     let rooms = document.rooms.map(Rooms::checked).transpose()?;
     let presets = document.presets.map(Presets::checked).transpose()?;
-    let stages = document.stages.map(Stages::checked).transpose()?;
+    let stages = document.stages.map(Layouts::checked).transpose()?;
     Ok(Plan {
         config: document.config,
         studio,

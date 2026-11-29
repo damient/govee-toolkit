@@ -1,17 +1,19 @@
 //! `/api/library`: the tracks, the scenes and the effect modules of the work
 //! folder. A deletion moves the item to the trash.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::SystemTime;
 use std::{fs, io};
 
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use govee_toolkit_stage::{EffectHost, EffectModule, Modules, Scene, Track};
 use serde_json::{Value, json};
 
-use crate::model::{Scene, Track, manifest};
 use crate::refuse;
 use crate::work::{Folder, discard, is_id};
 
@@ -31,6 +33,11 @@ pub(crate) struct Library {
     folder: Arc<Folder>,
     /// Held while a write picks an id and creates the item.
     writer: Mutex<()>,
+    /// One per server: it compiles every module.
+    host: EffectHost,
+    /// The modules that loaded, by path, with the time and the size of
+    /// their file. A load compiles the module, so a listing reuses it.
+    loaded: Mutex<BTreeMap<PathBuf, (SystemTime, u64, EffectModule)>>,
 }
 
 /// A refusal of a route of the work folder.
@@ -102,7 +109,45 @@ impl Library {
         Self {
             folder,
             writer: Mutex::new(()),
+            host: EffectHost::default(),
+            loaded: Mutex::new(BTreeMap::new()),
         }
+    }
+
+    /// Compiles a module and checks its manifest.
+    pub(crate) fn load(&self, wasm: &[u8]) -> Result<EffectModule, String> {
+        self.host.load(wasm).map_err(|e| e.to_string())
+    }
+
+    /// The module of a file, compiled again when the file changed.
+    fn module(&self, path: &Path) -> Result<EffectModule, String> {
+        let meta = fs::metadata(path).map_err(|e| e.to_string())?;
+        let stamp = (meta.modified().map_err(|e| e.to_string())?, meta.len());
+        let mut loaded = self.loaded.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((time, len, module)) = loaded.get(path)
+            && (*time, *len) == stamp
+        {
+            return Ok(module.clone());
+        }
+        let module = self.load(&fs::read(path).map_err(|e| e.to_string())?)?;
+        loaded.insert(path.to_owned(), (stamp.0, stamp.1, module.clone()));
+        Ok(module)
+    }
+
+    /// Every module of the work folder that loads.
+    pub(crate) fn modules(&self) -> Result<Modules, Failure> {
+        let dir = self.effects()?;
+        let mut modules = Modules::new();
+        for id in ids(&dir, Some("wasm"))? {
+            if let Ok(module) = self.module(&dir.join(format!("{id}.wasm"))) {
+                modules.insert(module);
+            }
+        }
+        Ok(modules)
+    }
+
+    pub(crate) fn folder(&self) -> &Folder {
+        &self.folder
     }
 
     pub(crate) fn writer(&self) -> MutexGuard<'_, ()> {
@@ -159,15 +204,14 @@ impl Library {
         let effects = self.effects()?;
         let effects = ids(&effects, Some("wasm"))?
             .into_iter()
-            .map(|id| {
-                let read = fs::read(effects.join(format!("{id}.wasm")))
-                    .map_err(|e| e.to_string())
-                    .and_then(|bytes| manifest(&bytes));
-                match read {
-                    Ok(manifest) => json!({ "id": id, "manifest": manifest, "error": null }),
+            .map(
+                |id| match self.module(&effects.join(format!("{id}.wasm"))) {
+                    Ok(module) => {
+                        json!({ "id": id, "manifest": module.manifest(), "error": null })
+                    }
                     Err(error) => json!({ "id": id, "manifest": null, "error": error }),
-                }
-            })
+                },
+            )
             .collect::<Vec<_>>();
         Ok(json!({ "folder": self.root()?, "tracks": tracks, "effects": effects }))
     }

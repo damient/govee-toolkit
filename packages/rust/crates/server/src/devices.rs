@@ -109,6 +109,8 @@ fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config
     let mut value = device.to_json(Some(MODE));
     if let Some(fields) = value.as_object_mut() {
         fields.insert("family".to_owned(), json!(family(govee, Some(&device.sku))));
+        let length = crate::facts::length_m(Some(&device.sku));
+        fields.insert("length_m".to_owned(), json!(length));
         let name = config.and_then(|config| config.name_for(&device.id));
         let configured = config.is_some_and(|config| config.devices.contains_key(&device.id));
         fields.insert("name".to_owned(), json!(name));
@@ -123,6 +125,7 @@ fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
         "sku": entry.sku,
         "name": entry.name,
         "family": family(govee, entry.sku.as_deref()),
+        "length_m": crate::facts::length_m(entry.sku.as_deref()),
     })
 }
 

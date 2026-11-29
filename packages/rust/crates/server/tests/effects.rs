@@ -6,28 +6,13 @@ mod support;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
-use serde_json::{Value, json};
+use serde_json::Value;
 use support::{app, call, folder, raw};
 
-/// A module with no code that carries its manifest in the custom section
-/// that the server reads. Each length fits in one byte of LEB128.
-fn module(id: &str) -> Vec<u8> {
-    let manifest = json!({ "abi": 1, "id": id, "name": "POC", "version": "1.0.0",
-        "effects": [{ "id": "flame", "name": "Flame", "kinds": ["lamp"],
-            "params": [{ "key": "by", "type": "band", "default": "bass" }] }] })
-    .to_string();
-    let name = b"govee-stage-manifest";
-    let mut payload = vec![u8::try_from(name.len()).unwrap()];
-    payload.extend_from_slice(name);
-    payload.extend_from_slice(manifest.as_bytes());
-    let mut wasm = b"\0asm\x01\0\0\0\0".to_vec();
-    let size = payload.len();
-    wasm.extend([
-        u8::try_from(size & 0x7f).unwrap() | 0x80,
-        u8::try_from(size >> 7).unwrap(),
-    ]);
-    wasm.extend(payload);
-    wasm
+/// The test module of `crates/stage`, as text: the host reads WAT too. Its
+/// module id is `test`.
+fn module() -> Vec<u8> {
+    include_bytes!("../../stage/tests/data/effects.wat").to_vec()
 }
 
 fn post(uri: &str, body: Vec<u8>) -> Request<Body> {
@@ -41,7 +26,7 @@ fn post(uri: &str, body: Vec<u8>) -> Request<Body> {
 async fn a_module_is_imported_listed_exported_and_deleted() {
     let dir = folder("effects");
     let app = app(&dir);
-    let (status, body) = raw(&app, post("/api/library/effects", module("poc"))).await;
+    let (status, body) = raw(&app, post("/api/library/effects", module())).await;
     assert_eq!(
         status,
         StatusCode::CREATED,
@@ -49,26 +34,19 @@ async fn a_module_is_imported_listed_exported_and_deleted() {
         String::from_utf8_lossy(&body)
     );
     let made: Value = serde_json::from_slice(&body).unwrap();
-    assert_eq!(made["id"], "poc");
+    assert_eq!(made["id"], "test");
 
     let (_, listed) = call(&app, "GET", "/api/library", "").await;
-    assert_eq!(listed["effects"][0]["id"], "poc");
-    assert_eq!(
-        listed["effects"][0]["manifest"]["effects"][0]["id"],
-        "flame"
-    );
+    assert_eq!(listed["effects"][0]["id"], "test");
+    assert_eq!(listed["effects"][0]["manifest"]["effects"][0]["id"], "warm");
     assert_eq!(listed["effects"][0]["error"], Value::Null);
 
-    let (status, _) = raw(&app, post("/api/library/effects", module("poc"))).await;
+    let (status, _) = raw(&app, post("/api/library/effects", module())).await;
     assert_eq!(status, StatusCode::CONFLICT);
-    let (status, _) = raw(
-        &app,
-        post("/api/library/effects?replace=true", module("poc")),
-    )
-    .await;
+    let (status, _) = raw(&app, post("/api/library/effects?replace=true", module())).await;
     assert_eq!(status, StatusCode::CREATED);
 
-    let request = Request::get("/api/library/effects/poc")
+    let request = Request::get("/api/library/effects/test")
         .body(Body::empty())
         .unwrap();
     let response = tower::ServiceExt::oneshot(app.clone(), request)
@@ -77,17 +55,17 @@ async fn a_module_is_imported_listed_exported_and_deleted() {
     assert_eq!(response.headers()[header::CONTENT_TYPE], "application/wasm");
     let (_, bytes) = raw(
         &app,
-        Request::get("/api/library/effects/poc")
+        Request::get("/api/library/effects/test")
             .body(Body::empty())
             .unwrap(),
     )
     .await;
-    assert_eq!(bytes, module("poc"));
+    assert_eq!(bytes, module());
 
-    let (status, _) = call(&app, "DELETE", "/api/library/effects/poc", "").await;
+    let (status, _) = call(&app, "DELETE", "/api/library/effects/test", "").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(dir.join("trash/poc.wasm").is_file());
-    let (status, _) = call(&app, "DELETE", "/api/library/effects/poc", "").await;
+    assert!(dir.join("trash/test.wasm").is_file());
+    let (status, _) = call(&app, "DELETE", "/api/library/effects/test", "").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -99,7 +77,7 @@ async fn a_file_without_a_manifest_is_refused() {
     for body in [
         b"not wasm".to_vec(),
         b"\0asm\x01\0\0\0".to_vec(),
-        module("Bad Id"),
+        b"(module)".to_vec(),
     ] {
         let (status, _) = raw(&app, post("/api/library/effects", body)).await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
