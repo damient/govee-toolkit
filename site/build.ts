@@ -44,7 +44,7 @@ function sources(t: T): Source[] {
       src: "devices.html",
       url: "devices/",
       nav: "devices",
-      title: t("page.devices"),
+      title: t("page.devices_title"),
       render: (template, devices) => renderIndex(template, devices, { kind: "all" }, t),
       trail: [[t("page.devices"), "devices/"]],
       description: t("page.devices_description"),
