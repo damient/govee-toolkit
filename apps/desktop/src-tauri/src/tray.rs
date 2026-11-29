@@ -107,9 +107,10 @@ fn panel(app: &App, base: &Url) -> tauri::Result<WebviewWindow> {
     .resizable(false)
     .decorations(false)
     // A window with no frame has square corners. The effect view gives the
-    // corners, the edge and the shadow of a menu. A transparent webview needs
-    // the `macos-private-api` feature.
+    // corners. A transparent webview needs the `macos-private-api` feature.
     .transparent(true)
+    // The shadow of the window draws a 1 px outline around the panel.
+    .shadow(false)
     .effects(
         EffectsBuilder::new()
             .effect(Effect::Popover)
