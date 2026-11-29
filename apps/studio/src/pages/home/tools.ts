@@ -1,5 +1,6 @@
 import { SEARCH, SUN, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
+import { fill, range } from "../../components/range/range.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
 
@@ -74,15 +75,13 @@ export function brightness(level: () => number, dim: (percent: number) => void):
   button.setAttribute("aria-expanded", "false");
   const pop = element("div", "home-bright-pop");
   pop.hidden = true;
-  const slider = element("input", "home-bright-range");
-  slider.type = "range";
+  const slider = range("home-bright-range", t("home.level"));
   slider.min = "1";
   slider.max = "100";
-  slider.setAttribute("aria-label", t("home.level"));
   const value = element("span", "home-bright-value");
   const draw = (): void => {
     value.textContent = `${slider.value}%`;
-    slider.style.setProperty("--fill", `${slider.value}%`);
+    fill(slider);
   };
   slider.addEventListener("input", () => {
     draw();
