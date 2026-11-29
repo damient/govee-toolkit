@@ -5,45 +5,29 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
-## [Unreleased]
+## [0.3.0] — 2026-11-29
 
 ### Added
 
-- A full-screen welcome shows on the first start. The logo dots play the
-  moves of the site, and a click on them plays one. In the desktop app, a
-  step starts the first scan and says how to answer the network dialog of
-  macOS or Windows. The scan tries again while the dialog is open, and a
-  fault shows a plain message, with the technical text under More details.
-  Five quick clicks on the version line of Settings show it again. On
-  macOS, a button opens the Local Network settings.
-- An error shows a plain sentence with what to do. The technical text of
-  the server goes under More details, which turns into Less details when
-  it is open. A light that refuses a change says
-  so in its own words.
-- A failed action shows in a toast at the bottom right, above the tab bar
-  on a phone. The toast names the light, and an error stays until you close
-  it. A new action on that light closes it. The cards, the light panel,
-  Setup, Settings, Mobile and the menu bar panel use it.
-- `/panel` shows power and brightness for every light: the desktop app
-  opens it from the macOS menu bar. Off comes before On, and a footer
-  reads the lights again, gives the count of connected lights and opens
-  Studio. The panel follows the appearance of macOS and shows its material
-  through the page, with text and icons in a stronger gray.
-  In the desktop app, it reads the lights when it shows, not at launch.
+- A full-screen welcome shows on the first start. In the desktop app, it runs
+  the first scan and says how to answer the network dialog of the system.
+- Five quick clicks on the version line of Settings show the welcome again.
+  On macOS, a button of the welcome opens the Local Network settings.
+- An error shows a plain sentence with what to do, and the text of the server
+  under More details. A light that refuses a change says so in its own words.
+- A failed action shows in a toast that names the light. An error toast stays
+  until you close it, or until a new action on that light.
+- `/panel` shows power and brightness for every light. The desktop app opens
+  it from the macOS menu bar, with the material of macOS behind the page.
 
 ### Changed
 
 - Every slider has the same knob, with the size of the native slider of
-  macOS and no border, on a track of the same height. A slider with its own
-  track fills it up to the knob.
-- After a scan that fails or finds nothing, the welcome and Setup scan
-  again once when the window gets the focus back, as after an answer to
-  the local network dialog of macOS. A scan sends one request: an attempt
-  while the dialog shows can make macOS ask a second time.
-- In the desktop app, when the first scan of the welcome finds nothing,
-  the welcome keeps its loading and asks for an answer to the network
-  dialog of the system. It scans again after the answer, and shows the
-  fault only if that scan fails too.
+  macOS, on a track of the same height.
+- A scan sends one request. After a scan that fails or finds nothing, the
+  welcome and Setup scan again once when the window gets the focus back.
+- In the desktop app, the welcome waits for the answer to the network dialog
+  of the system before it shows a fault.
 
 ## [0.2.0] — 2026-11-28
 
