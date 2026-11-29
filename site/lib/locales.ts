@@ -132,13 +132,18 @@ export function carriers(path: string, site: Sitemap): Locale[] {
   return langs.length < 2 ? [] : langs;
 }
 
+/** The `hreflang` of each alternate of a page and the language it points to, `x-default` last. */
+export function hreflangs(path: string, site: Sitemap): [string, Locale][] {
+  const langs = carriers(path, site);
+  if (langs.length === 0) return [];
+  return [...langs.map((locale): [string, Locale] => [locale.id, locale]), ["x-default", ENGLISH]];
+}
+
 /** The `hreflang` links of a page. */
 export function alternates(path: string, site: Sitemap): string {
-  const langs = carriers(path, site);
-  if (langs.length === 0) return "";
-  const link = (lang: string, locale: Locale) =>
-    `<link rel="alternate" hreflang="${lang}" href="${absolute(locale, path)}">`;
-  return [...langs.map((locale) => link(locale.id, locale)), link("x-default", ENGLISH)].join("\n");
+  return hreflangs(path, site)
+    .map(([lang, locale]) => `<link rel="alternate" hreflang="${lang}" href="${absolute(locale, path)}">`)
+    .join("\n");
 }
 
 // A language that lacks the page takes the closest page above it.
