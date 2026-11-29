@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml, slugify } from "./html.ts";
+import { DEVICES_DIR } from "./lastmod.ts";
 import { type Locale, type T, strings } from "./locales.ts";
 import { collectionData } from "./seo.ts";
 import type { Crumb, Device } from "./types.ts";
@@ -54,6 +55,7 @@ export function categoryPages(
   const page = (view: ListView, url: string, shown: string, title: string, description: string) => ({
     src: "devices.html",
     url,
+    sources: [DEVICES_DIR],
     nav: "devices",
     title,
     description,

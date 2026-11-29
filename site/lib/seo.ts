@@ -2,7 +2,7 @@
 
 import { SITE_URL, base, repoUrl } from "./config.ts";
 import { escapeAttr, escapeHtml, filled } from "./html.ts";
-import { ENGLISH, LOCALES, type Locale, type Sitemap, absolute, carriers, strings } from "./locales.ts";
+import { ENGLISH, LOCALES, type Locale, type Sitemap, absolute, carriers, prefix, strings } from "./locales.ts";
 import type { Crumb, Device } from "./types.ts";
 import type { Section } from "./content.ts";
 
@@ -116,8 +116,6 @@ export function robots(): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}${base}sitemap.xml\n`;
 }
 
-// No `lastmod`: the build date is the date of the build and not the date the
-// page changed, and a wrong one is worse than none.
 /** A page that sends the reader on to `to`, and that no index keeps. */
 export function redirect(to: string): string {
   const url = `${SITE_URL}${base}${to}`;
@@ -127,16 +125,34 @@ export function redirect(to: string): string {
     + `<body><p><a href="${base}${to}">${url}</a></p></body></html>\n`;
 }
 
+// The pages carry the same `x-default`: see `alternates()` in `locales.ts`.
+const xDefault = (others: Locale[]): [string, Locale][] => (others.length === 0 ? [] : [["x-default", ENGLISH]]);
+
+// The home and the pages of the main menu. Every other page keeps the default of 0.5.
+const PRIORITY: ReadonlyMap<string, string> = new Map([
+  ["", "1.0"],
+  ["dmx/", "0.9"],
+  ["sdk/", "0.9"],
+  ["devices/", "0.9"],
+  ["faq/", "0.9"],
+]);
+
 /**
  * The sitemap, from the path of every page that is indexed in each language.
- * A page that more than one language carries lists each of them.
+ * A page that more than one language carries lists each of them. `lastmod`
+ * maps a path from the site root to the date of its last change.
  */
-export function sitemapXml(site: Sitemap): string {
+export function sitemapXml(site: Sitemap, lastmod: ReadonlyMap<string, string>): string {
   const urls = LOCALES.flatMap((locale) => [...(site.get(locale.id) ?? [])].map((path) => {
-    const links = carriers(path, site)
-      .map((other) => `\n    <xhtml:link rel="alternate" hreflang="${other.id}" href="${escapeAttr(absolute(other, path))}"/>`)
+    const others = carriers(path, site);
+    const links = [...others.map((other): [string, Locale] => [other.id, other]), ...xDefault(others)]
+      .map(([lang, other]) => `\n    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeAttr(absolute(other, path))}"/>`)
       .join("");
-    return `  <url><loc>${escapeHtml(absolute(locale, path))}</loc>${links}\n  </url>`;
+    const date = lastmod.get(`${prefix(locale)}${path}`);
+    const changed = date === undefined ? "" : `\n    <lastmod>${date}</lastmod>`;
+    const value = PRIORITY.get(path);
+    const priority = value === undefined ? "" : `\n    <priority>${value}</priority>`;
+    return `  <url><loc>${escapeHtml(absolute(locale, path))}</loc>${changed}${priority}${links}\n  </url>`;
   })).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

@@ -16,8 +16,9 @@ import { type Draft, type Frame, type Page, address, emit } from "./lib/emit.ts"
 import { everyModel } from "./lib/listed.ts";
 import { faqPage } from "./lib/faq.ts";
 import { fill } from "./lib/html.ts";
+import { DEVICES_DIR, deviceSources, gitDates } from "./lib/lastmod.ts";
 import { isReference, readApi, readCatalog, readCategories, readJson } from "./lib/json.ts";
-import { ENGLISH, LOCALES, type Locale, type T, forgetStrings, strings, translate } from "./lib/locales.ts";
+import { ENGLISH, LOCALES, type Locale, type T, contentDir, forgetStrings, strings, translate } from "./lib/locales.ts";
 import { dmxBadge, modeBadges } from "./lib/mode-badge.ts";
 import { productSources } from "./lib/products.ts";
 import { publish } from "./lib/publish.ts";
@@ -46,6 +47,7 @@ function sources(t: T): Source[] {
       nav: "devices",
       title: t("page.devices_title"),
       render: (template, devices) => renderIndex(template, devices, { kind: "all" }, t),
+      sources: [DEVICES_DIR],
       trail: [[t("page.devices"), "devices/"]],
       description: t("page.devices_description"),
     },
@@ -95,7 +97,7 @@ async function main(): Promise<void> {
     await writeFile(join(out, from, "index.html"), redirect(to));
   }));
   await writeFile(join(out, "robots.txt"), robots());
-  await writeFile(join(out, "sitemap.xml"), sitemapXml(maps.site));
+  await writeFile(join(out, "sitemap.xml"), sitemapXml(maps.site, lastmods(all)));
 
   await publish(out);
   const clock = new Date().toTimeString().slice(0, 8);
@@ -166,7 +168,7 @@ function sourcePages(list: Source[], devices: Device[], locale: Locale): Promise
     const body = fill(page.render ? page.render(source, devices) : source, {
       crumbs: page.trail ? crumbs(page.trail, t) : "",
     });
-    return Object.assign({}, page, { jsonld, body });
+    return Object.assign({}, page, { jsonld, body, sources: [join(root, "src/pages", page.src), ...(page.sources ?? [])] });
   }));
 }
 
@@ -179,6 +181,7 @@ function deviceEntry(device: Device, reference: Reference, devices: Device[], lo
     title: page.title,
     description: page.description,
     klass: "is-device",
+    sources: deviceSources(device),
     ...(locale.id === ENGLISH.id ? {} : { noindex: true }),
     jsonld: [breadcrumb(page.breadcrumb, locale), deviceData(device, page, locale)],
     body: page.body,
@@ -194,6 +197,7 @@ function docPages(docs: Doc[], nav: NavEntry[], docsHome: string, locale: Locale
     title: doc.title,
     description: doc.description,
     klass: "is-doc",
+    sources: [doc.path],
     jsonld: [breadcrumb([[t("nav.docs"), docsHome], [doc.title, `docs/${doc.slug}/`]], locale)],
     body: docPage(doc, nav, t),
   }));
@@ -207,9 +211,21 @@ function refPage(reference: Reference, api: Api, nav: NavEntry[], docsHome: stri
     title: t("ref.title"),
     description: reference.intro,
     klass: "is-doc",
+    sources: [join(contentDir(locale), "reference.json")],
     jsonld: [breadcrumb([[t("nav.docs"), docsHome], [t("ref.title"), REFERENCE_URL]], locale)],
     body: referencePage(reference, api, nav, t),
   };
+}
+
+// The date of each page that git can date, by its path from the site root.
+function lastmods(pages: Page[]): Map<string, string> {
+  const dates = gitDates();
+  const found = new Map<string, string>();
+  for (const page of pages) {
+    const date = page.sources === undefined ? null : dates(page.sources);
+    if (date !== null) found.set(address(page), date);
+  }
+  return found;
 }
 
 // A page that moved keeps its old address, which a published README links to.

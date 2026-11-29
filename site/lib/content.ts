@@ -2,7 +2,7 @@
 
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { Marked, type Token, type Tokens } from "marked";
 import { codeBlock, highlight } from "./code.ts";
 import { base, repoUrl } from "./config.ts";
@@ -23,6 +23,8 @@ interface Heading {
 
 /** One documentation page, read from its Markdown file. */
 export interface Doc {
+  /** The Markdown file. */
+  path: string;
   slug: string;
   title: string;
   description: string;
@@ -44,7 +46,7 @@ export async function readDocs(locale: Locale): Promise<Doc[]> {
   const files = (await readdir(dir)).filter((f) => f.endsWith(".md"));
   const t = strings(locale);
   const docs = await Promise.all(
-    files.map(async (file) => renderDoc(file, await readFile(join(dir, file), "utf8"), t)),
+    files.map(async (file) => renderDoc(join(dir, file), await readFile(join(dir, file), "utf8"), t)),
   );
   return docs.toSorted((a, b) => a.order - b.order);
 }
@@ -56,7 +58,7 @@ export async function readDocs(locale: Locale): Promise<Doc[]> {
 export async function readPage(file: string, locale: Locale): Promise<Doc | null> {
   const path = join(contentDir(locale), file);
   if (!existsSync(path)) return null;
-  return renderDoc(file, await readFile(path, "utf8"), strings(locale));
+  return renderDoc(path, await readFile(path, "utf8"), strings(locale));
 }
 
 /** One documentation page, inside the frame every one of them shares. */
@@ -76,7 +78,8 @@ const MENU = /<!--\s*menu:\s*(.+?)\s*-->/u;
 // `{#id}` gives a translated heading the anchor of the English heading.
 const ANCHOR = /\s*\{#([\w-]+)\}/u;
 
-function renderDoc(file: string, raw: string, t: T): Doc {
+function renderDoc(path: string, raw: string, t: T): Doc {
+  const file = basename(path);
   const { meta, body } = frontMatter(raw);
   // The heading renderer fills this, so that the anchor id and the table of
   // contents id are one value.
@@ -105,6 +108,7 @@ function renderDoc(file: string, raw: string, t: T): Doc {
   });
   const html = md.parse(fill(body, { base, repo: repoUrl, ...modeBadges(), ...versionChips() }), { async: false });
   return {
+    path,
     slug: meta.slug ?? file.replace(/\.md$/u, ""),
     title: meta.title ?? file,
     description: meta.description ?? "",

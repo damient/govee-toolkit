@@ -20,6 +20,7 @@ export async function faqPage(locale: Locale) {
     title: doc.title,
     description: doc.description,
     klass: "is-faq",
+    sources: [doc.path],
     jsonld: [breadcrumb([[t("nav.faq"), "faq/"]], locale), faqData(sections(doc))],
     body: `<div class="doc-grid">
       ${menus({ here: t("faq.questions"), label: t("faq.questions"), select: links, side: links, spy: true })}
