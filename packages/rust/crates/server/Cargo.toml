@@ -39,10 +39,10 @@ clap = { version = "4", features = ["derive"] }
 dirs = "6"
 futures-util = { version = "0.3", default-features = false }
 govee-toolkit = { path = "../..", version = "1.19", default-features = false }
-govee-toolkit-stage-fx = { version = "0.1.0", path = "../stage-fx" }
 mime_guess = "2"
 # The decoders are `symphonia` (MPL-2.0): mp3, wav, flac, ogg and m4a.
 rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "wav", "flac", "vorbis", "mp4"], optional = true }
+mlua = { version = "0.12", features = ["luau", "send", "serialize"] }
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 serde_norway = "0.9"
@@ -51,7 +51,6 @@ tokio = { workspace = true, features = ["fs", "io-util", "rt-multi-thread", "sig
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["fs"] }
 trash = "5"
-wasmi = "2"
 
 [dev-dependencies]
 http-body-util = "0.1"

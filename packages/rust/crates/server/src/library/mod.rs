@@ -115,8 +115,11 @@ impl Library {
     }
 
     /// Compiles a module and checks its manifest.
-    pub(crate) fn load(&self, wasm: &[u8]) -> Result<EffectModule, String> {
-        self.host.load(wasm).map_err(|e| e.to_string())
+    pub(crate) fn load(&self, script: &[u8]) -> Result<EffectModule, String> {
+        if std::str::from_utf8(script).is_err() {
+            return Err("the script must be UTF-8 text".to_owned());
+        }
+        self.host.load(script).map_err(|e| e.to_string())
     }
 
     /// The module of a file, compiled again when the file changed.
@@ -138,8 +141,8 @@ impl Library {
     pub(crate) fn modules(&self) -> Result<Modules, Failure> {
         let dir = self.effects()?;
         let mut modules = Modules::new();
-        for id in ids(&dir, Some("wasm"))? {
-            if let Ok(module) = self.module(&dir.join(format!("{id}.wasm"))) {
+        for id in ids(&dir, Some(EFFECT))? {
+            if let Ok(module) = self.module(&dir.join(format!("{id}.{EFFECT}"))) {
                 modules.insert(module);
             }
         }
@@ -202,10 +205,10 @@ impl Library {
             .map(|id| self.track_entry(&id))
             .collect::<Vec<_>>();
         let effects = self.effects()?;
-        let effects = ids(&effects, Some("wasm"))?
+        let effects = ids(&effects, Some(EFFECT))?
             .into_iter()
             .map(
-                |id| match self.module(&effects.join(format!("{id}.wasm"))) {
+                |id| match self.module(&effects.join(format!("{id}.{EFFECT}"))) {
                     Ok(module) => {
                         json!({ "id": id, "manifest": module.manifest(), "error": null })
                     }
@@ -237,6 +240,9 @@ impl Library {
             "duration": track.duration, "scenes": scenes, "error": null })
     }
 }
+
+/// The extension of an effect script in `effects/`.
+pub(crate) const EFFECT: &str = "luau";
 
 /// The ids in `dir`, sorted: the folders, or the files with `extension`.
 /// A folder that does not exist holds none.

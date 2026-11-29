@@ -22,20 +22,34 @@ fn scene(layers: Vec<Layer>) -> Scene {
 
 #[test]
 fn reads_and_checks_the_manifest() {
-    let module = EffectHost::default().load(common::WAT.as_bytes()).unwrap();
+    let module = EffectHost::default()
+        .load(common::SCRIPT.as_bytes())
+        .unwrap();
     assert_eq!(module.id(), "test");
     assert_eq!(module.manifest().effects.len(), 6);
-    let bad = common::WAT.replace("\\\"abi\\\":1", "\\\"abi\\\":7");
+    let bad = common::SCRIPT.replace("id = \"test\"", "id = \"Test\"");
     let err = EffectHost::default().load(bad.as_bytes()).unwrap_err();
     assert!(
-        matches!(err, LoadError::Manifest(ref m) if m.contains("abi 7")),
+        matches!(err, LoadError::Manifest(ref m) if m.contains("Test")),
         "{err}"
     );
-    let err = EffectHost::default().load(b"not wasm").unwrap_err();
-    assert!(matches!(err, LoadError::Invalid(_)), "{err}");
-    let missing = common::WAT.replace("(export \"stage_manifest\")", "");
+    let err = EffectHost::default().load(b"not lua (").unwrap_err();
+    assert!(matches!(err, LoadError::Compile(_)), "{err}");
+    let err = EffectHost::default().load(b"error('boom', 0)").unwrap_err();
+    assert!(
+        matches!(err, LoadError::Run(ref m) if m.contains("boom")),
+        "{err}"
+    );
+    let missing = common::SCRIPT.replace("function warm.pixel()", "function warm.paint()");
     let err = EffectHost::default().load(missing.as_bytes()).unwrap_err();
-    assert!(matches!(err, LoadError::Export("stage_manifest")), "{err}");
+    assert!(
+        matches!(err, LoadError::Manifest(ref m) if m.contains("pixel")),
+        "{err}"
+    );
+    let err = EffectHost::default()
+        .load(b"return { id = 'x', name = 'X', version = '1', effects = { { id = 'a', name = 'A', pixel = function() return os.time() end } } }")
+        .map(|_| ());
+    assert!(err.is_ok(), "the manifest check does not run the effect");
 }
 
 #[test]
@@ -51,13 +65,13 @@ fn each_fault_stops_its_layer_alone() {
         bad,
     ];
     let limits = Limits {
-        frame_fuel: 100_000,
+        frame: std::time::Duration::from_millis(5),
         ..Limits::default()
     };
     let mut modules = govee_toolkit_server::stage::Modules::new();
     modules.insert(
         EffectHost::new(limits)
-            .load(common::WAT.as_bytes())
+            .load(common::SCRIPT.as_bytes())
             .unwrap(),
     );
     let mut engine = Engine::new(scene(layers), &common::room(), common::music(), &modules);
@@ -82,8 +96,8 @@ fn each_fault_stops_its_layer_alone() {
         "the layer that works still paints"
     );
     let faults = kinds(&engine);
-    assert!(faults.contains(&("spin".to_owned(), FaultKind::Fuel)));
-    assert!(faults.contains(&("crash".to_owned(), FaultKind::Trap)));
+    assert!(faults.contains(&("spin".to_owned(), FaultKind::Budget)));
+    assert!(faults.contains(&("crash".to_owned(), FaultKind::Error)));
     engine.seek(0.0);
     engine.render(0.5);
     assert_eq!(

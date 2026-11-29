@@ -12,7 +12,7 @@ use axum::response::IntoResponse;
 use serde::Deserialize;
 use serde_json::json;
 
-use super::{Answer, Failure, Library, blocking};
+use super::{Answer, EFFECT, Failure, Library, blocking};
 use crate::events;
 use crate::work::is_id;
 
@@ -26,7 +26,7 @@ pub(crate) struct Replace {
     replace: bool,
 }
 
-/// The body is the `.wasm` file.
+/// The body is the text of the `.luau` script.
 pub(crate) async fn import(
     State(library): State<Arc<Library>>,
     Query(query): Query<Replace>,
@@ -36,7 +36,7 @@ pub(crate) async fn import(
     let module = blocking(move || {
         let module = saved.load(&body).map_err(Failure::Invalid)?;
         let id = module.id().to_owned();
-        let path = saved.effects()?.join(format!("{id}.wasm"));
+        let path = saved.effects()?.join(format!("{id}.{EFFECT}"));
         let _writer = saved.writer();
         if path.exists() && !query.replace {
             return Err(Failure::Conflict(format!(
@@ -58,7 +58,7 @@ fn module_path(library: &Library, id: &str) -> Result<std::path::PathBuf, Failur
     if !is_id(id) {
         return Err(Failure::NotFound(NO_MODULE));
     }
-    let path = library.effects()?.join(format!("{id}.wasm"));
+    let path = library.effects()?.join(format!("{id}.{EFFECT}"));
     if path.is_file() {
         Ok(path)
     } else {
@@ -67,10 +67,10 @@ fn module_path(library: &Library, id: &str) -> Result<std::path::PathBuf, Failur
 }
 
 pub(crate) async fn export(State(library): State<Arc<Library>>, Path(id): Path<String>) -> Answer {
-    let name = format!("attachment; filename=\"{id}.wasm\"");
+    let name = format!("attachment; filename=\"{id}.{EFFECT}\"");
     let bytes = blocking(move || Ok(fs::read(module_path(&library, &id)?)?)).await?;
     let headers = [
-        (header::CONTENT_TYPE, "application/wasm".to_owned()),
+        (header::CONTENT_TYPE, "text/plain; charset=utf-8".to_owned()),
         (header::CONTENT_DISPOSITION, name),
     ];
     Ok((headers, bytes).into_response())

@@ -2,9 +2,10 @@
 
 use std::collections::BTreeMap;
 
-use govee_toolkit_stage_fx::{Band, Kind};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+
+use crate::stage::fx::{Band, Kind};
 
 /// The palette of a scene that gives none.
 pub const DEFAULT_STOPS: [&str; 3] = ["#ff2a6d", "#7b2cff", "#05d9e8"];

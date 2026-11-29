@@ -8,8 +8,6 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::abi::ABI;
-
 /// The kind of a pixel, from the fixture that holds it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -22,30 +20,6 @@ pub enum Kind {
     Strip,
     /// Any other light: its pixels all sit at its position.
     Point,
-}
-
-impl Kind {
-    /// The code of the kind in a pixel record: 0 to 3, in declaration order.
-    #[must_use]
-    pub fn code(self) -> u32 {
-        match self {
-            Self::Bulb => 0,
-            Self::Lamp => 1,
-            Self::Strip => 2,
-            Self::Point => 3,
-        }
-    }
-
-    /// The kind of a code. An unknown code reads as [`Kind::Point`].
-    #[must_use]
-    pub fn from_code(code: u32) -> Self {
-        match code {
-            0 => Self::Bulb,
-            1 => Self::Lamp,
-            2 => Self::Strip,
-            _ => Self::Point,
-        }
-    }
 }
 
 /// A band of the `series` of the music data.
@@ -242,7 +216,7 @@ impl ParamSpec {
     ///
     /// A sentence that says what is wrong with the value.
     pub fn check(&self, v: &Value) -> Result<(), String> {
-        crate::check::value(self, v)
+        super::check::value(self, v)
     }
 }
 
@@ -288,12 +262,10 @@ impl EffectManifest {
     }
 }
 
-/// The manifest of a module, which the `stage_manifest` export returns as
-/// JSON.
+/// The manifest of a module: the table that its script returns, without
+/// the functions.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Manifest {
-    /// The version of the ABI. The host refuses a value that it does not know.
-    pub abi: u32,
     /// The module id: lowercase ASCII letters, digits and `-`, 1 to 64.
     pub id: String,
     /// The name that the Library shows.
@@ -311,7 +283,7 @@ impl Manifest {
         self.effects.iter().find(|e| e.id == id)
     }
 
-    /// Checks the manifest: the ABI, the ids, the parameters and their
+    /// Checks the manifest: the ids, the parameters and their
     /// defaults.
     ///
     /// # Errors
@@ -319,12 +291,6 @@ impl Manifest {
     /// The first problem that it finds.
     pub fn check(&self) -> Result<(), ManifestError> {
         let fail = |s: String| Err(ManifestError(s));
-        if self.abi != ABI {
-            return fail(format!(
-                "abi {} is unknown, this host reads abi {ABI}",
-                self.abi
-            ));
-        }
         if !is_id(&self.id) {
             return fail(format!("module id {:?} is not a valid id", self.id));
         }

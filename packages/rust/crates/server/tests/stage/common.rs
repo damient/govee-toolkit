@@ -8,7 +8,7 @@ use govee_toolkit_server::stage::{
     DeviceFacts, EffectHost, Modules, Music, Placement, RoomLight, RoomPixels, Scene, Stage,
 };
 
-pub(crate) const WAT: &str = include_str!("data/effects.wat");
+pub(crate) const SCRIPT: &str = include_str!("data/effects.luau");
 pub(crate) const MUSIC: &str = include_str!("data/music.json");
 pub(crate) const SCENE: &str = include_str!("data/scene.json");
 
@@ -22,7 +22,7 @@ pub(crate) fn scene() -> Scene {
 
 pub(crate) fn modules() -> Modules {
     let mut m = Modules::new();
-    m.insert(EffectHost::default().load(WAT.as_bytes()).unwrap());
+    m.insert(EffectHost::default().load(SCRIPT.as_bytes()).unwrap());
     m
 }
 

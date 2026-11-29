@@ -3,9 +3,8 @@
 Changes to `govee-toolkit`, the crate published to crates.io from
 `packages/rust`. `govee-toolkit-sim` and `xtask` are
 workspace crates with `publish = false`, and the same entries cover them.
-`govee-toolkit-cli` and `govee-toolkit-stage-fx` release apart, and each keeps
-its own changelog: [cli](crates/cli/CHANGELOG.md),
-[stage-fx](crates/stage-fx/CHANGELOG.md). The policy is
+`govee-toolkit-cli` releases apart, and keeps its own changelog:
+[cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ## [1.19.1] — 2026-11-29

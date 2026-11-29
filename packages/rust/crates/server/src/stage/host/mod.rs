@@ -1,92 +1,67 @@
-//! The effect host: loads a module on `wasmi`, checks its manifest, and runs
-//! one instance per layer.
+//! The effect host: compiles a Luau script, checks its manifest, and runs one
+//! virtual machine per layer.
 
-mod imports;
+mod globals;
 mod instance;
 mod params;
+mod vm;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use std::time::Duration;
 
-use govee_toolkit_stage_fx::Manifest;
-use govee_toolkit_stage_fx::abi::unpack;
 pub(crate) use instance::{Fx, FxError};
+use mlua::{LuaSerdeExt, Table, Value};
 pub use params::resolve_params;
-use wasmi::{Config, Engine as Wasm, Linker, Module, Store};
 
-use crate::stage::music::Music;
+use crate::stage::fx::Manifest;
 
 /// The budgets of an effect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
-    /// The fuel of `stage_create` and of `stage_manifest`. One unit is about
-    /// one instruction.
-    pub create_fuel: u64,
-    /// The fuel of one `stage_frame`.
-    pub frame_fuel: u64,
-    /// The largest linear memory of one instance, in bytes.
+    /// The time of the run of the script and of one `create`.
+    pub create: Duration,
+    /// The time of one frame of one layer: `frame` and every `pixel`.
+    pub frame: Duration,
+    /// The memory of one virtual machine, in bytes.
     pub memory: usize,
 }
 
 impl Default for Limits {
     fn default() -> Self {
         Self {
-            create_fuel: 500_000_000,
-            frame_fuel: 50_000_000,
+            create: Duration::from_secs(1),
+            frame: Duration::from_millis(20),
             memory: 64 << 20,
         }
     }
 }
 
-/// A fault of a module at its load.
+/// A fault of a script at its load.
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
-    /// The bytes are not a valid WebAssembly module.
-    #[error("the file is not a valid WebAssembly module: {0}")]
-    Invalid(String),
-    /// The module lacks an export of the ABI, or has the wrong signature.
-    #[error("the module lacks the export {0}, or its signature is wrong")]
-    Export(&'static str),
-    /// The module imports something that the host does not give.
-    #[error("the module needs something that the host does not give: {0}")]
-    Instantiate(String),
-    /// `stage_manifest` trapped, or ran out of fuel.
-    #[error("the module failed to give its manifest: {0}")]
-    Trap(String),
-    /// The manifest is not valid JSON, or fails its check.
+    /// The text is not valid Luau.
+    #[error("the script does not compile: {0}")]
+    Compile(String),
+    /// The script failed, or ran out of time, when it ran.
+    #[error("the script failed: {0}")]
+    Run(String),
+    /// The script returns no valid manifest.
     #[error("the manifest is wrong: {0}")]
     Manifest(String),
 }
 
-/// The host of the effect modules. One per server: it holds the `wasmi`
-/// engine that compiles every module.
-#[derive(Debug, Clone)]
+/// The host of the effect scripts. It holds the budgets.
+#[derive(Debug, Clone, Default)]
 pub struct EffectHost {
-    wasm: Wasm,
     limits: Limits,
-}
-
-impl Default for EffectHost {
-    fn default() -> Self {
-        Self::new(Limits::default())
-    }
-}
-
-pub(crate) struct HostState {
-    pub(crate) music: Option<Arc<Music>>,
-    limits: wasmi::StoreLimits,
 }
 
 impl EffectHost {
     /// A host with these budgets.
     #[must_use]
     pub fn new(limits: Limits) -> Self {
-        let mut config = Config::default();
-        config.consume_fuel(true);
-        Self {
-            wasm: Wasm::new(&config),
-            limits,
-        }
+        Self { limits }
     }
 
     /// The budgets of the host.
@@ -95,59 +70,53 @@ impl EffectHost {
         self.limits
     }
 
-    /// Compiles a module, reads its manifest and checks it.
+    /// Compiles a script, runs it once, and checks the manifest that it
+    /// returns.
     ///
     /// # Errors
     ///
     /// A [`LoadError`] that says which step failed.
-    pub fn load(&self, wasm: &[u8]) -> Result<EffectModule, LoadError> {
-        let module =
-            Module::new(&self.wasm, wasm).map_err(|e| LoadError::Invalid(e.to_string()))?;
-        let module = EffectModule {
-            manifest: Manifest {
-                abi: 0,
-                id: String::new(),
-                name: String::new(),
-                version: String::new(),
-                effects: Vec::new(),
-            },
-            module,
-            host: self.clone(),
-        };
-        let mut store = module.store(None);
-        let instance = module.instantiate(&mut store)?;
-        store
-            .set_fuel(self.limits.create_fuel)
-            .map_err(|e| LoadError::Trap(e.to_string()))?;
-        let call = instance
-            .get_typed_func::<(), u64>(&store, "stage_manifest")
-            .map_err(|_| LoadError::Export("stage_manifest"))?;
-        let packed = call
-            .call(&mut store, ())
-            .map_err(|e| LoadError::Trap(e.to_string()))?;
-        let memory = instance
-            .get_memory(&store, "memory")
-            .ok_or(LoadError::Export("memory"))?;
-        let (ptr, len) = unpack(packed);
-        let bytes = memory
-            .data(&store)
-            .get(ptr as usize..ptr as usize + len as usize)
-            .ok_or_else(|| LoadError::Manifest("its place is outside the memory".to_owned()))?;
-        let manifest: Manifest =
-            serde_json::from_slice(bytes).map_err(|e| LoadError::Manifest(e.to_string()))?;
-        manifest
-            .check()
-            .map_err(|e| LoadError::Manifest(e.to_string()))?;
-        Ok(EffectModule { manifest, ..module })
+    pub fn load(&self, source: &[u8]) -> Result<EffectModule, LoadError> {
+        let bytecode = vm::compile(source)?;
+        let lua = vm::new(self.limits, None).map_err(|e| LoadError::Run(e.to_string()))?;
+        let module = vm::run(&lua, &bytecode, self.limits.create)?;
+        let manifest = manifest(&lua, &module)?;
+        Ok(EffectModule {
+            manifest,
+            bytecode: Arc::from(bytecode),
+            limits: self.limits,
+        })
     }
 }
 
-/// A compiled module and its checked manifest.
+/// Reads the manifest from the table of a script: every key but the
+/// functions. Each effect must have a `pixel` function.
+fn manifest(lua: &mlua::Lua, module: &Table) -> Result<Manifest, LoadError> {
+    let fail = |e: &dyn std::fmt::Display| LoadError::Manifest(e.to_string());
+    let options = mlua::serde::de::Options::new().deny_unsupported_types(false);
+    let manifest: Manifest = lua
+        .from_value_with(Value::Table(module.clone()), options)
+        .map_err(|e| fail(&e))?;
+    manifest.check().map_err(|e| fail(&e))?;
+    let effects: Table = module.get("effects").map_err(|e| fail(&e))?;
+    for (i, effect) in manifest.effects.iter().enumerate() {
+        let table: Table = effects.get(i + 1).map_err(|e| fail(&e))?;
+        if !matches!(table.get::<Value>("pixel"), Ok(Value::Function(_))) {
+            return Err(LoadError::Manifest(format!(
+                "the effect {} has no pixel function",
+                effect.id
+            )));
+        }
+    }
+    Ok(manifest)
+}
+
+/// A compiled script and its checked manifest.
 #[derive(Debug, Clone)]
 pub struct EffectModule {
     manifest: Manifest,
-    module: Module,
-    host: EffectHost,
+    bytecode: Arc<[u8]>,
+    limits: Limits,
 }
 
 impl EffectModule {
@@ -161,30 +130,6 @@ impl EffectModule {
     #[must_use]
     pub fn id(&self) -> &str {
         &self.manifest.id
-    }
-
-    pub(crate) fn limits(&self) -> Limits {
-        self.host.limits
-    }
-
-    pub(crate) fn store(&self, music: Option<Arc<Music>>) -> Store<HostState> {
-        let limits = wasmi::StoreLimitsBuilder::new()
-            .memory_size(self.host.limits.memory)
-            .build();
-        let mut store = Store::new(&self.host.wasm, HostState { music, limits });
-        store.limiter(|s| &mut s.limits);
-        store
-    }
-
-    pub(crate) fn instantiate(
-        &self,
-        store: &mut Store<HostState>,
-    ) -> Result<wasmi::Instance, LoadError> {
-        let mut linker = Linker::<HostState>::new(&self.host.wasm);
-        imports::define(&mut linker).map_err(|e| LoadError::Instantiate(e.to_string()))?;
-        linker
-            .instantiate_and_start(store, &self.module)
-            .map_err(|e| LoadError::Instantiate(e.to_string()))
     }
 }
 

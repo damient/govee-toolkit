@@ -1,160 +1,218 @@
-//! One instance of an effect: its own store, its own memory, one handle.
+//! One instance of an effect: its own virtual machine, for one layer.
 //!
-//! One instance per layer keeps a trap in one layer away from the others.
+//! One machine per layer keeps a fault in one layer away from the others.
 
 use std::sync::Arc;
 
-use govee_toolkit_stage_fx::abi::unpack;
-use wasmi::{Instance, Memory, Store, TrapCode, TypedFunc};
+use mlua::{Function, Lua, LuaSerdeExt, MultiValue, Table, Value};
+use serde_json::{Map, Value as Json};
 
-use super::{EffectModule, HostState};
+use super::{EffectModule, Limits, vm};
+use crate::stage::fx::{Band, Context, FrameState, Grid, Kind, Palette, Pixel};
 use crate::stage::music::Music;
 
 /// Why an instance stopped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum FxError {
-    /// `stage_create` refused, with the text of `stage_error`.
+    /// `create` raised an error, with its text.
     Create(String),
-    /// The call ran out of fuel.
-    Fuel,
-    /// The call trapped, or broke the ABI.
-    Trap(String),
+    /// The call ran out of time.
+    Budget,
+    /// The script raised an error, or answered a wrong value.
+    Error(String),
 }
 
 pub(crate) struct Fx {
-    store: Store<HostState>,
-    memory: Memory,
-    inbox: TypedFunc<u32, u32>,
-    frame: TypedFunc<(u32, u32), i32>,
-    output: TypedFunc<u32, u32>,
-    handle: u32,
-    pixels: usize,
-    fuel: u64,
+    lua: Lua,
+    state: Value,
+    ctx: Value,
+    frame: Option<Function>,
+    pixel: Function,
+    frame_table: Table,
+    pixels: Vec<Table>,
+    limits: Limits,
 }
 
 impl std::fmt::Debug for Fx {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Fx")
-            .field("handle", &self.handle)
-            .field("pixels", &self.pixels)
+            .field("pixels", &self.pixels.len())
             .finish_non_exhaustive()
     }
 }
 
-fn trap(e: &wasmi::Error) -> FxError {
-    if e.as_trap_code() == Some(TrapCode::OutOfFuel) {
-        FxError::Fuel
-    } else {
-        FxError::Trap(e.to_string())
+/// The first line of an error of Luau, without its traceback.
+fn text(e: &mlua::Error) -> String {
+    let full = match e {
+        mlua::Error::CallbackError { cause, .. } => return text(cause),
+        mlua::Error::RuntimeError(m) => m.clone(),
+        other => other.to_string(),
+    };
+    full.lines().next().unwrap_or_default().to_owned()
+}
+
+fn fault(e: Option<mlua::Error>) -> FxError {
+    e.map_or(FxError::Budget, |e| FxError::Error(text(&e)))
+}
+
+fn kind(k: Kind) -> &'static str {
+    match k {
+        Kind::Bulb => "bulb",
+        Kind::Lamp => "lamp",
+        Kind::Strip => "strip",
+        Kind::Point => "point",
     }
 }
 
-fn func<P: wasmi::WasmParams, R: wasmi::WasmResults>(
-    instance: Instance,
-    store: &Store<HostState>,
-    name: &'static str,
-) -> Result<TypedFunc<P, R>, FxError> {
-    instance
-        .get_typed_func(store, name)
-        .map_err(|_| FxError::Trap(format!("the module lacks the export {name}")))
+fn pixel(lua: &Lua, p: &Pixel) -> mlua::Result<Table> {
+    let t = lua.create_table_with_capacity(0, 11)?;
+    t.raw_set("x", p.pos[0])?;
+    t.raw_set("y", p.pos[1])?;
+    t.raw_set("z", p.pos[2])?;
+    t.raw_set("u", p.u)?;
+    t.raw_set("h", p.h)?;
+    t.raw_set("angle", p.angle)?;
+    t.raw_set("ring", p.ring)?;
+    t.raw_set("col", p.col)?;
+    t.raw_set("kind", kind(p.kind))?;
+    t.raw_set("light", p.light + 1)?;
+    t.raw_set("seed", p.seed)?;
+    t.set_readonly(true);
+    Ok(t)
+}
+
+fn grid(lua: &Lua, g: Grid) -> mlua::Result<Table> {
+    let t = lua.create_table_with_capacity(0, 3)?;
+    t.raw_set("index", g.index)?;
+    t.raw_set("phase", g.phase)?;
+    t.raw_set("total", g.total)?;
+    Ok(t)
+}
+
+/// Reads the answer of `pixel`: nil, a table `{ r, g, b }`, or 3 numbers.
+fn color(ret: &MultiValue) -> Result<Option<[f32; 3]>, String> {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+    let number = |v: Option<Value>| match v {
+        Some(Value::Number(n)) => Some(n as f32),
+        Some(Value::Integer(n)) => Some(n as f32),
+        _ => None,
+    };
+    let three: [Option<Value>; 3] = match ret.front() {
+        None | Some(Value::Nil) => return Ok(None),
+        Some(Value::Table(table)) => [1, 2, 3].map(|i| table.raw_get(i).ok()),
+        Some(_) => [0, 1, 2].map(|i| ret.get(i).cloned()),
+    };
+    match three.map(number) {
+        [Some(red), Some(green), Some(blue)] => Ok(Some([red, green, blue])),
+        _ => Err("pixel must answer { r, g, b }, 3 numbers or nil".to_owned()),
+    }
 }
 
 impl Fx {
-    /// Instantiates the module and creates effect `effect` from a request:
-    /// the params JSON, the context JSON, then `pixels` pixel records.
+    /// Runs the script in a new machine and creates the effect at index
+    /// `effect` of its manifest for these pixels.
     pub(crate) fn new(
         module: &EffectModule,
         music: Arc<Music>,
-        effect: u32,
-        request: &[u8],
-        (params_len, ctx_len, pixels): (u32, u32, u32),
+        effect: usize,
+        params: &Map<String, Json>,
+        ctx: &Context,
+        pixels: &[Pixel],
     ) -> Result<Self, FxError> {
-        let mut store = module.store(Some(music));
-        let instance = module
-            .instantiate(&mut store)
-            .map_err(|e| FxError::Trap(e.to_string()))?;
-        let memory = instance
-            .get_memory(&store, "memory")
-            .ok_or_else(|| FxError::Trap("the module exports no memory".to_owned()))?;
-        let inbox = func::<u32, u32>(instance, &store, "stage_inbox")?;
-        let create = func::<(u32, u32, u32, u32), i32>(instance, &store, "stage_create")?;
-        let error = func::<(), u64>(instance, &store, "stage_error")?;
-        let limits = module.limits();
-        let mut fx = Self {
-            frame: func(instance, &store, "stage_frame")?,
-            output: func(instance, &store, "stage_output")?,
-            store,
-            memory,
-            inbox,
-            handle: 0,
-            pixels: pixels as usize,
-            fuel: limits.frame_fuel,
-        };
-        fx.store
-            .set_fuel(limits.create_fuel)
-            .map_err(|e| trap(&e))?;
-        fx.send(request)?;
-        let handle = create
-            .call(&mut fx.store, (effect, params_len, ctx_len, pixels))
-            .map_err(|e| trap(&e))?;
-        let Ok(h) = u32::try_from(handle) else {
-            let (ptr, len) = unpack(error.call(&mut fx.store, ()).map_err(|e| trap(&e))?);
-            let text = fx
-                .memory
-                .data(&fx.store)
-                .get(ptr as usize..ptr as usize + len as usize)
-                .map(|b| String::from_utf8_lossy(b).into_owned())
-                .unwrap_or_default();
-            return Err(FxError::Create(text));
-        };
-        fx.handle = h;
-        Ok(fx)
-    }
-
-    /// Writes `bytes` into the inbox of the guest.
-    fn send(&mut self, bytes: &[u8]) -> Result<u32, FxError> {
-        let len = u32::try_from(bytes.len())
-            .map_err(|_| FxError::Trap("the request is too large".to_owned()))?;
-        let ptr = self
-            .inbox
-            .call(&mut self.store, len)
-            .map_err(|e| trap(&e))?;
-        self.memory
-            .write(&mut self.store, ptr as usize, bytes)
-            .map_err(|_| FxError::Trap("the inbox is outside the memory".to_owned()))?;
-        Ok(len)
-    }
-
-    /// Runs one frame from an encoded frame state. Fills `out` with
-    /// `r, g, b, w` per pixel, and returns the alpha of the effect.
-    pub(crate) fn frame(&mut self, state: &[u8], out: &mut Vec<f32>) -> Result<f32, FxError> {
-        self.store.set_fuel(self.fuel).map_err(|e| trap(&e))?;
-        let len = self.send(state)?;
-        let rc = self
-            .frame
-            .call(&mut self.store, (self.handle, len))
-            .map_err(|e| trap(&e))?;
-        if rc < 0 {
-            return Err(FxError::Trap(format!("stage_frame returned {rc}")));
-        }
-        let ptr = self
-            .output
-            .call(&mut self.store, self.handle)
-            .map_err(|e| trap(&e))? as usize;
-        let size = 4 * (1 + 4 * self.pixels);
-        let bytes = self
-            .memory
-            .data(&self.store)
-            .get(ptr..ptr + size)
-            .ok_or_else(|| FxError::Trap("the output is outside the memory".to_owned()))?;
-        let mut floats = bytes
-            .as_chunks::<4>()
-            .0
+        let limits = module.limits;
+        let error = |e: &dyn std::fmt::Display| FxError::Error(e.to_string());
+        let lua = vm::new(limits, Some(music)).map_err(|e| error(&e))?;
+        lua.set_app_data(Palette::default());
+        let table = vm::run(&lua, &module.bytecode, limits.create).map_err(|e| error(&e))?;
+        let effects: Table = table.get("effects").map_err(|e| error(&e))?;
+        let fx: Table = effects.get(effect + 1).map_err(|e| error(&e))?;
+        let pixel_fn: Function = fx.get("pixel").map_err(|e| error(&e))?;
+        let frame: Option<Function> = fx.get("frame").map_err(|e| error(&e))?;
+        let create: Option<Function> = fx.get("create").map_err(|e| error(&e))?;
+        let options = mlua::serde::ser::Options::new()
+            .serialize_none_to_null(false)
+            .serialize_unit_to_null(false);
+        let params = lua.to_value_with(params, options).map_err(|e| error(&e))?;
+        let ctx = lua.to_value_with(ctx, options).map_err(|e| error(&e))?;
+        let tables = pixels
             .iter()
-            .map(|b| f32::from_le_bytes(*b));
-        let alpha = floats.next().unwrap_or(0.0);
+            .map(|p| pixel(&lua, p))
+            .collect::<mlua::Result<Vec<_>>>()
+            .map_err(|e| error(&e))?;
+        let list = lua
+            .create_sequence_from(tables.iter().cloned())
+            .map_err(|e| error(&e))?;
+        let state = match create {
+            Some(create) => vm::within(&lua, limits.create, || {
+                create.call::<Value>((params.clone(), ctx.clone(), list))
+            })
+            .map_err(|e| e.map_or(FxError::Budget, |e| FxError::Create(text(&e))))?,
+            None => params,
+        };
+        let frame_table = lua.create_table().map_err(|e| error(&e))?;
+        Ok(Self {
+            lua,
+            state,
+            ctx,
+            frame,
+            pixel: pixel_fn,
+            frame_table,
+            pixels: tables,
+            limits,
+        })
+    }
+
+    fn fill(&self, s: &FrameState) -> mlua::Result<()> {
+        let f = &self.frame_table;
+        f.raw_set("t", s.t)?;
+        f.raw_set("dt", s.dt)?;
+        f.raw_set("period", s.period)?;
+        f.raw_set("tempo", s.tempo)?;
+        let bands = self.lua.create_table_with_capacity(0, 8)?;
+        for b in Band::ALL {
+            bands.raw_set(b.name(), s.bands.get(b))?;
+        }
+        f.raw_set("bands", bands)?;
+        f.raw_set("beat", grid(&self.lua, s.beat)?)?;
+        f.raw_set("bar", grid(&self.lua, s.bar)?)?;
+        f.raw_set("chroma", self.lua.create_sequence_from(s.chroma)?)?;
+        f.raw_set(
+            "spectrum",
+            self.lua.create_sequence_from(s.spectrum.iter().copied())?,
+        )
+    }
+
+    /// Runs one frame. Fills `out` with `r, g, b, w` per pixel, `w` 0 for a
+    /// pixel that the effect leaves, and returns the alpha of the effect.
+    pub(crate) fn frame(&mut self, state: &FrameState, out: &mut Vec<f32>) -> Result<f32, FxError> {
+        if let Some(mut palette) = self.lua.app_data_mut::<Palette>() {
+            palette.update(&state.palette);
+        }
+        self.fill(state).map_err(|e| FxError::Error(text(&e)))?;
         out.clear();
-        out.extend(floats);
-        Ok(alpha)
+        let lua = &self.lua;
+        vm::within(lua, self.limits.frame, || {
+            let alpha = match &self.frame {
+                Some(frame) => {
+                    frame.call::<Option<f32>>((&self.state, &self.frame_table, &self.ctx))?
+                }
+                None => None,
+            }
+            .unwrap_or(1.0);
+            if alpha.is_nan() || alpha <= 0.0 {
+                return Ok(0.0);
+            }
+            for px in &self.pixels {
+                let ret: MultiValue =
+                    self.pixel
+                        .call((&self.state, px, &self.frame_table, &self.ctx))?;
+                match color(&ret).map_err(mlua::Error::runtime)? {
+                    Some([r, g, b]) => out.extend([r, g, b, 1.0]),
+                    None => out.extend([0.0; 4]),
+                }
+            }
+            Ok(alpha)
+        })
+        .map_err(fault)
     }
 }

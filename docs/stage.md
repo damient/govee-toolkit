@@ -14,7 +14,7 @@ Studio is a viewer and a manual editor. Studio does not analyse audio and
 does not compose a scene. An external tool makes the music data and the first
 version of a scene. Studio imports the result.
 
-Studio ships no effect. The user imports each effect as a WebAssembly module.
+Studio ships no effect. The user imports each effect as a Luau script.
 
 ## Parts
 
@@ -24,17 +24,14 @@ apps/studio  Library page, Stage page (Layout, Scene)
 crates/server  work folder, /api/stages, /api/library, /api/player
      │          plays the audio, drives the streams over lan
      │          src/stage/: scene model, room pixels, music data,
-     │          compositing, effect host (wasmi). No I/O: the routes give
-     │          it bytes and times.
-crates/stage-fx  the guest SDK: an effect crate compiles to wasm32 with it
+     │          compositing, effect host (Luau, through mlua). No I/O:
+     │          the routes give it bytes and times.
 ```
 
 The scene engine is the `stage` module of `crates/server`, and its API is
-not stable. `crates/stage-fx` is published as `govee-toolkit-stage-fx`. An
-effect author builds against it outside the repository, and the effect
-modules go in the work folder, never in the repository. The server crate
-cannot be that SDK: it does not compile to `wasm32`. Neither crate holds
-protocol logic. The server sends frames through `SegmentStream` and the facade of
+not stable. An effect is a Luau script in the work folder, never in the
+repository. The server compiles it in memory when it loads, and needs no
+toolchain. The engine holds no protocol logic. The server sends frames through `SegmentStream` and the facade of
 `govee-toolkit`.
 
 The server decodes mp3, wav, flac, ogg and m4a with `symphonia`. It carries
@@ -66,7 +63,7 @@ folder at the first write. A backup does not carry the work folder.
     audio.<ext>           mp3, wav, flac, ogg or m4a
     music.json
     scenes/<scene id>.json
-  effects/<module id>.wasm
+  effects/<module id>.luau
 ```
 
 An id is lowercase ASCII letters, digits and `-`, 1 to 64 characters. The
@@ -240,35 +237,31 @@ The engine holds the state of its effects. A seek backward recreates them.
 
 ## Effects
 
-An effect module is a `.wasm` file built against `crates/stage-fx`. One module
-holds one or more effects. The host is `wasmi`. The host gives each call a
-fuel budget and each module a memory limit. An effect that runs out of fuel or
-traps stops for the rest of the playback, and the player reports it.
+An effect module is a Luau script, `effects/<module id>.luau` in the work
+folder. One module holds one or more effects. The server compiles the script
+with `mlua` when it loads it, and runs it in a sandbox. The server ships no
+effect: the examples at the end of this section are a start.
 
 ### Manifest
 
-The module exports its manifest as JSON:
+The script returns a table. Its keys, without the functions, are the
+manifest:
 
-```json
-{
-  "abi": 1,
-  "id": "poc",
-  "name": "POC effects",
-  "version": "1.0.0",
-  "effects": [
-    {
-      "id": "flame",
-      "name": "Flame",
-      "kinds": ["lamp", "strip"],
-      "params": [
-        { "key": "by", "type": "band", "default": "bass" },
-        { "key": "low", "type": "number", "default": 0.2, "min": 0, "max": 1, "step": 0.01 },
-        { "key": "on", "type": "event", "default": "beat" },
-        { "key": "color", "type": "color", "default": 0 }
-      ]
-    }
-  ]
+```lua
+local flame = {
+  id = "flame",
+  name = "Flame",
+  kinds = { "lamp", "strip" },
+  params = {
+    { key = "by", type = "band", default = "bass" },
+    { key = "low", type = "number", default = 0.2, min = 0, max = 1, step = 0.01 },
+    { key = "on", type = "event", default = "beat" },
+    { key = "color", type = "color", default = 0 },
+  },
 }
+-- flame.create, flame.frame and flame.pixel: see "Script".
+
+return { id = "poc", name = "POC effects", version = "1.0.0", effects = { flame } }
 ```
 
 | `type` | Value |
@@ -288,127 +281,138 @@ The module exports its manifest as JSON:
 
 The inspector of Stage builds its controls from the manifest. The host
 refuses a parameter that the manifest does not declare, or a value outside its
-range, and the layer renders nothing.
+range, and the layer renders nothing. The script reads the raw value of a
+parameter: for example, it gives the kind of an `event` value to `events`.
 
-### Interface
+### Script
 
-`crates/stage-fx` defines the `Effect` trait and the `export!` macro. An
-effect crate has `crate-type = ["cdylib"]` and builds with `cargo build
---release --target wasm32-unknown-unknown`. It calls `export!` once, with the
-module id, name, version and the list of its effects.
+Each effect table has these functions. Only `pixel` is required.
 
-The guest receives its pixels once, at creation. For each frame, the guest
-receives the frame state and writes one color per pixel, or none. Events,
-notes and words are host calls: the guest asks for a range, and the music
-data stays in the host once.
+| Function | Called | Answer |
+| -------- | ------ | ------ |
+| `create(params, ctx, pixels)` | Once per layer | The state of the layer, any value. Without `create`, the state is `params` |
+| `frame(state, f, ctx)` | Once per frame, before the pixels | The alpha, 0 to 1. It multiplies the opacity of the layer, and 0 or less skips the frame. Without `frame`, or with `nil`, the alpha is 1 |
+| `pixel(state, px, f, ctx)` | Once per pixel and per frame | A color `{ r, g, b }` or 3 numbers, linear RGB 0 to 1, or `nil` to leave the pixel |
 
-The ABI is versioned by `abi` in the manifest. The host refuses a module with
-an `abi` that it does not know. This section is `abi: 1`.
+`params` holds every parameter of the manifest. The host checked each value
+and filled each default. `error(text, 0)` in `create` refuses the creation,
+and the player shows `text`.
 
-Every number is little endian. An offset or a length is an `i32` that the
-host reads as unsigned. A pair "packed" in an `i64` holds the offset in the
-high 32 bits and the length in the low 32 bits.
+`ctx` holds `bounds` (`lo`, `hi`, `center`, before `zoom`), `lights` (`id`,
+`kind`, `center`, `pixels`, in room order), `cycle`, `layer` (`from`, `to`,
+the end of the track when the layer gives none), and `music` (`duration`,
+`tempo`, `period`, `key`, `sections`). A list starts at index 1.
 
-#### Exports
+`pixels` is the list of the pixels that the layer paints, in room order. A
+pixel `px` holds:
 
-| Export | Signature | Action |
-| ------ | --------- | ------ |
-| `memory` | memory | The linear memory. The host reads and writes it at the offsets that the exports give |
-| `stage_manifest` | `() -> i64` | The manifest JSON, packed |
-| `stage_inbox` | `(len) -> i32` | Makes room for `len` bytes, and returns their offset. The host writes each request there |
-| `stage_create` | `(effect, params_len, ctx_len, pixels) -> i32` | Creates the effect at index `effect` of the manifest from the inbox. Returns a handle, 0 or more, or an error code |
-| `stage_frame` | `(handle, len) -> i32` | Reads `len` bytes of frame state from the inbox, and fills the output. Returns 0, or an error code |
-| `stage_output` | `(handle) -> i32` | The offset of the output of the handle |
-| `stage_drop` | `(handle)` | Frees the handle |
-| `stage_error` | `() -> i64` | The text of the last error, packed |
+| Key | Value |
+| --- | ----- |
+| `x`, `y`, `z` | The position in metres, after `zoom` |
+| `u` | 0 to 1 along the fixture |
+| `h` | 0 to 1 up a lamp, 0.5 for other kinds |
+| `angle` | Radians about a lamp, from `facing` |
+| `ring`, `col` | The ring of a lamp, 0 at the bottom, and its column, or the index along a strip |
+| `kind` | `bulb`, `lamp`, `strip` or `point` |
+| `light` | The index of its light in `ctx.lights` |
+| `seed` | The index of the pixel in the room, from 0 |
 
-The error codes: -1 the request does not decode, -2 no effect at that index,
--3 the effect refused its creation (the text is in `stage_error`), -4 an
-unknown handle or a short frame state.
+A pixel is read only. The frame state `f` holds:
 
-#### Imports
+| Key | Value |
+| --- | ----- |
+| `t`, `dt` | The time of the music and the time since the previous frame, in seconds. `dt` is 0.001 to 0.25 |
+| `period`, `tempo` | Seconds per beat, and beats per minute |
+| `bands` | The bands at `t`, 0 to 1, by name: `sub`, `bass`, `lowmid`, `mid`, `high`, `rms`, `centroid`, `voice` |
+| `beat`, `bar` | The grids at `t`: `index` (-1 before the first mark), `phase` 0 to 1, `total` |
+| `chroma` | The chroma of the current beat, 12 values 0 to 1, C first |
+| `spectrum` | The spectrum at `t`, 0 to 1 per band |
 
-The host gives three functions in module `stage`. A module that imports
-anything else fails at the load.
+### Globals
 
-| Import | Signature | Answer |
-| ------ | --------- | ------ |
-| `events` | `(kind, kind_len, t0: f64, t1: f64, out, cap) -> i32` | The events of `kind` in `(t0, t1]`, 16-byte records |
-| `notes` | `(stem, stem_len, t0: f64, t1: f64, out, cap) -> i32` | The notes of `stem` that sound at some time in `[t0, t1]`, 24-byte records |
-| `words` | `(pattern, pattern_len, t0: f64, t1: f64, out, cap) -> i32` | The words that sound at some time in `[t0, t1]` and match `pattern`, 32-byte records |
+| Global | Answer |
+| ------ | ------ |
+| `palette(x)` | The color of the palette of the layer at `x`. The palette repeats each unit, and fades from the previous palette |
+| `events(kind, t0, t1)` | The events of `kind` in `(t0, t1]`: `{ t, strength, index }`, `index` in its kind |
+| `notes(stem, t0, t1)` | The notes of `stem` that sound at some time in `[t0, t1]`: `{ t0, t1, midi, amplitude }` |
+| `words(pattern, t0, t1)` | The words that sound at some time in `[t0, t1]` and match `pattern`: `{ t0, t1, sung, p, index }`. `sung` is the end of the sung word. `pattern` holds `\|`-separated words, each matched whole and without case. An empty pattern matches every word |
+| `hex(text)` | The color of `#rrggbb`, or `nil` |
+| `hsv(h, s, v)` | A color. `h` is 0 to 1 |
+| `mix(a, b, k)` | `a` at `k` 0, `b` at `k` 1 |
+| `scale(c, k)` | `c` times `k` |
+| `pitch_hue(pc)` | The hue of a pitch class, 0 (C) to 11 |
+| `to_linear(c)` | A channel of sRGB 0 to 1, in linear RGB |
 
-The first two arguments give a UTF-8 text in the memory of the guest. The
-host writes `cap` records at most at `out`, and returns the full count. When
-the count is above `cap`, the guest calls again with a larger buffer.
-`pattern` holds `|`-separated words, each matched whole and without case. An
-empty pattern matches every word.
+The script also has the libraries `math`, `string`, `table`, `utf8`, `bit32`,
+`buffer` and `vector` of Luau. It has no `io`, no `os`, no `require` and no
+`print`: an effect reaches no file, no clock and no network.
 
-#### Records
+### Budgets
 
-A pixel, 48 bytes:
+Each layer runs in its own virtual machine, with 64 MiB of memory at most.
+The run of the script and one `create` get 1 s. One frame of one layer,
+`frame` and every `pixel`, gets 20 ms. An error, a wrong answer, or a call
+that runs out of time stops the layer for the rest of the playback, and the
+player reports it. The time limit depends on the computer, so keep a frame
+well under it. A seek backward creates the other effects again.
 
-| Bytes | Content |
-| ----- | ------- |
-| 0-11 | `pos`, 3 f32, metres, after `zoom` |
-| 12-23 | `u`, `h`, `angle`, f32 |
-| 24-27, 28-31 | `ring`, `col`, u32 |
-| 32-35 | `kind`, u32: 0 `bulb`, 1 `lamp`, 2 `strip`, 3 `point` |
-| 36-39 | `light`, u32: the index of the light in `lights` of the context |
-| 40-43 | `seed`, u32: the index of the pixel in the room |
-| 44-47 | 0 |
+### Examples
 
-An event, 16 bytes: `t` f64, `strength` f32, `index` u32 (its index in its
-kind). A note, 24 bytes: `t0` f64, `t1` f64, `midi` f32, `amplitude` f32. A
-word, 32 bytes: `t0` f64, `t1` f64, `end` f64, `p` f32, `index` u32 (its
-index in `words`). The text of a word stays in the host.
+The palette along each fixture, as bright as a band:
 
-#### Creation
+```lua
+local glow = {
+  id = "glow",
+  name = "Glow",
+  kinds = { "strip", "lamp" },
+  params = {
+    { key = "by", type = "band", default = "bass" },
+    { key = "floor", type = "number", default = 0.1, min = 0, max = 1, step = 0.01 },
+  },
+}
 
-For each layer, the host makes one instance of the module, with its own
-memory. It writes three parts in a row in the inbox, then calls
-`stage_create` with their sizes:
+function glow.pixel(p, px, f)
+  return scale(palette(px.u), p.floor + f.bands[p.by])
+end
 
-1. The params JSON: an object with every parameter of the manifest. The host
-   checked each value and filled each default.
-2. The context JSON: `bounds` (`lo`, `hi`, `center`, before `zoom`),
-   `lights` (`id`, `kind`, `center`, `pixels`, in room order), `cycle`,
-   `layer` (`from`, `to`, the end of the track when the layer gives none),
-   and `music` (`duration`, `tempo`, `period`, `key`, `sections`).
-3. The pixel records of the pixels that the layer paints, in room order.
+return { id = "demo", name = "Demo effects", version = "1.0.0", effects = { glow } }
+```
 
-#### Frame state
+A white flash on each event of a kind, which fades in `decay` seconds:
 
-The host writes the frame state in the inbox, then calls `stage_frame`:
+```lua
+local flash = {
+  id = "flash",
+  name = "Flash",
+  params = {
+    { key = "on", type = "event", default = "beat" },
+    { key = "decay", type = "number", default = 0.3, min = 0.05, max = 2 },
+  },
+}
 
-| Bytes | Content |
-| ----- | ------- |
-| 0-7, 8-15 | `t`, `dt`, f64, seconds. `dt` is 0.001 to 0.25 |
-| 16-19, 20-23 | `period` (seconds per beat), `tempo` (BPM), f32 |
-| 24-55 | The bands at `t`, 8 f32 0 to 1: `sub`, `bass`, `lowmid`, `mid`, `high`, `rms`, `centroid`, `voice` |
-| 56-67 | The beat grid: `index` i32, `phase` f32, `total` f32 |
-| 68-79 | The bar grid, the same layout |
-| 80-127 | The chroma of the current beat, 12 f32, C first |
-| 128-131 | The palette mix, f32: 1 shows the current palette alone |
-| 132-135, 136-139 | The stop counts of the current and of the previous palette, u32 |
-| 140-143 | The band count of the spectrum, u32 |
-| 144- | The stops, 3 f32 each in linear RGB: the current palette, then the previous one. Then the spectrum, f32 |
+function flash.create(p)
+  return { on = p.on, decay = p.decay, last = -math.huge, strength = 0 }
+end
 
-#### Output
+function flash.frame(s, f)
+  local hits = events(s.on, f.t - f.dt, f.t)
+  local hit = hits[#hits]
+  if hit then
+    s.last, s.strength = hit.t, hit.strength
+  end
+  return 1
+end
 
-The output of a handle holds 4 + 16 bytes per pixel: the alpha, f32, then
-`r`, `g`, `b`, `w` f32 for each pixel of the creation, in the same order. A
-pixel with `w` at 0 or below is left. The alpha multiplies the opacity of the
-layer, and 0 or below skips the frame. The host reads the output after each
-`stage_frame`.
+function flash.pixel(s, px, f)
+  local k = s.strength * math.max(0, 1 - (f.t - s.last) / s.decay)
+  if k <= 0 then
+    return nil
+  end
+  return k, k, k
+end
 
-#### Budgets
-
-Each call gets a fuel budget: 500 million units for `stage_manifest` and
-`stage_create`, 50 million for `stage_frame`. One unit is about one
-instruction. Each instance gets 64 MiB of memory at most. A trap, a panic of
-the guest, or a call that runs out of fuel stops the layer for the rest of the
-playback, and the player reports it. A seek backward creates the other
-effects again.
+return { id = "flashes", name = "Flashes", version = "1.0.0", effects = { flash } }
+```
 
 ## HTTP API
 
@@ -431,8 +435,8 @@ bodies, the answers and the errors.
 | `PUT /library/tracks/{track}/scenes/{scene}` | Writes a scene that exists, after a check |
 | `POST /library/tracks/{track}/scenes` | Creates a scene from a scene or `{ "name", "room" }`, or copies one with `{ "from": "<scene id>" }` |
 | `DELETE /library/tracks/{track}/scenes/{scene}` | Moves the scene to the trash |
-| `POST /library/effects` | Body: the `.wasm` file. Checks the manifest. `?replace=true` replaces a module with the same id |
-| `GET /library/effects/{module}` | The `.wasm` file, to export it |
+| `POST /library/effects` | Body: the text of the `.luau` script. Checks the manifest. `?replace=true` replaces a module with the same id |
+| `GET /library/effects/{module}` | The `.luau` script, to export it |
 | `DELETE /library/effects/{module}` | Moves the module to the trash |
 | `GET /player` | The state of the player |
 | `POST /player/load` | `{ track, scene }`: loads, opens nothing yet |

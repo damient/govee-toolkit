@@ -23,8 +23,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `stage`, the scene engine of Stage (`docs/stage.md`): the models of a
   scene, a track, `music.json` and `stages.json` with their checks, the
   pixels of a room, the reads of the music data, the compositing, and the
-  host of the effect modules on `wasmi`, with a fuel budget per call and a
-  memory limit per instance. Its API is not stable.
+  host of the effect scripts. An effect is a Luau script that the server
+  compiles with `mlua` and runs in a sandbox, one virtual machine per
+  layer, with a time limit per call and a memory limit. Its API is not
+  stable.
 - `/api/player` and `/api/player/ws`: the player of Stage. It renders with
   the `stage` module, plays the audio on this computer (feature `audio`,
   on by default: mp3, wav, flac, ogg and m4a through `symphonia`, under

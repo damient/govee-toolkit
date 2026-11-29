@@ -266,10 +266,10 @@ error record are declared once.
 `crates/server` publishes the `govee-server` binary as `govee-toolkit-server`.
 None of them holds protocol logic. `govee-server` embeds the build of
 `apps/studio`, which `server-release.yml` vendors as `web/` before the
-upload. `crates/stage-fx` publishes the guest SDK of the effects of Stage as
-`govee-toolkit-stage-fx`, and the scene engine of Stage is the `stage`
-module of `crates/server` (`docs/stage.md`). The effect modules of a user go
-in the work folder of Studio, never in the repository. `crates/sim` and
+upload. The scene engine of Stage is the `stage` module of `crates/server`
+(`docs/stage.md`). An effect is a Luau script in the work folder of Studio,
+never in the repository: `docs/stage.md` gives examples, and the server
+ships none. `crates/sim` and
 `crates/xtask` carry `publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
 to all three.
 
@@ -331,7 +331,7 @@ push:
 
 | What the change touched | Command |
 | ----------------------- | ------- |
-| `src/` of one crate | `tools/qa.sh -p rust`, `-p cli`, `-p dmx`, `-p server`, `-p sim`, `-p stage-fx` or `-p xtask` |
+| `src/` of one crate | `tools/qa.sh -p rust`, `-p cli`, `-p dmx`, `-p server`, `-p sim` or `-p xtask` |
 | `devices/*.yaml`, `docs/compatibility.md` | `tools/qa.sh` |
 | `site/` | `tools/qa-site.sh` |
 | `packages/python/` | `tools/qa-python.sh` |

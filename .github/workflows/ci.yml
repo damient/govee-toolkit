@@ -82,13 +82,10 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # `wasm32-unknown-unknown` builds the test effect of the server against
-      # the guest SDK. Without it, tests/stage_sdk.rs passes and checks nothing.
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
           components: clippy
-          targets: wasm32-unknown-unknown
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         if: matrix.os == 'ubuntu-latest'
         with:

@@ -2,8 +2,8 @@
 
 use serde_json::Value;
 
-use crate::color::hex;
-use crate::manifest::{Band, ParamSpec, ParamType};
+use super::color::hex;
+use super::manifest::{Band, ParamSpec, ParamType};
 
 pub(crate) fn value(spec: &ParamSpec, v: &Value) -> Result<(), String> {
     match spec.ty {
@@ -136,7 +136,7 @@ pub(crate) fn numbers<const N: usize>(v: &Value) -> Option<[f64; N]> {
 mod tests {
     use serde_json::json;
 
-    use crate::manifest::{ParamSpec, ParamType};
+    use crate::stage::fx::manifest::{ParamSpec, ParamType};
 
     #[test]
     fn numbers_stay_in_range() {

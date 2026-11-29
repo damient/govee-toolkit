@@ -2,9 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use govee_toolkit_stage_fx::abi::{Note, Word};
-use govee_toolkit_stage_fx::{Key, Section};
 use serde::{Deserialize, Serialize};
+
+use crate::stage::fx::{Key, Note, Section, Word};
 
 /// `music.json`, as the file holds it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

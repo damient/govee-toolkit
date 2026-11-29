@@ -7,12 +7,11 @@ mod layer;
 
 use std::sync::Arc;
 
-use govee_toolkit_stage_fx::abi::FrameState;
-use govee_toolkit_stage_fx::{Context, Kind, LightInfo, Pixel};
 use layer::LayerRt;
 use math::{Timeline, blend, envelope, step, to_byte};
 use serde::Serialize;
 
+use crate::stage::fx::{Context, FrameState, Kind, LightInfo, Pixel};
 use crate::stage::host::Modules;
 use crate::stage::music::Music;
 use crate::stage::room::RoomPixels;
@@ -45,11 +44,12 @@ pub enum FaultKind {
     Params,
     /// The effect refused its creation.
     Create,
-    /// The effect trapped. It stays stopped for the rest of the playback.
-    Trap,
-    /// The effect ran out of fuel. It stays stopped for the rest of the
+    /// The script raised an error. It stays stopped for the rest of the
     /// playback.
-    Fuel,
+    Error,
+    /// The effect ran out of time. It stays stopped for the rest of the
+    /// playback.
+    Budget,
 }
 
 /// The bytes of one frame: RGB, 3 bytes per pixel, in room order.
@@ -110,7 +110,7 @@ impl Derived {
                     .cycle
                     .clone()
                     .unwrap_or_else(|| room.lights.iter().map(|l| l.device.clone()).collect()),
-                layer: govee_toolkit_stage_fx::Span::default(),
+                layer: crate::stage::fx::Span::default(),
                 music: music.info().clone(),
             },
             palette: Timeline::new(&scene.palettes),
@@ -153,7 +153,7 @@ impl Derived {
                 id: l.device.clone(),
                 kind: l.kind,
                 center,
-                pixels: govee_toolkit_stage_fx::abi::count(l.pixels.len()),
+                pixels: u32::try_from(l.pixels.len()).unwrap_or(u32::MAX),
             });
         }
         d
@@ -174,7 +174,6 @@ pub struct Engine {
     sharp: Vec<f32>,
     shown: Vec<f32>,
     state: FrameState,
-    encoded: Vec<u8>,
     last: Option<f64>,
     out: Output,
 }
@@ -207,7 +206,6 @@ impl Engine {
             sharp: vec![0.0; 3 * n],
             shown: vec![0.0; 3 * n],
             state: FrameState::default(),
-            encoded: Vec::new(),
             last: None,
             out,
         };
@@ -275,7 +273,7 @@ impl Engine {
             let stopped = l
                 .fault
                 .as_ref()
-                .is_some_and(|f| matches!(f.kind, FaultKind::Trap | FaultKind::Fuel));
+                .is_some_and(|f| matches!(f.kind, FaultKind::Error | FaultKind::Budget));
             if !stopped {
                 l.create(&self.music);
             }
@@ -324,8 +322,7 @@ impl Engine {
                 .as_ref()
                 .unwrap_or(&self.d.palette)
                 .state(t, &mut self.state.palette);
-            self.state.encode(&mut self.encoded);
-            match fx.frame(&self.encoded, &mut l.out) {
+            match fx.frame(&self.state, &mut l.out) {
                 Ok(alpha) => o *= alpha,
                 Err(e) => {
                     l.stop(&e);

@@ -6,8 +6,7 @@
 #[path = "stage/common.rs"]
 mod common;
 
-use govee_toolkit_server::stage::fx::Band;
-use govee_toolkit_server::stage::fx::abi::{FrameState, Grid};
+use govee_toolkit_server::stage::fx::{Band, FrameState, Grid};
 use govee_toolkit_server::stage::{Music, MusicData};
 
 fn close(a: f32, b: f64) -> bool {

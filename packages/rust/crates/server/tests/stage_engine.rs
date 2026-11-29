@@ -9,7 +9,7 @@
 #[path = "stage/common.rs"]
 mod common;
 
-use govee_toolkit_server::stage::fx::abi::PaletteState;
+use govee_toolkit_server::stage::fx::PaletteState;
 use govee_toolkit_server::stage::math::{Timeline, blend, envelope, step, to_byte};
 use govee_toolkit_server::stage::{Blend, Engine, Fade, PaletteEntry};
 

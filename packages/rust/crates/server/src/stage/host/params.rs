@@ -1,7 +1,8 @@
 //! The check of the parameters of a layer against the manifest of its effect.
 
-use govee_toolkit_stage_fx::EffectManifest;
 use serde_json::{Map, Value};
+
+use crate::stage::fx::EffectManifest;
 
 /// Checks the parameters of a layer and fills the defaults of the manifest.
 ///
@@ -31,10 +32,10 @@ pub fn resolve_params(
 
 #[cfg(test)]
 mod tests {
-    use govee_toolkit_stage_fx::{Band, EffectManifest, ParamSpec};
     use serde_json::json;
 
     use super::resolve_params;
+    use crate::stage::fx::{Band, EffectManifest, ParamSpec};
 
     fn fx() -> EffectManifest {
         EffectManifest::new("flame", "Flame")

@@ -3,10 +3,11 @@
 
 use std::sync::Arc;
 
-use govee_toolkit_stage_fx::{Context, Pixel, Span};
+use serde_json::{Map, Value};
 
 use super::math::Timeline;
 use super::{Fault, FaultKind};
+use crate::stage::fx::{Context, Pixel, Span};
 use crate::stage::host::{EffectModule, Fx, FxError, Modules, resolve_params};
 use crate::stage::music::Music;
 use crate::stage::scene::{Layer, LayerPalette};
@@ -16,17 +17,19 @@ use crate::stage::scene::{Layer, LayerPalette};
 #[derive(Debug, Clone)]
 pub(super) struct Request {
     module: Arc<EffectModule>,
-    effect: u32,
-    bytes: Vec<u8>,
-    lens: (u32, u32, u32),
+    effect: usize,
+    params: Map<String, Value>,
+    ctx: Context,
+    pixels: Vec<Pixel>,
 }
 
 impl PartialEq for Request {
     fn eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.module, &other.module)
             && self.effect == other.effect
-            && self.lens == other.lens
-            && self.bytes == other.bytes
+            && self.params == other.params
+            && self.ctx == other.ctx
+            && self.pixels == other.pixels
     }
 }
 
@@ -135,21 +138,17 @@ impl LayerRt {
             from: layer.from,
             to: layer.to.unwrap_or(music.duration()),
         };
-        let mut bytes = serde_json::to_vec(&params).unwrap_or_default();
-        let params_len = bytes.len();
-        bytes.extend(serde_json::to_vec(&ctx).unwrap_or_default());
-        let ctx_len = bytes.len() - params_len;
-        for i in &rt.hit {
-            if let Some(p) = pixels.get(*i) {
-                p.encode(&mut bytes);
-            }
-        }
-        let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+        let hit = rt
+            .hit
+            .iter()
+            .filter_map(|i| pixels.get(*i).copied())
+            .collect();
         rt.request = Some(Request {
             module: Arc::clone(module),
-            effect: count(index),
-            bytes,
-            lens: (count(params_len), count(ctx_len), count(rt.hit.len())),
+            effect: index,
+            params,
+            ctx,
+            pixels: hit,
         });
         rt
     }
@@ -161,7 +160,14 @@ impl LayerRt {
         if self.hit.is_empty() {
             return;
         }
-        match Fx::new(&r.module, Arc::clone(music), r.effect, &r.bytes, r.lens) {
+        match Fx::new(
+            &r.module,
+            Arc::clone(music),
+            r.effect,
+            &r.params,
+            &r.ctx,
+            &r.pixels,
+        ) {
             Ok(fx) => {
                 self.fx = Some(fx);
                 self.fault = None;
@@ -175,11 +181,8 @@ impl LayerRt {
         self.fx = None;
         let (kind, message) = match e {
             FxError::Create(m) => (FaultKind::Create, m.clone()),
-            FxError::Fuel => (
-                FaultKind::Fuel,
-                "the effect ran out of time for a frame".to_owned(),
-            ),
-            FxError::Trap(m) => (FaultKind::Trap, m.clone()),
+            FxError::Budget => (FaultKind::Budget, "the effect ran out of time".to_owned()),
+            FxError::Error(m) => (FaultKind::Error, m.clone()),
         };
         self.fault = Some(fault(&self.layer, kind, message));
     }

@@ -9,15 +9,14 @@ use axum::http::{Request, StatusCode, header};
 use serde_json::Value;
 use support::{app, call, folder, raw};
 
-/// The test module of the `stage` tests, as text: the host reads WAT too. Its
-/// module id is `test`.
+/// The test script of the `stage` tests. Its module id is `test`.
 fn module() -> Vec<u8> {
-    include_bytes!("stage/data/effects.wat").to_vec()
+    include_bytes!("stage/data/effects.luau").to_vec()
 }
 
 fn post(uri: &str, body: Vec<u8>) -> Request<Body> {
     Request::post(uri)
-        .header("content-type", "application/wasm")
+        .header("content-type", "text/plain; charset=utf-8")
         .body(Body::from(body))
         .unwrap()
 }
@@ -52,7 +51,10 @@ async fn a_module_is_imported_listed_exported_and_deleted() {
     let response = tower::ServiceExt::oneshot(app.clone(), request)
         .await
         .unwrap();
-    assert_eq!(response.headers()[header::CONTENT_TYPE], "application/wasm");
+    assert_eq!(
+        response.headers()[header::CONTENT_TYPE],
+        "text/plain; charset=utf-8"
+    );
     let (_, bytes) = raw(
         &app,
         Request::get("/api/library/effects/test")
@@ -64,7 +66,7 @@ async fn a_module_is_imported_listed_exported_and_deleted() {
 
     let (status, _) = call(&app, "DELETE", "/api/library/effects/test", "").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(dir.join("trash/test.wasm").is_file());
+    assert!(dir.join("trash/test.luau").is_file());
     let (status, _) = call(&app, "DELETE", "/api/library/effects/test", "").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     std::fs::remove_dir_all(&dir).unwrap();
@@ -75,7 +77,7 @@ async fn a_file_without_a_manifest_is_refused() {
     let dir = folder("effects-invalid");
     let app = app(&dir);
     for body in [
-        b"not wasm".to_vec(),
+        b"not lua (".to_vec(),
         b"\0asm\x01\0\0\0".to_vec(),
         b"(module)".to_vec(),
     ] {

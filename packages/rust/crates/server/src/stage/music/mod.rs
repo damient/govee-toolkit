@@ -6,10 +6,8 @@
 
 use std::collections::BTreeMap;
 
-use govee_toolkit_stage_fx::abi::{Bands, Event, FrameState, Grid, Note, Word};
-use govee_toolkit_stage_fx::{Band, MusicInfo};
-
 use crate::stage::check::Problem;
+use crate::stage::fx::{Band, Bands, Event, FrameState, Grid, MusicInfo, Note, Word};
 
 mod data;
 

@@ -4,8 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::manifest::Kind;
-use crate::params::LightRef;
+use super::manifest::Kind;
 
 /// The room, the layer and the music, as the effect sees them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -99,49 +98,4 @@ pub struct MusicInfo {
     /// The sections.
     #[serde(default)]
     pub sections: Vec<Section>,
-}
-
-impl Context {
-    /// The center of a light, or of the room for `center`.
-    #[must_use]
-    pub fn point(&self, name: &str) -> Option<[f32; 3]> {
-        if name == "center" {
-            return Some(self.bounds.center);
-        }
-        self.lights.iter().find(|l| l.id == name).map(|l| l.center)
-    }
-
-    /// The position of a [`LightRef`]. `i` picks the light of `cycle`, and
-    /// wraps. A name that the room does not hold gives the center.
-    #[must_use]
-    pub fn origin(&self, at: &LightRef, i: usize) -> [f32; 3] {
-        match at {
-            LightRef::At(p) => *p,
-            LightRef::Center => self.bounds.center,
-            LightRef::Device(id) => self.point(id).unwrap_or(self.bounds.center),
-            LightRef::Cycle => match self.cycle.len() {
-                0 => self.bounds.center,
-                n => self
-                    .cycle
-                    .get(i % n)
-                    .and_then(|id| self.point(id))
-                    .unwrap_or(self.bounds.center),
-            },
-        }
-    }
-
-    /// The lights that hold a chain of pixels: the strips and the lamps.
-    pub fn chains(&self) -> impl Iterator<Item = &LightInfo> {
-        self.lights
-            .iter()
-            .filter(|l| matches!(l.kind, Kind::Strip | Kind::Lamp))
-    }
-
-    /// Four corners of the room box that span it: `lo`, `hi`, and two
-    /// opposite corners between them.
-    #[must_use]
-    pub fn corners(&self) -> [[f32; 3]; 4] {
-        let Bounds { lo, hi, .. } = self.bounds;
-        [lo, hi, [lo[0], hi[1], lo[2]], [hi[0], lo[1], hi[2]]]
-    }
 }

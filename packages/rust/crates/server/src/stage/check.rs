@@ -3,9 +3,8 @@
 use std::collections::HashSet;
 use std::fmt;
 
-use govee_toolkit_stage_fx::{hex, is_id};
-
 use crate::stage::files::{AUDIO_EXTENSIONS, Stage, StagesFile, Track};
+use crate::stage::fx::{hex, is_id};
 use crate::stage::scene::{LayerPalette, PaletteEntry, Scene, Zones};
 
 /// A problem in a file, at a path in it.

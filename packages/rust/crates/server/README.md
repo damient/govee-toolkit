@@ -155,8 +155,8 @@ shape of the settings adds a row.
 | `PUT /api/library/tracks/{track}/scenes/{scene}` | a scene, which replaces the scene after a check, and the scene back. A scene that is not there gets 404, and a scene that the check refuses 400 |
 | `POST /api/library/tracks/{track}/scenes` | a scene, or `{ "name", "room" }` for an empty scene, or `{ "from": "<scene id>", "name" }` for a copy (`name` optional). The answer is 201 and `{ "id", "scene" }`. The id comes from the name |
 | `DELETE /api/library/tracks/{track}/scenes/{scene}` | moves the scene to the trash, and answers `{ "deleted" }` |
-| `POST /api/library/effects` | the `.wasm` file. The module id is the `id` of its manifest. The answer is 201 and `{ "id", "manifest" }`. A file that is not a module or holds no valid manifest gets 400. A module id that exists gets 409, and `?replace=true` replaces the module. 64 MiB at most |
-| `GET /api/library/effects/{module}` | the `.wasm` file, as an attachment |
+| `POST /api/library/effects` | the text of the `.luau` script. The module id is the `id` of its manifest. The answer is 201 and `{ "id", "manifest" }`. A script that does not compile, fails when it runs, or returns no valid manifest gets 400. A module id that exists gets 409, and `?replace=true` replaces the module. 64 MiB at most |
+| `GET /api/library/effects/{module}` | the `.luau` script, as an attachment |
 | `DELETE /api/library/effects/{module}` | moves the module to the trash, and answers `{ "deleted" }` |
 | `GET /api/player` | `{ "state", "t", "duration", "track", "scene", "room", "output", "faults" }`: `state` is `empty` (nothing loaded), `stopped`, `playing` or `paused`, `t` the position of the audio in seconds, `output` `{ "lights", "audio" }`, `faults` `[{ "light", "effect", "error" }]` |
 | `POST /api/player/load` | `{ "track", "scene" }`: decodes the audio, builds the pixels of the room, creates the effects, opens no output, and answers as `GET`. An unknown track or scene gets 404, a room with no layout 409, and audio that does not decode 400. A layer whose effect fails shows in `faults` and renders nothing |

@@ -40,10 +40,9 @@ cli) crate=govee-toolkit-cli ;;
 dmx) crate=govee-toolkit-dmx ;;
 server) crate=govee-toolkit-server ;;
 sim) crate=govee-toolkit-sim ;;
-stage-fx) crate=govee-toolkit-stage-fx ;;
 xtask) crate=xtask ;;
 *)
-  echo "qa.sh: unknown package '$package'; one of rust, cli, dmx, server, sim, stage-fx, xtask" >&2
+  echo "qa.sh: unknown package '$package'; one of rust, cli, dmx, server, sim, xtask" >&2
   exit 2
   ;;
 esac

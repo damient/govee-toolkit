@@ -1,8 +1,6 @@
 //! The compositing math of `docs/stage.md`, "Render", as pure functions.
 
-use govee_toolkit_stage_fx::abi::PaletteState;
-use govee_toolkit_stage_fx::{Rgb, hex};
-
+use crate::stage::fx::{PaletteState, Rgb, hex};
 use crate::stage::scene::{Blend, Fade, PaletteEntry};
 
 /// The opacity of a layer at `t` from its span, its fades and its opacity.
