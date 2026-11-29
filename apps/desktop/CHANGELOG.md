@@ -9,8 +9,8 @@ Changes to the desktop app in `apps/desktop`. It releases under
 ### Added
 
 - On macOS, an icon in the menu bar opens a panel that turns every light
-  on or off and sets the brightness. It has the rounded corners and the
-  shadow of a menu of macOS. A right click opens Studio or quits.
+  on or off and sets the brightness. It has the rounded corners of a menu
+  of macOS and no outline. A right click opens Studio or quits.
 - On macOS, a close hides the window, and the app stays in the menu bar.
   A click on the Dock icon shows the window again.
 - On macOS, the welcome of Studio opens the Local Network page of System
