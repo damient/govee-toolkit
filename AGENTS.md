@@ -357,7 +357,9 @@ the run, since a tag moved to a new commit reruns the job.
 
 ## Repository
 
-- MIT, no copyleft dependencies.
+- MIT. A dependency carries a permissive license or MPL-2.0, a weak copyleft
+  that applies file by file. No strong copyleft (GPL, LGPL, AGPL):
+  `packages/rust/deny.toml` enforces it.
 - Commit subjects are [Conventional Commits](https://www.conventionalcommits.org/):
   `<type>(<scope>)!: <summary>`, types `feat`, `fix`, `perf`, `refactor`,
   `docs`, `test`, `build`, `ci`, `chore`, `revert`. The type decides the semver

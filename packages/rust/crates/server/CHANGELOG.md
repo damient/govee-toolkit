@@ -22,7 +22,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   deleted. A deletion moves the item to the trash of the system.
 - `/api/player` and `/api/player/ws`: the player of Stage. It renders with
   `govee-toolkit-stage`, plays the audio on this computer (feature `audio`,
-  on by default: wav, flac, ogg, mp3), and drives the lights of the room
+  on by default: mp3, wav, flac, ogg and m4a through `symphonia`, under
+  MPL-2.0), and drives the lights of the room
   over `lan`. `/api/events` sends `player` after each change of state.
 - `GET /api/stages/{room}/pixels`: the pixels of a room.
 - `GET /api/devices` and `GET /api/scan` add `length_m`, the length of a

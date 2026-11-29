@@ -21,9 +21,8 @@ use super::{Answer, Failure, Library, blocking, json_file};
 use crate::events;
 use crate::work::{slug, unique};
 
-/// The audio formats that the player decodes. `m4a` is a format of
-/// `track.json` too, but its decoders are not under a permissive license.
-const AUDIO: &[&str] = &["mp3", "wav", "flac", "ogg"];
+/// The audio formats that the player decodes.
+const AUDIO: &[&str] = &["mp3", "wav", "flac", "ogg", "m4a"];
 
 /// Checks `music.json` and answers its duration.
 pub(crate) fn music_of(bytes: &[u8]) -> Result<Music, String> {

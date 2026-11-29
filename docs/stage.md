@@ -34,9 +34,8 @@ author builds against it outside the repository. Neither crate holds protocol
 logic. The server sends frames through `SegmentStream` and the facade of
 `govee-toolkit`.
 
-The server decodes the audio with decoders under a permissive license:
-mp3, wav, flac and ogg. The decoders of m4a carry a copyleft license, so the
-server does not play m4a, and an import refuses it.
+The server decodes mp3, wav, flac, ogg and m4a with `symphonia`. It carries
+MPL-2.0, and its source is on crates.io.
 
 The player sends over `lan` alone. A light of the room that does not enable
 `lan` shows in the preview and receives nothing. The player reports it.
@@ -61,7 +60,7 @@ folder at the first write. A backup does not carry the work folder.
 <work folder>/
   tracks/<track id>/
     track.json
-    audio.<ext>           mp3, wav, flac or ogg (m4a reads, and does not play)
+    audio.<ext>           mp3, wav, flac, ogg or m4a
     music.json
     scenes/<scene id>.json
   effects/<module id>.wasm
