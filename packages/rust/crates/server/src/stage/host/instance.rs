@@ -7,7 +7,7 @@ use std::sync::Arc;
 use mlua::{Function, Lua, LuaSerdeExt, MultiValue, Table, Value};
 use serde_json::{Map, Value as Json};
 
-use super::{EffectModule, Limits, vm};
+use super::{EffectModule, Limits, resolve, vm};
 use crate::stage::fx::{Band, Context, FrameState, Grid, Kind, Palette, Pixel};
 use crate::stage::music::Music;
 
@@ -123,6 +123,7 @@ impl Fx {
         let error = |e: &dyn std::fmt::Display| FxError::Error(e.to_string());
         let lua = vm::new(limits, Some(music)).map_err(|e| error(&e))?;
         lua.set_app_data(Palette::default());
+        lua.set_app_data(resolve::Room::new(ctx));
         let table = vm::run(&lua, &module.bytecode, limits.create).map_err(|e| error(&e))?;
         let effects: Table = table.get("effects").map_err(|e| error(&e))?;
         let fx: Table = effects.get(effect + 1).map_err(|e| error(&e))?;

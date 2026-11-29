@@ -4,6 +4,7 @@
 mod globals;
 mod instance;
 mod params;
+mod resolve;
 mod vm;
 
 use std::collections::BTreeMap;

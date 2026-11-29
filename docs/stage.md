@@ -282,7 +282,8 @@ return { id = "poc", name = "POC effects", version = "1.0.0", effects = { flame 
 The inspector of Stage builds its controls from the manifest. The host
 refuses a parameter that the manifest does not declare, or a value outside its
 range, and the layer renders nothing. The script reads the raw value of a
-parameter: for example, it gives the kind of an `event` value to `events`.
+parameter: it gives an `event` value to `events`, and a `light` value to
+`origin`.
 
 ### Script
 
@@ -333,7 +334,9 @@ A pixel is read only. The frame state `f` holds:
 | Global | Answer |
 | ------ | ------ |
 | `palette(x)` | The color of the palette of the layer at `x`. The palette repeats each unit, and fades from the previous palette |
-| `events(kind, t0, t1)` | The events of `kind` in `(t0, t1]`: `{ t, strength, index }`, `index` in its kind |
+| `events(on, t0, t1)` | The events of an `event` value in `(t0, t1]`: `{ t, strength, index }`, by time. For a kind, `index` is the place in the kind. For `[[t, strength], ...]`, the strength is 1 when missing, and `index` is the place in the list. For `{ words, add }`, each word that matches `words` (as `words()`) and each `[t0, end]` of `add` gives one event at its start, with a strength of 1. The host builds this list once per value and per layer |
+| `thinner(gap)` | A function `keep(e)` that answers `true` for an event (or a time) at least `gap` seconds after the last event that it kept, and `false` for the others. `gap` is seconds, `beat` (0.9 period), `bar` (3.6 period), or `nil` (keep all). Make one per layer, in `create` |
+| `origin(light, n)` | The point of a `light` value: `{ x, y, z }`, in metres, before `zoom`. A device id gives the center of the light, `center` the center of the room, `[x, y, z]` itself. `cycle` and `nil` give entry `n % #ctx.cycle + 1` of `cycle`: `n` counts from 0, as the `index` of an event. An unknown device id gives the center of the room |
 | `notes(stem, t0, t1)` | The notes of `stem` that sound at some time in `[t0, t1]`: `{ t0, t1, midi, amplitude }` |
 | `words(pattern, t0, t1)` | The words that sound at some time in `[t0, t1]` and match `pattern`: `{ t0, t1, sung, p, index }`. `sung` is the end of the sung word. `pattern` holds `\|`-separated words, each matched whole and without case. An empty pattern matches every word |
 | `hex(text)` | The color of `#rrggbb`, or `nil` |
@@ -378,40 +381,57 @@ end
 return { id = "demo", name = "Demo effects", version = "1.0.0", effects = { glow } }
 ```
 
-A white flash on each event of a kind, which fades in `decay` seconds:
+A sphere that grows from a light on each event, at most one each `gap`:
 
 ```lua
-local flash = {
-  id = "flash",
-  name = "Flash",
+local ripple = {
+  id = "ripple",
+  name = "Ripple",
   params = {
-    { key = "on", type = "event", default = "beat" },
-    { key = "decay", type = "number", default = 0.3, min = 0.05, max = 2 },
+    { key = "on", type = "event", default = "kick" },
+    { key = "gap", type = "json", default = "beat" },
+    { key = "from", type = "light", default = "cycle" },
+    { key = "speed", type = "number", default = 3, min = 0.5, max = 10 },
+    { key = "life", type = "number", default = 1.2, min = 0.2, max = 4 },
   },
 }
 
-function flash.create(p)
-  return { on = p.on, decay = p.decay, last = -math.huge, strength = 0 }
+function ripple.create(p)
+  return { p = p, keep = thinner(p.gap), live = {}, n = 0 }
 end
 
-function flash.frame(s, f)
-  local hits = events(s.on, f.t - f.dt, f.t)
-  local hit = hits[#hits]
-  if hit then
-    s.last, s.strength = hit.t, hit.strength
+function ripple.frame(s, f)
+  for _, e in events(s.p.on, f.t - f.dt, f.t) do
+    if s.keep(e) then
+      table.insert(s.live, { t = e.t, k = e.strength, o = origin(s.p.from, s.n) })
+      s.n += 1
+    end
   end
+  local live = {}
+  for _, r in s.live do
+    if f.t - r.t < s.p.life then
+      table.insert(live, r)
+    end
+  end
+  s.live = live
   return 1
 end
 
-function flash.pixel(s, px, f)
-  local k = s.strength * math.max(0, 1 - (f.t - s.last) / s.decay)
-  if k <= 0 then
+function ripple.pixel(s, px, f)
+  local k = 0
+  for _, r in s.live do
+    local age = f.t - r.t
+    local d = math.sqrt((px.x - r.o.x) ^ 2 + (px.y - r.o.y) ^ 2 + (px.z - r.o.z) ^ 2)
+    local wave = math.exp(-((d - age * s.p.speed) / 0.3) ^ 2)
+    k = math.max(k, r.k * (1 - age / s.p.life) * wave)
+  end
+  if k < 0.004 then
     return nil
   end
-  return k, k, k
+  return scale(palette(0), k)
 end
 
-return { id = "flashes", name = "Flashes", version = "1.0.0", effects = { flash } }
+return { id = "ripples", name = "Ripples", version = "1.0.0", effects = { ripple } }
 ```
 
 ## HTTP API

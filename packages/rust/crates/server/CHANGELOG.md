@@ -27,6 +27,11 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   compiles with `mlua` and runs in a sandbox, one virtual machine per
   layer, with a time limit per call and a memory limit. Its API is not
   stable.
+- The effect scripts of Stage resolve their parameters with three globals.
+  `events(on, t0, t1)` takes any `event` value: a kind, `[[t, strength],
+  ...]` or `{ words, add }`. `thinner(gap)` keeps one event per gap (seconds,
+  `beat` or `bar`). `origin(light, n)` gives the point of a `light` value,
+  and walks `cycle` with `n`.
 - `/api/player` and `/api/player/ws`: the player of Stage. It renders with
   the `stage` module, plays the audio on this computer (feature `audio`,
   on by default: mp3, wav, flac, ogg and m4a through `symphonia`, under

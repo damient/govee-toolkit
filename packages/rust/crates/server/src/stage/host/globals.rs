@@ -1,6 +1,6 @@
 //! The globals that the host gives a script: the colors, the palette of the
-//! layer and the reads of the music. A color is a table `{ r, g, b }`,
-//! linear RGB 0 to 1.
+//! layer and the reads of the music. `resolve` adds `events`, `thinner` and
+//! `origin`. A color is a table `{ r, g, b }`, linear RGB 0 to 1.
 
 use std::sync::Arc;
 
@@ -9,12 +9,12 @@ use mlua::{Lua, Table};
 use crate::stage::fx::{self, Palette, Rgb};
 use crate::stage::music::Music;
 
-fn music(lua: &Lua) -> Option<Arc<Music>> {
+pub(super) fn music(lua: &Lua) -> Option<Arc<Music>> {
     lua.app_data_ref::<Arc<Music>>().map(|m| Arc::clone(&m))
 }
 
 /// A list of records, each made by `row`, in a new table.
-fn list<T>(
+pub(super) fn list<T>(
     lua: &Lua,
     items: &[T],
     row: impl Fn(&Table, &T) -> mlua::Result<()>,
@@ -64,20 +64,6 @@ pub(super) fn define(lua: &Lua) -> mlua::Result<()> {
         })?,
     )?;
     g.set(
-        "events",
-        lua.create_function(|lua, (kind, t0, t1): (String, f64, f64)| {
-            let mut out = Vec::new();
-            if let Some(m) = music(lua) {
-                m.events(&kind, t0, t1, &mut out);
-            }
-            list(lua, &out, |t, e| {
-                t.raw_set("t", e.t)?;
-                t.raw_set("strength", e.strength)?;
-                t.raw_set("index", e.index)
-            })
-        })?,
-    )?;
-    g.set(
         "notes",
         lua.create_function(|lua, (stem, t0, t1): (String, f64, f64)| {
             let mut out = Vec::new();
@@ -108,5 +94,5 @@ pub(super) fn define(lua: &Lua) -> mlua::Result<()> {
             })
         })?,
     )?;
-    Ok(())
+    super::resolve::define(lua)
 }

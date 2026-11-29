@@ -80,6 +80,22 @@ fn the_helpers_answer_colors() {
 }
 
 #[test]
+fn origin_and_events_read_the_room_and_the_music_of_the_layer() {
+    let (rgb, faults) = render(
+        "function e.pixel(state, px, f, ctx)\n\
+           local a, c = origin('cycle', 0), ctx.lights[1].center\n\
+           local b = origin('BULB')\n\
+           local ok = a.x == c[1] and a.y == c[2] and b.x == 3\n\
+           ok = ok and #events({ { 0.5 }, { 2 } }, 0, 1) == 1 and thinner('beat')(1)\n\
+           return ok and { 0, 1, 0 } or { 1, 0, 0 }\n\
+         end",
+    );
+    assert_eq!(faults, []);
+    assert_eq!(rgb[0], 0);
+    assert!(rgb[1] > 0);
+}
+
+#[test]
 fn a_script_that_takes_too_much_memory_stops() {
     let (_, faults) = render(
         "function e.create()\n\
