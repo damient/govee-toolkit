@@ -61,6 +61,25 @@ pub struct Options {
     pub storage: Option<Storage>,
     /// The version of the desktop app, `None` for `govee-server`.
     pub desktop: Option<String>,
+    /// Signals the first light that answers a scan or a status read.
+    pub online: Online,
+}
+
+/// The first light that answers. The desktop app waits for it before it
+/// shows the menu bar icon, so the icon does not make macOS ask for the
+/// local network.
+#[derive(Debug, Clone, Default)]
+pub struct Online(Arc<tokio::sync::Notify>);
+
+impl Online {
+    /// Returns at once when a light answered before the call.
+    pub async fn wait(&self) {
+        self.0.notified().await;
+    }
+
+    pub(crate) fn signal(&self) {
+        self.0.notify_one();
+    }
 }
 
 /// The source of the web UI.
@@ -95,7 +114,11 @@ fn routes(
     let presets = Arc::new(presets::Store::open(
         storage.as_ref().map(Storage::presets),
     )?);
-    let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
+    let sdk = Arc::new(devices::Sdk::new(
+        storage.clone(),
+        Arc::clone(&rooms),
+        options.online.clone(),
+    ));
     let share = Arc::new(share::Share::new(listen, Arc::clone(&store)));
     let backup = Arc::new(backup::Backup {
         storage,

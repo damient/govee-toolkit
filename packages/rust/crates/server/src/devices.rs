@@ -14,7 +14,7 @@ use tokio::sync::Mutex;
 use crate::drawings::Drawings;
 use crate::fault::failed;
 use crate::storage::Storage;
-use crate::{refuse, rooms};
+use crate::{Online, refuse, rooms};
 
 /// The one mode of the server. `config.yaml` is shared with the CLI, so a light
 /// that it does not enable for this mode stays out of `GET /api/devices`.
@@ -26,15 +26,17 @@ pub(crate) struct Sdk {
     /// `None` reads the configuration of the system.
     storage: Option<Storage>,
     rooms: Arc<rooms::Store>,
+    online: Online,
     govee: Mutex<Option<Arc<Govee>>>,
     drawings: Drawings,
 }
 
 impl Sdk {
-    pub(crate) fn new(storage: Option<Storage>, rooms: Arc<rooms::Store>) -> Self {
+    pub(crate) fn new(storage: Option<Storage>, rooms: Arc<rooms::Store>, online: Online) -> Self {
         Self {
             storage,
             rooms,
+            online,
             govee: Mutex::default(),
             drawings: Drawings::default(),
         }
@@ -83,6 +85,23 @@ impl Sdk {
 
     /// When [`Govee::reconfigure`] fails, the SDK closes and the next request
     /// starts it again.
+    /// Close the socket after a send that the system refused. On macOS, a
+    /// socket that sent before the user gave the local network access can
+    /// keep the refusal: the next request opens a new socket.
+    pub(crate) fn online(&self) -> &Online {
+        &self.online
+    }
+
+    pub(crate) async fn recover(&self, error: &govee_toolkit::Error) {
+        if !refused_by_the_system(error) {
+            return;
+        }
+        if let Some(current) = self.govee.lock().await.take() {
+            // A failed close leaves nothing to undo.
+            let _ = current.close().await;
+        }
+    }
+
     pub(crate) async fn reload(&self) {
         let mut govee = self.govee.lock().await;
         let Some(current) = govee.take() else {
@@ -98,6 +117,24 @@ impl Sdk {
         }
         *govee = next.map(Arc::new);
     }
+}
+
+/// "No route to host" or "Network is unreachable" at the bottom of `error`.
+/// macOS gives the first one while the local network access is not given.
+fn refused_by_the_system(error: &govee_toolkit::Error) -> bool {
+    let mut cause: Option<&(dyn std::error::Error + 'static)> = Some(error);
+    while let Some(current) = cause {
+        if let Some(io) = current.downcast_ref::<std::io::Error>()
+            && matches!(
+                io.kind(),
+                std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
+            )
+        {
+            return true;
+        }
+        cause = current.source();
+    }
+    false
 }
 
 fn family(govee: &Govee, sku: Option<&str>) -> Option<String> {
@@ -146,8 +183,16 @@ pub(crate) async fn list(State(sdk): State<Arc<Sdk>>) -> Response {
     }
     .await;
     match found {
-        Ok(devices) => Json(json!({ "devices": devices })).into_response(),
-        Err(error) => failed(&error),
+        Ok(devices) => {
+            if !devices.is_empty() {
+                sdk.online().signal();
+            }
+            Json(json!({ "devices": devices })).into_response()
+        }
+        Err(error) => {
+            sdk.recover(&error).await;
+            failed(&error)
+        }
     }
 }
 
@@ -207,5 +252,14 @@ devices:
         let mut ids: Vec<String> = reached(&config).map(|(id, _)| id.to_string()).collect();
         ids.sort();
         assert_eq!(ids, ["AA:BB:CC:DD:EE:01", "AA:BB:CC:DD:EE:02"]);
+    }
+
+    #[test]
+    fn no_route_to_host_is_a_refusal_of_the_system() {
+        let error = govee_toolkit::Error::Transport(govee_toolkit::transport::Error::Io {
+            context: "sending".to_owned(),
+            source: std::io::Error::from(std::io::ErrorKind::HostUnreachable),
+        });
+        assert!(refused_by_the_system(&error));
     }
 }
