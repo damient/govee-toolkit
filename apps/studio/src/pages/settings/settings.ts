@@ -1,7 +1,7 @@
 import "./settings.css";
 import { backup, fail } from "./data.ts";
 import { type Key, LANGUAGES, type Language, NAMES, language, t } from "../../core/i18n.ts";
-import { pathOf } from "../../core/router.ts";
+import { go, pathOf } from "../../core/router.ts";
 import { share } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
 import { server } from "../../core/prefs.ts";
@@ -9,6 +9,31 @@ import { resetButton } from "./reset.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
 import { checkNow } from "../../shell/update.ts";
+import { welcome } from "../../shell/welcome.ts";
+
+/** Five clicks on the version line, each one this soon after the last, show the welcome again. */
+const CLICKS = 5;
+const CLICK_MS = 500;
+
+/** A hidden way back to the welcome, for a test or a demo. */
+function secret(line: HTMLElement): void {
+  let count = 0;
+  let last = 0;
+  // A double or triple click selects the text: the clicks only count.
+  line.addEventListener("mousedown", (event) => {
+    if (event.detail > 1) event.preventDefault();
+  });
+  line.addEventListener("click", () => {
+    const now = Date.now();
+    count = now - last < CLICK_MS ? count + 1 : 1;
+    last = now;
+    if (count < CLICKS) return;
+    count = 0;
+    void welcome().then((path) => {
+      go(path);
+    });
+  });
+}
 
 const THEME_LABELS: Record<Theme, Key> = {
   dark: "settings.theme.dark",
@@ -99,6 +124,7 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   line.className = "settings-versions";
   const facts = server();
   line.textContent = t("settings.versions", { studio: VERSION, server: facts?.version ?? "?", sdk: facts?.sdk ?? "?" });
+  secret(line);
   const update = card(row("settings.update", checkButton()));
   view.append(lights, look, update, data, note, line);
 }

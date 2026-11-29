@@ -9,6 +9,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- A full-screen welcome shows on the first start. The logo dots play the
+  moves of the site, and a click on them plays one. In the desktop app, a
+  step starts the first scan and says how to answer the network dialog of
+  macOS or Windows. The scan tries again while the dialog is open, and a
+  fault shows a plain message, with the technical text under More details.
+  Five quick clicks on the version line of Settings show it again. On
+  macOS, a button opens the Local Network settings.
 - An error shows a plain sentence with what to do. The technical text of
   the server goes under More details, which turns into Less details when
   it is open. A light that refuses a change says
@@ -17,6 +24,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   on a phone. The toast names the light, and an error stays until you close
   it. A new action on that light closes it. The cards, the light panel,
   Setup, Settings, Mobile and the menu bar panel use it.
+- `/panel` shows power and brightness for every light: the desktop app
+  opens it from the macOS menu bar. In the desktop app, it reads the
+  lights when it shows, not at launch.
 
 ## [0.2.0] — 2026-11-28
 

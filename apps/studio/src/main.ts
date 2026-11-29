@@ -8,6 +8,9 @@ import { watchCamera } from "./core/insets.ts";
 import { type Language, explain, language, load, t, translate } from "./core/i18n.ts";
 import { mobile } from "./pages/mobile/mobile.ts";
 import { mount, type Page, type Route } from "./shell/nav.ts";
+import { panel } from "./pages/panel/panel.ts";
+import { currentId } from "./core/router.ts";
+import { welcome, welcomed } from "./shell/welcome.ts";
 import { load as loadPrefs, save } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
@@ -104,6 +107,9 @@ async function boot(): Promise<void> {
   applyTheme();
   await load(language());
   translate();
+}
+
+function start(): void {
   const app = document.querySelector<HTMLElement>(".app");
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
@@ -132,8 +138,20 @@ addEventListener(CHECK, () => {
   void checkNow();
 });
 
+// The menu bar panel of the desktop app has no shell.
+const PANEL = currentId() === "panel";
+
 try {
-  await screen.hold(boot);
+  await screen.hold(boot, PANEL ? 0 : undefined);
+  if (PANEL) {
+    const root = document.createElement("main");
+    document.body.replaceChildren(root);
+    panel(root);
+  } else {
+    // The welcome comes before the first view, which can reach the network.
+    if (!welcomed()) history.replaceState(null, "", await welcome());
+    start();
+  }
 } catch (error) {
   fail(error);
 }
