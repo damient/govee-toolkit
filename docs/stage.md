@@ -493,7 +493,9 @@ It sends a text message as JSON at the start and for each change of state.
 ## Player
 
 One player per server. The clock is the position of the audio output, so the
-lights follow the sound and not the reverse.
+lights follow the sound and not the reverse. The player subtracts the output
+delay that the system reports, so the clock is the sound that plays now. A
+Bluetooth output adds about 200 ms.
 
 1. `load`: reads the track, the music data and the scene, builds the pixels of
    the room, and creates the effects.

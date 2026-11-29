@@ -52,6 +52,15 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   fewer zones when the device file measured a lower clean rate for every
   pixel. A lamp of 132 LEDs streams 33 zones at 20 Hz, not 132 at 3 Hz,
   and follows the music.
+- The player plays on a Bluetooth output. It asks a buffer of about 50 ms
+  inside the range of the device, where it asked 2048 frames, which a
+  Bluetooth output refuses. A fault of the audio output gives the cause
+  that the system answers.
+- A stop or a seek to 0 no longer aborts the server. The seek of the
+  sample buffer of rodio overflowed when it fell between the two channels
+  of a frame.
+- The lights follow the sound that plays: the clock subtracts the output
+  delay that the system reports (about 200 ms on a Bluetooth headset).
 
 ## [0.3.0] — 2026-11-29
 
