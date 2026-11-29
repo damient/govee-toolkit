@@ -15,7 +15,9 @@ Studio in a window, on Windows and macOS, built with Tauri 2. On Linux, run
 - A release build serves the UI that the server crate compiles in. A debug
   build reads `../studio/dist`.
 - On macOS, the menu bar icon opens a second window on `/panel` of the
-  server. A link to `/open` in that window shows the main window.
+  server. A link to `/open` in that window shows the main window. The icon
+  and the window come after `POST /api/welcomed`, which Studio sends when
+  it is past its welcome.
 - On macOS, a close hides the main window. Quit ends the app.
 
 ## Requirements

@@ -37,7 +37,6 @@ pub(crate) async fn status(
     .await;
     match answer {
         Ok((status, supported, features)) => {
-            sdk.online().signal();
             let mut record = status.to_json();
             if let Some(fields) = record.as_object_mut() {
                 fields.insert("online".to_owned(), json!(true));
@@ -57,18 +56,12 @@ pub(crate) async fn status(
             }
             Json(record).into_response()
         }
-        Err(error) if error.is_offline() => {
-            sdk.recover(&error).await;
-            Json(json!({
-                "online": false,
-                "reason": error.to_string(),
-                "code": error.code(),
-            }))
-            .into_response()
-        }
-        Err(error) => {
-            sdk.recover(&error).await;
-            failed(&error)
-        }
+        Err(error) if error.is_offline() => Json(json!({
+            "online": false,
+            "reason": error.to_string(),
+            "code": error.code(),
+        }))
+        .into_response(),
+        Err(error) => failed(&error),
     }
 }

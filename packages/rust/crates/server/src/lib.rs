@@ -61,24 +61,28 @@ pub struct Options {
     pub storage: Option<Storage>,
     /// The version of the desktop app, `None` for `govee-server`.
     pub desktop: Option<String>,
-    /// Signals the first light that answers a scan or a status read.
-    pub online: Online,
+    /// Signals when Studio is past its welcome.
+    pub welcomed: Welcomed,
 }
 
-/// The first light that answers. The desktop app waits for it before it
-/// shows the menu bar icon, so the icon does not make macOS ask for the
-/// local network.
+/// Studio is past its welcome: `POST /api/welcomed`. The desktop app waits
+/// for it before it shows the menu bar icon, so that the panel does not make
+/// macOS ask for the local network before the welcome does.
 #[derive(Debug, Clone, Default)]
-pub struct Online(Arc<tokio::sync::Notify>);
+pub struct Welcomed(Arc<tokio::sync::watch::Sender<bool>>);
 
-impl Online {
-    /// Returns at once when a light answered before the call.
+impl Welcomed {
+    /// Returns at once when the signal came before the call.
     pub async fn wait(&self) {
-        self.0.notified().await;
+        // The sender lives in `self`, so the wait cannot fail.
+        let _ = self.0.subscribe().wait_for(|done| *done).await;
     }
 
-    pub(crate) fn signal(&self) {
-        self.0.notify_one();
+    // An axum handler is async.
+    #[allow(clippy::unused_async, clippy::unused_async_trait_impl)]
+    async fn signal(Extension(welcomed): Extension<Self>) -> Json<serde_json::Value> {
+        welcomed.0.send_replace(true);
+        Json(serde_json::json!({ "welcomed": true }))
     }
 }
 
@@ -114,11 +118,7 @@ fn routes(
     let presets = Arc::new(presets::Store::open(
         storage.as_ref().map(Storage::presets),
     )?);
-    let sdk = Arc::new(devices::Sdk::new(
-        storage.clone(),
-        Arc::clone(&rooms),
-        options.online.clone(),
-    ));
+    let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
     let share = Arc::new(share::Share::new(listen, Arc::clone(&store)));
     let backup = Arc::new(backup::Backup {
         storage,
@@ -154,6 +154,10 @@ fn routes(
                     put(presets::replace).delete(presets::remove),
                 )
                 .with_state(presets),
+        )
+        .route(
+            "/welcomed",
+            post(Welcomed::signal).layer(Extension(options.welcomed.clone())),
         )
         .merge(
             Router::new()
