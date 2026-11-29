@@ -10,10 +10,10 @@ export function currentId(): string {
 
 let changed = (): void => {};
 
-/** Show the page at `path`. `replace` changes the current entry of the history. */
+/** Show the page at `path`, which can carry a query. `replace` changes the current entry of the history. */
 export function go(path: string, replace = false): void {
   if (replace) history.replaceState(null, "", path);
-  else if (path !== location.pathname) history.pushState(null, "", path);
+  else if (path !== location.pathname + location.search) history.pushState(null, "", path);
   changed();
 }
 

@@ -17,6 +17,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   exports to a file, and a track, a scene or a module goes to the trash.
 - A player bar at the foot of every page shows the scene that plays, its
   time, and Play, Pause and Stop. On a phone it sits above the tab bar.
+- Stage, Layout: place the lights of a room in 3D, with blocks for the
+  furniture, the joints of a strip and the turn of a lamp. It saves as you go.
+- Stage, Scene: edit a scene on a timeline over the music while the room
+  view plays it. See [`docs/stage.md`](../../docs/stage.md).
+- `/stage?track=..&scene=..` opens that scene in its room. A link keeps its
+  query when Studio routes it.
 
 ## [0.3.0] — 2026-11-29
 

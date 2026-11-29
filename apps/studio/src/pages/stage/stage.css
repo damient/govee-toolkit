@@ -1,0 +1,119 @@
+/* The page fills the view: the canvas and the timeline take the free height. */
+.view.stage-view[data-min] { display: flex; flex-direction: column; place-items: stretch; padding-bottom: 16px; overflow: hidden; }
+
+.stage {
+  --stage-canvas: var(--ink);
+  --stage-floor: color-mix(in oklab, var(--text) 7%, var(--ink));
+  --stage-wall-a: color-mix(in oklab, var(--text) 4%, var(--ink));
+  --stage-wall-b: color-mix(in oklab, var(--text) 10%, var(--ink));
+  display: flex; flex: 1; flex-direction: column; min-height: 0;
+}
+.stage .page-head { margin-bottom: 16px; }
+.stage-body { display: flex; flex: 1; min-height: 0; }
+.stage-room { min-width: 160px; }
+
+.stage-layout { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; min-height: 0; }
+.stage-area { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--stage-canvas); }
+.stage-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.stage-toolbar {
+  position: absolute; top: 10px; left: 10px; display: flex; gap: 2px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+}
+.stage-toolbar [aria-pressed="true"] { background: var(--panel-2); color: var(--ember); }
+.stage-sep { width: 1px; margin: 4px; background: var(--line); }
+
+.stage-side {
+  display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 14px; overflow: auto;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.stage-section { display: flex; flex-direction: column; gap: 10px; }
+.stage-section + .stage-section { padding-top: 12px; border-top: 1px solid var(--line); }
+.stage-section-title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; overflow: hidden; font: 600 15px/1.3 var(--sans); text-overflow: ellipsis; }
+.stage-quiet { margin: 0; color: var(--muted); font: 500 12px/1.5 var(--mono); }
+.stage-chips { display: flex; flex-direction: column; gap: 6px; }
+.stage-chip { width: 100%; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.stage-row { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.stage-row-title { padding-bottom: 8px; color: var(--muted); font: 500 11px/1.2 var(--mono); }
+.stage-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stage-field-name { overflow: hidden; color: var(--muted); font: 500 11px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.stage-input {
+  width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel-2); color: var(--text); font: 500 12px/1.3 var(--mono);
+}
+.stage-input:focus { border-color: var(--ember); outline: none; }
+.stage-input[type="color"] { height: 30px; padding: 2px; }
+.stage-field-error { margin: 0; color: var(--ember); font-size: 12px; }
+.stage-code { resize: vertical; }
+.stage-actions { display: flex; gap: 4px; }
+.stage-danger:hover { color: var(--ember); }
+.stage-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.stage-select { width: 100%; }
+.stage-color { display: flex; gap: 6px; }
+.stage-swatch { flex: none; width: 40px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.stage-color:not(.palette) .stage-input, .stage-color.palette .stage-swatch { opacity: .5; }
+.stage-vector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.stage-params { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.stage-sub { margin: 0; color: var(--muted); font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.stage-inspector-head { display: flex; align-items: center; gap: 8px; }
+
+/* Scene mode: the scenes, the view and the inspector, the timeline under them. */
+.stage-scene-mode {
+  display: grid; flex: 1; gap: 12px; min-height: 0;
+  grid-template: "list view side" minmax(0, 1fr) "bottom bottom bottom" minmax(220px, 40%) / 220px minmax(0, 1fr) 300px;
+}
+.stage-scenes-slot { grid-area: list; min-height: 0; padding: 12px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.stage-scene-mode > .stage-area { grid-area: view; }
+.stage-scene-mode > .stage-side { grid-area: side; }
+.stage-bottom { display: flex; grid-area: bottom; min-height: 0; }
+.stage-pick { display: grid; flex: 1; place-items: center; }
+.stage-scenes { display: flex; flex-direction: column; gap: 4px; }
+.stage-scenes-head { display: flex; align-items: center; margin-bottom: 6px; }
+.stage-scene { display: flex; align-items: center; gap: 2px; border-radius: 10px; }
+.stage-scene:hover { background: var(--panel-2); }
+.stage-scene-open {
+  display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px;
+  border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; cursor: pointer;
+}
+.stage-scene-open[aria-current="true"] { background: color-mix(in oklab, var(--ember) 14%, transparent); }
+.stage-scene-open:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; }
+.stage-scene-name { overflow: hidden; font: 600 14px/1.3 var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+.stage-scene-track { color: var(--muted); font: 500 11px/1.2 var(--mono); }
+
+.stage-timeline {
+  display: flex; flex: 1; flex-direction: column; min-width: 0;
+  overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.stage-transport { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.stage-time { color: var(--muted); font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.stage-grow { flex: 1; }
+.stage-switch-label { color: var(--muted); font: 500 12px/1 var(--mono); }
+.tl-scroll { flex: 1; min-height: 0; overflow: auto; }
+.tl-content { position: relative; min-width: 100%; }
+.tl-row { display: flex; min-height: 34px; border-bottom: 1px solid var(--line); }
+.tl-label {
+  position: sticky; left: 0; z-index: 2; flex: none; width: var(--tl-gutter); padding: 8px 10px; overflow: hidden;
+  border-right: 1px solid var(--line); background: var(--panel); color: var(--muted);
+  font: 500 12px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap;
+}
+.tl-lane { position: relative; flex: 1; }
+.tl-top { position: sticky; top: 0; z-index: 3; min-height: 26px; background: var(--panel); }
+.tl-tick { position: absolute; top: 0; bottom: 0; padding: 6px 4px; border-left: 1px solid var(--line); color: var(--muted); font: 500 10px/1 var(--mono); }
+.tl-ruler, .tl-sections, .tl-audio { cursor: pointer; }
+.tl-section {
+  position: absolute; top: 5px; bottom: 5px; padding: 6px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel-2); font: 500 11px/1 var(--mono); text-overflow: ellipsis; white-space: nowrap;
+}
+.tl-wave { display: block; height: 32px; margin: 1px 0; }
+.tl-clips { min-height: 40px; }
+.tl-clip {
+  position: absolute; top: 5px; bottom: 5px; padding: 0 8px; overflow: hidden; border-radius: 6px;
+  background: var(--clip); color: #fff; font: 500 11px/30px var(--mono); text-overflow: ellipsis; white-space: nowrap;
+  cursor: grab; touch-action: none; user-select: none;
+  box-shadow: inset 4px 0 0 -2px rgb(255 255 255 / 35%), inset -4px 0 0 -2px rgb(255 255 255 / 35%);
+}
+.tl-clip.selected { outline: 2px solid var(--text); outline-offset: 1px; }
+.tl-clip.missing { border: 1px dashed var(--ember); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, transparent 6px 12px); color: var(--muted); }
+.tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; z-index: 1; width: 2px; background: var(--ember); pointer-events: none; }
+.tl-add { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 12px/1 var(--mono); cursor: pointer; }
+.tl-add:hover { color: var(--text); }
+.tl-add svg { width: 14px; height: 14px; }

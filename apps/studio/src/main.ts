@@ -19,6 +19,7 @@ import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
 import { soon } from "./pages/soon/soon.ts";
+import { stagePage } from "./pages/stage/stage.ts";
 import { splash } from "./shell/splash.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
@@ -53,10 +54,8 @@ const top: Page[] = [
     id: "stage",
     label: "nav.stage",
     icon: STAGE,
-    min: "tablet",
-    render: (view) => {
-      soon(view, { title: "nav.stage", body: "soon.stage", icon: STAGE });
-    },
+    min: "desktop",
+    render: stagePage,
   },
 ];
 
