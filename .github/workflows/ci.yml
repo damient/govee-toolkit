@@ -644,10 +644,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: No job failed or was cancelled
-        env:
-          RESULTS: ${{ toJSON(needs.*.result) }}
-        run: |
-          echo "$RESULTS"
-          if printf '%s' "$RESULTS" | grep -qE '"(failure|cancelled)"'; then
-            exit 1
-          fi
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

@@ -68,6 +68,7 @@ jobs:
         # The `lastmod` of the sitemap reads the history. A shallow clone gives none.
         with:
           fetch-depth: 0
+          filter: blob:none
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
