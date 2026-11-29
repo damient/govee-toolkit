@@ -8,15 +8,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
-- `Options` takes `online`, an `Online` that signals the first light that
-  answers a scan or a status read.
-
-### Fixed
-
-- A scan or a status read that the system refuses with "No route to host"
-  closes the `lan` socket, and the next request opens a new one. On macOS,
-  a socket that sent before the user gave the local network access can
-  keep the refusal.
+- `POST /api/welcomed`: Studio sends it when it is past its welcome.
+  `Options` takes `welcomed`, a `Welcomed` that the desktop app waits for.
 
 ## [0.2.0] — 2026-11-28
 

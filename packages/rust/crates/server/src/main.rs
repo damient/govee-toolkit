@@ -8,7 +8,7 @@ use std::process::ExitCode;
 
 use clap::Parser;
 use govee_toolkit::exit::{Failure, Writer};
-use govee_toolkit_server::{DEFAULT_LISTEN, Online, Options, Storage, Web};
+use govee_toolkit_server::{DEFAULT_LISTEN, Options, Storage, Web, Welcomed};
 
 /// Serve Studio: its API and its web UI.
 #[derive(Debug, Parser)]
@@ -48,7 +48,7 @@ async fn run(cli: Cli) -> std::io::Result<()> {
         web: cli.web.map_or(Web::Embedded, Web::Dir),
         storage: Some(Storage::system()?),
         desktop: None,
-        online: Online::default(),
+        welcomed: Welcomed::default(),
     };
     tokio::select! {
         served = govee_toolkit_server::serve(listener, &options) => served,

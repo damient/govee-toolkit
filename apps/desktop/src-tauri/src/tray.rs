@@ -4,7 +4,7 @@
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use govee_toolkit_server::Online;
+use govee_toolkit_server::Welcomed;
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -39,12 +39,11 @@ pub(crate) fn show_main(app: &AppHandle) {
     }
 }
 
-/// `base` is the address of the server. The icon shows when `online`
-/// signals: a read of the lights before the welcome of Studio would make
-/// macOS ask for the local network.
-pub(crate) fn install(app: &App, base: &Url, online: Online) -> tauri::Result<()> {
+/// `base` is the address of the server. The panel and the icon come when
+/// Studio is past its welcome: the panel reads the lights when it loads, and
+/// a read before the welcome would make macOS ask for the local network.
+pub(crate) fn install(app: &App, base: &Url, welcomed: Welcomed) -> tauri::Result<()> {
     app.manage(Hidden(Mutex::new(None)));
-    let panel = panel(app, base)?;
     let handle = app.handle();
     let menu = Menu::with_items(
         handle,
@@ -72,13 +71,14 @@ pub(crate) fn install(app: &App, base: &Url, online: Online) -> tauri::Result<()
                 app.exit(0);
             }
         })
-        .on_tray_icon_event(move |_, event| {
+        .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click {
                 rect,
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
                 ..
             } = event
+                && let Some(panel) = tray.app_handle().get_webview_window(PANEL)
                 && let Err(e) = toggle(&panel, rect)
             {
                 eprintln!("govee-toolkit-desktop: panel: {e}");
@@ -86,53 +86,51 @@ pub(crate) fn install(app: &App, base: &Url, online: Online) -> tauri::Result<()
         })
         .build(app)?;
     tray.set_visible(false)?;
+    let url = base.join("panel").map_err(tauri::Error::InvalidUrl)?;
+    let handle = handle.clone();
     tauri::async_runtime::spawn(async move {
-        online.wait().await;
-        if let Err(e) = tray.set_visible(true) {
+        welcomed.wait().await;
+        if let Err(e) = panel(&handle, url).and_then(|_| tray.set_visible(true)) {
             eprintln!("govee-toolkit-desktop: tray: {e}");
         }
     });
     Ok(())
 }
 
-fn panel(app: &App, base: &Url) -> tauri::Result<WebviewWindow> {
-    let handle = app.handle().clone();
-    let window = WebviewWindowBuilder::new(
-        app,
-        PANEL,
-        WebviewUrl::External(base.join("panel").map_err(tauri::Error::InvalidUrl)?),
-    )
-    .title("Govee Toolkit Studio")
-    .inner_size(WIDTH, HEIGHT)
-    .resizable(false)
-    .decorations(false)
-    // A window with no frame has square corners. The effect view gives the
-    // corners. A transparent webview needs the `macos-private-api` feature.
-    .transparent(true)
-    // The shadow of the window draws a 1 px outline around the panel.
-    .shadow(false)
-    .effects(
-        EffectsBuilder::new()
-            .effect(Effect::Popover)
-            .state(EffectState::Active)
-            .radius(RADIUS)
-            .build(),
-    )
-    .always_on_top(true)
-    .skip_taskbar(true)
-    .visible(false)
-    // The panel opens Studio through a link to `/open`.
-    .on_navigation(move |url| {
-        if url.path() != "/open" {
-            return true;
-        }
-        show_main(&handle);
-        if let Some(panel) = handle.get_webview_window(PANEL) {
-            let _ = panel.hide();
-        }
-        false
-    })
-    .build()?;
+fn panel(app: &AppHandle, url: Url) -> tauri::Result<WebviewWindow> {
+    let handle = app.clone();
+    let window = WebviewWindowBuilder::new(app, PANEL, WebviewUrl::External(url))
+        .title("Govee Toolkit Studio")
+        .inner_size(WIDTH, HEIGHT)
+        .resizable(false)
+        .decorations(false)
+        // A window with no frame has square corners. The effect view gives the
+        // corners. A transparent webview needs the `macos-private-api` feature.
+        .transparent(true)
+        // The shadow of the window draws a 1 px outline around the panel.
+        .shadow(false)
+        .effects(
+            EffectsBuilder::new()
+                .effect(Effect::Popover)
+                .state(EffectState::Active)
+                .radius(RADIUS)
+                .build(),
+        )
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .visible(false)
+        // The panel opens Studio through a link to `/open`.
+        .on_navigation(move |url| {
+            if url.path() != "/open" {
+                return true;
+            }
+            show_main(&handle);
+            if let Some(panel) = handle.get_webview_window(PANEL) {
+                let _ = panel.hide();
+            }
+            false
+        })
+        .build()?;
     let hidden = window.clone();
     window.on_window_event(move |event| {
         if let WindowEvent::Focused(false) = event {

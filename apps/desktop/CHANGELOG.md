@@ -15,8 +15,8 @@ Changes to the desktop app in `apps/desktop`. It releases under
   A click on the Dock icon shows the window again.
 - On macOS, the welcome of Studio opens the Local Network page of System
   Settings.
-- The menu bar icon shows when a light answers for the first time, so the
-  first launch asks for the local network from the welcome, not before.
+- The menu bar icon and its panel come when Studio is past its welcome, so
+  the first launch asks for the local network from the welcome, not before.
 
 ### Fixed
 

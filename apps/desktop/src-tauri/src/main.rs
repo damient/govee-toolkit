@@ -8,7 +8,7 @@
 use std::net::{Ipv4Addr, TcpListener};
 use std::path::PathBuf;
 
-use govee_toolkit_server::{Online, Options, Storage, WEB_DIR, Web};
+use govee_toolkit_server::{Options, Storage, WEB_DIR, Web, Welcomed};
 use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
@@ -30,15 +30,18 @@ mod menu;
 mod tray;
 
 fn open_outside(url: &Url) {
-    if !matches!(url.scheme(), "http" | "https") {
-        return;
+    if matches!(url.scheme(), "http" | "https") {
+        spawn_open(url.as_str());
     }
+}
+
+fn spawn_open(url: &str) {
     let opener = if cfg!(target_os = "windows") {
         "explorer"
     } else {
         "open"
     };
-    if let Err(e) = std::process::Command::new(opener).arg(url.as_str()).spawn() {
+    if let Err(e) = std::process::Command::new(opener).arg(url).spawn() {
         eprintln!("govee-toolkit-desktop: open {url}: {e}");
     }
 }
@@ -53,12 +56,7 @@ fn navigate(url: &Url) -> bool {
     if url.as_str() != LOCAL_NETWORK {
         return true;
     }
-    if let Err(e) = std::process::Command::new("open")
-        .arg(LOCAL_NETWORK)
-        .spawn()
-    {
-        eprintln!("govee-toolkit-desktop: open {LOCAL_NETWORK}: {e}");
-    }
+    spawn_open(LOCAL_NETWORK);
     false
 }
 
@@ -73,12 +71,12 @@ fn main() {
             let url = Url::parse(&format!("http://{}/", listener.local_addr()?))?;
             let origin = url.origin();
 
-            let online = Online::default();
+            let welcomed = Welcomed::default();
             let options = Options {
                 web: web(),
                 storage: Some(Storage::system()?),
                 desktop: Some(app.package_info().version.to_string()),
-                online: online.clone(),
+                welcomed: welcomed.clone(),
             };
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = govee_toolkit_server::serve(listener, &options).await {
@@ -102,7 +100,7 @@ fn main() {
                 })
                 .build()?;
             #[cfg(target_os = "macos")]
-            tray::install(app, &url, online)?;
+            tray::install(app, &url, welcomed)?;
             Ok(())
         })
         .build(tauri::generate_context!());
