@@ -82,6 +82,9 @@ impl Studio {
 pub(crate) struct ServerSettings {
     /// The server opens its network listener at start.
     pub(crate) share: bool,
+    /// `None` is the default work folder of the storage.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) work_folder: Option<std::path::PathBuf>,
 }
 
 /// What every client that the server admits can change.

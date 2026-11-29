@@ -15,15 +15,18 @@ mod drawings;
 mod entries;
 mod events;
 mod fault;
+mod model;
 mod presets;
 mod reset;
 mod rooms;
 mod settings;
 mod share;
+mod stages;
 mod storage;
 mod store;
 mod studio;
 mod web;
+mod work;
 
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
@@ -31,7 +34,7 @@ use axum::routing::{get, post, put};
 use axum::{Extension, Json, Router, middleware};
 use tower_http::services::ServeDir;
 
-pub use crate::storage::Storage;
+pub use crate::storage::{Storage, Trash};
 
 pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
     (status, Json(serde_json::json!({ "error": error }))).into_response()
@@ -101,8 +104,8 @@ pub enum Web {
 ///
 /// # Errors
 ///
-/// `InvalidData` when `studio.json`, `rooms.json` or `presets.json` does not
-/// parse, or the read error.
+/// `InvalidData` when `studio.json`, `rooms.json`, `stages.json` or
+/// `presets.json` does not parse, or the read error.
 pub fn router(options: &Options) -> io::Result<Router> {
     Ok(routes(options, None)?.0)
 }
@@ -114,9 +117,11 @@ fn routes(
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
     let rooms = Arc::new(rooms::Store::open(storage.as_ref().map(Storage::rooms))?);
+    let stages = Arc::new(stages::Store::open(storage.as_ref().map(Storage::stages))?);
     let presets = Arc::new(presets::Store::open(
         storage.as_ref().map(Storage::presets),
     )?);
+    let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&store)));
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
     let share = Arc::new(share::Share::new(listen, Arc::clone(&store)));
     let backup = Arc::new(backup::Backup {
@@ -125,6 +130,7 @@ fn routes(
         share: Arc::clone(&share),
         sdk: Arc::clone(&sdk),
         rooms: Arc::clone(&rooms),
+        stages: Arc::clone(&stages),
         presets: Arc::clone(&presets),
     });
     let events = events::Events::new();
@@ -143,7 +149,15 @@ fn routes(
         .merge(
             Router::new()
                 .route("/rooms", get(rooms::get).put(rooms::put))
-                .with_state(rooms),
+                .layer(Extension(Arc::clone(&stages)))
+                .with_state(Arc::clone(&rooms)),
+        )
+        .merge(
+            Router::new()
+                .route("/stages", get(stages::get))
+                .route("/stages/{room}", put(stages::put).delete(stages::remove))
+                .layer(Extension(rooms))
+                .with_state(stages),
         )
         .merge(
             Router::new()
@@ -162,6 +176,7 @@ fn routes(
             Router::new()
                 .route("/settings", get(settings::get).put(settings::put))
                 .layer(Extension(settings::Desktop(options.desktop.clone())))
+                .layer(Extension(Arc::clone(&folder)))
                 .with_state(store),
         )
         .merge(

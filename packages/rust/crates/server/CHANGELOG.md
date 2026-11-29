@@ -4,6 +4,22 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- The setting `work_folder` of `/api/settings`: the folder of the tracks,
+  the scenes and the effects of Stage. The default is `Govee Studio` in the
+  documents folder. Only a client on this machine can change it. It is kept
+  in `studio.json`, a backup carries it, and a reset keeps it.
+- `/api/stages` keeps the 3D layout of each room in `stages.json`. A room
+  that goes takes its layout with it. A backup carries `stages`, and a reset
+  of the devices removes every layout.
+
+### Changed
+
+- **Breaking:** `Storage` adds `work` and `trash`.
+
 ## [0.3.0] — 2026-11-29
 
 ### Added

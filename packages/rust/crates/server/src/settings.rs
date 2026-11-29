@@ -1,6 +1,8 @@
 //! `/api/settings`. Every client that the server admits can change the
-//! settings. `server` is read-only.
+//! settings, except `work_folder`, which only a client on this machine can
+//! change. `server` is read-only.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::extract::State;
@@ -9,15 +11,20 @@ use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
 use serde_json::{Value, json};
 
+use crate::share::Local;
 use crate::studio::{Store, StudioSettings};
-use crate::{refuse, storage};
+use crate::work::Folder;
+use crate::{events, refuse, storage};
 
 #[derive(Debug, Clone)]
 pub(crate) struct Desktop(pub(crate) Option<String>);
 
-fn answer(settings: StudioSettings, desktop: &Desktop) -> Response {
+const WORK_FOLDER: &str = "work_folder";
+
+fn answer(settings: StudioSettings, desktop: &Desktop, folder: &Folder) -> Response {
     let mut value = serde_json::to_value(settings).unwrap_or_default();
     if let Value::Object(fields) = &mut value {
+        fields.insert(WORK_FOLDER.to_owned(), json!(folder.path()));
         fields.insert(
             "server".to_owned(),
             json!({
@@ -34,17 +41,42 @@ fn answer(settings: StudioSettings, desktop: &Desktop) -> Response {
 pub(crate) async fn get(
     State(store): State<Arc<Store>>,
     Extension(desktop): Extension<Desktop>,
+    Extension(folder): Extension<Arc<Folder>>,
 ) -> Response {
-    answer(store.get().studio.settings.clone(), &desktop)
+    answer(store.get().studio.settings.clone(), &desktop, &folder)
+}
+
+/// `null` is the default folder. A path must be absolute.
+fn work_folder(value: Value) -> Result<Option<PathBuf>, String> {
+    match value {
+        Value::Null => Ok(None),
+        Value::String(text) if PathBuf::from(&text).is_absolute() => Ok(Some(text.into())),
+        _ => Err("`work_folder` must be an absolute path or null".to_owned()),
+    }
 }
 
 pub(crate) async fn put(
     State(store): State<Arc<Store>>,
     Extension(desktop): Extension<Desktop>,
+    Extension(folder): Extension<Arc<Folder>>,
+    Extension(local): Extension<Local>,
     Json(body): Json<Value>,
 ) -> Response {
-    let Value::Object(changes) = body else {
+    let Value::Object(mut changes) = body else {
         return refuse(StatusCode::BAD_REQUEST, "expected an object");
+    };
+    let work = match changes.remove(WORK_FOLDER) {
+        None => None,
+        Some(_) if !local.0 => {
+            return refuse(
+                StatusCode::FORBIDDEN,
+                "only this computer can change the work folder",
+            );
+        }
+        Some(value) => match work_folder(value) {
+            Ok(path) => Some(path),
+            Err(error) => return refuse(StatusCode::BAD_REQUEST, &error),
+        },
     };
     let mut merged = match serde_json::to_value(&store.get().studio.settings) {
         Ok(Value::Object(current)) => current,
@@ -55,9 +87,21 @@ pub(crate) async fn put(
         Ok(prefs) => prefs,
         Err(e) => return refuse(StatusCode::BAD_REQUEST, &e.to_string()),
     };
-    let saved = storage::blocking(move || store.update(|studio| studio.studio.settings = prefs));
+    let before = folder.path();
+    let saved = storage::blocking(move || {
+        store.update(|studio| {
+            studio.studio.settings = prefs;
+            if let Some(path) = work {
+                studio.server.settings.work_folder = path;
+            }
+        })
+    });
     match saved.await {
-        Ok(studio) => answer(studio.studio.settings.clone(), &desktop),
+        Ok(studio) => {
+            let response = answer(studio.studio.settings.clone(), &desktop, &folder);
+            let moved = folder.path() != before;
+            events::changed(response, if moved { vec!["library"] } else { vec![] })
+        }
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }

@@ -59,9 +59,10 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
         "desktop": null,
         "os": std::env::consts::OS,
     });
+    let work = json!(dir.join("Govee Studio"));
     assert_eq!(
         settings,
-        json!({ "theme": "dark", "language": null, "advanced": false, "favorites": [], "server": server })
+        json!({ "theme": "dark", "language": null, "advanced": false, "favorites": [], "work_folder": work, "server": server })
     );
 
     let change = json!({ "theme": "light", "language": "en" }).to_string();
@@ -69,7 +70,7 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         settings,
-        json!({ "theme": "light", "language": "en", "advanced": false, "favorites": [], "server": server })
+        json!({ "theme": "light", "language": "en", "advanced": false, "favorites": [], "work_folder": work, "server": server })
     );
 
     // A new router reads the file again, as a restart does.

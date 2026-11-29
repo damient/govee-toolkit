@@ -17,13 +17,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::devices::Sdk;
+use crate::model::Stages;
 use crate::presets::{self, Presets};
 use crate::rooms::{self, Rooms};
 use crate::share::{Local, Share};
 use crate::storage::{self, Storage};
 use crate::store::{self, Checked};
 use crate::studio::{Store, Studio};
-use crate::{compat, events, refuse};
+use crate::{compat, events, refuse, stages};
 
 const FORMAT: &str = "govee-toolkit-backup";
 /// The parse error names fields that a user does not know.
@@ -45,6 +46,9 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// The content of `presets.json`. A backup without it holds no preset.
     #[serde(default)]
     presets: Option<Presets>,
+    /// The content of `stages.json`. A backup without it holds no layout.
+    #[serde(default)]
+    stages: Option<Stages>,
 }
 
 #[derive(Debug)]
@@ -54,6 +58,7 @@ pub(crate) struct Backup {
     pub(crate) share: Arc<Share>,
     pub(crate) sdk: Arc<Sdk>,
     pub(crate) rooms: Arc<rooms::Store>,
+    pub(crate) stages: Arc<stages::Store>,
     pub(crate) presets: Arc<presets::Store>,
 }
 
@@ -107,6 +112,7 @@ pub(crate) async fn export(
             credentials: key.map(|key| BTreeMap::from([(KEY_ENV.to_owned(), key)])),
             rooms: Some(Rooms::clone(&backup.rooms.get())),
             presets: Some(Presets::clone(&backup.presets.get())),
+            stages: Some(Stages::clone(&backup.stages.get())),
         };
         serde_json::to_string_pretty(&document).map_err(storage::invalid)
     })
@@ -133,6 +139,7 @@ struct Plan {
     credentials: Option<String>,
     rooms: Option<Rooms>,
     presets: Option<Presets>,
+    stages: Option<Stages>,
 }
 
 fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
@@ -173,12 +180,14 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
     };
     let rooms = document.rooms.map(Rooms::checked).transpose()?;
     let presets = document.presets.map(Presets::checked).transpose()?;
+    let stages = document.stages.map(Stages::checked).transpose()?;
     Ok(Plan {
         config: document.config,
         studio,
         credentials,
         rooms,
         presets,
+        stages,
     })
 }
 
@@ -192,6 +201,8 @@ fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) -> io::Resu
     storage::put(&storage.config, plan.config.as_deref(), false, keep)?;
     backup.rooms.set(plan.rooms, keep)?;
     backup.presets.set(plan.presets, keep)?;
+    backup.stages.set(plan.stages, keep)?;
+    backup.stages.keep_rooms(&backup.rooms.get().ids())?;
     backup.store.set(Some(plan.studio), keep)
 }
 
@@ -228,13 +239,14 @@ pub(crate) async fn import(
     )
 }
 
-fn copies(storage: &Storage) -> [std::path::PathBuf; 5] {
+fn copies(storage: &Storage) -> [std::path::PathBuf; 6] {
     [
         storage.credentials(),
         storage.config.clone(),
         storage.studio(),
         storage.rooms(),
         storage.presets(),
+        storage.stages(),
     ]
 }
 
@@ -279,6 +291,7 @@ fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
         credentials: read(&storage.credentials())?,
         rooms: store::read(&storage::bak(&storage.rooms()))?,
         presets: store::read(&storage::bak(&storage.presets()))?,
+        stages: store::read(&storage::bak(&storage.stages()))?,
     }))
 }
 
@@ -346,6 +359,7 @@ mod tests {
             store,
             sdk: Arc::new(Sdk::default()),
             rooms: Arc::new(rooms::Store::default()),
+            stages: Arc::new(stages::Store::default()),
             presets: Arc::new(presets::Store::default()),
         };
         assert_eq!(

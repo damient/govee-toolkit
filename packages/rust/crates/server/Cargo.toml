@@ -27,9 +27,12 @@ cloud = ["govee-toolkit/cloud"]
 axum = { version = "0.8", default-features = false, features = [
   "http1",
   "json",
+  "multipart",
   "tokio",
+  "ws",
 ] }
 clap = { version = "4", features = ["derive"] }
+dirs = "6"
 futures-util = { version = "0.3", default-features = false }
 govee-toolkit = { path = "../..", version = "1.19", default-features = false }
 mime_guess = "2"
@@ -37,11 +40,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 serde_norway = "0.9"
 tokio = { workspace = true, features = ["rt-multi-thread", "signal"] }
+tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["fs"] }
+trash = "5"
 
 [dev-dependencies]
 http-body-util = "0.1"
-tower = { version = "0.5", features = ["util"] }
+tokio-tungstenite = "0.29"
 
 [lints]
 workspace = true
