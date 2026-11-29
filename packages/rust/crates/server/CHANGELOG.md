@@ -15,6 +15,11 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `/api/stages` keeps the 3D layout of each room in `stages.json`. A room
   that goes takes its layout with it. A backup carries `stages`, and a reset
   of the devices removes every layout.
+- `/api/library` lists the tracks, their scenes and the effect modules of
+  the work folder. `POST /api/library/tracks` imports a track as multipart,
+  the audio answers range requests, a scene is created, copied, replaced
+  after a check and deleted, and an effect module is imported, exported and
+  deleted. A deletion moves the item to the trash of the system.
 
 ### Changed
 

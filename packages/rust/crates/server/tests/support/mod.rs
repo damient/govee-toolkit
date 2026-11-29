@@ -12,14 +12,14 @@ use http_body_util::BodyExt;
 use serde_json::Value;
 use tower::ServiceExt;
 
-pub fn folder(name: &str) -> PathBuf {
+pub(crate) fn folder(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("govee-server-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
 
-pub fn app(dir: &Path) -> Router {
+pub(crate) fn app(dir: &Path) -> Router {
     router(&Options {
         web: Web::None,
         storage: Some(Storage::in_dir(dir)),
@@ -28,14 +28,14 @@ pub fn app(dir: &Path) -> Router {
     .unwrap()
 }
 
-pub async fn raw(app: &Router, request: Request<Body>) -> (StatusCode, Vec<u8>) {
+pub(crate) async fn raw(app: &Router, request: Request<Body>) -> (StatusCode, Vec<u8>) {
     let response = app.clone().oneshot(request).await.unwrap();
     let status = response.status();
     let body = response.into_body().collect().await.unwrap().to_bytes();
     (status, body.to_vec())
 }
 
-pub async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
+pub(crate) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
     let request = Request::builder()
         .method(method)
         .uri(uri)
@@ -44,4 +44,64 @@ pub async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusC
         .unwrap();
     let (status, body) = raw(app, request).await;
     (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
+}
+
+/// A part of a form: the name, the file name, the bytes.
+pub(crate) type Part<'a> = (&'a str, Option<&'a str>, &'a [u8]);
+
+/// A `multipart/form-data` body.
+pub(crate) fn multipart(parts: &[Part<'_>]) -> Request<Body> {
+    let mut body = Vec::new();
+    for (name, file, bytes) in parts {
+        body.extend_from_slice(b"--BOUNDARY\r\n");
+        let file = file
+            .map(|f| format!("; filename=\"{f}\""))
+            .unwrap_or_default();
+        body.extend_from_slice(
+            format!("Content-Disposition: form-data; name=\"{name}\"{file}\r\n\r\n").as_bytes(),
+        );
+        body.extend_from_slice(bytes);
+        body.extend_from_slice(b"\r\n");
+    }
+    body.extend_from_slice(b"--BOUNDARY--\r\n");
+    Request::post("/api/library/tracks")
+        .header("content-type", "multipart/form-data; boundary=BOUNDARY")
+        .body(Body::from(body))
+        .unwrap()
+}
+
+pub(crate) fn music() -> Vec<u8> {
+    serde_json::json!({ "version": 1, "duration": 167.523, "fps": 50, "tempo": 120,
+        "beats": [0.5, 1.0], "downbeats": [0.5], "series": { "rms": [0, 12] } })
+    .to_string()
+    .into_bytes()
+}
+
+pub(crate) fn scene(name: &str) -> Vec<u8> {
+    serde_json::json!({ "version": 1, "name": name, "room": "room-1",
+        "rows": [{ "id": "lamp", "label": "lamp" }],
+        "layers": [{ "id": "l1", "row": "lamp", "effect": "poc/flame", "from": 1, "to": 5 }] })
+    .to_string()
+    .into_bytes()
+}
+
+/// Imports a track and answers its id.
+pub(crate) async fn import(app: &Router, title: &str) -> String {
+    let scene = scene("Caliente");
+    let music = music();
+    let request = multipart(&[
+        ("title", None, title.as_bytes()),
+        ("audio", Some("Song.MP3"), b"ID3-audio-bytes-0123456789"),
+        ("music", Some("music.json"), &music),
+        ("scene", Some("a.json"), &scene),
+    ]);
+    let (status, body) = raw(app, request).await;
+    assert_eq!(
+        status,
+        StatusCode::CREATED,
+        "{}",
+        String::from_utf8_lossy(&body)
+    );
+    let body: Value = serde_json::from_slice(&body).unwrap();
+    body["track"]["id"].as_str().unwrap().to_owned()
 }

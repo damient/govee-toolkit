@@ -10,7 +10,7 @@ mod music;
 mod scene;
 mod stages;
 
-pub(crate) use manifest::{Manifest, manifest};
+pub(crate) use manifest::manifest;
 pub(crate) use music::check_music;
 pub(crate) use scene::Scene;
 pub(crate) use stages::{STAGES_VERSION, Stage, Stages};

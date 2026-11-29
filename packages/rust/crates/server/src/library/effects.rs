@@ -1,0 +1,85 @@
+//! The effect module routes of `/api/library`. The module id is the `id`
+//! of its manifest, because a layer names `<module id>/<effect id>`.
+
+use std::fs;
+use std::sync::Arc;
+
+use axum::Json;
+use axum::body::Bytes;
+use axum::extract::{Path, Query, State};
+use axum::http::{StatusCode, header};
+use axum::response::IntoResponse;
+use serde::Deserialize;
+use serde_json::json;
+
+use super::{Answer, Failure, Library, blocking};
+use crate::events;
+use crate::model::manifest;
+use crate::work::is_id;
+
+const NO_MODULE: &str = "there is no effect module with this id";
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Replace {
+    /// Replaces a module that has the same id.
+    #[serde(default)]
+    replace: bool,
+}
+
+/// The body is the `.wasm` file.
+pub(crate) async fn import(
+    State(library): State<Arc<Library>>,
+    Query(query): Query<Replace>,
+    body: Bytes,
+) -> Answer {
+    let manifest = manifest(&body).map_err(Failure::Invalid)?;
+    let id = manifest.id.clone();
+    let saved = Arc::clone(&library);
+    blocking(move || {
+        let path = saved.effects()?.join(format!("{id}.wasm"));
+        let _writer = saved.writer();
+        if path.exists() && !query.replace {
+            return Err(Failure::Conflict(format!(
+                "a module with the id `{id}` exists: import it with `replace` to replace it"
+            )));
+        }
+        crate::storage::write(&path, &body, false)?;
+        Ok(())
+    })
+    .await?;
+    let answer = (
+        StatusCode::CREATED,
+        Json(json!({ "id": manifest.id, "manifest": manifest })),
+    );
+    Ok(events::changed(answer.into_response(), vec!["library"]))
+}
+
+fn module_path(library: &Library, id: &str) -> Result<std::path::PathBuf, Failure> {
+    if !is_id(id) {
+        return Err(Failure::NotFound(NO_MODULE));
+    }
+    let path = library.effects()?.join(format!("{id}.wasm"));
+    if path.is_file() {
+        Ok(path)
+    } else {
+        Err(Failure::NotFound(NO_MODULE))
+    }
+}
+
+pub(crate) async fn export(State(library): State<Arc<Library>>, Path(id): Path<String>) -> Answer {
+    let name = format!("attachment; filename=\"{id}.wasm\"");
+    let bytes = blocking(move || Ok(fs::read(module_path(&library, &id)?)?)).await?;
+    let headers = [
+        (header::CONTENT_TYPE, "application/wasm".to_owned()),
+        (header::CONTENT_DISPOSITION, name),
+    ];
+    Ok((headers, bytes).into_response())
+}
+
+pub(crate) async fn remove(State(library): State<Arc<Library>>, Path(id): Path<String>) -> Answer {
+    let deleted = id.clone();
+    blocking(move || library.discard(&module_path(&library, &id)?)).await?;
+    let answer = Json(json!({ "deleted": deleted })).into_response();
+    Ok(events::changed(answer, vec!["library"]))
+}

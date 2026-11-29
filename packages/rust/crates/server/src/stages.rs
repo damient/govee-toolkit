@@ -102,3 +102,12 @@ pub(crate) async fn remove(State(store): State<Arc<Store>>, Path(room): Path<Str
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }
+
+pub(crate) fn routes(stages: Arc<Store>, rooms: Arc<rooms::Store>) -> axum::Router {
+    use axum::routing;
+    axum::Router::new()
+        .route("/stages", routing::get(get))
+        .route("/stages/{room}", routing::put(put).delete(remove))
+        .layer(Extension(rooms))
+        .with_state(stages)
+}

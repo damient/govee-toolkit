@@ -105,7 +105,7 @@ fn leb(bytes: &[u8]) -> Option<(usize, &[u8])> {
 pub(crate) fn module(manifest: &str) -> Vec<u8> {
     fn leb(mut n: usize, out: &mut Vec<u8>) {
         loop {
-            let byte = (n & 0x7f) as u8;
+            let byte = u8::try_from(n & 0x7f).unwrap_or(0);
             n >>= 7;
             if n == 0 {
                 out.push(byte);

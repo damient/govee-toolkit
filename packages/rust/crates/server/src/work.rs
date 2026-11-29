@@ -74,7 +74,7 @@ pub(crate) fn unique(base: &str, taken: impl Fn(&str) -> bool) -> String {
     if !taken(&first) {
         return first;
     }
-    (2_u32..)
+    (2_u32..=u32::MAX)
         .map(|n| fit(&format!("-{n}")))
         .find(|id| !taken(id))
         .unwrap_or(first)

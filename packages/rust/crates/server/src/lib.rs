@@ -15,6 +15,7 @@ mod drawings;
 mod entries;
 mod events;
 mod fault;
+mod library;
 mod model;
 mod presets;
 mod reset;
@@ -152,13 +153,10 @@ fn routes(
                 .layer(Extension(Arc::clone(&stages)))
                 .with_state(Arc::clone(&rooms)),
         )
-        .merge(
-            Router::new()
-                .route("/stages", get(stages::get))
-                .route("/stages/{room}", put(stages::put).delete(stages::remove))
-                .layer(Extension(rooms))
-                .with_state(stages),
-        )
+        .merge(library::routes(Arc::new(library::Library::new(
+            Arc::clone(&folder),
+        ))))
+        .merge(stages::routes(stages, rooms))
         .merge(
             Router::new()
                 .route("/presets", get(presets::get).post(presets::add))

@@ -42,18 +42,6 @@ pub(crate) struct Layer {
 }
 
 impl Scene {
-    /// An empty scene of `room`.
-    pub(crate) fn new(name: String, room: String) -> Self {
-        Self {
-            version: 1,
-            name,
-            room,
-            rows: Vec::new(),
-            layers: Vec::new(),
-            rest: Map::new(),
-        }
-    }
-
     pub(crate) fn check(&self) -> Result<(), String> {
         if self.version != 1 {
             return Err(format!(
