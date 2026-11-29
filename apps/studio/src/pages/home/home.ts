@@ -7,6 +7,8 @@ import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
 import { HomeCard } from "./card.ts";
 import { explain, t } from "../../core/i18n.ts";
+import { lightFault } from "../../components/fault/fault.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { readLocal, writeLocal } from "../../core/prefs.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { loading } from "../../components/loading/loading.ts";
@@ -68,17 +70,17 @@ async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
       for (const answer of answers) {
         const card = members.find((member) => member.found.id === answer.id);
         if (answer.ok) card?.dimmed(level);
-        else card?.fail(answer.error ?? "");
+        else card?.fail(lightFault(answer.error));
       }
     }),
   );
 }
 
-function together(cards: HomeCard[], shown: () => HomeCard[], box: HTMLElement): Pick<BarOptions, "refresh" | "level" | "dim"> {
+function together(cards: HomeCard[], shown: () => HomeCard[]): Pick<BarOptions, "refresh" | "level" | "dim"> {
   const send = latest(
     (percent: number) => dimAll(shown(), percent),
     (failure) => {
-      box.append(alert({ tone: "error", title: explain(failure) }));
+      faultToast(failure);
     },
   );
   return {
@@ -93,8 +95,8 @@ function together(cards: HomeCard[], shown: () => HomeCard[], box: HTMLElement):
 /** The lights that the power button of the bar turned off. A reload drops them, and so does a light turned on by hand. */
 let turnedOff: string[] = [];
 
-/** Answer the IDs that took the change. A failure of the request shows in `box`. */
-async function switchAll(cards: HomeCard[], on: boolean, box: HTMLElement): Promise<string[]> {
+/** Answer the IDs that took the change. A failure of the request shows in a toast. */
+async function switchAll(cards: HomeCard[], on: boolean): Promise<string[]> {
   try {
     const answers = await apply(
       cards.map((card) => card.found.id),
@@ -103,24 +105,24 @@ async function switchAll(cards: HomeCard[], on: boolean, box: HTMLElement): Prom
     for (const answer of answers) cards.find((card) => card.found.id === answer.id)?.powered(answer, on, true);
     return answers.filter((answer) => answer.ok).map((answer) => answer.id);
   } catch (failure) {
-    box.append(alert({ tone: "error", title: explain(failure) }));
+    faultToast(failure);
     return [];
   }
 }
 
-async function pressPower(cards: HomeCard[], shown: HomeCard[], box: HTMLElement): Promise<void> {
+async function pressPower(cards: HomeCard[], shown: HomeCard[]): Promise<void> {
   if (turnedOff.length > 0) {
-    const done = await switchAll(cards.filter((card) => turnedOff.includes(card.found.id)), true, box);
+    const done = await switchAll(cards.filter((card) => turnedOff.includes(card.found.id)), true);
     turnedOff = turnedOff.filter((id) => !done.includes(id));
     return;
   }
   const lit = shown.filter((card) => card.on() === true);
   if (lit.length > 0) {
-    turnedOff = await switchAll(lit, false, box);
+    turnedOff = await switchAll(lit, false);
     return;
   }
   // A light that does not answer has no state: it stays out.
-  await switchAll(shown.filter((card) => card.on() === false), true, box);
+  await switchAll(shown.filter((card) => card.on() === false), true);
 }
 
 function newer(grid: HTMLElement, signal: AbortSignal): void {
@@ -185,12 +187,12 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
     pick: filter,
     power() {
       top.busy(true);
-      void pressPower(cards, shown(), box).finally(() => {
+      void pressPower(cards, shown()).finally(() => {
         top.busy(false);
         refresh();
       });
     },
-    ...together(cards, shown, box),
+    ...together(cards, shown),
   });
   let top = bar(options());
   const turnedOn = (): void => {
@@ -234,7 +236,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
         }
       },
       (failure: unknown) => {
-        box.replaceChildren(alert({ tone: "error", title: explain(failure) }));
+        box.replaceChildren(alert({ tone: "error", title: explain(failure), failure }));
       },
     );
   };

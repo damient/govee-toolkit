@@ -4,7 +4,7 @@ import type { Memory } from "./zones.ts";
 import { element } from "../../../core/dom.ts";
 import { clamp } from "../../../core/math.ts";
 import { white } from "../../../components/light/white.ts";
-import { explain, t } from "../../../core/i18n.ts";
+import { t } from "../../../core/i18n.ts";
 
 export type Look = Pick<Preset, "color" | "kelvin" | "cells">;
 
@@ -47,7 +47,7 @@ export function playPreset(
   preset: Preset,
   light: PresetLight,
   run: (change: Change) => Promise<void>,
-  failed: (message: string) => void,
+  failed: (failure: unknown) => void,
 ): void {
   const change = presetChange(preset, light);
   if (change === null) {
@@ -55,7 +55,7 @@ export function playPreset(
     return;
   }
   run(change).catch((failure: unknown) => {
-    failed(explain(failure));
+    failed(failure);
   });
 }
 

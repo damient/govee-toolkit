@@ -3,6 +3,7 @@ import { type Found, type Room, devices, rooms, saveRooms } from "../../core/api
 import { chipFace, nameInput, roomCard } from "./room.ts";
 import { element } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { go, pathOf } from "../../core/router.ts";
 import { draggable } from "./drag.ts";
 import { help } from "../../components/help/help.ts";
@@ -211,25 +212,21 @@ class Board {
 }
 
 function finishRow(board: Board): HTMLElement {
-  const error = element("p", "error");
-  error.hidden = true;
   const finish = button(t("setup.rooms.finish"), CHECK, true);
   finish.addEventListener("click", () => {
     finish.disabled = true;
-    error.hidden = true;
     saveRooms(board.draft).then(
       () => {
         go(pathOf("home"));
       },
       (failure: unknown) => {
         finish.disabled = false;
-        error.hidden = false;
-        error.textContent = explain(failure);
+        faultToast(failure);
       },
     );
   });
   const row = element("div", "buttons end");
-  row.append(error, finish);
+  row.append(finish);
   return row;
 }
 
@@ -257,7 +254,7 @@ export function roomsStep(): HTMLElement {
       (failure: unknown) => {
         const again = button(t("setup.again"), REFRESH);
         again.addEventListener("click", run);
-        section.replaceChildren(filled(notice({ icon: ALERT, title: t("setup.failed"), body: explain(failure), actions: [again] })));
+        section.replaceChildren(filled(notice({ icon: ALERT, title: t("setup.failed"), body: explain(failure), failure, actions: [again] })));
       },
     );
   };

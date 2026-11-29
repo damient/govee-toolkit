@@ -1,7 +1,8 @@
 import "./panel.css";
 import { type Change, type Status, apply, applyOne } from "../../../core/control.ts";
 import { type Memory, type ZonesPart, memory, zonesPart } from "./zones.ts";
-import { explain, t } from "../../../core/i18n.ts";
+import { lightFault } from "../../../components/fault/fault.ts";
+import { t } from "../../../core/i18n.ts";
 import { ColorPart, DRAW_BASE, WHITE, type White, startColor as start } from "./color.ts";
 import { head } from "./head.ts";
 import { type HomeCard, powerButton } from "../card.ts";
@@ -18,7 +19,6 @@ import { type Slider, type Switch, slider, switchRow } from "./fields.ts";
 /** Each change goes to the light at once, with one request in flight at most. */
 class LightPanel {
   private readonly id: string;
-  private readonly error = element("p", "light-error");
   private readonly controls = element("div", "panel-controls");
   private readonly kept: Memory | null;
   private readonly zones: ZonesPart | null;
@@ -44,7 +44,7 @@ class LightPanel {
   private readonly send = latest(
     this.run,
     (failure) => {
-      this.fail(explain(failure));
+      this.fail(failure);
     },
   );
 
@@ -55,7 +55,6 @@ class LightPanel {
   constructor(card: HomeCard, state: Status) {
     this.card = card;
     this.id = card.found.id;
-    this.error.hidden = true;
     const { draw } = state.features;
     this.leds = draw !== null;
     this.base = start(state);
@@ -153,9 +152,9 @@ class LightPanel {
       end: [this.power(this.on)],
       label: this.card.name,
     });
-    panel.body.append(this.controls, this.error);
+    panel.body.append(this.controls);
     loadPresets().catch((failure: unknown) => {
-      this.fail(explain(failure));
+      this.fail(failure);
     });
   }
 
@@ -188,9 +187,9 @@ class LightPanel {
     };
   }
 
-  private readonly fail = (message: string): void => {
-    this.error.hidden = false;
-    this.error.textContent = message;
+  /** `failure` is a fault, or a plain sentence. It shows in the toast of the light. */
+  private readonly fail = (failure: unknown): void => {
+    this.card.fail(failure);
   };
 
   private readonly paintAll = (hex: string): void => {
@@ -217,7 +216,7 @@ class LightPanel {
 
   /** Show a change that the light took, on the card and on the zones. */
   private took(change: Change): void {
-    this.error.hidden = true;
+    this.card.clear();
     if (change.brightness !== undefined) this.card.update({ brightness: change.brightness });
     if (change.kelvin !== undefined) this.card.update({ kelvin: change.kelvin });
     if (change.color !== undefined) {
@@ -254,12 +253,12 @@ class LightPanel {
           if (!answer) return;
           this.card.powered(answer, wanted);
           if (answer.ok) {
-            this.error.hidden = true;
+            this.card.clear();
             set(wanted);
-          } else this.fail(answer.error ?? "");
+          } else this.fail(lightFault(answer.error));
         },
         (failure: unknown) => {
-          this.fail(explain(failure));
+          this.fail(failure);
         },
       ),
     );
@@ -272,12 +271,12 @@ class LightPanel {
     const row = switchRow(t("panel.gradient"), kept.gradient, (on) => {
       this.change({ gradient: on }).then(
         () => {
-          this.error.hidden = true;
+          this.card.clear();
           kept.gradient = on;
           row.set(on);
         },
         (failure: unknown) => {
-          this.fail(explain(failure));
+          this.fail(failure);
         },
       );
     });

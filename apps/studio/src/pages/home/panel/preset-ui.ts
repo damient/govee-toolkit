@@ -2,7 +2,7 @@ import { type Preset, addPreset, deletePreset, updatePreset } from "../../../cor
 import { type Look, type PresetLight, playPreset } from "./presets.ts";
 import { BOOKMARK, icon } from "../../../components/icon/icon.ts";
 import { askName, confirmDelete } from "./preset-form.ts";
-import { explain, t } from "../../../core/i18n.ts";
+import { t } from "../../../core/i18n.ts";
 import type { Change } from "../../../core/control.ts";
 import { type ColorPart, type White, WHITE } from "./color.ts";
 import type { Slider } from "./fields.ts";
@@ -24,7 +24,7 @@ export class PresetsUi {
   readonly view: PresetView = { color: null, white: null, levels: [], tabs: null };
   private readonly light: PresetLight;
   private readonly run: (change: Change) => Promise<void>;
-  private readonly fail: (message: string) => void;
+  private readonly fail: (failure: unknown) => void;
   private readonly brightness: () => number | null;
   private editing: Preset | null = null;
   private readonly refreshers: (() => void)[] = [];
@@ -33,7 +33,7 @@ export class PresetsUi {
   constructor(
     light: PresetLight,
     run: (change: Change) => Promise<void>,
-    fail: (message: string) => void,
+    fail: (failure: unknown) => void,
     brightness: () => number | null,
   ) {
     this.light = light;
@@ -100,7 +100,7 @@ export class PresetsUi {
         }
       })
       .catch((failure: unknown) => {
-        this.fail(explain(failure));
+        this.fail(failure);
       });
   }
 
@@ -132,7 +132,7 @@ export class PresetsUi {
         if (this.editing?.id === preset.id) this.stop();
       })
       .catch((failure: unknown) => {
-        this.fail(explain(failure));
+        this.fail(failure);
       });
   }
 }

@@ -1,5 +1,7 @@
 import "./mobile.css";
 import { type Share, setShare, share } from "../../core/api.ts";
+import { alert } from "../../components/alert/alert.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { qr } from "../../core/qr.ts";
 import { CHECK, icon } from "../../components/icon/icon.ts";
@@ -46,14 +48,13 @@ function address(url: string): HTMLElement {
   return row;
 }
 
-function note(state: Share, error: string): HTMLElement {
-  if (error) return element("p", "share-note error", error);
+function note(state: Share): HTMLElement {
   if (state.fixed) return element("p", "share-note", t("mobile.fixed"));
   if (!state.control) return element("p", "share-note", t("mobile.elsewhere"));
   return element("p", "share-note", t("mobile.warning"));
 }
 
-function draw(box: HTMLElement, state: Share, error = ""): void {
+function draw(box: HTMLElement, state: Share): void {
   const body = element("div", "share-body");
   body.append(
     element("h2", "share-title", t("mobile.title")),
@@ -75,8 +76,9 @@ function draw(box: HTMLElement, state: Share, error = ""): void {
         (next) => {
           draw(box, next);
         },
-        (failure: unknown) => {
-          draw(box, state, explain(failure));
+        (refusal: unknown) => {
+          draw(box, state);
+          faultToast(refusal);
         },
       );
     });
@@ -85,7 +87,7 @@ function draw(box: HTMLElement, state: Share, error = ""): void {
     row.append(name, toggle);
     body.append(row);
   }
-  body.append(note(state, error));
+  body.append(note(state));
 
   const card = element("div", "share-card");
   card.append(tile(state), body);
@@ -102,7 +104,7 @@ export function mobile(view: HTMLElement): void {
       draw(box, state);
     },
     (failure: unknown) => {
-      box.replaceChildren(element("p", "share-note error", explain(failure)));
+      box.replaceChildren(alert({ tone: "error", title: explain(failure), failure }));
     },
   );
 }

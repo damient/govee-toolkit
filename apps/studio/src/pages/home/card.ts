@@ -1,7 +1,9 @@
 import "../../components/light/light.css";
 import { NONE, type Outcome, type Status, apply, applyOne, status } from "../../core/control.ts";
 import { type Found, labelOf } from "../../core/api.ts";
-import { explain, t } from "../../core/i18n.ts";
+import { lightFault } from "../../components/fault/fault.ts";
+import { faultToast } from "../../components/toast/toast.ts";
+import { t } from "../../core/i18n.ts";
 import { familyIcon } from "../../components/family/family.ts";
 import { latest } from "../../core/latest.ts";
 import { loading } from "../../components/loading/loading.ts";
@@ -85,7 +87,8 @@ export class HomeCard {
   private readonly tip: (text: string) => void;
   private readonly level = element("input", "home-level");
   private readonly swatch = element("span", "home-swatch");
-  private readonly error = element("p", "light-error");
+  /** Closes the error toast of this light. */
+  private dismiss: (() => void) | null = null;
   readonly name: string;
   private readonly title = element("button", "light-title home-open");
   private readonly events: CardEvents;
@@ -101,7 +104,7 @@ export class HomeCard {
       this.dimmed(level);
     },
     (failure) => {
-      this.fail(explain(failure));
+      this.fail(failure);
     },
   );
 
@@ -138,7 +141,6 @@ export class HomeCard {
     const text = element("div", "home-text");
     text.append(this.title, element("span", "home-sku", found.sku ?? ""));
     top.append(shape, text, this.slot);
-    this.error.hidden = true;
     this.level.type = "range";
     this.level.hidden = true;
     this.level.setAttribute("aria-label", t("home.light.level", { name: this.name }));
@@ -146,7 +148,7 @@ export class HomeCard {
       this.send(Number(this.level.value));
     });
     this.swatch.append(this.level);
-    this.node.append(top, this.swatch, this.error);
+    this.node.append(top, this.swatch);
     void this.read();
   }
 
@@ -157,7 +159,7 @@ export class HomeCard {
           if (answer) this.powered(answer, wanted);
         },
         (failure: unknown) => {
-          this.fail(explain(failure));
+          this.fail(failure);
         },
       );
     return powerButton(this.name, press, true);
@@ -186,7 +188,7 @@ export class HomeCard {
   }
 
   dimmed(level: number): void {
-    this.error.hidden = true;
+    this.clear();
     if (this.state) this.state = { ...this.state, brightness: level };
   }
 
@@ -226,6 +228,7 @@ export class HomeCard {
   powered(answer: Outcome, wanted: boolean, bar = false): void {
     if (answer.ok && wanted && !bar) this.events.turnedOn();
     if (answer.ok) {
+      this.clear();
       this.state = {
         brightness: null,
         color: null,
@@ -240,7 +243,7 @@ export class HomeCard {
       // read holds it. A read just after power on can still answer `on: false`.
       this.draw();
     } else {
-      this.fail(answer.error ?? "");
+      this.fail(lightFault(answer.error));
     }
     this.events.changed();
   }
@@ -252,15 +255,21 @@ export class HomeCard {
     this.events.changed();
   }
 
-  fail(message: string): void {
+  /** `failure` is a fault, or a plain sentence. */
+  fail(failure: unknown): void {
     this.draw();
-    this.error.hidden = false;
-    this.error.textContent = message;
+    this.dismiss?.();
+    this.dismiss = faultToast(failure, this.name);
+  }
+
+  /** Close the error toast of this light: a change went through. */
+  clear(): void {
+    this.dismiss?.();
+    this.dismiss = null;
   }
 
   private draw(): void {
     const state = this.state;
-    this.error.hidden = true;
     this.node.classList.toggle("offline", state === null);
     this.node.classList.toggle("lit", state?.on === true);
     const lit = state?.on === true;

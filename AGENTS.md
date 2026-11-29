@@ -90,7 +90,20 @@ SKU.
   text in a tooltip. Keep a security warning visible on the screen. Do not
   put a card in a card. Use the shared parts before a new one: `title.ts`,
   `loading.ts`, `notice.ts`, `alert.ts`, `help.ts`, `tooltip.ts`,
-  `menu.ts`, `family.ts`.
+  `menu.ts`, `family.ts`, `fault.ts`, `toast.ts`.
+- **An error in Studio speaks to a user who is not technical.** The text says
+  what happened and what the user can do, in plain words. The raw message (a
+  socket error, an address, an error code of the system) goes under a "More
+  details" toggle, never in the title or the body: `explain()` gives the
+  sentence, and `more()` in `fault.ts`, or the `failure` option of `alert`,
+  `notice` and `toast`, adds the toggle. Try again in silence before the user
+  sees a fault that can pass on its own.
+- **The result of an action shows in a toast.** A failed action calls
+  `faultToast()` in `toast.ts`, with the name of the light as the title when
+  one light failed. Do not put an error line in a card or a form. A view that
+  has nothing to show without the answer (a page that did not load) keeps an
+  `alert` in its place. A field that the user must correct keeps its message
+  beside the field.
 - **No typographic marks that a keyboard does not type.** Do not write an em
   dash (—), an en dash (–), an ellipsis character (…) or a curly quote. Do not
   join two sentences with a semicolon. Use a period, a comma, a colon or

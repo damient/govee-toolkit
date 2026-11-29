@@ -1,10 +1,10 @@
 /** Why a request failed. `explain` in i18n.ts gives the text. */
-export type Kind = "offline" | "outdated" | "unreadable" | "refused";
+export type Kind = "offline" | "outdated" | "unreadable" | "refused" | "light";
 
 export class Failure extends Error {
   readonly kind: Kind;
 
-  /** `detail` is the `error` of the answer, for `refused`. */
+  /** `detail` is the `error` of the answer, for `refused`, or the message of the light, for `light`. */
   constructor(kind: Kind, detail = "") {
     super(detail || kind);
     this.kind = kind;

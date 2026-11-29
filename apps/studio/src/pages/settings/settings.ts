@@ -32,7 +32,7 @@ function card(...rows: HTMLLIElement[]): HTMLUListElement {
   return list;
 }
 
-function themes(note: HTMLElement): HTMLElement {
+function themes(): HTMLElement {
   const group = document.createElement("div");
   group.className = "seg";
   group.setAttribute("role", "radiogroup");
@@ -47,7 +47,7 @@ function themes(note: HTMLElement): HTMLElement {
     input.checked = value === current;
     input.addEventListener("change", () => {
       setTheme(value).catch((failure: unknown) => {
-        fail(note, failure);
+        fail(failure);
       });
     });
     label.append(input, t(THEME_LABELS[value]));
@@ -92,9 +92,9 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   const note = document.createElement("p");
   note.className = "settings-note";
   const lights = card(row("settings.setup", setupLink()));
-  const look = card(row("settings.theme", themes(note)), row("settings.language", languages(change)));
+  const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
   const local = share().then((state) => state.local);
-  const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(note, local)));
+  const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(local)));
   const line = document.createElement("p");
   line.className = "settings-versions";
   const facts = server();
