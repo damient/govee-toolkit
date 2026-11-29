@@ -34,6 +34,10 @@ author builds against it outside the repository. Neither crate holds protocol
 logic. The server sends frames through `SegmentStream` and the facade of
 `govee-toolkit`.
 
+The server decodes the audio with decoders under a permissive license:
+mp3, wav, flac and ogg. The decoders of m4a carry a copyleft license, so the
+server does not play m4a, and an import refuses it.
+
 The player sends over `lan` alone. A light of the room that does not enable
 `lan` shows in the preview and receives nothing. The player reports it.
 
@@ -57,7 +61,7 @@ folder at the first write. A backup does not carry the work folder.
 <work folder>/
   tracks/<track id>/
     track.json
-    audio.<ext>           mp3, wav, flac, ogg or m4a
+    audio.<ext>           mp3, wav, flac or ogg (m4a reads, and does not play)
     music.json
     scenes/<scene id>.json
   effects/<module id>.wasm
@@ -415,9 +419,9 @@ bodies, the answers and the errors.
 | Route | Action |
 | ----- | ------ |
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
-| `GET /stages/{room}/pixels` | The pixels of the room, as the engine sees them |
+| `GET /stages/{room}/pixels` | `{ "pixels": [...] }`: the pixels of the room, as the engine sees them |
 | `GET /library` | Tracks (with their scenes) and effect modules (with their manifests) |
-| `POST /library/tracks` | Multipart: `audio`, `music` (`music.json`), optional `title` (the name of the audio file by default) and `scene` files |
+| `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac or ogg), `music` (`music.json`), optional `title` (the name of the audio file by default) and `scene` files |
 | `GET /library/tracks/{track}/audio` | The audio file, with range requests |
 | `GET /library/tracks/{track}/music` | `music.json` |
 | `DELETE /library/tracks/{track}` | Moves the folder to the trash of the system |
