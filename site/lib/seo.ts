@@ -2,7 +2,7 @@
 
 import { SITE_URL, base, repoUrl } from "./config.ts";
 import { escapeAttr, escapeHtml, filled } from "./html.ts";
-import { ENGLISH, LOCALES, type Locale, type Sitemap, absolute, carriers, prefix, strings } from "./locales.ts";
+import { ENGLISH, LOCALES, type Locale, type Sitemap, absolute, hreflangs, prefix, strings } from "./locales.ts";
 import type { Crumb, Device } from "./types.ts";
 import type { Section } from "./content.ts";
 
@@ -125,12 +125,10 @@ export function redirect(to: string): string {
     + `<body><p><a href="${base}${to}">${url}</a></p></body></html>\n`;
 }
 
-// The pages carry the same `x-default`: see `alternates()` in `locales.ts`.
-const xDefault = (others: Locale[]): [string, Locale][] => (others.length === 0 ? [] : [["x-default", ENGLISH]]);
-
 // The home and the pages of the main menu. Every other page keeps the default of 0.5.
 const PRIORITY: ReadonlyMap<string, string> = new Map([
   ["", "1.0"],
+  ["studio/", "0.9"],
   ["dmx/", "0.9"],
   ["sdk/", "0.9"],
   ["devices/", "0.9"],
@@ -144,8 +142,7 @@ const PRIORITY: ReadonlyMap<string, string> = new Map([
  */
 export function sitemapXml(site: Sitemap, lastmod: ReadonlyMap<string, string>): string {
   const urls = LOCALES.flatMap((locale) => [...(site.get(locale.id) ?? [])].map((path) => {
-    const others = carriers(path, site);
-    const links = [...others.map((other): [string, Locale] => [other.id, other]), ...xDefault(others)]
+    const links = hreflangs(path, site)
       .map(([lang, other]) => `\n    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeAttr(absolute(other, path))}"/>`)
       .join("");
     const date = lastmod.get(`${prefix(locale)}${path}`);

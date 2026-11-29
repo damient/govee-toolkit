@@ -46,7 +46,10 @@ export async function readDocs(locale: Locale): Promise<Doc[]> {
   const files = (await readdir(dir)).filter((f) => f.endsWith(".md"));
   const t = strings(locale);
   const docs = await Promise.all(
-    files.map(async (file) => renderDoc(join(dir, file), await readFile(join(dir, file), "utf8"), t)),
+    files.map(async (file) => {
+      const path = join(dir, file);
+      return renderDoc(path, await readFile(path, "utf8"), t);
+    }),
   );
   return docs.toSorted((a, b) => a.order - b.order);
 }
