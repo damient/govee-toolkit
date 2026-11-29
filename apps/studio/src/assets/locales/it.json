@@ -205,12 +205,12 @@
   "welcome.ready": "Tutto pronto",
   "welcome.ready.body": "Configura le tue luci ora, o più tardi dalla Home.",
   "welcome.home": "Vai alla Home",
-  "panel.count": "{count} luci, {on} accese",
-  "panel.one.on": "1 luce, accesa",
-  "panel.one.off": "1 luce, spenta",
+  "panel.connected": "{count} connesse",
+  "panel.connected.one": "1 connessa",
+  "panel.refresh": "Aggiorna",
   "panel.none": "Configura le tue luci in Studio per controllarle da qui.",
   "panel.on": "Accendi",
   "panel.off": "Spegni",
   "panel.level": "Luminosità di tutte le luci",
-  "panel.open": "Apri Studio"
+  "panel.open": "Apri"
 }

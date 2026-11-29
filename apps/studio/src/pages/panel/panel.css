@@ -1,24 +1,47 @@
-/* The menu bar panel of the desktop app: a window of 300 x 236 px with no frame. */
+/*
+ * The menu bar panel of the desktop app: a window of 300 x 144 px with no frame.
+ * The window is transparent over an effect view with a radius of 12 px, so the
+ * page takes the same radius and lets the effect show through.
+ *
+ * WebKit paints a root in the dark scheme with an opaque dark canvas, which
+ * hides the effect view. The root stays in the normal scheme. `.panel` follows
+ * the appearance of macOS, as the effect view does, and not the theme of Studio.
+ */
+:root:has(> body > .panel) { color-scheme: normal; background: transparent; }
+body:has(> .panel) { background: transparent; }
 .panel {
+  color-scheme: light dark;
+  /* `color` inherits the value that the root resolved: `.panel` resolves it again. */
+  color: var(--text);
   display: flex;
   flex-direction: column;
-  gap: 16px;
   height: 100vh;
-  padding: 16px;
   overflow: hidden;
-  background: var(--panel);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
 }
-.panel-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
-.panel-head .dots { gap: 4px; }
-.panel-head .dots i { width: 8px; height: 8px; }
-.panel-title { margin: 0; font-size: 18px; }
-.panel-count { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-.panel-controls { display: grid; gap: 14px; }
+.panel-controls { display: grid; gap: 14px; padding: 16px 16px 14px; }
 .panel-power { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.panel-power .button { justify-content: center; }
+.panel-power .button { justify-content: center; text-transform: uppercase; }
+.panel-power .panel-on { border-color: var(--accent-cyan); background: var(--accent-cyan); color: #fff; }
+.panel-power .panel-on:hover { background: var(--accent-cyan); box-shadow: 0 0 14px rgb(0 194 181 / 45%); }
 .panel-level { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .panel-level svg { flex: none; width: 20px; height: 20px; }
 .panel-range { flex: 1; min-width: 0; accent-color: var(--accent-ember); }
-.panel-value { width: 4ch; font: 500 13px/1 var(--mono); text-align: right; }
-.panel-open { margin-top: auto; font-size: 13px; color: var(--muted); }
-.panel-open:hover { color: var(--text); }
+.panel-empty { margin: 0; padding: 16px; font-size: 13px; color: var(--muted); }
+.panel-foot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 6px 12px 6px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.panel-refresh { grid-column: 1; justify-self: start; width: 28px; height: 28px; }
+.panel-refresh svg { width: 16px; height: 16px; }
+.panel-refresh:disabled { cursor: default; opacity: .5; }
+.panel-count { grid-column: 2; margin: 0; color: var(--muted); text-align: center; }
+.panel-open { grid-column: 3; justify-self: end; color: var(--text); text-decoration: none; }
+.panel-open:hover { color: var(--ember); }

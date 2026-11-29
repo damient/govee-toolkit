@@ -205,12 +205,12 @@
   "welcome.ready": "Todo listo",
   "welcome.ready.body": "Configura tus luces ahora, o más tarde desde Inicio.",
   "welcome.home": "Ir a Inicio",
-  "panel.count": "{count} luces, {on} encendidas",
-  "panel.one.on": "1 luz, encendida",
-  "panel.one.off": "1 luz, apagada",
+  "panel.connected": "{count} conectadas",
+  "panel.connected.one": "1 conectada",
+  "panel.refresh": "Actualizar",
   "panel.none": "Configura tus luces en Studio para controlarlas desde aquí.",
   "panel.on": "Encender",
   "panel.off": "Apagar",
   "panel.level": "Brillo de todas las luces",
-  "panel.open": "Abrir Studio"
+  "panel.open": "Abrir"
 }
