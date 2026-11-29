@@ -36,6 +36,14 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Every slider has the same knob, with the size of the native slider of
   macOS and no border, on a track of the same height. A slider with its own
   track fills it up to the knob.
+- After a scan that fails or finds nothing, the welcome and Setup scan
+  again once when the window gets the focus back, as after an answer to
+  the local network dialog of macOS. A scan sends one request: an attempt
+  while the dialog shows can make macOS ask a second time.
+- In the desktop app, when the first scan of the welcome finds nothing,
+  the welcome keeps its loading and asks for an answer to the network
+  dialog of the system. It scans again after the answer, and shows the
+  fault only if that scan fails too.
 
 ## [0.2.0] — 2026-11-28
 

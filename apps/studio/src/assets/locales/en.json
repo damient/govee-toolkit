@@ -194,6 +194,8 @@
   "welcome.network.windows": "Studio searches your local network for lights.\nWindows then asks if the app can use your networks: allow private networks.",
   "welcome.network.go": "Search",
   "welcome.reach": "Let Studio reach your network",
+  "welcome.answer.macos": "Choose Allow in the macOS dialog. The search goes on after your answer.",
+  "welcome.answer.windows": "Allow the app in the Windows dialog. The search goes on after your answer.",
   "welcome.fix.macos": "Choose Allow in the macOS dialog, then search again.\nTo change your answer, turn on Govee Toolkit Studio in the Local Network settings.",
   "welcome.open.macos": "Open Settings",
   "welcome.fix.windows": "Allow the app in the Windows dialog, then search again.\nTo change your answer, open Windows Security > Firewall & network protection > Allow an app through firewall.",

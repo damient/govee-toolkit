@@ -54,6 +54,11 @@ export async function restorable(): Promise<boolean> {
   return typeof answer === "object" && answer !== null && "restorable" in answer && answer.restorable === true;
 }
 
+/** `POST /api/welcomed`: the desktop app shows its menu bar icon after it. */
+export async function passedWelcome(): Promise<void> {
+  await send("/api/welcomed", "POST", "");
+}
+
 /** `POST /api/backup/restore`: put back the files from before the last import. */
 export async function undoImport(): Promise<void> {
   await send("/api/backup/restore", "POST", "");
@@ -135,7 +140,70 @@ export async function devices(): Promise<Found[]> {
   return list.map((record) => found(record, true, null));
 }
 
-/** `GET /api/scan`: the devices that answer a `lan` scan. The server answers when the scan ends. */
+/** The system can refuse a scan that comes at once after the answer to its dialog. */
+const ANSWER_MS = 1500;
+
+/** How long the dialog of the system can take to show after the scan that opens it. */
+const DIALOG_MS = 2000;
+
+/** Run `run` once, a moment after the window gets the focus back: an answer to the dialog of the system gives it back. */
+export function afterAnswer(run: () => void, signal: AbortSignal): void {
+  addEventListener(
+    "focus",
+    () => {
+      const timer = setTimeout(run, ANSWER_MS);
+      signal.addEventListener("abort", () => {
+        clearTimeout(timer);
+      });
+    },
+    { once: true, signal },
+  );
+}
+
+/**
+ * Resolve `true` a moment after the user answers a dialog of the system, or
+ * `false` when no dialog takes the focus within `DIALOG_MS`. The caller must
+ * check `signal` when it resolves.
+ */
+export function dialogAnswer(signal: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    const answer = (): void => {
+      addEventListener(
+        "focus",
+        () => {
+          setTimeout(() => {
+            resolve(true);
+          }, ANSWER_MS);
+        },
+        { once: true, signal },
+      );
+    };
+    if (!document.hasFocus()) {
+      answer();
+      return;
+    }
+    const shown = new AbortController();
+    const timer = setTimeout(() => {
+      shown.abort();
+      resolve(false);
+    }, DIALOG_MS);
+    addEventListener(
+      "blur",
+      () => {
+        clearTimeout(timer);
+        answer();
+      },
+      { once: true, signal: AbortSignal.any([signal, shown.signal]) },
+    );
+  });
+}
+
+/**
+ * `GET /api/scan`: the devices that answer a `lan` scan. The server answers
+ * when the scan ends. One request, never tried again in silence: while macOS
+ * shows its local network dialog, a scan fails with "No route to host", and
+ * each new attempt can make macOS show the dialog again.
+ */
 export async function scan(): Promise<Found[]> {
   const list = listOf(await request("/api/scan"));
   if (!list.every((item) => isScanned(item))) throw new Failure("unreadable");
