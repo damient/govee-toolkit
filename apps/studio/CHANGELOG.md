@@ -28,6 +28,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 ### Fixed
 
 - The player bar follows Play, Pause and a seek from the Stage page.
+- Stage, Layout: a bulb or a lamp in front of a strip draws in front of it.
+
+### Changed
+
+- Stage, Scene: the room view shows each light as its LEDs, white when off,
+  with the color that plays glowing over them. A bulb shows as a bulb. The
+  icons of the lights show in Layout only.
 
 ## [0.3.0] — 2026-11-29
 

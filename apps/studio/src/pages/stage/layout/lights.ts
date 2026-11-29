@@ -18,7 +18,31 @@ const ICONS = {
   lamp: { height: 0.3, min: 36, base: 21.4, paths: ["M6.2 21.4V6.4a3 3 0 0 1 3-3h5.6a3 3 0 0 1 3 3v15Z", "M6.2 18.2h11.6"] },
 };
 type Icon = keyof typeof ICONS;
+/** The height of an icon in metres, as drawn: the painter sorts by it. */
+const drawn = (kind: Icon): number => Math.max(ICONS[kind].min / state.view.scale, ICONS[kind].height);
 const PATHS: Record<Icon, Path2D[]> = { bulb: ICONS.bulb.paths.map((d) => new Path2D(d)), lamp: ICONS.lamp.paths.map((d) => new Path2D(d)) };
+
+/**
+ * A bulb `height` pixels high that stands on `at`, filled with `fill`. The
+ * answer is the center of its glass.
+ */
+export function drawBulb(ctx: CanvasRenderingContext2D, [x, y]: Pt, height: number, fill: string, line: string): Pt {
+  const k = height / 24;
+  ctx.save();
+  ctx.translate(x - 12 * k, y - ICONS.bulb.base * k);
+  ctx.scale(k, k);
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 1.4;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  for (const [i, path] of PATHS.bulb.entries()) {
+    if (i === 0) ctx.fill(path);
+    ctx.stroke(path);
+  }
+  ctx.restore();
+  return [x, y - (ICONS.bulb.base - 9) * k];
+}
 
 function glow(ctx: CanvasRenderingContext2D, [x, y]: Pt, id: string, radius: number): void {
   const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
@@ -88,7 +112,7 @@ function drawIcon(ctx: CanvasRenderingContext2D, l: Placed, kind: Icon, selected
   const up: Vec3 = turn?.up ?? [0, 0, 1];
   const foot = turn ? base(l, up) : position;
   const at = project(foot, state.view);
-  const m = Math.max(icon.min / state.view.scale, icon.height) / 24;
+  const m = drawn(kind) / 24;
   const u = along(foot, up).map((v) => v * m);
   const width: Vec3 | null = turn ? (up[2] === 0 ? [0, 0, 1] : cross(up, turn.facing)) : null;
   const w = width ? along(foot, width).map((v) => v * m) : [state.view.scale * m, 0];
@@ -190,7 +214,7 @@ export function parts(l: Placed): { position: Vec3; size: Vec3; part?: number }[
   if (kind === "lamp") {
     const { up } = orientation(l);
     const foot = base(l, up);
-    const box = around(foot, add(foot, up, LAMP.height));
+    const box = around(foot, add(foot, up, Math.max(LAMP.height, drawn("lamp"))));
     for (const i of [0, 1]) {
       if (up[i] !== 0) continue;
       box.position[i] = (box.position[i] ?? 0) - LAMP.radius;
@@ -198,11 +222,20 @@ export function parts(l: Placed): { position: Vec3; size: Vec3; part?: number }[
     }
     return [box];
   }
-  const height = kind === "bulb" ? ICONS.bulb.height : 0;
+  const height = kind === "bulb" ? drawn("bulb") : 0;
   return [around(position, add(position, [0, 0, 1], height))];
 }
 
+/** The name alone, beside the first point of the light. */
+function drawName(ctx: CanvasRenderingContext2D, l: Placed, part: number | undefined, p: Paint): LightHit {
+  const screen = (l.path ?? [l.position ?? [0, 0, 0]]).map((pt) => project(pt, state.view));
+  const [x = 0, y = 0] = screen[0] ?? [];
+  if ((part ?? 0) === 0) caption(ctx, l.device, [x + 10, y - 10], p);
+  return { id: l.device, screen };
+}
+
 export function drawLight(ctx: CanvasRenderingContext2D, l: Placed, ghost: boolean, part: number | undefined, p: Paint): LightHit {
+  if (state.lit) return drawName(ctx, l, part, p);
   const kind = shape(l.device);
   const selected = !ghost && state.selection?.kind === "light" && state.selection.id === l.device;
   ctx.globalAlpha = ghost ? 0.5 : 1;
