@@ -15,6 +15,8 @@ export interface Page {
   klass?: string;
   noindex?: boolean;
   jsonld?: Record<string, unknown>[];
+  /** The files the page is built from, for `lastmod`. */
+  sources?: string[];
   body: string;
 }
 

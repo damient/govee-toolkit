@@ -169,4 +169,6 @@ export interface Source {
   trail?: Crumb[];
   description?: string;
   jsonld?: Record<string, unknown>[];
+  /** The files the page reads besides its template. */
+  sources?: string[];
 }
