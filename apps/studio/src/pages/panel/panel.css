@@ -1,7 +1,8 @@
 /*
  * The menu bar panel of the desktop app: a window of 300 x 144 px with no frame.
  * The window is transparent over an effect view with a radius of 12 px, so the
- * page takes the same radius and lets the effect show through.
+ * page takes the same radius and paints no background: the material of macOS
+ * is the background.
  *
  * WebKit paints a root in the dark scheme with an opaque dark canvas, which
  * hides the effect view. The root stays in the normal scheme. `.panel` follows
@@ -13,12 +14,15 @@ body:has(> .panel) { background: transparent; }
   color-scheme: light dark;
   /* `color` inherits the value that the root resolved: `.panel` resolves it again. */
   color: var(--text);
+  /* The material shows through: the gray of the page is too faint on it. */
+  --muted: color-mix(in srgb, var(--text) 78%, transparent);
+  --line: color-mix(in srgb, var(--text) 16%, transparent);
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  background: transparent;
 }
 .panel-controls { display: grid; gap: 14px; padding: 16px 16px 14px; }
 .panel-power { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -27,7 +27,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - `/panel` shows power and brightness for every light: the desktop app
   opens it from the macOS menu bar. Off comes before On, and a footer
   reads the lights again, gives the count of connected lights and opens
-  Studio. The panel follows the appearance of macOS.
+  Studio. The panel follows the appearance of macOS and shows its material
+  through the page, with text and icons in a stronger gray.
   In the desktop app, it reads the lights when it shows, not at launch.
 
 ## [0.2.0] — 2026-11-28
