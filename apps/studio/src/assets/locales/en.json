@@ -205,12 +205,12 @@
   "welcome.ready": "You're ready",
   "welcome.ready.body": "Set up your lights now, or later from Home.",
   "welcome.home": "Go to Home",
-  "panel.count": "{count} lights, {on} on",
-  "panel.one.on": "1 light, on",
-  "panel.one.off": "1 light, off",
+  "panel.connected": "{count} connected",
+  "panel.connected.one": "1 connected",
+  "panel.refresh": "Refresh",
   "panel.none": "Set up your lights in Studio to control them from here.",
   "panel.on": "On",
   "panel.off": "Off",
   "panel.level": "Brightness of every light",
-  "panel.open": "Open Studio"
+  "panel.open": "Open"
 }

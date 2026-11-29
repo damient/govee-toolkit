@@ -4,7 +4,7 @@ import { type Status, apply, status } from "../../core/control.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { POWER } from "../home/card.ts";
-import { SUN, icon } from "../../components/icon/icon.ts";
+import { REFRESH, SUN, icon } from "../../components/icon/icon.ts";
 import { clamp } from "../../core/math.ts";
 import { element } from "../../core/dom.ts";
 import { latest } from "../../core/latest.ts";
@@ -18,10 +18,10 @@ interface Light {
   state: Status | null;
 }
 
+/** A light is connected when it answered the last read. */
 function summary(lights: Light[]): string {
-  const on = lights.filter((light) => light.state?.on === true).length;
-  if (lights.length === 1) return t(on === 1 ? "panel.one.on" : "panel.one.off");
-  return t("panel.count", { count: String(lights.length), on: String(on) });
+  const connected = lights.filter((light) => light.state !== null).length;
+  return connected === 1 ? t("panel.connected.one") : t("panel.connected", { count: String(connected) });
 }
 
 function mean(lights: Light[]): number {
@@ -41,23 +41,21 @@ async function dim(lights: Light[], percent: number): Promise<void> {
   await Promise.all([...groups].map(([level, members]) => apply(members.map((light) => light.found.id), { brightness: level })));
 }
 
+function powerButtons(run: (on: boolean) => void): HTMLElement {
+  const node = element("div", "panel-power");
+  node.append(powerButton(t("panel.off"), false, run), powerButton(t("panel.on"), true, run));
+  return node;
+}
+
 function powerButton(text: string, on: boolean, run: (on: boolean) => void): HTMLButtonElement {
-  const button = element("button", on ? "button primary" : "button");
+  const button = element("button", on ? "button panel-on" : "button");
   button.type = "button";
-  button.append(icon(POWER), text);
+  if (on) button.append(icon(POWER));
+  button.append(text);
   button.addEventListener("click", () => {
     run(on);
   });
   return button;
-}
-
-function header(count: HTMLElement): HTMLElement {
-  const head = element("header", "panel-head");
-  const brand = element("span", "dots");
-  brand.setAttribute("aria-hidden", "true");
-  brand.append(element("i", ""), element("i", ""), element("i", ""));
-  head.append(brand, element("h1", "panel-title wordmark", "Studio"), count);
-  return head;
 }
 
 function levelSlider(lights: () => Light[], fail: (failure: unknown) => void): { node: HTMLElement; set(percent: number): void } {
@@ -66,24 +64,30 @@ function levelSlider(lights: () => Light[], fail: (failure: unknown) => void): {
   slider.min = "1";
   slider.max = "100";
   slider.setAttribute("aria-label", t("panel.level"));
-  const value = element("span", "panel-value");
-  const draw = (): void => {
-    value.textContent = `${slider.value}%`;
-  };
   const send = latest((percent: number) => dim(lights(), percent), fail);
   slider.addEventListener("input", () => {
-    draw();
     send(Number(slider.value));
   });
   const node = element("div", "panel-level");
-  node.append(icon(SUN), slider, value);
+  node.append(icon(SUN), slider);
   return {
     node,
     set(percent) {
       slider.value = String(percent);
-      draw();
     },
   };
+}
+
+/** `again` reads the lights again. */
+function footer(again: HTMLButtonElement, count: HTMLElement): HTMLElement {
+  again.type = "button";
+  again.setAttribute("aria-label", t("panel.refresh"));
+  again.append(icon(REFRESH));
+  const open = element("a", "panel-open", t("panel.open"));
+  open.href = "/open";
+  const node = element("footer", "panel-foot");
+  node.append(again, count, open);
+  return node;
 }
 
 async function read(): Promise<Light[]> {
@@ -96,6 +100,7 @@ async function read(): Promise<Light[]> {
 export function panel(root: HTMLElement): void {
   root.className = "panel";
   const count = element("p", "panel-count");
+  const empty = element("p", "panel-empty", t("panel.none"));
   let lights: Light[] = [];
   let dismiss: (() => void) | null = null;
   const fail = (failure: unknown): void => {
@@ -108,30 +113,37 @@ export function panel(root: HTMLElement): void {
       for (const light of lights) {
         if (answers.find((answer) => answer.id === light.found.id)?.ok === true && light.state) light.state.on = on;
       }
-      count.textContent = summary(lights);
     }, fail);
   };
-  const buttons = element("div", "panel-power");
-  buttons.append(powerButton(t("panel.on"), true, power), powerButton(t("panel.off"), false, power));
   const slider = levelSlider(() => lights, fail);
-  const open = element("a", "panel-open", t("panel.open"));
-  open.href = "/open";
   const controls = element("div", "panel-controls");
-  controls.append(buttons, slider.node);
-  root.replaceChildren(header(count), controls, open);
+  controls.append(powerButtons(power), slider.node);
+  const again = element("button", "icon-button panel-refresh");
+  root.replaceChildren(controls, empty, footer(again, count));
+  const show = (list: Light[] | null): void => {
+    controls.hidden = list === null || list.length === 0;
+    empty.hidden = list === null || list.length > 0;
+    count.hidden = list === null || list.length === 0;
+    if (list !== null && list.length > 0) count.textContent = summary(list);
+  };
   const refresh = (): void => {
     dismiss?.();
-    read().then((list) => {
-      lights = list;
-      controls.hidden = list.length === 0;
-      count.textContent = list.length === 0 ? t("panel.none") : summary(list);
-      slider.set(mean(list));
-    }, fail);
+    again.disabled = true;
+    read()
+      .then((list) => {
+        lights = list;
+        show(list);
+        slider.set(mean(list));
+      }, fail)
+      .finally(() => {
+        again.disabled = false;
+      });
   };
+  again.addEventListener("click", refresh);
   addEventListener(SHOWN, refresh);
   // The desktop app loads the panel at launch, hidden. A read then would make
   // macOS ask for the local network before the welcome does: the panel reads
   // the lights when it shows.
-  controls.hidden = true;
+  show(null);
   if (server()?.desktop === null || server()?.desktop === undefined) refresh();
 }

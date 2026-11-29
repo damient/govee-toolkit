@@ -205,12 +205,12 @@
   "welcome.ready": "Tout est prêt",
   "welcome.ready.body": "Configurez vos lumières maintenant, ou plus tard depuis l'accueil.",
   "welcome.home": "Aller à l'accueil",
-  "panel.count": "{count} lumières, {on} allumées",
-  "panel.one.on": "1 lumière, allumée",
-  "panel.one.off": "1 lumière, éteinte",
+  "panel.connected": "{count} connectées",
+  "panel.connected.one": "1 connectée",
+  "panel.refresh": "Actualiser",
   "panel.none": "Configurez vos lumières dans Studio pour les contrôler d'ici.",
   "panel.on": "Allumer",
   "panel.off": "Éteindre",
   "panel.level": "Luminosité de toutes les lumières",
-  "panel.open": "Ouvrir Studio"
+  "panel.open": "Ouvrir"
 }

@@ -25,8 +25,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   it. A new action on that light closes it. The cards, the light panel,
   Setup, Settings, Mobile and the menu bar panel use it.
 - `/panel` shows power and brightness for every light: the desktop app
-  opens it from the macOS menu bar. In the desktop app, it reads the
-  lights when it shows, not at launch.
+  opens it from the macOS menu bar. Off comes before On, and a footer
+  reads the lights again, gives the count of connected lights and opens
+  Studio. The panel follows the appearance of macOS.
+  In the desktop app, it reads the lights when it shows, not at launch.
 
 ## [0.2.0] — 2026-11-28
 

@@ -205,12 +205,12 @@
   "welcome.ready": "Alles bereit",
   "welcome.ready.body": "Richte deine Lichter jetzt ein, oder später von der Startseite aus.",
   "welcome.home": "Zur Startseite",
-  "panel.count": "{count} Lichter, {on} an",
-  "panel.one.on": "1 Licht, an",
-  "panel.one.off": "1 Licht, aus",
+  "panel.connected": "{count} verbunden",
+  "panel.connected.one": "1 verbunden",
+  "panel.refresh": "Aktualisieren",
   "panel.none": "Richte deine Lichter in Studio ein, um sie von hier zu steuern.",
   "panel.on": "An",
   "panel.off": "Aus",
   "panel.level": "Helligkeit aller Lichter",
-  "panel.open": "Studio öffnen"
+  "panel.open": "Öffnen"
 }
