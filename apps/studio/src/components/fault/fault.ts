@@ -11,6 +11,7 @@ export const lightFault = (message: string | null): Failure => new Failure("ligh
  * when it has none. It is phrasing content: it goes in a paragraph.
  */
 export function more(failure: unknown): HTMLElement | null {
+  if (failure === undefined) return null;
   const text = detail(failure);
   if (text === "") return null;
   const box = element("span", "fault-more");

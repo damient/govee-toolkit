@@ -1,5 +1,6 @@
 import "./settings.css";
-import { backup, fail } from "./data.ts";
+import { backup } from "./data.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { type Key, LANGUAGES, type Language, NAMES, language, t } from "../../core/i18n.ts";
 import { go, pathOf } from "../../core/router.ts";
 import { share } from "../../core/api.ts";
@@ -72,7 +73,7 @@ function themes(): HTMLElement {
     input.checked = value === current;
     input.addEventListener("change", () => {
       setTheme(value).catch((failure: unknown) => {
-        fail(failure);
+        faultToast(failure);
       });
     });
     label.append(input, t(THEME_LABELS[value]));

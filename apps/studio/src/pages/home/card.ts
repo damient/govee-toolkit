@@ -86,7 +86,7 @@ export class HomeCard {
   /** On the icon: green when the light answers, gray when it does not. */
   private readonly dot = element("span", "home-dot");
   private readonly tip: (text: string) => void;
-  private readonly level = rangeInput("home-level range-bar", "");
+  private readonly level: HTMLInputElement;
   private readonly swatch = element("span", "home-swatch");
   /** Closes the error toast of this light. */
   private dismiss: (() => void) | null = null;
@@ -142,8 +142,8 @@ export class HomeCard {
     const text = element("div", "home-text");
     text.append(this.title, element("span", "home-sku", found.sku ?? ""));
     top.append(shape, text, this.slot);
+    this.level = rangeInput("home-level range-bar", t("home.light.level", { name: this.name }));
     this.level.hidden = true;
-    this.level.setAttribute("aria-label", t("home.light.level", { name: this.name }));
     this.level.addEventListener("input", () => {
       this.send(Number(this.level.value));
     });

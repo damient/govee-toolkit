@@ -138,3 +138,19 @@ export async function applyOne(id: string, change: Change): Promise<void> {
   const [answer] = await apply([id], change);
   if (answer?.ok !== true) throw new Failure("light", answer?.error ?? "");
 }
+
+/** The mean brightness of the lights that are on, or 100 when none is. */
+export function meanLevel(states: (Status | null)[]): number {
+  const levels = states.flatMap((state) => (state?.on === true && state.brightness !== null ? [state.brightness] : []));
+  return levels.length > 0 ? Math.round(levels.reduce((sum, level) => sum + level, 0) / levels.length) : 100;
+}
+
+/** The items that take one level share one request. `level` gives `null` for an item that stays out. */
+export function byLevel<T>(items: T[], level: (item: T) => number | null): Map<number, T[]> {
+  const groups = new Map<number, T[]>();
+  for (const item of items) {
+    const aim = level(item);
+    if (aim !== null) groups.set(aim, [...(groups.get(aim) ?? []), item]);
+  }
+  return groups;
+}

@@ -1,6 +1,6 @@
 import "./panel.css";
 import { type Found, devices } from "../../core/api.ts";
-import { type Status, apply, status } from "../../core/control.ts";
+import { type Status, apply, byLevel, meanLevel, status } from "../../core/control.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { POWER } from "../home/card.ts";
@@ -9,7 +9,6 @@ import { clamp } from "../../core/math.ts";
 import { element } from "../../core/dom.ts";
 import { fill, range as rangeInput } from "../../components/range/range.ts";
 import { latest } from "../../core/latest.ts";
-import { server } from "../../core/prefs.ts";
 
 /** The desktop app sends it each time that it shows the panel. */
 export const SHOWN = "studio:panel";
@@ -25,20 +24,12 @@ function summary(lights: Light[]): string {
   return connected === 1 ? t("panel.connected.one") : t("panel.connected", { count: String(connected) });
 }
 
-function mean(lights: Light[]): number {
-  const levels = lights.flatMap((light) => (light.state?.on === true && light.state.brightness !== null ? [light.state.brightness] : []));
-  return levels.length > 0 ? Math.round(levels.reduce((sum, level) => sum + level, 0) / levels.length) : 100;
-}
-
-/** The lights that take one level share one request. A light that is off or has no brightness stays out. */
+/** A light that is off or has no brightness stays out. */
 async function dim(lights: Light[], percent: number): Promise<void> {
-  const groups = new Map<number, Light[]>();
-  for (const light of lights) {
+  const groups = byLevel(lights, (light) => {
     const range = light.state?.on === true ? light.state.range : null;
-    if (range === null || range === undefined) continue;
-    const level = clamp(percent, range);
-    groups.set(level, [...(groups.get(level) ?? []), light]);
-  }
+    return range === null || range === undefined ? null : clamp(percent, range);
+  });
   await Promise.all([...groups].map(([level, members]) => apply(members.map((light) => light.found.id), { brightness: level })));
 }
 
@@ -134,7 +125,7 @@ export function panel(root: HTMLElement): void {
       .then((list) => {
         lights = list;
         show(list);
-        slider.set(mean(list));
+        slider.set(meanLevel(list.map((light) => light.state)));
       }, fail)
       .finally(() => {
         again.disabled = false;
@@ -142,9 +133,6 @@ export function panel(root: HTMLElement): void {
   };
   again.addEventListener("click", refresh);
   addEventListener(SHOWN, refresh);
-  // The desktop app loads the panel at launch, hidden. A read then would make
-  // macOS ask for the local network before the welcome does: the panel reads
-  // the lights when it shows.
   show(null);
-  if (server()?.desktop === null || server()?.desktop === undefined) refresh();
+  refresh();
 }

@@ -25,12 +25,10 @@ export function liveDots(className: string, open: string, signal: AbortSignal): 
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return node;
   let last = "";
   let timer = 0;
-  let playing = false;
   const rest = (): void => {
     timer = window.setTimeout(play, REST_MIN + Math.random() * (REST_MAX - REST_MIN));
   };
   const end = (): void => {
-    playing = false;
     delete node.dataset["move"];
     for (const item of items) delete item.dataset["on"];
     if (!signal.aborted) rest();
@@ -47,11 +45,10 @@ export function liveDots(className: string, open: string, signal: AbortSignal): 
       if (one) one.dataset["on"] = "";
     }
     node.dataset["move"] = last;
-    playing = true;
     void Promise.allSettled(node.getAnimations({ subtree: true }).map((run) => run.finished)).then(end);
   }
   node.addEventListener("click", () => {
-    if (playing) return;
+    if (node.dataset["move"] !== undefined) return;
     clearTimeout(timer);
     play();
   });
