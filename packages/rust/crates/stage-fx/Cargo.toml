@@ -1,0 +1,45 @@
+[package]
+name = "govee-toolkit-stage-fx"
+description = "Write light effects for Govee Toolkit Studio: the guest SDK of a Stage effect module in WebAssembly."
+# Versioned apart from the other crates: an effect author builds against it,
+# and the ABI version is `abi` in the manifest, not this number.
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["govee", "lighting", "wasm", "effects", "music"]
+categories = ["wasm", "multimedia"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+
+# The workspace lints, with `unsafe_code` at `deny` instead of `forbid`: the
+# host imports need an `unsafe extern` block, and `src/ffi.rs` allows it for
+# that block alone. The crate holds no `unsafe` block.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+multiple_crate_versions = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
