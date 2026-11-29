@@ -241,9 +241,7 @@ traps stops for the rest of the playback, and the player reports it.
 
 ### Manifest
 
-The module exports its manifest as JSON. Until `crates/stage` reads it,
-the server reads the manifest from the custom section
-`govee-stage-manifest` of the module, as UTF-8 JSON:
+The module exports its manifest as JSON:
 
 ```json
 {
@@ -474,8 +472,8 @@ lights follow the sound and not the reverse.
    and the rate of the scene (the clean rate of the device file when it is
    lower). Paints black at once, holds black for the lead-in, then starts the
    audio.
-3. Each tick renders the frame for the audio position plus `offset_ms` and
-   sends it. A bulb receives a color some time before each beat, so that its
+3. Each tick renders the frame for the audio position minus `offset_ms`,
+   so that a positive offset moves the lights later, and sends it. A bulb receives a color some time before each beat, so that its
    own fade lands on the beat, at most one each 0.45 s.
 4. `stop`: holds black, closes the streams, and puts each bulb back in the
    state that it had before `play`.
