@@ -110,7 +110,7 @@ export function sceneRow(track: Track, scene: SceneEntry, context: Context): HTM
 function download(module: EffectModule): void {
   const link = document.createElement("a");
   link.href = effectFile(module.id);
-  link.download = `${module.id}.wasm`;
+  link.download = `${module.id}.luau`;
   link.click();
 }
 

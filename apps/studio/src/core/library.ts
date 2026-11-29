@@ -25,7 +25,7 @@ export interface EffectInfo {
   name: string;
 }
 
-/** An imported `.wasm` module and the effects of its manifest. */
+/** An imported `.luau` script and the effects of its manifest. */
 export interface EffectModule {
   id: string;
   name: string;
@@ -192,12 +192,12 @@ export async function importTrack(files: TrackFiles): Promise<void> {
 export async function importEffect(file: File): Promise<void> {
   await request("/api/library/effects", {
     method: "POST",
-    headers: { "Content-Type": "application/wasm", "X-Studio-Client": CLIENT },
+    headers: { "Content-Type": "text/plain; charset=utf-8", "X-Studio-Client": CLIENT },
     body: file,
   });
 }
 
-/** The address of the `.wasm` file of a module, to export it. */
+/** The address of the `.luau` script of a module, to export it. */
 export const effectFile = (module: string): string => `/api/library/effects/${part(module)}`;
 
 /** Each delete moves the files to the trash of the system. */

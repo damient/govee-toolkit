@@ -4,7 +4,7 @@ import { faultToast, toast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 
 const AUDIO = ["mp3", "wav", "flac", "ogg", "m4a"];
-const ACCEPT = [...AUDIO, "json", "wasm"].map((ext) => `.${ext}`).join(",");
+const ACCEPT = [...AUDIO, "json", "luau"].map((ext) => `.${ext}`).join(",");
 
 const extension = (file: File): string => file.name.slice(file.name.lastIndexOf(".") + 1).toLowerCase();
 const base = (file: File): string => file.name.toLowerCase();
@@ -32,7 +32,7 @@ async function sort(files: File[]): Promise<Batch> {
   const audio = files.find((file) => AUDIO.includes(extension(file)));
   const music = files.find((file) => base(file) === "music.json");
   const scenes = files.filter((file) => extension(file) === "json" && !["music.json", "track.json"].includes(base(file)));
-  const effects = files.filter((file) => extension(file) === "wasm");
+  const effects = files.filter((file) => extension(file) === "luau");
   if (audio === undefined || music === undefined) return { track: null, effects, partial: audio !== music };
   const title = await titleOf(files.find((file) => base(file) === "track.json"));
   return { track: { audio, music, scenes, ...(title === undefined ? {} : { title }) }, effects, partial: false };

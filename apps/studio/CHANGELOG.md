@@ -12,9 +12,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - The Library lists your tracks, their scenes and your effect modules, with
   All, Tracks, Scenes and Effects segments. A scene plays from its row, or
   opens in Stage.
-- Import takes an audio file with its `music.json`, or a folder that holds
-  them and their scenes. A `.wasm` file adds an effect module. A module
-  exports to a file, and a track, a scene or a module goes to the trash.
+- Import takes an audio file (MP3, WAV, FLAC, OGG or M4A) with its
+  `music.json`, or a folder that holds them and their scenes. A `.luau`
+  script adds an effect module. A module exports to its `.luau` file, and a
+  track, a scene or a module goes to the trash.
 - A player bar at the foot of every page shows the scene that plays, its
   time, and Play, Pause and Stop. On a phone it sits above the tab bar.
 - Stage, Layout: place the lights of a room in 3D, with blocks for the
