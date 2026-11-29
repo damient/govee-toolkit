@@ -13,6 +13,7 @@ import { element } from "../../core/dom.ts";
 import { statusMark } from "../../components/light/mark.ts";
 import { white } from "../../components/light/white.ts";
 import { clamp } from "../../core/math.ts";
+import { range as rangeInput } from "../../components/range/range.ts";
 
 export const POWER = "M7 6a7.75 7.75 0 1 0 10 0M12 4v8";
 /** What a click on a card leaves to the element itself. */
@@ -85,7 +86,7 @@ export class HomeCard {
   /** On the icon: green when the light answers, gray when it does not. */
   private readonly dot = element("span", "home-dot");
   private readonly tip: (text: string) => void;
-  private readonly level = element("input", "home-level");
+  private readonly level = rangeInput("home-level range-bar", "");
   private readonly swatch = element("span", "home-swatch");
   /** Closes the error toast of this light. */
   private dismiss: (() => void) | null = null;
@@ -141,7 +142,6 @@ export class HomeCard {
     const text = element("div", "home-text");
     text.append(this.title, element("span", "home-sku", found.sku ?? ""));
     top.append(shape, text, this.slot);
-    this.level.type = "range";
     this.level.hidden = true;
     this.level.setAttribute("aria-label", t("home.light.level", { name: this.name }));
     this.level.addEventListener("input", () => {

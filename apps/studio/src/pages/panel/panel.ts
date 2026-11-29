@@ -7,6 +7,7 @@ import { POWER } from "../home/card.ts";
 import { REFRESH, SUN, icon } from "../../components/icon/icon.ts";
 import { clamp } from "../../core/math.ts";
 import { element } from "../../core/dom.ts";
+import { fill, range as rangeInput } from "../../components/range/range.ts";
 import { latest } from "../../core/latest.ts";
 import { server } from "../../core/prefs.ts";
 
@@ -59,13 +60,12 @@ function powerButton(text: string, on: boolean, run: (on: boolean) => void): HTM
 }
 
 function levelSlider(lights: () => Light[], fail: (failure: unknown) => void): { node: HTMLElement; set(percent: number): void } {
-  const slider = element("input", "panel-range");
-  slider.type = "range";
+  const slider = rangeInput("panel-range", t("panel.level"));
   slider.min = "1";
   slider.max = "100";
-  slider.setAttribute("aria-label", t("panel.level"));
   const send = latest((percent: number) => dim(lights(), percent), fail);
   slider.addEventListener("input", () => {
+    fill(slider);
     send(Number(slider.value));
   });
   const node = element("div", "panel-level");
@@ -74,6 +74,7 @@ function levelSlider(lights: () => Light[], fail: (failure: unknown) => void): {
     node,
     set(percent) {
       slider.value = String(percent);
+      fill(slider);
     },
   };
 }

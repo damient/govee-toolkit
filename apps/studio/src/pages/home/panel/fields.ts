@@ -1,5 +1,6 @@
 import { clamp } from "../../../core/math.ts";
 import { element } from "../../../core/dom.ts";
+import { range } from "../../../components/range/range.ts";
 
 export interface Switch {
   row: HTMLElement;
@@ -39,9 +40,7 @@ export function slider(
 ): Slider {
   const row = element("label", "panel-field");
   const track = element("span", "home-swatch panel-track");
-  const input = element("input", "home-level");
-  input.setAttribute("aria-label", name);
-  input.type = "range";
+  const input = range("home-level range-bar", name);
   input.min = String(low);
   input.max = String(high);
   input.value = String(clamp(level ?? high, [low, high]));

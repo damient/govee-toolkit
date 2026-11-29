@@ -1,0 +1,38 @@
+/*
+ * The knob has the size of the native slider of macOS: 24 x 16 px. It has no
+ * border. The shadow separates it from the track.
+ * `--range-track` is the height of every track, a color bar included.
+ */
+:root { --range-track: 8px; }
+.range {
+  --knob-w: 24px;
+  --knob-h: 16px;
+  --track: color-mix(in srgb, var(--text) 16%, transparent);
+  height: var(--knob-h); margin: 0;
+  appearance: none; background: none; cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: var(--range-track); border-radius: calc(var(--range-track) / 2);
+  background: linear-gradient(90deg, var(--accent-ember) var(--fill, 0%), var(--track) var(--fill, 0%));
+}
+.range::-moz-range-track { height: var(--range-track); border-radius: calc(var(--range-track) / 2); background: var(--track); }
+.range::-moz-range-progress { height: var(--range-track); border-radius: calc(var(--range-track) / 2); background: var(--accent-ember); }
+.range::-webkit-slider-thumb {
+  width: var(--knob-w); height: var(--knob-h); margin-top: calc((var(--range-track) - var(--knob-h)) / 2);
+  border: 0; border-radius: calc(var(--knob-h) / 2);
+  appearance: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+.range::-moz-range-thumb {
+  width: var(--knob-w); height: var(--knob-h); border: 0; border-radius: calc(var(--knob-h) / 2);
+  background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+/* The parent is the track: a color bar, for example. */
+.range-bar::-webkit-slider-runnable-track { height: var(--knob-h); background: none; }
+.range-bar::-webkit-slider-thumb { margin-top: 0; }
+.range-bar::-moz-range-track, .range-bar::-moz-range-progress { height: var(--knob-h); background: none; }
+.range:disabled { cursor: default; }
+.range:disabled::-webkit-slider-thumb { background: var(--muted); }
+.range:disabled::-moz-range-thumb { background: var(--muted); }
+.range:focus-visible { outline: none; }
+.range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ember); outline-offset: 2px; }
+.range:focus-visible::-moz-range-thumb { outline: 2px solid var(--ember); outline-offset: 2px; }

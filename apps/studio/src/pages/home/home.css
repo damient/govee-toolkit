@@ -26,7 +26,7 @@
   background: var(--panel-2); box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
 }
 .home-bright-pop[hidden] { display: none; }
-.home-bright-range { flex: 1; min-width: 0; accent-color: var(--accent-ember); }
+.home-bright-range { flex: 1; min-width: 0; }
 .home-bright-value { min-width: 4ch; color: var(--muted); font: 500 12px/1 var(--mono); text-align: right; }
 
 .home-power {
@@ -57,27 +57,8 @@
 .home-dot:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
 .home-slot { display: grid; flex: none; place-items: center; min-width: 36px; }
 /* The color bar, and the brightness slider on it: the bar is the track, the knob alone shows. */
-.home-swatch { position: relative; height: 8px; margin-top: 8px; border-radius: 4px; background: var(--panel-2); }
-.home-level {
-  position: absolute; inset: -6px 0; width: 100%; height: 20px; margin: 0;
-  appearance: none; background: none; cursor: pointer;
-}
-.home-level::-webkit-slider-runnable-track { height: 20px; background: none; }
-.home-level::-moz-range-track { height: 20px; background: none; }
-.home-level::-webkit-slider-thumb {
-  width: 16px; height: 16px; margin-top: 2px; border: 2px solid var(--panel); border-radius: 50%;
-  appearance: none; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
-}
-.home-level::-moz-range-thumb {
-  width: 12px; height: 12px; border: 2px solid var(--panel); border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
-}
-.home-level:disabled { cursor: default; }
-.home-level:disabled::-webkit-slider-thumb { background: var(--muted); }
-.home-level:disabled::-moz-range-thumb { background: var(--muted); }
-.home-level:focus-visible { outline: none; }
-.home-level:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ember); outline-offset: 2px; }
-.home-level:focus-visible::-moz-range-thumb { outline: 2px solid var(--ember); outline-offset: 2px; }
+.home-swatch { position: relative; height: var(--range-track); margin-top: 8px; border-radius: calc(var(--range-track) / 2); background: var(--panel-2); }
+.home-level { position: absolute; inset: calc((var(--range-track) - var(--knob-h)) / 2) 0 auto; width: 100%; }
 .home-add { align-items: center; justify-content: center; min-height: 96px; border-style: dashed; background: none; color: var(--muted); text-decoration: none; }
 .home-add:hover { color: var(--text); }
 .home-add .light-icon { background: none; }

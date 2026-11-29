@@ -31,7 +31,7 @@ body:has(> .panel) { background: transparent; }
 .panel-power .panel-on:hover { background: var(--accent-cyan); box-shadow: 0 0 14px rgb(0 194 181 / 45%); }
 .panel-level { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .panel-level svg { flex: none; width: 20px; height: 20px; }
-.panel-range { flex: 1; min-width: 0; accent-color: var(--accent-ember); }
+.panel-range { flex: 1; min-width: 0; }
 .panel-empty { margin: 0; padding: 16px; font-size: 13px; color: var(--muted); }
 .panel-foot {
   display: grid;

@@ -31,6 +31,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   through the page, with text and icons in a stronger gray.
   In the desktop app, it reads the lights when it shows, not at launch.
 
+### Changed
+
+- Every slider has the same knob, with the size of the native slider of
+  macOS and no border, on a track of the same height. A slider with its own
+  track fills it up to the knob.
+
 ## [0.2.0] — 2026-11-28
 
 ### Added
