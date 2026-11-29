@@ -1,0 +1,20 @@
+# An effect module built against the guest SDK. `tests/sdk.rs` builds it for
+# `wasm32-unknown-unknown` and runs it in the host. It is its own workspace,
+# so that the workspace of the repository does not build it natively.
+[package]
+name = "stage-test-effect"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+govee-toolkit-stage-fx = { path = "../../../stage-fx" }
+
+[profile.release]
+opt-level = "s"
+panic = "abort"
+
+[workspace]

@@ -1,0 +1,42 @@
+//! The scene engine of Stage. `docs/stage.md` is the contract.
+//!
+//! The crate does no I/O: the server gives it the bytes of the files and the
+//! times, and sends the frames.
+//!
+//! - [`Scene`], [`Track`], [`StagesFile`] and [`MusicData`] are the files, with
+//!   their checks.
+//! - [`RoomPixels::build`] turns a layout and the device facts into pixels.
+//! - [`Music`] reads the music data at any time.
+//! - [`EffectHost`] loads an effect module and checks its manifest.
+//! - [`Engine`] renders a scene: one frame per call of [`Engine::render`].
+//!
+//! ```ignore
+//! let host = EffectHost::default();
+//! let mut modules = Modules::new();
+//! modules.insert(host.load(&wasm_bytes)?);
+//! let music = Arc::new(Music::new(serde_json::from_slice(&music_json)?)?);
+//! let room = RoomPixels::build(&stage, &room_lights);
+//! let mut engine = Engine::new(scene, &room, music, &modules);
+//! let frame = engine.render(12.5);
+//! for (device, rgb) in frame.lights() { /* send rgb to device */ }
+//! ```
+
+mod check;
+mod engine;
+mod files;
+mod host;
+mod music;
+mod room;
+mod scene;
+
+pub use check::Problem;
+pub use engine::{Engine, Fault, FaultKind, Output, math};
+pub use files::{AUDIO_EXTENSIONS, Placement, Stage, StageObject, StagesFile, Track};
+pub use govee_toolkit_stage_fx as fx;
+pub use host::{EffectHost, EffectModule, Limits, LoadError, Modules, resolve_params};
+pub use music::{Music, MusicData, Series, WordData};
+pub use room::{DeviceFacts, LightPixels, PixelRecord, RoomLight, RoomPixels};
+pub use scene::{
+    Blend, DEFAULT_STOPS, Duck, Fade, Layer, LayerPalette, LightSettings, Master, Modulate,
+    PaletteEntry, Row, Scene, ZoneStep, Zones,
+};

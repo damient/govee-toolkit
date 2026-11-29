@@ -1,0 +1,24 @@
+[package]
+name = "govee-toolkit-stage"
+description = "The scene engine of Studio Stage: room pixels, music data, compositing and the effect host."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["govee", "lighting", "wasm", "music"]
+categories = ["multimedia"]
+# Unpublished until its API is stable: `docs/stage.md`, "Parts".
+publish = false
+
+[dependencies]
+govee-toolkit-stage-fx = { path = "../stage-fx" }
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+thiserror = "2"
+wasmi = "2"
+
+[lints]
+workspace = true

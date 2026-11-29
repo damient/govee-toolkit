@@ -1,0 +1,199 @@
+//! One layer at run time: the pixels that it paints, its effect instance,
+//! and the state of its `mod` and `duck`.
+
+use std::sync::Arc;
+
+use govee_toolkit_stage_fx::{Context, Pixel, Span};
+
+use super::math::Timeline;
+use super::{Fault, FaultKind};
+use crate::host::{EffectModule, Fx, FxError, Modules, resolve_params};
+use crate::music::Music;
+use crate::scene::{Layer, LayerPalette};
+
+/// What the creation of an effect needs. Two layers with equal requests get
+/// equal effects, so a live edit that keeps the request keeps the instance.
+#[derive(Debug, Clone)]
+pub(super) struct Request {
+    module: Arc<EffectModule>,
+    effect: u32,
+    bytes: Vec<u8>,
+    lens: (u32, u32, u32),
+}
+
+impl PartialEq for Request {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.module, &other.module)
+            && self.effect == other.effect
+            && self.lens == other.lens
+            && self.bytes == other.bytes
+    }
+}
+
+#[derive(Debug)]
+pub(super) struct LayerRt {
+    pub(super) layer: Layer,
+    /// The room indices of the pixels that the layer paints.
+    pub(super) hit: Vec<usize>,
+    pub(super) request: Option<Request>,
+    pub(super) fx: Option<Fx>,
+    pub(super) fault: Option<Fault>,
+    pub(super) palette: Option<Timeline>,
+    pub(super) duck: Vec<(f64, f64)>,
+    /// The follower of `mod`.
+    pub(super) env: f32,
+    /// The follower of `duck`.
+    pub(super) duck_env: f32,
+    /// `r, g, b, w` per hit pixel, from the last frame.
+    pub(super) out: Vec<f32>,
+}
+
+fn fault(layer: &Layer, kind: FaultKind, message: impl Into<String>) -> Fault {
+    Fault {
+        layer: layer.id.clone(),
+        effect: layer.effect.clone(),
+        kind,
+        message: message.into(),
+    }
+}
+
+impl LayerRt {
+    /// Prepares a layer: its pixels, its palette, its words, and the request
+    /// of its effect. Creates nothing yet.
+    pub(super) fn prepare(
+        layer: &Layer,
+        pixels: &[Pixel],
+        devices: &[String],
+        ctx: &Context,
+        modules: &Modules,
+        music: &Music,
+    ) -> Self {
+        let palette = match &layer.palette {
+            Some(LayerPalette::Stops(s)) => Some(Timeline::fixed(s)),
+            Some(LayerPalette::Timeline(t)) => Some(Timeline::new(t)),
+            None => None,
+        };
+        let duck = layer
+            .duck
+            .as_ref()
+            .map(|d| music.word_spans(&d.words, &d.add))
+            .unwrap_or_default();
+        let mut rt = Self {
+            layer: layer.clone(),
+            hit: Vec::new(),
+            request: None,
+            fx: None,
+            fault: None,
+            palette,
+            duck,
+            env: 0.0,
+            duck_env: 0.0,
+            out: Vec::new(),
+        };
+        let found = layer.effect_ref().and_then(|(m, e)| {
+            let module = modules.get(m)?;
+            let index = module.manifest().effects.iter().position(|x| x.id == e)?;
+            Some((module, index))
+        });
+        let Some((module, index)) = found else {
+            rt.fault = Some(fault(
+                layer,
+                FaultKind::MissingEffect,
+                "the effect is not imported",
+            ));
+            return rt;
+        };
+        let Some(manifest) = module.manifest().effects.get(index) else {
+            return rt;
+        };
+        let params = match resolve_params(manifest, &layer.params) {
+            Ok(p) => p,
+            Err(why) => {
+                rt.fault = Some(fault(layer, FaultKind::Params, why));
+                return rt;
+            }
+        };
+        let kinds = layer.kinds.as_deref().unwrap_or(&manifest.kinds);
+        rt.hit = pixels
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| kinds.is_empty() || kinds.contains(&p.kind))
+            .filter(|(_, p)| {
+                let device = devices
+                    .get(p.light as usize)
+                    .map(String::as_str)
+                    .unwrap_or_default();
+                layer
+                    .only
+                    .as_ref()
+                    .is_none_or(|only| only.iter().any(|d| d == device))
+            })
+            .map(|(i, _)| i)
+            .collect();
+        let mut ctx = ctx.clone();
+        ctx.layer = Span {
+            from: layer.from,
+            to: layer.to.unwrap_or(music.duration()),
+        };
+        let mut bytes = serde_json::to_vec(&params).unwrap_or_default();
+        let params_len = bytes.len();
+        bytes.extend(serde_json::to_vec(&ctx).unwrap_or_default());
+        let ctx_len = bytes.len() - params_len;
+        for i in &rt.hit {
+            if let Some(p) = pixels.get(*i) {
+                p.encode(&mut bytes);
+            }
+        }
+        let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+        rt.request = Some(Request {
+            module: Arc::clone(module),
+            effect: count(index),
+            bytes,
+            lens: (count(params_len), count(ctx_len), count(rt.hit.len())),
+        });
+        rt
+    }
+
+    /// Creates the effect from the request, and drops any instance before.
+    pub(super) fn create(&mut self, music: &Arc<Music>) {
+        self.fx = None;
+        let Some(r) = &self.request else { return };
+        if self.hit.is_empty() {
+            return;
+        }
+        match Fx::new(&r.module, Arc::clone(music), r.effect, &r.bytes, r.lens) {
+            Ok(fx) => {
+                self.fx = Some(fx);
+                self.fault = None;
+            }
+            Err(e) => self.stop(&e),
+        }
+    }
+
+    /// Stops the effect for the rest of the playback, and records why.
+    pub(super) fn stop(&mut self, e: &FxError) {
+        self.fx = None;
+        let (kind, message) = match e {
+            FxError::Create(m) => (FaultKind::Create, m.clone()),
+            FxError::Fuel => (
+                FaultKind::Fuel,
+                "the effect ran out of time for a frame".to_owned(),
+            ),
+            FxError::Trap(m) => (FaultKind::Trap, m.clone()),
+        };
+        self.fault = Some(fault(&self.layer, kind, message));
+    }
+
+    /// Takes the instance and the followers of `old` when the two requests
+    /// are equal.
+    pub(super) fn adopt(&mut self, old: &mut Self) -> bool {
+        if self.request.is_none() || self.request != old.request || self.hit != old.hit {
+            return false;
+        }
+        self.fx = old.fx.take();
+        self.fault = old.fault.take();
+        self.env = old.env;
+        self.duck_env = old.duck_env;
+        true
+    }
+}

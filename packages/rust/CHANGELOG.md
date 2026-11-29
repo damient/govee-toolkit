@@ -1,11 +1,23 @@
 # Changelog
 
 Changes to `govee-toolkit`, the crate published to crates.io from
-`packages/rust`. `govee-toolkit-sim` and `xtask` are workspace crates with
-`publish = false`, and the same entries cover them. `govee-toolkit-cli`
-releases apart and keeps
-[its own changelog](crates/cli/CHANGELOG.md). The policy is
+`packages/rust`. `govee-toolkit-sim`, `govee-toolkit-stage` and `xtask` are
+workspace crates with `publish = false`, and the same entries cover them.
+`govee-toolkit-cli` and `govee-toolkit-stage-fx` release apart, and each keeps
+its own changelog: [cli](crates/cli/CHANGELOG.md),
+[stage-fx](crates/stage-fx/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
+
+## [Unreleased]
+
+### Added
+
+- `govee-toolkit-stage`, the scene engine of Stage (`docs/stage.md`): the
+  models of a scene, a track, `music.json` and `stages.json` with their
+  checks, the pixels of a room, the reads of the music data, the
+  compositing, and the host of the effect modules on `wasmi`, with a fuel
+  budget per call and a memory limit per instance. `Engine` renders a scene
+  frame by frame, seeks, and takes a new scene and keeps the time.
 
 ## [1.19.1] — 2026-11-29
 

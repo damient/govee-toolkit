@@ -1,0 +1,256 @@
+//! The pixels of a room. The expected values come from `room.mjs` of the
+//! proof of concept, run on the same layout and the same device facts.
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+
+use govee_toolkit_stage::fx::Kind;
+use govee_toolkit_stage::{DeviceFacts, Placement, RoomLight, RoomPixels, Stage};
+
+fn facts(native: u32) -> DeviceFacts {
+    DeviceFacts {
+        native_pixels: Some(native),
+        ..DeviceFacts::default()
+    }
+}
+
+fn room() -> RoomPixels {
+    let stage = Stage {
+        room: "living-room".to_owned(),
+        size: [4.0, 3.5, 2.5],
+        objects: Vec::new(),
+        lights: vec![
+            Placement {
+                device: "LAMP".to_owned(),
+                position: Some([2.8, 2.2, 0.85]),
+                up: Some([0.0, 0.0, 1.0]),
+                facing: Some([0.0, 1.0, 0.0]),
+                path: None,
+            },
+            Placement {
+                device: "STRIP".to_owned(),
+                path: Some(vec![[1.5, 3.5, 0.0], [1.5, 3.25, 0.0], [2.0, 3.25, 0.0]]),
+                ..Placement::default()
+            },
+            Placement {
+                device: "BULB".to_owned(),
+                position: Some([0.5, 0.5, 1.0]),
+                ..Placement::default()
+            },
+            Placement {
+                device: "POINT".to_owned(),
+                position: Some([1.0, 1.0, 1.0]),
+                ..Placement::default()
+            },
+        ],
+    };
+    let lamp = DeviceFacts {
+        segment_grid: Some([11, 3]),
+        segment_chain: Some("snake".to_owned()),
+        zone_0_end: Some("top".to_owned()),
+        ..facts(33)
+    };
+    let bulb = DeviceFacts {
+        family: Some("rgb-bulb".to_owned()),
+        ..facts(1)
+    };
+    let lights = [
+        RoomLight {
+            device: "LAMP".to_owned(),
+            facts: lamp,
+        },
+        RoomLight {
+            device: "STRIP".to_owned(),
+            facts: facts(10),
+        },
+        RoomLight {
+            device: "BULB".to_owned(),
+            facts: bulb,
+        },
+        RoomLight {
+            device: "POINT".to_owned(),
+            facts: facts(4),
+        },
+        RoomLight {
+            device: "UNPLACED".to_owned(),
+            facts: facts(4),
+        },
+    ];
+    RoomPixels::build(&stage, &lights)
+}
+
+/// `[pos, u, h, angle, ring, col]` of `room.mjs`.
+type Expected = ([f32; 3], f32, f32, f32, u32, u32);
+
+fn assert_pixel(room: &RoomPixels, light: usize, zone: usize, want: Expected) {
+    let p = room.lights[light].pixels[zone];
+    let close = |a: f32, b: f32| (a - b).abs() < 1e-5;
+    let (pos, u, h, angle, ring, col) = want;
+    assert!(
+        p.pos.iter().zip(pos).all(|(a, b)| close(*a, b)),
+        "{light}/{zone}: {:?} != {pos:?}",
+        p.pos
+    );
+    assert!(
+        close(p.u, u) && close(p.h, h) && close(p.angle, angle),
+        "{light}/{zone}: {p:?}"
+    );
+    assert_eq!((p.ring, p.col), (ring, col), "{light}/{zone}");
+}
+
+#[test]
+fn lamp_rings_follow_the_chain() {
+    let r = room();
+    assert_eq!(r.lights[0].kind, Kind::Lamp);
+    assert_eq!(r.lights[0].pixels.len(), 33);
+    assert_pixel(
+        &r,
+        0,
+        0,
+        (
+            [2.8, 2.26, 1.083_333_3],
+            0.666_666_7,
+            0.833_333_3,
+            0.0,
+            2,
+            0,
+        ),
+    );
+    assert_pixel(
+        &r,
+        0,
+        1,
+        (
+            [2.767_561_6, 2.250_475_2, 1.083_333_3],
+            0.696_969_7,
+            0.833_333_3,
+            0.571_198_7,
+            2,
+            1,
+        ),
+    );
+    assert_pixel(
+        &r,
+        0,
+        10,
+        (
+            [2.832_438_4, 2.250_475_2, 1.083_333_3],
+            0.969_697,
+            0.833_333_3,
+            5.711_986_6,
+            2,
+            10,
+        ),
+    );
+    assert_pixel(
+        &r,
+        0,
+        11,
+        (
+            [2.832_438_4, 2.250_475_2, 0.99],
+            0.636_363_6,
+            0.5,
+            5.711_986_6,
+            1,
+            10,
+        ),
+    );
+    assert_pixel(
+        &r,
+        0,
+        12,
+        (
+            [2.854_578, 2.224_925, 0.99],
+            0.606_060_6,
+            0.5,
+            5.140_788,
+            1,
+            9,
+        ),
+    );
+    assert_pixel(
+        &r,
+        0,
+        32,
+        (
+            [2.832_438_4, 2.250_475_2, 0.896_666_7],
+            0.303_030_3,
+            0.166_666_7,
+            5.711_986_6,
+            0,
+            10,
+        ),
+    );
+}
+
+#[test]
+fn strip_spreads_along_its_path() {
+    let r = room();
+    assert_eq!(r.lights[1].kind, Kind::Strip);
+    assert_eq!(r.lights[1].pixels.len(), 10);
+    assert_pixel(
+        &r,
+        1,
+        0,
+        ([1.5, 3.4625, 0.0], 0.05, 0.5, 0.314_159_27, 0, 0),
+    );
+    assert_pixel(
+        &r,
+        1,
+        3,
+        ([1.5125, 3.25, 0.0], 0.35, 0.5, 2.199_114_8, 0, 3),
+    );
+    assert_pixel(&r, 1, 9, ([1.9625, 3.25, 0.0], 0.95, 0.5, 5.969_026, 0, 9));
+}
+
+#[test]
+fn bulb_and_point() {
+    let r = room();
+    assert_eq!(r.lights[2].kind, Kind::Bulb);
+    assert_pixel(&r, 2, 0, ([0.5, 0.5, 1.0], 0.5, 0.5, 0.0, 0, 0));
+    assert_eq!(r.lights[3].kind, Kind::Point);
+    assert_pixel(&r, 3, 0, ([1.0, 1.0, 1.0], 0.125, 0.5, 0.0, 0, 0));
+    assert_pixel(&r, 3, 3, ([1.0, 1.0, 1.0], 0.875, 0.5, 0.0, 0, 3));
+}
+
+#[test]
+fn seeds_bounds_and_lights_without_a_place() {
+    let r = room();
+    assert_eq!(
+        r.lights.len(),
+        4,
+        "a light without a placement has no pixel"
+    );
+    assert_eq!(r.len(), 33 + 10 + 1 + 4);
+    for (i, p) in r.pixels().enumerate() {
+        assert_eq!(p.seed as usize, i);
+    }
+    assert_eq!(r.lights[3].pixels[0].light, 3);
+    let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-5);
+    assert!(close(r.bounds.lo, [0.5, 0.5, 0.0]));
+    assert!(close(r.bounds.hi, [2.859_389_3, 3.4625, 1.083_333_3]));
+    assert!(close(r.bounds.center, [1.679_694_6, 1.981_25, 0.541_666_7]));
+    let json = serde_json::to_value(r.records()).unwrap_or_default();
+    assert_eq!(json[44]["light"], "POINT");
+    assert_eq!(json[44]["kind"], "point");
+}
+
+#[test]
+fn a_model_without_a_pixel_count_is_a_bulb() {
+    let stage = Stage {
+        lights: vec![Placement {
+            device: "X".to_owned(),
+            position: Some([1.0, 1.0, 1.0]),
+            ..Placement::default()
+        }],
+        ..Stage::default()
+    };
+    let r = RoomPixels::build(
+        &stage,
+        &[RoomLight {
+            device: "X".to_owned(),
+            facts: DeviceFacts::default(),
+        }],
+    );
+    assert_eq!(r.lights[0].kind, Kind::Bulb);
+    assert_eq!(r.len(), 1);
+}
