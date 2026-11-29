@@ -82,7 +82,3 @@ tiffutil -lzw bg.tiff -out dmg/background.tiff
 
 Finder on macOS 26 and later shows its tab bar over the window. The layout
 cannot hide it.
-
-## Planned
-
-- Auto-discovery on launch

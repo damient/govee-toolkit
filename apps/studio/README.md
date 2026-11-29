@@ -53,6 +53,14 @@ page: move the shared code to `components/`, `shell/` or `core/`.
 
 - A splash screen stays until the server answers `/api/settings`. If the
   server does not answer, the splash stays and gives the reason.
+- On the first start, the welcome covers the shell (`shell/welcome.ts`). It
+  shows once in each browser, and once in the desktop app. In the desktop
+  app, a step runs the first scan, which makes the system ask for the local
+  network. Then Studio sends `POST /api/welcomed`. Five fast clicks on the
+  version line of Settings show the welcome again.
+- `/panel` is the menu bar panel of the desktop app, with no shell
+  (`pages/panel/`): power and brightness for every light. A link to `/open`
+  shows the main window. The event `studio:panel` reads the lights again.
 - The shell has a rail, with the logo above the navigation, and one view per
   space: Home, Library (scenes), Live (pads), Stage (rooms in
   3D and the scene timeline) and Settings. Library, Live and Stage show a
@@ -168,6 +176,10 @@ page: move the shared code to `components/`, `shell/` or `core/`.
     close it.
   - `tooltip.ts`: a tooltip on hover and on focus of a control. An icon
     button names its action there, not in a `title`.
+  - `fault.ts`: the "More details" toggle of an error.
+  - `toast.ts`: a message at the bottom of the screen. An error toast stays
+    until the user closes it.
+  - `range.ts`: a slider with the knob and the track that every slider shares.
   - `family.ts`: the icon of a device family. `build.ts` reads the icons
     from `site/src/icons/family/`, so the site and Studio share one copy.
 - A view is full width. A view with `width: "narrow"` in `nav.ts`
@@ -219,8 +231,9 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   An optional icon above the title centers the dialog.
   The caller reads the form after the answer. `ready` keeps the primary
   button disabled until the form holds a valid choice.
-- An error shows as a sentence: the server does not answer, the server is
-  older than Studio, or the reason that the server gives.
+- An error shows as a plain sentence (`explain()` in `core/i18n.ts`). The
+  technical text goes under "More details" (`more()` in `fault.ts`). A
+  failed action shows in a toast (`toast.ts`).
 - The text of the UI is in `src/assets/locales/<code>.json`. `en.json` is the
   reference: it gives the keys, and a key that another file does not have
   shows in English. A change of language shows the splash while the new

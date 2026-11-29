@@ -46,13 +46,13 @@ One core, in Rust. The other packages bind to it. See [`architecture.md`](archit
 | **Rust** (`packages/rust`): the reference implementation and the only place protocol logic lives |
 | **Python** (`packages/python`): PyO3 binding, an `asyncio` API, `abi3` wheels for Linux, macOS and Windows on `x86_64` and `aarch64`, and Linux wheels for `armv7` and for musl |
 | **Node.js / TypeScript** (`packages/node`): napi-rs binding, a promise-based API and TypeScript types. Prebuilt addons for Linux and Windows on `x86_64` and `aarch64` and for macOS on `aarch64` |
-| Each package versioned and released independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `mcp-vX.Y.Z`) |
+| Each package versioned and released independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`, `server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `mcp-vX.Y.Z`, `desktop-vX.Y.Z`) |
 
 ## Tools & apps
 
 | Feature |
 | ------- |
-| **Studio**, the app (`govee-server`, `apps/studio`, `apps/desktop`): a local Rust server and a web UI. Finds the lights with a `lan` scan, names them and sorts them in rooms, and sets power, brightness, color, white temperature and zones. Settings keep the theme and the language, export and import a backup, reset, check for a new release, and share Studio with a phone on the network. Every open Studio shows the changes that another one sends. The desktop app (Tauri) shows Studio in a window on Windows and macOS, with its server in process. On Linux, `govee-server` serves Studio to a browser |
+| **Studio**, the app (`govee-server`, `apps/studio`, `apps/desktop`): a local Rust server and a web UI. Finds the lights with a `lan` scan, names them and sorts them in rooms, and sets power, brightness, color, white temperature and zones. Settings keep the theme and the language, export and import a backup, reset, check for a new release, and share Studio with a phone on the network. Every open Studio shows the changes that another one sends. The desktop app (Tauri) shows Studio in a window on Windows and macOS, with its server in process. On macOS, its menu bar icon opens a panel with power and brightness for every light. On Linux, `govee-server` serves Studio to a browser |
 | **Device simulator** (`packages/rust/crates/sim`): a fake `lan` device on UDP and a fake `ble` peripheral on GATT, both with fault injection, so tests run without hardware or an adapter |
 | **DMX bridge** (`packages/rust/crates/dmx`): the `govee-dmx` node receives DMX on the network and drives devices and segments over `lan`. Art-Net carries the DMX in. See [`dmx.md`](dmx.md) |
 
