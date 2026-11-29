@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <!-- The menu bar icon: a template image, so macOS paints it in the color of the menu bar. The dots fit in the square of a system icon. -->
+  <circle cx="7" cy="18" r="4"/>
+  <circle cx="18" cy="18" r="4"/>
+  <circle cx="29" cy="18" r="4"/>
+</svg>
