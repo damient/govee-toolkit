@@ -16,7 +16,8 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "icons": "tauri icon icon.svg -o src-tauri/icons"
+    "icons": "tauri icon icon.svg -o src-tauri/icons",
+    "dmg": "mkdir -p src-tauri/target/release/bundle/dmg && dmgbuild -s dmg/settings.py -D app=\"src-tauri/target/release/bundle/macos/Govee Toolkit Studio.app\" \"Govee Toolkit Studio\" src-tauri/target/release/bundle/dmg/Govee-Toolkit-Studio.dmg"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.13.0"

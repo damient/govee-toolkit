@@ -43,7 +43,7 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             rust-targets: aarch64-apple-darwin
-            bundles: dmg
+            bundles: app
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             rust-targets: x86_64-pc-windows-msvc
@@ -94,6 +94,24 @@ jobs:
           fi
           npm run build -- --target "${{ matrix.target }}" \
             --bundles "${{ matrix.bundles }}"
+      # dmgbuild writes the layout of the .dmg window itself. Tauri lays it out
+      # through a Finder script, which CI skips and which can fail in silence.
+      - name: Build the disk image
+        if: runner.os == 'macOS'
+        working-directory: apps/desktop
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmgbuild"
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install dmgbuild==2.0.0
+          bundle="src-tauri/target/${{ matrix.target }}/release/bundle"
+          mkdir -p "$bundle/dmg"
+          "$RUNNER_TEMP/dmgbuild/bin/dmgbuild" -s dmg/settings.py \
+            -D app="$bundle/macos/Govee Toolkit Studio.app" \
+            "Govee Toolkit Studio" "$bundle/dmg/Govee-Toolkit-Studio.dmg"
+          if [ -n "$APPLE_SIGNING_IDENTITY" ]; then
+            codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$bundle/dmg/Govee-Toolkit-Studio.dmg"
+          fi
       - name: Name the installers
         env:
           VERSION: ${{ needs.check.outputs.version }}
