@@ -5,6 +5,19 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- An error shows a plain sentence with what to do. The technical text of
+  the server goes under More details, which turns into Less details when
+  it is open. A light that refuses a change says
+  so in its own words.
+- A failed action shows in a toast at the bottom right, above the tab bar
+  on a phone. The toast names the light, and an error stays until you close
+  it. A new action on that light closes it. The cards, the light panel,
+  Setup, Settings, Mobile and the menu bar panel use it.
+
 ## [0.2.0] — 2026-11-28
 
 ### Added

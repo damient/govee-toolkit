@@ -82,7 +82,7 @@ function confirm(choice: ResetChoice): Promise<boolean> {
   });
 }
 
-export function resetButton(note: HTMLElement, local: Promise<boolean>): HTMLButtonElement {
+export function resetButton(local: Promise<boolean>): HTMLButtonElement {
   const node = document.createElement("button");
   node.type = "button";
   node.className = "button xs";
@@ -96,7 +96,7 @@ export function resetButton(note: HTMLElement, local: Promise<boolean>): HTMLBut
       location.reload();
     })().catch((failure: unknown) => {
       node.disabled = false;
-      fail(note, failure);
+      fail(failure);
     });
   });
   local.then(

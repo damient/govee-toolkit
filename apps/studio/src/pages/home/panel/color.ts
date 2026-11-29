@@ -1,6 +1,6 @@
 import { FAVORITES, load, prefs, save } from "../../../core/prefs.ts";
 import { type Wheel, wheel } from "./wheel.ts";
-import { explain, t } from "../../../core/i18n.ts";
+import { t } from "../../../core/i18n.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
 import type { Status } from "../../../core/control.ts";
 import { CLOSE, STAR, icon } from "../../../components/icon/icon.ts";
@@ -105,7 +105,7 @@ export class ColorPart {
   private readonly custom: HTMLButtonElement;
   private readonly keep = document.createElement("button");
   private readonly pick: (hex: string) => void;
-  private readonly failed: (message: string) => void;
+  private readonly failed: (failure: unknown) => void;
   private readonly white: White | null;
   private readonly base: readonly string[];
   /** The first swatch when it shows a color that no other swatch has. A drag of the wheel recolors it. */
@@ -115,7 +115,7 @@ export class ColorPart {
   constructor(
     start: string,
     pick: (hex: string) => void,
-    failed: (message: string) => void,
+    failed: (failure: unknown) => void,
     white: White | null,
     titled = true,
     base: readonly string[] = BASE,
@@ -190,7 +190,7 @@ export class ColorPart {
         announce();
       },
       (failure: unknown) => {
-        this.failed(explain(failure));
+        this.failed(failure);
         // `save` shows the change at once: read the list that the server kept.
         load().then(
           () => {

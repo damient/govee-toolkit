@@ -5,4 +5,3 @@
 .list .grow { flex: 1; min-width: 120px; }
 .settings-versions { margin: 24px 0 0; text-align: center; font: 500 12px/1.5 var(--mono); color: var(--muted); }
 .settings-note { margin: 12px 0 0; font: 500 12px/1.5 var(--mono); color: var(--muted); }
-.settings-note.error { color: var(--ember); }

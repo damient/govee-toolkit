@@ -1,7 +1,8 @@
 import "../../components/light/light.css";
 import { type Found, identify, labelOf } from "../../core/api.ts";
 import { familyIcon } from "../../components/family/family.ts";
-import { explain, t } from "../../core/i18n.ts";
+import { faultToast } from "../../components/toast/toast.ts";
+import { t } from "../../core/i18n.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { CHECK, EDIT, SEARCH, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
@@ -18,13 +19,12 @@ function rest(): SVGSVGElement[] {
   return [answered, find];
 }
 
-function identifyButton(found: Found, error: HTMLElement): HTMLButtonElement {
+function identifyButton(found: Found): HTMLButtonElement {
   const button = iconButton(SEARCH, t("light.identify"));
   button.classList.add("light-find");
   button.replaceChildren(...rest());
   button.addEventListener("click", () => {
     button.disabled = true;
-    error.hidden = true;
     button.replaceChildren(loading({ size: "s" }));
     identify(found.id).then(
       () => {
@@ -37,16 +37,15 @@ function identifyButton(found: Found, error: HTMLElement): HTMLButtonElement {
       (failure: unknown) => {
         button.disabled = false;
         button.replaceChildren(...rest());
-        error.hidden = false;
-        error.textContent = explain(failure);
+        faultToast(failure, labelOf(found));
       },
     );
   });
   return button;
 }
 
-function status(found: Found, checking: boolean, error: HTMLElement): HTMLElement {
-  if (found.online === true) return identifyButton(found, error);
+function status(found: Found, checking: boolean): HTMLElement {
+  if (found.online === true) return identifyButton(found);
   if (found.online === false) return statusMark(t("light.offline"), icon(ONLINE));
   if (checking) return statusMark(t("light.checking"), loading({ size: "s" }));
   return statusMark(t("light.unknown"), icon(ONLINE));
@@ -100,8 +99,6 @@ function nameRow(found: Found, draft: Draft): HTMLElement {
 export function lightCard(found: Found, draft: Draft, checking = false): HTMLElement {
   const card = element("article", "light-card");
   card.classList.toggle("offline", found.online === false);
-  const error = element("p", "light-error");
-  error.hidden = true;
   const check = element("input", "light-check");
   check.type = "checkbox";
   check.checked = draft.selected;
@@ -122,7 +119,7 @@ export function lightCard(found: Found, draft: Draft, checking = false): HTMLEle
   const shape = element("span", "light-icon");
   shape.append(familyIcon(found.family), check);
   const sku = element("div", "light-sku", found.sku ?? "");
-  top.append(shape, sku, status(found, checking, error));
-  card.append(top, nameRow(found, draft), error);
+  top.append(shape, sku, status(found, checking));
+  card.append(top, nameRow(found, draft));
   return card;
 }

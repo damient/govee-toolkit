@@ -92,10 +92,10 @@
     border-right: 0; border-top: 1px solid var(--line); background: var(--panel);
   }
   .rail-head { display: none; }
-  /* 68px: the height of the tab bar above the inset. */
+  /* 77px: the height of the tab bar above the inset, its top border included. */
   .view {
     padding-top: max(24px, env(safe-area-inset-top));
-    padding-bottom: calc(68px + 32px + env(safe-area-inset-bottom));
+    padding-bottom: calc(77px + 32px + env(safe-area-inset-bottom));
     padding-left: calc(var(--gutter) + var(--safe-left));
     overscroll-behavior: contain;
   }

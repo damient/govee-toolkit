@@ -41,7 +41,6 @@
 .light-offline:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .light-card.offline .light-icon { color: var(--muted); }
 .light-card.offline .light-icon svg { opacity: .5; }
-.light-error { margin: 0; color: var(--ember); font-size: 12px; }
 
 /* Phone: two lights in a row. */
 @media (max-width: 700px) {

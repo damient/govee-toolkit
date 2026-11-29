@@ -1,6 +1,7 @@
 import "./alert.css";
 import { icon } from "../icon/icon.ts";
 import { element } from "../../core/dom.ts";
+import { more } from "../fault/fault.ts";
 
 const ICONS = {
   success: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6",
@@ -13,6 +14,8 @@ export interface Alert {
   tone: keyof typeof ICONS;
   title: string;
   body?: string;
+  /** Its technical text goes under "More details". */
+  failure?: unknown;
   actions?: HTMLElement[];
 }
 
@@ -25,6 +28,8 @@ export function alert(box: Alert): HTMLElement {
   const text = element("div", "alert-text");
   text.append(element("p", "alert-title", box.title));
   if (box.body !== undefined) text.append(element("p", "alert-body", box.body));
+  const link = box.failure === undefined ? null : more(box.failure);
+  if (link) text.append(link);
   node.append(mark, text);
   if (box.actions !== undefined && box.actions.length > 0) {
     const actions = element("div", "alert-actions");

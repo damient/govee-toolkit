@@ -1,10 +1,10 @@
 import { restorable, restore, undoImport } from "../../core/api.ts";
-import { explain, t } from "../../core/i18n.ts";
+import { faultToast } from "../../components/toast/toast.ts";
+import { t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
 
-export function fail(note: HTMLElement, failure: unknown): void {
-  note.classList.add("error");
-  note.textContent = explain(failure);
+export function fail(failure: unknown): void {
+  faultToast(failure);
 }
 
 function confirmImport(name: string): Promise<boolean> {
@@ -34,7 +34,7 @@ function button(text: string): HTMLButtonElement {
 }
 
 /** The Restore button: hidden until the server says that it keeps the files from before an import. */
-function undo(note: HTMLElement): HTMLButtonElement {
+function undo(): HTMLButtonElement {
   const node = button(t("data.restore"));
   node.title = t("data.restore.hint");
   node.hidden = true;
@@ -54,7 +54,7 @@ function undo(note: HTMLElement): HTMLButtonElement {
       location.reload();
     })().catch((failure: unknown) => {
       node.disabled = false;
-      fail(note, failure);
+      fail(failure);
     });
   });
   return node;
@@ -70,7 +70,7 @@ export function fileName(at: Date): string {
   return `govee-toolkit-studio-${day}-${two(at.getHours())}${two(at.getMinutes())}.json`;
 }
 
-function picker(note: HTMLElement): [HTMLButtonElement, HTMLInputElement] {
+function picker(): [HTMLButtonElement, HTMLInputElement] {
   const load = button(t("settings.data.import"));
   const file = document.createElement("input");
   file.type = "file";
@@ -92,7 +92,7 @@ function picker(note: HTMLElement): [HTMLButtonElement, HTMLInputElement] {
       (failure: unknown) => {
         load.disabled = false;
         file.value = "";
-        fail(note, failure);
+        fail(failure);
       },
     );
   });
@@ -111,8 +111,8 @@ export function backup(note: HTMLElement, local: Promise<boolean>): HTMLElement 
   save.addEventListener("click", () => {
     save.download = fileName(new Date());
   });
-  const [load, file] = picker(note);
-  const back = undo(note);
+  const [load, file] = picker();
+  const back = undo();
   local.then(
     async (here) => {
       if (here) {

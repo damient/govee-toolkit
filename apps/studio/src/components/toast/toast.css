@@ -1,0 +1,66 @@
+/* A toast holds what happened after an action, away from the controls. */
+.toasts {
+  inset: auto max(16px, var(--safe-right)) max(16px, env(safe-area-inset-bottom)) auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  overflow: visible;
+}
+.toasts:not(:popover-open) { display: none; }
+.alert.toast {
+  position: relative;
+  align-items: flex-start;
+  padding-right: 40px;
+  background: color-mix(in oklab, var(--tone) 10%, var(--panel));
+  box-shadow: 0 12px 40px rgb(0 0 0 / 24%);
+  animation: toast-in .2s ease-out;
+}
+.toast .alert-icon { margin-top: 1px; }
+.toast .alert-title { color: var(--text); }
+.toast .fault-more { font-size: 13px; color: var(--muted); }
+.toast.leaving { opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+.toast-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.toast-close:hover { background: color-mix(in oklab, var(--text) 8%, transparent); color: var(--text); }
+.toast-close svg { width: 16px; height: 16px; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/*
+ * On a phone, the toasts sit 16px above the tab bar, across the screen.
+ * `toast.ts` measures the bar into `--below`, the bottom inset included.
+ */
+@media (max-width: 700px) {
+  .toasts {
+    inset: auto calc(12px + var(--safe-right)) calc(var(--below, 0px) + 16px) calc(12px + var(--safe-left));
+    width: auto;
+  }
+}
+/* A page with no tab bar, such as the menu bar panel. */
+body:not(:has(.rail)) .toasts { inset-block-end: max(8px, env(safe-area-inset-bottom, 0px)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+  .toast.leaving { transition: none; }
+}

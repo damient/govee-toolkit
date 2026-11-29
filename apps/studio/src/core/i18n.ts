@@ -77,10 +77,15 @@ export function translate(root: ParentNode = document): void {
   }
 }
 
-/** A sentence for the user about `error`: a request that failed, or another fault. */
+/** A plain sentence for the user about `error`. A string is one already. `detail` gives the technical text. */
 export function explain(error: unknown): string {
-  if (error instanceof Failure) {
-    return error.kind === "refused" ? t("error.refused", { reason: error.message }) : t(`error.${error.kind}`);
-  }
-  return t("error.other", { reason: error instanceof Error ? error.message : String(error) });
+  if (typeof error === "string") return error;
+  return error instanceof Failure ? t(`error.${error.kind}`) : t("error.other");
+}
+
+/** The technical text of `error`, for "More details". Empty when the plain sentence says it all. */
+export function detail(error: unknown): string {
+  if (typeof error === "string") return "";
+  if (error instanceof Failure) return error.kind === "refused" || error.kind === "light" ? error.message : "";
+  return error instanceof Error ? error.message : String(error);
 }

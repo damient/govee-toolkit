@@ -133,8 +133,8 @@ export async function apply(ids: string[], change: Change): Promise<Outcome[]> {
   return listOf(await send("/api/apply", "POST", body)).map((item) => asOutcome(item));
 }
 
-/** `apply` for one light. Throws `refused` with the message of the light when it fails. */
+/** `apply` for one light. Throws `light` with the message of the light when it fails. */
 export async function applyOne(id: string, change: Change): Promise<void> {
   const [answer] = await apply([id], change);
-  if (answer?.ok !== true) throw new Failure("refused", answer?.error ?? "");
+  if (answer?.ok !== true) throw new Failure("light", answer?.error ?? "");
 }

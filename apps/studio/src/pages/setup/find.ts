@@ -2,6 +2,7 @@ import { alert } from "../../components/alert/alert.ts";
 import { type Found, type Keep, devices, saveDevices, scan } from "../../core/api.ts";
 import { help } from "../../components/help/help.ts";
 import { explain, t } from "../../core/i18n.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { type Draft, lightCard } from "./light.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
@@ -11,7 +12,7 @@ import { element } from "../../core/dom.ts";
 
 const WIFI = "M12 18h.01M9.2 15.2a4 4 0 0 1 5.6 0M6.3 12.3a8 8 0 0 1 11.4 0M3.5 9.4a12 12 0 0 1 17 0";
 
-type Scan = { kind: "scanning" } | { kind: "found"; list: Found[] } | { kind: "failed"; reason: string };
+type Scan = { kind: "scanning" } | { kind: "found"; list: Found[] } | { kind: "failed"; failure: unknown };
 
 function button(text: string, d: string, run: () => void): HTMLButtonElement {
   const node = element("button", "button");
@@ -26,7 +27,7 @@ function empty(result: Scan, run: () => void): HTMLElement {
   const again = button(t("setup.again"), REFRESH, run);
   fill.append(
     result.kind === "failed"
-      ? notice({ icon: ALERT, title: t("setup.failed"), body: result.reason, actions: [again] })
+      ? notice({ icon: ALERT, title: t("setup.failed"), body: explain(result.failure), failure: result.failure, actions: [again] })
       : notice({ icon: WIFI, title: t("setup.none"), body: t("setup.none.body"), actions: [again] }),
   );
   return fill;
@@ -55,7 +56,7 @@ function merged(configured: Found[], result: Scan): Found[] {
 }
 
 function waiting(result: Scan): HTMLElement {
-  if (result.kind === "failed") return alert({ tone: "error", title: t("setup.failed"), body: result.reason });
+  if (result.kind === "failed") return alert({ tone: "error", title: t("setup.failed"), body: explain(result.failure), failure: result.failure });
   return loading({ text: t("setup.scanning") });
 }
 
@@ -95,27 +96,23 @@ function save(list: Found[], drafts: Map<string, Draft>): Promise<void> {
 }
 
 function actions(list: Found[], drafts: Map<string, Draft>, again: HTMLButtonElement): HTMLElement {
-  const error = element("p", "error");
-  error.hidden = true;
   const next = element("button", "button primary");
   next.type = "button";
   next.append(t("setup.continue"), icon(ARROW));
   next.addEventListener("click", () => {
     next.disabled = true;
-    error.hidden = true;
     save(list, drafts).then(
       () => {
         go(pathOf("setup/rooms"));
       },
       (failure: unknown) => {
         next.disabled = false;
-        error.hidden = false;
-        error.textContent = explain(failure);
+        faultToast(failure);
       },
     );
   });
   const row = element("div", "buttons end");
-  row.append(error, again, next);
+  row.append(again, next);
   return row;
 }
 
@@ -149,7 +146,7 @@ export function findStep(): HTMLElement {
         draw();
       },
       (failure: unknown) => {
-        result = { kind: "failed", reason: explain(failure) };
+        result = { kind: "failed", failure };
         draw();
       },
     );
@@ -162,7 +159,7 @@ export function findStep(): HTMLElement {
         draw();
       },
       (failure: unknown) => {
-        section.replaceChildren(empty({ kind: "failed", reason: explain(failure) }, start));
+        section.replaceChildren(empty({ kind: "failed", failure }, start));
       },
     );
   }
