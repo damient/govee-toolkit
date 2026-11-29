@@ -43,12 +43,15 @@ Two places hold the files:
 
 | Place | Holds |
 | ----- | ----- |
-| The configuration folder | `config.yaml`, `rooms.json`, `stages.json`, `settings.json` |
+| The configuration folder | `config.yaml`, `rooms.json`, `stages.json`, `studio.json` |
 | The work folder | Tracks, scenes and effects: the files of the user |
 
 The work folder is `~/Documents/Govee Studio` by default, on every platform
-(the documents folder of the system). The setting `work_folder` in
-`settings.json` changes it. The server creates the folder at the first write.
+(the documents folder of the system). The setting `work_folder` changes
+it. The server keeps it in the `server` part of `studio.json`, beside the
+sharing switch, so only a client on this machine can change it. A backup
+carries it, and a reset of the settings keeps it. The server creates the
+folder at the first write. A backup does not carry the work folder.
 
 ```
 <work folder>/
@@ -61,12 +64,16 @@ The work folder is `~/Documents/Govee Studio` by default, on every platform
 ```
 
 An id is lowercase ASCII letters, digits and `-`, 1 to 64 characters. The
-server makes it from the name at import, and adds `-2`, `-3` on a clash.
+server makes the id of a track or a scene from its name, and adds `-2`,
+`-3` on a clash. The id of an effect module is the `id` of its manifest,
+because a layer names `<module id>/<effect id>`. An import of a module id
+that exists fails, unless it asks to replace the module.
 
 ## `stages.json`
 
 The 3D layout of a room. One entry per room of `rooms.json`, keyed by the
-room id. A room without an entry has no layout yet. The layout does not list
+room id. An entry goes when its room leaves `rooms.json`. A backup carries
+`stages.json`, and a reset of the devices clears it. A room without an entry has no layout yet. The layout does not list
 which lights are in the room: `rooms.json` does. A light of the room without
 a position is "to place". A position of a light that left the room stays in
 the file and does not show.
@@ -234,7 +241,9 @@ traps stops for the rest of the playback, and the player reports it.
 
 ### Manifest
 
-The module exports its manifest as JSON:
+The module exports its manifest as JSON. Until `crates/stage` reads it,
+the server reads the manifest from the custom section
+`govee-stage-manifest` of the module, as UTF-8 JSON:
 
 ```json
 {
@@ -399,32 +408,34 @@ effects again.
 
 ## HTTP API
 
-All the routes are under `/api`, as the other routes of the server. The
-server sends `stages`, `library` and `player` events on `/api/events` after a
-change.
+All the routes are under `/api`, as the other routes of the server. After a
+change, the server sends on `/api/events` a `changed` event with `what`
+`stages` or `library`, and a `player` event that carries the state of the
+player. The README of `crates/server` gives each route in full: the
+bodies, the answers and the errors.
 
 | Route | Action |
 | ----- | ------ |
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
 | `GET /stages/{room}/pixels` | The pixels of the room, as the engine sees them |
 | `GET /library` | Tracks (with their scenes) and effect modules (with their manifests) |
-| `POST /library/tracks` | Multipart: `audio`, `music` (`music.json`), optional `title` and `scene` files |
+| `POST /library/tracks` | Multipart: `audio`, `music` (`music.json`), optional `title` (the name of the audio file by default) and `scene` files |
 | `GET /library/tracks/{track}/audio` | The audio file, with range requests |
 | `GET /library/tracks/{track}/music` | `music.json` |
 | `DELETE /library/tracks/{track}` | Moves the folder to the trash of the system |
 | `GET /library/tracks/{track}/scenes/{scene}` | The scene |
-| `PUT /library/tracks/{track}/scenes/{scene}` | Writes the scene, after a check |
-| `POST /library/tracks/{track}/scenes` | Creates a scene, or copies one with `{ "from": "<scene id>" }` |
+| `PUT /library/tracks/{track}/scenes/{scene}` | Writes a scene that exists, after a check |
+| `POST /library/tracks/{track}/scenes` | Creates a scene from a scene or `{ "name", "room" }`, or copies one with `{ "from": "<scene id>" }` |
 | `DELETE /library/tracks/{track}/scenes/{scene}` | Moves the scene to the trash |
-| `POST /library/effects` | Body: the `.wasm` file. Checks the manifest |
+| `POST /library/effects` | Body: the `.wasm` file. Checks the manifest. `?replace=true` replaces a module with the same id |
 | `GET /library/effects/{module}` | The `.wasm` file, to export it |
 | `DELETE /library/effects/{module}` | Moves the module to the trash |
 | `GET /player` | The state of the player |
 | `POST /player/load` | `{ track, scene }`: loads, opens nothing yet |
 | `POST /player/play`, `POST /player/pause`, `POST /player/stop` | Starts, holds, or stops and closes the streams |
-| `POST /player/seek` | `{ t }` |
-| `PUT /player/scene` | A scene to render from now, without a write: the live edit |
-| `PUT /player/output` | `{ lights: bool, audio: bool }`: preview only, or the lights too |
+| `POST /player/seek` | `{ t }`, from 0 to the duration |
+| `PUT /player/scene` | A scene of the loaded room to render from now, without a write: the live edit |
+| `PUT /player/output` | `{ lights: bool, audio: bool }`, each optional: preview only, or the lights too. Both are on at start |
 | `GET /player/ws` | WebSocket: the preview |
 
 ### The preview
@@ -439,8 +450,17 @@ second:
 | 12-15 | The pixel count, u32 little endian |
 | 16- | RGB, 3 bytes per pixel, in the order of `GET /stages/{room}/pixels` |
 
-It sends a text message as JSON for each change of state: `{ "state":
-"playing", "t": 12.3, "track": "...", "scene": "...", "faults": [...] }`.
+It sends a text message as JSON at the start and for each change of state.
+`GET /player` answers the same record:
+
+```json
+{ "state": "playing", "t": 12.3, "duration": 167.523, "track": "caliente",
+  "scene": "caliente", "room": "living-room",
+  "output": { "lights": true, "audio": true },
+  "faults": [{ "light": "1C:8B:C4:A2:C0:46:64:6E", "effect": null, "error": "..." }] }
+```
+
+`state` is `empty` (nothing loaded), `stopped`, `playing` or `paused`.
 
 ## Player
 
