@@ -14,6 +14,9 @@ Studio in a window, on Windows and macOS, built with Tauri 2. On Linux, run
   exists gets a number.
 - A release build serves the UI that the server crate compiles in. A debug
   build reads `../studio/dist`.
+- On macOS, the menu bar icon opens a second window on `/panel` of the
+  server. A link to `/open` in that window shows the main window.
+- On macOS, a close hides the main window. Quit ends the app.
 
 ## Requirements
 
@@ -51,6 +54,10 @@ fill of `icon.svg` and `Assets/dots.svg` on the full 1024 px canvas. macOS
 applies its own mask and grid. Tauri compiles it with `actool`, which needs
 Xcode 26 or later. Keep the dots of the two icons equal.
 
+`tray.svg` is the menu bar icon, a template image: macOS paints it in the
+color of the menu bar. Write `src-tauri/icons/tray.png` from it with
+`rsvg-convert -w 36 -h 36 tray.svg -o src-tauri/icons/tray.png`.
+
 ## Disk image
 
 On macOS, `npm run build` makes the `.app` and `npm run dmg` makes the
@@ -77,4 +84,3 @@ cannot hide it.
 ## Planned
 
 - Auto-discovery on launch
-- Tray icon
