@@ -4,8 +4,10 @@ import { CLIENT, Failure, request, send } from "./http.ts";
 export interface SceneEntry {
   id: string;
   name: string;
-  /** A room ID of `rooms.json`. */
+  /** A room ID of `rooms.json`. Empty when `error` is set. */
   room: string;
+  /** Why the server cannot read the file, or `null`. */
+  error: string | null;
 }
 
 export interface Track {
@@ -14,6 +16,8 @@ export interface Track {
   /** Seconds. */
   duration: number;
   scenes: SceneEntry[];
+  /** Why the server cannot read the track, or `null`. */
+  error: string | null;
 }
 
 export interface EffectInfo {
@@ -27,6 +31,8 @@ export interface EffectModule {
   name: string;
   version: string;
   effects: EffectInfo[];
+  /** Why the server cannot read the module, or `null`. */
+  error: string | null;
 }
 
 export interface Library {
@@ -34,18 +40,23 @@ export interface Library {
   effects: EffectModule[];
 }
 
-export type PlayState = "stopped" | "loaded" | "playing" | "paused";
+/** `empty`: nothing is loaded. `stopped`: a scene is loaded and at rest. */
+export type PlayState = "empty" | "stopped" | "playing" | "paused";
 
 export interface Fault {
   /** The device ID, or `null` for a fault of the player. */
   light: string | null;
-  message: string;
+  /** `<module id>/<effect id>`, or `null` for a fault of a light or of the player. */
+  effect: string | null;
+  error: string;
 }
 
 export interface Player {
   state: PlayState;
   /** Seconds from the start of the audio. */
   t: number;
+  /** Seconds, or `null` when nothing is loaded. */
+  duration: number | null;
   track: string | null;
   scene: string | null;
   faults: Fault[];
@@ -68,14 +79,15 @@ function need<T>(value: T | null): T {
 function readScene(value: unknown): SceneEntry {
   if (!isObject(value)) throw new Failure("unreadable");
   const id = need(text(value, "id"));
-  return { id, name: text(value, "name") ?? id, room: need(text(value, "room")) };
+  return { id, name: text(value, "name") ?? id, room: text(value, "room") ?? "", error: text(value, "error") };
 }
 
 function readTrack(value: unknown): Track {
   if (!isObject(value)) throw new Failure("unreadable");
   const id = need(text(value, "id"));
   const duration = typeof value["duration"] === "number" ? value["duration"] : 0;
-  return { id, title: text(value, "title") ?? id, duration, scenes: need(list(value, "scenes")).map((item) => readScene(item)) };
+  const scenes = (list(value, "scenes") ?? []).map((item) => readScene(item));
+  return { id, title: text(value, "title") ?? id, duration, scenes, error: text(value, "error") };
 }
 
 function readEffect(value: unknown): EffectInfo {
@@ -93,6 +105,7 @@ function readModule(value: unknown): EffectModule {
     name: text(manifest, "name") ?? id,
     version: text(manifest, "version") ?? "",
     effects: (list(manifest, "effects") ?? []).map((item) => readEffect(item)),
+    error: text(value, "error"),
   };
 }
 
@@ -106,13 +119,12 @@ export async function library(): Promise<Library> {
   };
 }
 
-const STATES: readonly string[] = ["stopped", "loaded", "playing", "paused"] satisfies PlayState[];
+const STATES: readonly string[] = ["empty", "stopped", "playing", "paused"] satisfies PlayState[];
 const isState = (value: unknown): value is PlayState => typeof value === "string" && STATES.includes(value);
 
 function readFault(value: unknown): Fault {
-  if (typeof value === "string") return { light: null, message: value };
-  if (!isObject(value)) return { light: null, message: String(value) };
-  return { light: text(value, "light"), message: text(value, "message") ?? text(value, "error") ?? "" };
+  if (!isObject(value)) return { light: null, effect: null, error: String(value) };
+  return { light: text(value, "light"), effect: text(value, "effect"), error: text(value, "error") ?? "" };
 }
 
 /** `null` when `body` is not a state of the player. */
@@ -121,6 +133,7 @@ export function readPlayer(body: unknown): Player | null {
   return {
     state: body["state"],
     t: typeof body["t"] === "number" ? body["t"] : 0,
+    duration: typeof body["duration"] === "number" ? body["duration"] : null,
     track: text(body, "track"),
     scene: text(body, "scene"),
     faults: (list(body, "faults") ?? []).map((item) => readFault(item)),

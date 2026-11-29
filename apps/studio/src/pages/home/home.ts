@@ -227,6 +227,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
     );
   };
   const stop = listen((event) => {
+    if (event.kind === "player") return;
     if (event.kind === "applied") follow(cards, event);
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
     // An open light panel shows the new list through `onPresets`.

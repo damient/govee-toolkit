@@ -25,6 +25,7 @@
   "library.scenes": "Escenas",
   "library.effects": "Efectos",
   "library.none": "Aún no hay nada aquí.",
+  "library.broken": "La app no puede leer este archivo. Impórtalo de nuevo.",
   "library.empty.title": "Trae tu primera pista",
   "library.empty.body": "Importa un archivo de audio con su music.json, o una carpeta que los contenga con sus escenas.",
   "library.import": "Importar",

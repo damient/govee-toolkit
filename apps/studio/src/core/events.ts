@@ -1,4 +1,5 @@
 import { type Status, isStrings, readStatus } from "./control.ts";
+import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
 
 /** What `POST /api/apply` changed on the lights in `ids`. A key that is missing did not change. */
@@ -16,7 +17,7 @@ export interface Applied {
 /** A write that changed the data of `what`. `all` asks for a full read. */
 export interface Changed {
   kind: "changed";
-  what: "devices" | "rooms" | "presets" | "stages" | "library" | "player" | "all";
+  what: "devices" | "rooms" | "presets" | "stages" | "library" | "all";
 }
 
 export interface Read {
@@ -25,9 +26,15 @@ export interface Read {
   state: Status;
 }
 
-export type ServerEvent = Applied | Changed | Read;
+/** A change of state of the player: load, play, pause, stop, seek, output, a fault, the end of the track. */
+export interface PlayerEvent {
+  kind: "player";
+  state: Player;
+}
 
-const AREAS: readonly string[] = ["devices", "rooms", "presets", "stages", "library", "player", "all"] satisfies Changed["what"][];
+export type ServerEvent = Applied | Changed | Read | PlayerEvent;
+
+const AREAS: readonly string[] = ["devices", "rooms", "presets", "stages", "library", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
 
 function applied(body: object): Applied | null {
@@ -61,6 +68,10 @@ function parse(data: string): ServerEvent | null {
   if (field("kind") === "status") {
     const [id, state] = [field("id"), readStatus(body)];
     return typeof id === "string" && state !== null ? { kind: "status", id, state } : null;
+  }
+  if (field("kind") === "player") {
+    const state = readPlayer(body);
+    return state === null ? null : { kind: "player", state };
   }
   const what = field("what");
   return field("kind") === "changed" && isArea(what) ? { kind: "changed", what } : null;

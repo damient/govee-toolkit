@@ -70,7 +70,7 @@ const deleteItem = (name: string, body: Key, remove: () => Promise<void>, contex
 export function trackRow(track: Track, context: Context): HTMLLIElement {
   const count = track.scenes.length;
   const scenes = count === 1 ? t("library.scenes.one") : t("library.scenes.other", { count: String(count) });
-  const meta = `${clock(track.duration)} · ${scenes}`;
+  const meta = track.error === null ? `${clock(track.duration)} · ${scenes}` : t("library.broken");
   return row(MUSIC, track.title, meta, deleteItem(track.title, "library.delete.track", () => deleteTrack(track.id), context));
 }
 
@@ -101,8 +101,9 @@ function editLink(track: Track, scene: SceneEntry): HTMLAnchorElement {
 }
 
 export function sceneRow(track: Track, scene: SceneEntry, context: Context): HTMLLIElement {
-  const meta = `${track.title} · ${context.room(scene.room)}`;
   const remove = deleteItem(scene.name, "library.delete.scene", () => deleteScene(track.id, scene.id), context);
+  if (scene.error !== null) return row(SCENE, scene.name, t("library.broken"), remove);
+  const meta = `${track.title} · ${context.room(scene.room)}`;
   return row(SCENE, scene.name, meta, editLink(track, scene), playButton(track, scene), remove);
 }
 
@@ -115,7 +116,8 @@ function download(module: EffectModule): void {
 
 export function effectRow(module: EffectModule, context: Context): HTMLLIElement {
   const names = module.effects.map((effect) => effect.name).join(", ");
-  const meta = module.version === "" ? names : `${module.version} · ${names}`;
+  const facts = module.version === "" ? names : `${module.version} · ${names}`;
+  const meta = module.error === null ? facts : t("library.broken");
   const actions = menu({
     label: t("library.actions", { name: module.name }),
     items: [

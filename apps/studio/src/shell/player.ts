@@ -97,7 +97,7 @@ class Bar {
   }
 
   private duration(): number {
-    return this.names?.tracks.find((item) => item.id === this.state?.track)?.duration ?? 0;
+    return this.state?.duration ?? this.names?.tracks.find((item) => item.id === this.state?.track)?.duration ?? 0;
   }
 
   private tick(): void {
@@ -111,8 +111,8 @@ class Bar {
   private paint(): void {
     const state = this.state;
     clearInterval(this.timer);
-    this.root.hidden = state === null || state.scene === null;
-    if (state === null || state.scene === null) return;
+    this.root.hidden = state === null || state.state === "empty" || state.scene === null;
+    if (state === null || state.state === "empty" || state.scene === null) return;
     this.root.setAttribute("aria-label", t("player.label"));
     const owner = this.names?.tracks.find((item) => item.id === state.track);
     this.name.textContent = owner?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
@@ -146,8 +146,10 @@ export function playerBar(app: HTMLElement): void {
   bar = mine;
   app.append(mine.root);
   listen((event) => {
+    // A `player` event carries the whole state: no read follows it.
+    if (event.kind === "player") mine.show(event.state);
     if (event.kind !== "changed") return;
-    if (event.what === "player" || event.what === "all") mine.read();
+    if (event.what === "all") mine.read();
     if ((event.what === "library" || event.what === "all") && mine.named) mine.readNames();
   });
   mine.read();
