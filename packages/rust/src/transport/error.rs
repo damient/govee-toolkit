@@ -156,10 +156,36 @@ impl Error {
         }
     }
 
+    /// "No route to host" or "Network is unreachable": the system refused
+    /// the send. macOS gives the first one while the local network access is
+    /// not given.
+    pub(crate) fn refused_by_the_system(&self) -> bool {
+        matches!(
+            self,
+            Self::Io { source, .. } if matches!(
+                source.kind(),
+                std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
+            )
+        )
+    }
+
     pub(crate) fn io(context: impl Into<String>, source: std::io::Error) -> Self {
         Self::Io {
             context: context.into(),
             source,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_route_to_host_is_a_refusal_of_the_system() {
+        let refused = Error::io("sending", std::io::ErrorKind::HostUnreachable.into());
+        let other = Error::io("sending", std::io::ErrorKind::ConnectionRefused.into());
+        assert!(refused.refused_by_the_system());
+        assert!(!other.refused_by_the_system());
     }
 }
