@@ -146,7 +146,7 @@ const ANSWER_MS = 1500;
 /** How long the dialog of the system can take to show after the scan that opens it. */
 const DIALOG_MS = 2000;
 
-/** Run `run` once, a moment after the window gets the focus back: an answer to the dialog of the system gives it back. */
+/** Run `run` once, a moment after an answer to the dialog of the system gives the focus back. */
 export function afterAnswer(run: () => void, signal: AbortSignal): void {
   addEventListener(
     "focus",
@@ -160,11 +160,7 @@ export function afterAnswer(run: () => void, signal: AbortSignal): void {
   );
 }
 
-/**
- * Resolve `true` a moment after the user answers a dialog of the system, or
- * `false` when no dialog takes the focus within `DIALOG_MS`. The caller must
- * check `signal` when it resolves.
- */
+/** Resolve `false` when no dialog of the system takes the focus within `DIALOG_MS`. The caller must check `signal`. */
 export function dialogAnswer(signal: AbortSignal): Promise<boolean> {
   return new Promise((resolve) => {
     const answer = (): void => {
@@ -198,12 +194,7 @@ export function dialogAnswer(signal: AbortSignal): Promise<boolean> {
   });
 }
 
-/**
- * `GET /api/scan`: the devices that answer a `lan` scan. The server answers
- * when the scan ends. One request, never tried again in silence: while macOS
- * shows its local network dialog, a scan fails with "No route to host", and
- * each new attempt can make macOS show the dialog again.
- */
+/** `GET /api/scan`, never tried again in silence: each attempt can make macOS show its local network dialog again. */
 export async function scan(): Promise<Found[]> {
   const list = listOf(await request("/api/scan"));
   if (!list.every((item) => isScanned(item))) throw new Failure("unreadable");

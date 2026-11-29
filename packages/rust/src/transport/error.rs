@@ -156,9 +156,8 @@ impl Error {
         }
     }
 
-    /// "No route to host" or "Network is unreachable": the system refused
-    /// the send. macOS gives the first one while the local network access is
-    /// not given.
+    /// macOS answers "No route to host" while the local network access is not
+    /// given.
     pub(crate) fn refused_by_the_system(&self) -> bool {
         matches!(
             self,

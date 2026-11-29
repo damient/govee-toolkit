@@ -1,5 +1,4 @@
-//! The menu bar icon of macOS. A click shows the panel of Studio at `/panel`:
-//! power and brightness for every light. A right click shows a menu.
+//! The menu bar icon of macOS, and its panel on `/panel` of Studio.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -19,8 +18,7 @@ const OPEN: &str = "tray-open";
 const QUIT: &str = "tray-quit";
 const WIDTH: f64 = 300.0;
 const HEIGHT: f64 = 144.0;
-/// The corner radius of the menus of the menu bar. `.panel` in Studio takes
-/// the same value.
+/// `.panel` in Studio takes the same radius.
 const RADIUS: f64 = 12.0;
 
 /// A click on the icon takes the focus from the panel and hides it before the
@@ -30,7 +28,6 @@ const REOPEN: Duration = Duration::from_millis(300);
 /// When the panel hid on a loss of focus.
 struct Hidden(Mutex<Option<Instant>>);
 
-/// Show the main window, which a close on macOS only hides.
 pub(crate) fn show_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main")
         && let Err(e) = window.show().and_then(|()| window.set_focus())
@@ -39,9 +36,8 @@ pub(crate) fn show_main(app: &AppHandle) {
     }
 }
 
-/// `base` is the address of the server. The panel and the icon come when
-/// Studio is past its welcome: the panel reads the lights when it loads, and
-/// a read before the welcome would make macOS ask for the local network.
+/// The icon waits for `welcomed`: the panel reads the lights, and a read
+/// before the welcome makes macOS ask for the local network.
 pub(crate) fn install(app: &App, base: &Url, welcomed: Welcomed) -> tauri::Result<()> {
     app.manage(Hidden(Mutex::new(None)));
     let handle = app.handle();
@@ -104,8 +100,7 @@ fn panel(app: &AppHandle, url: Url) -> tauri::Result<WebviewWindow> {
         .inner_size(WIDTH, HEIGHT)
         .resizable(false)
         .decorations(false)
-        // A window with no frame has square corners. The effect view gives the
-        // corners. A transparent webview needs the `macos-private-api` feature.
+        // The effect view rounds the corners. Transparency needs `macos-private-api`.
         .transparent(true)
         // The shadow of the window draws a 1 px outline around the panel.
         .shadow(false)
@@ -119,7 +114,6 @@ fn panel(app: &AppHandle, url: Url) -> tauri::Result<WebviewWindow> {
         .always_on_top(true)
         .skip_taskbar(true)
         .visible(false)
-        // The panel opens Studio through a link to `/open`.
         .on_navigation(move |url| {
             if url.path() != "/open" {
                 return true;
@@ -169,6 +163,5 @@ fn toggle(panel: &WebviewWindow, rect: Rect) -> tauri::Result<()> {
     panel.set_position(PhysicalPosition::new(x, y))?;
     panel.show()?;
     panel.set_focus()?;
-    // The panel reads the lights again each time that it shows.
     panel.eval("window.dispatchEvent(new Event('studio:panel'))")
 }

@@ -6,10 +6,7 @@ import { element } from "../../core/dom.ts";
 /** The message that a light gave for a change that it did not take. */
 export const lightFault = (message: string | null): Failure => new Failure("light", message ?? "");
 
-/**
- * A "More details" link that shows the technical text of `failure`, or `null`
- * when it has none. It is phrasing content: it goes in a paragraph.
- */
+/** A "More details" toggle for `failure`, or `null` when it has no technical text. It goes in a paragraph. */
 export function more(failure: unknown): HTMLElement | null {
   if (failure === undefined) return null;
   const text = detail(failure);

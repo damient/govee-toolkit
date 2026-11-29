@@ -1,13 +1,5 @@
-/*
- * The menu bar panel of the desktop app: a window of 300 x 144 px with no frame.
- * The window is transparent over an effect view with a radius of 12 px, so the
- * page takes the same radius and paints no background: the material of macOS
- * is the background.
- *
- * WebKit paints a root in the dark scheme with an opaque dark canvas, which
- * hides the effect view. The root stays in the normal scheme. `.panel` follows
- * the appearance of macOS, as the effect view does, and not the theme of Studio.
- */
+/* WebKit paints a dark root with an opaque canvas that hides the effect view of the window.
+ * The root stays in the normal scheme, and `.panel` follows the appearance of macOS. */
 :root:has(> body > .panel) { color-scheme: normal; background: transparent; }
 body:has(> .panel) { background: transparent; }
 .panel {

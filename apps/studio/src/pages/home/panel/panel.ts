@@ -187,7 +187,6 @@ class LightPanel {
     };
   }
 
-  /** `failure` is a fault, or a plain sentence. It shows in the toast of the light. */
   private readonly fail = (failure: unknown): void => {
     this.card.fail(failure);
   };

@@ -1,6 +1,5 @@
-// The `lastmod` of the sitemap: the date of the last commit that touched the
-// files a page is built from. The layout and the strings are not counted: a
-// change there touches every page and says nothing about one of them.
+// The `lastmod` of a page: the last commit on its sources. The layout and the
+// strings are left out: a change there touches every page.
 
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -8,7 +7,7 @@ import { join, relative, sep } from "node:path";
 import { repo } from "./config.ts";
 import type { Device } from "./types.ts";
 
-/** The directory of the device files. A page that lists models reads all of it. */
+/** A page that lists models reads all of it. */
 export const DEVICES_DIR = join(repo, "devices");
 
 /** The date of the last commit under any of `paths`, or `null` when git cannot tell. */
@@ -19,10 +18,7 @@ const git = (...args: string[]): string =>
 
 const unknown: Dates = () => null;
 
-/**
- * Reads the history once. A shallow clone gives every file the date of its one
- * commit, so it gives no date at all.
- */
+/** A shallow clone gives every file the date of its one commit, so it gives no date. */
 export function gitDates(): Dates {
   const latest = new Map<string, string>();
   try {

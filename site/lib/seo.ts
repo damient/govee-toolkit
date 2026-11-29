@@ -137,8 +137,7 @@ const PRIORITY: ReadonlyMap<string, string> = new Map([
 
 /**
  * The sitemap, from the path of every page that is indexed in each language.
- * A page that more than one language carries lists each of them. `lastmod`
- * maps a path from the site root to the date of its last change.
+ * `lastmod` maps a path from the site root to the date of its last change.
  */
 export function sitemapXml(site: Sitemap, lastmod: ReadonlyMap<string, string>): string {
   const urls = LOCALES.flatMap((locale) => [...(site.get(locale.id) ?? [])].map((path) => {

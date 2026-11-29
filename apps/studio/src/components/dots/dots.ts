@@ -1,6 +1,4 @@
 // The moves follow the dots of the site header (site/src/assets/ts/dots.ts).
-// The dots play one move, then rest for a random pause. A click plays a move
-// at once. The moves are the `data-move` rules in `dots.css`.
 
 import "./dots.css";
 
@@ -10,7 +8,6 @@ const SINGLE: ReadonlySet<string> = new Set(["hop", "blink"]);
 /** The rest between two moves, in milliseconds. */
 const REST_MIN = 2500;
 const REST_MAX = 9000;
-/** The reader sees the dots before the first move. */
 const OPEN_DELAY = 300;
 
 const pick = <T>(items: readonly T[]): T | undefined => items[Math.floor(Math.random() * items.length)];

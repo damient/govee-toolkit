@@ -1,4 +1,3 @@
-/* A toast holds what happened after an action, away from the controls. */
 .toasts {
   inset: auto max(16px, var(--safe-right)) max(16px, env(safe-area-inset-bottom)) auto;
   display: flex;
@@ -47,10 +46,7 @@
   from { opacity: 0; transform: translateY(8px); }
 }
 
-/*
- * On a phone, the toasts sit 16px above the tab bar, across the screen.
- * `toast.ts` measures the bar into `--below`, the bottom inset included.
- */
+/* `toast.ts` measures the tab bar into `--below`, the bottom inset included. */
 @media (max-width: 700px) {
   .toasts {
     inset: auto calc(12px + var(--safe-right)) calc(var(--below, 0px) + 16px) calc(12px + var(--safe-left));

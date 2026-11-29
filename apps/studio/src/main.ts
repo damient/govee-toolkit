@@ -139,7 +139,6 @@ addEventListener(CHECK, () => {
   void checkNow();
 });
 
-// The menu bar panel of the desktop app has no shell.
 const PANEL = currentId() === "panel";
 
 try {
