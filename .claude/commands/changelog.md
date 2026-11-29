@@ -181,11 +181,20 @@ Settings in Studio shows the Studio, server, SDK and desktop versions. The
 build reads the last three from the manifests above. Studio has no tag: cut
 it when its changelog has entries above the newest heading, and a `server` or
 `desktop` cut follows. The cut is the heading in `apps/studio/CHANGELOG.md`,
-and the version in `apps/studio/package.json` and its lock file. The `studio`
-commit types give the bump. The `server` and `desktop` sections then open
-with "Carries Studio X.Y.Z", a link to that changelog. Do not touch `VERSION`
-in `crates/server/src/studio.rs`: it is the format of the settings, and it
-moves only with a row in `compat::TABLE`.
+and the version in `apps/studio/package.json` and its lock file. The `server`
+and `desktop` sections then open with "Carries Studio X.Y.Z", a link to that
+changelog. Do not touch `VERSION` in `crates/server/src/studio.rs`: it is the
+format of the settings, and it moves only with a row in `compat::TABLE`.
+
+Studio and `desktop` carry one version number:
+
+- A cut of one is a cut of the other, at the same number.
+- The bump is the highest that the `studio` and `desktop` commit types give.
+- A changelog with no entries for that number gets no heading. The manifest
+  moves all the same.
+
+`server` keeps its own number. `tools/release-notes.sh desktop` fails when
+`apps/studio/package.json` and `apps/desktop/src-tauri/Cargo.toml` disagree.
 
 A `node` cut also sets the version in `packages/node/Cargo.toml`, and in
 `packages/node/binding.cjs`, which CI compares with a fresh `napi build`.

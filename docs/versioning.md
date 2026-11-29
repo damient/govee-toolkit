@@ -22,6 +22,12 @@ Studio keeps [its own changelog](../apps/studio/CHANGELOG.md) and a version in
 `apps/studio/package.json`, with no tag. `server` and `desktop` carry it. Each
 of their releases names the Studio version that it carries.
 
+Studio and `desktop` carry one version number, so that the app shows one
+number for the two. A cut of one is a cut of the other, and the bump is the
+highest of the two. The changelog that has no entries for that number gets no
+heading. `server` keeps its own number. `tools/release-notes.sh desktop`
+fails when the two manifests disagree.
+
 ## Semver
 
 Every package follows [semantic versioning](https://semver.org/). `rust`,
