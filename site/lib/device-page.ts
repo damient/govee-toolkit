@@ -21,7 +21,7 @@ export function devicePage(d: Device, reference: Reference, pages: Device[], t: 
   const trail = deviceTrail(d, t);
   return {
     url: `devices/${d.sku}/`,
-    title: `Govee ${d.sku} — ${d.name}`,
+    title: d.name ? `Govee ${d.sku} (${d.name})` : `Govee ${d.sku}`,
     description: describe(d, t),
     body: pageBody(d, reference, trail, pages, t),
     breadcrumb: trail,
@@ -43,7 +43,7 @@ function joined(words: string[], t: T): string {
 }
 
 function pageBody(d: Device, reference: Reference, trail: Crumb[], pages: Device[], t: T): string {
-  const title = d.name ? `${d.sku} — ${escapeHtml(d.name)}` : d.sku;
+  const title = d.name ? `${d.sku} (${escapeHtml(d.name)})` : d.sku;
   const [family, check, file] = d.listing === undefined
     ? [familyBadge(d.family), verification(d, t), deviceFile(d, t)]
     : ["", listedVerification(t), listedFile(d, t)];
