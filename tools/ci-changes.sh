@@ -12,6 +12,8 @@ while IFS= read -r path; do
   CHANGELOG.md | */CHANGELOG.md) ;;
   # The desktop app builds on the server crate.
   packages/rust/crates/server/*) core=true apps=true ;;
+  # The server builds on the engine of Stage, and the engine on the guest SDK.
+  packages/rust/crates/stage/* | packages/rust/crates/stage-fx/*) core=true apps=true ;;
   # Every package embeds devices/ and builds on the core.
   packages/rust/* | devices/* | tests/*) core=true ;;
   apps/*) apps=true ;;
