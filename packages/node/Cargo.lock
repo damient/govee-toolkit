@@ -507,7 +507,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit"
-version = "1.19.0"
+version = "1.19.1"
 dependencies = [
  "aes",
  "async-trait",

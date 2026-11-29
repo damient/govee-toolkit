@@ -707,7 +707,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit"
-version = "1.19.0"
+version = "1.19.1"
 dependencies = [
  "aes",
  "async-trait",
@@ -756,7 +756,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-server"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "axum",
  "clap",
@@ -774,7 +774,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-sim"
-version = "1.19.0"
+version = "1.19.1"
 dependencies = [
  "aes",
  "base64",
@@ -2698,7 +2698,7 @@ checksum = "2f45bb2c13fec6a6cb4c0f76a7e94839e110a14ec803ec2940777a94c347bc52"
 
 [[package]]
 name = "xtask"
-version = "1.19.0"
+version = "1.19.1"
 dependencies = [
  "govee-toolkit",
  "quote",

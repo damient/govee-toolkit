@@ -4,12 +4,19 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
-## [Unreleased]
+## [0.3.0] — 2026-11-29
 
 ### Added
 
+- Carries Studio 0.3.0: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
 - `POST /api/welcomed`: Studio sends it when it is past its welcome.
   `Options` takes `welcomed`, a `Welcomed` that the desktop app waits for.
+
+### Fixed
+
+- On macOS, a scan after the user gives the local network access reaches the
+  lights: `govee-toolkit` 1.19.1 replaces a refused socket.
 
 ## [0.2.0] — 2026-11-28
 
