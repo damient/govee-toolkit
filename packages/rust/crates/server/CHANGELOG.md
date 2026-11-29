@@ -4,6 +4,20 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- `Options` takes `online`, an `Online` that signals the first light that
+  answers a scan or a status read.
+
+### Fixed
+
+- A scan or a status read that the system refuses with "No route to host"
+  closes the `lan` socket, and the next request opens a new one. On macOS,
+  a socket that sent before the user gave the local network access can
+  keep the refusal.
+
 ## [0.2.0] — 2026-11-28
 
 ### Added
