@@ -232,7 +232,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
     // An open light panel shows the new list through `onPresets`.
     else if (event.what === "presets") loadPresets().catch(() => null);
     else if (event.what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
-    else load();
+    else if (event.what === "devices" || event.what === "all") load();
   });
   signal.addEventListener("abort", stop);
   load();

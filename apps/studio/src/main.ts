@@ -4,6 +4,8 @@ import "./styles/base.css";
 import "./styles/brand.css";
 import "./styles/controls.css";
 import { home } from "./pages/home/home.ts";
+import { libraryPage } from "./pages/library/library.ts";
+import { playerBar } from "./shell/player.ts";
 import { watchCamera } from "./core/insets.ts";
 import { type Language, explain, language, load, t, translate } from "./core/i18n.ts";
 import { mobile } from "./pages/mobile/mobile.ts";
@@ -37,9 +39,7 @@ const top: Page[] = [
     id: "library",
     label: "nav.library",
     icon: LIBRARY,
-    render: (view) => {
-      soon(view, { title: "nav.library", body: "soon.library", icon: LIBRARY });
-    },
+    render: libraryPage,
   },
   {
     id: "live",
@@ -114,6 +114,7 @@ function start(): void {
   const app = document.querySelector<HTMLElement>(".app");
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
+  if (app) playerBar(app);
   refresh = mount(byId("nav"), byId("view"), top, bottom, hidden);
   watch();
 }

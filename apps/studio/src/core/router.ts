@@ -37,6 +37,6 @@ export function listen(change: () => void): void {
     const url = internal(event);
     if (!url) return;
     event.preventDefault();
-    go(url.pathname);
+    go(url.pathname + url.search);
   });
 }

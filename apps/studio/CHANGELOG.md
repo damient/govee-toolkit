@@ -5,6 +5,19 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- The Library lists your tracks, their scenes and your effect modules, with
+  All, Tracks, Scenes and Effects segments. A scene plays from its row, or
+  opens in Stage.
+- Import takes an audio file with its `music.json`, or a folder that holds
+  them and their scenes. A `.wasm` file adds an effect module. A module
+  exports to a file, and a track, a scene or a module goes to the trash.
+- A player bar at the foot of every page shows the scene that plays, its
+  time, and Play, Pause and Stop. On a phone it sits above the tab bar.
+
 ## [0.3.0] — 2026-11-29
 
 ### Added

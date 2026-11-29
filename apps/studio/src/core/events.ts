@@ -16,7 +16,7 @@ export interface Applied {
 /** A write that changed the data of `what`. `all` asks for a full read. */
 export interface Changed {
   kind: "changed";
-  what: "devices" | "rooms" | "presets" | "all";
+  what: "devices" | "rooms" | "presets" | "stages" | "library" | "player" | "all";
 }
 
 export interface Read {
@@ -27,7 +27,7 @@ export interface Read {
 
 export type ServerEvent = Applied | Changed | Read;
 
-const AREAS: readonly string[] = ["devices", "rooms", "presets", "all"] satisfies Changed["what"][];
+const AREAS: readonly string[] = ["devices", "rooms", "presets", "stages", "library", "player", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
 
 function applied(body: object): Applied | null {
