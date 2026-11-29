@@ -151,7 +151,7 @@ else
 fi
 
 if have cargo-deny; then
-  check "licenses and advisories" cargo deny check
+  check "licenses and advisories" cargo deny --workspace check
 else
   skip "licenses and advisories" "cargo install cargo-deny"
 fi

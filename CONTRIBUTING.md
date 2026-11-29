@@ -325,7 +325,7 @@ The individual commands, from `packages/rust`, for running one directly:
 cargo test --all-features                             # unit, conformance, doc
 cargo clippy --all-targets --all-features -- -D warnings
 cargo +nightly fmt --all                              # nightly: see below
-cargo deny check                                      # licenses and advisories
+cargo deny --workspace check                          # licenses and advisories
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
 RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo +nightly doc --no-deps \
   --all-features                                      # what docs.rs builds
