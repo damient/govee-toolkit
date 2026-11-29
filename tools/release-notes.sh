@@ -57,6 +57,15 @@ if [ "$tag" != "$pkg-v$version" ]; then
   exit 1
 fi
 
+# Studio and the desktop app carry one version number (docs/versioning.md).
+if [ "$pkg" = desktop ]; then
+  studio=$(sed -n 's/^  "version" *: *"\([^"]*\)".*/\1/p' "$root/apps/studio/package.json")
+  if [ "$studio" != "$version" ]; then
+    echo "error: apps/studio/package.json at $studio, desktop at $version" >&2
+    exit 1
+  fi
+fi
+
 notes=$(awk -v want="## [$version]" '
   index($0, want) == 1 { section = 1; next }
   section && /^## / { exit }
