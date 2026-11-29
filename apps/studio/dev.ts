@@ -3,8 +3,9 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { watch } from "node:fs";
 import { type IncomingMessage, type ServerResponse, createServer, request } from "node:http";
-import { createServer as createNetServer } from "node:net";
+import { connect, createServer as createNetServer } from "node:net";
 import { join } from "node:path";
+import type { Duplex } from "node:stream";
 import * as esbuild from "esbuild";
 import { clean, copyStatic, options, src } from "./build.ts";
 
@@ -81,6 +82,26 @@ function proxy(incoming: IncomingMessage, response: ServerResponse): void {
   incoming.pipe(outgoing);
 }
 
+// `/api/player/ws`: a WebSocket passes through as raw bytes, both ways.
+function tunnel(incoming: IncomingMessage, client: Duplex, head: Buffer): void {
+  const upstream = connect(API_PORT, "127.0.0.1", () => {
+    const lines = [`${incoming.method ?? "GET"} ${incoming.url ?? "/"} HTTP/1.1`];
+    for (let i = 0; i < incoming.rawHeaders.length; i += 2) {
+      lines.push(`${incoming.rawHeaders[i] ?? ""}: ${incoming.rawHeaders[i + 1] ?? ""}`);
+    }
+    upstream.write(`${lines.join("\r\n")}\r\n\r\n`);
+    upstream.write(head);
+    upstream.pipe(client);
+    client.pipe(upstream);
+  });
+  upstream.on("error", () => {
+    client.destroy();
+  });
+  client.on("error", () => {
+    upstream.destroy();
+  });
+}
+
 function server(): ChildProcess {
   const manifest = join(import.meta.dirname, "../../packages/rust/Cargo.toml");
   const args = ["run", "--manifest-path", manifest, "-p", "govee-toolkit-server", "--"];
@@ -144,9 +165,11 @@ const api = server();
 createServer((incoming, response) => {
   if (incoming.url === LIVE_PATH) listen(response);
   else proxy(incoming, response);
-}).listen(PORT, "127.0.0.1", () => {
-  console.log(`studio dev: http://127.0.0.1:${PORT}`);
-});
+})
+  .on("upgrade", tunnel)
+  .listen(PORT, "127.0.0.1", () => {
+    console.log(`studio dev: http://127.0.0.1:${PORT}`);
+  });
 
 // A closed terminal sends SIGHUP: without a handler, govee-server stays on API_PORT.
 let stopping = false;
