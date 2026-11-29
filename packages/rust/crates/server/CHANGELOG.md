@@ -46,6 +46,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - **Breaking:** `Storage` adds `work` and `trash`.
 - On Linux, the build needs the ALSA headers for the `audio` feature.
 
+### Fixed
+
+- A light that a scene gives no `zones` keeps 20 Hz: the player streams
+  fewer zones when the device file measured a lower clean rate for every
+  pixel. A lamp of 132 LEDs streams 33 zones at 20 Hz, not 132 at 3 Hz,
+  and follows the music.
+
 ## [0.3.0] — 2026-11-29
 
 ### Added

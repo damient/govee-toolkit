@@ -192,7 +192,7 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
 | `master` | `gain`, `gamma`, and the per-pixel low-pass: `attack` and `release`, time constants in seconds | as above |
 | `palettes` | A timeline: from `from`, the palette crosses to `stops` in `fade` seconds | `["#ff2a6d", "#7b2cff", "#05d9e8"]` |
 | `cycle` | Device ids that an effect walks, for example the origin of a ripple | every light of the room |
-| `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`) | |
+| `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`). Without `zones`, a light streams every pixel. When the device file measured a clean rate under 20 Hz for that count, it streams the largest measured count that keeps 20 Hz | |
 | `rows` | The rows of the timeline, in order. A row has no effect on the render | one row per layer |
 
 ### Layer

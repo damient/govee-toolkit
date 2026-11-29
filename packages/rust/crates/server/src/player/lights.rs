@@ -16,6 +16,34 @@ use crate::stage::{Output, RoomPixels, Scene, Zones};
 /// The rate of a stream when the scene gives none, in hertz.
 const RATE_HZ: f64 = 30.0;
 
+/// The lowest rate that a stream keeps when the scene gives no `zones`, in
+/// hertz. At 3 Hz (132 zones of a lamp) the lights lag the music.
+const FLOOR_HZ: f64 = 20.0;
+
+/// The zones of a light when the scene gives none: every pixel, unless the
+/// device file measured a clean rate under [`FLOOR_HZ`] there. Then the
+/// largest measured count that keeps [`FLOOR_HZ`].
+fn default_zones(file: Option<&govee_toolkit::codec::Device>, pixels: usize) -> usize {
+    let Some(file) = file else { return pixels };
+    let count = u32::try_from(pixels).unwrap_or(u32::MAX);
+    if file
+        .measurements
+        .clean_hz(MODE, count)
+        .is_none_or(|hz| hz >= FLOOR_HZ)
+    {
+        return pixels;
+    }
+    file.measurements
+        .frame_rate
+        .rows(MODE)
+        .iter()
+        .filter(|row| row.clean_hz >= FLOOR_HZ && row.zones < count)
+        .map(|row| row.zones)
+        .max()
+        .and_then(|zones| usize::try_from(zones).ok())
+        .unwrap_or(pixels)
+}
+
 /// A bulb fades to a new color on its own. The player sends the color this
 /// long before a beat, so that the fade lands on the beat. An estimate:
 /// tune it on the lights.
@@ -54,21 +82,19 @@ pub(crate) fn plans(
             let device = DeviceId::new(&light.device);
             let settings = scene.lights.get(&light.device).cloned().unwrap_or_default();
             let pixels = light.pixels.len();
+            let file = skus.get(&device).and_then(|sku| facts::device(sku));
             let zones = match &settings.zones {
                 Some(Zones::Count(count)) => usize::try_from(*count).unwrap_or(pixels),
                 Some(Zones::Steps(steps)) => steps
                     .first()
                     .and_then(|step| usize::try_from(step.zones).ok())
                     .unwrap_or(pixels),
-                None => pixels,
+                None => default_zones(file, pixels),
             };
-            let clean = skus
-                .get(&device)
-                .and_then(|sku| facts::device(sku))
-                .and_then(|file| {
-                    let count = u32::try_from(zones).unwrap_or(u32::MAX);
-                    file.measurements.clean_hz(MODE, count)
-                });
+            let clean = file.and_then(|file| {
+                let count = u32::try_from(zones).unwrap_or(u32::MAX);
+                file.measurements.clean_hz(MODE, count)
+            });
             let want = settings.rate_hz.unwrap_or(RATE_HZ);
             LightPlan {
                 stream: light.kind != Kind::Bulb,
@@ -175,5 +201,15 @@ mod tests {
         assert_eq!(resample(&rgb, 2), [[50, 50, 50], [100, 0, 100]]);
         assert_eq!(resample(&rgb, 1), [[75, 25, 75]]);
         assert_eq!(resample(&[9, 9, 9], 3), [[9, 9, 9], [9, 9, 9], [9, 9, 9]]);
+    }
+
+    #[test]
+    fn the_default_zones_keep_the_floor_rate_that_the_device_file_measured() {
+        let lamp = facts::device("H6022");
+        assert!(lamp.is_some());
+        assert_eq!(default_zones(lamp, 132), 33);
+        assert_eq!(default_zones(lamp, 20), 20);
+        assert_eq!(default_zones(facts::device("H61A0"), 42), 42);
+        assert_eq!(default_zones(None, 132), 132);
     }
 }
