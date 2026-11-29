@@ -1,0 +1,293 @@
+//! `/api/player`: one player per server. The state machine lives here, the
+//! routes in `routes.rs`, the preview in `ws.rs`, and the engine behind the
+//! traits of `engine.rs`.
+
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::time::Duration;
+
+use serde::Serialize;
+use serde_json::{Value, json};
+use tokio::sync::broadcast;
+use tokio::task::JoinHandle;
+
+use crate::events::Events;
+use crate::model::Scene;
+
+pub(crate) mod engine;
+mod routes;
+#[cfg(test)]
+mod tests;
+mod ws;
+
+pub(crate) use engine::{Engine, Unavailable};
+use engine::{Fault, Frame, Output, Session, encode};
+pub(crate) use routes::{Sources, routes};
+
+/// 30 frames a second at most.
+const FRAME: Duration = Duration::from_micros(33_334);
+
+/// A preview reader that falls this many frames behind skips them.
+const FRAMES: usize = 8;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Status {
+    /// Nothing is loaded.
+    #[default]
+    Empty,
+    Stopped,
+    Playing,
+    Paused,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub(crate) struct Loaded {
+    pub(crate) track: String,
+    pub(crate) scene: String,
+    pub(crate) room: String,
+}
+
+#[derive(Debug, Default)]
+struct Inner {
+    session: Option<Box<dyn Session>>,
+    status: Status,
+    loaded: Option<Loaded>,
+    output: Output,
+    faults: Vec<Fault>,
+    ticker: Option<JoinHandle<()>>,
+}
+
+impl Inner {
+    fn halt(&mut self) {
+        if let Some(ticker) = self.ticker.take() {
+            ticker.abort();
+        }
+    }
+}
+
+/// Why a command of the player is refused.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Refused {
+    NotLoaded,
+    Invalid(String),
+}
+
+#[derive(Debug)]
+pub(crate) struct Player {
+    engine: Arc<dyn Engine>,
+    inner: Mutex<Inner>,
+    /// The JSON state, for the preview.
+    states: broadcast::Sender<Arc<str>>,
+    /// The encoded frames, for the preview.
+    frames: broadcast::Sender<Arc<[u8]>>,
+    events: Events,
+}
+
+impl Player {
+    pub(crate) fn new(engine: Arc<dyn Engine>, events: Events) -> Self {
+        Self {
+            engine,
+            inner: Mutex::new(Inner::default()),
+            states: broadcast::channel(FRAMES).0,
+            frames: broadcast::channel(FRAMES).0,
+            events,
+        }
+    }
+
+    fn inner(&self) -> MutexGuard<'_, Inner> {
+        self.inner.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub(crate) fn engine(&self) -> Arc<dyn Engine> {
+        Arc::clone(&self.engine)
+    }
+
+    pub(crate) fn state(&self) -> Value {
+        describe(&self.inner())
+    }
+
+    /// Sends the state to the preview and to `/api/events`.
+    fn publish(&self, inner: &Inner, client: Option<&str>) -> Value {
+        let state = describe(inner);
+        self.states.send(Arc::from(state.to_string())).ok();
+        self.events.publish("player", state.clone(), client);
+        state
+    }
+
+    fn send(&self, frame: &Frame) {
+        self.frames.send(Arc::from(encode(frame))).ok();
+    }
+
+    /// Replaces what is loaded. The old session stops first.
+    pub(crate) fn load(
+        &self,
+        session: Box<dyn Session>,
+        loaded: Loaded,
+        client: Option<&str>,
+    ) -> Value {
+        let mut inner = self.inner();
+        inner.halt();
+        if let Some(old) = inner.session.as_mut() {
+            old.stop();
+        }
+        inner.session = Some(session);
+        inner.loaded = Some(loaded);
+        inner.status = Status::Stopped;
+        inner.faults.clear();
+        self.publish(&inner, client)
+    }
+
+    pub(crate) fn play(self: &Arc<Self>, client: Option<&str>) -> Result<Value, Refused> {
+        let mut inner = self.inner();
+        if inner.status != Status::Playing {
+            let output = inner.output;
+            let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
+            let faults = session.play(output);
+            inner.faults.extend(faults);
+            inner.status = Status::Playing;
+            inner.ticker = Some(self.ticker());
+        }
+        Ok(self.publish(&inner, client))
+    }
+
+    pub(crate) fn pause(&self, client: Option<&str>) -> Result<Value, Refused> {
+        let mut inner = self.inner();
+        let playing = inner.status == Status::Playing;
+        let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
+        if playing {
+            session.pause();
+            inner.status = Status::Paused;
+            inner.halt();
+        }
+        Ok(self.publish(&inner, client))
+    }
+
+    pub(crate) fn stop(&self, client: Option<&str>) -> Result<Value, Refused> {
+        let mut inner = self.inner();
+        inner.halt();
+        inner.session.as_mut().ok_or(Refused::NotLoaded)?.stop();
+        inner.status = Status::Stopped;
+        Ok(self.publish(&inner, client))
+    }
+
+    /// Out of the duration is an error, not a clamp.
+    pub(crate) fn seek(&self, t: f64, client: Option<&str>) -> Result<Value, Refused> {
+        let mut inner = self.inner();
+        let playing = inner.status == Status::Playing;
+        let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
+        let duration = session.duration();
+        if !(t.is_finite() && (0.0..=duration).contains(&t)) {
+            return Err(Refused::Invalid(format!(
+                "`t` must be from 0 to {duration} seconds"
+            )));
+        }
+        session.seek(t);
+        if !playing {
+            let frame = session.frame();
+            self.send(&frame);
+        }
+        Ok(self.publish(&inner, client))
+    }
+
+    /// The live edit: renders `scene` from now, and writes nothing.
+    pub(crate) fn scene(&self, scene: Scene) -> Result<Value, Refused> {
+        scene.check().map_err(Refused::Invalid)?;
+        let mut inner = self.inner();
+        let room = inner.loaded.as_ref().map(|l| l.room.clone());
+        let playing = inner.status == Status::Playing;
+        let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
+        if room.as_deref() != Some(scene.room.as_str()) {
+            return Err(Refused::Invalid(
+                "the scene must target the room that is loaded".to_owned(),
+            ));
+        }
+        session.scene(scene).map_err(Refused::Invalid)?;
+        if !playing {
+            let frame = session.frame();
+            self.send(&frame);
+        }
+        Ok(describe(&inner))
+    }
+
+    /// A key that `change` leaves out keeps its value.
+    pub(crate) fn output(&self, change: OutputChange, client: Option<&str>) -> Value {
+        let mut inner = self.inner();
+        let output = Output {
+            lights: change.lights.unwrap_or(inner.output.lights),
+            audio: change.audio.unwrap_or(inner.output.audio),
+        };
+        inner.output = output;
+        if inner.status == Status::Playing
+            && let Some(session) = inner.session.as_mut()
+        {
+            let faults = session.output(output);
+            inner.faults.extend(faults);
+        }
+        self.publish(&inner, client)
+    }
+
+    fn ticker(self: &Arc<Self>) -> JoinHandle<()> {
+        let player: Weak<Self> = Arc::downgrade(self);
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(FRAME);
+            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                interval.tick().await;
+                match player.upgrade() {
+                    Some(player) if player.tick() => {}
+                    _ => break,
+                }
+            }
+        })
+    }
+
+    /// One frame. Answers `false` when the playback ended.
+    fn tick(&self) -> bool {
+        let mut inner = self.inner();
+        if inner.status != Status::Playing {
+            return false;
+        }
+        let Some(session) = inner.session.as_mut() else {
+            return false;
+        };
+        let frame = session.frame();
+        let faults = session.faults();
+        let ended = session.ended();
+        if ended {
+            session.stop();
+        }
+        self.send(&frame);
+        let changed = !faults.is_empty() || ended;
+        inner.faults.extend(faults);
+        if ended {
+            inner.status = Status::Stopped;
+            inner.ticker = None;
+        }
+        if changed {
+            self.publish(&inner, None);
+        }
+        !ended
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct OutputChange {
+    lights: Option<bool>,
+    audio: Option<bool>,
+}
+
+fn describe(inner: &Inner) -> Value {
+    let session = inner.session.as_ref();
+    let loaded = inner.loaded.as_ref();
+    json!({
+        "state": inner.status,
+        "t": session.map_or(0.0, |s| s.position()),
+        "duration": session.map(|s| s.duration()),
+        "track": loaded.map(|l| &l.track),
+        "scene": loaded.map(|l| &l.scene),
+        "room": loaded.map(|l| &l.room),
+        "output": inner.output,
+        "faults": inner.faults,
+    })
+}

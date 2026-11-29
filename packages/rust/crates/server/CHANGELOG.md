@@ -20,6 +20,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   the audio answers range requests, a scene is created, copied, replaced
   after a check and deleted, and an effect module is imported, exported and
   deleted. A deletion moves the item to the trash of the system.
+- `/api/player` and `/api/player/ws`: the routes, the state and the preview
+  of the player of Stage. A load answers 503 until the engine of Stage is
+  in the build. `/api/events` sends `player` after each change of state.
 
 ### Changed
 

@@ -17,6 +17,7 @@ mod events;
 mod fault;
 mod library;
 mod model;
+mod player;
 mod presets;
 mod reset;
 mod rooms;
@@ -108,12 +109,33 @@ pub enum Web {
 /// `InvalidData` when `studio.json`, `rooms.json`, `stages.json` or
 /// `presets.json` does not parse, or the read error.
 pub fn router(options: &Options) -> io::Result<Router> {
-    Ok(routes(options, None)?.0)
+    Ok(routes(options, None, Arc::new(player::Unavailable))?.0)
+}
+
+/// The routes of Stage: the layouts, the library and the player.
+fn stage(
+    folder: &Arc<work::Folder>,
+    rooms: &Arc<rooms::Store>,
+    stages: &Arc<stages::Store>,
+    events: events::Events,
+    engine: Arc<dyn player::Engine>,
+) -> Router {
+    let library = Arc::new(library::Library::new(Arc::clone(folder)));
+    let sources = player::Sources {
+        player: Arc::new(player::Player::new(engine, events)),
+        library: Arc::clone(&library),
+        rooms: Arc::clone(rooms),
+        stages: Arc::clone(stages),
+    };
+    stages::routes(Arc::clone(stages), Arc::clone(rooms))
+        .merge(library::routes(library))
+        .merge(player::routes(sources))
 }
 
 fn routes(
     options: &Options,
     listen: Option<SocketAddr>,
+    engine: Arc<dyn player::Engine>,
 ) -> io::Result<(Router, Arc<share::Share>)> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
@@ -153,10 +175,7 @@ fn routes(
                 .layer(Extension(Arc::clone(&stages)))
                 .with_state(Arc::clone(&rooms)),
         )
-        .merge(library::routes(Arc::new(library::Library::new(
-            Arc::clone(&folder),
-        ))))
-        .merge(stages::routes(stages, rooms))
+        .merge(stage(&folder, &rooms, &stages, events.clone(), engine))
         .merge(
             Router::new()
                 .route("/presets", get(presets::get).post(presets::add))
@@ -223,7 +242,11 @@ fn routes(
 ///
 /// As for [`router`], or the listener error.
 pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Result<()> {
-    let (app, share) = routes(options, Some(listener.local_addr()?))?;
+    let (app, share) = routes(
+        options,
+        Some(listener.local_addr()?),
+        Arc::new(player::Unavailable),
+    )?;
     share.restore();
     listener.set_nonblocking(true)?;
     let service = app.into_make_service_with_connect_info::<SocketAddr>();
