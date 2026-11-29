@@ -4,6 +4,18 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Fixed
+
+- The `.dmg` window shows the app and the Applications folder on a
+  background with an arrow, to drag the app in. dmgbuild writes the
+  layout, which the Finder script of the bundler left empty.
+- The app icon has the size of the other icons on macOS 26 and later. The
+  bundle carries an Icon Composer icon, which macOS draws on its own grid.
+- A local build with no signing identity signs the whole bundle ad hoc,
+  with the bundle identifier, as the release workflow does.
+
 ## [0.1.0] — 2026-11-28
 
 ### Added

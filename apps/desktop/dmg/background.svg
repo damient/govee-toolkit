@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200">
+  <!-- The window of the .dmg. settings.py puts the app icon at x 180 and
+       the Applications link at x 480, both at y 170. Finder draws the image
+       from the top left corner at its own size: the canvas is larger than
+       the window, so that a larger window shows the same color. The glows
+       fade out inside the window. -->
+  <defs>
+    <radialGradient id="ember" cx="180" cy="170" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff3d00" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#ff3d00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet" cx="480" cy="170" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="#f6f6f9"/>
+  <rect width="1600" height="1200" fill="url(#ember)"/>
+  <rect width="1600" height="1200" fill="url(#violet)"/>
+  <!-- The arrow: the three dots of the logo, then a chevron. -->
+  <circle cx="300" cy="170" r="5" fill="#ff3d00"/>
+  <circle cx="320" cy="170" r="5" fill="#00c2b5"/>
+  <circle cx="340" cy="170" r="5" fill="#7c5cff"/>
+  <path d="M356 160l10 10-10 10" fill="none" stroke="#7c5cff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
