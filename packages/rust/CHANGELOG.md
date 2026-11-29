@@ -7,6 +7,15 @@ releases apart and keeps
 [its own changelog](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Fixed
+
+- A `lan` scan, command or status request that the system refuses with "No
+  route to host" or "Network is unreachable" releases the socket, and the
+  next one binds a new socket. On macOS, a socket that sent before the user
+  gave the local network access can keep the refusal.
+
 ## [1.19.0] — 2026-11-28
 
 ### Added

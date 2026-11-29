@@ -132,6 +132,18 @@ impl Transport {
         Ok(())
     }
 
+    /// On macOS, a socket that sent before the user gave the local network
+    /// access can keep the refusal. Release it, so that the next scan, command
+    /// or status request binds a new one.
+    async fn release_if_refused<T>(&self, result: Result<T>) -> Result<T> {
+        if let Err(error) = &result
+            && error.refused_by_the_system()
+        {
+            self.close().await;
+        }
+        result
+    }
+
     /// Subscribe to transport events.
     #[must_use]
     pub fn events(&self) -> broadcast::Receiver<Event> {
@@ -200,7 +212,8 @@ impl Transport {
     /// [`Error::Io`] if the request cannot be sent.
     pub async fn scan(&self, window: Duration) -> Result<Vec<DiscoveredDevice>> {
         self.reopen().await?;
-        self.shared.scan(window).await
+        let found = self.shared.scan(window).await;
+        self.release_if_refused(found).await
     }
 
     /// Send a discovery request and stop at the reply from one device.
@@ -217,7 +230,8 @@ impl Transport {
         window: Duration,
     ) -> Result<Option<DiscoveredDevice>> {
         self.reopen().await?;
-        self.shared.scan_for(id, window).await
+        let found = self.shared.scan_for(id, window).await;
+        self.release_if_refused(found).await
     }
 
     /// Every device the transport knows, from a scan or from the cache.
@@ -277,7 +291,8 @@ impl Transport {
         let bytes = datagram(command)?;
 
         self.reopen().await?;
-        self.shared.socket.send_to(&bytes, addr).await?;
+        let out = self.shared.socket.send_to(&bytes, addr).await;
+        self.release_if_refused(out).await?;
 
         let sent = Sent {
             id: id.clone(),
@@ -315,9 +330,11 @@ impl Transport {
     /// time.
     pub async fn status(&self, id: &DeviceId, request: &Encoded) -> Result<DeviceStatus> {
         self.reopen().await?;
-        self.shared
+        let answer = self
+            .shared
             .request_status(id, request, self.shared.status_timeout)
-            .await
+            .await;
+        self.release_if_refused(answer).await
     }
 
     /// Write the device cache out.
