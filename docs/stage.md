@@ -200,8 +200,8 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
 | `kinds` | Pixel kinds that the layer paints | the default of the effect |
 | `only` | Device ids that the layer paints | all |
 | `palette` | Stops, or a palette timeline as `palettes` | the scene palette |
-| `mod` | `{ by, floor, gain, attack, release }`: the opacity follows a band | none |
-| `duck` | `{ words, add, depth, release }`: the layer dims while a word sounds | none |
+| `mod` | `{ by, floor, gain, attack, release }`: the opacity follows a band, as `floor + gain * level`. `attack` and `release` are rates per second (30 and 3) | none |
+| `duck` | `{ words, add, depth, release }`: the layer dims by `depth` (0.6) while a word of `words` (`\|`-separated) or a span `[t0, end]` of `add` sounds, and `release` (0.6 s) after | none |
 | `params` | The parameters of the effect, checked against its manifest | the manifest defaults |
 
 A layer that names a light that is not in the room paints nothing. A layer
@@ -279,18 +279,123 @@ range, and the layer renders nothing.
 
 ### Interface
 
-`crates/stage-fx` defines the `Effect` trait and the export macro. The guest
-receives the pixels once, at creation. For each frame, the guest receives
-the frame state and writes one color per pixel, or none.
+`crates/stage-fx` defines the `Effect` trait and the `export!` macro. An
+effect crate has `crate-type = ["cdylib"]` and builds with `cargo build
+--release --target wasm32-unknown-unknown`. It calls `export!` once, with the
+module id, name, version and the list of its effects.
 
-The frame state: `t`, `dt`, the band values at `t`, the spectrum, the chroma,
-the beat grid and the bar grid (`index`, `phase`, `total`), the tempo period,
-and the palette (the stops of the current and of the previous palette, and
-the mix between them). Events, notes and words are host calls: the guest asks
-for a range, and the music data stays in the host once.
+The guest receives its pixels once, at creation. For each frame, the guest
+receives the frame state and writes one color per pixel, or none. Events,
+notes and words are host calls: the guest asks for a range, and the music
+data stays in the host once.
 
 The ABI is versioned by `abi` in the manifest. The host refuses a module with
-an `abi` that it does not know.
+an `abi` that it does not know. This section is `abi: 1`.
+
+Every number is little endian. An offset or a length is an `i32` that the
+host reads as unsigned. A pair "packed" in an `i64` holds the offset in the
+high 32 bits and the length in the low 32 bits.
+
+#### Exports
+
+| Export | Signature | Action |
+| ------ | --------- | ------ |
+| `memory` | memory | The linear memory. The host reads and writes it at the offsets that the exports give |
+| `stage_manifest` | `() -> i64` | The manifest JSON, packed |
+| `stage_inbox` | `(len) -> i32` | Makes room for `len` bytes, and returns their offset. The host writes each request there |
+| `stage_create` | `(effect, params_len, ctx_len, pixels) -> i32` | Creates the effect at index `effect` of the manifest from the inbox. Returns a handle, 0 or more, or an error code |
+| `stage_frame` | `(handle, len) -> i32` | Reads `len` bytes of frame state from the inbox, and fills the output. Returns 0, or an error code |
+| `stage_output` | `(handle) -> i32` | The offset of the output of the handle |
+| `stage_drop` | `(handle)` | Frees the handle |
+| `stage_error` | `() -> i64` | The text of the last error, packed |
+
+The error codes: -1 the request does not decode, -2 no effect at that index,
+-3 the effect refused its creation (the text is in `stage_error`), -4 an
+unknown handle or a short frame state.
+
+#### Imports
+
+The host gives three functions in module `stage`. A module that imports
+anything else fails at the load.
+
+| Import | Signature | Answer |
+| ------ | --------- | ------ |
+| `events` | `(kind, kind_len, t0: f64, t1: f64, out, cap) -> i32` | The events of `kind` in `(t0, t1]`, 16-byte records |
+| `notes` | `(stem, stem_len, t0: f64, t1: f64, out, cap) -> i32` | The notes of `stem` that sound at some time in `[t0, t1]`, 24-byte records |
+| `words` | `(pattern, pattern_len, t0: f64, t1: f64, out, cap) -> i32` | The words that sound at some time in `[t0, t1]` and match `pattern`, 32-byte records |
+
+The first two arguments give a UTF-8 text in the memory of the guest. The
+host writes `cap` records at most at `out`, and returns the full count. When
+the count is above `cap`, the guest calls again with a larger buffer.
+`pattern` holds `|`-separated words, each matched whole and without case. An
+empty pattern matches every word.
+
+#### Records
+
+A pixel, 48 bytes:
+
+| Bytes | Content |
+| ----- | ------- |
+| 0-11 | `pos`, 3 f32, metres, after `zoom` |
+| 12-23 | `u`, `h`, `angle`, f32 |
+| 24-27, 28-31 | `ring`, `col`, u32 |
+| 32-35 | `kind`, u32: 0 `bulb`, 1 `lamp`, 2 `strip`, 3 `point` |
+| 36-39 | `light`, u32: the index of the light in `lights` of the context |
+| 40-43 | `seed`, u32: the index of the pixel in the room |
+| 44-47 | 0 |
+
+An event, 16 bytes: `t` f64, `strength` f32, `index` u32 (its index in its
+kind). A note, 24 bytes: `t0` f64, `t1` f64, `midi` f32, `amplitude` f32. A
+word, 32 bytes: `t0` f64, `t1` f64, `end` f64, `p` f32, `index` u32 (its
+index in `words`). The text of a word stays in the host.
+
+#### Creation
+
+For each layer, the host makes one instance of the module, with its own
+memory. It writes three parts in a row in the inbox, then calls
+`stage_create` with their sizes:
+
+1. The params JSON: an object with every parameter of the manifest. The host
+   checked each value and filled each default.
+2. The context JSON: `bounds` (`lo`, `hi`, `center`, before `zoom`),
+   `lights` (`id`, `kind`, `center`, `pixels`, in room order), `cycle`,
+   `layer` (`from`, `to`, the end of the track when the layer gives none),
+   and `music` (`duration`, `tempo`, `period`, `key`, `sections`).
+3. The pixel records of the pixels that the layer paints, in room order.
+
+#### Frame state
+
+The host writes the frame state in the inbox, then calls `stage_frame`:
+
+| Bytes | Content |
+| ----- | ------- |
+| 0-7, 8-15 | `t`, `dt`, f64, seconds. `dt` is 0.001 to 0.25 |
+| 16-19, 20-23 | `period` (seconds per beat), `tempo` (BPM), f32 |
+| 24-55 | The bands at `t`, 8 f32 0 to 1: `sub`, `bass`, `lowmid`, `mid`, `high`, `rms`, `centroid`, `voice` |
+| 56-67 | The beat grid: `index` i32, `phase` f32, `total` f32 |
+| 68-79 | The bar grid, the same layout |
+| 80-127 | The chroma of the current beat, 12 f32, C first |
+| 128-131 | The palette mix, f32: 1 shows the current palette alone |
+| 132-135, 136-139 | The stop counts of the current and of the previous palette, u32 |
+| 140-143 | The band count of the spectrum, u32 |
+| 144- | The stops, 3 f32 each in linear RGB: the current palette, then the previous one. Then the spectrum, f32 |
+
+#### Output
+
+The output of a handle holds 4 + 16 bytes per pixel: the alpha, f32, then
+`r`, `g`, `b`, `w` f32 for each pixel of the creation, in the same order. A
+pixel with `w` at 0 or below is left. The alpha multiplies the opacity of the
+layer, and 0 or below skips the frame. The host reads the output after each
+`stage_frame`.
+
+#### Budgets
+
+Each call gets a fuel budget: 500 million units for `stage_manifest` and
+`stage_create`, 50 million for `stage_frame`. One unit is about one
+instruction. Each instance gets 64 MiB of memory at most. A trap, a panic of
+the guest, or a call that runs out of fuel stops the layer for the rest of the
+playback, and the player reports it. A seek backward creates the other
+effects again.
 
 ## HTTP API
 
