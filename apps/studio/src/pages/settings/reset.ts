@@ -1,5 +1,5 @@
 import { type ResetChoice, reset } from "../../core/api.ts";
-import { fail } from "./data.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
 
@@ -96,7 +96,7 @@ export function resetButton(local: Promise<boolean>): HTMLButtonElement {
       location.reload();
     })().catch((failure: unknown) => {
       node.disabled = false;
-      fail(failure);
+      faultToast(failure);
     });
   });
   local.then(

@@ -31,6 +31,7 @@ function host(): HTMLElement {
  * bottom inset included, or 0 where the bar is at the side.
  */
 function lift(): void {
+  if (region.childElementCount === 0) return;
   const box = document.querySelector(".rail")?.getBoundingClientRect();
   const below = box !== undefined && box.top > innerHeight / 2 ? innerHeight - box.top : 0;
   region.style.setProperty("--below", `${below}px`);

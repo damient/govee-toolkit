@@ -13,4 +13,3 @@ body {
 /* A rule that sets `display` wins over the `hidden` attribute: put it back on top. */
 [hidden] { display: none !important; }
 
-.error { color: var(--ember); }

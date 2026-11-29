@@ -23,4 +23,3 @@
 /* Setup is a column, so a wait or an empty result takes the free space. */
 .view.column { display: flex; flex-direction: column; }
 .scan { display: flex; flex: 1; flex-direction: column; gap: 28px; }
-.scan .buttons .error { margin: 0 auto 0 0; align-self: center; }

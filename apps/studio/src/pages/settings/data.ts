@@ -3,10 +3,6 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
 
-export function fail(failure: unknown): void {
-  faultToast(failure);
-}
-
 function confirmImport(name: string): Promise<boolean> {
   return ask({
     title: t("data.confirm.title"),
@@ -54,7 +50,7 @@ function undo(): HTMLButtonElement {
       location.reload();
     })().catch((failure: unknown) => {
       node.disabled = false;
-      fail(failure);
+      faultToast(failure);
     });
   });
   return node;
@@ -92,7 +88,7 @@ function picker(): [HTMLButtonElement, HTMLInputElement] {
       (failure: unknown) => {
         load.disabled = false;
         file.value = "";
-        fail(failure);
+        faultToast(failure);
       },
     );
   });

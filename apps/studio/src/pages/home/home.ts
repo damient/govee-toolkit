@@ -1,7 +1,7 @@
 import "./home.css";
 import { ALL, type BarOptions, bar } from "./bar.ts";
 import { type Found, type Room, devices, rooms } from "../../core/api.ts";
-import { type Status, apply } from "../../core/control.ts";
+import { type Status, apply, byLevel, meanLevel } from "../../core/control.ts";
 import { loadPresets } from "../../core/presets.ts";
 import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
@@ -46,23 +46,9 @@ function addCard(): HTMLAnchorElement {
   return link;
 }
 
-function meanLevel(cards: HomeCard[]): number {
-  const levels = cards.flatMap((card) => {
-    const state = card.snapshot();
-    return state?.on === true && state.brightness !== null ? [state.brightness] : [];
-  });
-  return levels.length > 0 ? Math.round(levels.reduce((sum, level) => sum + level, 0) / levels.length) : 100;
-}
-
-/** The lights that take one level share one request. */
 async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
-  const groups = new Map<number, HomeCard[]>();
-  for (const card of cards) {
-    const level = card.aim(percent);
-    if (level !== null) groups.set(level, [...(groups.get(level) ?? []), card]);
-  }
   await Promise.all(
-    [...groups].map(async ([level, members]) => {
+    [...byLevel(cards, (card) => card.aim(percent))].map(async ([level, members]) => {
       const answers = await apply(
         members.map((card) => card.found.id),
         { brightness: level },
@@ -87,7 +73,7 @@ function together(cards: HomeCard[], shown: () => HomeCard[]): Pick<BarOptions, 
     async refresh() {
       await Promise.all(cards.map((card) => card.read(true)));
     },
-    level: () => meanLevel(shown()),
+    level: () => meanLevel(shown().map((card) => card.snapshot())),
     dim: send,
   };
 }

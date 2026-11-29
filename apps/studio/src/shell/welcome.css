@@ -29,8 +29,8 @@
 .welcome-dots { gap: clamp(14px, 3vmin, 26px); }
 .welcome-dots i { width: clamp(22px, 5vmin, 44px); height: clamp(22px, 5vmin, 44px); }
 .welcome-wait { margin-bottom: 24px; }
-.welcome-wait .dots { gap: 12px; }
-.welcome-wait .dots i { width: 16px; height: 16px; }
+.welcome-wait .loading.l .dots { gap: 12px; }
+.welcome-wait .loading.l .dots i { width: 16px; height: 16px; }
 
 .welcome-badge {
   display: grid;

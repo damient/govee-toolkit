@@ -1,13 +1,9 @@
 import "./splash.css";
+import { wait } from "../core/time.ts";
 
 /** The splash stays at least this long. The hop of the three dots ends at 640 ms (brand.css). */
 const MIN_MS = 1000;
 
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
 
 // A computed length is always in pixels: "40px".
 const px = (value: string): number => Number(value.slice(0, -2));
