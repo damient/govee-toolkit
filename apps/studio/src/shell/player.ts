@@ -140,6 +140,11 @@ export function notifyPlayer(state: Player): void {
   bar?.show(state);
 }
 
+/** Read the state again after a command of a page whose answer has another shape: the server sends no event to the page that sent it. */
+export function refreshPlayer(): void {
+  bar?.read();
+}
+
 /** The bar at the foot of the shell. It shows while the player holds a scene. */
 export function playerBar(app: HTMLElement): void {
   const mine = new Bar();

@@ -4,6 +4,7 @@ import { element } from "../../../core/dom.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { icon } from "../../../components/icon/icon.ts";
 import { t } from "../../../core/i18n.ts";
+import { refreshPlayer } from "../../../shell/player.ts";
 
 const PLAY = "M7 4v16l13-8z";
 const PAUSE = "M7 4h3v16H7zM14 4h3v16h-3z";
@@ -43,6 +44,7 @@ export class Clock {
 
 /** Take the state that a command answered, or what the command implies when the answer has another shape. */
 function answer(clock: Clock, state: PlayerState | null, implied: Partial<PlayerState>): void {
+  refreshPlayer();
   if (state) {
     clock.set(state);
     return;

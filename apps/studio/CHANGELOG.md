@@ -25,6 +25,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - `/stage?track=..&scene=..` opens that scene in its room. A link keeps its
   query when Studio routes it.
 
+### Fixed
+
+- The player bar follows Play, Pause and a seek from the Stage page.
+
 ## [0.3.0] — 2026-11-29
 
 ### Added
