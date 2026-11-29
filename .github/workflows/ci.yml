@@ -108,11 +108,11 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: nightly
       # btleplug reaches BlueZ over D-Bus, so the `ble` feature needs the dbus
-      # headers to compile here. macOS and Windows carry their radio stack in
-      # the platform SDK and need nothing.
-      - name: D-Bus headers
+      # headers to compile here, and the `audio` feature of the server needs
+      # the ALSA headers. macOS and Windows carry both in the platform SDK.
+      - name: D-Bus and ALSA headers
         if: matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libasound2-dev
       - name: Clippy
         if: matrix.os == 'ubuntu-latest'
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
@@ -166,9 +166,10 @@ jobs:
         with:
           workspaces: packages/rust
       # btleplug reaches BlueZ over D-Bus, so `--all-features` needs the dbus
-      # headers to compile.
-      - name: D-Bus headers
-        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev
+      # headers to compile, and the `audio` feature of the server the ALSA
+      # headers.
+      - name: D-Bus and ALSA headers
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libasound2-dev
       - run: cargo check --workspace --all-features
         env:
           RUSTUP_TOOLCHAIN: ${{ steps.msrv.outputs.version }}
@@ -355,9 +356,10 @@ jobs:
         with:
           fetch-depth: 0
       # btleplug reaches BlueZ over D-Bus, so `--all-features` needs the dbus
-      # headers to compile.
-      - name: D-Bus headers
-        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev
+      # headers to compile, and the `audio` feature of the server the ALSA
+      # headers.
+      - name: D-Bus and ALSA headers
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libasound2-dev
       - name: Breaking change declared since the last release
         id: declared
         run: |
