@@ -258,6 +258,7 @@
   "stage.effect.none": "Importa un effetto nella Libreria per aggiungere un livello.",
   "stage.json.invalid": "Scrivi qui un JSON valido.",
   "stage.color.palette": "Posizione nella tavolozza, da 0 a 1",
+  "stage.param.none": "Nessuno",
   "stage.layer.none": "Seleziona una clip per modificarla. Fai doppio clic su una riga per aggiungerne una.",
   "stage.layer.effect": "Effetto",
   "stage.layer.row": "Riga",

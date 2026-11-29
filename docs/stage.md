@@ -79,7 +79,8 @@ room id. An entry goes when its room leaves `rooms.json`. A backup carries
 `stages.json`, and a reset of the devices clears it. A room without an entry has no layout yet. The layout does not list
 which lights are in the room: `rooms.json` does. A light of the room without
 a position is "to place". A position of a light that left the room stays in
-the file and does not show.
+the file and does not show. The order of `lights` is the order in which the
+user placed the lights. It is the order of the pixels of the room.
 
 ```json
 {
@@ -113,7 +114,10 @@ of its chain, 25 cm apart, and the first joint is segment 1.
 The `stage` module turns a layout into pixels, one per zone that the device
 streams. Each pixel has `pos` (metres), `u` (0 to 1 along the fixture), `h`
 (0 to 1 up a lamp), `angle` (radians about a lamp), `ring`, `col`, `kind`,
-`light` (the device id) and `seed` (its index in the room).
+`light` (the device id) and `seed` (its index in the room). The lights come in
+the order of `lights` in the layout, and the pixels of a light in zone order.
+A move of a light in the layout keeps its place in the order. A light placed
+again after its removal goes last.
 
 | `kind` | When | Pixels |
 | ------ | ---- | ------ |
@@ -166,6 +170,7 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
   "room": "living-room",
   "offset_ms": 0,
   "master": { "gain": 1, "gamma": 1.3, "attack": 0.07, "release": 0.18 },
+  "bulbs": { "lead": 0.25 },
   "palettes": [{ "from": 0, "fade": 2, "stops": ["#00c2b8", "#0050ff"] }],
   "cycle": ["1C:8B:C4:A2:C0:46:64:6E"],
   "lights": {
@@ -190,6 +195,7 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
 | --- | ------- | ------- |
 | `offset_ms` | Moves the lights later (+) or earlier (-) against the sound | `0` |
 | `master` | `gain`, `gamma`, and the per-pixel low-pass: `attack` and `release`, time constants in seconds | as above |
+| `bulbs` | `lead`: the player sends a bulb its color this many seconds before each beat, 0 to 1. A bulb fades to a new color on its own, so the fade lands on the beat. The best value depends on the model | `{ "lead": 0.25 }` |
 | `palettes` | A timeline: from `from`, the palette crosses to `stops` in `fade` seconds | `["#ff2a6d", "#7b2cff", "#05d9e8"]` |
 | `cycle` | Device ids that an effect walks, for example the origin of a ripple | every light of the room |
 | `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`). Without `zones`, a light streams every pixel. When the device file measured a clean rate under 20 Hz for that count, it streams the largest measured count that keeps 20 Hz | |
@@ -257,6 +263,8 @@ local flame = {
     { key = "low", type = "number", default = 0.2, min = 0, max = 1, step = 0.01 },
     { key = "on", type = "event", default = "beat" },
     { key = "color", type = "color", default = 0 },
+    { key = "colors", type = "colors", default = {} },
+    { key = "bars", type = "number", optional = true, min = 1 },
   },
 }
 -- flame.create, flame.frame and flame.pixel: see "Script".
@@ -277,7 +285,21 @@ return { id = "poc", name = "POC effects", version = "1.0.0", effects = { flame 
 | `times` | `[[t0, t1], ...]` |
 | `light` | A device id, `center`, `cycle`, or `[x, y, z]` |
 | `vector` | `[x, y, z]` |
-| `json` | Any JSON value. The inspector shows a text field |
+| `text` | Any text, the empty text included |
+| `json` | Any JSON value. The inspector shows a JSON field |
+
+A parameter has a `default`, and can have `label`. A `number` and an
+`integer` can have `min`, `max` and `step`. An `enum` has `options`.
+
+`default = {}` is the empty list for `colors` and `times`: Luau has one
+table type, so the host reads an empty table as an empty list for these two
+types.
+
+`optional = true` lets a parameter be unset. The unset value is `null` in a
+layer and `nil` in the script. Without `default`, an optional parameter is
+unset by default. The inspector shows the unset value as "None": the first
+choice of a list, or an empty number field. A parameter that is not optional
+must have a value.
 
 The inspector of Stage builds its controls from the manifest. The host
 refuses a parameter that the manifest does not declare, or a value outside its
@@ -295,8 +317,9 @@ Each effect table has these functions. Only `pixel` is required.
 | `frame(state, f, ctx)` | Once per frame, before the pixels | The alpha, 0 to 1. It multiplies the opacity of the layer, and 0 or less skips the frame. Without `frame`, or with `nil`, the alpha is 1 |
 | `pixel(state, px, f, ctx)` | Once per pixel and per frame | A color `{ r, g, b }` or 3 numbers, linear RGB 0 to 1, or `nil` to leave the pixel |
 
-`params` holds every parameter of the manifest. The host checked each value
-and filled each default. `error(text, 0)` in `create` refuses the creation,
+`params` holds every parameter of the manifest that has a value. The host
+checked each value and filled each default. An unset optional parameter is
+`nil`. `error(text, 0)` in `create` refuses the creation,
 and the player shows `text`.
 
 `ctx` holds `bounds` (`lo`, `hi`, `center`, before `zoom`), `lights` (`id`,
@@ -335,7 +358,7 @@ A pixel is read only. The frame state `f` holds:
 | ------ | ------ |
 | `palette(x)` | The color of the palette of the layer at `x`. The palette repeats each unit, and fades from the previous palette |
 | `events(on, t0, t1)` | The events of an `event` value in `(t0, t1]`: `{ t, strength, index }`, by time. For a kind, `index` is the place in the kind. For `[[t, strength], ...]`, the strength is 1 when missing, and `index` is the place in the list. For `{ words, add }`, each word that matches `words` (as `words()`) and each `[t0, end]` of `add` gives one event at its start, with a strength of 1. The host builds this list once per value and per layer |
-| `thinner(gap)` | A function `keep(e)` that answers `true` for an event (or a time) at least `gap` seconds after the last event that it kept, and `false` for the others. `gap` is seconds, `beat` (0.9 period), `bar` (3.6 period), or `nil` (keep all). Make one per layer, in `create` |
+| `thinner(gap)` | A function `keep(e)` that answers `true` for an event (or a time) at least `gap` seconds after the last event that it kept, and `false` for the others. `gap` is seconds (a number, or a text such as `0.3`), `beat` (0.9 period), `bar` (3.6 period), or `nil` or the empty text (keep all). Make one per layer, in `create` |
 | `origin(light, n)` | The point of a `light` value: `{ x, y, z }`, in metres, before `zoom`. A device id gives the center of the light, `center` the center of the room, `[x, y, z]` itself. `cycle` and `nil` give entry `n % #ctx.cycle + 1` of `cycle`: `n` counts from 0, as the `index` of an event. An unknown device id gives the center of the room |
 | `notes(stem, t0, t1)` | The notes of `stem` that sound at some time in `[t0, t1]`: `{ t0, t1, midi, amplitude }` |
 | `words(pattern, t0, t1)` | The words that sound at some time in `[t0, t1]` and match `pattern`: `{ t0, t1, sung, p, index }`. `sung` is the end of the sung word. `pattern` holds `\|`-separated words, each matched whole and without case. An empty pattern matches every word |
@@ -354,10 +377,12 @@ The script also has the libraries `math`, `string`, `table`, `utf8`, `bit32`,
 
 Each layer runs in its own virtual machine, with 64 MiB of memory at most.
 The run of the script and one `create` get 1 s. One frame of one layer,
-`frame` and every `pixel`, gets 20 ms. An error, a wrong answer, or a call
-that runs out of time stops the layer for the rest of the playback, and the
-player reports it. The time limit depends on the computer, so keep a frame
-well under it. A seek backward creates the other effects again.
+`frame` and every `pixel`, gets 20 ms. An error, a wrong answer, or a
+`create` that runs out of time stops the layer for the rest of the playback,
+and the player reports it. A frame that runs out of time paints nothing.
+The layer stops when this occurs on 5 of its last 10 frames. The limit is
+wall time, so a computer under load can stop a frame that is fast. Keep a
+frame well under the limit. A seek backward creates the other effects again.
 
 ### Examples
 
@@ -389,7 +414,7 @@ local ripple = {
   name = "Ripple",
   params = {
     { key = "on", type = "event", default = "kick" },
-    { key = "gap", type = "json", default = "beat" },
+    { key = "gap", type = "text", default = "beat" },
     { key = "from", type = "light", default = "cycle" },
     { key = "speed", type = "number", default = 3, min = 0.5, max = 10 },
     { key = "life", type = "number", default = 1.2, min = 0.2, max = 4 },
@@ -505,8 +530,9 @@ Bluetooth output adds about 200 ms.
    lower). Paints black at once, holds black for the lead-in, then starts the
    audio.
 3. Each tick renders the frame for the audio position minus `offset_ms`,
-   so that a positive offset moves the lights later, and sends it. A bulb receives a color some time before each beat, so that its
-   own fade lands on the beat, at most one each 0.45 s.
+   so that a positive offset moves the lights later, and sends it. A bulb
+   receives a color `bulbs.lead` before each beat, so that its own fade
+   lands on the beat, at most one each 0.45 s.
 4. `stop`: holds black, closes the streams, and puts each bulb back in the
    state that it had before `play`.
 

@@ -26,6 +26,9 @@ pub struct Scene {
     /// The gain, the gamma and the low-pass of the whole scene.
     #[serde(default)]
     pub master: Master,
+    /// How the player drives the bulbs.
+    #[serde(default)]
+    pub bulbs: Bulbs,
     /// The palette timeline.
     #[serde(default = "default_palettes")]
     pub palettes: Vec<PaletteEntry>,
@@ -80,6 +83,25 @@ impl Default for Master {
     }
 }
 
+/// `bulbs` of a scene.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Bulbs {
+    /// A bulb fades to a new color on its own. The player sends the color
+    /// this long before a beat, so that the fade lands on the beat. Seconds,
+    /// 0 to 1.
+    #[serde(default = "lead")]
+    pub lead: f64,
+}
+
+impl Default for Bulbs {
+    fn default() -> Self {
+        Self { lead: lead() }
+    }
+}
+
+fn lead() -> f64 {
+    0.25
+}
 fn one() -> f64 {
     1.0
 }

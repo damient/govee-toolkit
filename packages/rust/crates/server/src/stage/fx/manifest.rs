@@ -105,6 +105,8 @@ pub enum ParamType {
     Light,
     /// `[x, y, z]`.
     Vector,
+    /// Any text, the empty text included.
+    Text,
     /// Any JSON value.
     Json,
 }
@@ -118,7 +120,13 @@ pub struct ParamSpec {
     #[serde(rename = "type")]
     pub ty: ParamType,
     /// The value when the layer gives none. It must pass [`ParamSpec::check`].
+    /// `null`, or no `default` in a script, is the unset value.
+    #[serde(default)]
     pub default: Value,
+    /// `true` lets the value be unset: `null` in a layer, `nil` in the
+    /// script.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
     /// The lowest value of a `number` or an `integer`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min: Option<f64>,
@@ -143,6 +151,7 @@ impl ParamSpec {
             key: key.into(),
             ty,
             default: default.into(),
+            optional: false,
             min: None,
             max: None,
             step: None,
@@ -200,6 +209,13 @@ impl ParamSpec {
     #[must_use]
     pub fn step(mut self, step: f64) -> Self {
         self.step = Some(step);
+        self
+    }
+
+    /// Lets the value be unset.
+    #[must_use]
+    pub fn optional(mut self) -> Self {
+        self.optional = true;
         self
     }
 

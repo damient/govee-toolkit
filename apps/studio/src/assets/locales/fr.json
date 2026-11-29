@@ -258,6 +258,7 @@
   "stage.effect.none": "Importez un effet dans la Bibliothèque pour ajouter un calque.",
   "stage.json.invalid": "Écrivez ici un JSON valide.",
   "stage.color.palette": "Position dans la palette, de 0 à 1",
+  "stage.param.none": "Aucun",
   "stage.layer.none": "Sélectionnez un clip pour le modifier. Double-cliquez sur une ligne pour en ajouter un.",
   "stage.layer.effect": "Effet",
   "stage.layer.row": "Ligne",

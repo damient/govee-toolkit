@@ -122,6 +122,8 @@ fn thinner_keeps_one_event_per_gap() {
     // 'bar' is 3.6 period: 1.8 s.
     close(&keep("'bar'", "1, 2, 3"), &[1.0, 0.0, 1.0]);
     close(&keep("0.25", "1, 1.2, 1.25"), &[1.0, 0.0, 1.0]);
+    close(&keep("'0.25'", "1, 1.2, 1.25"), &[1.0, 0.0, 1.0]);
+    close(&keep("''", "1, 1, 1"), &[1.0, 1.0, 1.0]);
     close(&keep("nil", "1, 1, 1"), &[1.0, 1.0, 1.0]);
     assert!(lua.load("thinner('often')").exec().is_err());
 }

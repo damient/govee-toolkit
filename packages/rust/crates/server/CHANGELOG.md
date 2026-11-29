@@ -38,12 +38,30 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   MPL-2.0), and drives the lights of the room
   over `lan`. `/api/events` sends `player` after each change of state.
 - `GET /api/stages/{room}/pixels`: the pixels of a room.
+- The manifest of a Stage effect takes the `text` type, and
+  `optional = true` for a parameter that can be unset: `null` in a layer,
+  `nil` in the script. `default = {}` is the empty list for `colors` and
+  `times`.
+- `bulbs.lead` of a scene: how early a bulb gets its color before a beat,
+  0.25 s by default.
 - `GET /api/devices` and `GET /api/scan` add `length_m`, the length of a
   strip from its device file.
 
 ### Changed
 
 - **Breaking:** `Storage` adds `work` and `trash`.
+- The pixels of a room follow the order of the lights in its layout, where
+  they followed `rooms.json`. The `seed` of a pixel follows the order in
+  which the user placed the lights.
+- A pixel and the bounds of the room keep their position, `u`, `h` and
+  `angle` as 64-bit floats, and so do `phase` and `total` of the beat and
+  bar grids. A shape edge on a pixel center, or a block that moves with
+  the beat, lands on the same side as in a 64-bit render.
+- A frame of an effect that runs out of time paints nothing. The layer
+  stops when this occurs on 5 of its last 10 frames, where one frame
+  stopped it: a busy computer took a fast frame past the limit.
+- `thinner(gap)` takes seconds as a text, and the empty text keeps every
+  event.
 - On Linux, the build needs the ALSA headers for the `audio` feature.
 
 ### Fixed

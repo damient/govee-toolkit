@@ -10,7 +10,7 @@ use super::audio::Clock;
 use super::audio::Silent;
 use super::engine::{Engine, Fault, Frame, Load, Output, Refusal, Session};
 use super::lan::Lan;
-use super::lights::{BULB_LEAD, LightPlan, Lights};
+use super::lights::{LightPlan, Lights};
 use crate::devices::Sdk;
 use crate::stage::{Engine as Renderer, FaultKind, Music, Scene};
 
@@ -195,8 +195,8 @@ impl Session for Playing {
             self.start_clock();
         }
         let at = self.music_time(t);
-        self.music
-            .events("beat", at, at + BULB_LEAD, &mut self.beats);
+        let lead = self.renderer.scene().bulbs.lead;
+        self.music.events("beat", at, at + lead, &mut self.beats);
         let beat = self.beats.first().map(|beat| beat.index);
         let output = self.renderer.render(at);
         if self.lights_open {

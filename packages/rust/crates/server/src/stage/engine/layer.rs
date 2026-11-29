@@ -33,6 +33,15 @@ impl PartialEq for Request {
     }
 }
 
+/// A layer stops when it runs out of time on `OVERRUNS` of its last
+/// `WINDOW` frames. The budget is wall time: a thread that loses the
+/// processor under load runs out of time on some frames, and each of these
+/// frames paints nothing. Measured on a 10-core computer with 40 busy
+/// processes: a frame of 1 ms took up to 120 ms, 3 frames in a row went
+/// over 20 ms, and 5 of 10 did not.
+const OVERRUNS: u32 = 5;
+const WINDOW: u32 = 10;
+
 #[derive(Debug)]
 pub(super) struct LayerRt {
     pub(super) layer: Layer,
@@ -49,6 +58,8 @@ pub(super) struct LayerRt {
     pub(super) duck_env: f32,
     /// `r, g, b, w` per hit pixel, from the last frame.
     pub(super) out: Vec<f32>,
+    /// One bit per frame, the last frame in bit 0: 1 when it ran out of time.
+    pub(super) overruns: u32,
 }
 
 fn fault(layer: &Layer, kind: FaultKind, message: impl Into<String>) -> Fault {
@@ -92,6 +103,7 @@ impl LayerRt {
             env: 0.0,
             duck_env: 0.0,
             out: Vec::new(),
+            overruns: 0,
         };
         let found = layer.effect_ref().and_then(|(m, e)| {
             let module = modules.get(m)?;
@@ -171,9 +183,17 @@ impl LayerRt {
             Ok(fx) => {
                 self.fx = Some(fx);
                 self.fault = None;
+                self.overruns = 0;
             }
             Err(e) => self.stop(&e),
         }
+    }
+
+    /// Records a frame that ran out of time. Answers `true` when the layer
+    /// skips the frame, `false` when it must stop.
+    pub(super) fn skip_overrun(&mut self) -> bool {
+        self.overruns = (self.overruns << 1) | 1;
+        (self.overruns & ((1 << WINDOW) - 1)).count_ones() < OVERRUNS
     }
 
     /// Stops the effect for the rest of the playback, and records why.

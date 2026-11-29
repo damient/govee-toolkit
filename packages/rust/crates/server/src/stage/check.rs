@@ -5,7 +5,7 @@ use std::fmt;
 
 use crate::stage::files::{AUDIO_EXTENSIONS, Stage, StagesFile, Track};
 use crate::stage::fx::{hex, is_id};
-use crate::stage::scene::{LayerPalette, PaletteEntry, Scene, Zones};
+use crate::stage::scene::{LayerPalette, LightSettings, PaletteEntry, Scene, Zones};
 
 /// A problem in a file, at a path in it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,6 +59,42 @@ fn stops(path: &str, stops: &[String]) -> Result<(), Problem> {
     Ok(())
 }
 
+fn light(id: &str, l: &LightSettings) -> Result<(), Problem> {
+    let p = |k: &str| format!("lights.{id}.{k}");
+    for (k, v) in [
+        ("gain", l.gain),
+        ("attack", l.attack),
+        ("release", l.release),
+    ] {
+        if let Some(v) = v {
+            at_least(&p(k), v, 0.0)?;
+        }
+    }
+    if let Some(z) = l.zoom
+        && !(z.is_finite() && z > 0.0)
+    {
+        return fail(p("zoom"), "must be above 0");
+    }
+    if let Some(b) = l.brightness
+        && !(1..=100).contains(&b)
+    {
+        return fail(p("brightness"), "must be 1 to 100");
+    }
+    if let Some(r) = l.rate_hz
+        && !(r.is_finite() && r > 0.0)
+    {
+        return fail(p("rate_hz"), "must be above 0");
+    }
+    match &l.zones {
+        Some(Zones::Count(0)) => return fail(p("zones"), "must be 1 or more"),
+        Some(Zones::Steps(s)) if s.is_empty() || s.iter().any(|z| z.zones == 0) => {
+            return fail(p("zones"), "each step needs 1 zone or more");
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 fn timeline(path: &str, list: &[PaletteEntry]) -> Result<(), Problem> {
     if list.is_empty() {
         return fail(path, "needs one palette at least");
@@ -94,40 +130,10 @@ impl Scene {
         }
         at_least("master.attack", self.master.attack, 0.0)?;
         at_least("master.release", self.master.release, 0.0)?;
+        inside("bulbs.lead", self.bulbs.lead, 0.0, 1.0)?;
         timeline("palettes", &self.palettes)?;
         for (id, l) in &self.lights {
-            let p = |k: &str| format!("lights.{id}.{k}");
-            for (k, v) in [
-                ("gain", l.gain),
-                ("attack", l.attack),
-                ("release", l.release),
-            ] {
-                if let Some(v) = v {
-                    at_least(&p(k), v, 0.0)?;
-                }
-            }
-            if let Some(z) = l.zoom
-                && !(z.is_finite() && z > 0.0)
-            {
-                return fail(p("zoom"), "must be above 0");
-            }
-            if let Some(b) = l.brightness
-                && !(1..=100).contains(&b)
-            {
-                return fail(p("brightness"), "must be 1 to 100");
-            }
-            if let Some(r) = l.rate_hz
-                && !(r.is_finite() && r > 0.0)
-            {
-                return fail(p("rate_hz"), "must be above 0");
-            }
-            match &l.zones {
-                Some(Zones::Count(0)) => return fail(p("zones"), "must be 1 or more"),
-                Some(Zones::Steps(s)) if s.is_empty() || s.iter().any(|z| z.zones == 0) => {
-                    return fail(p("zones"), "each step needs 1 zone or more");
-                }
-                _ => {}
-            }
+            light(id, l)?;
         }
         let mut rows = HashSet::new();
         for (i, r) in self.rows.iter().enumerate() {

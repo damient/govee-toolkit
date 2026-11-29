@@ -57,10 +57,10 @@ struct Args {
 /// One pixel record of `GET /stages/{room}/pixels`.
 #[derive(Deserialize)]
 struct Record {
-    pos: [f32; 3],
-    u: f32,
-    h: f32,
-    angle: f32,
+    pos: [f64; 3],
+    u: f64,
+    h: f64,
+    angle: f64,
     ring: u32,
     col: u32,
     kind: Kind,
@@ -86,8 +86,8 @@ fn json<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T, Failure> {
 
 fn room(records: Vec<Record>) -> RoomPixels {
     let mut room = RoomPixels::default();
-    let mut lo = [f32::INFINITY; 3];
-    let mut hi = [f32::NEG_INFINITY; 3];
+    let mut lo = [f64::INFINITY; 3];
+    let mut hi = [f64::NEG_INFINITY; 3];
     for r in records {
         for ((l, h), x) in lo.iter_mut().zip(&mut hi).zip(r.pos) {
             *l = l.min(x);

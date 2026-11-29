@@ -53,6 +53,30 @@ fn reads_and_checks_the_manifest() {
 }
 
 #[test]
+fn an_empty_table_is_an_empty_list_and_no_default_is_unset() {
+    let script = "return { id = 'x', name = 'X', version = '1', effects = { { id = 'a', name = 'A',
+        params = {
+            { key = 'colors', type = 'colors', default = {} },
+            { key = 'at', type = 'times', default = {} },
+            { key = 'on', type = 'event', optional = true },
+            { key = 'stem', type = 'text', default = '' },
+        },
+        pixel = function() return nil end } } }";
+    let module = EffectHost::default().load(script.as_bytes()).unwrap();
+    let params = &module.manifest().effects[0].params;
+    assert_eq!(params[0].default, json!([]));
+    assert_eq!(params[1].default, json!([]));
+    assert_eq!(params[2].default, json!(null));
+    assert!(params[2].optional);
+    let unset = script.replace("optional = true", "label = 'On'");
+    let err = EffectHost::default().load(unset.as_bytes()).unwrap_err();
+    assert!(
+        matches!(err, LoadError::Manifest(ref m) if m.contains("set")),
+        "{err}"
+    );
+}
+
+#[test]
 fn each_fault_stops_its_layer_alone() {
     let mut bad = layer("p", "test/warm");
     bad.params = json!({ "level": 3 }).as_object().cloned().unwrap();
@@ -95,6 +119,13 @@ fn each_fault_stops_its_layer_alone() {
         out.iter().any(|b| *b > 0),
         "the layer that works still paints"
     );
+    assert!(
+        !kinds(&engine).contains(&("spin".to_owned(), FaultKind::Budget)),
+        "one frame out of time skips the frame"
+    );
+    for i in 1..5 {
+        engine.render(1.0 + f64::from(i) / 20.0);
+    }
     let faults = kinds(&engine);
     assert!(faults.contains(&("spin".to_owned(), FaultKind::Budget)));
     assert!(faults.contains(&("crash".to_owned(), FaultKind::Error)));

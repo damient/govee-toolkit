@@ -1,145 +1,7 @@
+import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, Track, Param, Effect, Module, Library, Layer, Scene, Section, Music, PlayerState, Fixture } from "./stage-types.ts";
 import { Failure } from "./http.ts";
 
-/** Metres. `x` along the width, `y` along the depth, `z` up. */
-export type Vec3 = [number, number, number];
-
-export interface Block {
-  id: string;
-  label: string;
-  color: string;
-  /** The corner nearest to the origin. */
-  position: Vec3;
-  size: Vec3;
-}
-
-/** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */
-export interface Placed {
-  device: string;
-  position?: Vec3;
-  up?: Vec3;
-  facing?: Vec3;
-  path?: Vec3[];
-}
-
-export interface Stage {
-  room: string;
-  size: Vec3;
-  objects: Block[];
-  lights: Placed[];
-}
-
-export interface Pixel {
-  pos: Vec3;
-  kind: string;
-  /** The device ID. */
-  light: string;
-}
-
-export interface SceneRef {
-  id: string;
-  name: string;
-  room: string;
-}
-
-export interface Track {
-  id: string;
-  title: string;
-  /** Seconds. */
-  duration: number;
-  scenes: SceneRef[];
-}
-
-export interface Param {
-  key: string;
-  type: string;
-  default: unknown;
-  min?: number;
-  max?: number;
-  step?: number;
-  options?: string[];
-}
-
-export interface Effect {
-  id: string;
-  name: string;
-  params: Param[];
-}
-
-export interface Module {
-  id: string;
-  name: string;
-  effects: Effect[];
-}
-
-export interface Library {
-  tracks: Track[];
-  effects: Module[];
-}
-
-/** A layer of a scene. The keys that Studio does not edit stay as they are. */
-export interface Layer {
-  [key: string]: unknown;
-  id: string;
-  row: string;
-  effect: string;
-  from?: number;
-  to?: number;
-  fade?: number | [number, number];
-  opacity?: number;
-  blend?: string;
-  sharp?: boolean;
-  params?: Record<string, unknown>;
-}
-
-export interface Row {
-  id: string;
-  label: string;
-}
-
-export interface Scene {
-  [key: string]: unknown;
-  name: string;
-  room: string;
-  rows?: Row[];
-  layers: Layer[];
-}
-
-export interface Section {
-  start: number;
-  end: number;
-  label: string;
-}
-
-export interface Music {
-  duration: number;
-  fps: number;
-  beats: number[];
-  sections: Section[];
-  /** The band names of `series`. */
-  bands: string[];
-  /** The event kinds of `events`. */
-  events: string[];
-  /** 0 to 255, one value per frame. */
-  rms: number[];
-}
-
-export interface PlayerState {
-  state: string;
-  t: number;
-  track: string | null;
-  scene: string | null;
-  faults: unknown[];
-}
-
-/** A light of the configuration, with what the layout needs to draw it. */
-export interface Fixture {
-  id: string;
-  name: string | null;
-  sku: string | null;
-  family: string | null;
-  /** `geometry.length_m` of its device file: a strip needs it to draw its chain. */
-  length: number | null;
-}
+export type * from "./stage-types.ts";
 
 type Bag = Record<string, unknown>;
 
@@ -207,6 +69,7 @@ function param(value: unknown): Param | null {
   if (isNumber(value.max)) out.max = value.max;
   if (isNumber(value.step)) out.step = value.step;
   if (Array.isArray(value.options)) out.options = value.options.filter((item) => isString(item));
+  if (value.optional === true) out.optional = true;
   return out;
 }
 

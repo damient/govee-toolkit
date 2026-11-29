@@ -25,11 +25,11 @@ pub struct Context {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct Bounds {
     /// The corner nearest to the origin.
-    pub lo: [f32; 3],
+    pub lo: [f64; 3],
     /// The opposite corner.
-    pub hi: [f32; 3],
+    pub hi: [f64; 3],
     /// The middle of the box.
-    pub center: [f32; 3],
+    pub center: [f64; 3],
 }
 
 /// One light of the room.
@@ -40,7 +40,7 @@ pub struct LightInfo {
     /// The kind of its pixels.
     pub kind: Kind,
     /// The centroid of its pixels, in metres.
-    pub center: [f32; 3],
+    pub center: [f64; 3],
     /// Its pixel count.
     pub pixels: u32,
 }

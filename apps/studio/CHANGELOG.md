@@ -32,6 +32,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Stage, Scene: the inspector shows a text field for a `text` parameter,
+  and a "None" choice for a parameter that can be unset.
 - Stage, Scene: the room view shows each light as its LEDs, white when off,
   with the color that plays glowing over them. A bulb shows as a bulb. The
   icons of the lights show in Layout only.

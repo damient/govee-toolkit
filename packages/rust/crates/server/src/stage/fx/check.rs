@@ -6,6 +6,13 @@ use super::color::hex;
 use super::manifest::{Band, ParamSpec, ParamType};
 
 pub(crate) fn value(spec: &ParamSpec, v: &Value) -> Result<(), String> {
+    if v.is_null() {
+        return if spec.optional {
+            Ok(())
+        } else {
+            Err("must be set".to_owned())
+        };
+    }
     match spec.ty {
         ParamType::Number => {
             let x = v.as_f64().ok_or("must be a number")?;
@@ -52,6 +59,10 @@ pub(crate) fn value(spec: &ParamSpec, v: &Value) -> Result<(), String> {
         ParamType::Vector => numbers::<3>(v)
             .map(|_| ())
             .ok_or_else(|| "must be [x, y, z]".to_owned()),
+        ParamType::Text => v
+            .is_string()
+            .then_some(())
+            .ok_or_else(|| "must be text".to_owned()),
         ParamType::Json => Ok(()),
     }
 }
@@ -166,6 +177,7 @@ mod tests {
             (ParamType::Light, json!("cycle")),
             (ParamType::Light, json!([1, 2, 0])),
             (ParamType::Vector, json!([0, 0, 1])),
+            (ParamType::Text, json!("")),
             (ParamType::Json, json!({ "any": [1] })),
         ];
         for (ty, v) in ok {
@@ -179,9 +191,19 @@ mod tests {
             (ParamType::Times, json!([[2, 1]])),
             (ParamType::Vector, json!([0, 1])),
             (ParamType::Bool, json!(1)),
+            (ParamType::Text, json!(1)),
+            (ParamType::Band, json!(null)),
         ];
         for (ty, v) in bad {
             assert!(ParamSpec::new("k", ty, 0).check(&v).is_err(), "{ty:?} {v}");
         }
+    }
+
+    #[test]
+    fn an_optional_param_takes_null() {
+        let p = ParamSpec::new("on", ParamType::Event, json!(null)).optional();
+        assert!(p.check(&json!(null)).is_ok());
+        assert!(p.check(&json!("kick")).is_ok());
+        assert!(ParamSpec::number("x", 1.0).check(&json!(null)).is_err());
     }
 }

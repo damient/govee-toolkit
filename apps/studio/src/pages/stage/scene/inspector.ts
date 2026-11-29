@@ -54,7 +54,8 @@ function params(layer: Layer, editor: Editor, choices: Choices, edit: () => void
   const box = element("div", "stage-params");
   box.append(element("h3", "stage-sub", t("stage.layer.params")));
   for (const param of effect.params) {
-    const value = layer.params?.[param.key] ?? param.default;
+    // `null` in the layer is the unset value of an optional parameter, not a missing value.
+    const value = layer.params && param.key in layer.params ? layer.params[param.key] : param.default;
     box.append(
       field(
         param.key,

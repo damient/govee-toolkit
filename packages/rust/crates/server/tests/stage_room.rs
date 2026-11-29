@@ -13,7 +13,7 @@ fn facts(native: u32) -> DeviceFacts {
     }
 }
 
-fn room() -> RoomPixels {
+fn parts() -> (Stage, Vec<RoomLight>) {
     let stage = Stage {
         room: "living-room".to_owned(),
         size: [4.0, 3.5, 2.5],
@@ -53,7 +53,7 @@ fn room() -> RoomPixels {
         family: Some("rgb-bulb".to_owned()),
         ..facts(1)
     };
-    let lights = [
+    let lights = vec![
         RoomLight {
             device: "LAMP".to_owned(),
             facts: lamp,
@@ -75,15 +75,20 @@ fn room() -> RoomPixels {
             facts: facts(4),
         },
     ];
+    (stage, lights)
+}
+
+fn room() -> RoomPixels {
+    let (stage, lights) = parts();
     RoomPixels::build(&stage, &lights)
 }
 
 /// `[pos, u, h, angle, ring, col]` of `room.mjs`.
-type Expected = ([f32; 3], f32, f32, f32, u32, u32);
+type Expected = ([f64; 3], f64, f64, f64, u32, u32);
 
 fn assert_pixel(room: &RoomPixels, light: usize, zone: usize, want: Expected) {
     let p = room.lights[light].pixels[zone];
-    let close = |a: f32, b: f32| (a - b).abs() < 1e-5;
+    let close = |a: f64, b: f64| (a - b).abs() < 1e-5;
     let (pos, u, h, angle, ring, col) = want;
     assert!(
         p.pos.iter().zip(pos).all(|(a, b)| close(*a, b)),
@@ -225,13 +230,20 @@ fn seeds_bounds_and_lights_without_a_place() {
         assert_eq!(p.seed as usize, i);
     }
     assert_eq!(r.lights[3].pixels[0].light, 3);
-    let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-5);
+    let close = |a: [f64; 3], b: [f64; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-5);
     assert!(close(r.bounds.lo, [0.5, 0.5, 0.0]));
     assert!(close(r.bounds.hi, [2.859_389_3, 3.4625, 1.083_333_3]));
     assert!(close(r.bounds.center, [1.679_694_6, 1.981_25, 0.541_666_7]));
     let json = serde_json::to_value(r.records()).unwrap_or_default();
     assert_eq!(json[44]["light"], "POINT");
     assert_eq!(json[44]["kind"], "point");
+}
+
+#[test]
+fn the_layout_orders_the_lights() {
+    let (stage, mut lights) = parts();
+    lights.reverse();
+    assert_eq!(RoomPixels::build(&stage, &lights), room());
 }
 
 #[test]

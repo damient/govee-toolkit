@@ -13,8 +13,8 @@ use crate::stage::fx::{Context, Event};
 /// the center of the room, and `cycle` of the scene.
 #[derive(Debug, Default)]
 pub(crate) struct Room {
-    centers: HashMap<String, [f32; 3]>,
-    center: [f32; 3],
+    centers: HashMap<String, [f64; 3]>,
+    center: [f64; 3],
     cycle: Vec<String>,
 }
 
@@ -33,7 +33,7 @@ impl Room {
 
     /// The point of `name`: a device id or `center`. Any other name is the
     /// center of the room.
-    fn point(&self, name: &str) -> [f32; 3] {
+    fn point(&self, name: &str) -> [f64; 3] {
         self.centers.get(name).copied().unwrap_or(self.center)
     }
 }
@@ -152,17 +152,26 @@ fn gap(lua: &Lua, gap: &Value) -> mlua::Result<f64> {
     if let Some(s) = number(gap) {
         return Ok(s);
     }
+    let fail = || mlua::Error::runtime("gap must be seconds, beat or bar");
     match gap {
         Value::Nil => Ok(0.0),
-        Value::String(s) if s.to_str()?.as_ref() == "beat" => Ok(period(lua) * 0.9),
-        Value::String(s) if s.to_str()?.as_ref() == "bar" => Ok(period(lua) * 3.6),
-        _ => Err(mlua::Error::runtime("gap must be seconds, beat or bar")),
+        Value::String(s) => match s.to_str()?.trim() {
+            "" => Ok(0.0),
+            "beat" => Ok(period(lua) * 0.9),
+            "bar" => Ok(period(lua) * 3.6),
+            text => text
+                .parse::<f64>()
+                .ok()
+                .filter(|x| x.is_finite())
+                .ok_or_else(fail),
+        },
+        _ => Err(fail()),
     }
 }
 
 /// The point of a `light` value. `cycle` and `nil` walk `cycle` of the scene
 /// with `n`, which counts from 0.
-fn origin(room: &Room, spec: &Value, n: i64) -> mlua::Result<[f32; 3]> {
+fn origin(room: &Room, spec: &Value, n: i64) -> mlua::Result<[f64; 3]> {
     let walk = |names: &[String]| {
         let len = i64::try_from(names.len()).unwrap_or(i64::MAX);
         usize::try_from(n.rem_euclid(len.max(1)))
@@ -183,9 +192,8 @@ fn origin(room: &Room, spec: &Value, n: i64) -> mlua::Result<[f32; 3]> {
         Value::Table(t) => {
             let mut p = [0.0; 3];
             for (i, c) in p.iter_mut().enumerate() {
-                #[allow(clippy::cast_possible_truncation)]
-                let x = number(&t.raw_get(i + 1)?).map(|x| x as f32);
-                *c = x.ok_or_else(|| mlua::Error::runtime("origin takes [x, y, z]"))?;
+                *c = number(&t.raw_get(i + 1)?)
+                    .ok_or_else(|| mlua::Error::runtime("origin takes [x, y, z]"))?;
             }
             Ok(p)
         }

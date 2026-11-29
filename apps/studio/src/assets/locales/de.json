@@ -258,6 +258,7 @@
   "stage.effect.none": "Importiere einen Effekt in der Bibliothek, um eine Ebene hinzuzufügen.",
   "stage.json.invalid": "Schreibe hier gültiges JSON.",
   "stage.color.palette": "Position in der Palette, 0 bis 1",
+  "stage.param.none": "Keine",
   "stage.layer.none": "Wähle einen Clip, um ihn zu bearbeiten. Doppelklicke auf eine Zeile, um einen hinzuzufügen.",
   "stage.layer.effect": "Effekt",
   "stage.layer.row": "Zeile",

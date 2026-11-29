@@ -44,11 +44,6 @@ fn default_zones(file: Option<&govee_toolkit::codec::Device>, pixels: usize) -> 
         .unwrap_or(pixels)
 }
 
-/// A bulb fades to a new color on its own. The player sends the color this
-/// long before a beat, so that the fade lands on the beat. An estimate:
-/// tune it on the lights.
-pub(crate) const BULB_LEAD: f64 = 0.25;
-
 /// The shortest gap between two colors that a bulb receives, in seconds.
 pub(crate) const BULB_GAP: f64 = 0.45;
 
@@ -117,7 +112,7 @@ pub(crate) trait Lights: Send + fmt::Debug {
     /// paints black.
     fn open(&mut self);
     /// Sends the frame at `t`, in seconds of the music. `beat` is the index
-    /// of a beat that comes within [`BULB_LEAD`], if any.
+    /// of a beat that comes within `bulbs.lead` of the scene, if any.
     fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>);
     /// Paints black, holds it, closes the streams, and puts each bulb back.
     fn stop(&mut self);

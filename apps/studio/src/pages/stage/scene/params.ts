@@ -33,17 +33,31 @@ export function select(options: [string, string][], value: string, set: (value: 
   return node;
 }
 
-export function number(value: number, set: (value: number) => void, spec: { min?: number; max?: number; step?: number }): HTMLInputElement {
+/** `unset` makes the field optional: an empty field is the unset value, and `value` `null` shows it. */
+export function number(value: number | null, set: (value: number) => void, spec: { min?: number; max?: number; step?: number }, unset?: () => void): HTMLInputElement {
   const input = element("input", "stage-input");
   input.type = "number";
   if (spec.min !== undefined) input.min = String(spec.min);
   if (spec.max !== undefined) input.max = String(spec.max);
   input.step = String(spec.step ?? "any");
-  input.value = String(value);
+  input.value = value === null ? "" : String(value);
+  if (unset) input.placeholder = t("stage.param.none");
   input.addEventListener("input", () => {
     const v = Number(input.value);
+    if (input.value === "" && unset) unset();
     if (input.value === "" || !Number.isFinite(v)) return;
     set(v);
+  });
+  return input;
+}
+
+function line(value: unknown, set: Set): HTMLInputElement {
+  const input = element("input", "stage-input");
+  input.type = "text";
+  input.spellcheck = false;
+  input.value = typeof value === "string" ? value : "";
+  input.addEventListener("change", () => {
+    set(input.value);
   });
   return input;
 }
@@ -125,28 +139,43 @@ const pairs = (keys: string[]): [string, string][] => keys.map((key) => [key, ke
 
 /** The control of `param`, with `value` in it. A value of another shape than the control shows as JSON. */
 export function control(param: Param, value: unknown, set: Set, choices: Choices): HTMLElement {
+  const optional = param.optional === true;
+  const unset = (): void => {
+    set(null);
+  };
+  // The first choice of an optional select is the unset value, `null`.
+  const shown = typeof value === "string" ? value : JSON.stringify(value);
+  const choose = (options: [string, string][]): HTMLSelectElement =>
+    optional
+      ? select([["", t("stage.param.none")], ...options], value === null ? "" : shown, (next) => {
+        set(next === "" ? null : next);
+      })
+      : select(options, shown, set);
+  const named = typeof value === "string" || (optional && value === null);
   switch (param.type) {
     case "number":
     case "integer":
-      return number(typeof value === "number" ? value : 0, set, {
+      return number(typeof value === "number" ? value : optional ? null : 0, set, {
         ...(param.min === undefined ? {} : { min: param.min }),
         ...(param.max === undefined ? {} : { max: param.max }),
         step: param.step ?? (param.type === "integer" ? 1 : 0.01),
-      });
+      }, optional ? unset : undefined);
     case "bool":
       return toggle(value === true, set);
     case "enum":
-      return select(pairs(param.options ?? []), String(value), set);
+      return choose(pairs(param.options ?? []));
     case "color":
       return color(value, set);
     case "band":
-      return select(pairs(choices.bands), String(value), set);
+      return choose(pairs(choices.bands));
     case "event":
-      return typeof value === "string" ? select(pairs(["beat", "bar", ...choices.events]), value, set) : json(value, set);
+      return named ? choose(pairs(["beat", "bar", ...choices.events])) : json(value, set);
     case "light":
-      return typeof value === "string" ? select([["center", "center"], ["cycle", "cycle"], ...choices.lights], value, set) : json(value, set);
+      return named ? choose([["center", "center"], ["cycle", "cycle"], ...choices.lights]) : json(value, set);
     case "vector":
       return vector(value, set);
+    case "text":
+      return line(value, set);
     default:
       return json(value, set);
   }

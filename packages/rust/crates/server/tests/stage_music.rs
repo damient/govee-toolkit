@@ -15,6 +15,7 @@ fn close(a: f32, b: f64) -> bool {
 
 fn grid(g: Grid, index: i32, phase: f64, total: f64) {
     assert_eq!(g.index, index);
+    let close = |a: f64, b: f64| (a - b).abs() < 1e-9;
     assert!(close(g.phase, phase) && close(g.total, total), "{g:?}");
 }
 

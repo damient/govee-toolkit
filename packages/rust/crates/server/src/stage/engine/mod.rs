@@ -12,7 +12,7 @@ use math::{Timeline, blend, envelope, step, to_byte};
 use serde::Serialize;
 
 use crate::stage::fx::{Context, FrameState, Kind, LightInfo, Pixel};
-use crate::stage::host::Modules;
+use crate::stage::host::{FxError, Modules};
 use crate::stage::music::Music;
 use crate::stage::room::RoomPixels;
 use crate::stage::scene::{Master, Scene};
@@ -120,21 +120,21 @@ impl Derived {
         };
         for l in &room.lights {
             let set = scene.lights.get(&l.device).cloned().unwrap_or_default();
-            let mut center = [0.0f32; 3];
+            let mut center = [0.0f64; 3];
             for p in &l.pixels {
                 for (c, x) in center.iter_mut().zip(p.pos) {
                     *c += x;
                 }
             }
             #[allow(clippy::cast_precision_loss)]
-            let n = l.pixels.len().max(1) as f32;
+            let n = l.pixels.len().max(1) as f64;
             center = center.map(|c| c / n);
             // A lamp is small against the room: a wave crosses it in one
             // frame and reads as a flash. `zoom` spreads its pixels about
             // its center for the effects.
-            let zoom =
-                set.zoom
-                    .unwrap_or(if l.kind == Kind::Lamp { 5.0 } else { 1.0 }) as f32;
+            let zoom = set
+                .zoom
+                .unwrap_or(if l.kind == Kind::Lamp { 5.0 } else { 1.0 });
             let gain = (set.gain.unwrap_or(1.0) * master.gain) as f32;
             let tc = (
                 set.attack.unwrap_or(master.attack),
@@ -323,7 +323,11 @@ impl Engine {
                 .unwrap_or(&self.d.palette)
                 .state(t, &mut self.state.palette);
             match fx.frame(&self.state, &mut l.out) {
-                Ok(alpha) => o *= alpha,
+                Ok(alpha) => {
+                    l.overruns <<= 1;
+                    o *= alpha;
+                }
+                Err(FxError::Budget) if l.skip_overrun() => continue,
                 Err(e) => {
                     l.stop(&e);
                     continue;

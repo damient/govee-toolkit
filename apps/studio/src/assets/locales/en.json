@@ -258,6 +258,7 @@
   "stage.effect.none": "Import an effect in the Library to add a layer.",
   "stage.json.invalid": "Write valid JSON here.",
   "stage.color.palette": "Position in the palette, 0 to 1",
+  "stage.param.none": "None",
   "stage.layer.none": "Select a clip to edit it. Double-click a row to add one.",
   "stage.layer.effect": "Effect",
   "stage.layer.row": "Row",

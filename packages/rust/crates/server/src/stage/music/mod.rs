@@ -203,8 +203,8 @@ impl Music {
             let total = (t - first) / p;
             return Grid {
                 index: -1,
-                phase: (total + 1.0) as f32,
-                total: total as f32,
+                phase: total + 1.0,
+                total,
             };
         };
         let at = xs.get(i).copied().unwrap_or(0.0);
@@ -212,8 +212,8 @@ impl Music {
         let phase = (t - at) / (next - at);
         Grid {
             index: i32::try_from(i).unwrap_or(i32::MAX),
-            phase: phase.min(1.0) as f32,
-            total: (i as f64 + phase) as f32,
+            phase: phase.min(1.0),
+            total: i as f64 + phase,
         }
     }
 

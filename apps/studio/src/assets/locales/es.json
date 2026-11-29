@@ -258,6 +258,7 @@
   "stage.effect.none": "Importa un efecto en la Biblioteca para añadir una capa.",
   "stage.json.invalid": "Escribe aquí un JSON válido.",
   "stage.color.palette": "Posición en la paleta, de 0 a 1",
+  "stage.param.none": "Ninguno",
   "stage.layer.none": "Selecciona un clip para editarlo. Haz doble clic en una fila para añadir uno.",
   "stage.layer.effect": "Efecto",
   "stage.layer.row": "Fila",

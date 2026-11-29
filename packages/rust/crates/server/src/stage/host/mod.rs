@@ -15,7 +15,7 @@ pub(crate) use instance::{Fx, FxError};
 use mlua::{LuaSerdeExt, Table, Value};
 pub use params::resolve_params;
 
-use crate::stage::fx::Manifest;
+use crate::stage::fx::{Manifest, ParamType};
 
 /// The budgets of an effect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,9 +95,10 @@ impl EffectHost {
 fn manifest(lua: &mlua::Lua, module: &Table) -> Result<Manifest, LoadError> {
     let fail = |e: &dyn std::fmt::Display| LoadError::Manifest(e.to_string());
     let options = mlua::serde::de::Options::new().deny_unsupported_types(false);
-    let manifest: Manifest = lua
+    let mut manifest: Manifest = lua
         .from_value_with(Value::Table(module.clone()), options)
         .map_err(|e| fail(&e))?;
+    empty_lists(&mut manifest);
     manifest.check().map_err(|e| fail(&e))?;
     let effects: Table = module.get("effects").map_err(|e| fail(&e))?;
     for (i, effect) in manifest.effects.iter().enumerate() {
@@ -110,6 +111,17 @@ fn manifest(lua: &mlua::Lua, module: &Table) -> Result<Manifest, LoadError> {
         }
     }
     Ok(manifest)
+}
+
+/// Luau has one table type, so `default = {}` reads as an empty JSON object.
+/// For a type that takes a list, it is the empty list.
+fn empty_lists(manifest: &mut Manifest) {
+    let params = manifest.effects.iter_mut().flat_map(|e| &mut e.params);
+    for p in params.filter(|p| matches!(p.ty, ParamType::Colors | ParamType::Times)) {
+        if p.default.as_object().is_some_and(serde_json::Map::is_empty) {
+            p.default = serde_json::Value::Array(Vec::new());
+        }
+    }
 }
 
 /// A compiled script and its checked manifest.

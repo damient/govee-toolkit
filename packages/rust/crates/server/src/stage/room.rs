@@ -37,7 +37,7 @@ pub struct DeviceFacts {
     pub zone_0_end: Option<String>,
 }
 
-/// A light of the room, in the order of `rooms.json`.
+/// A light of the room, as `rooms.json` lists it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RoomLight {
     /// The device id.
@@ -62,7 +62,7 @@ pub struct LightPixels {
 /// The pixels of a room.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct RoomPixels {
-    /// The placed lights, in the order of the room.
+    /// The placed lights, in the order of the placements of the layout.
     pub lights: Vec<LightPixels>,
     /// The box around every pixel.
     pub bounds: Bounds,
@@ -72,13 +72,13 @@ pub struct RoomPixels {
 #[derive(Debug, Clone, Serialize)]
 pub struct PixelRecord<'a> {
     /// Metres.
-    pub pos: [f32; 3],
+    pub pos: [f64; 3],
     /// 0 to 1 along the fixture.
-    pub u: f32,
+    pub u: f64,
     /// 0 to 1 up a lamp.
-    pub h: f32,
+    pub h: f64,
     /// Radians about a lamp.
-    pub angle: f32,
+    pub angle: f64,
     /// The ring of a lamp.
     pub ring: u32,
     /// The column of a lamp, or the index along a strip.
@@ -92,14 +92,16 @@ pub struct PixelRecord<'a> {
 }
 
 impl RoomPixels {
-    /// Builds the pixels of the placed lights of `lights`. A light without a
-    /// placement in `stage` is "to place" and has no pixel.
+    /// Builds the pixels of the placed lights of `lights`, in the order of
+    /// the placements in `stage`. A light without a placement in `stage` is
+    /// "to place" and has no pixel. A placement of a device that is not in
+    /// `lights` has no pixel.
     #[must_use]
     pub fn build(stage: &Stage, lights: &[RoomLight]) -> Self {
         let mut out = Self::default();
         let mut seed = 0u32;
-        for light in lights {
-            let Some(place) = stage.lights.iter().find(|p| p.device == light.device) else {
+        for place in &stage.lights {
+            let Some(light) = lights.iter().find(|l| l.device == place.device) else {
                 continue;
             };
             let Some((kind, raw)) = pixels_of(place, &light.facts) else {
@@ -163,7 +165,7 @@ impl RoomPixels {
     }
 }
 
-/// A pixel before its light and seed are known, in `f64`.
+/// A pixel before its light and seed are known.
 struct Raw {
     pos: [f64; 3],
     u: f64,
@@ -174,13 +176,12 @@ struct Raw {
 }
 
 impl Raw {
-    #[allow(clippy::cast_possible_truncation)]
     fn into_pixel(self, kind: Kind, light: u32, seed: u32) -> Pixel {
         Pixel {
-            pos: self.pos.map(|x| x as f32),
-            u: self.u as f32,
-            h: self.h as f32,
-            angle: self.angle as f32,
+            pos: self.pos,
+            u: self.u,
+            h: self.h,
+            angle: self.angle,
             ring: self.ring,
             col: self.col,
             kind,
@@ -332,9 +333,9 @@ fn strip(points: &[[f64; 3]], n: u32) -> Vec<Raw> {
         .collect()
 }
 
-fn bounds(points: impl Iterator<Item = [f32; 3]>) -> Bounds {
-    let mut lo = [f32::INFINITY; 3];
-    let mut hi = [f32::NEG_INFINITY; 3];
+fn bounds(points: impl Iterator<Item = [f64; 3]>) -> Bounds {
+    let mut lo = [f64::INFINITY; 3];
+    let mut hi = [f64::NEG_INFINITY; 3];
     let mut any = false;
     for p in points {
         any = true;

@@ -8,13 +8,13 @@ use super::manifest::{Band, Kind};
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Pixel {
     /// The position in metres, after the `zoom` of its light.
-    pub pos: [f32; 3],
+    pub pos: [f64; 3],
     /// 0 to 1 along the fixture.
-    pub u: f32,
+    pub u: f64,
     /// 0 to 1 up a lamp, 0.5 for other kinds.
-    pub h: f32,
+    pub h: f64,
     /// Radians about a lamp, from `facing`.
-    pub angle: f32,
+    pub angle: f64,
     /// The ring of a lamp, 0 at the bottom.
     pub ring: u32,
     /// The column of a lamp, or the index along a strip.
@@ -46,9 +46,9 @@ pub struct Grid {
     /// The index of the last mark at or before the time, -1 before the first.
     pub index: i32,
     /// 0 to 1 from that mark to the next.
-    pub phase: f32,
+    pub phase: f64,
     /// `index + phase`.
-    pub total: f32,
+    pub total: f64,
 }
 
 /// The palette at one time: the stops of the current and of the previous
