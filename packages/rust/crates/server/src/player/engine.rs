@@ -6,10 +6,10 @@ use std::fmt;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use govee_toolkit_stage::{Modules, Music, RoomPixels, Scene};
 use serde::{Deserialize, Serialize};
 
 use super::lights::LightPlan;
+use crate::stage::{Modules, Music, RoomPixels, Scene};
 
 /// What `load` reads before it gives the engine a track and a scene.
 #[derive(Debug, Clone)]

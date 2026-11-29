@@ -1,4 +1,4 @@
-# An effect module built against the guest SDK. `tests/sdk.rs` builds it for
+# An effect module built against the guest SDK. `tests/stage_sdk.rs` of the server builds it for
 # `wasm32-unknown-unknown` and runs it in the host. It is its own workspace,
 # so that the workspace of the repository does not build it natively.
 [package]
@@ -11,7 +11,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-govee-toolkit-stage-fx = { path = "../../../stage-fx" }
+govee-toolkit-stage-fx = { path = "../../../../stage-fx" }
 
 [profile.release]
 opt-level = "s"

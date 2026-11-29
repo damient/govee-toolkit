@@ -3,11 +3,12 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
+#[path = "stage/common.rs"]
 mod common;
 
-use govee_toolkit_stage::fx::Band;
-use govee_toolkit_stage::fx::abi::{FrameState, Grid};
-use govee_toolkit_stage::{Music, MusicData};
+use govee_toolkit_server::stage::fx::Band;
+use govee_toolkit_server::stage::fx::abi::{FrameState, Grid};
+use govee_toolkit_server::stage::{Music, MusicData};
 
 fn close(a: f32, b: f64) -> bool {
     (f64::from(a) - b).abs() < 1e-5

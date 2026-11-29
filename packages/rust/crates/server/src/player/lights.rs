@@ -6,12 +6,12 @@ use std::fmt;
 
 use govee_toolkit::DeviceId;
 use govee_toolkit::stream::Rate;
-use govee_toolkit_stage::fx::Kind;
-use govee_toolkit_stage::{Output, RoomPixels, Scene, Zones};
 
 use super::engine::Fault;
 use crate::devices::MODE;
 use crate::facts;
+use crate::stage::fx::Kind;
+use crate::stage::{Output, RoomPixels, Scene, Zones};
 
 /// The rate of a stream when the scene gives none, in hertz.
 const RATE_HZ: f64 = 30.0;

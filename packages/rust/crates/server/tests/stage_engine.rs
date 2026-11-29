@@ -6,13 +6,14 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
+#[path = "stage/common.rs"]
 mod common;
 
-use govee_toolkit_stage::fx::abi::PaletteState;
-use govee_toolkit_stage::math::{Timeline, blend, envelope, step, to_byte};
-use govee_toolkit_stage::{Blend, Engine, Fade, PaletteEntry};
+use govee_toolkit_server::stage::fx::abi::PaletteState;
+use govee_toolkit_server::stage::math::{Timeline, blend, envelope, step, to_byte};
+use govee_toolkit_server::stage::{Blend, Engine, Fade, PaletteEntry};
 
-const EXPECTED: &str = include_str!("data/expected.json");
+const EXPECTED: &str = include_str!("stage/data/expected.json");
 
 #[test]
 fn frames_match_the_proof_of_concept() {

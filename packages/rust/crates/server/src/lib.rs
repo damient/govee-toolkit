@@ -23,6 +23,7 @@ mod reset;
 mod rooms;
 mod settings;
 mod share;
+pub mod stage;
 mod stages;
 mod storage;
 mod store;

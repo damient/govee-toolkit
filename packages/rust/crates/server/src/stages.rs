@@ -8,10 +8,10 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
-use govee_toolkit_stage::{RoomPixels, Stage, StagesFile};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+use crate::stage::{RoomPixels, Stage, StagesFile};
 use crate::store::{Checked, JsonStore};
 use crate::work::Folder;
 use crate::{events, facts, refuse, rooms, storage};

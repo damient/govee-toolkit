@@ -5,13 +5,13 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::Duration;
 
-use govee_toolkit_stage::Scene;
 use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::sync::broadcast;
 use tokio::task::JoinHandle;
 
 use crate::events::Events;
+use crate::stage::Scene;
 
 mod audio;
 #[cfg(feature = "audio")]

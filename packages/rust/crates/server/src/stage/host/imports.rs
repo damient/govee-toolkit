@@ -15,7 +15,7 @@ fn answer<T>(
     caller: &mut Caller<'_, HostState>,
     (name, name_len, out, cap): (u32, u32, u32, u32),
     size: usize,
-    query: impl FnOnce(&crate::music::Music, &str, &mut Vec<T>),
+    query: impl FnOnce(&crate::stage::music::Music, &str, &mut Vec<T>),
     encode: impl Fn(&T, &mut Vec<u8>),
 ) -> Result<u32, Error> {
     let Some(Extern::Memory(memory)) = caller.get_export("memory") else {

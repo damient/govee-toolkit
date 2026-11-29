@@ -9,10 +9,10 @@ use axum::http::{Request, StatusCode, header};
 use serde_json::Value;
 use support::{app, call, folder, raw};
 
-/// The test module of `crates/stage`, as text: the host reads WAT too. Its
+/// The test module of the `stage` tests, as text: the host reads WAT too. Its
 /// module id is `test`.
 fn module() -> Vec<u8> {
-    include_bytes!("../../stage/tests/data/effects.wat").to_vec()
+    include_bytes!("stage/data/effects.wat").to_vec()
 }
 
 fn post(uri: &str, body: Vec<u8>) -> Request<Body> {

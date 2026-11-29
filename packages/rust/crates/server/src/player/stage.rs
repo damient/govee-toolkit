@@ -1,11 +1,9 @@
-//! The session that plays a scene: the engine of `crates/stage` renders,
+//! The session that plays a scene: the `stage` module renders,
 //! the clock of the audio leads, and the lights follow.
 
 use std::fmt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-
-use govee_toolkit_stage::{Engine as Renderer, FaultKind, Music, Scene};
 
 use super::audio::Clock;
 #[cfg(not(feature = "audio"))]
@@ -14,6 +12,7 @@ use super::engine::{Engine, Fault, Frame, Load, Output, Refusal, Session};
 use super::lan::Lan;
 use super::lights::{BULB_LEAD, LightPlan, Lights};
 use crate::devices::Sdk;
+use crate::stage::{Engine as Renderer, FaultKind, Music, Scene};
 
 /// Black holds this long after the lights open, before the audio starts:
 /// the streams arm and the lights power on meanwhile. An estimate: tune it
@@ -99,7 +98,7 @@ struct Playing {
     pending: Vec<Fault>,
     /// The layer faults that the state carries already.
     reported: Vec<(String, FaultKind)>,
-    beats: Vec<govee_toolkit_stage::fx::Event>,
+    beats: Vec<crate::stage::fx::Event>,
 }
 
 impl Playing {

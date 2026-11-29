@@ -9,7 +9,7 @@ use std::f64::consts::TAU;
 use govee_toolkit_stage_fx::{Bounds, Kind, Pixel};
 use serde::{Deserialize, Serialize};
 
-use crate::files::{Placement, Stage};
+use crate::stage::files::{Placement, Stage};
 
 /// The lamp size: an estimate, in no device file. Only the look of a spatial
 /// effect across a lamp depends on it.

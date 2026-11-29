@@ -13,10 +13,10 @@ use layer::LayerRt;
 use math::{Timeline, blend, envelope, step, to_byte};
 use serde::Serialize;
 
-use crate::host::Modules;
-use crate::music::Music;
-use crate::room::RoomPixels;
-use crate::scene::{Master, Scene};
+use crate::stage::host::Modules;
+use crate::stage::music::Music;
+use crate::stage::room::RoomPixels;
+use crate::stage::scene::{Master, Scene};
 
 /// The time step of the first frame, and of the first frame after a seek.
 const FIRST_DT: f64 = 1.0 / 60.0;

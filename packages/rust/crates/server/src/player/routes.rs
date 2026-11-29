@@ -8,7 +8,6 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
-use govee_toolkit_stage::{RoomPixels, Scene};
 use serde::Deserialize;
 
 use super::engine::{Load, Refusal};
@@ -17,6 +16,7 @@ use super::{Loaded, OutputChange, Player, Refused};
 use crate::events::client;
 use crate::library::tracks::music_of;
 use crate::library::{Failure, Library, SCENE_MAX, blocking};
+use crate::stage::{RoomPixels, Scene};
 use crate::{facts, refuse, rooms, stages};
 
 /// What `load` reads.

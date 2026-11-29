@@ -11,7 +11,6 @@ use axum::extract::multipart::Field;
 use axum::extract::{Multipart, Path, Request, State};
 use axum::http::{StatusCode, header};
 use axum::response::IntoResponse;
-use govee_toolkit_stage::{Music, MusicData, Scene, Track};
 use serde_json::json;
 use tokio::io::AsyncWriteExt;
 use tower::ServiceExt;
@@ -19,10 +18,8 @@ use tower_http::services::ServeFile;
 
 use super::{Answer, Failure, Library, blocking, json_file};
 use crate::events;
+use crate::stage::{AUDIO_EXTENSIONS, Music, MusicData, Scene, Track};
 use crate::work::{slug, unique};
-
-/// The audio formats that the player decodes.
-const AUDIO: &[&str] = &["mp3", "wav", "flac", "ogg", "m4a"];
 
 /// Checks `music.json` and answers its duration.
 pub(crate) fn music_of(bytes: &[u8]) -> Result<Music, String> {
@@ -64,8 +61,13 @@ async fn save_audio(field: &mut Field<'_>, dir: &FsPath) -> Result<(String, Stri
         .extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase)
-        .filter(|e| AUDIO.contains(&e.as_str()))
-        .ok_or_else(|| invalid(format!("the audio must be one of {}", AUDIO.join(", "))))?;
+        .filter(|e| AUDIO_EXTENSIONS.contains(&e.as_str()))
+        .ok_or_else(|| {
+            invalid(format!(
+                "the audio must be one of {}",
+                AUDIO_EXTENSIONS.join(", ")
+            ))
+        })?;
     let stem = path
         .file_stem()
         .and_then(|s| s.to_str())

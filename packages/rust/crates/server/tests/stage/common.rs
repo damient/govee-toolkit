@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use govee_toolkit_stage::{
+use govee_toolkit_server::stage::{
     DeviceFacts, EffectHost, Modules, Music, Placement, RoomLight, RoomPixels, Scene, Stage,
 };
 
-pub(crate) const WAT: &str = include_str!("../data/effects.wat");
-pub(crate) const MUSIC: &str = include_str!("../data/music.json");
-pub(crate) const SCENE: &str = include_str!("../data/scene.json");
+pub(crate) const WAT: &str = include_str!("data/effects.wat");
+pub(crate) const MUSIC: &str = include_str!("data/music.json");
+pub(crate) const SCENE: &str = include_str!("data/scene.json");
 
 pub(crate) fn music() -> Arc<Music> {
     Arc::new(Music::new(serde_json::from_str(MUSIC).unwrap()).unwrap())

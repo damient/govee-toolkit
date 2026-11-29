@@ -7,9 +7,9 @@ use std::sync::OnceLock;
 
 use govee_toolkit::codec::Geometry;
 use govee_toolkit::{Catalog, DeviceId};
-use govee_toolkit_stage::{DeviceFacts, RoomLight};
 use serde_json::Value;
 
+use crate::stage::{DeviceFacts, RoomLight};
 use crate::storage::Storage;
 
 fn catalog() -> Option<&'static Catalog> {

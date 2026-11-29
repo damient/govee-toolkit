@@ -3,7 +3,7 @@
 use govee_toolkit_stage_fx::abi::PaletteState;
 use govee_toolkit_stage_fx::{Rgb, hex};
 
-use crate::scene::{Blend, Fade, PaletteEntry};
+use crate::stage::scene::{Blend, Fade, PaletteEntry};
 
 /// The opacity of a layer at `t` from its span, its fades and its opacity.
 /// `to` is `None` for a layer that lasts to the end.

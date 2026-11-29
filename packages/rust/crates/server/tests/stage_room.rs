@@ -3,8 +3,8 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
-use govee_toolkit_stage::fx::Kind;
-use govee_toolkit_stage::{DeviceFacts, Placement, RoomLight, RoomPixels, Stage};
+use govee_toolkit_server::stage::fx::Kind;
+use govee_toolkit_server::stage::{DeviceFacts, Placement, RoomLight, RoomPixels, Stage};
 
 fn facts(native: u32) -> DeviceFacts {
     DeviceFacts {

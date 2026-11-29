@@ -3,9 +3,10 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
+#[path = "stage/common.rs"]
 mod common;
 
-use govee_toolkit_stage::{EffectHost, Engine, FaultKind, Layer, Limits, LoadError, Scene};
+use govee_toolkit_server::stage::{EffectHost, Engine, FaultKind, Layer, Limits, LoadError, Scene};
 use serde_json::json;
 
 fn layer(id: &str, effect: &str) -> Layer {
@@ -53,7 +54,7 @@ fn each_fault_stops_its_layer_alone() {
         frame_fuel: 100_000,
         ..Limits::default()
     };
-    let mut modules = govee_toolkit_stage::Modules::new();
+    let mut modules = govee_toolkit_server::stage::Modules::new();
     modules.insert(
         EffectHost::new(limits)
             .load(common::WAT.as_bytes())
@@ -177,7 +178,7 @@ fn the_server_can_move_an_engine_to_a_thread() {
     fn send<T: Send>() {}
     fn shared<T: Send + Sync>() {}
     send::<Engine>();
-    shared::<govee_toolkit_stage::Modules>();
+    shared::<govee_toolkit_server::stage::Modules>();
     shared::<EffectHost>();
-    shared::<govee_toolkit_stage::Music>();
+    shared::<govee_toolkit_server::stage::Music>();
 }

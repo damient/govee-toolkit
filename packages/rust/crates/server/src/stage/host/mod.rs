@@ -14,7 +14,7 @@ pub(crate) use instance::{Fx, FxError};
 pub use params::resolve_params;
 use wasmi::{Config, Engine as Wasm, Linker, Module, Store};
 
-use crate::music::Music;
+use crate::stage::music::Music;
 
 /// The budgets of an effect.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

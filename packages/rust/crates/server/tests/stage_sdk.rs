@@ -1,4 +1,4 @@
-//! The guest SDK end to end: `tests/effect` builds against
+//! The guest SDK end to end: `tests/stage/effect` builds against
 //! `govee-toolkit-stage-fx` for `wasm32-unknown-unknown`, and the host runs
 //! it. Without that target the test says so and passes:
 //! `rustup target add wasm32-unknown-unknown` turns it on.
@@ -10,13 +10,14 @@
     clippy::print_stderr
 )]
 
+#[path = "stage/common.rs"]
 mod common;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use govee_toolkit_stage::math::to_byte;
-use govee_toolkit_stage::{EffectHost, Engine, FaultKind, Layer, Modules, Scene};
+use govee_toolkit_server::stage::math::to_byte;
+use govee_toolkit_server::stage::{EffectHost, Engine, FaultKind, Layer, Modules, Scene};
 use serde_json::json;
 
 const TARGET: &str = "wasm32-unknown-unknown";
@@ -31,7 +32,7 @@ fn build() -> Option<Vec<u8>> {
         eprintln!("skipped: the {TARGET} target is not installed");
         return None;
     }
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/effect/Cargo.toml");
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/stage/effect/Cargo.toml");
     let target = Path::new(env!("CARGO_TARGET_TMPDIR")).join("stage-effect");
     let status = Command::new(env!("CARGO"))
         .args([

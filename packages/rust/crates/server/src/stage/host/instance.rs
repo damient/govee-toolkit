@@ -8,7 +8,7 @@ use govee_toolkit_stage_fx::abi::unpack;
 use wasmi::{Instance, Memory, Store, TrapCode, TypedFunc};
 
 use super::{EffectModule, HostState};
-use crate::music::Music;
+use crate::stage::music::Music;
 
 /// Why an instance stopped.
 #[derive(Debug, Clone, PartialEq, Eq)]

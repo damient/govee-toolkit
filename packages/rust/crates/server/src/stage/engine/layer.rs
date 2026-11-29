@@ -7,9 +7,9 @@ use govee_toolkit_stage_fx::{Context, Pixel, Span};
 
 use super::math::Timeline;
 use super::{Fault, FaultKind};
-use crate::host::{EffectModule, Fx, FxError, Modules, resolve_params};
-use crate::music::Music;
-use crate::scene::{Layer, LayerPalette};
+use crate::stage::host::{EffectModule, Fx, FxError, Modules, resolve_params};
+use crate::stage::music::Music;
+use crate::stage::scene::{Layer, LayerPalette};
 
 /// What the creation of an effect needs. Two layers with equal requests get
 /// equal effects, so a live edit that keeps the request keeps the instance.

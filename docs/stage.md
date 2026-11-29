@@ -23,15 +23,18 @@ apps/studio  Library page, Stage page (Layout, Scene)
      │  HTTP + WebSocket
 crates/server  work folder, /api/stages, /api/library, /api/player
      │          plays the audio, drives the streams over lan
-crates/stage   scene model, room pixels, music data, compositing, effect host
-     │          (wasmi). No I/O: the server gives it bytes and times.
+     │          src/stage/: scene model, room pixels, music data,
+     │          compositing, effect host (wasmi). No I/O: the routes give
+     │          it bytes and times.
 crates/stage-fx  the guest SDK: an effect crate compiles to wasm32 with it
 ```
 
-`crates/stage` is a library with `publish = false` until its API is stable.
-`crates/stage-fx` is published as `govee-toolkit-stage-fx`, because an effect
-author builds against it outside the repository. Neither crate holds protocol
-logic. The server sends frames through `SegmentStream` and the facade of
+The scene engine is the `stage` module of `crates/server`, and its API is
+not stable. `crates/stage-fx` is published as `govee-toolkit-stage-fx`. An
+effect author builds against it outside the repository, and the effect
+modules go in the work folder, never in the repository. The server crate
+cannot be that SDK: it does not compile to `wasm32`. Neither crate holds
+protocol logic. The server sends frames through `SegmentStream` and the facade of
 `govee-toolkit`.
 
 The server decodes mp3, wav, flac, ogg and m4a with `symphonia`. It carries
@@ -110,7 +113,7 @@ of its chain, 25 cm apart, and the first joint is segment 1.
 
 ### Pixels
 
-`crates/stage` turns a layout into pixels, one per zone that the device
+The `stage` module turns a layout into pixels, one per zone that the device
 streams. Each pixel has `pos` (metres), `u` (0 to 1 along the fixture), `h`
 (0 to 1 up a lamp), `angle` (radians about a lamp), `ring`, `col`, `kind`,
 `light` (the device id) and `seed` (its index in the room).
@@ -220,7 +223,7 @@ renders nothing.
 
 ### Render
 
-For each frame at time `t`, `crates/stage`:
+For each frame at time `t`, the `stage` module:
 
 1. Computes the envelope of each layer from `from`, `to`, `fade` and
    `opacity`, then applies `mod` and `duck`.

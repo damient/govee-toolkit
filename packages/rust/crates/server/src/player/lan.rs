@@ -7,11 +7,11 @@ use std::time::Duration;
 use futures_util::future::join_all;
 use govee_toolkit::stream::{Resolution, SegmentStream, StreamOptions};
 use govee_toolkit::{DeviceId, Filter, Govee, Verb};
-use govee_toolkit_stage::Output;
 
 use super::engine::Fault;
 use super::lights::{LightPlan, Lights, Pacer, resample};
 use crate::devices::{MODE, Sdk};
+use crate::stage::Output;
 
 /// How long black holds before the streams close.
 const HOLD: Duration = Duration::from_millis(200);

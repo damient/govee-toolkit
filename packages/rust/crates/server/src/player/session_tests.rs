@@ -5,13 +5,13 @@
 use std::sync::{Arc, Mutex};
 
 use govee_toolkit::DeviceId;
-use govee_toolkit_stage::{Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
 use serde_json::json;
 
 use super::audio::Clock;
 use super::engine::{Engine, Fault, Load, Output};
 use super::lights::{LightPlan, Lights, plans};
 use super::stage::{Outputs, Stage as StageEngine};
+use crate::stage::{Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
 
 type Log = Arc<Mutex<Vec<String>>>;
 
@@ -103,7 +103,7 @@ fn load(offset_ms: f64) -> Load {
     let stage: Stage = serde_json::from_value(json!({ "room": "r", "size": [4, 4, 3],
         "lights": [{ "device": "AA", "position": [1, 1, 1] }] }))
     .unwrap();
-    let lights = [govee_toolkit_stage::RoomLight {
+    let lights = [crate::stage::RoomLight {
         device: "AA".to_owned(),
         ..Default::default()
     }];

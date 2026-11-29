@@ -974,18 +974,20 @@ dependencies = [
  "dirs",
  "futures-util",
  "govee-toolkit",
- "govee-toolkit-stage",
+ "govee-toolkit-stage-fx",
  "http-body-util",
  "mime_guess",
  "rodio",
  "serde",
  "serde_json",
  "serde_norway",
+ "thiserror 2.0.21",
  "tokio",
  "tokio-tungstenite",
  "tower",
  "tower-http 0.7.1",
  "trash",
+ "wasmi",
 ]
 
 [[package]]
@@ -999,17 +1001,6 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
-]
-
-[[package]]
-name = "govee-toolkit-stage"
-version = "0.1.0"
-dependencies = [
- "govee-toolkit-stage-fx",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "wasmi",
 ]
 
 [[package]]

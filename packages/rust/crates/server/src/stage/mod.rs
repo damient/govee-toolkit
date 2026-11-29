@@ -1,7 +1,7 @@
 //! The scene engine of Stage. `docs/stage.md` is the contract.
 //!
-//! The crate does no I/O: the server gives it the bytes of the files and the
-//! times, and sends the frames.
+//! The module does no I/O: the routes give it the bytes of the files and the
+//! times, and the player sends the frames. Its API is not stable.
 //!
 //! - [`Scene`], [`Track`], [`StagesFile`] and [`MusicData`] are the files, with
 //!   their checks.
