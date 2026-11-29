@@ -262,7 +262,6 @@ export class HomeCard {
     this.dismiss = faultToast(failure, this.name);
   }
 
-  /** Close the error toast of this light: a change went through. */
   clear(): void {
     this.dismiss?.();
     this.dismiss = null;

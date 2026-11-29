@@ -46,8 +46,6 @@ fn spawn_open(url: &str) {
     }
 }
 
-/// The page of System Settings that the welcome of Studio opens. The main window
-/// opens this address and no other one outside of `http`.
 const LOCAL_NETWORK: &str =
     "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork";
 
@@ -114,8 +112,6 @@ fn main() {
     app.run(on_event);
 }
 
-/// On macOS, a close hides the main window, and the app stays in the menu bar
-/// and in the Dock. A click on the Dock icon shows the window again.
 #[cfg(target_os = "macos")]
 fn on_event(app: &tauri::AppHandle, event: RunEvent) {
     match event {

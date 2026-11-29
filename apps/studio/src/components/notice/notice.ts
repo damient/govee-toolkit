@@ -8,7 +8,7 @@ export interface Notice {
   icon: string;
   title: string;
   body?: string;
-  /** Its technical text goes under "More details", below the body. */
+  /** Its technical text goes under "More details". */
   failure?: unknown;
   /** A short label over the title, such as "Coming soon". */
   badge?: string;

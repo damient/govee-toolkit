@@ -132,9 +132,9 @@ impl Transport {
         Ok(())
     }
 
-    /// On macOS, a socket that sent before the user gave the local network
-    /// access can keep the refusal. Release it, so that the next scan, command
-    /// or status request binds a new one.
+    /// On macOS, a socket that sent before the local network access was given
+    /// can keep the refusal. Close it, so that the next request binds a new
+    /// one.
     async fn release_if_refused<T>(&self, result: Result<T>) -> Result<T> {
         if let Err(error) = &result
             && error.refused_by_the_system()

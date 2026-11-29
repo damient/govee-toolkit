@@ -20,7 +20,6 @@ interface Action {
   run(): void;
 }
 
-/** What a step shows: the content, the main button, and a second action in the bar. */
 interface View {
   body: HTMLElement[];
   next?: Action;
@@ -29,8 +28,7 @@ interface View {
   skip?: Action;
 }
 
-/** `open` is the address of the settings page that changes the answer. */
-/** `answer` shows while the dialog of the system is open. */
+/** `answer` shows while the dialog of the system is open. `open` is the settings page that changes the answer. */
 type System = { ask: Key; answer: Key; fix: Key; open?: { label: Key; url: string } };
 
 /** The desktop app opens this page in System Settings: `main.rs` lets the address through. */
@@ -131,7 +129,6 @@ class Flow {
       actions.append(button("button primary", view.next, true));
       content.append(actions);
     }
-    // The second action stays in the bar, less visible than the main one.
     this.skipAction = view.skip;
     // Hidden, not removed: the bar keeps its height from one step to the next.
     this.skip.classList.toggle("off", view.skip === undefined);
@@ -250,11 +247,7 @@ function stepsFor(os: System | null): ((flow: Flow) => void)[] {
   ];
 }
 
-/**
- * Cover the shell with the welcome until the user goes on. In the desktop app,
- * a step starts the first scan, which makes the system ask for the network.
- * Answer the path to show next.
- */
+/** Cover the shell with the welcome until the user goes on. Answer the path to show next. */
 export function welcome(): Promise<string> {
   const screen = element("div", "welcome");
   screen.setAttribute("role", "dialog");

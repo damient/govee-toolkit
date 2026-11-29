@@ -94,8 +94,7 @@ jobs:
           fi
           npm run build -- --target "${{ matrix.target }}" \
             --bundles "${{ matrix.bundles }}"
-      # dmgbuild writes the layout of the .dmg window itself. Tauri lays it out
-      # through a Finder script, which CI skips and which can fail in silence.
+      # dmgbuild writes the window layout itself. The Finder script of Tauri can fail in silence.
       - name: Build the disk image
         if: runner.os == 'macOS'
         working-directory: apps/desktop

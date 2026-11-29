@@ -66,8 +66,7 @@ pub struct Options {
 }
 
 /// Studio is past its welcome: `POST /api/welcomed`. The desktop app waits
-/// for it before it shows the menu bar icon, so that the panel does not make
-/// macOS ask for the local network before the welcome does.
+/// for it before it shows the menu bar icon.
 #[derive(Debug, Clone, Default)]
 pub struct Welcomed(Arc<tokio::sync::watch::Sender<bool>>);
 

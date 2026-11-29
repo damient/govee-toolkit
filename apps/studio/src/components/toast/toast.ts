@@ -6,17 +6,12 @@ import { element } from "../../core/dom.ts";
 
 export type Toast = Omit<Alert, "actions">;
 
-/** An error stays until the user closes it. */
 const STAY_MS = { success: 4000, info: 5000, warning: 7000, error: null } as const;
 
-/** The oldest toast goes when a new one makes more than this. */
 const MAX = 3;
 
-/**
- * The region is a popover: the top layer puts it above a modal dialog. It
- * goes in the topmost modal dialog, because a modal dialog makes the rest of
- * the page inert.
- */
+/** A popover, so that the top layer puts it above a modal dialog. It goes in
+ *  the topmost modal dialog, which makes the rest of the page inert. */
 const region = element("div", "toasts");
 region.popover = "manual";
 region.setAttribute("aria-live", "polite");
@@ -26,10 +21,6 @@ function host(): HTMLElement {
   return open.at(-1) ?? document.body;
 }
 
-/**
- * Set `--below` to the height of the tab bar at the bottom of a phone screen,
- * bottom inset included, or 0 where the bar is at the side.
- */
 function lift(): void {
   if (region.childElementCount === 0) return;
   const box = document.querySelector(".rail")?.getBoundingClientRect();
@@ -38,7 +29,6 @@ function lift(): void {
 }
 window.addEventListener("resize", lift);
 
-/** Put the region on top of the top layer, in the right host. */
 function raise(): void {
   lift();
   const parent = host();
@@ -89,10 +79,7 @@ function timer(node: HTMLElement, ms: number): void {
   node.addEventListener("focusout", go);
 }
 
-/**
- * Show a message at the bottom right of the screen. A toast with the same
- * text replaces the one on the screen. Answer the function that closes it.
- */
+/** A toast with the same text replaces the one on the screen. Answer the function that closes it. */
 export function toast(box: Toast): () => void {
   const key = [box.tone, box.title, box.body ?? "", box.failure === undefined ? "" : detail(box.failure)].join("\n");
   for (const old of region.querySelectorAll<HTMLElement>(".toast")) if (old.dataset.key === key) old.remove();

@@ -30,9 +30,8 @@ env:
 # action means adding a pattern under Settings > Actions before it will run.
 
 jobs:
-  # A push to main diffs against the commit before the push. A zone that the
-  # push leaves alone passed CI on the commit before it, since main is
-  # protected. A manual run, or a push with no earlier commit, takes every job.
+  # A push to main diffs against the commit before it: main is protected, so an
+  # untouched zone passed CI there. A manual run takes every job.
   changes:
     name: Changed zones
     if: github.event.pull_request.draft != true
@@ -54,8 +53,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          # `before` is all zeros on the first push of a branch, and a force
-          # push can name a commit that the clone does not hold.
+          # `before` is zeros on a first push, or a commit that a force push removed.
           if [ "$EVENT" != workflow_dispatch ] \
             && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             git diff --name-only "$BASE_SHA...$HEAD_SHA" | tools/ci-changes.sh
@@ -618,9 +616,8 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo clippy -- -D warnings
 
-  # Branch protection requires this check alone. A skipped job reports no
-  # failure here, and a skipped matrix job reports no check under its
-  # expanded name, so a check per job cannot be required.
+  # Branch protection requires this check alone: a skipped matrix job reports
+  # no check under its expanded name, so a check per job cannot be required.
   passed:
     name: CI passed
     if: always() && github.event.pull_request.draft != true

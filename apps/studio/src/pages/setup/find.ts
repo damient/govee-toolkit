@@ -115,10 +115,7 @@ function actions(list: Found[], drafts: Map<string, Draft>, again: HTMLButtonEle
   return row;
 }
 
-/**
- * A failed or empty scan can come from the local network dialog of the
- * system: the scan runs again once when the window gets the focus back.
- */
+/** A failed or empty scan can come from the local network dialog: it runs again once when the focus comes back. */
 function scanner(section: HTMLElement, show: (result: Scan) => void): () => void {
   let pending = new AbortController();
   const run = (): void => {

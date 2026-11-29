@@ -1,6 +1,3 @@
-/* The moves of the dots of the site header (site/src/assets/css/dots.css),
-   in percent of the dot, so that they scale with it. `liveDots` sets
-   `data-move` for one run, and `data-on` on the dot that a single-dot move picks. */
 .live-dots { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .live-dots[data-move="wave"] i { animation: live-hop .42s ease-out calc(var(--n, 0) * 110ms) both; }
 .live-dots[data-move="hop"] i[data-on] { animation: live-hop .46s cubic-bezier(.3, .7, .4, 1.4) both; }

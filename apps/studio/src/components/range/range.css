@@ -1,8 +1,4 @@
-/*
- * The knob has the size of the native slider of macOS: 24 x 16 px. It has no
- * border. The shadow separates it from the track.
- * `--range-track` is the height of every track, a color bar included.
- */
+/* The knob has the size of the native slider of macOS. */
 :root { --range-track: 8px; }
 .range {
   --knob-w: 24px;
@@ -26,7 +22,6 @@
   width: var(--knob-w); height: var(--knob-h); border: 0; border-radius: calc(var(--knob-h) / 2);
   background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
 }
-/* The parent is the track: a color bar, for example. */
 .range-bar::-webkit-slider-runnable-track { height: var(--knob-h); background: none; }
 .range-bar::-webkit-slider-thumb { margin-top: 0; }
 .range-bar::-moz-range-track, .range-bar::-moz-range-progress { height: var(--knob-h); background: none; }

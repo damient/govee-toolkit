@@ -18,13 +18,11 @@ interface Light {
   state: Status | null;
 }
 
-/** A light is connected when it answered the last read. */
 function summary(lights: Light[]): string {
   const connected = lights.filter((light) => light.state !== null).length;
   return connected === 1 ? t("panel.connected.one") : t("panel.connected", { count: String(connected) });
 }
 
-/** A light that is off or has no brightness stays out. */
 async function dim(lights: Light[], percent: number): Promise<void> {
   const groups = byLevel(lights, (light) => {
     const range = light.state?.on === true ? light.state.range : null;
@@ -70,7 +68,6 @@ function levelSlider(lights: () => Light[], fail: (failure: unknown) => void): {
   };
 }
 
-/** `again` reads the lights again. */
 function footer(again: HTMLButtonElement, count: HTMLElement): HTMLElement {
   again.type = "button";
   again.setAttribute("aria-label", t("panel.refresh"));

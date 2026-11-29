@@ -217,7 +217,6 @@ function refPage(reference: Reference, api: Api, nav: NavEntry[], docsHome: stri
   };
 }
 
-// The date of each page that git can date, by its path from the site root.
 function lastmods(pages: Page[]): Map<string, string> {
   const dates = gitDates();
   const found = new Map<string, string>();

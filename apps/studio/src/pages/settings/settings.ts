@@ -16,7 +16,6 @@ import { welcome } from "../../shell/welcome.ts";
 const CLICKS = 5;
 const CLICK_MS = 500;
 
-/** A hidden way back to the welcome, for a test or a demo. */
 function secret(line: HTMLElement): void {
   let count = 0;
   let last = 0;
