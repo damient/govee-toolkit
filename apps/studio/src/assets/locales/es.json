@@ -194,6 +194,8 @@
   "welcome.network.windows": "Studio busca luces en tu red local.\nWindows pregunta entonces si la app puede usar tus redes: permite las redes privadas.",
   "welcome.network.go": "Buscar",
   "welcome.reach": "Deja que Studio acceda a tu red",
+  "welcome.answer.macos": "Elige Permitir en el diálogo de macOS. La búsqueda sigue después de tu respuesta.",
+  "welcome.answer.windows": "Permite la app en el diálogo de Windows. La búsqueda sigue después de tu respuesta.",
   "welcome.fix.macos": "Elige Permitir en el diálogo de macOS y busca de nuevo.\nPara cambiar tu respuesta, activa Govee Toolkit Studio en los ajustes de Red local.",
   "welcome.open.macos": "Abrir Ajustes",
   "welcome.fix.windows": "Permite la app en el diálogo de Windows y busca de nuevo.\nPara cambiar tu respuesta, abre Seguridad de Windows > Firewall y protección de red > Permitir una aplicación a través del firewall.",

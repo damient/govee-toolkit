@@ -1,5 +1,5 @@
 import { alert } from "../../components/alert/alert.ts";
-import { type Found, type Keep, devices, saveDevices, scan } from "../../core/api.ts";
+import { type Found, type Keep, afterAnswer, devices, saveDevices, scan } from "../../core/api.ts";
 import { help } from "../../components/help/help.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { faultToast } from "../../components/toast/toast.ts";
@@ -7,10 +7,9 @@ import { type Draft, lightCard } from "./light.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
 import { go, pathOf } from "../../core/router.ts";
-import { ALERT, ARROW, REFRESH, icon } from "../../components/icon/icon.ts";
+import { ALERT, ARROW, REFRESH, WIFI, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 
-const WIFI = "M12 18h.01M9.2 15.2a4 4 0 0 1 5.6 0M6.3 12.3a8 8 0 0 1 11.4 0M3.5 9.4a12 12 0 0 1 17 0";
 
 type Scan = { kind: "scanning" } | { kind: "found"; list: Found[] } | { kind: "failed"; failure: unknown };
 
@@ -116,6 +115,34 @@ function actions(list: Found[], drafts: Map<string, Draft>, again: HTMLButtonEle
   return row;
 }
 
+/**
+ * A failed or empty scan can come from the local network dialog of the
+ * system: the scan runs again once when the window gets the focus back.
+ */
+function scanner(section: HTMLElement, show: (result: Scan) => void): () => void {
+  let pending = new AbortController();
+  const run = (): void => {
+    pending.abort();
+    pending = new AbortController();
+    const { signal } = pending;
+    show({ kind: "scanning" });
+    scan().then(
+      (list) => {
+        show({ kind: "found", list });
+        if (list.length === 0) afterAnswer(again, signal);
+      },
+      (failure: unknown) => {
+        show({ kind: "failed", failure });
+        afterAnswer(again, signal);
+      },
+    );
+  };
+  const again = (): void => {
+    if (section.isConnected) run();
+  };
+  return run;
+}
+
 /** The lights of the configuration at once, and the scan in the background. */
 export function findStep(): HTMLElement {
   const section = element("section", "scan");
@@ -137,20 +164,10 @@ export function findStep(): HTMLElement {
     if (mine.length > 0) parts.push(known(mine, drafts, result.kind === "scanning"));
     section.replaceChildren(...parts, actions([...mine, ...added], drafts, again));
   };
-  function rescan(): void {
-    result = { kind: "scanning" };
+  const rescan = scanner(section, (next) => {
+    result = next;
     draw();
-    scan().then(
-      (list) => {
-        result = { kind: "found", list };
-        draw();
-      },
-      (failure: unknown) => {
-        result = { kind: "failed", failure };
-        draw();
-      },
-    );
-  }
+  });
   function start(): void {
     section.replaceChildren(loading({ block: true, text: t("setup.loading") }));
     devices().then(

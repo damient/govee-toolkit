@@ -1,25 +1,17 @@
 import "./welcome.css";
 import { type Key, t } from "../core/i18n.ts";
-import { ARROW, BACK, icon } from "../components/icon/icon.ts";
+import { ARROW, BACK, DONE, WIFI, icon } from "../components/icon/icon.ts";
 import { readText, server, writeLocal } from "../core/prefs.ts";
 import { element } from "../core/dom.ts";
 import { liveDots } from "../components/dots/dots.ts";
+import { loading } from "../components/loading/loading.ts";
 import { more } from "../components/fault/fault.ts";
 import { pathOf } from "../core/router.ts";
-import { scan } from "../core/api.ts";
-
-const WIFI = "M12 18h.01M9.2 15.2a4 4 0 0 1 5.6 0M6.3 12.3a8 8 0 0 1 11.4 0M3.5 9.4a12 12 0 0 1 17 0";
-const DONE = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6";
+import { type Searched, finder } from "./finder.ts";
+import { afterAnswer } from "../core/api.ts";
 
 /** The welcome shows once in each browser, and once in the desktop app. */
 const SEEN = "welcomed";
-
-/**
- * macOS refuses the first multicast send while it shows the network dialog,
- * and gives "No route to host". The scan tries again this many times.
- */
-const TRIES = 4;
-const PAUSE_MS = 2000;
 
 export const welcomed = (): boolean => readText(SEEN) !== null;
 
@@ -38,7 +30,8 @@ interface View {
 }
 
 /** `open` is the address of the settings page that changes the answer. */
-type System = { ask: Key; fix: Key; open?: { label: Key; url: string } };
+/** `answer` shows while the dialog of the system is open. */
+type System = { ask: Key; answer: Key; fix: Key; open?: { label: Key; url: string } };
 
 /** The desktop app opens this page in System Settings: `main.rs` lets the address through. */
 const LOCAL_NETWORK = "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork";
@@ -46,10 +39,15 @@ const LOCAL_NETWORK = "x-apple.systempreferences:com.apple.preference.security?P
 /** The text that names the network dialog of the system, or `null` where the system shows none. */
 function system(): System | null {
   const facts = server();
-  if (facts?.desktop === null || facts?.desktop === undefined) return null;
+  if (facts === undefined || facts.desktop === null) return null;
   if (facts.os === "macos")
-    return { ask: "welcome.network.macos", fix: "welcome.fix.macos", open: { label: "welcome.open.macos", url: LOCAL_NETWORK } };
-  if (facts.os === "windows") return { ask: "welcome.network.windows", fix: "welcome.fix.windows" };
+    return {
+      ask: "welcome.network.macos",
+      answer: "welcome.answer.macos",
+      fix: "welcome.fix.macos",
+      open: { label: "welcome.open.macos", url: LOCAL_NETWORK },
+    };
+  if (facts.os === "windows") return { ask: "welcome.network.windows", answer: "welcome.answer.windows", fix: "welcome.fix.windows" };
   return null;
 }
 
@@ -158,29 +156,10 @@ function hello(flow: Flow, last: boolean): void {
   });
 }
 
-function scanning(flow: Flow): void {
-  const wait = element("div", "welcome-wait");
-  const dots = element("span", "dots wave");
-  dots.setAttribute("aria-hidden", "true");
-  dots.append(element("i", ""), element("i", ""), element("i", ""));
-  wait.append(dots);
-  flow.show({ body: [wait, ...text(t("welcome.network.title"), t("setup.scanning"))] });
-}
-
-const pause = (ms: number): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-
-/** A scan, tried again while the system dialog can still be open. */
-async function patientScan(left = TRIES): Promise<number> {
-  try {
-    return (await scan()).length;
-  } catch (failure) {
-    if (left <= 1) throw failure;
-    await pause(PAUSE_MS);
-    return patientScan(left - 1);
-  }
+function scanning(flow: Flow, body: string): void {
+  const box = element("div", "welcome-wait");
+  box.append(loading({ size: "l" }));
+  flow.show({ body: [box, ...text(t("welcome.network.title"), body)] });
 }
 
 /** The first scan makes the system ask for the network. */
@@ -198,20 +177,28 @@ function network(flow: Flow, os: System, found: (count: number) => void): void {
       location.href = place.url;
     },
   };
-  const search = (): void => {
-    scanning(flow);
-    const again = { label: t("welcome.again"), run: search };
-    patientScan().then(
-      (count) => {
-        if (count > 0) found(count);
-        else flow.show({ body: [badge(WIFI), ...text(t("setup.none"), `${t(os.fix)}\n${t("welcome.lan")}`)], next: again, other: settings, skip: later });
-      },
-      (failure: unknown) => {
-        const link = more(failure);
-        flow.show({ body: [badge(WIFI), ...text(t("welcome.reach"), t(os.fix)), ...(link ? [link] : [])], next: again, other: settings, skip: later });
-      },
-    );
+  const again = {
+    label: t("welcome.again"),
+    run: () => {
+      search();
+    },
   };
+  const wait = (body: Key): void => {
+    scanning(flow, t(body));
+  };
+  const search = finder(flow.signal, wait, os.answer, (result: Searched) => {
+    if ("count" in result) {
+      if (result.count > 0) {
+        found(result.count);
+        return;
+      }
+      flow.show({ body: [badge(WIFI), ...text(t("setup.none"), `${t(os.fix)}\n${t("welcome.lan")}`)], next: again, other: settings, skip: later });
+    } else {
+      const link = more(result.failure);
+      flow.show({ body: [badge(WIFI), ...text(t("welcome.reach"), t(os.fix)), ...(link ? [link] : [])], next: again, other: settings, skip: later });
+    }
+    afterAnswer(search, flow.signal);
+  });
   flow.show({
     body: [badge(WIFI), ...text(t("welcome.network.title"), t(os.ask))],
     next: { label: t("welcome.network.go"), run: search },

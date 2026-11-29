@@ -194,6 +194,8 @@
   "welcome.network.windows": "Studio sucht in deinem lokalen Netzwerk nach Lichtern.\nWindows fragt dann, ob die App deine Netzwerke nutzen darf: erlaube private Netzwerke.",
   "welcome.network.go": "Suchen",
   "welcome.reach": "Erlaube Studio den Zugriff auf dein Netzwerk",
+  "welcome.answer.macos": "Wähle Erlauben im Dialog von macOS. Die Suche geht nach deiner Antwort weiter.",
+  "welcome.answer.windows": "Erlaube die App im Dialog von Windows. Die Suche geht nach deiner Antwort weiter.",
   "welcome.fix.macos": "Wähle Erlauben im Dialog von macOS und suche dann erneut.\nUm deine Antwort zu ändern, schalte Govee Toolkit Studio in den Einstellungen für Lokales Netzwerk ein.",
   "welcome.open.macos": "Einstellungen öffnen",
   "welcome.fix.windows": "Erlaube die App im Dialog von Windows und suche dann erneut.\nUm deine Antwort zu ändern, öffne Windows-Sicherheit > Firewall- & Netzwerkschutz > Zugriff von App durch Firewall zulassen.",

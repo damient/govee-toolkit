@@ -194,6 +194,8 @@
   "welcome.network.windows": "Studio cerca le luci nella tua rete locale.\nWindows chiede poi se l'app può usare le tue reti: consenti le reti private.",
   "welcome.network.go": "Cerca",
   "welcome.reach": "Lascia che Studio acceda alla tua rete",
+  "welcome.answer.macos": "Scegli Consenti nella finestra di macOS. La ricerca continua dopo la tua risposta.",
+  "welcome.answer.windows": "Consenti l'app nella finestra di Windows. La ricerca continua dopo la tua risposta.",
   "welcome.fix.macos": "Scegli Consenti nella finestra di macOS, poi cerca di nuovo.\nPer cambiare la risposta, attiva Govee Toolkit Studio nelle impostazioni Rete locale.",
   "welcome.open.macos": "Apri Impostazioni",
   "welcome.fix.windows": "Consenti l'app nella finestra di Windows, poi cerca di nuovo.\nPer cambiare la risposta, apri Sicurezza di Windows > Firewall e protezione della rete > Consenti app attraverso il firewall.",
