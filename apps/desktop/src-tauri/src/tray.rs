@@ -8,6 +8,7 @@ use govee_toolkit_server::Online;
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::window::{Effect, EffectState, EffectsBuilder};
 use tauri::{
     App, AppHandle, Manager, PhysicalPosition, Rect, Url, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder, WindowEvent,
@@ -17,7 +18,10 @@ const PANEL: &str = "panel";
 const OPEN: &str = "tray-open";
 const QUIT: &str = "tray-quit";
 const WIDTH: f64 = 300.0;
-const HEIGHT: f64 = 236.0;
+const HEIGHT: f64 = 144.0;
+/// The corner radius of the menus of the menu bar. `.panel` in Studio takes
+/// the same value.
+const RADIUS: f64 = 12.0;
 
 /// A click on the icon takes the focus from the panel and hides it before the
 /// click arrives. A click this soon after that hide must not show it again.
@@ -102,6 +106,17 @@ fn panel(app: &App, base: &Url) -> tauri::Result<WebviewWindow> {
     .inner_size(WIDTH, HEIGHT)
     .resizable(false)
     .decorations(false)
+    // A window with no frame has square corners. The effect view gives the
+    // corners, the edge and the shadow of a menu. A transparent webview needs
+    // the `macos-private-api` feature.
+    .transparent(true)
+    .effects(
+        EffectsBuilder::new()
+            .effect(Effect::Popover)
+            .state(EffectState::Active)
+            .radius(RADIUS)
+            .build(),
+    )
     .always_on_top(true)
     .skip_taskbar(true)
     .visible(false)
