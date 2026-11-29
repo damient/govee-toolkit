@@ -69,6 +69,21 @@ can control the lights. Two ways open Studio to a phone or a tablet:
 - `--listen 0.0.0.0:4080` opens the server to the network for as long as it
   runs.
 
+### Render a scene offline
+
+The example `stage-render` renders a scene of Stage to raw frames, with no
+socket and no audio. Use it to test effect scripts against a reference.
+
+```sh
+cargo run -p govee-toolkit-server --no-default-features --features lan \
+  --example stage-render -- --scene scene.json --music music.json \
+  --pixels pixels.json --effects <folder> --from 30 --to 40 --fps 30 > frames.rgb
+```
+
+`--pixels` takes the answer of `GET /api/stages/{room}/pixels`. Each frame
+is 3 bytes per pixel, in the order of that list. The faults of the layers go
+to stderr as one JSON record.
+
 ## Files
 
 The server keeps its files in the configuration folder of the system, which
@@ -160,7 +175,7 @@ shape of the settings adds a row.
 | `DELETE /api/library/effects/{module}` | moves the module to the trash, and answers `{ "deleted" }` |
 | `GET /api/player` | `{ "state", "t", "duration", "track", "scene", "room", "output", "faults" }`: `state` is `empty` (nothing loaded), `stopped`, `playing` or `paused`, `t` the position of the audio in seconds, `output` `{ "lights", "audio" }`, `faults` `[{ "light", "effect", "error" }]` |
 | `POST /api/player/load` | `{ "track", "scene" }`: decodes the audio, builds the pixels of the room, creates the effects, opens no output, and answers as `GET`. An unknown track or scene gets 404, a room with no layout 409, and audio that does not decode 400. A layer whose effect fails shows in `faults` and renders nothing |
-| `POST /api/player/play`, `/pause`, `/stop` | starts, holds, or stops and closes the streams. The answer is the one of `GET`. With nothing loaded, 409. With `output.lights`, `play` powers each light of the room over `lan`, sets the `brightness` of the scene, opens one stream per light with segments (the zones and `rate_hz` of the scene, capped by the clean rate of the device file, and `gradient`), paints black, and holds black 1 s before the audio starts. A bulb takes a color 0.25 s before each beat, one each 0.45 s at most. `stop` paints black, closes the streams and puts each bulb back as it was. A light that fails shows in `faults`, and the others go ahead. The audio plays on this computer. Its position is the clock, and a frame renders the music at that position minus `offset_ms` |
+| `POST /api/player/play`, `/pause`, `/stop` | starts, holds, or stops and closes the streams. The answer is the one of `GET`. With nothing loaded, 409. With `output.lights`, `play` powers each light of the room over `lan`, sets the `brightness` of the scene, opens one stream per light with segments (the zones and `rate_hz` of the scene, capped by the clean rate of the device file, and `gradient`. Without `zones`, the count that `docs/stage.md` gives), paints black, and holds black 1 s before the audio starts. A bulb takes a color 0.25 s before each beat, one each 0.45 s at most. `stop` paints black, closes the streams and puts each bulb back as it was. A light that fails shows in `faults`, and the others go ahead. The audio plays on this computer. Its position is the clock, and a frame renders the music at that position minus `offset_ms` |
 | `POST /api/player/seek` | `{ "t" }`, in seconds, from 0 to the duration, or 400 |
 | `PUT /api/player/scene` | a scene of the room that is loaded, to render from now. It writes nothing. A scene of another room, or that the check refuses, gets 400 |
 | `PUT /api/player/output` | `{ "lights", "audio" }`, each optional. Both are on at start |
