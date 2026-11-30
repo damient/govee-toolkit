@@ -16,6 +16,7 @@ import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { menu } from "../../components/menu/menu.ts";
 import { notifyPlayer } from "../../shell/player.ts";
+import { sceneHref } from "../stage/paths.ts";
 
 export const MUSIC = "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z";
 export const SCENE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 4v5M16 4v5";
@@ -93,7 +94,7 @@ function playButton(track: Track, scene: SceneEntry): HTMLButtonElement {
 
 function editLink(track: Track, scene: SceneEntry): HTMLAnchorElement {
   const link = element("a", "icon-button");
-  link.href = `/stage?${new URLSearchParams({ track: track.id, scene: scene.id }).toString()}`;
+  link.href = sceneHref(scene.room, { track: track.id, scene: scene.id });
   link.title = t("library.edit");
   link.setAttribute("aria-label", t("library.edit"));
   link.append(icon(EDIT));

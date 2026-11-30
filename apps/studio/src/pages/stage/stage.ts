@@ -1,9 +1,12 @@
 import "./stage.css";
-import { type Fixture, type Library, type Stage, fixtures, library, stages } from "../../core/stage.ts";
+import { type Fixture, type Stage, fixtures, library, stages } from "../../core/stage.ts";
+import { type IndexData, stageIndex } from "./index.ts";
+import { pickOfQuery, roomOfPath, sceneHref, stageHref } from "./paths.ts";
 import { type Room, rooms } from "../../core/api.ts";
 import { type Pick } from "./scene/list.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
+import { go } from "../../core/router.ts";
 import { layout } from "./layout/layout.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
@@ -15,27 +18,17 @@ type Mode = "layout" | "scene";
 
 const ROOMS_ICON = "M4 4h16v16H4zM4 12h8M12 4v16";
 
-/** What the page keeps while Studio stays open. */
-const memory: { room: string | null; mode: Mode; picks: Map<string, Pick> } = { room: null, mode: "layout", picks: new Map() };
+/** What the page keeps while Studio stays open: the mode, and the last scene of each room. */
+const memory: { mode: Mode; picks: Map<string, Pick> } = { mode: "layout", picks: new Map() };
 
-interface Data {
-  rooms: Room[];
+interface Data extends IndexData {
   fixtures: Fixture[];
-  stages: Map<string, Stage>;
-  /** The error in place of the library, for a server that has none. */
-  library: Library | { failure: unknown };
 }
 
-/** The pick of the address: `/stage?track=..&scene=..`, as the Library links it. */
-function linked(): Pick | null {
-  const query = new URLSearchParams(location.search);
-  const [track, scene] = [query.get("track"), query.get("scene")];
-  return track !== null && scene !== null ? { track, scene } : null;
-}
-
-function address(pick: Pick | null): void {
-  const query = pick ? `?${new URLSearchParams({ track: pick.track, scene: pick.scene }).toString()}` : "";
-  if (location.pathname === "/stage" && location.search !== query) history.replaceState(null, "", `/stage${query}`);
+/** Write the open scene in the address, while the page shows `room`. */
+function address(room: string, pick: Pick | null): void {
+  const path = pick ? sceneHref(room, pick) : stageHref(room);
+  if (roomOfPath() === room && location.pathname + location.search !== path) history.replaceState(null, "", path);
 }
 
 const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
@@ -62,22 +55,7 @@ function modeSwitch(mode: Mode, change: (mode: Mode) => void): HTMLElement {
   return seg;
 }
 
-function roomSelect(list: Room[], room: string, change: (room: string) => void): HTMLSelectElement {
-  const node = element("select", "stage-room");
-  node.setAttribute("aria-label", t("stage.room.pick"));
-  for (const item of list) {
-    const option = element("option", "", item.name);
-    option.value = item.id;
-    node.append(option);
-  }
-  node.value = room;
-  node.addEventListener("change", () => {
-    change(node.value);
-  });
-  return node;
-}
-
-function draw(root: HTMLElement, data: Data, signal: AbortSignal): void {
+function draw(root: HTMLElement, data: Data, room: Room, signal: AbortSignal): void {
   let shown = new AbortController();
   signal.addEventListener("abort", () => {
     shown.abort();
@@ -87,12 +65,10 @@ function draw(root: HTMLElement, data: Data, signal: AbortSignal): void {
     shown.abort();
     shown = new AbortController();
     body.replaceChildren();
-    const room = data.rooms.find((item) => item.id === memory.room) ?? data.rooms[0];
-    if (!room) return;
     const stage = data.stages.get(room.id) ?? blank(room.id);
     const devices = devicesOf(room, data.fixtures);
     if (memory.mode === "layout") {
-      address(null);
+      address(room.id, null);
       layout(body, stage, devices, shown.signal, (saved) => {
         data.stages.set(saved.room, saved);
       });
@@ -102,17 +78,14 @@ function draw(root: HTMLElement, data: Data, signal: AbortSignal): void {
       const ctx = { stage, devices, library: data.library, pick: memory.picks.get(room.id) ?? null };
       sceneMode(body, { ...ctx, opened: (pick) => {
         if (pick) memory.picks.set(room.id, pick);
-        address(pick);
+        address(room.id, pick);
       } }, shown.signal);
     }
   };
   const head = title({
-    text: t("nav.stage"),
+    text: room.name,
+    back: "/stage",
     end: [
-      roomSelect(data.rooms, memory.room ?? "", (id) => {
-        memory.room = id;
-        render();
-      }),
       modeSwitch(memory.mode, (mode) => {
         memory.mode = mode;
         render();
@@ -135,28 +108,34 @@ async function read(): Promise<Data> {
   return { rooms: list, fixtures: all, stages: new Map(saved.map((s) => [s.room, s])), library: shelf };
 }
 
-/** The Stage page. A link with `track` and `scene` opens that scene, in the room that it targets. */
+/** One stage. A query with `track` and `scene` opens that scene. */
+function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal): void {
+  const room = data.rooms.find((item) => item.id === id);
+  if (!room) {
+    go("/stage", true);
+    return;
+  }
+  const pick = pickOfQuery();
+  if (pick) {
+    memory.mode = "scene";
+    memory.picks.set(room.id, pick);
+  }
+  draw(root, data, room, signal);
+}
+
+/** The Stage page: the list of the stages and the scenes at `/stage`, and one stage at `/stage/<room>`. */
 export function stagePage(view: HTMLElement, signal: AbortSignal): void {
   view.classList.add("stage-view");
   const root = element("div", "stage");
   root.append(loading({ block: true }));
   view.append(root);
+  const room = roomOfPath();
   read()
     .then((data) => {
       if (signal.aborted) return;
-      if (data.rooms.length === 0) {
-        empty(root);
-        return;
-      }
-      const pick = linked();
-      const owner = pick && !("failure" in data.library) ? data.library.tracks.find((tr) => tr.id === pick.track)?.scenes.find((s) => s.id === pick.scene) : undefined;
-      if (pick && owner) {
-        memory.room = owner.room;
-        memory.mode = "scene";
-        memory.picks.set(owner.room, pick);
-      }
-      if (!data.rooms.some((room) => room.id === memory.room)) memory.room = data.rooms[0]?.id ?? null;
-      draw(root, data, signal);
+      if (data.rooms.length === 0) empty(root);
+      else if (room === null) root.replaceChildren(title({ text: t("nav.stage") }), stageIndex(data));
+      else showRoom(root, data, room, signal);
     })
     .catch((error: unknown) => {
       if (!signal.aborted) root.replaceChildren(alert({ tone: "error", title: t("stage.failed"), failure: error }));

@@ -55,6 +55,7 @@ const top: Page[] = [
     label: "nav.stage",
     icon: STAGE,
     min: "desktop",
+    nested: true,
     render: stagePage,
   },
 ];

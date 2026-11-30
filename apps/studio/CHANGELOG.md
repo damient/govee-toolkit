@@ -22,8 +22,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   furniture, the joints of a strip and the turn of a lamp. It saves as you go.
 - Stage, Scene: edit a scene on a timeline over the music while the room
   view plays it. See [`docs/stage.md`](../../docs/stage.md).
-- `/stage?track=..&scene=..` opens that scene in its room. A link keeps its
-  query when Studio routes it.
+- Stage opens on the list of the stages, one for each room, and the list of
+  the scenes. A stage has its own page, `/stage/<room>`, and
+  `/stage/<room>?track=..&scene=..` opens that scene. A link keeps its query
+  when Studio routes it.
 
 ### Fixed
 

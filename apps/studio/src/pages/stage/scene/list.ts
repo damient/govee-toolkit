@@ -5,14 +5,12 @@ import { faultToast, toast } from "../../../components/toast/toast.ts";
 import { PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { menu } from "../../../components/menu/menu.ts";
+import type { Pick } from "../paths.ts";
 import { t } from "../../../core/i18n.ts";
 
 const COPY = "M8 8h11v11H8zM5 15H4V4h11v1";
 
-export interface Pick {
-  track: string;
-  scene: string;
-}
+export type { Pick } from "../paths.ts";
 
 export interface ListActions {
   open: (pick: Pick) => void;

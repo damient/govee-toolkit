@@ -14,6 +14,8 @@ export interface Route {
   min?: "tablet" | "desktop";
   /** `narrow` centers the content at one width. A view is full width otherwise. */
   width?: "narrow";
+  /** The view also shows the paths under `/<id>/`, and reads the rest of the path itself. */
+  nested?: boolean;
   /** `signal` aborts when the view goes. */
   render(view: HTMLElement, signal: AbortSignal): void;
 }
@@ -116,7 +118,7 @@ export function mount(nav: HTMLElement, view: HTMLElement, top: Page[], bottom: 
   let shown = new AbortController();
   const show = (): void => {
     const id = currentId();
-    const page = routes.find((p) => p.id === id);
+    const page = routes.find((p) => p.id === id) ?? routes.find((p) => p.nested === true && id.startsWith(`${p.id}/`));
     if (!page) {
       go(pathOf("home"), true);
       return;
