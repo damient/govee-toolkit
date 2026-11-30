@@ -131,6 +131,8 @@ export interface PlayerState {
   track: string | null;
   scene: string | null;
   faults: unknown[];
+  /** `output.lights`: off keeps the preview and sends nothing to the lights. */
+  lights: boolean;
 }
 
 /** A light of the configuration, with what the layout needs to draw it. */

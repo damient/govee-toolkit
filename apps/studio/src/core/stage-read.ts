@@ -146,6 +146,7 @@ export function readPlayer(value: unknown): PlayerState | null {
     track: isString(value.track) ? value.track : null,
     scene: isString(value.scene) ? value.scene : null,
     faults: Array.isArray(value.faults) ? value.faults : [],
+    lights: !(isBag(value.output) && value.output.lights === false),
   };
 }
 

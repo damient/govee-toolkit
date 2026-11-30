@@ -1,13 +1,9 @@
-import { type PlayerState, load, output, player, seek, transport } from "../../../core/stage.ts";
+import { type PlayerState, load, player, seek, transport } from "../../../core/stage.ts";
 import type { Editor } from "./edit.ts";
-import { element } from "../../../core/dom.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
-import { icon } from "../../../components/icon/icon.ts";
 import { t } from "../../../core/i18n.ts";
+import { follow } from "../output.ts";
 import { refreshPlayer } from "../../../shell/player.ts";
-
-const PLAY = "M7 4v16l13-8z";
-const PAUSE = "M7 4h3v16H7zM14 4h3v16h-3z";
 
 export const clockText = (seconds: number): string => {
   const s = Math.max(0, Math.floor(seconds));
@@ -28,6 +24,7 @@ export class Clock {
 
   set(state: PlayerState): void {
     Object.assign(this, { state: state.state, track: state.track, scene: state.scene });
+    follow(state);
     this.move(state.t);
   }
 
@@ -85,42 +82,4 @@ export async function seekTo(clock: Clock, editor: Editor, at: number): Promise<
   } catch (error) {
     faultToast(error, t("stage.play.failed"));
   }
-}
-
-/** Play or pause, the time, and the switch that sends the frames to the lights. */
-export function transportBar(clock: Clock, editor: Editor): { root: HTMLElement; tick: () => void } {
-  const root = element("div", "stage-transport");
-  const play = element("button", "icon-button stage-play");
-  play.type = "button";
-  play.addEventListener("click", () => void toggle(clock, editor));
-  const time = element("span", "stage-time");
-  const lights = element("button", "switch");
-  lights.type = "button";
-  lights.setAttribute("role", "switch");
-  lights.setAttribute("aria-checked", "true");
-  lights.setAttribute("aria-label", t("stage.output.lights"));
-  lights.addEventListener("click", () => {
-    const on = lights.getAttribute("aria-checked") !== "true";
-    lights.setAttribute("aria-checked", String(on));
-    output(on, true).catch((error: unknown) => {
-      lights.setAttribute("aria-checked", String(!on));
-      faultToast(error, t("stage.output.failed"));
-    });
-  });
-  const label = element("span", "stage-switch-label", t("stage.output.lights"));
-  root.append(play, time, element("span", "stage-grow"), label, lights);
-  let shown = "";
-  const tick = (): void => {
-    const playing = clock.state === "playing" && clock.holds(editor);
-    const key = playing ? "pause" : "play";
-    if (shown !== key) {
-      shown = key;
-      play.replaceChildren(icon(playing ? PAUSE : PLAY));
-      play.setAttribute("aria-label", t(playing ? "stage.pause" : "stage.play"));
-    }
-    const at = clock.holds(editor) ? clock.now() : 0;
-    time.textContent = `${clockText(at)} / ${clockText(editor.duration)}`;
-  };
-  tick();
-  return { root, tick };
 }

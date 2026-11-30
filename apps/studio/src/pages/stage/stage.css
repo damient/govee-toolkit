@@ -83,10 +83,6 @@
   display: flex; flex: 1; flex-direction: column; min-width: 0;
   overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
 }
-.stage-transport { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
-.stage-time { color: var(--muted); font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
-.stage-grow { flex: 1; }
-.stage-switch-label { color: var(--muted); font: 500 12px/1 var(--mono); }
 .tl-scroll { flex: 1; min-height: 0; overflow: auto; }
 .tl-content { position: relative; min-width: 100%; }
 .tl-row { display: flex; min-height: 34px; border-bottom: 1px solid var(--line); }
@@ -98,7 +94,8 @@
 .tl-lane { position: relative; flex: 1; }
 .tl-top { position: sticky; top: 0; z-index: 3; min-height: 26px; background: var(--panel); }
 .tl-tick { position: absolute; top: 0; bottom: 0; padding: 6px 4px; border-left: 1px solid var(--line); color: var(--muted); font: 500 10px/1 var(--mono); }
-.tl-ruler, .tl-sections, .tl-audio { cursor: pointer; }
+.tl-ruler, .tl-sections, .tl-audio { cursor: ew-resize; }
+body.tl-scrubbing, body.tl-scrubbing * { cursor: ew-resize !important; user-select: none; }
 .tl-section {
   position: absolute; top: 5px; bottom: 5px; padding: 6px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px;
   background: var(--panel-2); font: 500 11px/1 var(--mono); text-overflow: ellipsis; white-space: nowrap;
@@ -113,7 +110,9 @@
 }
 .tl-clip.selected { outline: 2px solid var(--text); outline-offset: 1px; }
 .tl-clip.missing { border: 1px dashed var(--ember); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, transparent 6px 12px); color: var(--muted); }
-.tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; z-index: 1; width: 2px; background: var(--ember); pointer-events: none; }
+.tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; z-index: 1; width: 2px; background: var(--ember); cursor: ew-resize; touch-action: none; }
+/* A grip wider than the line, so that the pointer can take it. */
+.tl-playhead::before { position: absolute; inset: 0 -5px; content: ""; }
 .tl-add { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 12px/1 var(--mono); cursor: pointer; }
 .tl-add:hover { color: var(--text); }
 .tl-add svg { width: 14px; height: 14px; }

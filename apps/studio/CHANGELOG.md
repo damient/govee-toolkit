@@ -27,7 +27,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   furniture, the joints of a strip and the turn of a lamp. It saves as you go.
   A model of the LAN list in the `LED Bulbs` category draws as a bulb.
 - Stage, Scene: edit a scene on a timeline over the music while the room
-  view plays it. See [`docs/stage.md`](../../docs/stage.md).
+  view plays it. See [`docs/stage.md`](../../docs/stage.md). The player bar
+  plays it, and Space plays or pauses it. Drag the playhead, or the ruler,
+  the parts or the audio, to move it. The wheel zooms the timeline about
+  the pointer, and Shift with the wheel scrolls it.
+- Stage: the menu beside Layout and Scene holds "Send to the lights". When
+  it is off, a scene plays in the room view only. The menu shows the state
+  that the player keeps.
 - Stage opens on the list of the stages, one for each room, and the list of
   the scenes. A stage has its own page, `/stage/<room>`, and
   `/stage/<room>?track=..&scene=..` opens that scene. A link keeps its query

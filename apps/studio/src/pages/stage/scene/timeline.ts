@@ -84,13 +84,15 @@ class Line {
   private readonly scale: Scale = { pps: 0 };
   private readonly editor: Editor;
   private readonly clock: Clock;
+  /** The pointer holds the playhead: the clock does not move it. */
+  dragging = false;
 
-  constructor(editor: Editor, clock: Clock, transport: HTMLElement) {
+  constructor(editor: Editor, clock: Clock) {
     this.editor = editor;
     this.clock = clock;
     this.root.style.setProperty("--tl-gutter", `${GUTTER}px`);
     this.scroll.append(this.content);
-    this.root.append(transport, this.scroll);
+    this.root.append(this.scroll);
   }
 
   private get most(): number {
@@ -136,23 +138,48 @@ class Line {
     if (x < scroll.scrollLeft + GUTTER || x > scroll.scrollLeft + scroll.clientWidth - 40) scroll.scrollLeft = Math.max(0, x - GUTTER - 40);
   }
 
-  /** A click on the ruler, the sections or the audio moves the player there. */
-  seekOnClick(signal: AbortSignal): void {
+  /** The time under the pointer, in the song. */
+  private timeAt(clientX: number): number {
+    const at = (clientX - this.content.getBoundingClientRect().left - GUTTER) / this.scale.pps;
+    return Math.max(0, Math.min(this.editor.duration, at));
+  }
+
+  /**
+   * A press on the playhead, the ruler, the sections or the audio drags the playhead.
+   * The player seeks once, on release: a seek per move would flood the server.
+   */
+  dragPlayhead(signal: AbortSignal): void {
     this.content.addEventListener("pointerdown", (event) => {
-      if (!(event.target instanceof Element) || event.target.closest(".tl-ruler, .tl-sections, .tl-audio") === null) return;
-      const lane = event.target.closest(".tl-lane");
-      if (!lane) return;
-      const at = (event.clientX - lane.getBoundingClientRect().left) / this.scale.pps;
-      this.playhead(at, false);
-      void seekTo(this.clock, this.editor, at);
+      if (event.button !== 0 || !(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLElement>(".tl-playhead, .tl-ruler, .tl-sections, .tl-audio");
+      if (target === null) return;
+      event.preventDefault();
+      target.setPointerCapture(event.pointerId);
+      this.dragging = true;
+      document.body.classList.add("tl-scrubbing");
+      this.playhead(this.timeAt(event.clientX), false);
+      const move = (next: PointerEvent): void => {
+        this.playhead(this.timeAt(next.clientX), false);
+      };
+      const end = (last: PointerEvent): void => {
+        target.removeEventListener("pointermove", move);
+        document.body.classList.remove("tl-scrubbing");
+        // The playhead stays at the drop until the player answers: the clock still holds the old time.
+        void seekTo(this.clock, this.editor, this.timeAt(last.clientX)).finally(() => {
+          this.dragging = false;
+        });
+      };
+      target.addEventListener("pointermove", move, { signal });
+      target.addEventListener("pointerup", end, { once: true, signal });
+      target.addEventListener("pointercancel", end, { once: true, signal });
     }, { signal });
   }
 
-  /** Ctrl or Cmd and the wheel zoom about the pointer. */
+  /** The wheel zooms about the pointer. A sideways swipe, or Shift and the wheel, scrolls. */
   zoomOnWheel(signal: AbortSignal): void {
     const { scroll } = this;
     scroll.addEventListener("wheel", (event) => {
-      if (!event.ctrlKey && !event.metaKey) return;
+      if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       event.preventDefault();
       const x = event.clientX - scroll.getBoundingClientRect().left + scroll.scrollLeft - GUTTER;
       const at = x / this.scale.pps;
@@ -180,9 +207,9 @@ class Line {
   }
 }
 
-export function timeline(editor: Editor, clock: Clock, transport: HTMLElement, signal: AbortSignal): Timeline {
-  const line = new Line(editor, clock, transport);
-  line.seekOnClick(signal);
+export function timeline(editor: Editor, clock: Clock, signal: AbortSignal): Timeline {
+  const line = new Line(editor, clock);
+  line.dragPlayhead(signal);
   line.zoomOnWheel(signal);
   line.observe(signal);
   const off = editor.on((change) => {
@@ -193,7 +220,7 @@ export function timeline(editor: Editor, clock: Clock, transport: HTMLElement, s
   return {
     root: line.root,
     playhead: (at, follow) => {
-      line.playhead(at, follow);
+      if (!line.dragging) line.playhead(at, follow);
     },
   };
 }

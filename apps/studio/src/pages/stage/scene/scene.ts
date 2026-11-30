@@ -1,6 +1,6 @@
 // The Scene mode: the scenes of the room, the lit view, the inspector and the timeline.
 
-import { Clock, prepare, toggle, transportBar } from "./clock.ts";
+import { Clock, prepare, toggle } from "./clock.ts";
 import { type Fixture, type Library, type PlayerState, type Stage, library as readLibrary, music, pixels, preview, scene } from "../../../core/stage.ts";
 import { type Pick, sceneList } from "./list.ts";
 import { litView } from "./view.ts";
@@ -33,8 +33,7 @@ const typing = (event: KeyboardEvent): boolean =>
 
 /** The parts of one open scene. They go when another scene opens. */
 function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bottom: HTMLElement }, devices: Fixture[], signal: AbortSignal): void {
-  const bar = transportBar(clock, editor);
-  const line = timeline(editor, clock, bar.root, signal);
+  const line = timeline(editor, clock, signal);
   slots.bottom.replaceChildren(line.root);
   const choices = {
     bands: editor.music.bands.length > 0 ? editor.music.bands : ["rms"],
@@ -62,7 +61,6 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
   }, { signal });
   let frame = 0;
   const loop = (): void => {
-    bar.tick();
     line.playhead(clock.holds(editor) ? clock.now() : 0, clock.state === "playing");
     frame = requestAnimationFrame(loop);
   };

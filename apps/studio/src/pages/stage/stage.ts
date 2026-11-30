@@ -8,6 +8,9 @@ import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
 import { faultButton } from "./scene/faults.ts";
 import { go } from "../../core/router.ts";
+import { CHECK } from "../../components/icon/icon.ts";
+import { follow, lightsOn, toggleLights } from "./output.ts";
+import { menu } from "../../components/menu/menu.ts";
 import { layout } from "./layout/layout.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
@@ -56,6 +59,14 @@ function modeSwitch(mode: Mode, change: (mode: Mode) => void): HTMLElement {
   return seg;
 }
 
+function options(): HTMLElement {
+  player().then(follow).catch(() => null);
+  return menu({
+    label: t("stage.options"),
+    items: [{ text: t("stage.output.lights"), icon: CHECK, checked: lightsOn, run: toggleLights }],
+  });
+}
+
 function draw(root: HTMLElement, data: Data, room: Room, signal: AbortSignal): void {
   let shown = new AbortController();
   signal.addEventListener("abort", () => {
@@ -98,6 +109,7 @@ function draw(root: HTMLElement, data: Data, room: Room, signal: AbortSignal): v
         memory.mode = mode;
         render();
       }),
+      options(),
     ],
   });
   root.replaceChildren(head, body);

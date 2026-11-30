@@ -11,6 +11,8 @@ export interface MenuItem {
   run: () => void;
   /** `danger` marks an action that deletes. */
   tone?: "plain" | "danger";
+  /** Makes the item a check box. The menu reads it each time it opens, and shows `icon` only when it is `true`. */
+  checked?: () => boolean;
 }
 
 export interface Menu {
@@ -29,10 +31,25 @@ function place(button: HTMLElement, list: HTMLElement): void {
   list.style.top = `${top}px`;
 }
 
+/** Draws the state of a check box item. */
+function mark(node: HTMLElement, item: MenuItem): void {
+  if (!item.checked) return;
+  const on = item.checked();
+  node.setAttribute("aria-checked", String(on));
+  node.replaceChildren(icon(on ? item.icon : ""), item.text);
+}
+
+function marks(nodes: HTMLElement[], items: MenuItem[]): void {
+  for (const [i, node] of nodes.entries()) {
+    const item = items[i];
+    if (item) mark(node, item);
+  }
+}
+
 function entry(item: MenuItem, close: () => void): HTMLButtonElement {
   const node = element("button", `menu-item ${item.tone ?? "plain"}`);
   node.type = "button";
-  node.setAttribute("role", "menuitem");
+  node.setAttribute("role", item.checked ? "menuitemcheckbox" : "menuitem");
   node.tabIndex = -1;
   node.append(icon(item.icon), item.text);
   node.addEventListener("click", () => {
@@ -67,6 +84,7 @@ export function menu(spec: Menu): HTMLElement {
     const listen = open ? document.addEventListener.bind(document) : document.removeEventListener.bind(document);
     listen("pointerdown", outside, true);
     listen("scroll", outside, true);
+    if (open) marks(items(), spec.items);
     if (open) place(button, list);
   }
   list.append(...spec.items.map((item) => entry(item, () => {
