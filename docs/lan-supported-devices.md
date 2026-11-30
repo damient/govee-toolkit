@@ -5,8 +5,8 @@ with the LAN API specification, in its WLAN guide:
 
 <!-- generated: lan-source -->
 **Source:** <https://app-h5.govee.com/user-manual/wlan-guide>
-**Retrieved:** 2026-11-15
-**Entries:** 284
+**Retrieved:** 2026-11-30
+**Entries:** 286
 <!-- /generated -->
 
 > ⚠️ This page is a **copy** of Govee's list, kept for offline reference and to
@@ -52,6 +52,7 @@ model in.
 | `H12D0` | Govee Sky Ceiling Light | Ceiling Light | listed, not verified |
 | `H1310` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `H1311` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
+| `H1312` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `H1370` | Govee Bladeless Ceiling Fan | Ceiling Fan Light | listed, not verified |
 | `H1401` | Govee Smart Bulb | LED Bulbs | listed, not verified |
 | `H14A1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
@@ -320,6 +321,7 @@ model in.
 | `R1250` | Govee Ceiling Light Pro | Ceiling Light | listed, not verified |
 | `R1310` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R1311` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
+| `R1312` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R14B1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
 | `R14C2` | Govee Edison Bulb | LED Bulbs | listed, not verified |
 | `R1501` | Govee Smart Downlight | Downlight | listed, not verified |

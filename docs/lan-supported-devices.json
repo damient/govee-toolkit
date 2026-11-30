@@ -1,6 +1,6 @@
 {
   "source": "https://app-h5.govee.com/user-manual/wlan-guide",
-  "retrieved": "2026-11-15",
+  "retrieved": "2026-11-30",
   "models": [
     { "sku": "H1141", "name": "Govee Linear Pendant Light", "category": "Pendant Light" },
     { "sku": "H1232", "name": "Govee Ceiling Light Pro", "category": "Ceiling Light" },
@@ -9,6 +9,7 @@
     { "sku": "H12D0", "name": "Govee Sky Ceiling Light", "category": "Ceiling Light" },
     { "sku": "H1310", "name": "Govee Ceiling Fan with Lights", "category": "Ceiling Fan Light" },
     { "sku": "H1311", "name": "Govee Ceiling Fan with Lights", "category": "Ceiling Fan Light" },
+    { "sku": "H1312", "name": "Govee Ceiling Fan with Lights", "category": "Ceiling Fan Light" },
     { "sku": "H1370", "name": "Govee Bladeless Ceiling Fan", "category": "Ceiling Fan Light" },
     { "sku": "H1401", "name": "Govee Smart Bulb", "category": "LED Bulbs" },
     { "sku": "H14A1", "name": "Govee Smart Bulb", "category": "LED Bulbs" },
@@ -277,6 +278,7 @@
     { "sku": "R1250", "name": "Govee Ceiling Light Pro", "category": "Ceiling Light" },
     { "sku": "R1310", "name": "Govee Ceiling Fan with Lights", "category": "Ceiling Fan Light" },
     { "sku": "R1311", "name": "Govee Ceiling Fan with Lights", "category": "Ceiling Fan Light" },
+    { "sku": "R1312", "name": "Govee Ceiling Fan with Lights", "category": "Ceiling Fan Light" },
     { "sku": "R14B1", "name": "Govee Smart Bulb", "category": "LED Bulbs" },
     { "sku": "R14C2", "name": "Govee Edison Bulb", "category": "LED Bulbs" },
     { "sku": "R1501", "name": "Govee Smart Downlight", "category": "Downlight" },
