@@ -613,7 +613,7 @@ verified:
 #   device: {}          # required: the body of a device file, with no `sku`
 #                       # and no `name`
 #   models:             # required: one entry per SKU
-#     - { sku: "", name: "" }
+#     - { sku: "", name: "", category: "" }   # category is optional
 #
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU
 # that two listings name, or one listing twice, fails to load.

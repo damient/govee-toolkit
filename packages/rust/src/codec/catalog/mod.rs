@@ -353,6 +353,10 @@ pub struct Device {
     /// The listing of an unverified model; `None` for a device file.
     #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
     pub listing: Option<String>,
+    /// The product category that the listing gives the model. `None` for a
+    /// device file.
+    #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
 }
 
 impl Device {

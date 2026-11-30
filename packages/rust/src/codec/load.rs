@@ -26,6 +26,9 @@ pub struct ListedModel {
     pub sku: String,
     /// The model name that the source gives.
     pub name: String,
+    /// The product category that the source gives, for example `LED Bulbs`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -83,6 +86,7 @@ impl Inner {
                 device.sku.clone_from(&model.sku);
                 device.name.clone_from(&model.name);
                 device.listing = Some(parsed.listing.clone());
+                device.category.clone_from(&model.category);
                 device
             })
             .collect();

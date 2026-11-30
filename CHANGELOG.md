@@ -32,6 +32,9 @@ at.
 
 - `devices/listed/govee-lan.yaml` takes `H1312` and `R1312`, two ceiling
   fans with lights that Govee's LAN list adds.
+- A model of a listing carries the `category` of its source.
+  `devices/listed/govee-lan.yaml` takes it from Govee's LAN list, and
+  `catalog.json` gives it to each listed model.
 
 ### 2026-11-28
 

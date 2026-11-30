@@ -38,6 +38,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   MPL-2.0), and drives the lights of the room
   over `lan`. `/api/events` sends `player` after each change of state.
 - `GET /api/stages/{room}/pixels`: the pixels of a room.
+- `/api/devices` and `/api/scan` give the `category` of a listed model, for
+  example `LED Bulbs`, and `null` for a model that has a device file.
 - The manifest of a Stage effect takes the `text` type, and
   `optional = true` for a parameter that can be unset: `null` in a layer,
   `nil` in the script. `default = {}` is the empty list for `colors` and

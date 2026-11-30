@@ -20,6 +20,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   time, and Play, Pause and Stop. On a phone it sits above the tab bar.
 - Stage, Layout: place the lights of a room in 3D, with blocks for the
   furniture, the joints of a strip and the turn of a lamp. It saves as you go.
+  A model of the LAN list in the `LED Bulbs` category draws as a bulb.
 - Stage, Scene: edit a scene on a timeline over the music while the room
   view plays it. See [`docs/stage.md`](../../docs/stage.md).
 - Stage opens on the list of the stages, one for each room, and the list of

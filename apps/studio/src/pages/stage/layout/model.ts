@@ -152,10 +152,12 @@ export type Shape = "bulb" | "lamp" | "strip" | "point";
 
 /** The shape that a family is drawn in. A strip needs a length to draw its chain. */
 const SHAPES: Record<string, Shape> = { "rgbww-bulb": "bulb", "rgbic-table-lamp": "lamp", "rgbic-neon-rope": "strip" };
+/** The shape of a listed model, by the category of the LAN list. Its family is the generic one of the listing. */
+const CATEGORIES: Record<string, Shape> = { "LED Bulbs": "bulb" };
 
 export function shape(id: string): Shape {
   const d = device(id);
-  const kind = SHAPES[d?.family ?? ""] ?? "point";
+  const kind = SHAPES[d?.family ?? ""] ?? CATEGORIES[d?.category ?? ""] ?? "point";
   return kind === "strip" && (d?.length ?? null) === null ? "point" : kind;
 }
 

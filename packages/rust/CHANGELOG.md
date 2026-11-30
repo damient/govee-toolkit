@@ -7,6 +7,13 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- `ListedModel::category` and `Device::category`: the product category that
+  a listing gives a model, for example `LED Bulbs`. `None` for a device file.
+
 ## [1.19.1] — 2026-11-29
 
 ### Fixed

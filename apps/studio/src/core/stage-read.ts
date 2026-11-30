@@ -157,6 +157,6 @@ export function readFixtures(body: unknown): Fixture[] {
       return isString(value) ? value : null;
     };
     const length = isNumber(item.length_m) && item.length_m > 0 ? item.length_m : null;
-    return [{ id: item.id, name: text("name"), sku: text("sku"), family: text("family"), length }];
+    return [{ id: item.id, name: text("name"), sku: text("sku"), family: text("family"), category: text("category"), length }];
   });
 }

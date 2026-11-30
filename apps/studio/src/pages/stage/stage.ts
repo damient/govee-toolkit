@@ -32,7 +32,7 @@ function address(room: string, pick: Pick | null): void {
 }
 
 const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
-  room.devices.map((id) => all.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, length: null });
+  room.devices.map((id) => all.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null });
 
 const blank = (room: string): Stage => ({ room, size: [4, 3.5, 2.5], objects: [], lights: [] });
 
