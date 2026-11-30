@@ -326,6 +326,11 @@ run the scripts and every command that reaches `ble` in that panel. From
 the shell tool, restrict a command to `--mode lan`. Exit code 134 from
 `govee`, `python` or `node` is this fault, not an SDK fault.
 
+**To start Studio, run `npm run dev` in `apps/studio/`.** Run it in the
+Terminal panel. Open <http://127.0.0.1:4080>, not port 4081: only the dev
+server reloads the page after a change in `src/`. A change in Rust needs a
+restart of `npm run dev`. Do not use `npm run serve`, which does not reload.
+
 Run the narrowest form that covers the change, and the full run before you
 push:
 
