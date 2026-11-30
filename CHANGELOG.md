@@ -26,6 +26,13 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### 2026-11-30
+
+#### Added
+
+- `devices/listed/govee-lan.yaml` takes `H1312` and `R1312`, two ceiling
+  fans with lights that Govee's LAN list adds.
+
 ### 2026-11-28
 
 #### Added

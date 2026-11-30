@@ -48,6 +48,7 @@ models:
   - { sku: "H12D0", name: "Sky Ceiling Light" }
   - { sku: "H1310", name: "Ceiling Fan with Lights" }
   - { sku: "H1311", name: "Ceiling Fan with Lights" }
+  - { sku: "H1312", name: "Ceiling Fan with Lights" }
   - { sku: "H1370", name: "Bladeless Ceiling Fan" }
   - { sku: "H1401", name: "Smart Bulb" }
   - { sku: "H14A1", name: "Smart Bulb" }
@@ -298,6 +299,7 @@ models:
   - { sku: "R1250", name: "Ceiling Light Pro" }
   - { sku: "R1310", name: "Ceiling Fan with Lights" }
   - { sku: "R1311", name: "Ceiling Fan with Lights" }
+  - { sku: "R1312", name: "Ceiling Fan with Lights" }
   - { sku: "R14B1", name: "Smart Bulb" }
   - { sku: "R14C2", name: "Edison Bulb" }
   - { sku: "R1501", name: "Smart Downlight" }
