@@ -37,6 +37,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   on by default: mp3, wav, flac, ogg and m4a through `symphonia`, under
   MPL-2.0), and drives the lights of the room
   over `lan`. `/api/events` sends `player` after each change of state.
+  `POST /api/player/load` without `scene` plays the track alone: the audio,
+  with no light.
 - `GET /api/stages/{room}/pixels`: the pixels of a room.
 - `/api/devices` and `/api/scan` give the `category` of a listed model, for
   example `LED Bulbs`, and `null` for a model that has a device file.
@@ -81,6 +83,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   of a frame.
 - The lights follow the sound that plays: the clock subtracts the output
   delay that the system reports (about 200 ms on a Bluetooth headset).
+- `faults` in the state of `/api/player` keeps one fault per light and
+  effect, with the last error. A bulb that did not answer added a fault for
+  each color that the player sent to it.
 
 ## [0.3.0] — 2026-11-29
 

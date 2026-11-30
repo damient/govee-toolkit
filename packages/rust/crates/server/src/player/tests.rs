@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::Message;
 use tower::ServiceExt;
 
-use super::engine::{Engine, Fault, Frame, Load, Output, Refusal, Session};
+use super::engine::{Audio, Engine, Fault, Frame, Load, Output, Refusal, Session};
 use crate::stage::Scene;
 use crate::{Options, Storage, Web};
 
@@ -43,14 +43,25 @@ impl Engine for Fake {
             .lock()
             .unwrap()
             .push(format!("load {}", load.scene.name));
-        Ok(Box::new(FakeSession {
+        Ok(self.session(load.room.len()))
+    }
+
+    fn listen(&self, _: Audio) -> Result<Box<dyn Session>, Refusal> {
+        self.log.lock().unwrap().push("listen".to_owned());
+        Ok(self.session(0))
+    }
+}
+
+impl Fake {
+    fn session(&self, pixels: usize) -> Box<dyn Session> {
+        Box::new(FakeSession {
             log: Arc::clone(&self.log),
             duration: self.duration,
             t: 0.0,
             playing: false,
-            pixels: load.room.len(),
+            pixels,
             faults: Vec::new(),
-        }))
+        })
     }
 }
 
@@ -211,6 +222,9 @@ async fn the_player_loads_plays_pauses_seeks_and_stops() {
     );
     let (_, state) = call(&app, "POST", "/api/player/pause", "").await;
     assert_eq!(state["state"], "paused");
+    let (_, state) = call(&app, "POST", "/api/player/play", "").await;
+    assert_eq!(state["faults"].as_array().unwrap().len(), 1, "{state}");
+    call(&app, "POST", "/api/player/pause", "").await;
 
     let (_, state) = call(&app, "POST", "/api/player/seek", r#"{"t":12.5}"#).await;
     assert_eq!(state["t"], 12.5);
@@ -236,8 +250,36 @@ async fn the_player_loads_plays_pauses_seeks_and_stops() {
     );
     assert_eq!(
         *log.lock().unwrap(),
-        ["load Calm", "play lights=true", "pause", "scene 1", "stop"]
+        [
+            "load Calm",
+            "play lights=true",
+            "pause",
+            "play lights=true",
+            "pause",
+            "scene 1",
+            "stop"
+        ]
     );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
+async fn a_load_without_a_scene_plays_the_track_alone() {
+    let (dir, app, log) = setup("alone", 60.0);
+    let (status, state) = call(&app, "POST", "/api/player/load", r#"{"track":"song"}"#).await;
+    assert_eq!(status, StatusCode::OK, "{state}");
+    assert_eq!(
+        (&state["track"], &state["scene"], &state["room"]),
+        (&json!("song"), &Value::Null, &Value::Null)
+    );
+    let (_, state) = call(&app, "POST", "/api/player/play", "").await;
+    assert_eq!(state["state"], "playing");
+    let scene = json!({ "version": 1, "name": "Calm", "room": "room-1", "layers": [] });
+    let (status, _) = call(&app, "PUT", "/api/player/scene", &scene.to_string()).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = call(&app, "POST", "/api/player/load", r#"{"track":"nope"}"#).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(*log.lock().unwrap(), ["listen", "play lights=true"]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -302,4 +344,39 @@ async fn the_preview_sends_the_state_then_frames_until_the_end() {
         [&json!("stopped"), &json!("playing"), &json!("stopped")]
     );
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_light_that_fails_again_keeps_one_fault_with_the_last_error() {
+    let fault = |light: &str, effect: Option<&str>, error: &str| Fault {
+        light: Some(light.to_owned()),
+        effect: effect.map(str::to_owned),
+        error: error.to_owned(),
+    };
+    let mut faults = Vec::new();
+    assert!(super::merge(
+        &mut faults,
+        vec![
+            fault("AA", None, "no answer"),
+            fault("AA", None, "no answer")
+        ]
+    ));
+    assert!(!super::merge(
+        &mut faults,
+        vec![fault("AA", None, "no answer")]
+    ));
+    assert!(super::merge(
+        &mut faults,
+        vec![
+            fault("AA", None, "timed out"),
+            fault("AA", Some("p/f"), "trap")
+        ]
+    ));
+    assert_eq!(
+        faults,
+        [
+            fault("AA", None, "timed out"),
+            fault("AA", Some("p/f"), "trap")
+        ]
+    );
 }

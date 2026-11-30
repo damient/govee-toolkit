@@ -8,7 +8,7 @@ use govee_toolkit::DeviceId;
 use serde_json::json;
 
 use super::audio::Clock;
-use super::engine::{Engine, Fault, Load, Output};
+use super::engine::{Audio, Engine, Fault, Load, Output};
 use super::lights::{LightPlan, Lights, plans};
 use super::stage::{Outputs, Stage as StageEngine};
 use crate::stage::{Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
@@ -77,7 +77,7 @@ struct Fakes {
 }
 
 impl Outputs for Fakes {
-    fn clock(&self, _: &Load) -> Result<Box<dyn Clock>, String> {
+    fn clock(&self, _: &Audio) -> Result<Box<dyn Clock>, String> {
         Ok(Box::new(Hand {
             t: Arc::clone(&self.t),
             log: Arc::clone(&self.log),
@@ -110,8 +110,10 @@ fn load(offset_ms: f64) -> Load {
     let room = RoomPixels::build(&stage, &lights);
     let skus = [(DeviceId::new("AA"), "H6008".to_owned())].into();
     Load {
-        audio: "audio.wav".into(),
-        duration: 10.0,
+        audio: Audio {
+            path: "audio.wav".into(),
+            duration: 10.0,
+        },
         music: Arc::new(Music::new(serde_json::from_value(music).unwrap()).unwrap()),
         plans: plans(&scene, &room, &skus),
         scene,
@@ -176,6 +178,25 @@ async fn a_preview_without_lights_starts_at_once_and_reports_each_fault_once() {
         *log.lock().unwrap(),
         ["plans 1 beats true", "audio false", "clock play"]
     );
+}
+
+#[tokio::test]
+async fn a_track_alone_plays_the_clock_and_opens_no_light() {
+    let (engine, t, log) = engine();
+    let audio = Audio {
+        path: "audio.wav".into(),
+        duration: 10.0,
+    };
+    let mut session = engine.listen(audio).unwrap();
+    session.play(Output::default());
+    *t.lock().unwrap() = 3.0;
+    let frame = session.frame();
+    assert_eq!(frame.rgb, [] as [u8; 0]);
+    assert!((frame.t - 3.0).abs() < 1e-9);
+    *t.lock().unwrap() = 10.0;
+    assert!(session.ended());
+    session.stop();
+    assert_eq!(*log.lock().unwrap(), ["audio true", "clock play"]);
 }
 
 #[test]

@@ -11,16 +11,22 @@ use serde::{Deserialize, Serialize};
 use super::lights::LightPlan;
 use crate::stage::{Modules, Music, RoomPixels, Scene};
 
-/// What `load` reads before it gives the engine a track and a scene.
+/// The audio of a track.
 #[derive(Debug, Clone)]
-pub(crate) struct Load {
+pub(crate) struct Audio {
     /// The audio file. A build without the audio output does not read it.
     #[cfg_attr(not(feature = "audio"), allow(dead_code))]
-    pub(crate) audio: PathBuf,
+    pub(crate) path: PathBuf,
     /// `duration` of `track.json`, in seconds. A build without the audio
     /// output keeps the time with it.
     #[cfg_attr(feature = "audio", allow(dead_code))]
     pub(crate) duration: f64,
+}
+
+/// What `load` reads before it gives the engine a track and a scene.
+#[derive(Debug, Clone)]
+pub(crate) struct Load {
+    pub(crate) audio: Audio,
     pub(crate) music: Arc<Music>,
     pub(crate) scene: Scene,
     pub(crate) room: RoomPixels,
@@ -77,9 +83,13 @@ pub(crate) trait Engine: Send + Sync + fmt::Debug {
     /// Builds the pixels of the room and creates the effects. Opens no
     /// output.
     fn load(&self, load: Load) -> Result<Box<dyn Session>, Refusal>;
+    /// A session that plays `audio` alone: it renders no pixel and opens
+    /// no light.
+    fn listen(&self, audio: Audio) -> Result<Box<dyn Session>, Refusal>;
 }
 
-/// A loaded track and scene. The position of the audio is the clock.
+/// A loaded track, with a scene or alone. The position of the audio is the
+/// clock.
 pub(crate) trait Session: Send + fmt::Debug {
     /// Opens the outputs that `output` turns on, then starts the clock.
     /// Answers the lights that failed to open.

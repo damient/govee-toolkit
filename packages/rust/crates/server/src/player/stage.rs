@@ -8,9 +8,10 @@ use std::time::{Duration, Instant};
 use super::audio::Clock;
 #[cfg(not(feature = "audio"))]
 use super::audio::Silent;
-use super::engine::{Engine, Fault, Frame, Load, Output, Refusal, Session};
+use super::engine::{Audio, Engine, Fault, Frame, Load, Output, Refusal, Session};
 use super::lan::Lan;
 use super::lights::{LightPlan, Lights};
+use super::listen::Listening;
 use crate::devices::Sdk;
 use crate::stage::{Engine as Renderer, FaultKind, Music, Scene};
 
@@ -21,7 +22,7 @@ pub(crate) const LEAD_IN: Duration = Duration::from_millis(1000);
 
 /// Where the clock and the lights come from. Tests give fakes.
 pub(crate) trait Outputs: Send + Sync + fmt::Debug {
-    fn clock(&self, load: &Load) -> Result<Box<dyn Clock>, String>;
+    fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String>;
     fn lights(&self, plans: Vec<LightPlan>, beats: bool) -> Box<dyn Lights>;
 }
 
@@ -33,14 +34,14 @@ pub(crate) struct Hardware {
 
 impl Outputs for Hardware {
     #[cfg(feature = "audio")]
-    fn clock(&self, load: &Load) -> Result<Box<dyn Clock>, String> {
-        let pcm = super::decode::decode(&load.audio)?;
+    fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String> {
+        let pcm = super::decode::decode(&audio.path)?;
         Ok(Box::new(super::audio::Track::new(pcm)))
     }
 
     #[cfg(not(feature = "audio"))]
-    fn clock(&self, load: &Load) -> Result<Box<dyn Clock>, String> {
-        Ok(Box::new(Silent::new(load.duration)))
+    fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String> {
+        Ok(Box::new(Silent::new(audio.duration)))
     }
 
     fn lights(&self, plans: Vec<LightPlan>, beats: bool) -> Box<dyn Lights> {
@@ -61,7 +62,7 @@ fn has_beats(music: &Music) -> bool {
 
 impl Engine for Stage {
     fn load(&self, load: Load) -> Result<Box<dyn Session>, Refusal> {
-        let clock = self.outputs.clock(&load).map_err(Refusal::Invalid)?;
+        let clock = self.outputs.clock(&load.audio).map_err(Refusal::Invalid)?;
         let lights = self.outputs.lights(load.plans, has_beats(&load.music));
         let renderer = Renderer::new(
             load.scene,
@@ -81,6 +82,11 @@ impl Engine for Stage {
             reported: Vec::new(),
             beats: Vec::new(),
         }))
+    }
+
+    fn listen(&self, audio: Audio) -> Result<Box<dyn Session>, Refusal> {
+        let clock = self.outputs.clock(&audio).map_err(Refusal::Invalid)?;
+        Ok(Box::new(Listening::new(clock)))
     }
 }
 

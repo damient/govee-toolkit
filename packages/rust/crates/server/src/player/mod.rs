@@ -19,6 +19,7 @@ mod decode;
 pub(crate) mod engine;
 mod lan;
 mod lights;
+mod listen;
 mod routes;
 #[cfg(test)]
 mod session_tests;
@@ -54,8 +55,9 @@ pub(crate) enum Status {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub(crate) struct Loaded {
     pub(crate) track: String,
-    pub(crate) scene: String,
-    pub(crate) room: String,
+    /// `None` when the track plays alone.
+    pub(crate) scene: Option<String>,
+    pub(crate) room: Option<String>,
 }
 
 #[derive(Debug, Default)]
@@ -154,7 +156,7 @@ impl Player {
             let output = inner.output;
             let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
             let faults = session.play(output);
-            inner.faults.extend(faults);
+            merge(&mut inner.faults, faults);
             inner.status = Status::Playing;
             inner.ticker = Some(self.ticker());
         }
@@ -204,7 +206,7 @@ impl Player {
     pub(crate) fn scene(&self, scene: Scene) -> Result<Value, Refused> {
         scene.check().map_err(|e| Refused::Invalid(e.to_string()))?;
         let mut inner = self.inner();
-        let room = inner.loaded.as_ref().map(|l| l.room.clone());
+        let room = inner.loaded.as_ref().and_then(|l| l.room.clone());
         let playing = inner.status == Status::Playing;
         let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
         if room.as_deref() != Some(scene.room.as_str()) {
@@ -232,7 +234,7 @@ impl Player {
             && let Some(session) = inner.session.as_mut()
         {
             let faults = session.output(output);
-            inner.faults.extend(faults);
+            merge(&mut inner.faults, faults);
         }
         self.publish(&inner, client)
     }
@@ -268,8 +270,7 @@ impl Player {
             session.stop();
         }
         self.send(&frame);
-        let changed = !faults.is_empty() || ended;
-        inner.faults.extend(faults);
+        let changed = merge(&mut inner.faults, faults) || ended;
         if ended {
             inner.status = Status::Stopped;
             inner.ticker = None;
@@ -279,6 +280,27 @@ impl Player {
         }
         !ended
     }
+}
+
+/// Keeps one fault per light and effect: a light that fails on each frame
+/// shows once, with its last error. Answers `true` when `faults` changed.
+fn merge(faults: &mut Vec<Fault>, new: Vec<Fault>) -> bool {
+    let mut changed = false;
+    for fault in new {
+        let same = |f: &&mut Fault| f.light == fault.light && f.effect == fault.effect;
+        match faults.iter_mut().find(same) {
+            Some(old) if *old == fault => {}
+            Some(old) => {
+                *old = fault;
+                changed = true;
+            }
+            None => {
+                faults.push(fault);
+                changed = true;
+            }
+        }
+    }
+    changed
 }
 
 #[derive(Debug, Clone, Copy, Default, serde::Deserialize)]
@@ -296,8 +318,8 @@ fn describe(inner: &Inner) -> Value {
         "t": session.map_or(0.0, |s| s.position()),
         "duration": session.map(|s| s.duration()),
         "track": loaded.map(|l| &l.track),
-        "scene": loaded.map(|l| &l.scene),
-        "room": loaded.map(|l| &l.room),
+        "scene": loaded.and_then(|l| l.scene.as_ref()),
+        "room": loaded.and_then(|l| l.room.as_ref()),
         "output": inner.output,
         "faults": inner.faults,
     })

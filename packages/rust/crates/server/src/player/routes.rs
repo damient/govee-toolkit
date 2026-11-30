@@ -10,7 +10,7 @@ use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use serde::Deserialize;
 
-use super::engine::{Load, Refusal};
+use super::engine::{Audio, Load, Refusal, Session};
 use super::lights::plans;
 use super::{Loaded, OutputChange, Player, Refused};
 use crate::events::client;
@@ -31,7 +31,7 @@ pub(crate) struct Sources {
 fn answer(result: Result<serde_json::Value, Refused>) -> Response {
     match result {
         Ok(state) => Json(state).into_response(),
-        Err(Refused::NotLoaded) => refuse(StatusCode::CONFLICT, "load a scene first"),
+        Err(Refused::NotLoaded) => refuse(StatusCode::CONFLICT, "load a track first"),
         Err(Refused::Invalid(error)) => refuse(StatusCode::BAD_REQUEST, &error),
     }
 }
@@ -44,13 +44,15 @@ async fn state(State(sources): State<Sources>) -> Response {
 #[serde(deny_unknown_fields)]
 struct LoadBody {
     track: String,
-    scene: String,
+    /// Without a scene, the track plays alone.
+    #[serde(default)]
+    scene: Option<String>,
 }
 
-fn read(sources: &Sources, body: &LoadBody) -> Result<Load, Failure> {
+fn read(sources: &Sources, id: &str, scene: &str) -> Result<Load, Failure> {
     let library = &sources.library;
-    let (dir, track) = library.track(&body.track)?;
-    let scene = library.scene(&body.track, &body.scene)?;
+    let (dir, track) = library.track(id)?;
+    let scene = library.scene(id, scene)?;
     let music = music_of(&fs::read(dir.join("music.json"))?).map_err(Failure::Invalid)?;
     let devices = sources.rooms.get().devices(&scene.room).unwrap_or_default();
     let stage = sources
@@ -66,8 +68,10 @@ fn read(sources: &Sources, body: &LoadBody) -> Result<Load, Failure> {
     let skus = facts::skus(library.folder().storage());
     let room = RoomPixels::build(&stage, &facts::room(&devices, &skus));
     Ok(Load {
-        audio: dir.join(&track.audio),
-        duration: track.duration,
+        audio: Audio {
+            path: dir.join(&track.audio),
+            duration: track.duration,
+        },
         music: Shared::new(music),
         plans: plans(&scene, &room, &skus),
         modules: library.modules()?,
@@ -76,28 +80,44 @@ fn read(sources: &Sources, body: &LoadBody) -> Result<Load, Failure> {
     })
 }
 
-/// Reads the track, the music data and the scene, and creates the
-/// session. Opens no output.
+/// The session that `load` created, or why the engine refused it.
+type Opened = Result<Box<dyn Session>, Refusal>;
+
+/// Creates the session of `body`, and answers what it loaded.
+fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> {
+    let engine = sources.player.engine();
+    let Some(scene) = body.scene else {
+        let (dir, track) = sources.library.track(&body.track)?;
+        let audio = Audio {
+            path: dir.join(&track.audio),
+            duration: track.duration,
+        };
+        let loaded = Loaded {
+            track: body.track,
+            scene: None,
+            room: None,
+        };
+        return Ok((engine.listen(audio), loaded));
+    };
+    let load = read(sources, &body.track, &scene)?;
+    let room = load.scene.room.clone();
+    let loaded = Loaded {
+        track: body.track,
+        scene: Some(scene),
+        room: Some(room),
+    };
+    Ok((engine.load(load), loaded))
+}
+
+/// Reads the track, and the music data and the scene when the body names
+/// one, and creates the session. Opens no output.
 async fn load(
     State(sources): State<Sources>,
     headers: HeaderMap,
     Json(body): Json<LoadBody>,
 ) -> Response {
     let shared = sources.clone();
-    let loaded = blocking(move || {
-        let load = read(&shared, &body)?;
-        let room = load.scene.room.clone();
-        let session = shared.player.engine().load(load);
-        Ok((
-            session,
-            Loaded {
-                track: body.track,
-                scene: body.scene,
-                room,
-            },
-        ))
-    })
-    .await;
+    let loaded = blocking(move || open(&shared, body)).await;
     match loaded {
         Ok((Ok(session), loaded)) => {
             Json(sources.player.load(session, loaded, client(&headers))).into_response()

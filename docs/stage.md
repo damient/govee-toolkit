@@ -484,7 +484,7 @@ bodies, the answers and the errors.
 | `GET /library/effects/{module}` | The `.luau` script, to export it |
 | `DELETE /library/effects/{module}` | Moves the module to the trash |
 | `GET /player` | The state of the player |
-| `POST /player/load` | `{ track, scene }`: loads, opens nothing yet |
+| `POST /player/load` | `{ track, scene }`: loads, opens nothing yet. Without `scene`, the track plays alone: audio only, no light |
 | `POST /player/play`, `POST /player/pause`, `POST /player/stop` | Starts, holds, or stops and closes the streams |
 | `POST /player/seek` | `{ t }`, from 0 to the duration |
 | `PUT /player/scene` | A scene of the loaded room to render from now, without a write: the live edit |
