@@ -1,5 +1,5 @@
 import "./player.css";
-import { ALERT, icon } from "../components/icon/icon.ts";
+import { icon } from "../components/icon/icon.ts";
 import { type Library, type Player, library, pause, play, readState, stop, timeOf } from "../core/library.ts";
 import { clock } from "../core/time.ts";
 import { element } from "../core/dom.ts";
@@ -31,7 +31,6 @@ class Bar {
   private readonly meta = element("span", "player-meta");
   private readonly fill = element("i", "player-fill");
   private readonly time = element("span", "player-time");
-  private readonly fault = element("span", "player-fault");
   private readonly toggle = button(PLAY);
   private readonly halt = button(STOP);
   private state: Player | null = null;
@@ -43,9 +42,8 @@ class Bar {
     text.append(this.name, this.meta);
     const track = element("div", "player-track");
     track.append(this.fill);
-    this.fault.append(icon(ALERT));
     this.root.hidden = true;
-    this.root.append(text, track, this.time, this.fault, this.toggle, this.halt);
+    this.root.append(text, track, this.time, this.toggle, this.halt);
     this.toggle.addEventListener("click", () => {
       this.run(this.state?.state === "playing" ? pause : play);
     });
@@ -57,8 +55,8 @@ class Bar {
   show(state: Player): void {
     this.state = state;
     this.paint();
-    // The names come with the first scene: a page with no scene reads no library.
-    if (state.scene !== null && this.names === null) this.readNames();
+    // The names come with the first track: a page with no track reads no library.
+    if (state.track !== null && this.names === null) this.readNames();
   }
 
   read(): void {
@@ -111,19 +109,24 @@ class Bar {
   private paint(): void {
     const state = this.state;
     clearInterval(this.timer);
-    this.root.hidden = state === null || state.state === "empty" || state.scene === null;
-    if (state === null || state.state === "empty" || state.scene === null) return;
+    this.root.hidden = state === null || state.state === "empty" || state.track === null;
+    if (state === null || state.state === "empty" || state.track === null) return;
     this.root.setAttribute("aria-label", t("player.label"));
     const owner = this.names?.tracks.find((item) => item.id === state.track);
-    this.name.textContent = owner?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
-    this.meta.textContent = owner?.title ?? state.track ?? "";
+    const title = owner?.title ?? state.track;
+    // A track that plays alone shows its title, and no scene.
+    if (state.scene === null) {
+      this.name.textContent = title;
+      this.meta.textContent = t("player.alone");
+    } else {
+      this.name.textContent = owner?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
+      this.meta.textContent = title;
+    }
     const playing = state.state === "playing";
     this.toggle.replaceChildren(icon(playing ? PAUSE : PLAY));
     label(this.toggle, t(playing ? "player.pause" : "player.play"));
     label(this.halt, t("player.stop"));
     this.halt.disabled = state.state === "stopped";
-    this.fault.hidden = state.faults.length === 0;
-    this.fault.title = t("player.faults");
     this.tick();
     if (playing) {
       this.timer = window.setInterval(() => {
@@ -145,7 +148,7 @@ export function refreshPlayer(): void {
   bar?.read();
 }
 
-/** The bar at the foot of the shell. It shows while the player holds a scene. */
+/** The bar at the foot of the shell. It shows while the player holds a track. */
 export function playerBar(app: HTMLElement): void {
   const mine = new Bar();
   bar = mine;

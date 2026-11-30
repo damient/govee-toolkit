@@ -9,15 +9,20 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
-- The Library lists your tracks, their scenes and your effect modules, with
-  All, Tracks, Scenes and Effects segments. A scene plays from its row, or
-  opens in Stage.
+- The Library lists your presets, your scenes, your tracks and your effect
+  modules, with All, Presets, Scenes, Tracks and Effects segments. Each item
+  is a card. All shows one row of each category, as many cards as the width
+  holds, and a See all card opens the segment of that category. A click on
+  a scene card plays the scene, and a click on a track card plays its audio
+  alone, with no light. On hover, a light follows the pointer across the
+  cards, and the icon turns to Play. A scene opens in Stage from the menu
+  of its card.
 - Import takes an audio file (MP3, WAV, FLAC, OGG or M4A) with its
   `music.json`, or a folder that holds them and their scenes. A `.luau`
   script adds an effect module. A module exports to its `.luau` file, and a
   track, a scene or a module goes to the trash.
-- A player bar at the foot of every page shows the scene that plays, its
-  time, and Play, Pause and Stop. On a phone it sits above the tab bar.
+- A player bar at the foot of every page shows the scene or the track that
+  plays, its time, and Play, Pause and Stop. On a phone it sits above the tab bar.
 - Stage, Layout: place the lights of a room in 3D, with blocks for the
   furniture, the joints of a strip and the turn of a lamp. It saves as you go.
   A model of the LAN list in the `LED Bulbs` category draws as a bulb.

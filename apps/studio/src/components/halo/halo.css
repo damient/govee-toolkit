@@ -1,0 +1,16 @@
+/* `halo.ts` writes the pointer position in `--mx` and `--my` on each card. */
+.halo { position: relative; isolation: isolate; overflow: hidden; }
+
+/* The ring is the gradient left between the content box and the border box. */
+.halo::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; padding: 1px;
+  border-radius: inherit; pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), var(--ember), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.halo::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), color-mix(in oklab, var(--ember) 10%, transparent), transparent 65%),
+    radial-gradient(160px circle at 0 0, color-mix(in oklab, color-mix(in oklab, var(--accent-cyan), var(--accent-violet)) 12%, transparent), transparent 70%);
+}

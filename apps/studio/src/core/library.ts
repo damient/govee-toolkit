@@ -168,6 +168,12 @@ export async function playScene(track: string, scene: string): Promise<Player> {
   return play();
 }
 
+/** `POST /api/player/load` with no scene, then `play`: the audio of the track alone, with no light. */
+export async function playTrack(track: string): Promise<Player> {
+  await command("load", { track });
+  return play();
+}
+
 const part = encodeURIComponent;
 
 /** The audio file and `music.json` of a track to import, and its scenes. */
