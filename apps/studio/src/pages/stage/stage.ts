@@ -1,11 +1,12 @@
 import "./stage.css";
-import { type Fixture, type Stage, fixtures, library, stages } from "../../core/stage.ts";
+import { type Fixture, type Stage, fixtures, library, player, stages } from "../../core/stage.ts";
 import { type IndexData, stageIndex } from "./index.ts";
 import { pickOfQuery, roomOfPath, sceneHref, stageHref } from "./paths.ts";
 import { type Room, rooms } from "../../core/api.ts";
 import { type Pick } from "./scene/list.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
+import { faultButton } from "./scene/faults.ts";
 import { go } from "../../core/router.ts";
 import { layout } from "./layout/layout.ts";
 import { loading } from "../../components/loading/loading.ts";
@@ -61,6 +62,7 @@ function draw(root: HTMLElement, data: Data, room: Room, signal: AbortSignal): v
     shown.abort();
   });
   const body = element("div", "stage-body");
+  const faults = faultButton("failure" in data.library ? null : data.library);
   const render = (): void => {
     shown.abort();
     shown = new AbortController();
@@ -69,6 +71,11 @@ function draw(root: HTMLElement, data: Data, room: Room, signal: AbortSignal): v
     const devices = devicesOf(room, data.fixtures);
     if (memory.mode === "layout") {
       address(room.id, null);
+      player()
+        .then((state) => {
+          faults.update(state.faults);
+        })
+        .catch(() => null);
       layout(body, stage, devices, shown.signal, (saved) => {
         data.stages.set(saved.room, saved);
       });
@@ -76,7 +83,7 @@ function draw(root: HTMLElement, data: Data, room: Room, signal: AbortSignal): v
       body.append(alert({ tone: "error", title: t("stage.library.failed"), failure: data.library.failure }));
     } else {
       const ctx = { stage, devices, library: data.library, pick: memory.picks.get(room.id) ?? null };
-      sceneMode(body, { ...ctx, opened: (pick) => {
+      sceneMode(body, { ...ctx, faults: faults.update, opened: (pick) => {
         if (pick) memory.picks.set(room.id, pick);
         address(room.id, pick);
       } }, shown.signal);
@@ -86,6 +93,7 @@ function draw(root: HTMLElement, data: Data, room: Room, signal: AbortSignal): v
     text: room.name,
     back: "/stage",
     end: [
+      faults.root,
       modeSwitch(memory.mode, (mode) => {
         memory.mode = mode;
         render();

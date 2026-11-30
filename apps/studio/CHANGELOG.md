@@ -45,6 +45,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage, Scene: the room view shows each light as its LEDs, white when off,
   with the color that plays glowing over them. A bulb shows as a bulb. The
   icons of the lights show in Layout only.
+- Stage: a warning button left of Layout and Scene shows while the player
+  has a fault. Its list names each light that does not answer and each
+  effect that stopped, once. "More details" shows the error.
 
 ## [0.3.0] — 2026-11-29
 

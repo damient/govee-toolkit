@@ -24,6 +24,8 @@ export interface SceneContext {
   pick: Pick | null;
   /** Each scene that opens, for the address of the page. */
   opened: (pick: Pick | null) => void;
+  /** The `faults` of each player state. */
+  faults: (faults: unknown[]) => void;
 }
 
 const typing = (event: KeyboardEvent): boolean =>
@@ -82,8 +84,9 @@ async function openScene(pick: Pick, ctx: SceneContext, clock: Clock): Promise<E
 }
 
 /** The view of the room, lit by the preview of the player, which also moves the clock. */
-function lights(center: HTMLElement, room: string, clock: Clock, signal: AbortSignal): void {
+function lights(center: HTMLElement, ctx: SceneContext, clock: Clock, signal: AbortSignal): void {
   const lit = litView(center, signal);
+  const room = ctx.stage.room;
   pixels(room)
     .then(lit.pixels)
     .catch((error: unknown) => {
@@ -91,6 +94,7 @@ function lights(center: HTMLElement, room: string, clock: Clock, signal: AbortSi
     });
   const state = (next: PlayerState): void => {
     clock.set(next);
+    ctx.faults(next.faults);
   };
   preview({ frame: lit.frame, state }, signal);
 }
@@ -143,6 +147,6 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
     }
   };
 
-  lights(center, ctx.stage.room, clock, signal);
+  lights(center, ctx, clock, signal);
   void show(known(ctx.library, ctx.pick) ? ctx.pick : null);
 }
