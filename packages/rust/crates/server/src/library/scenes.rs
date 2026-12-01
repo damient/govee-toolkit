@@ -58,11 +58,13 @@ async fn save(library: Arc<Library>, place: Place, id: String, scene: Scene) -> 
     let saved = blocking(move || {
         let dir = library.scene_dir(&place)?;
         let path = Library::scene_path(&dir, &id)?;
-        let _writer = library.writer();
+        let writer = library.writer();
         if !path.exists() {
             return Err(Failure::NotFound(NO_SCENE));
         }
         json_file(&path, &scene)?;
+        drop(writer);
+        library.saved(&place, &id, &scene);
         Ok(scene)
     })
     .await?;

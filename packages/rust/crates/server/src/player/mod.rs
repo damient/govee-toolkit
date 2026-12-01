@@ -11,11 +11,13 @@ use tokio::sync::broadcast;
 use tokio::task::JoinHandle;
 
 use crate::events::Events;
-use crate::stage::Scene;
 
 mod audio;
 #[cfg(feature = "audio")]
 mod decode;
+mod edit;
+#[cfg(test)]
+mod edit_tests;
 pub(crate) mod engine;
 mod lan;
 mod lights;
@@ -228,26 +230,6 @@ impl Player {
             self.send(&frame);
         }
         Ok(self.publish(&inner, client))
-    }
-
-    /// The live edit: renders `scene` from now, and writes nothing.
-    pub(crate) fn scene(&self, scene: Scene) -> Result<Value, Refused> {
-        scene.check().map_err(|e| Refused::Invalid(e.to_string()))?;
-        let mut inner = self.inner();
-        let room = inner.loaded.as_ref().and_then(|l| l.room.clone());
-        let playing = inner.status == Status::Playing;
-        let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
-        if room.as_deref() != Some(scene.room.as_str()) {
-            return Err(Refused::Invalid(
-                "the scene must target the room that is loaded".to_owned(),
-            ));
-        }
-        session.scene(scene).map_err(Refused::Invalid)?;
-        if !playing {
-            let frame = session.frame();
-            self.send(&frame);
-        }
-        Ok(describe(&inner))
     }
 
     /// A key that `change` leaves out keeps its value.

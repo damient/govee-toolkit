@@ -16,6 +16,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   every band reads 0, and the beat grid runs at 120 BPM. A beat grid with
   no mark keeps its `phase` from 0 to 1, and so does a grid before its
   first mark.
+- A write of a scene through `/api/library` reaches the player when the
+  player holds that scene: the player renders the new scene from now.
 - The setting `work_folder` of `/api/settings`: the folder of the tracks,
   the scenes and the effects of Stage. The default is `Govee Studio` in the
   documents folder. Only a client on this machine can change it. It is kept

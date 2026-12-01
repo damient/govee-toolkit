@@ -123,8 +123,15 @@ fn stage(
     engine: Arc<dyn player::Engine>,
 ) -> Router {
     let library = Arc::new(library::Library::new(Arc::clone(folder)));
+    let player = Arc::new(player::Player::new(engine, events));
+    let held = Arc::downgrade(&player);
+    library.on_save(Box::new(move |track, id, scene| {
+        if let Some(player) = held.upgrade() {
+            player.saved(track, id, scene);
+        }
+    }));
     let sources = player::Sources {
-        player: Arc::new(player::Player::new(engine, events)),
+        player,
         library: Arc::clone(&library),
         rooms: Arc::clone(rooms),
         stages: Arc::clone(stages),

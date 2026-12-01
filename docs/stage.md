@@ -481,7 +481,7 @@ bodies, the answers and the errors.
 | `GET /library/tracks/{track}/music` | `music.json` |
 | `DELETE /library/tracks/{track}` | Moves the folder to the trash of the system |
 | `GET /library/tracks/{track}/scenes/{scene}` | The scene |
-| `PUT /library/tracks/{track}/scenes/{scene}` | Writes a scene that exists, after a check |
+| `PUT /library/tracks/{track}/scenes/{scene}` | Writes a scene that exists, after a check. When the player holds that scene, it renders the new one from now |
 | `POST /library/tracks/{track}/scenes` | Creates a scene from a scene or `{ "name", "room" }`, or copies one with `{ "from": "<scene id>" }` |
 | `DELETE /library/tracks/{track}/scenes/{scene}` | Moves the scene to the trash |
 | `GET`, `PUT`, `DELETE /library/scenes/{scene}`, `POST /library/scenes` | The same, for a scene with no track. A new scene gives `{ "name", "room", "duration" }` |

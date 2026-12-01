@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::SystemTime;
 use std::{fs, io};
 
@@ -38,6 +38,21 @@ pub(crate) struct Library {
     /// The modules that loaded, by path, with the time and the size of
     /// their file. A load compiles the module, so a listing reuses it.
     loaded: Mutex<BTreeMap<PathBuf, (SystemTime, u64, EffectModule)>>,
+    /// Called after a write of a scene that exists, so that the player
+    /// renders the new file when it holds that scene.
+    on_save: OnceLock<OnSave>,
+}
+
+/// Takes the track (`None` for a scene with no track), the scene id and the
+/// scene.
+pub(crate) type SaveHook = Box<dyn Fn(Option<&str>, &str, &Scene) + Send + Sync>;
+
+pub(crate) struct OnSave(SaveHook);
+
+impl std::fmt::Debug for OnSave {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("OnSave")
+    }
 }
 
 /// A refusal of a route of the work folder.
@@ -135,6 +150,22 @@ impl Library {
             writer: Mutex::new(()),
             host: EffectHost::default(),
             loaded: Mutex::new(BTreeMap::new()),
+            on_save: OnceLock::new(),
+        }
+    }
+
+    /// Sets the hook that a write of a scene calls. A second call is ignored.
+    pub(crate) fn on_save(&self, hook: SaveHook) {
+        self.on_save.set(OnSave(hook)).ok();
+    }
+
+    fn saved(&self, place: &Place, id: &str, scene: &Scene) {
+        if let Some(OnSave(hook)) = self.on_save.get() {
+            let track = match place {
+                Place::Track(track) => Some(track.as_str()),
+                Place::Free => None,
+            };
+            hook(track, id, scene);
         }
     }
 

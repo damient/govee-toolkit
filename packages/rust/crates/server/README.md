@@ -176,7 +176,7 @@ shape of the settings adds a row.
 | `GET /api/library/tracks/{track}/music` | `music.json`. A track with no music data gets 409 |
 | `DELETE /api/library/tracks/{track}` | moves the folder of the track to the trash of the system, and answers `{ "deleted" }` |
 | `GET /api/library/tracks/{track}/scenes/{scene}` | the scene |
-| `PUT /api/library/tracks/{track}/scenes/{scene}` | a scene, which replaces the scene after a check, and the scene back. A scene that is not there gets 404, and a scene that the check refuses 400 |
+| `PUT /api/library/tracks/{track}/scenes/{scene}` | a scene, which replaces the scene after a check, and the scene back. A scene that is not there gets 404, and a scene that the check refuses 400. When the player holds that scene, it renders the new one from now |
 | `POST /api/library/tracks/{track}/scenes` | a scene, or `{ "name", "room" }` for an empty scene, or `{ "from": "<scene id>", "name" }` for a copy (`name` optional). The answer is 201 and `{ "id", "scene" }`. The id comes from the name |
 | `DELETE /api/library/tracks/{track}/scenes/{scene}` | moves the scene to the trash, and answers `{ "deleted" }` |
 | `GET`, `PUT`, `DELETE /api/library/scenes/{scene}`, `POST /api/library/scenes` | the same routes for a scene with no track, in `scenes/` of the work folder. Such a scene must give `duration`, in seconds, and a new one is `{ "name", "room", "duration" }`. A scene of a track must give no `duration`. Either fault gets 400 |
