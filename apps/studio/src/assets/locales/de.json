@@ -260,6 +260,8 @@
   "stage.scenes": "Szenen",
   "stage.scenes.none": "Füge mit + eine Szene für diesen Raum hinzu.",
   "stage.scene.new": "Neue Szene",
+  "stage.scene.name": "Name der Szene",
+  "stage.scene.create": "Erstellen",
   "stage.nomusic": "Ohne Musik",
   "stage.scene.duration": "Dauer (Sekunden)",
   "stage.scene.actions": "Aktionen für {name}",

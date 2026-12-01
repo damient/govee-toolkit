@@ -9,6 +9,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- A new Stage scene asks for its name before Stage creates it. The player
+  bar shows the name of a scene that it did not know at its first read.
 - A Stage scene can play with no music. Pick "No music" in the + menu of
   the scenes, and give its duration in the inspector. The timeline shows no
   parts and no audio, the Stage cards show "No music", and the player bar

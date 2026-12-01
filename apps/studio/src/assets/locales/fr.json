@@ -260,6 +260,8 @@
   "stage.scenes": "Scènes",
   "stage.scenes.none": "Ajoutez une scène pour cette pièce avec +.",
   "stage.scene.new": "Nouvelle scène",
+  "stage.scene.name": "Nom de la scène",
+  "stage.scene.create": "Créer",
   "stage.nomusic": "Sans musique",
   "stage.scene.duration": "Durée (secondes)",
   "stage.scene.actions": "Actions pour {name}",

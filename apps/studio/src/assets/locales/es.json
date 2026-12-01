@@ -260,6 +260,8 @@
   "stage.scenes": "Escenas",
   "stage.scenes.none": "Añade una escena para esta habitación con +.",
   "stage.scene.new": "Nueva escena",
+  "stage.scene.name": "Nombre de la escena",
+  "stage.scene.create": "Crear",
   "stage.nomusic": "Sin música",
   "stage.scene.duration": "Duración (segundos)",
   "stage.scene.actions": "Acciones para {name}",

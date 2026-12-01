@@ -7,6 +7,7 @@ import { PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { menu } from "../../../components/menu/menu.ts";
 import type { Pick } from "../paths.ts";
+import { askSceneName } from "./name.ts";
 import { t } from "../../../core/i18n.ts";
 
 const COPY = "M8 8h11v11H8zM5 15H4V4h11v1";
@@ -32,6 +33,12 @@ async function create(track: string | null, body: NewScene, actions: ListActions
   }
 }
 
+/** Ask the name, then create the scene. A cancel creates nothing. */
+async function named(track: string | null, start: string, body: { room: string; duration?: number }, actions: ListActions): Promise<void> {
+  const name = await askSceneName(start);
+  if (name !== null) await create(track, { ...body, name }, actions);
+}
+
 async function trash(pick: Pick, name: string, actions: ListActions): Promise<void> {
   try {
     await deleteScene(pick.track, pick.scene);
@@ -53,12 +60,12 @@ export function sceneList(library: Library, room: string, current: Pick | null, 
       ...library.tracks.map((track) => ({
         text: track.title,
         icon: PLUS,
-        run: () => void create(track.id, { name: track.title, room }, actions),
+        run: () => void named(track.id, track.title, { room }, actions),
       })),
       {
         text: t("stage.nomusic"),
         icon: PLUS,
-        run: () => void create(null, { name: t("stage.scene.new"), room, duration: SILENT_SECONDS }, actions),
+        run: () => void named(null, t("stage.scene.new"), { room, duration: SILENT_SECONDS }, actions),
       },
     ],
   });

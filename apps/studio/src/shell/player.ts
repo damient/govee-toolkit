@@ -39,6 +39,8 @@ class Bar {
   private readonly halt = button(STOP);
   private state: Player | null = null;
   private names: Library | null = null;
+  /** The track and the scene of the last read of the names. */
+  private asked: string | null = null;
   private timer = 0;
   /** True from the first move of the knob to its release: the tick leaves the knob to the user. */
   private dragging = false;
@@ -83,7 +85,13 @@ class Bar {
     states.dispatchEvent(new Event("state"));
     this.paint();
     // The names come with the first track or scene: a page with neither reads no library.
-    if (loaded(state) && this.names === null) this.readNames();
+    // A track or a scene that the names do not hold is new: read them again, once for it.
+    if (!loaded(state)) return;
+    const key = `${state.track ?? ""}/${state.scene ?? ""}`;
+    if (this.names === null || (this.asked !== key && !this.knows(state))) {
+      this.asked = key;
+      this.readNames();
+    }
   }
 
   read(): void {
@@ -94,6 +102,16 @@ class Bar {
       },
       () => null,
     );
+  }
+
+  private knows(state: Player): boolean {
+    const names = this.names;
+    if (names === null) return false;
+    const track = names.tracks.find((item) => item.id === state.track);
+    if (state.track !== null && track === undefined) return false;
+    if (state.scene === null) return true;
+    const scenes = track?.scenes ?? names.stageScenes;
+    return scenes.some((item) => item.id === state.scene);
   }
 
   readNames(): void {
