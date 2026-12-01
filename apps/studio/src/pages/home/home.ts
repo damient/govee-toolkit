@@ -158,12 +158,10 @@ function lightsSection(grid: HTMLElement, none: HTMLElement): HTMLElement {
   return section;
 }
 
-/** The names that a card of a favorite scene shows. Home reads no track: the card shows the lights and the room. */
-function namesOf(cards: HomeCard[], list: () => Room[]): Omit<Context, "reload"> {
+/** The names that a card of a favorite scene shows. */
+function namesOf(cards: HomeCard[]): Omit<Context, "reload"> {
   return {
-    room: (id) => list().find((item) => item.id === id)?.name ?? id,
     light: (id) => cards.find((card) => card.found.id === id)?.name ?? id,
-    track: () => null,
   };
 }
 
@@ -226,8 +224,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
   view.append(box);
   const cards: HomeCard[] = [];
   let setRooms: ((next: Room[]) => void) | null = null;
-  let roomList: Room[] = [];
-  const row: Favorites = favorites(namesOf(cards, () => roomList));
+  const row: Favorites = favorites(namesOf(cards));
   signal.addEventListener("abort", row.stop);
   const load = (): void => {
     box.replaceChildren(loading({ block: true }));
@@ -237,9 +234,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
         if (!box.isConnected) return;
         box.replaceChildren();
         cards.length = 0;
-        roomList = list;
         setRooms = null;
-        row.draw();
         if (lights.length > 0) setRooms = board(box, lights, list, cards, signal, row.node);
         else {
           stop();
@@ -259,11 +254,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
     // An open light panel shows the new list through `onPresets`.
     else if (event.what === "presets") loadPresets().catch(() => null);
     else if (event.what === "basic-scenes") row.load();
-    else if (event.what === "rooms" && setRooms) rooms().then((next) => {
-      roomList = next;
-      row.draw();
-      setRooms?.(next);
-    }, load);
+    else if (event.what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
     else if (event.what === "devices" || event.what === "all") load();
   });
   signal.addEventListener("abort", stop);

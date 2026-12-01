@@ -69,7 +69,6 @@
   "scene.edit.title": "Edit {name}",
   "scene.lights.one": "1 light",
   "scene.lights.other": "{count} lights",
-  "scene.meta.loop": "{title} (loop)",
   "scene.delete.body": "The scene goes for good: nothing can bring it back.",
   "player.label": "Player",
   "player.alone": "Audio only",

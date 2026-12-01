@@ -4,9 +4,9 @@ import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { basicSceneCard } from "./basic-card.ts";
 import { type Fit, follow, grid } from "./grid.ts";
 import { type Key, explain, t } from "../../core/i18n.ts";
-import { type Library, type Track, library } from "../../core/library.ts";
+import { type Library, library } from "../../core/library.ts";
 import { type Preset, loadPresets, presets } from "../../core/presets.ts";
-import { type Found, type Room, devices, labelOf, rooms } from "../../core/api.ts";
+import { type Found, devices, labelOf } from "../../core/api.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
 import { importButton } from "./import.ts";
@@ -116,21 +116,17 @@ function empty(reload: () => void): HTMLElement {
   });
 }
 
-/** The rooms and the lights of the last read, which name the IDs of a card. */
+/** The lights of the last read, which name the IDs of a card. */
 interface Names {
-  rooms: Room[];
   lights: Found[];
-  tracks: Track[];
 }
 
 function contextOf(names: Names, reload: () => void): Context {
   return {
-    room: (id) => names.rooms.find((room) => room.id === id)?.name ?? id,
     light: (id) => {
       const found = names.lights.find((light) => light.id === id);
       return found === undefined ? id : labelOf(found);
     },
-    track: (id) => names.tracks.find((track) => track.id === id)?.title ?? null,
     reload,
   };
 }
@@ -138,7 +134,7 @@ function contextOf(names: Names, reload: () => void): Context {
 export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   const body = element("div", "library-body");
   let data: Shelf | null = null;
-  const names: Names = { rooms: [], lights: [], tracks: [] };
+  const names: Names = { lights: [] };
   const context = contextOf(names, () => {
     load();
   });
@@ -163,11 +159,11 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
     // The library shows without the presets and the scenes when they do not load.
     const scenes = loadBasicScenes().catch(() => data?.scenes ?? []);
     const named = devices().catch(() => names.lights);
-    Promise.all([library(), loadPresets().then(presets, presets), rooms().catch(() => names.rooms), scenes, named]).then(
-      ([next, kept, list, basic, found]) => {
+    Promise.all([library(), loadPresets().then(presets, presets), scenes, named]).then(
+      ([next, kept, basic, found]) => {
         if (mine !== turn || signal.aborted) return;
         data = { ...next, presets: kept, scenes: basic };
-        Object.assign(names, { rooms: list, lights: found, tracks: next.tracks });
+        names.lights = found;
         draw();
       },
       (failure: unknown) => {
@@ -179,7 +175,7 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   }
   const stop = listen((event) => {
     if (event.kind !== "changed") return;
-    if (["library", "presets", "basic-scenes", "rooms", "devices", "all"].includes(event.what)) load();
+    if (["library", "presets", "basic-scenes", "devices", "all"].includes(event.what)) load();
   });
   signal.addEventListener("abort", stop);
   load();

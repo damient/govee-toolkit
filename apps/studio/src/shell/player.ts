@@ -1,5 +1,5 @@
 import "./player.css";
-import { icon } from "../components/icon/icon.ts";
+import { PAUSE, icon } from "../components/icon/icon.ts";
 import { type Library, type Player, library, pause, play, readState, stop, timeOf } from "../core/library.ts";
 import { clock } from "../core/time.ts";
 import { element } from "../core/dom.ts";
@@ -8,7 +8,6 @@ import { listen } from "../core/events.ts";
 import { t } from "../core/i18n.ts";
 
 const PLAY = "M7 4v16l13-8z";
-const PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
 const STOP = "M5 5h14v14H5z";
 /** How often the time moves while the player plays. */
 const TICK_MS = 250;
@@ -54,6 +53,8 @@ class Bar {
 
   show(state: Player): void {
     this.state = state;
+    latest = state;
+    states.dispatchEvent(new Event("state"));
     this.paint();
     // The names come with the first track: a page with no track reads no library.
     if (state.track !== null && this.names === null) this.readNames();
@@ -137,6 +138,21 @@ class Bar {
 }
 
 let bar: Bar | null = null;
+/** The last state that the bar showed, `null` before the first read. */
+let latest: Player | null = null;
+const states = new EventTarget();
+
+export function playerState(): Player | null {
+  return latest;
+}
+
+/** `listener` runs after each state that the bar shows. Answer the function that stops it. */
+export function onPlayerState(listener: () => void): () => void {
+  states.addEventListener("state", listener);
+  return () => {
+    states.removeEventListener("state", listener);
+  };
+}
 
 /** Give the bar a state that a command of this page answered: the server sends no event to the page that sent it. */
 export function notifyPlayer(state: Player): void {

@@ -30,6 +30,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   click plays one. A star marks them in the Library.
 - The card of a scene shows a picture made of the colors of its lights,
   as blurred spots. On hover, the Play icon shows over the picture.
+- The scene played last has a border on its card, on every page and every
+  device, and after a reload. A click on it while its track plays pauses
+  the track, and a click again resumes it: the lights keep their state.
+  Pause shows on the card while the track waits, and on hover while it
+  plays. A music note after the name marks a scene with a track, and
+  Home shows no star on its cards.
 - Import takes an audio file (MP3, WAV, FLAC, OGG or M4A), with its
   `music.json` for the scenes of Stage, or a folder that holds them and
   their scenes. A `.luau` script adds an effect module. A module exports to

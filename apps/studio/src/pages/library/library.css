@@ -55,3 +55,14 @@
 .library-play:is(:hover, :focus-visible) .library-art > .scene-art { opacity: 1; transform: none; }
 .library-play:is(:hover, :focus-visible) .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
 .library-play .library-art > .scene-art ~ svg { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+/* The scene that this page played last. */
+.library-card.active { border-color: var(--ember); }
+.library-meta:empty { display: none; }
+/* The active scene with its track: Pause shows while the track waits, and on hover while it plays. */
+.library-art > .library-pause { opacity: 0; transform: scale(.6); color: #fff; fill: currentColor; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+.library-card.paused .library-art > .library-pause { opacity: 1; transform: none; }
+.library-card.paused .library-play:is(:hover, :focus-visible) .library-art > .library-pause { opacity: 0; transform: scale(.6); }
+.library-card.playing .library-play:is(:hover, :focus-visible) .library-art > svg:last-child { opacity: 0; transform: scale(.6); }
+.library-card.playing .library-play:is(:hover, :focus-visible) .library-art > .library-pause { opacity: 1; transform: none; }
+.library-title { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.library-note { flex: none; width: 14px; height: 14px; margin-left: auto; color: var(--muted); }

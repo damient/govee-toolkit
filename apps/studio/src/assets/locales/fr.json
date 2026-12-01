@@ -69,7 +69,6 @@
   "scene.edit.title": "Modifier {name}",
   "scene.lights.one": "1 lumière",
   "scene.lights.other": "{count} lumières",
-  "scene.meta.loop": "{title} (en boucle)",
   "scene.delete.body": "La scène disparaît pour de bon : rien ne peut la récupérer.",
   "player.label": "Lecteur",
   "player.alone": "Audio seul",

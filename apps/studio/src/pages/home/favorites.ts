@@ -11,8 +11,6 @@ export interface Favorites {
   node: HTMLElement;
   /** Read the scenes again. A read that fails keeps the section as it is. */
   load: () => void;
-  /** Draw the cards again, after a change of the names. */
-  draw: () => void;
   /** Stop the watch of the list. */
   stop: () => void;
 }
@@ -28,9 +26,9 @@ export function favorites(names: Omit<Context, "reload">): Favorites {
   const draw = (): void => {
     const list = basicScenes().filter((scene) => scene.favorite === true);
     node.hidden = list.length === 0;
-    const [cards] = grid(list.map((scene) => basicSceneCard(scene, context)));
+    const [cards] = grid(list.map((scene) => basicSceneCard(scene, context, false)));
     node.replaceChildren(element("h2", "home-heading", t("scene.favorites")), cards);
   };
   draw();
-  return { node, load, draw, stop: onBasicScenes(draw) };
+  return { node, load, stop: onBasicScenes(draw) };
 }

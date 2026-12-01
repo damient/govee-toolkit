@@ -69,7 +69,6 @@
   "scene.edit.title": "{name} bearbeiten",
   "scene.lights.one": "1 Licht",
   "scene.lights.other": "{count} Lichter",
-  "scene.meta.loop": "{title} (endlos)",
   "scene.delete.body": "Die Szene ist endgültig weg: Nichts kann sie zurückholen.",
   "player.label": "Player",
   "player.alone": "Nur Audio",

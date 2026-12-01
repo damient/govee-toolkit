@@ -25,12 +25,8 @@ const EXPORT = "M12 4v12M7 11l5 5 5-5M5 20h14";
 
 /** What a card needs from the page. */
 export interface Context {
-  /** The name of a room ID, or the ID when no room has it. */
-  room: (id: string) => string;
   /** The name of a light, or its ID when the list does not hold it. */
   light: (id: string) => string;
-  /** The title of a track, or `null` when the library does not hold it. */
-  track: (id: string) => string | null;
   /** Read the library again. */
   reload: () => void;
 }

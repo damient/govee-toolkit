@@ -118,11 +118,15 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   drawing on the screen of each light, an optional track, and Once or Loop.
   `govee-server` keeps it in `basic-scenes.json`:
   - A light that does not answer goes in with no state.
-  - A scene with `favorite` shows as a button above the lights of Home
-    (`favorites.ts`). The Library sets it from the menu of a card.
-  - A play from the Library starts the track, then sends each light its
-    state. A light that does not answer then gets nothing. The lights keep
-    the state when the track ends.
+  - A scene with `favorite` shows as a card of the Library above the lights
+    of Home (`favorites.ts`). The Library sets it from the menu of a card.
+  - A play starts the track, then sends each light its state. A light that
+    does not answer then gets nothing. The lights keep the state when the
+    track ends.
+  - The cards mark the scene played last, which `govee-server` keeps as
+    `active`. A click on that scene while the player holds its track
+    pauses or resumes the track. The card shows Pause while the track
+    waits, and on hover while it plays.
 - "Add preset" under Color and Draw saves the look of the tab and the
   brightness as a preset (`presets.ts`, `preset-ui.ts`, `preset-list.ts`).
   `govee-server` keeps it in `presets.json`:

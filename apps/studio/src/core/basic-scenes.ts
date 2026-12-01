@@ -1,7 +1,7 @@
 // `/api/basic-scenes`: the server keeps the basic scenes, so every client shows the same list.
 
 import { type Change, type Outcome, type Status, apply, isStrings, status } from "./control.ts";
-import { type Player, playTrack, readState, stop } from "./library.ts";
+import { type Player, pause, play, playTrack, readState, stop } from "./library.ts";
 import { request, send } from "./http.ts";
 
 /** What a light showed at the save. A light with no `on` did not answer: a play sends it nothing. */
@@ -59,10 +59,13 @@ function isScene(value: unknown): value is BasicScene {
 
 let current: BasicScene[] = [];
 const changes = new EventTarget();
+/** The ID of the scene that a client played last. The server keeps it. */
+let active: string | null = null;
 
 function answer(body: unknown): BasicScene[] {
   const list = isObject(body) && Array.isArray(body["scenes"]) ? body["scenes"] : [];
   current = list.filter((item) => isScene(item));
+  mark(isObject(body) && typeof body["active"] === "string" ? body["active"] : null);
   changes.dispatchEvent(new Event("scenes"));
   return current;
 }
@@ -73,6 +76,24 @@ export function onBasicScenes(listener: () => void): () => void {
   return () => {
     changes.removeEventListener("scenes", listener);
   };
+}
+
+/** `listener` runs after the active scene changes. Answer the function that stops it. */
+export function onActiveScene(listener: () => void): () => void {
+  changes.addEventListener("active", listener);
+  return () => {
+    changes.removeEventListener("active", listener);
+  };
+}
+
+export function activeScene(): string | null {
+  return active;
+}
+
+function mark(id: string | null): void {
+  if (id === active) return;
+  active = id;
+  changes.dispatchEvent(new Event("active"));
 }
 
 export function basicScenes(): readonly BasicScene[] {
@@ -138,6 +159,12 @@ async function applyLights(scene: BasicScene): Promise<Outcome[]> {
   return sent.flat();
 }
 
+/** Mark `id` as active at once, then tell the server, which tells the other clients. A failed write keeps the mark of this page. */
+function activate(id: string): void {
+  mark(id);
+  send("/api/basic-scenes/active", "PUT", JSON.stringify({ id })).then(answer, () => null);
+}
+
 /** Stop what the player plays: a Stage scene would paint over the lights. */
 async function halt(): Promise<Player> {
   const state = await readState();
@@ -149,9 +176,27 @@ async function halt(): Promise<Player> {
  * session, which puts its bulbs back. Answer the player and the lights that failed.
  */
 export async function playBasicScene(scene: BasicScene): Promise<{ player: Player; failed: Outcome[] }> {
+  // The card shows the scene as active at the click: the lights can take seconds.
+  activate(scene.id);
   const player = scene.track === undefined ? await halt() : await playTrack(scene.track, scene.repeat);
   const outcomes = await applyLights(scene);
   return { player, failed: outcomes.filter((outcome) => !outcome.ok) };
+}
+
+/**
+ * Play `scene`. When it is the active scene and the player holds its track,
+ * pause the track that plays or resume the track that waits: the lights keep
+ * their state. Answer the player and the lights that failed.
+ */
+export async function pressBasicScene(scene: BasicScene): Promise<{ player: Player; failed: Outcome[] }> {
+  if (active === scene.id && scene.track !== undefined) {
+    const now = await readState();
+    if (now.track === scene.track && now.scene === null) {
+      if (now.state === "playing") return { player: await pause(), failed: [] };
+      if (now.state === "paused") return { player: await play(), failed: [] };
+    }
+  }
+  return playBasicScene(scene);
 }
 
 /** Add `scene` to the favorites of Home, or take it out. */
