@@ -52,6 +52,13 @@ fn grid_before_the_first_beat() {
     let late = Music::new(data).unwrap();
     late.fill(0.3, &mut s);
     grid(s.beat, -1, 0.6, -0.4);
+    // Many periods before the first beat, the phase stays 0 to 1.
+    let mut data: MusicData = serde_json::from_str(common::MUSIC).unwrap();
+    data.beats = vec![5.0, 5.5];
+    let intro = Music::new(data).unwrap();
+    intro.fill(0.3, &mut s);
+    let phase = s.beat.phase;
+    assert!((phase - 0.6).abs() < 1e-9, "{:?}", s.beat);
 }
 
 #[test]

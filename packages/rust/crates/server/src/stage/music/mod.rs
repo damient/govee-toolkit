@@ -236,10 +236,12 @@ impl Music {
         }
         let Some(i) = before(xs, t, |x| *x) else {
             let first = xs.first().copied().unwrap_or(0.0);
+            // Not `total + 1`: it goes under 0 more than one period before the
+            // first mark.
             let total = (t - first) / p;
             return Grid {
                 index: -1,
-                phase: total + 1.0,
+                phase: total.rem_euclid(1.0),
                 total,
             };
         };
