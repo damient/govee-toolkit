@@ -80,7 +80,7 @@
 .library-play:is(:hover, :focus-visible) .library-art > .scene-art { opacity: 1; transform: none; }
 .library-card :is(.library-play, .library-link):is(:hover, :focus-visible) .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
 .library-card :is(.library-play, .library-link) .library-art > .scene-art ~ svg { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
-/* The scene that this page played last. */
+/* The scene that a client played last, the track that plays alone, the Stage scene that the player holds. */
 .library-card.active { border-color: var(--ember); }
 .library-meta:empty { display: none; }
 /* The active scene with its track: Pause shows while the track waits, and on hover while it plays. */
@@ -95,6 +95,6 @@ svg.library-end { width: 14px; height: 14px; }
 .library-sku { font: 500 12px/1.3 var(--mono); }
 /* A track: a white note over its picture, which gives way to Play on hover. */
 .library-art > .library-glyph { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
-.library-play:is(:hover, :focus-visible) .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
+.library-play:is(:hover, :focus-visible) .library-art > .library-glyph, .library-card.paused .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
 /* The heading that a single segment hides keeps its height, so the cards stay in place. */
 .library-heading.spacer { visibility: hidden; }

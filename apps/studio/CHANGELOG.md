@@ -12,6 +12,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - The player bar has a knob: drag it to move in the track. Space plays or
   pauses the track of the player bar, out of a text field. It presses no
   button, scrolls nothing and takes the focus off the element.
+- The card of a track that plays alone is active, like the card of a scene:
+  a click pauses the track, and a second click resumes it. In Stage, the
+  card of the scene that the player holds is active. When a Stage scene
+  plays, the basic scene is not active, and the reverse.
 - The Library lists your scenes, your presets and your tracks, with All,
   Scenes, Presets and Tracks segments. Each item
   is a card. All shows one row of each category, as many cards as the width

@@ -4,6 +4,7 @@ import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
 import { follow } from "../output.ts";
 import { refreshPlayer } from "../../../shell/player.ts";
+import { clearActiveScene } from "../../../core/basic-scenes.ts";
 
 export const clockText = (seconds: number): string => {
   const s = Math.max(0, Math.floor(seconds));
@@ -68,6 +69,8 @@ export async function toggle(clock: Clock, editor: Editor): Promise<void> {
       return;
     }
     if (!clock.holds(editor)) await loadIn(clock, editor);
+    // The Stage scene paints the lights from now: the basic scene is not active.
+    clearActiveScene();
     answer(clock, await transport("play"), { state: "playing" });
   } catch (error) {
     faultToast(error, t("stage.play.failed"));

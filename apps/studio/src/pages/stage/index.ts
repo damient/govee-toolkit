@@ -8,6 +8,7 @@ import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
 import { sceneHref, stageHref } from "./paths.ts";
 import type { Room } from "../../core/api.ts";
 import { linkCard } from "../library/cards.ts";
+import { markStageScene } from "../library/active.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
 
@@ -43,7 +44,9 @@ function sceneSection(data: IndexData): Section<Segment> {
   const cards = data.library.tracks.flatMap((track) =>
     track.scenes.map((scene) => {
       const href = sceneHref(scene.room, { track: track.id, scene: scene.id });
-      return linkCard(seededArt(track.id + scene.id), scene.name, `${track.title} · ${name(scene.room)}`, href, SCENE);
+      const node = linkCard(seededArt(track.id + scene.id), scene.name, `${track.title} · ${name(scene.room)}`, href, SCENE);
+      markStageScene(node, track.id, scene.id);
+      return node;
     }),
   );
   const none = data.library.tracks.length > 0 ? "stage.index.scenes.none" : "stage.scenes.notracks";

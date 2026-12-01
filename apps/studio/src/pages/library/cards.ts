@@ -4,7 +4,6 @@ import {
   deleteEffect,
   deleteTrack,
   effectFile,
-  playTrack,
   type Player,
 } from "../../core/library.ts";
 import { TRASH, icon, PLAY } from "../../components/icon/icon.ts";
@@ -17,6 +16,7 @@ import { notifyPlayer } from "../../shell/player.ts";
 import { type Preset, deletePreset } from "../../core/presets.ts";
 import { snapshot } from "../home/panel/presets.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
+import { markTrack, pressTrack } from "./active.ts";
 
 export const MUSIC = "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z";
 export const MODULE = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";
@@ -187,10 +187,11 @@ export const actions = (name: string, ...items: MenuItem[]): HTMLElement => menu
 
 export function trackCard(track: Track, context: Context): HTMLLIElement {
   const more = actions(track.title, deleteItem(track.title, "library.delete.track", () => deleteTrack(track.id), context));
-  const play = { label: t("library.play.name", { name: track.title }), run: () => playTrack(track.id) };
+  const play = { label: t("library.play.name", { name: track.title }), run: () => pressTrack(track.id) };
   const broken = track.error !== null;
   const node = card(seededArt(track.id), track.title, broken ? t("library.broken") : "", more, broken ? undefined : play);
   glyphOver(node, MUSIC);
+  if (!broken) markTrack(node, track.id);
   return node;
 }
 

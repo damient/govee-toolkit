@@ -165,6 +165,13 @@ function activate(id: string): void {
   send("/api/basic-scenes/active", "PUT", JSON.stringify({ id })).then(answer, () => null);
 }
 
+/** Clear the active scene: the player takes a track or a Stage scene from another card. */
+export function clearActiveScene(): void {
+  if (active === null) return;
+  mark(null);
+  send("/api/basic-scenes/active", "PUT", JSON.stringify({ id: null })).then(answer, () => null);
+}
+
 /** Stop what the player plays: a Stage scene would paint over the lights. */
 async function halt(): Promise<Player> {
   const state = await readState();
