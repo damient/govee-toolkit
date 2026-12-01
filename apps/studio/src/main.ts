@@ -21,6 +21,7 @@ import { rooms, setup } from "./pages/setup/setup.ts";
 import { soon } from "./pages/soon/soon.ts";
 import { stagePage } from "./pages/stage/stage.ts";
 import { splash } from "./shell/splash.ts";
+import { DEV } from "./core/version.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
@@ -93,6 +94,8 @@ function byId(id: string): HTMLElement {
 paint();
 watchCamera();
 const screen = splash(byId("splash"), byId("splash-note"));
+// In development the splash closes at the end of the boot, with no fade.
+if (DEV) byId("splash").style.transition = "none";
 let refresh = empty;
 let relabelRail = empty;
 
@@ -143,7 +146,8 @@ addEventListener(CHECK, () => {
 const PANEL = currentId() === "panel";
 
 try {
-  await screen.hold(boot, PANEL ? 0 : undefined);
+  // The splash waits for nothing in the panel and in development.
+  await screen.hold(boot, PANEL || DEV ? 0 : undefined);
   if (PANEL) {
     const root = document.createElement("main");
     document.body.replaceChildren(root);
