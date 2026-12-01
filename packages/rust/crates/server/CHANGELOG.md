@@ -18,6 +18,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   first mark.
 - A write of a scene through `/api/library` reaches the player when the
   player holds that scene: the player renders the new scene from now.
+- A seek renders the 1.5 s before its time, so that the frame held in a
+  pause shows the colors of the scene, not a dark room.
 - The setting `work_folder` of `/api/settings`: the folder of the tracks,
   the scenes and the effects of Stage. The default is `Govee Studio` in the
   documents folder. Only a client on this machine can change it. It is kept

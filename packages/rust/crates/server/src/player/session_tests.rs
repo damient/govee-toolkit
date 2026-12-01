@@ -11,7 +11,7 @@ use super::audio::Clock;
 use super::engine::{Audio, Engine, Fault, Load, Output};
 use super::lights::{LightPlan, Lights, plans};
 use super::stage::{Outputs, Stage as StageEngine};
-use crate::stage::{Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
+use crate::stage::{EffectHost, Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
 
 type Log = Arc<Mutex<Vec<String>>>;
 
@@ -249,4 +249,29 @@ async fn play_closes_the_lights_that_the_switch_turned_off_during_a_pause() {
         !log.iter().any(|l| l.starts_with("lights frame")),
         "{log:?}"
     );
+}
+
+/// White on every pixel.
+const WHITE: &str = r#"
+local white = { id = "white", name = "White", params = {} }
+function white.pixel() return 1, 1, 1 end
+return { id = "white", name = "White", version = "1.0.0", effects = { white } }
+"#;
+
+#[tokio::test]
+async fn the_frame_held_after_a_seek_shows_the_settled_colors() {
+    let (engine, _, _) = engine();
+    let mut load = load(0.0);
+    load.scene = serde_json::from_value(json!({ "version": 1, "name": "a", "room": "r",
+        "master": { "gain": 1, "gamma": 1.3, "attack": 0.5, "release": 0.5 },
+        "layers": [{ "id": "l", "row": "r", "effect": "white/white" }] }))
+    .unwrap();
+    load.modules
+        .insert(EffectHost::default().load(WHITE.as_bytes()).unwrap());
+    let mut session = engine.load(load).unwrap();
+    session.seek(5.0);
+    let frame = session.frame();
+    // One frame from black reaches about 18. The settle reaches 95 % of the
+    // level: 245.
+    assert!(frame.rgb.iter().all(|b| *b > 230), "{:?}", frame.rgb);
 }

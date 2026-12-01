@@ -20,6 +20,12 @@ use crate::stage::{Engine as Renderer, FaultKind, Music, Scene};
 /// on the lights.
 pub(crate) const LEAD_IN: Duration = Duration::from_millis(1000);
 
+/// A seek renders this many seconds before the new time, at `SETTLE_STEP`,
+/// so that the per-pixel low-pass reaches the colors of the scene. Without
+/// it, the frame held in a pause after a seek shows a dark room.
+const SETTLE: f64 = 1.5;
+const SETTLE_STEP: f64 = 1.0 / 30.0;
+
 /// Where the clock and the lights come from. Tests give fakes.
 pub(crate) trait Outputs: Send + Sync + fmt::Debug {
     fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String>;
@@ -164,7 +170,12 @@ impl Session for Playing {
     fn seek(&mut self, t: f64) {
         self.clock.seek(t);
         let at = self.music_time(t);
-        self.renderer.seek(at);
+        let mut x = (at - SETTLE).max(0.0);
+        self.renderer.seek(x);
+        while x < at - SETTLE_STEP / 2.0 {
+            self.renderer.render(x);
+            x += SETTLE_STEP;
+        }
     }
 
     fn position(&self) -> f64 {
