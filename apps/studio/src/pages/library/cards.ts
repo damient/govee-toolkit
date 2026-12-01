@@ -106,6 +106,30 @@ function longPress(li: HTMLElement, more: HTMLElement): void {
   );
 }
 
+/** A white `glyph` over the picture of a card, which gives way to Play on hover. */
+function glyphOver(node: HTMLElement, glyph: string): void {
+  const mark = icon(glyph);
+  mark.classList.add("library-glyph");
+  node.querySelector(".library-art > .scene-art")?.after(mark);
+}
+
+/** A card that opens `href`: the whole card is the link. `glyph` goes over a picture. */
+export function linkCard(mark: string | HTMLElement, name: string, meta: string, href: string, glyph?: string): HTMLLIElement {
+  const li = element("li", "library-card halo");
+  const link = element("a", "library-link");
+  link.href = href;
+  const art = element("span", "library-art");
+  art.append(typeof mark === "string" ? icon(mark) : mark);
+  const text = element("div", "library-text");
+  const label = element("span", "library-name", name);
+  label.title = name;
+  text.append(label, element("span", "library-meta", meta));
+  link.append(art, text);
+  li.append(link);
+  if (glyph !== undefined) glyphOver(li, glyph);
+  return li;
+}
+
 export function card(mark: string | HTMLElement, name: string, meta: string, more: HTMLElement, play?: Play): HTMLLIElement {
   const li = element("li", "library-card halo");
   const art = element("span", "library-art");
@@ -166,10 +190,7 @@ export function trackCard(track: Track, context: Context): HTMLLIElement {
   const play = { label: t("library.play.name", { name: track.title }), run: () => playTrack(track.id) };
   const broken = track.error !== null;
   const node = card(seededArt(track.id), track.title, broken ? t("library.broken") : "", more, broken ? undefined : play);
-  // The note shows over the picture, and gives way to Play on hover.
-  const note = icon(MUSIC);
-  note.classList.add("library-glyph");
-  node.querySelector(".library-art > .scene-art")?.after(note);
+  glyphOver(node, MUSIC);
   return node;
 }
 

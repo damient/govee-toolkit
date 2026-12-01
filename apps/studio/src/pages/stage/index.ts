@@ -1,14 +1,15 @@
 // The first view of Stage: the stage of each room, every scene of the Library, and the effect modules.
 
+import "../library/library.css";
 import "./index.css";
+import { type Effects, watchEffects } from "./effects.ts";
 import type { Library, Stage } from "../../core/stage.ts";
+import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
 import { sceneHref, stageHref } from "./paths.ts";
 import type { Room } from "../../core/api.ts";
-import { alert } from "../../components/alert/alert.ts";
-import { element } from "../../core/dom.ts";
-import { icon } from "../../components/icon/icon.ts";
+import { linkCard } from "../library/cards.ts";
+import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
-import { effectSection } from "./effects.ts";
 
 const STAGE = "M4 4h16v16H4zM4 15l5-4 4 3 3-2 4 3";
 const SCENE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 4v5M16 4v5";
@@ -20,54 +21,48 @@ export interface IndexData {
   library: Library | { failure: unknown };
 }
 
-function row(mark: string, href: string, name: string, meta: string): HTMLLIElement {
-  const li = element("li", "");
-  const link = element("a", "stage-index-row");
-  link.href = href;
-  const badge = element("span", "stage-index-mark");
-  badge.append(icon(mark));
-  const text = element("span", "stage-index-text");
-  text.append(element("span", "stage-index-name", name), element("span", "stage-index-meta", meta));
-  link.append(badge, text);
-  li.append(link);
-  return li;
-}
+type Segment = "stages" | "scenes" | "effects";
 
-function list(rows: HTMLLIElement[], none: string): HTMLUListElement {
-  const node = element("ul", "stage-index-list");
-  if (rows.length === 0) node.append(element("li", "stage-index-none", none));
-  else node.append(...rows);
-  return node;
-}
+const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
+  order: ["stages", "scenes", "effects"],
+  labels: { all: "library.all", stages: "stage.stages", scenes: "stage.scenes", effects: "library.effects" },
+  memory: { segment: "all" },
+};
 
-function stageRows(data: IndexData): HTMLLIElement[] {
+function stageCards(data: IndexData): HTMLLIElement[] {
   return data.rooms.map((room) => {
     const placed = data.stages.get(room.id)?.lights.length ?? 0;
     const meta = t("stage.index.placed", { placed: String(placed), count: String(room.devices.length) });
-    return row(STAGE, stageHref(room.id), room.name, meta);
+    return linkCard(STAGE, room.name, meta, stageHref(room.id));
   });
 }
 
-function sceneSection(data: IndexData): HTMLElement {
-  if ("failure" in data.library) return alert({ tone: "error", title: t("stage.library.failed"), failure: data.library.failure });
+function sceneSection(data: IndexData): Section<Segment> {
+  if ("failure" in data.library) return { segment: "scenes", cards: [], none: t("stage.library.failed") };
   const name = (id: string): string => data.rooms.find((room) => room.id === id)?.name ?? id;
-  const rows = data.library.tracks.flatMap((track) =>
-    track.scenes.map((scene) =>
-      row(SCENE, sceneHref(scene.room, { track: track.id, scene: scene.id }), scene.name, `${track.title} · ${name(scene.room)}`),
-    ),
+  const cards = data.library.tracks.flatMap((track) =>
+    track.scenes.map((scene) => {
+      const href = sceneHref(scene.room, { track: track.id, scene: scene.id });
+      return linkCard(seededArt(track.id + scene.id), scene.name, `${track.title} · ${name(scene.room)}`, href, SCENE);
+    }),
   );
   const none = data.library.tracks.length > 0 ? "stage.index.scenes.none" : "stage.scenes.notracks";
-  return list(rows, t(none));
+  return { segment: "scenes", cards, none: t(none) };
 }
 
-export function stageIndex(data: IndexData, signal: AbortSignal): HTMLElement {
-  const body = element("div", "stage-index");
-  body.append(
-    element("h2", "stage-index-heading", t("stage.stages")),
-    list(stageRows(data), ""),
-    element("h2", "stage-index-heading", t("stage.scenes")),
-    sceneSection(data),
-    ...effectSection(signal),
-  );
-  return body;
+/** The segments, for the title of the page, and the cards. */
+export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLElement; body: HTMLElement } {
+  const { group, body, draw } = shelf({ ...SPEC, label: t("nav.stage") }, signal);
+  const stages: Section<Segment> = { segment: "stages", cards: stageCards(data) };
+  const scenes = sceneSection(data);
+  // All leaves the effects out until they load.
+  const show = (effects: Effects | null): void => {
+    const cards = Array.isArray(effects) ? effects : [];
+    const none = typeof effects === "string" ? effects : undefined;
+    draw([stages, scenes, { segment: "effects", cards, optional: effects === null, ...(none === undefined ? {} : { none }) }]);
+  };
+  show(null);
+  watchEffects(signal, show);
+  body.classList.add("stage-index");
+  return { group, body };
 }

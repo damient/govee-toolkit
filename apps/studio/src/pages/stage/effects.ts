@@ -1,28 +1,23 @@
 // The effect modules, on the first view of Stage: only the scenes of Stage use them.
 
-import "../library/library.css";
 import { type Context, effectCard } from "../library/cards.ts";
-import { element } from "../../core/dom.ts";
-import { explain, t } from "../../core/i18n.ts";
-import { grid } from "../library/grid.ts";
+import { explain } from "../../core/i18n.ts";
 import { library } from "../../core/library.ts";
 import { listen } from "../../core/events.ts";
-import { loading } from "../../components/loading/loading.ts";
 
-/** The heading and the cards of the effect modules. The section reads them again after a change of the library. */
-export function effectSection(signal: AbortSignal): HTMLElement[] {
-  const body = element("div", "");
-  body.append(loading({ block: true }));
+/** The cards of the effect modules, or the sentence that says why they did not load. */
+export type Effects = HTMLLIElement[] | string;
+
+/** Read the effect modules, and again after each change of the library. `show` takes each answer. */
+export function watchEffects(signal: AbortSignal, show: (effects: Effects) => void): void {
   const context: Context = { light: (id) => id, reload: () => { load(); } };
   function load(): void {
     library().then(
       (shelf) => {
-        if (signal.aborted) return;
-        const cards = shelf.effects.map((module) => effectCard(module, context));
-        body.replaceChildren(cards.length === 0 ? element("p", "library-none", t("library.none")) : grid(cards)[0]);
+        if (!signal.aborted) show(shelf.effects.map((module) => effectCard(module, context)));
       },
       (failure: unknown) => {
-        if (!signal.aborted) body.replaceChildren(element("p", "library-none", explain(failure)));
+        if (!signal.aborted) show(explain(failure));
       },
     );
   }
@@ -31,5 +26,4 @@ export function effectSection(signal: AbortSignal): HTMLElement[] {
   });
   signal.addEventListener("abort", stop);
   load();
-  return [element("h2", "stage-index-heading", t("library.effects")), body];
 }

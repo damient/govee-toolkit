@@ -66,10 +66,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage: the menu beside Layout and Scene holds "Send to the lights". When
   it is off, a scene plays in the room view only. The menu shows the state
   that the player keeps.
-- Stage opens on the list of the stages, one for each room, the list of
-  the scenes and the effect modules. A stage has its own page, `/stage/<room>`, and
-  `/stage/<room>?track=..&scene=..` opens that scene. A link keeps its query
-  when Studio routes it.
+- Stage opens on the stages, one for each room, the scenes and the effect
+  modules, as the cards of the Library: All, Stages, Scenes and Effects
+  segments, one row of each in All, and a See all card. A click on a
+  stage or a scene card opens it. A stage has its own
+  page, `/stage/<room>`, and `/stage/<room>?track=..&scene=..` opens that
+  scene. A link keeps its query when Studio routes it.
 
 ### Fixed
 

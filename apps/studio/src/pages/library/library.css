@@ -43,15 +43,15 @@
 
 
 /* A card that plays: the button fills the card, and the icon turns to Play on hover. */
-.library-card:has(> .library-play) { padding: 0; transition: background-color .15s, border-color .15s; }
-.library-play {
+.library-card:has(> :is(.library-play, .library-link)) { padding: 0; transition: background-color .15s, border-color .15s; }
+.library-play, .library-link {
   display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border: 0; border-radius: inherit;
-  background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
 }
 .library-play .library-art > svg:last-child { opacity: 0; transform: scale(.6); color: var(--ember); fill: currentColor; }
 .library-play:is(:hover, :focus-visible) .library-art > :first-child { opacity: 0; transform: scale(.6); }
 .library-play:is(:hover, :focus-visible) .library-art > svg:last-child { opacity: 1; transform: none; }
-.library-play:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.library-play:focus-visible, .library-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .library-play:disabled { cursor: progress; }
 .library-none { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; font: 500 12px/1.5 var(--mono); color: var(--muted); }
 
@@ -78,8 +78,8 @@
 /* After the rules of a card that plays. A scene card: the picture fills the art, stays on hover, and the Play icon shows over it. */
 .library-art > .scene-art { place-self: stretch; width: auto; height: auto; }
 .library-play:is(:hover, :focus-visible) .library-art > .scene-art { opacity: 1; transform: none; }
-.library-play:is(:hover, :focus-visible) .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
-.library-play .library-art > .scene-art ~ svg { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+.library-card :is(.library-play, .library-link):is(:hover, :focus-visible) .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
+.library-card :is(.library-play, .library-link) .library-art > .scene-art ~ svg { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
 /* The scene that this page played last. */
 .library-card.active { border-color: var(--ember); }
 .library-meta:empty { display: none; }
@@ -96,3 +96,5 @@ svg.library-end { width: 14px; height: 14px; }
 /* A track: a white note over its picture, which gives way to Play on hover. */
 .library-art > .library-glyph { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
 .library-play:is(:hover, :focus-visible) .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
+/* The heading that a single segment hides keeps its height, so the cards stay in place. */
+.library-heading.spacer { visibility: hidden; }

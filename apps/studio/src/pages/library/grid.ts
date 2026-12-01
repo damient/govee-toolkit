@@ -16,6 +16,8 @@ export type Fit = () => void;
  */
 export function grid(cards: HTMLLIElement[], more?: { label: string; run: () => void }): [HTMLUListElement, Fit] {
   const list = element("ul", "library-grid");
+  // A card that an earlier grid of All hid shows again.
+  for (const card of cards) card.hidden = false;
   list.append(...cards);
   if (more === undefined) {
     halo(list);
