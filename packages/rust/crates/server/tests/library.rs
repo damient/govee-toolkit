@@ -155,3 +155,61 @@ async fn a_track_goes_to_the_trash_and_a_bad_id_finds_nothing() {
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[tokio::test]
+async fn a_scene_with_no_track_gives_its_duration() {
+    let dir = folder("library-free-scenes");
+    let app = app(&dir);
+    let base = "/api/library/scenes";
+    let (status, _) = call(&app, "POST", base, r#"{"name":"Glow","room":"room-1"}"#).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let body = r#"{"name":"Glow","room":"room-1","duration":0.5}"#;
+    let (status, _) = call(&app, "POST", base, body).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    let body = r#"{"name":"Glow","room":"room-1","duration":90}"#;
+    let (status, made) = call(&app, "POST", base, body).await;
+    assert_eq!(status, StatusCode::CREATED, "{made}");
+    assert_eq!(made["id"], "glow");
+    assert!(dir.join("Govee Studio/scenes/glow.json").is_file());
+    let (status, copy) = call(&app, "POST", base, r#"{"from":"glow","name":"Glow 2"}"#).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(copy["scene"]["duration"], 90.0);
+
+    let (_, listed) = call(&app, "GET", "/api/library", "").await;
+    assert_eq!(
+        listed["scenes"][0],
+        json!({ "id": "glow", "name": "Glow", "room": "room-1", "duration": 90.0,
+            "error": null })
+    );
+    assert_eq!(listed["scenes"].as_array().unwrap().len(), 2);
+
+    let mut scene = made["scene"].clone();
+    scene["duration"] = json!(30);
+    let (status, _) = call(&app, "PUT", &format!("{base}/glow"), &scene.to_string()).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, read) = call(&app, "GET", &format!("{base}/glow"), "").await;
+    assert_eq!(read["duration"], 30.0);
+    scene.as_object_mut().unwrap().remove("duration");
+    let (status, _) = call(&app, "PUT", &format!("{base}/glow"), &scene.to_string()).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    let (status, _) = call(&app, "DELETE", &format!("{base}/glow-2"), "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(dir.join("trash/glow-2.json").is_file());
+    let (status, _) = call(&app, "GET", &format!("{base}/glow-2"), "").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
+async fn a_scene_of_a_track_gives_no_duration() {
+    let dir = folder("library-track-duration");
+    let app = app(&dir);
+    let id = import(&app, "Song").await;
+    let body = r#"{"name":"Calm","room":"room-2","duration":10}"#;
+    let uri = format!("/api/library/tracks/{id}/scenes");
+    let (status, _) = call(&app, "POST", &uri, body).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

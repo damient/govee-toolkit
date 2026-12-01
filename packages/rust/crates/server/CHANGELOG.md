@@ -8,6 +8,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A Stage scene can have no track. It lives in `scenes/` of the work
+  folder, gives its `duration` in seconds, and has its own routes under
+  `/api/library/scenes`. `/api/library` lists these scenes in `scenes`.
+  `POST /api/player/load` with a `scene` and no `track` plays it with no
+  audio, on a clock of its duration. Its music has no beat and no event,
+  every band reads 0, and the beat grid runs at 120 BPM. A beat grid with
+  no mark keeps its `phase` from 0 to 1.
+
 - The setting `work_folder` of `/api/settings`: the folder of the tracks,
   the scenes and the effects of Stage. The default is `Govee Studio` in the
   documents folder. Only a client on this machine can change it. It is kept

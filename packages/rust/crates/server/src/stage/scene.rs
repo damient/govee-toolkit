@@ -10,7 +10,7 @@ use crate::stage::fx::{Band, Kind};
 /// The palette of a scene that gives none.
 pub const DEFAULT_STOPS: [&str; 3] = ["#ff2a6d", "#7b2cff", "#05d9e8"];
 
-/// A scene: one track, one room, a stack of layers.
+/// A scene: one room, a stack of layers, and one track or a duration.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Scene {
     /// `1`.
@@ -20,6 +20,10 @@ pub struct Scene {
     pub name: String,
     /// The room id.
     pub room: String,
+    /// The duration of a scene with no track, in seconds. A scene of a
+    /// track takes the duration of the track and gives none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration: Option<f64>,
     /// Moves the lights later (+) or earlier (-) against the sound, in ms.
     #[serde(default)]
     pub offset_ms: f64,

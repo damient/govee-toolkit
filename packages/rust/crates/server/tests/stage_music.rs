@@ -55,6 +55,22 @@ fn grid_before_the_first_beat() {
 }
 
 #[test]
+fn silent_music_has_no_beat_and_no_band() {
+    let m = Music::silent(30.0);
+    assert!((m.duration() - 30.0).abs() < 1e-9);
+    let mut s = FrameState::default();
+    m.fill(1.25, &mut s);
+    assert!(s.bands.0.iter().all(|b| *b == 0.0));
+    // The grid runs at 120 BPM, with no mark.
+    grid(s.beat, -1, 0.5, 2.5);
+    let mut events = Vec::new();
+    for kind in ["beat", "bar", "kick"] {
+        m.events(kind, 0.0, 30.0, &mut events);
+        assert!(events.is_empty(), "{kind}");
+    }
+}
+
+#[test]
 fn events_scale_the_kicks_and_add_beats() {
     let m = common::music();
     let mut out = Vec::new();

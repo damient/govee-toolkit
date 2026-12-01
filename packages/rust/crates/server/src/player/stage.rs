@@ -35,7 +35,10 @@ pub(crate) struct Hardware {
 impl Outputs for Hardware {
     #[cfg(feature = "audio")]
     fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String> {
-        let pcm = super::decode::decode(&audio.path)?;
+        let Some(path) = &audio.path else {
+            return Ok(Box::new(super::audio::Silent::new(audio.duration)));
+        };
+        let pcm = super::decode::decode(path)?;
         Ok(Box::new(super::audio::Track::new(pcm)))
     }
 

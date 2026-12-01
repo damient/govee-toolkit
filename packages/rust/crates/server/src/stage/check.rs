@@ -24,6 +24,11 @@ impl fmt::Display for Problem {
 
 impl std::error::Error for Problem {}
 
+/// The shortest scene with no track, in seconds.
+pub const DURATION_MIN: f64 = 1.0;
+/// The longest scene with no track, in seconds.
+pub const DURATION_MAX: f64 = 86_400.0;
+
 fn fail<T>(path: impl Into<String>, message: impl Into<String>) -> Result<T, Problem> {
     Err(Problem {
         path: path.into(),
@@ -120,6 +125,9 @@ impl Scene {
         }
         if self.room.trim().is_empty() {
             return fail("room", "must name a room");
+        }
+        if let Some(d) = self.duration {
+            inside("duration", d, DURATION_MIN, DURATION_MAX)?;
         }
         if !self.offset_ms.is_finite() {
             return fail("offset_ms", "must be a number");

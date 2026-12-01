@@ -111,7 +111,7 @@ fn load(offset_ms: f64) -> Load {
     let skus = [(DeviceId::new("AA"), "H6008".to_owned())].into();
     Load {
         audio: Audio {
-            path: "audio.wav".into(),
+            path: Some("audio.wav".into()),
             duration: 10.0,
         },
         music: Arc::new(Music::new(serde_json::from_value(music).unwrap()).unwrap()),
@@ -184,7 +184,7 @@ async fn a_preview_without_lights_starts_at_once_and_reports_each_fault_once() {
 async fn a_track_alone_plays_the_clock_and_opens_no_light() {
     let (engine, t, log) = engine();
     let audio = Audio {
-        path: "audio.wav".into(),
+        path: Some("audio.wav".into()),
         duration: 10.0,
     };
     let mut session = engine.listen(audio).unwrap();
@@ -197,6 +197,26 @@ async fn a_track_alone_plays_the_clock_and_opens_no_light() {
     assert!(session.ended());
     session.stop();
     assert_eq!(*log.lock().unwrap(), ["audio true", "clock play"]);
+}
+
+#[tokio::test]
+async fn a_scene_with_no_track_plays_with_no_beat() {
+    let (engine, t, log) = engine();
+    let mut load = load(0.0);
+    load.audio.path = None;
+    load.music = Arc::new(Music::silent(10.0));
+    let mut session = engine.load(load).unwrap();
+    let preview = Output {
+        lights: false,
+        audio: false,
+    };
+    session.play(preview);
+    *t.lock().unwrap() = 4.0;
+    assert!((session.frame().t - 4.0).abs() < 1e-9);
+    assert_eq!(
+        *log.lock().unwrap(),
+        ["plans 1 beats false", "audio false", "clock play"]
+    );
 }
 
 #[test]

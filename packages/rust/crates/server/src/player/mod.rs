@@ -71,7 +71,8 @@ pub(crate) enum Status {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub(crate) struct Loaded {
-    pub(crate) track: String,
+    /// `None` for a scene with no track.
+    pub(crate) track: Option<String>,
     /// `None` when the track plays alone.
     pub(crate) scene: Option<String>,
     pub(crate) room: Option<String>,
