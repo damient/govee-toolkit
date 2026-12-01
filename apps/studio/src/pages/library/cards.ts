@@ -113,8 +113,8 @@ function glyphOver(node: HTMLElement, glyph: string): void {
   node.querySelector(".library-art > .scene-art")?.after(mark);
 }
 
-/** A card that opens `href`: the whole card is the link. `glyph` goes over a picture. */
-export function linkCard(mark: string | HTMLElement, name: string, meta: string, href: string, glyph?: string): HTMLLIElement {
+/** A card that opens `href`: the whole card is the link. `glyph` goes over a picture, and `more` is the menu of the card. */
+export function linkCard(mark: string | HTMLElement, name: string, meta: string, href: string, glyph?: string, more?: HTMLElement): HTMLLIElement {
   const li = element("li", "library-card halo");
   const link = element("a", "library-link");
   link.href = href;
@@ -123,10 +123,16 @@ export function linkCard(mark: string | HTMLElement, name: string, meta: string,
   const text = element("div", "library-text");
   const label = element("span", "library-name", name);
   label.title = name;
-  text.append(label, element("span", "library-meta", meta));
+  text.append(label);
+  if (meta !== "") text.append(element("span", "library-meta", meta));
   link.append(art, text);
   li.append(link);
   if (glyph !== undefined) glyphOver(li, glyph);
+  if (more !== undefined) {
+    more.classList.add("library-menu");
+    li.append(more);
+    longPress(li, more);
+  }
   return li;
 }
 

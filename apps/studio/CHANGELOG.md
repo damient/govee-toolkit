@@ -54,48 +54,50 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   it. The menu opens above the button when it fits there. On a touch
   screen, a long press on a card opens its menu.
 - Stage lists the effect modules under the scenes, as cards that export
-  or delete a module. An effect card shows its name alone. Stage has its
-  own Import button.
+  or delete a module. An effect card shows its name alone.
+- Stage: the + button imports files, or creates a scene for a room and a
+  track and opens it. The menu of a scene card renames, duplicates or
+  deletes it. The menu of a room card renames the room.
 - Import takes an audio file (MP3, WAV, FLAC, OGG or M4A), with its
   `music.json` for the scenes of Stage, or a folder that holds them and
   their scenes. A `.luau` script adds an effect module. A module exports to
   its `.luau` file, and a track or a module goes to the trash.
 - A player bar at the foot of every page shows the scene or the track that
   plays, its time, and Play, Pause and Stop. On a phone it sits above the tab bar.
-- Stage, Layout: place the lights of a room in 3D, with blocks for the
-  furniture, the joints of a strip and the turn of a lamp. It saves as you go.
+- Stage, `/stage/<room>`: place the lights of a room in 3D, with blocks for the
+  furniture, the joints of a strip and the turn of a lamp. The tools sit in
+  the title row, beside a Save button. A leave with changes that are not
+  saved asks first. The player bar hides on this page.
   A model of the LAN list in the `LED Bulbs` category draws as a bulb.
-- Stage, Scene: edit a scene on a timeline over the music while the room
-  view plays it. See [`docs/stage.md`](../../docs/stage.md). The player bar
-  plays it, and Space plays or pauses it. Drag the playhead, or the ruler,
+- Stage Live, `/stage-live/<room>`: edit a scene on a timeline over the
+  music while the room view plays it. A select at the top picks the scene.
+  See [`docs/stage.md`](../../docs/stage.md). The player bar plays it, and
+  Space plays or pauses it. Drag the playhead, or the ruler,
   the parts or the audio, to move it. The wheel zooms the timeline about
   the pointer, and Shift with the wheel scrolls it.
-- Stage: the menu beside Layout and Scene holds "Send to the lights". When
-  it is off, a scene plays in the room view only. The menu shows the state
-  that the player keeps.
+- Stage Live: the menu of the title holds "Send to the lights". When it is off,
+  a scene plays in the room view only, also after a pause.
 - Stage opens on the stages, one for each room, the scenes and the effect
   modules, as the cards of the Library: All, Stages, Scenes and Effects
   segments, one row of each in All, and a See all card. A click on a
-  stage or a scene card opens it. A stage has its own
-  page, `/stage/<room>`, and `/stage/<room>?track=..&scene=..` opens that
-  scene. A link keeps its query when Studio routes it.
+  stage card opens `/stage/<room>`, and a scene card opens
+  `/stage-live/<room>?track=..&scene=..`. A link keeps its query.
 
 ### Fixed
 
 - The player bar follows Play, Pause and a seek from the Stage page.
-- Stage, Layout: a bulb or a lamp in front of a strip draws in front of it.
+- Stage: a bulb or a lamp in front of a strip draws in front of it.
 - A page opened after Home shows at once. Home stops the reads of the
   lights that do not answer when it closes, and these reads held the
   connections of the browser for seconds.
 
 ### Changed
 
-- Stage, Scene: the inspector shows a text field for a `text` parameter,
+- Stage Live: the inspector shows a text field for a `text` parameter,
   and a "None" choice for a parameter that can be unset.
-- Stage, Scene: the room view shows each light as its LEDs, white when off,
-  with the color that plays glowing over them. A bulb shows as a bulb. The
-  icons of the lights show in Layout only.
-- Stage: a warning button left of Layout and Scene shows while the player
+- Stage Live: the room view shows the floor and each light as its LEDs,
+  white when off, with the color that plays over them. A bulb shows as a bulb.
+- Stage: a warning button in the title shows while the player
   has a fault. Its list names each light that does not answer and each
   effect that stopped, once. "More details" shows the error.
 

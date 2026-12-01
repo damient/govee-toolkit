@@ -3,16 +3,21 @@
 import "../library/library.css";
 import "./index.css";
 import { type Effects, watchEffects } from "./effects.ts";
-import type { Library, Stage } from "../../core/stage.ts";
+import { type Library, type Stage, createScene, deleteScene } from "../../core/stage.ts";
 import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
-import { sceneHref, stageHref } from "./paths.ts";
+import { liveHref, stageHref } from "./paths.ts";
 import type { Room } from "../../core/api.ts";
-import { linkCard } from "../library/cards.ts";
+import { actions, deleteItem, linkCard } from "../library/cards.ts";
+import { faultToast } from "../../components/toast/toast.ts";
+import { go } from "../../core/router.ts";
 import { markStageScene } from "../library/active.ts";
+import { EDIT } from "../../components/icon/icon.ts";
+import { renameRoom, renameScene } from "./rename.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
 
 const STAGE = "M4 4h16v16H4zM4 15l5-4 4 3 3-2 4 3";
+const COPY = "M8 8h11v11H8zM5 15H4V4h11v1";
 const SCENE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 4v5M16 4v5";
 
 export interface IndexData {
@@ -30,12 +35,44 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
   memory: { segment: "all" },
 };
 
+/** The menu of a room card: Rename. */
+function roomMenu(room: Room, all: Room[]): HTMLElement {
+  const rename = async (): Promise<void> => {
+    if (await renameRoom(room, all)) reload();
+  };
+  return actions(room.name, { text: t("stage.rename"), icon: EDIT, run: () => void rename() });
+}
+
 function stageCards(data: IndexData): HTMLLIElement[] {
-  return data.rooms.map((room) => {
-    const placed = data.stages.get(room.id)?.lights.length ?? 0;
-    const meta = t("stage.index.placed", { placed: String(placed), count: String(room.devices.length) });
-    return linkCard(STAGE, room.name, meta, stageHref(room.id));
-  });
+  return data.rooms.map((room) => linkCard(STAGE, room.name, "", stageHref(room.id), undefined, roomMenu(room, data.rooms)));
+}
+
+/** Draw the page again, with what the server holds now. */
+const reload = (): void => {
+  go(location.pathname + location.search, true);
+};
+
+async function copy(track: string, from: string, name: string): Promise<void> {
+  try {
+    await createScene(track, { from });
+    reload();
+  } catch (error) {
+    faultToast(error, name);
+  }
+}
+
+/** The menu of a scene card: Rename, Duplicate and Delete. */
+function sceneMenu(track: string, scene: string, name: string): HTMLElement {
+  const context = { light: (id: string) => id, reload };
+  const rename = async (): Promise<void> => {
+    if (await renameScene(track, scene, name)) reload();
+  };
+  return actions(
+    name,
+    { text: t("stage.rename"), icon: EDIT, run: () => void rename() },
+    { text: t("stage.scene.copy"), icon: COPY, run: () => void copy(track, scene, name) },
+    deleteItem(name, "stage.scene.delete.body", () => deleteScene(track, scene), context),
+  );
 }
 
 function sceneSection(data: IndexData): Section<Segment> {
@@ -43,8 +80,9 @@ function sceneSection(data: IndexData): Section<Segment> {
   const name = (id: string): string => data.rooms.find((room) => room.id === id)?.name ?? id;
   const cards = data.library.tracks.flatMap((track) =>
     track.scenes.map((scene) => {
-      const href = sceneHref(scene.room, { track: track.id, scene: scene.id });
-      const node = linkCard(seededArt(track.id + scene.id), scene.name, `${track.title} · ${name(scene.room)}`, href, SCENE);
+      const href = liveHref(scene.room, { track: track.id, scene: scene.id });
+      const meta = `${track.title} · ${name(scene.room)}`;
+      const node = linkCard(seededArt(track.id + scene.id), scene.name, meta, href, SCENE, sceneMenu(track.id, scene.id, scene.name));
       markStageScene(node, track.id, scene.id);
       return node;
     }),

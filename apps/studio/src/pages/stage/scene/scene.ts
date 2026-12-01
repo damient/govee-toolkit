@@ -1,8 +1,8 @@
-// The Scene mode: the scenes of the room, the lit view, the inspector and the timeline.
+// The live editor: the lit view, the inspector and the timeline of one scene of the room.
 
 import { Clock, prepare, toggle } from "./clock.ts";
-import { type Fixture, type Library, type PlayerState, type Stage, library as readLibrary, music, pixels, preview, scene } from "../../../core/stage.ts";
-import { type Pick, sceneList } from "./list.ts";
+import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene } from "../../../core/stage.ts";
+import { type Pick, hasScenes, scenePicker } from "./picker.ts";
 import { litView } from "./view.ts";
 import { Editor } from "./edit.ts";
 import { alert } from "../../../components/alert/alert.ts";
@@ -26,6 +26,8 @@ export interface SceneContext {
   opened: (pick: Pick | null) => void;
   /** The `faults` of each player state. */
   faults: (faults: unknown[]) => void;
+  /** The place of the scene picker, in the title of the page. */
+  picker: HTMLElement;
 }
 
 /** The parts of one open scene. They go when another scene opens. */
@@ -100,11 +102,10 @@ const known = (shelf: Library, pick: Pick | null): pick is Pick =>
 export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSignal): void {
   openRoom(ctx.stage, ctx.devices, normalize);
   const root = element("div", "stage-scene-mode");
-  const left = element("div", "stage-scenes-slot");
   const center = element("div", "stage-area");
   const side = element("aside", "stage-side");
   const bottom = element("div", "stage-bottom");
-  root.append(left, center, side, bottom);
+  root.append(center, side, bottom);
   host.append(root);
   const clock = new Clock();
   let current: Pick | null = null;
@@ -114,11 +115,7 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
   });
 
   const list = (): void => {
-    left.replaceChildren(sceneList(ctx.library, ctx.stage.room, current, { open: (pick) => void show(pick), reload }));
-  };
-  const reload = async (): Promise<void> => {
-    ctx.library = await readLibrary();
-    list();
+    ctx.picker.replaceChildren(scenePicker(ctx.library, ctx.stage.room, current, (pick) => void show(pick)));
   };
   const show = async (pick: Pick | null): Promise<void> => {
     shown.abort();
@@ -129,7 +126,8 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
     list();
     side.replaceChildren();
     if (!pick) {
-      bottom.replaceChildren(element("p", "stage-quiet stage-pick", t("stage.scene.pick")));
+      const hint = hasScenes(ctx.library, ctx.stage.room) ? "stage.scene.pick" : ctx.library.tracks.length > 0 ? "stage.scenes.none" : "stage.scenes.notracks";
+      bottom.replaceChildren(element("p", "stage-quiet stage-pick", t(hint)));
       return;
     }
     bottom.replaceChildren(loading({ block: true }));

@@ -16,6 +16,8 @@ export interface Route {
   width?: "narrow";
   /** The view also shows the paths under `/<id>/`, and reads the rest of the path itself. */
   nested?: boolean;
+  /** The page of the navigation that the view belongs to, for a view with no entry of its own. */
+  under?: string;
   /** `signal` aborts when the view goes. */
   render(view: HTMLElement, signal: AbortSignal): void;
 }
@@ -124,7 +126,7 @@ export function mount(nav: HTMLElement, view: HTMLElement, top: Page[], bottom: 
       return;
     }
     for (const a of nav.querySelectorAll<HTMLAnchorElement>("a")) {
-      if (a.dataset["page"] === page.id) a.setAttribute("aria-current", "page");
+      if (a.dataset["page"] === (page.under ?? page.id)) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     }
     const inMore = pages.findIndex((p) => p.id === page.id) >= TABS && page.min === undefined;

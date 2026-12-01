@@ -31,9 +31,13 @@ function drawRoom(ctx: CanvasRenderingContext2D, p: Paint): void {
     ctx.fillStyle = color;
     ctx.fill();
   };
+  // The live view shows the floor alone: no wall, no axis.
+  const walls = !state.lit;
   face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v1, 0), at(b.u0, b.v1, 0)], p.floor);
-  face([at(b.u0, b.v0, 0), at(b.u0, b.v1, 0), at(b.u0, b.v1, b.z1), at(b.u0, b.v0, b.z1)], p.wallA);
-  face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v0, b.z1), at(b.u0, b.v0, b.z1)], p.wallB);
+  if (walls) {
+    face([at(b.u0, b.v0, 0), at(b.u0, b.v1, 0), at(b.u0, b.v1, b.z1), at(b.u0, b.v0, b.z1)], p.wallA);
+    face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v0, b.z1), at(b.u0, b.v0, b.z1)], p.wallB);
+  }
   ctx.strokeStyle = p.grid;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -43,17 +47,22 @@ function drawRoom(ctx: CanvasRenderingContext2D, p: Paint): void {
   };
   for (let u = Math.ceil(b.u0 * 2) / 2; u <= b.u1 + EPS; u += 0.5) {
     line(at(u, b.v0, 0), at(u, b.v1, 0));
-    line(at(u, b.v0, 0), at(u, b.v0, b.z1));
+    if (walls) line(at(u, b.v0, 0), at(u, b.v0, b.z1));
   }
   for (let v = Math.ceil(b.v0 * 2) / 2; v <= b.v1 + EPS; v += 0.5) {
     line(at(b.u0, v, 0), at(b.u1, v, 0));
-    line(at(b.u0, v, 0), at(b.u0, v, b.z1));
+    if (walls) line(at(b.u0, v, 0), at(b.u0, v, b.z1));
   }
-  for (let z = 0.5; z <= b.z1 + EPS; z += 0.5) {
+  for (let z = 0.5; z <= (walls ? b.z1 : 0) + EPS; z += 0.5) {
     line(at(b.u0, b.v1, z), at(b.u0, b.v0, z));
     line(at(b.u0, b.v0, z), at(b.u1, b.v0, z));
   }
   ctx.stroke();
+  if (walls) drawAxes(ctx);
+}
+
+function drawAxes(ctx: CanvasRenderingContext2D): void {
+  const { view } = state;
   const o = project([0, 0, 0], view);
   ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
   for (const [end, name, color] of [

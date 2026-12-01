@@ -172,7 +172,7 @@ export function hue(id: string): number {
   return h;
 }
 
-/** Load the layout of a room. `devices` are the lights of the room. Clears the history. */
+/** Load the layout of a room. `devices` are the lights of the room. Clears the history and turns the view back to its first angle. */
 export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Placed): void {
   const ids = new Set(devices.map((d) => d.id));
   Object.assign(state, {
@@ -185,6 +185,7 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     placing: null,
     draft: null,
     ghost: null,
+    view: { rot: 0, scale: 100, ox: 0, oy: 0 },
   });
   state.lights = stage.lights.filter((l) => ids.has(l.device)).map((l) => fit(structuredClone(l)));
   state.away = stage.lights.filter((l) => !ids.has(l.device));

@@ -23,13 +23,14 @@ const NONE = "";
 const ADD = "+add";
 const AUDIO = ".mp3,.wav,.flac,.ogg,.m4a";
 
-function field(label: string, control: HTMLElement): HTMLLabelElement {
+export function field(label: string, control: HTMLElement): HTMLLabelElement {
   const wrap = element("label", "scene-field");
   wrap.append(element("span", "scene-label", label), control);
   return wrap;
 }
 
-function nameInput(value: string): HTMLInputElement {
+/** The name field of a scene modal: it takes the focus, and Enter answers the primary action. */
+export function nameInput(value: string): HTMLInputElement {
   const input = element("input", "scene-name");
   input.value = value;
   input.maxLength = NAME_MAX;
@@ -65,7 +66,7 @@ function fill(select: HTMLSelectElement, tracks: Track[], value: string): void {
   select.value = usable.some((track) => track.id === value) ? value : NONE;
 }
 
-function pickAudio(): Promise<File | null> {
+export function pickAudio(): Promise<File | null> {
   const input = element("input", "");
   input.type = "file";
   input.accept = AUDIO;

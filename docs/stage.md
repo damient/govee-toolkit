@@ -19,7 +19,7 @@ Studio ships no effect. The user imports each effect as a Luau script.
 ## Parts
 
 ```
-apps/studio  Library page, Stage page (Layout, Scene)
+apps/studio  Library page, Stage pages (room, live)
      │  HTTP + WebSocket
 crates/server  work folder, /api/stages, /api/library, /api/player
      │          plays the audio, drives the streams over lan
@@ -558,17 +558,23 @@ and Play, Pause and Stop.
 
 ### Stage
 
-A room selector (the rooms of `rooms.json`) and two modes:
+`/stage` lists the stages, the scenes and the effect modules. Its + button
+imports files, or creates a scene for a room and a track. The menu of a
+scene card renames, duplicates or deletes the scene. The menu of a room
+card renames the room. Each room has two pages:
 
-- **Layout**: the 3D editor. An isometric view of the room, blocks for the
-  furniture, the place tool, the joints of a strip, the turn of a lamp. The
-  lights of the room that have no position are in a list "to place". Undo,
-  redo, and a save 400 ms after each change.
-- **Scene**: the list of the scenes of the room, the 3D view with the preview
-  frames, the inspector of the selected layer, and the timeline. The timeline
-  shows a ruler, the sections of the music, the level of the audio, and one
-  row per `rows` entry. A layer is a clip: drag it, drag its edges, add one,
-  delete one. Each edit goes to `PUT /player/scene` at once, and to the file
-  400 ms after the last edit.
+- **`/stage/<room>`**: the 3D editor. An isometric view of the room, blocks
+  for the furniture, the place tool, the joints of a strip, the turn of a
+  lamp. The lights of the room that have no position are in a list "to
+  place". The tools, undo and redo are in the title row. The Save button
+  writes the layout. A change stays on the page until a save, and the page
+  asks before it goes with changes that are not saved.
+- **`/stage-live/<room>`**: the live editor. A select in the title picks a
+  scene of the room. The page shows the floor with the preview frames, the
+  inspector of the selected layer, and the timeline. The timeline shows a
+  ruler, the sections of the music, the level of the audio, and one row per
+  `rows` entry. A layer is a clip: drag it, drag its edges, add one, delete
+  one. Each edit goes to `PUT /player/scene` at once, and to the file 400 ms
+  after the last edit.
 
 Stage needs a desktop screen. A phone can play a scene.

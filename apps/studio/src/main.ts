@@ -20,6 +20,7 @@ import { settings } from "./pages/settings/settings.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
 import { soon } from "./pages/soon/soon.ts";
 import { stagePage } from "./pages/stage/stage.ts";
+import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
 import { DEV } from "./core/version.ts";
 import { applyTheme, paint } from "./core/theme.ts";
@@ -83,6 +84,7 @@ const bottom: Page[] = [
 const hidden: Route[] = [
   { id: "setup", label: "nav.setup", render: setup },
   { id: "setup/rooms", label: "nav.setup", render: rooms },
+  { id: "stage-live", label: "nav.stage", min: "desktop", nested: true, under: "stage", render: stageLivePage },
 ];
 
 function byId(id: string): HTMLElement {
