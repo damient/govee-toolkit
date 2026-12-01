@@ -54,6 +54,7 @@ trash = "5"
 
 [dev-dependencies]
 http-body-util = "0.1"
+tokio = { workspace = true, features = ["test-util"] }
 tokio-tungstenite = "0.29"
 
 [lints]

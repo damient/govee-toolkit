@@ -20,8 +20,6 @@ pub(crate) mod engine;
 mod lan;
 mod lights;
 mod listen;
-#[cfg(test)]
-mod repeat_tests;
 mod routes;
 #[cfg(test)]
 mod session_tests;
@@ -30,6 +28,8 @@ mod speaker;
 mod stage;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod timed_tests;
 mod ws;
 
 pub(crate) use engine::Engine;
@@ -54,6 +54,12 @@ pub(crate) fn audio_duration(path: &std::path::Path) -> Result<f64, String> {
 
 /// 30 frames a second at most.
 const FRAME: Duration = Duration::from_micros(33_334);
+
+/// During a pause, the lights get the held frame again at this interval,
+/// so that each stream stays armed. A device disarms its stream after about
+/// 60 s with no frame, as seen on the lights of the room (not a measurement
+/// of one model).
+const KEEP: Duration = Duration::from_secs(20);
 
 /// A preview reader that falls this many frames behind skips them.
 const FRAMES: usize = 8;
@@ -178,12 +184,13 @@ impl Player {
             let faults = session.play(output);
             merge(&mut inner.faults, faults);
             inner.status = Status::Playing;
-            inner.ticker = Some(self.ticker());
+            inner.halt();
+            inner.ticker = Some(self.ticker(FRAME, Self::tick));
         }
         Ok(self.publish(&inner, client))
     }
 
-    pub(crate) fn pause(&self, client: Option<&str>) -> Result<Value, Refused> {
+    pub(crate) fn pause(self: &Arc<Self>, client: Option<&str>) -> Result<Value, Refused> {
         let mut inner = self.inner();
         let playing = inner.status == Status::Playing;
         let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
@@ -191,6 +198,7 @@ impl Player {
             session.pause();
             inner.status = Status::Paused;
             inner.halt();
+            inner.ticker = Some(self.ticker(KEEP, Self::keep));
         }
         Ok(self.publish(&inner, client))
     }
@@ -259,19 +267,41 @@ impl Player {
         self.publish(&inner, client)
     }
 
-    fn ticker(self: &Arc<Self>) -> JoinHandle<()> {
+    /// Calls `step` each `period` until it answers `false`.
+    fn ticker(self: &Arc<Self>, period: Duration, step: fn(&Self) -> bool) -> JoinHandle<()> {
         let player: Weak<Self> = Arc::downgrade(self);
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(FRAME);
+            // The first tick waits a period: the lights hold the last frame
+            // already.
+            let mut interval =
+                tokio::time::interval_at(tokio::time::Instant::now() + period, period);
             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
                 interval.tick().await;
                 match player.upgrade() {
-                    Some(player) if player.tick() => {}
+                    Some(player) if step(&player) => {}
                     _ => break,
                 }
             }
         })
+    }
+
+    /// Sends the held frame to the lights again. Answers `false` out of a
+    /// pause.
+    fn keep(&self) -> bool {
+        let mut inner = self.inner();
+        if inner.status != Status::Paused {
+            return false;
+        }
+        let Some(session) = inner.session.as_mut() else {
+            return false;
+        };
+        session.frame();
+        let faults = session.faults();
+        if merge(&mut inner.faults, faults) {
+            self.publish(&inner, None);
+        }
+        true
     }
 
     /// One frame. Answers `false` when the playback ended.

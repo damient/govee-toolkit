@@ -85,6 +85,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- During a pause, the player sends the held frame to the lights each 20 s.
+  A light disarmed its stream after about 60 s with no frame.
 - `PUT /api/player/output` with `lights` off during a pause applies at the
   next play. The lights went on with the stream.
 - A Stage scene sets each light to brightness 100 when the scene gives the

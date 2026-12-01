@@ -1,3 +1,6 @@
+//! The player over time: a repeat at the end of a track, the held frame of a
+//! pause.
+
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use std::time::Duration;
@@ -34,5 +37,29 @@ async fn a_scene_does_not_repeat() {
     let load = r#"{"track":"song","scene":"calm","repeat":true}"#;
     let (status, _) = call(&app, "POST", "/api/player/load", load).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_pause_sends_the_held_frame_each_20_s_until_the_stop() {
+    let (dir, app, log) = setup("keep", 60.0);
+    call(
+        &app,
+        "POST",
+        "/api/player/load",
+        r#"{"track":"song","scene":"calm"}"#,
+    )
+    .await;
+    call(&app, "POST", "/api/player/play", "").await;
+    call(&app, "POST", "/api/player/pause", "").await;
+    log.lock().unwrap().clear();
+    tokio::time::sleep(Duration::from_secs(65)).await;
+    assert_eq!(*log.lock().unwrap(), ["held frame"; 3]);
+    call(&app, "POST", "/api/player/stop", "").await;
+    tokio::time::sleep(Duration::from_secs(60)).await;
+    assert_eq!(
+        *log.lock().unwrap(),
+        ["held frame", "held frame", "held frame", "stop"]
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }

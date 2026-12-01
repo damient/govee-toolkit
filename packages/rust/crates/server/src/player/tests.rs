@@ -122,6 +122,8 @@ impl Session for FakeSession {
     fn frame(&mut self) -> Frame {
         if self.playing {
             self.t = (self.t + 0.05).min(self.duration);
+        } else {
+            self.log("held frame");
         }
         Frame {
             t: self.t,
@@ -256,7 +258,10 @@ async fn the_player_loads_plays_pauses_seeks_and_stops() {
             "pause",
             "play lights=true",
             "pause",
+            // A seek and a live edit during a pause send the frame at once.
+            "held frame",
             "scene 1",
+            "held frame",
             "stop"
         ]
     );
