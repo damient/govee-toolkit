@@ -61,6 +61,39 @@ async fn a_scene_loads_seeks_and_stops_without_playing() {
 }
 
 #[tokio::test]
+async fn a_scene_with_no_track_loads_on_a_clock_of_its_duration() {
+    let dir = folder("player-free");
+    let app = app(&dir);
+    let rooms = json!({ "rooms": [{ "name": "Living", "devices": ["AA:BB"] }] });
+    call(&app, "PUT", "/api/rooms", &rooms.to_string()).await;
+    let layout =
+        json!({ "size": [4, 4, 3], "lights": [{ "device": "AA:BB", "position": [1, 1, 1] }] });
+    call(&app, "PUT", "/api/stages/room-1", &layout.to_string()).await;
+    let scene = r#"{"name":"Glow","room":"room-1","duration":45}"#;
+    let (status, _) = call(&app, "POST", "/api/library/scenes", scene).await;
+    assert_eq!(status, StatusCode::CREATED);
+
+    let (status, _) = call(&app, "POST", "/api/player/load", "{}").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, state) = call(&app, "POST", "/api/player/load", r#"{"scene":"glow"}"#).await;
+    assert_eq!(status, StatusCode::OK, "{state}");
+    assert_eq!(
+        (
+            &state["track"],
+            &state["scene"],
+            &state["room"],
+            &state["duration"]
+        ),
+        (&json!(null), &json!("glow"), &json!("room-1"), &json!(45.0))
+    );
+    let (_, state) = call(&app, "POST", "/api/player/seek", r#"{"t":44}"#).await;
+    assert_eq!(state["t"], 44.0);
+    let (status, _) = call(&app, "POST", "/api/player/seek", r#"{"t":46}"#).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
 async fn a_command_with_nothing_loaded_answers_409() {
     let dir = folder("player-empty");
     let app = app(&dir);

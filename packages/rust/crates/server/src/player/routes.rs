@@ -14,8 +14,8 @@ use super::lights::plans;
 use super::{Loaded, OutputChange, Player, Refused};
 use crate::events::client;
 use crate::library::tracks::{music_of, read_music};
-use crate::library::{Failure, Library, SCENE_MAX, blocking};
-use crate::stage::{RoomPixels, Scene};
+use crate::library::{Failure, Library, Place, SCENE_MAX, blocking};
+use crate::stage::{Music, RoomPixels, Scene};
 use crate::{facts, refuse, rooms, stages};
 
 /// What `load` reads.
@@ -42,7 +42,10 @@ async fn state(State(sources): State<Sources>) -> Response {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LoadBody {
-    track: String,
+    /// Without a track, the scene is one of `scenes/` and plays on a
+    /// silent clock.
+    #[serde(default)]
+    track: Option<String>,
     /// Without a scene, the track plays alone.
     #[serde(default)]
     scene: Option<String>,
@@ -52,11 +55,33 @@ struct LoadBody {
     repeat: bool,
 }
 
-fn read(sources: &Sources, id: &str, scene: &str) -> Result<Load, Failure> {
-    let library = &sources.library;
+/// The audio and the music of the track, or the silence of a scene with no
+/// track.
+fn sound(library: &Library, track: Option<&str>, scene: &Scene) -> Result<(Audio, Music), Failure> {
+    let Some(id) = track else {
+        let duration = scene.duration.ok_or_else(|| {
+            Failure::Invalid("duration: a scene with no track must give its duration".to_owned())
+        })?;
+        let audio = Audio {
+            path: None,
+            duration,
+        };
+        return Ok((audio, Music::silent(duration)));
+    };
     let (dir, track) = library.track(id)?;
-    let scene = library.scene(id, scene)?;
     let music = music_of(&read_music(&dir)?).map_err(Failure::Invalid)?;
+    let audio = Audio {
+        path: Some(dir.join(&track.audio)),
+        duration: track.duration,
+    };
+    Ok((audio, music))
+}
+
+fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Failure> {
+    let library = &sources.library;
+    let place = track.map_or(Place::Free, |id| Place::Track(id.to_owned()));
+    let scene = library.scene(&place, scene)?;
+    let (audio, music) = sound(library, track, &scene)?;
     let devices = sources.rooms.get().devices(&scene.room).unwrap_or_default();
     let stage = sources
         .stages
@@ -71,10 +96,7 @@ fn read(sources: &Sources, id: &str, scene: &str) -> Result<Load, Failure> {
     let skus = facts::skus(library.folder().storage());
     let room = RoomPixels::build(&stage, &facts::room(&devices, &skus));
     Ok(Load {
-        audio: Audio {
-            path: dir.join(&track.audio),
-            duration: track.duration,
-        },
+        audio,
         music: Shared::new(music),
         plans: plans(&scene, &room, &skus),
         modules: library.modules()?,
@@ -90,13 +112,16 @@ type Opened = Result<Box<dyn Session>, Refusal>;
 fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> {
     let engine = sources.player.engine();
     let Some(scene) = body.scene else {
-        let (dir, track) = sources.library.track(&body.track)?;
+        let Some(id) = body.track else {
+            return Err(Failure::Invalid("name a track, a scene or both".to_owned()));
+        };
+        let (dir, track) = sources.library.track(&id)?;
         let audio = Audio {
-            path: dir.join(&track.audio),
+            path: Some(dir.join(&track.audio)),
             duration: track.duration,
         };
         let loaded = Loaded {
-            track: body.track,
+            track: Some(id),
             scene: None,
             room: None,
             repeat: body.repeat,
@@ -108,7 +133,7 @@ fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> 
             "a scene plays once: `repeat` takes a track alone".to_owned(),
         ));
     }
-    let load = read(sources, &body.track, &scene)?;
+    let load = read(sources, body.track.as_deref(), &scene)?;
     let room = load.scene.room.clone();
     let loaded = Loaded {
         track: body.track,

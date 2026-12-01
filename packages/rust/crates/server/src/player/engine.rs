@@ -11,15 +11,15 @@ use serde::{Deserialize, Serialize};
 use super::lights::LightPlan;
 use crate::stage::{Modules, Music, RoomPixels, Scene};
 
-/// The audio of a track.
+/// The audio of a track, or the silence of a scene with no track.
 #[derive(Debug, Clone)]
 pub(crate) struct Audio {
-    /// The audio file. A build without the audio output does not read it.
+    /// The audio file, or `None` for a scene with no track. A build without
+    /// the audio output does not read it.
     #[cfg_attr(not(feature = "audio"), allow(dead_code))]
-    pub(crate) path: PathBuf,
-    /// `duration` of `track.json`, in seconds. A build without the audio
-    /// output keeps the time with it.
-    #[cfg_attr(feature = "audio", allow(dead_code))]
+    pub(crate) path: Option<PathBuf>,
+    /// `duration` of `track.json`, or of a scene with no track, in seconds.
+    /// A clock with no audio file keeps the time with it.
     pub(crate) duration: f64,
 }
 

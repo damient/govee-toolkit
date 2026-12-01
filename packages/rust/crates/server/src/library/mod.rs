@@ -82,6 +82,30 @@ const NO_FILES: &str = "this server keeps no files";
 pub(crate) const NO_TRACK: &str = "there is no track with this id";
 pub(crate) const NO_SCENE: &str = "there is no scene with this id";
 
+/// Where a scene lives: in the folder of a track, or in `scenes/` of the
+/// work folder when it has no track.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Place {
+    Track(String),
+    Free,
+}
+
+impl Place {
+    /// A scene with no track gives its duration. A scene of a track gives
+    /// none: the track gives it.
+    pub(crate) fn fit(&self, scene: &Scene) -> Result<(), Failure> {
+        match (self, scene.duration) {
+            (Self::Free, None) => Err(Failure::Invalid(
+                "duration: a scene with no track must give its duration".to_owned(),
+            )),
+            (Self::Track(_), Some(_)) => Err(Failure::Invalid(
+                "duration: a scene of a track takes the duration of the track".to_owned(),
+            )),
+            _ => Ok(()),
+        }
+    }
+}
+
 /// The disk waits outside the async workers, which the `lan` send path
 /// shares.
 pub(crate) async fn blocking<T: Send + 'static>(
@@ -188,8 +212,16 @@ impl Library {
         Ok(dir.join("scenes").join(format!("{id}.json")))
     }
 
-    pub(crate) fn scene(&self, track: &str, id: &str) -> Result<Scene, Failure> {
-        let (dir, _) = self.track(track)?;
+    /// The folder that holds `scenes/` for `place`.
+    pub(crate) fn scene_dir(&self, place: &Place) -> Result<PathBuf, Failure> {
+        match place {
+            Place::Track(track) => Ok(self.track(track)?.0),
+            Place::Free => self.root(),
+        }
+    }
+
+    pub(crate) fn scene(&self, place: &Place, id: &str) -> Result<Scene, Failure> {
+        let dir = self.scene_dir(place)?;
         let text = fs::read(Self::scene_path(&dir, id)?).map_err(|e| not_found(e, NO_SCENE))?;
         serde_json::from_slice(&text).map_err(|e| Failure::Invalid(format!("the scene: {e}")))
     }
@@ -216,7 +248,11 @@ impl Library {
                 },
             )
             .collect::<Vec<_>>();
-        Ok(json!({ "folder": self.root()?, "tracks": tracks, "effects": effects }))
+        let scenes = self.scene_entries(&Place::Free, &self.root()?);
+        Ok(
+            json!({ "folder": self.root()?, "tracks": tracks, "scenes": scenes,
+            "effects": effects }),
+        )
     }
 
     pub(crate) fn track_entry(&self, id: &str) -> Value {
@@ -227,17 +263,24 @@ impl Library {
                     "scenes": [], "error": error.message() });
             }
         };
-        let scenes = ids(&dir.join("scenes"), Some("json"))
+        let scenes = self.scene_entries(&Place::Track(id.to_owned()), &dir);
+        json!({ "id": id, "title": track.title, "audio": track.audio,
+            "duration": track.duration, "scenes": scenes, "error": null })
+    }
+
+    /// The scenes of `dir/scenes`. A scene with no track gives its duration.
+    fn scene_entries(&self, place: &Place, dir: &Path) -> Vec<Value> {
+        ids(&dir.join("scenes"), Some("json"))
             .unwrap_or_default()
             .into_iter()
-            .map(|scene| match self.scene(id, &scene) {
+            .map(|scene| match self.scene(place, &scene) {
+                Ok(s) if *place == Place::Free => json!({ "id": scene, "name": s.name,
+                    "room": s.room, "duration": s.duration, "error": null }),
                 Ok(s) => json!({ "id": scene, "name": s.name, "room": s.room, "error": null }),
                 Err(error) => json!({ "id": scene, "name": null, "room": null,
                     "error": error.message() }),
             })
-            .collect::<Vec<_>>();
-        json!({ "id": id, "title": track.title, "audio": track.audio,
-            "duration": track.duration, "scenes": scenes, "error": null })
+            .collect()
     }
 }
 
@@ -297,6 +340,17 @@ pub(crate) fn routes(library: Arc<Library>) -> axum::Router {
             get(scenes::get)
                 .put(scenes::put)
                 .delete(scenes::remove)
+                .layer(DefaultBodyLimit::max(SCENE_MAX)),
+        )
+        .route(
+            "/library/scenes",
+            post(scenes::create_free).layer(DefaultBodyLimit::max(SCENE_MAX)),
+        )
+        .route(
+            "/library/scenes/{scene}",
+            get(scenes::get_free)
+                .put(scenes::put_free)
+                .delete(scenes::remove_free)
                 .layer(DefaultBodyLimit::max(SCENE_MAX)),
         )
         .route(

@@ -9,6 +9,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- The player bar shows the name of a scene that it did not know at its
+  first read.
+- A Stage scene can play with no music: pick "No music" and a duration in
+  Create a scene. The inspector changes the duration. The timeline shows no
+  parts and no audio.
 - The player bar has a knob: drag it to move in the track. Space plays or
   pauses the track of the player bar, out of a text field. It presses no
   button, scrolls nothing and takes the focus off the element.
@@ -55,9 +60,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   screen, a long press on a card opens its menu.
 - Stage lists the effect modules under the scenes, as cards that export
   or delete a module. An effect card shows its name alone.
-- Stage: the + button imports files, or creates a scene for a room and a
-  track and opens it. The menu of a scene card renames, duplicates or
-  deletes it. The menu of a room card renames the room.
+- Stage: the + button imports files, or creates a scene with its name, its
+  room and its music, and opens it. The menu of a scene card renames,
+  duplicates or deletes it. The menu of a room card renames the room.
 - Import takes an audio file (MP3, WAV, FLAC, OGG or M4A), with its
   `music.json` for the scenes of Stage, or a folder that holds them and
   their scenes. A `.luau` script adds an effect module. A module exports to

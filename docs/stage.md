@@ -1,7 +1,7 @@
 # Stage
 
-Stage plays a light scene in sync with a music track, over the lights of a
-room. The user places the lights of a room in 3D, imports tracks and effects
+Stage plays a light scene in sync with a music track, or for a duration with
+no music, over the lights of a room. The user places the lights of a room in 3D, imports tracks and effects
 in the Library, and edits a scene on a timeline while it plays.
 
 This page is the contract between the parts: the file formats, the effect
@@ -63,6 +63,7 @@ folder at the first write. A backup does not carry the work folder.
     audio.<ext>           mp3, wav, flac, ogg or m4a
     music.json
     scenes/<scene id>.json
+  scenes/<scene id>.json  the scenes with no track
   effects/<module id>.luau
 ```
 
@@ -161,7 +162,9 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
 
 ## Scene
 
-`scenes/<scene id>.json`. A scene belongs to one track and targets one room.
+`scenes/<scene id>.json`. A scene targets one room. A scene in the folder of
+a track plays with that track. A scene in `scenes/` of the work folder has no
+track: it gives `duration`, and plays in silence for that duration.
 
 ```json
 {
@@ -193,6 +196,7 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
 
 | Key | Meaning | Default |
 | --- | ------- | ------- |
+| `duration` | Seconds, 1 to 86400. A scene with no track must give it. A scene of a track must not: the track gives it | |
 | `offset_ms` | Moves the lights later (+) or earlier (-) against the sound | `0` |
 | `master` | `gain`, `gamma`, and the per-pixel low-pass: `attack` and `release`, time constants in seconds | as above |
 | `bulbs` | `lead`: the player sends a bulb its color this many seconds before each beat, 0 to 1. A bulb fades to a new color on its own, so the fade lands on the beat. The best value depends on the model | `{ "lead": 0.25 }` |
@@ -348,7 +352,7 @@ A pixel is read only. The frame state `f` holds:
 | `t`, `dt` | The time of the music and the time since the previous frame, in seconds. `dt` is 0.001 to 0.25 |
 | `period`, `tempo` | Seconds per beat, and beats per minute |
 | `bands` | The bands at `t`, 0 to 1, by name: `sub`, `bass`, `lowmid`, `mid`, `high`, `rms`, `centroid`, `voice` |
-| `beat`, `bar` | The grids at `t`: `index` (-1 before the first mark), `phase` 0 to 1, `total` |
+| `beat`, `bar` | The grids at `t`: `index` (-1 before the first mark), `phase` 0 to 1, `total`. With no mark at all, the grid runs at `period` and `index` stays -1 |
 | `chroma` | The chroma of the current beat, 12 values 0 to 1, C first |
 | `spectrum` | The spectrum at `t`, 0 to 1 per band |
 
@@ -471,7 +475,7 @@ bodies, the answers and the errors.
 | ----- | ------ |
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
 | `GET /stages/{room}/pixels` | `{ "pixels": [...] }`: the pixels of the room, as the engine sees them |
-| `GET /library` | Tracks (with their scenes) and effect modules (with their manifests) |
+| `GET /library` | Tracks (with their scenes), `scenes` (the scenes with no track, with their `duration`) and effect modules (with their manifests) |
 | `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac, ogg or m4a), optional `music` (`music.json`, which a scene needs), optional `title` (the name of the audio file by default) and `scene` files |
 | `GET /library/tracks/{track}/audio` | The audio file, with range requests |
 | `GET /library/tracks/{track}/music` | `music.json` |
@@ -480,11 +484,12 @@ bodies, the answers and the errors.
 | `PUT /library/tracks/{track}/scenes/{scene}` | Writes a scene that exists, after a check |
 | `POST /library/tracks/{track}/scenes` | Creates a scene from a scene or `{ "name", "room" }`, or copies one with `{ "from": "<scene id>" }` |
 | `DELETE /library/tracks/{track}/scenes/{scene}` | Moves the scene to the trash |
+| `GET`, `PUT`, `DELETE /library/scenes/{scene}`, `POST /library/scenes` | The same, for a scene with no track. A new scene gives `{ "name", "room", "duration" }` |
 | `POST /library/effects` | Body: the text of the `.luau` script. Checks the manifest. `?replace=true` replaces a module with the same id |
 | `GET /library/effects/{module}` | The `.luau` script, to export it |
 | `DELETE /library/effects/{module}` | Moves the module to the trash |
 | `GET /player` | The state of the player |
-| `POST /player/load` | `{ track, scene }`: loads, opens nothing yet. Without `scene`, the track plays alone: audio only, no light |
+| `POST /player/load` | `{ track, scene }`: loads, opens nothing yet. Without `scene`, the track plays alone: audio only, no light. Without `track`, `scene` is a scene with no track |
 | `POST /player/play`, `POST /player/pause`, `POST /player/stop` | Starts, holds, or stops and closes the streams |
 | `POST /player/seek` | `{ t }`, from 0 to the duration |
 | `PUT /player/scene` | A scene of the loaded room to render from now, without a write: the live edit |
@@ -514,6 +519,7 @@ It sends a text message as JSON at the start and for each change of state.
 ```
 
 `state` is `empty` (nothing loaded), `stopped`, `playing` or `paused`.
+`track` is `null` for a scene with no track.
 
 ## Player
 
@@ -538,6 +544,12 @@ Bluetooth output adds about 200 ms.
    state that it had before `play`. A light that streams gets back its
    brightness and its power, and the close of the stream gives back its color.
 
+A scene with no track plays on the system clock for its `duration`, with no
+audio. Its music has no beat, no event, no note and no word, and every band
+reads 0. The beat and bar grids run at a nominal 120 BPM, and their `index`
+stays -1. The player sends a bulb its color at most once each 0.45 s, as for
+a track with no beat.
+
 A light that fails to open its stream shows as a fault, and the other lights
 go ahead. A stream that fails during the playback stops for that light only.
 
@@ -559,7 +571,8 @@ and Play, Pause and Stop.
 ### Stage
 
 `/stage` lists the stages, the scenes and the effect modules. Its + button
-imports files, or creates a scene for a room and a track. The menu of a
+imports files, or creates a scene for a room, with a track or with no
+music for a duration. The menu of a
 scene card renames, duplicates or deletes the scene. The menu of a room
 card renames the room. Each room has two pages:
 
@@ -573,7 +586,8 @@ card renames the room. Each room has two pages:
   scene of the room. The page shows the floor with the preview frames, the
   inspector of the selected layer, and the timeline. The timeline shows a
   ruler, the sections of the music, the level of the audio, and one row per
-  `rows` entry. A layer is a clip: drag it, drag its edges, add one, delete
+  `rows` entry. A scene with no track shows no sections and no audio, and
+  the inspector gives its duration. A layer is a clip: drag it, drag its edges, add one, delete
   one. Each edit goes to `PUT /player/scene` at once, and to the file 400 ms
   after the last edit.
 

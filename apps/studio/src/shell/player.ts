@@ -24,6 +24,11 @@ function label(node: HTMLElement, text: string): void {
   node.title = text;
 }
 
+/** The player holds a track, a scene, or both. */
+function loaded(state: Player | null): state is Player {
+  return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
+}
+
 class Bar {
   readonly root = element("section", "player");
   private readonly name = element("span", "player-name");
@@ -34,6 +39,8 @@ class Bar {
   private readonly halt = button(STOP);
   private state: Player | null = null;
   private names: Library | null = null;
+  /** The track and the scene of the last read of the names. */
+  private asked: string | null = null;
   private timer = 0;
   /** True from the first move of the knob to its release: the tick leaves the knob to the user. */
   private dragging = false;
@@ -77,8 +84,14 @@ class Bar {
     latest = state;
     states.dispatchEvent(new Event("state"));
     this.paint();
-    // The names come with the first track: a page with no track reads no library.
-    if (state.track !== null && this.names === null) this.readNames();
+    // The names come with the first track or scene: a page with neither reads no library.
+    // A track or a scene that the names do not hold is new: read them again, once for it.
+    if (!loaded(state)) return;
+    const key = `${state.track ?? ""}/${state.scene ?? ""}`;
+    if (this.names === null || (this.asked !== key && !this.knows(state))) {
+      this.asked = key;
+      this.readNames();
+    }
   }
 
   read(): void {
@@ -89,6 +102,16 @@ class Bar {
       },
       () => null,
     );
+  }
+
+  private knows(state: Player): boolean {
+    const names = this.names;
+    if (names === null) return false;
+    const track = names.tracks.find((item) => item.id === state.track);
+    if (state.track !== null && track === undefined) return false;
+    if (state.scene === null) return true;
+    const scenes = track?.scenes ?? names.stageScenes;
+    return scenes.some((item) => item.id === state.scene);
   }
 
   readNames(): void {
@@ -108,7 +131,7 @@ class Bar {
   /** Play or pause. Answer false when the player holds no track. */
   toggleState(): boolean {
     const state = this.state;
-    if (state === null || state.state === "empty" || state.track === null) return false;
+    if (!loaded(state)) return false;
     this.run(state.state === "playing" ? pause : play);
     return true;
   }
@@ -147,13 +170,16 @@ class Bar {
   private paint(): void {
     const state = this.state;
     clearInterval(this.timer);
-    this.root.hidden = state === null || state.state === "empty" || state.track === null;
-    if (state === null || state.state === "empty" || state.track === null) return;
+    this.root.hidden = !loaded(state);
+    if (!loaded(state)) return;
     this.root.setAttribute("aria-label", t("player.label"));
     const owner = this.names?.tracks.find((item) => item.id === state.track);
-    const title = owner?.title ?? state.track;
-    // A track that plays alone shows its title, and no scene.
-    if (state.scene === null) {
+    const title = owner?.title ?? state.track ?? "";
+    // A track that plays alone shows its title, and no scene. A scene with no track shows its name.
+    if (state.track === null && state.scene !== null) {
+      this.name.textContent = this.names?.stageScenes.find((item) => item.id === state.scene)?.name ?? state.scene;
+      this.meta.textContent = t("stage.nomusic");
+    } else if (state.scene === null) {
       this.name.textContent = title;
       this.meta.textContent = t("player.alone");
     } else {

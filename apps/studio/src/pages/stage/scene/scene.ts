@@ -1,7 +1,7 @@
 // The live editor: the lit view, the inspector and the timeline of one scene of the room.
 
-import { Clock, prepare, toggle } from "./clock.ts";
-import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene } from "../../../core/stage.ts";
+import { Clock, prepare, reload as reloadPlayer, toggle } from "./clock.ts";
+import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
 import { type Pick, hasScenes, scenePicker } from "./picker.ts";
 import { litView } from "./view.ts";
 import { Editor } from "./edit.ts";
@@ -42,7 +42,10 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
   const draw = (): void => {
     inspector(slots.side, editor, choices);
   };
-  const off = editor.on(draw);
+  const off = editor.on((change) => {
+    if (change === "duration") void reloadPlayer(clock, editor);
+    draw();
+  });
   draw();
   signal.addEventListener("abort", () => {
     off();
@@ -69,11 +72,19 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
   });
 }
 
-async function openScene(pick: Pick, ctx: SceneContext, clock: Clock): Promise<Editor> {
+async function editorOf(pick: Pick, ctx: SceneContext): Promise<Editor> {
+  if (pick.track === null) {
+    const data = await scene(null, pick.scene);
+    return new Editor(null, pick.scene, data, silence(data.duration ?? 0), ctx.library);
+  }
   const track = ctx.library.tracks.find((item) => item.id === pick.track);
   if (!track) throw new Error(`no track ${pick.track}`);
-  const [data, notes] = await Promise.all([scene(pick.track, pick.scene), music(pick.track)]);
-  const editor = new Editor(track, pick.scene, data, notes, ctx.library);
+  const [data, notes] = await Promise.all([scene(track.id, pick.scene), music(track.id)]);
+  return new Editor(track, pick.scene, data, notes, ctx.library);
+}
+
+async function openScene(pick: Pick, ctx: SceneContext, clock: Clock): Promise<Editor> {
+  const editor = await editorOf(pick, ctx);
   await prepare(clock, editor).catch((error: unknown) => {
     faultToast(error, t("stage.play.failed"));
   });
@@ -96,8 +107,11 @@ function lights(center: HTMLElement, ctx: SceneContext, clock: Clock, signal: Ab
   preview({ frame: lit.frame, state }, signal);
 }
 
-const known = (shelf: Library, pick: Pick | null): pick is Pick =>
-  pick !== null && shelf.tracks.some((track) => track.id === pick.track && track.scenes.some((s) => s.id === pick.scene));
+function known(shelf: Library, pick: Pick | null): pick is Pick {
+  if (pick === null) return false;
+  if (pick.track === null) return shelf.scenes.some((s) => s.id === pick.scene);
+  return shelf.tracks.some((track) => track.id === pick.track && track.scenes.some((s) => s.id === pick.scene));
+}
 
 export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSignal): void {
   openRoom(ctx.stage, ctx.devices, normalize);
@@ -126,7 +140,7 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
     list();
     side.replaceChildren();
     if (!pick) {
-      const hint = hasScenes(ctx.library, ctx.stage.room) ? "stage.scene.pick" : ctx.library.tracks.length > 0 ? "stage.scenes.none" : "stage.scenes.notracks";
+      const hint = hasScenes(ctx.library, ctx.stage.room) ? "stage.scene.pick" : "stage.scenes.none";
       bottom.replaceChildren(element("p", "stage-quiet stage-pick", t(hint)));
       return;
     }

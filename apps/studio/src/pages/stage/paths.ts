@@ -1,8 +1,9 @@
 // The addresses of Stage: `/stage` lists the stages and the scenes, `/stage/<room>` edits the room,
 // and `/stage-live/<room>` edits the scenes of the room on the timeline.
 
+/** `track` is `null` for a scene with no track. */
 export interface Pick {
-  track: string;
+  track: string | null;
   scene: string;
 }
 
@@ -11,7 +12,9 @@ export const stageHref = (room: string): string => `/stage/${encodeURIComponent(
 /** The live editor of `room`, with the scene `pick` open. */
 export function liveHref(room: string, pick: Pick | null = null): string {
   const path = `/stage-live/${encodeURIComponent(room)}`;
-  return pick ? `${path}?${new URLSearchParams({ track: pick.track, scene: pick.scene }).toString()}` : path;
+  if (!pick) return path;
+  const query = pick.track === null ? { scene: pick.scene } : { track: pick.track, scene: pick.scene };
+  return `${path}?${new URLSearchParams(query).toString()}`;
 }
 
 /** The room of the address under `/<base>/`, or `null` on `/<base>`. */
@@ -26,9 +29,9 @@ export function roomOfPath(base: "stage" | "stage-live"): string | null {
   }
 }
 
-/** The scene of the address: `?track=..&scene=..`. */
+/** The scene of the address: `?track=..&scene=..`, or `?scene=..` for a scene with no track. */
 export function pickOfQuery(): Pick | null {
   const query = new URLSearchParams(location.search);
-  const [track, scene] = [query.get("track"), query.get("scene")];
-  return track !== null && scene !== null ? { track, scene } : null;
+  const scene = query.get("scene");
+  return scene === null ? null : { track: query.get("track"), scene };
 }

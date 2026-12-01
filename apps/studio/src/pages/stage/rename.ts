@@ -34,7 +34,7 @@ async function askName(title: string, name: string, taken?: (name: string) => st
 }
 
 /** Ask a new name for a scene and write it. Answers `true` when the server took the name. */
-export async function renameScene(track: string, id: string, name: string): Promise<boolean> {
+export async function renameScene(track: string | null, id: string, name: string): Promise<boolean> {
   const next = await askName(t("stage.scene.rename.title"), name);
   if (next === null) return false;
   try {

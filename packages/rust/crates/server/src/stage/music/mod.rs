@@ -13,6 +13,9 @@ mod data;
 
 pub use data::{MusicData, Series, WordData};
 
+/// The tempo of [`Music::silent`], in beats per minute.
+pub const SILENT_TEMPO: f64 = 120.0;
+
 /// The music data, ready to read at any time.
 #[derive(Debug, Clone)]
 pub struct Music {
@@ -153,6 +156,30 @@ impl Music {
         Ok(music)
     }
 
+    /// The music of a scene with no track: no beat, no event, every band
+    /// at 0. The grids run at the nominal tempo [`SILENT_TEMPO`].
+    #[must_use]
+    pub fn silent(duration: f64) -> Self {
+        Self {
+            info: MusicInfo {
+                duration,
+                tempo: SILENT_TEMPO,
+                period: 60.0 / SILENT_TEMPO,
+                key: None,
+                sections: Vec::new(),
+            },
+            fps: 1.0,
+            beats: Vec::new(),
+            downbeats: Vec::new(),
+            bands: Default::default(),
+            spectrum: Vec::new(),
+            chroma: Vec::new(),
+            events: BTreeMap::new(),
+            notes: BTreeMap::new(),
+            words: Vec::new(),
+        }
+    }
+
     /// The facts that do not change with time.
     #[must_use]
     pub fn info(&self) -> &MusicInfo {
@@ -198,6 +225,15 @@ impl Music {
     /// The place of `t` in a grid of marks, `p` seconds apart past the last.
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     fn grid(xs: &[f64], t: f64, p: f64) -> Grid {
+        if xs.is_empty() {
+            // No mark ever comes: the phase wraps, so that it stays 0 to 1.
+            let total = t / p;
+            return Grid {
+                index: -1,
+                phase: total.rem_euclid(1.0),
+                total,
+            };
+        }
         let Some(i) = before(xs, t, |x| *x) else {
             let first = xs.first().copied().unwrap_or(0.0);
             let total = (t - first) / p;

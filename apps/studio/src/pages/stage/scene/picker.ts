@@ -19,13 +19,17 @@ export function scenePicker(library: Library, room: string, current: Pick | null
   none.disabled = true;
   list.append(none);
   const picks = new Map<string, Pick>();
-  for (const track of library.tracks) {
-    const scenes = track.scenes.filter((s) => s.room === room);
+  const groups = [
+    ...library.tracks.map((track) => ({ track: track.id, title: track.title, scenes: track.scenes })),
+    { track: null, title: t("stage.nomusic"), scenes: library.scenes },
+  ];
+  for (const { track, title, scenes: all } of groups) {
+    const scenes = all.filter((s) => s.room === room);
     if (scenes.length === 0) continue;
     const group = element("optgroup", "");
-    group.label = track.title;
+    group.label = title;
     for (const scene of scenes) {
-      const pick = { track: track.id, scene: scene.id };
+      const pick = { track, scene: scene.id };
       picks.set(key(pick), pick);
       const option = element("option", "", scene.name);
       option.value = key(pick);
@@ -43,4 +47,4 @@ export function scenePicker(library: Library, room: string, current: Pick | null
 
 /** The room has at least one scene. */
 export const hasScenes = (library: Library, room: string): boolean =>
-  library.tracks.some((track) => track.scenes.some((s) => s.room === room));
+  library.scenes.some((s) => s.room === room) || library.tracks.some((track) => track.scenes.some((s) => s.room === room));

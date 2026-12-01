@@ -3,7 +3,7 @@
 import "../library/library.css";
 import "./index.css";
 import { type Effects, watchEffects } from "./effects.ts";
-import { type Library, type Stage, createScene, deleteScene } from "../../core/stage.ts";
+import { type Library, type SceneRef, type Stage, createScene, deleteScene } from "../../core/stage.ts";
 import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
 import { liveHref, stageHref } from "./paths.ts";
 import type { Room } from "../../core/api.ts";
@@ -52,7 +52,7 @@ const reload = (): void => {
   go(location.pathname + location.search, true);
 };
 
-async function copy(track: string, from: string, name: string): Promise<void> {
+async function copy(track: string | null, from: string, name: string): Promise<void> {
   try {
     await createScene(track, { from });
     reload();
@@ -62,7 +62,7 @@ async function copy(track: string, from: string, name: string): Promise<void> {
 }
 
 /** The menu of a scene card: Rename, Duplicate and Delete. */
-function sceneMenu(track: string, scene: string, name: string): HTMLElement {
+function sceneMenu(track: string | null, scene: string, name: string): HTMLElement {
   const context = { light: (id: string) => id, reload };
   const rename = async (): Promise<void> => {
     if (await renameScene(track, scene, name)) reload();
@@ -78,17 +78,18 @@ function sceneMenu(track: string, scene: string, name: string): HTMLElement {
 function sceneSection(data: IndexData): Section<Segment> {
   if ("failure" in data.library) return { segment: "scenes", cards: [], none: t("stage.library.failed") };
   const name = (id: string): string => data.rooms.find((room) => room.id === id)?.name ?? id;
-  const cards = data.library.tracks.flatMap((track) =>
-    track.scenes.map((scene) => {
-      const href = liveHref(scene.room, { track: track.id, scene: scene.id });
-      const meta = `${track.title} · ${name(scene.room)}`;
-      const node = linkCard(seededArt(track.id + scene.id), scene.name, meta, href, SCENE, sceneMenu(track.id, scene.id, scene.name));
-      markStageScene(node, track.id, scene.id);
-      return node;
-    }),
-  );
-  const none = data.library.tracks.length > 0 ? "stage.index.scenes.none" : "stage.scenes.notracks";
-  return { segment: "scenes", cards, none: t(none) };
+  const card = (track: string | null, scene: SceneRef, meta: string): HTMLLIElement => {
+    const href = liveHref(scene.room, { track, scene: scene.id });
+    const more = sceneMenu(track, scene.id, scene.name);
+    const node = linkCard(seededArt((track ?? "") + scene.id), scene.name, `${meta} · ${name(scene.room)}`, href, SCENE, more);
+    markStageScene(node, track, scene.id);
+    return node;
+  };
+  const cards = [
+    ...data.library.tracks.flatMap((track) => track.scenes.map((scene) => card(track.id, scene, track.title))),
+    ...data.library.scenes.map((scene) => card(null, scene, t("stage.nomusic"))),
+  ];
+  return { segment: "scenes", cards, none: t("stage.index.scenes.none") };
 }
 
 /** The segments, for the title of the page, and the cards. */

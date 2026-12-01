@@ -16,10 +16,14 @@ import {
   readStages,
 } from "./stage-read.ts";
 
+export { silence } from "./stage-read.ts";
+
 export type * from "./stage-read.ts";
 
 const enc = encodeURIComponent;
 const track = (id: string): string => `/api/library/tracks/${enc(id)}`;
+/** The scenes of a track, or the scenes with no track for `null`. */
+const scenes = (id: string | null): string => (id === null ? "/api/library/scenes" : `${track(id)}/scenes`);
 
 /** `GET /api/devices`, with the length of each strip. */
 export async function fixtures(): Promise<Fixture[]> {
@@ -53,28 +57,31 @@ export async function music(trackId: string): Promise<Music> {
 
 export const audioUrl = (trackId: string): string => `${track(trackId)}/audio`;
 
-/** `GET /api/library/tracks/{track}/scenes/{scene}`. */
-export async function scene(trackId: string, id: string): Promise<Scene> {
-  return readScene(await request(`${track(trackId)}/scenes/${enc(id)}`));
+/** The body of `createScene`: a new scene for `room`, or a copy of `from`. A new scene with no track gives `duration`, in seconds. */
+export type NewScene = { name: string; room: string; duration?: number } | { from: string };
+
+/** `GET /api/library/tracks/{track}/scenes/{scene}`, or `/api/library/scenes/{scene}` for a `null` track. */
+export async function scene(trackId: string | null, id: string): Promise<Scene> {
+  return readScene(await request(`${scenes(trackId)}/${enc(id)}`));
 }
 
-/** `PUT /api/library/tracks/{track}/scenes/{scene}`. The server checks the scene before the write. */
-export async function saveScene(trackId: string, id: string, data: Scene): Promise<void> {
-  await send(`${track(trackId)}/scenes/${enc(id)}`, "PUT", JSON.stringify(data));
+/** `PUT` of a scene. The server checks the scene before the write. */
+export async function saveScene(trackId: string | null, id: string, data: Scene): Promise<void> {
+  await send(`${scenes(trackId)}/${enc(id)}`, "PUT", JSON.stringify(data));
 }
 
-/** `POST /api/library/tracks/{track}/scenes`: a new scene for `room`, or a copy of `from`. Answers the new ID. */
-export async function createScene(trackId: string, body: { name: string; room: string } | { from: string }): Promise<string> {
-  const answer = await send(`${track(trackId)}/scenes`, "POST", JSON.stringify(body));
+/** `POST` of a scene, for a track or with no track. Answers the new ID. */
+export async function createScene(trackId: string | null, body: NewScene): Promise<string> {
+  const answer = await send(scenes(trackId), "POST", JSON.stringify(body));
   if (typeof answer !== "object" || answer === null || !("id" in answer) || typeof answer.id !== "string") {
     throw new Failure("unreadable");
   }
   return answer.id;
 }
 
-/** `DELETE /api/library/tracks/{track}/scenes/{scene}`: the server moves the file to the trash. */
-export async function deleteScene(trackId: string, id: string): Promise<void> {
-  await send(`${track(trackId)}/scenes/${enc(id)}`, "DELETE", "");
+/** `DELETE` of a scene: the server moves the file to the trash. */
+export async function deleteScene(trackId: string | null, id: string): Promise<void> {
+  await send(`${scenes(trackId)}/${enc(id)}`, "DELETE", "");
 }
 
 /** `GET /api/player`. */
@@ -84,9 +91,10 @@ export async function player(): Promise<PlayerState> {
   return state;
 }
 
-/** `POST /api/player/load`: the player reads the files and opens no stream yet. Each command answers the state, or `null` when the answer has another shape. */
-export async function load(trackId: string, sceneId: string): Promise<PlayerState | null> {
-  return readPlayer(await send("/api/player/load", "POST", JSON.stringify({ track: trackId, scene: sceneId })));
+/** `POST /api/player/load`: the player reads the files and opens no stream yet. A `null` track loads a scene with no track. Each command answers the state, or `null` when the answer has another shape. */
+export async function load(trackId: string | null, sceneId: string): Promise<PlayerState | null> {
+  const body = trackId === null ? { scene: sceneId } : { track: trackId, scene: sceneId };
+  return readPlayer(await send("/api/player/load", "POST", JSON.stringify(body)));
 }
 
 /** `POST /api/player/{play|pause|stop}`. */
