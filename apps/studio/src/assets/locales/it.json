@@ -75,6 +75,7 @@
   "player.play": "Riproduci",
   "player.pause": "Pausa",
   "player.stop": "Ferma",
+  "player.seek": "Posizione nel brano",
   "mobile.title": "Apri Studio su un telefono o un tablet",
   "mobile.scan": "Scansiona il codice con un telefono o un tablet sulla stessa rete.",
   "mobile.off": "Condividi Studio su questa rete, poi scansiona il codice con un telefono o un tablet.",

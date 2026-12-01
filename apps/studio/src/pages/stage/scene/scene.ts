@@ -6,7 +6,7 @@ import { type Pick, sceneList } from "./list.ts";
 import { litView } from "./view.ts";
 import { Editor } from "./edit.ts";
 import { alert } from "../../../components/alert/alert.ts";
-import { element } from "../../../core/dom.ts";
+import { element, typing } from "../../../core/dom.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { inspector } from "./inspector.ts";
 import { loading } from "../../../components/loading/loading.ts";
@@ -28,9 +28,6 @@ export interface SceneContext {
   faults: (faults: unknown[]) => void;
 }
 
-const typing = (event: KeyboardEvent): boolean =>
-  event.target instanceof Element && event.target.closest("input, select, textarea, button, [contenteditable]") !== null;
-
 /** The parts of one open scene. They go when another scene opens. */
 function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bottom: HTMLElement }, devices: Fixture[], signal: AbortSignal): void {
   const line = timeline(editor, clock, signal);
@@ -49,8 +46,8 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
     off();
     editor.flush();
   });
-  addEventListener("keydown", (event) => {
-    // A focused control keeps its own keys: Space on a button presses it.
+  // On `document`: the listener of the player bar on `window` runs after it, and skips a prevented Space.
+  document.addEventListener("keydown", (event) => {
     if (typing(event)) return;
     if (event.key === " ") {
       event.preventDefault();

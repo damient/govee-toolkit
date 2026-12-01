@@ -9,6 +9,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- The player bar has a knob: drag it to move in the track. Space plays or
+  pauses the track of the player bar, out of a text field. It presses no
+  button, scrolls nothing and takes the focus off the element.
 - The Library lists your scenes, your presets and your tracks, with All,
   Scenes, Presets and Tracks segments. Each item
   is a card. All shows one row of each category, as many cards as the width

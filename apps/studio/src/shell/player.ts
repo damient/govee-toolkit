@@ -1,8 +1,9 @@
 import "./player.css";
 import { PAUSE, icon, PLAY } from "../components/icon/icon.ts";
-import { type Library, type Player, library, pause, play, readState, stop, timeOf } from "../core/library.ts";
+import { type Library, type Player, library, pause, play, readState, seek, stop, timeOf } from "../core/library.ts";
+import { fill, range } from "../components/range/range.ts";
 import { clock } from "../core/time.ts";
-import { element } from "../core/dom.ts";
+import { element, typing } from "../core/dom.ts";
 import { faultToast } from "../components/toast/toast.ts";
 import { listen } from "../core/events.ts";
 import { t } from "../core/i18n.ts";
@@ -27,21 +28,42 @@ class Bar {
   readonly root = element("section", "player");
   private readonly name = element("span", "player-name");
   private readonly meta = element("span", "player-meta");
-  private readonly fill = element("i", "player-fill");
+  private readonly seeker = range("player-seek", "");
   private readonly time = element("span", "player-time");
   private readonly toggle = button(PLAY);
   private readonly halt = button(STOP);
   private state: Player | null = null;
   private names: Library | null = null;
   private timer = 0;
+  /** True from the first move of the knob to its release: the tick leaves the knob to the user. */
+  private dragging = false;
 
   constructor() {
     const text = element("div", "player-text");
     text.append(this.name, this.meta);
-    const track = element("div", "player-track");
-    track.append(this.fill);
+    this.seeker.step = "any";
     this.root.hidden = true;
-    this.root.append(text, track, this.time, this.toggle, this.halt);
+    this.root.append(text, this.seeker, this.time, this.toggle, this.halt);
+    this.seeker.addEventListener("input", () => {
+      this.dragging = true;
+      fill(this.seeker);
+      this.showTime(Number(this.seeker.value), this.duration());
+    });
+    // The player seeks once, on release: a seek per move would flood the server.
+    this.seeker.addEventListener("change", () => {
+      const at = Number(this.seeker.value);
+      seek(at).then(
+        (state) => {
+          this.dragging = false;
+          this.show(state);
+        },
+        (failure: unknown) => {
+          this.dragging = false;
+          this.tick();
+          faultToast(failure, t("player.label"));
+        },
+      );
+    });
     this.toggle.addEventListener("click", () => {
       this.run(this.state?.state === "playing" ? pause : play);
     });
@@ -83,6 +105,14 @@ class Bar {
     return this.names !== null;
   }
 
+  /** Play or pause. Answer false when the player holds no track. */
+  toggleState(): boolean {
+    const state = this.state;
+    if (state === null || state.state === "empty" || state.track === null) return false;
+    this.run(state.state === "playing" ? pause : play);
+    return true;
+  }
+
   private run(command: () => Promise<Player>): void {
     command().then(
       (state) => {
@@ -102,8 +132,16 @@ class Bar {
     if (this.state === null) return;
     const total = this.duration();
     const now = Math.min(timeOf(this.state), total > 0 ? total : Infinity);
+    this.seeker.disabled = total <= 0;
+    if (this.dragging) return;
+    this.seeker.max = String(total);
+    this.seeker.value = String(now);
+    fill(this.seeker);
+    this.showTime(now, total);
+  }
+
+  private showTime(now: number, total: number): void {
     this.time.textContent = total > 0 ? `${clock(now)} / ${clock(total)}` : clock(now);
-    this.fill.style.inlineSize = total > 0 ? `${(100 * now) / total}%` : "0";
   }
 
   private paint(): void {
@@ -126,6 +164,7 @@ class Bar {
     this.toggle.replaceChildren(icon(playing ? PAUSE : PLAY));
     label(this.toggle, t(playing ? "player.pause" : "player.play"));
     label(this.halt, t("player.stop"));
+    this.seeker.setAttribute("aria-label", t("player.seek"));
     this.halt.disabled = state.state === "stopped";
     this.tick();
     if (playing) {
@@ -163,7 +202,7 @@ export function refreshPlayer(): void {
   bar?.read();
 }
 
-/** The bar at the foot of the shell. It shows while the player holds a track. */
+/** The bar at the foot of the shell. It shows while the player holds a track. Space plays or pauses it. */
 export function playerBar(app: HTMLElement): void {
   const mine = new Bar();
   bar = mine;
@@ -174,6 +213,20 @@ export function playerBar(app: HTMLElement): void {
     if (event.kind !== "changed") return;
     if (event.what === "all") mine.read();
     if ((event.what === "library" || event.what === "all") && mine.named) mine.readNames();
+  });
+  // On `window`: a page that gives Space its own meaning listens on `document` and prevents the default.
+  // Out of a text field, Space presses no button, scrolls nothing and leaves no focus ring.
+  addEventListener("keydown", (event) => {
+    if (event.key !== " " || event.metaKey || event.ctrlKey || event.altKey || typing(event)) return;
+    const handled = event.defaultPrevented;
+    event.preventDefault();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    if (handled || event.repeat) return;
+    mine.toggleState();
+  });
+  // A button takes Space on its release.
+  addEventListener("keyup", (event) => {
+    if (event.key === " " && !typing(event)) event.preventDefault();
   });
   mine.read();
 }

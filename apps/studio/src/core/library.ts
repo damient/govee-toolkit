@@ -161,6 +161,8 @@ async function command(action: string, body: object = {}): Promise<Player> {
 export const play = (): Promise<Player> => command("play");
 export const pause = (): Promise<Player> => command("pause");
 export const stop = (): Promise<Player> => command("stop");
+/** `t` is in seconds, from 0 to the duration. Out of range is an error. */
+export const seek = (t: number): Promise<Player> => command("seek", { t });
 
 /** `POST /api/player/load`, then `play`. */
 export async function playScene(track: string, scene: string): Promise<Player> {

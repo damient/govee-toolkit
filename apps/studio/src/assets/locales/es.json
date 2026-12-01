@@ -75,6 +75,7 @@
   "player.play": "Reproducir",
   "player.pause": "Pausa",
   "player.stop": "Detener",
+  "player.seek": "Posición en la pista",
   "mobile.title": "Abrir Studio en un móvil o una tableta",
   "mobile.scan": "Escanea el código con un móvil o una tableta en la misma red.",
   "mobile.off": "Comparte Studio en esta red y escanea el código con un móvil o una tableta.",

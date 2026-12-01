@@ -75,6 +75,7 @@
   "player.play": "Abspielen",
   "player.pause": "Pause",
   "player.stop": "Stopp",
+  "player.seek": "Position im Titel",
   "mobile.title": "Studio auf einem Handy oder Tablet öffnen",
   "mobile.scan": "Scanne den Code mit einem Handy oder Tablet im selben Netzwerk.",
   "mobile.off": "Teile Studio in diesem Netzwerk und scanne dann den Code mit einem Handy oder Tablet.",

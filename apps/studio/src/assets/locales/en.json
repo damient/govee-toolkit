@@ -75,6 +75,7 @@
   "player.play": "Play",
   "player.pause": "Pause",
   "player.stop": "Stop",
+  "player.seek": "Position in the track",
   "mobile.title": "Open Studio on a phone or tablet",
   "mobile.scan": "Scan the code with a phone or tablet on the same network.",
   "mobile.off": "Share Studio on this network, then scan the code with a phone or tablet.",
