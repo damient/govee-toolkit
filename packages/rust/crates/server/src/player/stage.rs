@@ -132,9 +132,14 @@ impl Session for Playing {
             self.lights.open();
             self.lights_open = true;
             self.lead = Some(Instant::now() + LEAD_IN);
-        } else {
-            self.start_clock();
+            return Vec::new();
         }
+        // `output` changes nothing while paused: the switch applies here.
+        if !output.lights && self.lights_open {
+            self.lights.stop();
+            self.lights_open = false;
+        }
+        self.start_clock();
         Vec::new()
     }
 

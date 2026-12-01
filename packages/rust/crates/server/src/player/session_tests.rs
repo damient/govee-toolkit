@@ -206,3 +206,27 @@ fn a_light_takes_the_zones_and_the_rate_of_the_scene() {
     assert_eq!(plan.device, DeviceId::new("AA"));
     assert_eq!(plan.zones, plan.pixels);
 }
+
+#[tokio::test]
+async fn play_closes_the_lights_that_the_switch_turned_off_during_a_pause() {
+    let (engine, _, log) = engine();
+    let mut session = engine.load(load(0.0)).unwrap();
+    session.play(Output::default());
+    session.pause();
+    let off = Output {
+        lights: false,
+        audio: true,
+    };
+    session.play(off);
+    session.frame();
+    let log = log.lock().unwrap().clone();
+    assert_eq!(
+        log.iter().filter(|l| *l == "lights stop").count(),
+        1,
+        "{log:?}"
+    );
+    assert!(
+        !log.iter().any(|l| l.starts_with("lights frame")),
+        "{log:?}"
+    );
+}

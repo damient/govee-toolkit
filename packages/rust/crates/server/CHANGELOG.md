@@ -78,6 +78,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- `PUT /api/player/output` with `lights` off during a pause applies at the
+  next play. The lights went on with the stream.
 - A Stage scene sets each light to brightness 100 when the scene gives the
   light no brightness, and the stop puts back the brightness of before. A
   lamp left at brightness 0 by another scene showed the stream almost black.
