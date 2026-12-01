@@ -24,6 +24,9 @@ pub(crate) struct Speaker {
     /// The bits of the `f64` position at the last `play` or `seek`. The
     /// samples of that position sound only after `delay`.
     floor: AtomicU64,
+    /// The track at its start. The player drops a source at its end, so a
+    /// seek after the end appends this copy first.
+    source: Samples,
     /// Dropping it ends the thread that holds the output stream.
     _keep: mpsc::Sender<()>,
 }
@@ -39,6 +42,7 @@ impl std::fmt::Debug for Speaker {
 /// `rodio::buffer::SamplesBuffer` is not used: its `try_seek` subtracts the
 /// channel of the next sample from the new position, so a seek to 0 between
 /// the two samples of a stereo frame overflows. A stop seeks to 0.
+#[derive(Clone)]
 struct Samples {
     data: Arc<[f32]>,
     pos: usize,
@@ -160,6 +164,7 @@ impl Speaker {
             channels,
             rate,
         };
+        let kept = source.clone();
         let (ready, answer) = mpsc::channel();
         let (keep, hold) = mpsc::channel::<()>();
         let delay = Arc::new(AtomicU64::new(0));
@@ -188,6 +193,7 @@ impl Speaker {
             player,
             delay,
             floor: AtomicU64::new(0),
+            source: kept,
             _keep: keep,
         };
         speaker.seek(at);
@@ -204,6 +210,10 @@ impl Speaker {
     }
 
     pub(crate) fn seek(&self, t: f64) {
+        // An empty player takes the seek but keeps the position of the end.
+        if self.player.empty() {
+            self.player.append(self.source.clone());
+        }
         let _ = self.player.try_seek(Duration::from_secs_f64(t.max(0.0)));
         self.mark();
     }

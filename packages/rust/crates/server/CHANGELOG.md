@@ -78,6 +78,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- After a track plays to its end, a stop and a seek move the player again.
+  The player stayed at the end of the track.
 - A light that a scene gives no `zones` keeps 20 Hz: the player streams
   fewer zones when the device file measured a lower clean rate for every
   pixel. A lamp of 132 LEDs streams 33 zones at 20 Hz, not 132 at 3 Hz,
