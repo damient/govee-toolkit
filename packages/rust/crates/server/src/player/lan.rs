@@ -1,5 +1,6 @@
 //! The lights of the room over `lan`: one `SegmentStream` per light that
-//! has segments, and a color for a bulb.
+//! has segments, and a color for a bulb. The stop puts back what each
+//! light showed before.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -18,7 +19,8 @@ const HOLD: Duration = Duration::from_millis(200);
 
 const BLACK: [u8; 3] = [0, 0, 0];
 
-/// What a bulb showed before `play`.
+/// What a light showed before `play`: the state of a bulb, the brightness
+/// and the power of a light that streams.
 #[derive(Debug, Clone)]
 struct Saved {
     device: DeviceId,
@@ -73,10 +75,22 @@ impl Lan {
     }
 }
 
-/// The verbs that put a bulb back as `status` shows it.
-async fn saved(govee: &Govee, device: &DeviceId) -> Option<Saved> {
+/// The verbs that put a light back as `status` shows it. The disarm puts
+/// back the color of a light that streams, so it gets its brightness and
+/// its power alone: the lamp drops a third command sent back to back.
+async fn saved(govee: &Govee, device: &DeviceId, stream: bool) -> Option<Saved> {
     let status = govee.device(device, Some(MODE)).ok()?.status().await.ok()?;
     let mut verbs = Vec::new();
+    if stream {
+        verbs.extend(status.brightness.map(Verb::Brightness));
+        if status.on == Some(false) {
+            verbs.push(Verb::Power(false));
+        }
+        return Some(Saved {
+            device: device.clone(),
+            verbs,
+        });
+    }
     if status.on == Some(true) {
         verbs.extend(status.brightness.map(Verb::Brightness));
         match (status.color, status.color_temp_kelvin) {
@@ -106,12 +120,15 @@ async fn apply(shared: &Shared, govee: &Govee, device: &DeviceId, verbs: Vec<Ver
 }
 
 async fn open_one(shared: Arc<Shared>, govee: Arc<Govee>, index: usize, plan: LightPlan) {
-    let mut verbs = vec![Verb::Power(true)];
-    verbs.extend(plan.brightness.map(|b| Verb::Brightness(i64::from(b))));
+    // Before the arm: a lamp answers no status while its channel is armed.
+    if let Some(saved) = saved(&govee, &plan.device, plan.stream).await {
+        lock(&shared.saved).push(saved);
+    }
+    let mut verbs = vec![
+        Verb::Power(true),
+        Verb::Brightness(i64::from(plan.brightness)),
+    ];
     if !plan.stream {
-        if let Some(saved) = saved(&govee, &plan.device).await {
-            lock(&shared.saved).push(saved);
-        }
         verbs.push(Verb::Color(BLACK));
         return apply(&shared, &govee, &plan.device, verbs).await;
     }
@@ -216,8 +233,8 @@ impl Lights for Lan {
             join_all(streams.iter().map(|stream| stream.close())).await;
             if let Some(govee) = govee {
                 let (shared, govee) = (&shared, &govee);
-                let each = saved.into_iter().map(|bulb| async move {
-                    apply(shared, govee, &bulb.device, bulb.verbs).await;
+                let each = saved.into_iter().map(|light| async move {
+                    apply(shared, govee, &light.device, light.verbs).await;
                 });
                 join_all(each).await;
             }

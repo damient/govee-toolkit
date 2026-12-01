@@ -78,6 +78,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- A Stage scene sets each light to brightness 100 when the scene gives the
+  light no brightness, and the stop puts back the brightness of before. A
+  lamp left at brightness 0 by another scene showed the stream almost black.
 - After a track plays to its end, a stop and a seek move the player again.
   The player stayed at the end of the track.
 - A light that a scene gives no `zones` keeps 20 Hz: the player streams

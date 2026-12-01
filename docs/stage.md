@@ -198,7 +198,7 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
 | `bulbs` | `lead`: the player sends a bulb its color this many seconds before each beat, 0 to 1. A bulb fades to a new color on its own, so the fade lands on the beat. The best value depends on the model | `{ "lead": 0.25 }` |
 | `palettes` | A timeline: from `from`, the palette crosses to `stops` in `fade` seconds | `["#ff2a6d", "#7b2cff", "#05d9e8"]` |
 | `cycle` | Device ids that an effect walks, for example the origin of a ripple | every light of the room |
-| `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`). Without `zones`, a light streams every pixel. When the device file measured a clean rate under 20 Hz for that count, it streams the largest measured count that keeps 20 Hz | |
+| `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100, 100 by default), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`). Without `zones`, a light streams every pixel. When the device file measured a clean rate under 20 Hz for that count, it streams the largest measured count that keeps 20 Hz | |
 | `rows` | The rows of the timeline, in order. A row has no effect on the render | one row per layer |
 
 ### Layer
@@ -524,7 +524,8 @@ Bluetooth output adds about 200 ms.
 
 1. `load`: reads the track, the music data and the scene, builds the pixels of
    the room, and creates the effects.
-2. `play` with the lights on: powers each light, sets its brightness, and
+2. `play` with the lights on: reads the state of each light, powers it, sets
+   its brightness (100 when the scene gives none), and
    opens one `SegmentStream` per light that has segments, at the zone count
    and the rate of the scene (the clean rate of the device file when it is
    lower). Paints black at once, holds black for the lead-in, then starts the
@@ -533,8 +534,9 @@ Bluetooth output adds about 200 ms.
    so that a positive offset moves the lights later, and sends it. A bulb
    receives a color `bulbs.lead` before each beat, so that its own fade
    lands on the beat, at most one each 0.45 s.
-4. `stop`: holds black, closes the streams, and puts each bulb back in the
-   state that it had before `play`.
+4. `stop`: holds black, closes the streams, and puts each light back in the
+   state that it had before `play`. A light that streams gets back its
+   brightness and its power, and the close of the stream gives back its color.
 
 A light that fails to open its stream shows as a fault, and the other lights
 go ahead. A stream that fails during the playback stops for that light only.

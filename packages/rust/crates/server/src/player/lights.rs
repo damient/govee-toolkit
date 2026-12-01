@@ -44,6 +44,12 @@ fn default_zones(file: Option<&govee_toolkit::codec::Device>, pixels: usize) -> 
         .unwrap_or(pixels)
 }
 
+/// The brightness of a light when the scene gives none, in percent. The
+/// brightness of the light before the scene comes back at the stop: a
+/// brightness kept from another scene can be 0, which renders a stream
+/// almost black.
+const BRIGHTNESS: u8 = 100;
+
 /// The shortest gap between two colors that a bulb receives, in seconds.
 pub(crate) const BULB_GAP: f64 = 0.45;
 
@@ -59,8 +65,8 @@ pub(crate) struct LightPlan {
     pub(crate) zones: usize,
     pub(crate) rate: Rate,
     pub(crate) gradient: bool,
-    /// 1 to 100. `None` leaves the brightness as it is.
-    pub(crate) brightness: Option<u8>,
+    /// 1 to 100.
+    pub(crate) brightness: u8,
 }
 
 /// The plan of each light that has pixels, in room order. The rate of the
@@ -97,7 +103,7 @@ pub(crate) fn plans(
                 zones: zones.max(1),
                 rate: clean.map_or(Rate::Measured, |clean| Rate::Fixed(want.min(clean))),
                 gradient: settings.gradient.unwrap_or(false),
-                brightness: settings.brightness,
+                brightness: settings.brightness.unwrap_or(BRIGHTNESS),
                 device,
             }
         })
