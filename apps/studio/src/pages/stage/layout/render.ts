@@ -22,7 +22,21 @@ function path(ctx: CanvasRenderingContext2D, pts: Pt[]): void {
   ctx.closePath();
 }
 
-function drawRoom(ctx: CanvasRenderingContext2D, p: Paint): void {
+/** What the lit view adds to the editor's drawing. */
+export interface Layers {
+  /** The colors of the room. With them, the lit view also draws the back walls. */
+  room?: Pick<Paint, "floor" | "wallA" | "wallB">;
+  /** Draws over the room, under the objects. */
+  under?: () => void;
+  /** The color of a face of an object, with `k` its shade and `axis` its normal. */
+  face?: (color: string, k: number, at: [number, number, number], axis: number) => string;
+  /** Draws over the top of an object, `b` in view space. */
+  top?: (b: Box, color: string) => void;
+  /** Draws over the room, before the handles. */
+  over?: () => void;
+}
+
+function drawRoom(ctx: CanvasRenderingContext2D, p: Paint, room: Layers["room"]): void {
   const { view, size } = state;
   const b = box([0, 0, 0], size, view.rot);
   const at = (u: number, v: number, z: number): Pt => projectUV(u, v, z, view);
@@ -31,13 +45,14 @@ function drawRoom(ctx: CanvasRenderingContext2D, p: Paint): void {
     ctx.fillStyle = color;
     ctx.fill();
   };
-  // The live view shows the floor alone: no wall, no axis.
-  const walls = !state.lit;
-  face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v1, 0), at(b.u0, b.v1, 0)], p.floor);
-  if (walls) {
-    face([at(b.u0, b.v0, 0), at(b.u0, b.v1, 0), at(b.u0, b.v1, b.z1), at(b.u0, b.v0, b.z1)], p.wallA);
-    face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v0, b.z1), at(b.u0, b.v0, b.z1)], p.wallB);
+  const colors = room ?? p;
+  face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v1, 0), at(b.u0, b.v1, 0)], colors.floor);
+  if (!state.lit || room) {
+    face([at(b.u0, b.v0, 0), at(b.u0, b.v1, 0), at(b.u0, b.v1, b.z1), at(b.u0, b.v0, b.z1)], colors.wallA);
+    face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v0, b.z1), at(b.u0, b.v0, b.z1)], colors.wallB);
   }
+  // The live view shows no grid and no axis.
+  if (state.lit) return;
   ctx.strokeStyle = p.grid;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -47,18 +62,18 @@ function drawRoom(ctx: CanvasRenderingContext2D, p: Paint): void {
   };
   for (let u = Math.ceil(b.u0 * 2) / 2; u <= b.u1 + EPS; u += 0.5) {
     line(at(u, b.v0, 0), at(u, b.v1, 0));
-    if (walls) line(at(u, b.v0, 0), at(u, b.v0, b.z1));
+    line(at(u, b.v0, 0), at(u, b.v0, b.z1));
   }
   for (let v = Math.ceil(b.v0 * 2) / 2; v <= b.v1 + EPS; v += 0.5) {
     line(at(b.u0, v, 0), at(b.u1, v, 0));
-    if (walls) line(at(b.u0, v, 0), at(b.u0, v, b.z1));
+    line(at(b.u0, v, 0), at(b.u0, v, b.z1));
   }
-  for (let z = 0.5; z <= (walls ? b.z1 : 0) + EPS; z += 0.5) {
+  for (let z = 0.5; z <= b.z1 + EPS; z += 0.5) {
     line(at(b.u0, b.v1, z), at(b.u0, b.v0, z));
     line(at(b.u0, b.v0, z), at(b.u1, b.v0, z));
   }
   ctx.stroke();
-  if (walls) drawAxes(ctx);
+  drawAxes(ctx);
 }
 
 function drawAxes(ctx: CanvasRenderingContext2D): void {
@@ -127,7 +142,7 @@ function order(items: Item[]): Item[] {
   return result.map((i) => get(i));
 }
 
-function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean, p: Paint): { id: string; hull: Pt[] } {
+function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean, p: Paint, layers: Layers = {}): { id: string; hull: Pt[] } {
   const top = [uv(b.u0, b.v0, b.z1), uv(b.u1, b.v0, b.z1), uv(b.u1, b.v1, b.z1), uv(b.u0, b.v1, b.z1)] as const;
   const faceU = [uv(b.u1, b.v0, b.z0), uv(b.u1, b.v1, b.z0), uv(b.u1, b.v1, b.z1), uv(b.u1, b.v0, b.z1)] as const;
   const faceV = [uv(b.u0, b.v1, b.z0), uv(b.u1, b.v1, b.z0), uv(b.u1, b.v1, b.z1), uv(b.u0, b.v1, b.z1)] as const;
@@ -135,14 +150,16 @@ function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean
   ctx.globalAlpha = ghost ? 0.45 : 1;
   ctx.lineWidth = selected ? 2 : 1;
   ctx.strokeStyle = selected ? p.accent : "rgba(0,0,0,0.35)";
-  for (const [face, k] of [
-    [faceU, 0.78],
-    [faceV, 0.62],
-    [top, 1.05],
+  const [mu, mv] = [(b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2];
+  for (const [pts, k, at, axis] of [
+    [faceU, 0.78, [b.u1, mv, (b.z0 + b.z1) / 2], 0],
+    [faceV, 0.62, [mu, b.v1, (b.z0 + b.z1) / 2], 1],
+    [top, 1.05, [mu, mv, b.z1], 2],
   ] as const) {
-    path(ctx, [...face]);
-    ctx.fillStyle = shade(o.color, k);
+    path(ctx, [...pts]);
+    ctx.fillStyle = layers.face ? layers.face(o.color, k, [...at], axis) : shade(o.color, k);
     ctx.fill();
+    if (axis === 2) layers.top?.(b, o.color);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
@@ -209,11 +226,11 @@ function drawHandles(ctx: CanvasRenderingContext2D, p: Paint): Handle[] {
   return handles;
 }
 
-/** `overlay` draws over the room, before the handles: the preview colors. */
-export function render(ctx: CanvasRenderingContext2D, width: number, height: number, p: Paint, overlay?: () => void): void {
+export function render(ctx: CanvasRenderingContext2D, width: number, height: number, p: Paint, layers: Layers = {}): void {
   ctx.fillStyle = p.canvas;
   ctx.fillRect(0, 0, width, height);
-  drawRoom(ctx, p);
+  drawRoom(ctx, p, layers.room);
+  layers.under?.();
   const items: Item[] = [
     ...state.objects.map((o) => ({ o, b: inView(o.position, o.size) })),
     ...state.lights.flatMap((l) => parts(l).map((q) => ({ l, part: q.part, b: inView(q.position, q.size) }))),
@@ -221,13 +238,13 @@ export function render(ctx: CanvasRenderingContext2D, width: number, height: num
   const objects: { id: string; hull: Pt[] }[] = [];
   const lights = new Map<string, LightHit>();
   for (const item of order(items)) {
-    if (item.o) objects.push(drawBox(ctx, item.o, item.b, false, p));
+    if (item.o) objects.push(drawBox(ctx, item.o, item.b, false, p, layers));
     else if (item.l) lights.set(item.l.device, drawLight(ctx, item.l, false, item.part, p));
   }
   const d = state.draft;
   if (d) drawBox(ctx, d, inView(d.position, d.size), true, p);
   if (state.ghost) drawLight(ctx, state.ghost, true, undefined, p);
-  overlay?.();
+  layers.over?.();
   const handles = drawHandles(ctx, p);
   state.hit = { objects, lights: state.lights.flatMap((l) => lights.get(l.device) ?? []), handles };
 }

@@ -6,6 +6,7 @@ import { isoCanvas } from "../layout/canvas.ts";
 import { project } from "../layout/iso.ts";
 import { drawBulb } from "../layout/lights.ts";
 import { on, state } from "../layout/model.ts";
+import { ROOM, litFace, paintRoomLight, paintTop, setSources } from "./light.ts";
 
 /** A pixel below this level shows as off. */
 const DARK = 6;
@@ -66,7 +67,20 @@ export function litView(host: HTMLElement, signal: AbortSignal): Lit {
     state.lit = false;
   });
   const canvas = isoCanvas(host, signal, (ctx) => {
-    paintPixels(ctx, pixels, rgb);
+    setSources(pixels, rgb);
+    return {
+      room: ROOM,
+      under: () => {
+        paintRoomLight(ctx);
+      },
+      face: litFace,
+      top: (b, color) => {
+        paintTop(ctx, b, color);
+      },
+      over: () => {
+        paintPixels(ctx, pixels, rgb);
+      },
+    };
   });
   install(canvas.canvas, signal, false);
   on("render", canvas.draw);

@@ -1,7 +1,7 @@
 import { fit as fitView } from "./iso.ts";
 import { element } from "../../../core/dom.ts";
 import { paint } from "./paint.ts";
-import { render } from "./render.ts";
+import { type Layers, render } from "./render.ts";
 import { state } from "./model.ts";
 
 export interface Canvas {
@@ -12,12 +12,8 @@ export interface Canvas {
   rotate: (step: number) => void;
 }
 
-/** The iso view of the room. `overlay` draws over the room: the preview colors. */
-export function isoCanvas(
-  host: HTMLElement,
-  signal: AbortSignal,
-  overlay?: (ctx: CanvasRenderingContext2D) => void,
-): Canvas {
+/** The iso view of the room. `layers` adds the preview: its colors and the light they throw. */
+export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx: CanvasRenderingContext2D) => Layers): Canvas {
   const canvas = element("canvas", "stage-canvas");
   host.append(canvas);
   const context = canvas.getContext("2d");
@@ -38,9 +34,7 @@ export function isoCanvas(
       canvas.height = Math.round(h * dpr);
     }
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    render(context, w, h, paint(host), overlay && (() => {
-      overlay(context);
-    }));
+    render(context, w, h, paint(host), layers?.(context));
   };
   const draw = (): void => {
     frame ||= requestAnimationFrame(paintNow);
