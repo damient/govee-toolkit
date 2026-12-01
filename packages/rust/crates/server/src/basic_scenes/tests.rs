@@ -84,3 +84,28 @@ fn an_edit_changes_one_scene_of_the_server() {
     let missing = store.edit(|list| slot(list, "scene-1").map(|_| ()));
     assert_eq!(missing.unwrap_err().0, StatusCode::NOT_FOUND);
 }
+
+#[test]
+fn the_active_scene_names_a_scene_and_a_delete_clears_it() {
+    let store = Store::default();
+    let scene: BasicScene =
+        serde_json::from_value(json!({ "name": "A", "lights": [light(json!({}))] })).unwrap();
+    store
+        .edit(move |list| {
+            list.push(scene);
+            Ok(())
+        })
+        .unwrap();
+    let missing = store.activate(Some("scene-9".to_owned()));
+    assert_eq!(missing.unwrap_err().0, StatusCode::NOT_FOUND);
+    let active = store.activate(Some("scene-1".to_owned())).unwrap().unwrap();
+    assert_eq!(active.active.as_deref(), Some("scene-1"));
+    let deleted = store
+        .edit(|list| {
+            list.retain(|scene| scene.id != "scene-1");
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(deleted.active, None);
+}

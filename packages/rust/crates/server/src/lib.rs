@@ -149,6 +149,7 @@ fn looks(presets: Arc<presets::Store>, basic: Arc<basic_scenes::Store>) -> Route
                     "/basic-scenes",
                     get(basic_scenes::get).post(basic_scenes::add),
                 )
+                .route("/basic-scenes/active", put(basic_scenes::activate))
                 .route(
                     "/basic-scenes/{id}",
                     put(basic_scenes::replace).delete(basic_scenes::remove),

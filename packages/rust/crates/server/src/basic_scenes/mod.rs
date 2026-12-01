@@ -31,6 +31,9 @@ const KELVIN: std::ops::RangeInclusive<u16> = 1000..=12000;
 pub(crate) struct BasicScenes {
     version: String,
     scenes: Vec<BasicScene>,
+    /// The scene that a client played last. A delete of that scene clears it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    active: Option<String>,
 }
 
 impl Default for BasicScenes {
@@ -38,6 +41,7 @@ impl Default for BasicScenes {
         Self {
             version: VERSION.to_owned(),
             scenes: Vec::new(),
+            active: None,
         }
     }
 }
@@ -96,8 +100,13 @@ impl Checked for BasicScenes {
         if self.scenes.iter().any(|scene| scene.id.is_empty()) {
             return Err("the basic scenes are not valid: a scene has no id".to_owned());
         }
+        let scenes = valid(self.scenes)?;
+        let active = self
+            .active
+            .filter(|id| scenes.iter().any(|scene| &scene.id == id));
         Ok(Self {
-            scenes: valid(self.scenes)?,
+            scenes,
+            active,
             ..Self::default()
         })
     }
@@ -205,13 +214,29 @@ impl Store {
             edit(&mut scenes.scenes)?;
             let list = std::mem::take(&mut scenes.scenes);
             scenes.scenes = valid(list).map_err(|e| Refusal(StatusCode::BAD_REQUEST, e))?;
+            let kept = &scenes.scenes;
+            scenes.active = scenes
+                .active
+                .take()
+                .filter(|id| kept.iter().any(|scene| &scene.id == id));
+            Ok(())
+        })
+    }
+
+    /// `None` clears the active scene.
+    fn activate(&self, id: Option<String>) -> Result<Option<Arc<BasicScenes>>, Refusal> {
+        self.try_update(|scenes| {
+            if let Some(id) = &id {
+                slot(&mut scenes.scenes, id)?;
+            }
+            scenes.active = id;
             Ok(())
         })
     }
 }
 
 fn answer(scenes: &BasicScenes) -> Response {
-    Json(json!({ "scenes": scenes.scenes })).into_response()
+    Json(json!({ "scenes": scenes.scenes, "active": scenes.active })).into_response()
 }
 
 pub(crate) async fn get(State(store): State<Arc<Store>>) -> Response {
@@ -223,7 +248,14 @@ async fn change(
     edit: impl FnOnce(&mut Vec<BasicScene>) -> Result<(), Refusal> + Send + 'static,
 ) -> Response {
     let shared = Arc::clone(&store);
-    let edited = storage::blocking(move || Ok(shared.edit(edit))).await;
+    written(store, move || shared.edit(edit)).await
+}
+
+async fn written(
+    store: Arc<Store>,
+    write: impl FnOnce() -> Result<Option<Arc<BasicScenes>>, Refusal> + Send + 'static,
+) -> Response {
+    let edited = storage::blocking(move || Ok(write())).await;
     match edited {
         Ok(Ok(Some(scenes))) => events::changed(answer(&scenes), vec!["basic-scenes"]),
         Ok(Ok(None)) => answer(&store.get()),
@@ -268,6 +300,22 @@ pub(crate) async fn remove(
         Ok(())
     })
     .await
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Active {
+    /// `null` clears the active scene.
+    id: Option<String>,
+}
+
+/// 404 for an id that names no scene.
+pub(crate) async fn activate(
+    State(store): State<Arc<Store>>,
+    Json(Active { id }): Json<Active>,
+) -> Response {
+    let shared = Arc::clone(&store);
+    written(store, move || shared.activate(id)).await
 }
 
 #[cfg(test)]

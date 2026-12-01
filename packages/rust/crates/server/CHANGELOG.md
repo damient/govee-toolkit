@@ -42,6 +42,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `/api/basic-scenes` keeps the basic scenes of Studio in
   `basic-scenes.json`: the state of some lights, an optional track,
   `repeat` and `favorite`. `/api/events` sends `changed` with `basic-scenes`.
+- `PUT /api/basic-scenes/active` keeps the scene that a client played last,
+  and `GET /api/basic-scenes` gives it as `active`. Every client marks the
+  same scene, and a restart keeps it.
 - `POST /api/library/tracks` takes an audio file without `music`. The
   server reads the duration from the audio, and the track plays alone.
 - `GET /api/stages/{room}/pixels`: the pixels of a room.
