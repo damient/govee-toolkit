@@ -112,6 +112,17 @@ page: move the shared code to `components/`, `shell/` or `core/`.
     repaints it.
   - The status gives the last drawing that the server sent. Studio keeps the
     colors of the segments and the gradient until a reload.
+- The bookmark button of the Home bar saves the lights shown as a basic
+  scene (`save-scene.ts`, `scene-form.ts`, `core/basic-scenes.ts`). The
+  scene keeps the power, the brightness, the color or white, and the
+  drawing on the screen of each light, an optional track, and Once or Loop.
+  `govee-server` keeps it in `basic-scenes.json`:
+  - A light that does not answer goes in with no state.
+  - A scene with `favorite` shows as a button above the lights of Home
+    (`favorites.ts`). The Library sets it from the menu of a card.
+  - A play from the Library starts the track, then sends each light its
+    state. A light that does not answer then gets nothing. The lights keep
+    the state when the track ends.
 - "Add preset" under Color and Draw saves the look of the tab and the
   brightness as a preset (`presets.ts`, `preset-ui.ts`, `preset-list.ts`).
   `govee-server` keeps it in `presets.json`:

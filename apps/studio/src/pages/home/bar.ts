@@ -3,7 +3,7 @@ import { loading } from "../../components/loading/loading.ts";
 import { POWER } from "./card.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { REFRESH, icon } from "../../components/icon/icon.ts";
+import { BOOKMARK, REFRESH, icon } from "../../components/icon/icon.ts";
 import { brightness, search, toolButton } from "./tools.ts";
 import { element } from "../../core/dom.ts";
 
@@ -33,6 +33,8 @@ export interface BarOptions {
   /** The start value of the slider, in percent. */
   level(): number;
   dim(percent: number): void;
+  /** A click on the scene button: save the lights shown. */
+  save(): void;
 }
 
 function roomPicker(rooms: Room[], current: string, pick: (room: string) => void): HTMLElement {
@@ -87,9 +89,23 @@ function powerButton(click: () => void): { button: HTMLButtonElement; set: (acti
   return { button, set };
 }
 
-function refreshButton(click: () => void): HTMLButtonElement {
+/** The button spins until `refresh` settles. */
+function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
   const button = toolButton(REFRESH, t("home.refresh"));
-  button.addEventListener("click", click);
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    button.classList.add("spin");
+    void refresh().finally(() => {
+      button.disabled = false;
+      button.classList.remove("spin");
+    });
+  });
+  return button;
+}
+
+function saveButton(save: () => void): HTMLButtonElement {
+  const button = toolButton(BOOKMARK, t("scene.save.open"));
+  button.addEventListener("click", save);
   return button;
 }
 
@@ -101,16 +117,11 @@ export function bar(options: BarOptions): Bar {
     options.power();
   });
   set(null);
-  const reload = refreshButton(() => {
-    reload.disabled = true;
-    reload.classList.add("spin");
-    void options.refresh().finally(() => {
-      reload.disabled = false;
-      reload.classList.remove("spin");
-    });
-  });
   const end = element("div", "home-end");
   end.append(
+    saveButton(() => {
+      options.save();
+    }),
     search((value) => {
       query = value;
       options.pick(room, query);
@@ -121,7 +132,7 @@ export function bar(options: BarOptions): Bar {
         options.dim(percent);
       },
     ),
-    reload,
+    refreshButton(() => options.refresh()),
     button,
   );
   const pick = (value: string): void => {

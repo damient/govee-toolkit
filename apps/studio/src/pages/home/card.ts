@@ -76,6 +76,8 @@ export interface CardEvents {
   open(card: HomeCard): void;
   /** The user turned the light on, from the card or from its panel. */
   turnedOn(): void;
+  /** Cancels the reads of the light when the page closes. */
+  signal: AbortSignal;
 }
 
 /** The card asks the light for its state when it is made. */
@@ -168,7 +170,7 @@ export class HomeCard {
   /** Never rejects. With `share`, the other pages get the state that the light answers. */
   read(share = false): Promise<void> {
     this.slot.replaceChildren(statusMark(t("light.checking"), loading({ size: "s" })));
-    return status(this.found.id, share).then(
+    return status(this.found.id, share, this.events.signal).then(
       (answer) => {
         this.settle(answer);
       },

@@ -1,0 +1,13 @@
+.scene-art {
+  position: relative; display: block; overflow: hidden; width: 100%; height: 100%; border-radius: 10px;
+  background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); isolation: isolate;
+}
+.scene-art.off { background: linear-gradient(135deg, var(--panel-2), var(--ink)); }
+.scene-art-blobs {
+  position: absolute; inset: -30%; z-index: -1; filter: blur(12px) saturate(1.4);
+  transition: transform .8s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-art-blobs { transition: none; }
+}

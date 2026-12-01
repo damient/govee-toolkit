@@ -13,7 +13,7 @@ const base = (file: File): string => file.name.toLowerCase();
 interface Batch {
   track: TrackFiles | null;
   effects: File[];
-  /** An audio file or a `music.json` came without the other. */
+  /** A `music.json` came without its audio file. */
   partial: boolean;
 }
 
@@ -27,15 +27,16 @@ async function titleOf(file: File | undefined): Promise<string | undefined> {
   }
 }
 
-/** Sort the files of a pick. Each `.json` other than `music.json` and `track.json` is a scene. */
+/** Sort the files of a pick. Each `.json` other than `music.json` and `track.json` is a scene. An audio file alone is a track that plays alone. */
 async function sort(files: File[]): Promise<Batch> {
   const audio = files.find((file) => AUDIO.includes(extension(file)));
   const music = files.find((file) => base(file) === "music.json");
   const scenes = files.filter((file) => extension(file) === "json" && !["music.json", "track.json"].includes(base(file)));
   const effects = files.filter((file) => extension(file) === "luau");
-  if (audio === undefined || music === undefined) return { track: null, effects, partial: audio !== music };
+  if (audio === undefined) return { track: null, effects, partial: music !== undefined };
   const title = await titleOf(files.find((file) => base(file) === "track.json"));
-  return { track: { audio, music, scenes, ...(title === undefined ? {} : { title }) }, effects, partial: false };
+  const named = title === undefined ? {} : { title };
+  return { track: { audio, ...(music === undefined ? {} : { music }), scenes, ...named }, effects, partial: false };
 }
 
 /** Import the batch. Each part reports in its own toast. Answer `true` when one part went in. */

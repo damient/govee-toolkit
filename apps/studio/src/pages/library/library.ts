@@ -1,10 +1,12 @@
 import "./library.css";
-import { type Context, MUSIC, effectCard, presetCard, sceneCard, trackCard } from "./cards.ts";
+import { type Context, MUSIC, effectCard, presetCard, trackCard } from "./cards.ts";
+import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
+import { basicSceneCard } from "./basic-card.ts";
 import { type Fit, follow, grid } from "./grid.ts";
 import { type Key, explain, t } from "../../core/i18n.ts";
-import { type Library, library } from "../../core/library.ts";
+import { type Library, type Track, library } from "../../core/library.ts";
 import { type Preset, loadPresets, presets } from "../../core/presets.ts";
-import { type Room, rooms } from "../../core/api.ts";
+import { type Found, type Room, devices, labelOf, rooms } from "../../core/api.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
 import { importButton } from "./import.ts";
@@ -82,8 +84,8 @@ function section(to: Segment, cards: HTMLLIElement[], draw: Draw): HTMLElement[]
   return [element("h2", "library-heading", t(heading)), list];
 }
 
-/** What the page shows: the library and the presets. */
-type Shelf = Library & { presets: readonly Preset[] };
+/** What the page shows: the library, the presets and the basic scenes. */
+type Shelf = Library & { presets: readonly Preset[]; scenes: BasicScene[] };
 
 function content(data: Shelf, draw: Draw): HTMLElement[] {
   const all = segment === "all";
@@ -93,8 +95,7 @@ function content(data: Shelf, draw: Draw): HTMLElement[] {
     parts.push(...section("presets", data.presets.map((preset) => presetCard(preset, context)), draw));
   }
   if (all || segment === "scenes") {
-    const cards = data.tracks.flatMap((track) => track.scenes.map((scene) => sceneCard(track, scene, context)));
-    parts.push(...section("scenes", cards, draw));
+    parts.push(...section("scenes", data.scenes.map((scene) => basicSceneCard(scene, context)), draw));
   }
   if (all || segment === "tracks") {
     parts.push(...section("tracks", data.tracks.map((track) => trackCard(track, context)), draw));
@@ -115,23 +116,39 @@ function empty(reload: () => void): HTMLElement {
   });
 }
 
+/** The rooms and the lights of the last read, which name the IDs of a card. */
+interface Names {
+  rooms: Room[];
+  lights: Found[];
+  tracks: Track[];
+}
+
+function contextOf(names: Names, reload: () => void): Context {
+  return {
+    room: (id) => names.rooms.find((room) => room.id === id)?.name ?? id,
+    light: (id) => {
+      const found = names.lights.find((light) => light.id === id);
+      return found === undefined ? id : labelOf(found);
+    },
+    track: (id) => names.tracks.find((track) => track.id === id)?.title ?? null,
+    reload,
+  };
+}
+
 export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   const body = element("div", "library-body");
   let data: Shelf | null = null;
-  let known: Room[] = [];
-  const context: Context = {
-    room: (id) => known.find((room) => room.id === id)?.name ?? id,
-    reload: () => {
-      load();
-    },
-  };
+  const names: Names = { rooms: [], lights: [], tracks: [] };
+  const context = contextOf(names, () => {
+    load();
+  });
   const group = segments(() => { draw(); });
   const end = [group, importButton(context.reload)];
   const fit = follow(body, signal);
   const go = (to: Segment): void => { select(group, to); draw(); view.scrollTo({ top: 0 }); };
   const draw = (): void => {
     if (data === null) return;
-    const blank = data.tracks.length === 0 && data.effects.length === 0 && data.presets.length === 0;
+    const blank = [data.tracks, data.effects, data.presets, data.scenes].every((list) => list.length === 0);
     for (const node of end) node.hidden = blank;
     const fits: Fit[] = [];
     body.replaceChildren(...(blank ? [empty(context.reload)] : content(data, { context, go, fits })));
@@ -143,12 +160,14 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   let turn = 0;
   function load(): void {
     const mine = ++turn;
-    // The library shows without the presets when they do not load.
-    Promise.all([library(), loadPresets().then(presets, presets), rooms().catch(() => known)]).then(
-      ([next, kept, list]) => {
+    // The library shows without the presets and the scenes when they do not load.
+    const scenes = loadBasicScenes().catch(() => data?.scenes ?? []);
+    const named = devices().catch(() => names.lights);
+    Promise.all([library(), loadPresets().then(presets, presets), rooms().catch(() => names.rooms), scenes, named]).then(
+      ([next, kept, list, basic, found]) => {
         if (mine !== turn || signal.aborted) return;
-        data = { ...next, presets: kept };
-        known = list;
+        data = { ...next, presets: kept, scenes: basic };
+        Object.assign(names, { rooms: list, lights: found, tracks: next.tracks });
         draw();
       },
       (failure: unknown) => {
@@ -160,7 +179,7 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   }
   const stop = listen((event) => {
     if (event.kind !== "changed") return;
-    if (["library", "presets", "rooms", "all"].includes(event.what)) load();
+    if (["library", "presets", "basic-scenes", "rooms", "devices", "all"].includes(event.what)) load();
   });
   signal.addEventListener("abort", stop);
   load();

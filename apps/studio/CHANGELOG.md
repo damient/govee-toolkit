@@ -15,12 +15,25 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   holds, and a See all card opens the segment of that category. A click on
   a scene card plays the scene, and a click on a track card plays its audio
   alone, with no light. On hover, a light follows the pointer across the
-  cards, and the icon turns to Play. A scene opens in Stage from the menu
-  of its card.
-- Import takes an audio file (MP3, WAV, FLAC, OGG or M4A) with its
-  `music.json`, or a folder that holds them and their scenes. A `.luau`
-  script adds an effect module. A module exports to its `.luau` file, and a
-  track, a scene or a module goes to the trash.
+  cards, and the icon turns to Play. The scenes of Stage show in Stage alone.
+- Home: the bookmark button of the bar saves the lights shown (the room or
+  All) as a scene, with their power, brightness, color, white and drawing.
+  A light that does not answer goes in too. The scene takes a name, a track
+  of the Library or an audio file to add, and Once or Loop. A button
+  beside the music plays it in the browser. The Library
+  plays it: the track starts, each light that answers gets its state, and
+  the lights keep it when the track ends. The menu of its card edits the
+  name and the music, and deletes it.
+- A scene can show on Home: switch "Show on Home" in the save window, or
+  pick it in the menu of its card. Home shows these scenes as the cards of
+  the Library, under a Favorite scenes label above the Lights label, and a
+  click plays one. A star marks them in the Library.
+- The card of a scene shows a picture made of the colors of its lights,
+  as blurred spots. On hover, the Play icon shows over the picture.
+- Import takes an audio file (MP3, WAV, FLAC, OGG or M4A), with its
+  `music.json` for the scenes of Stage, or a folder that holds them and
+  their scenes. A `.luau` script adds an effect module. A module exports to
+  its `.luau` file, and a track or a module goes to the trash.
 - A player bar at the foot of every page shows the scene or the track that
   plays, its time, and Play, Pause and Stop. On a phone it sits above the tab bar.
 - Stage, Layout: place the lights of a room in 3D, with blocks for the
@@ -43,6 +56,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - The player bar follows Play, Pause and a seek from the Stage page.
 - Stage, Layout: a bulb or a lamp in front of a strip draws in front of it.
+- A page opened after Home shows at once. Home stops the reads of the
+  lights that do not answer when it closes, and these reads held the
+  connections of the browser for seconds.
 
 ### Changed
 

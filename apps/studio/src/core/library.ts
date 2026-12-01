@@ -168,30 +168,32 @@ export async function playScene(track: string, scene: string): Promise<Player> {
   return play();
 }
 
-/** `POST /api/player/load` with no scene, then `play`: the audio of the track alone, with no light. */
-export async function playTrack(track: string): Promise<Player> {
-  await command("load", { track });
+/** `POST /api/player/load` with no scene, then `play`: the audio of the track alone, with no light. `repeat` starts it again at its end. */
+export async function playTrack(track: string, repeat = false): Promise<Player> {
+  await command("load", { track, repeat });
   return play();
 }
 
 const part = encodeURIComponent;
 
-/** The audio file and `music.json` of a track to import, and its scenes. */
+/** The audio file and `music.json` of a track to import, and its scenes. A track with no `music.json` plays alone. */
 export interface TrackFiles {
   audio: File;
-  music: File;
+  music?: File;
   title?: string;
   scenes: File[];
 }
 
-/** `POST /api/library/tracks`. */
-export async function importTrack(files: TrackFiles): Promise<void> {
+/** `POST /api/library/tracks`. Answer the ID of the new track. */
+export async function importTrack(files: TrackFiles): Promise<string> {
   const form = new FormData();
   form.append("audio", files.audio, files.audio.name);
-  form.append("music", files.music, files.music.name);
+  if (files.music !== undefined) form.append("music", files.music, files.music.name);
   if (files.title !== undefined) form.append("title", files.title);
   for (const scene of files.scenes) form.append("scene", scene, scene.name);
-  await request("/api/library/tracks", { method: "POST", headers: { "X-Studio-Client": CLIENT }, body: form });
+  const body = await request("/api/library/tracks", { method: "POST", headers: { "X-Studio-Client": CLIENT }, body: form });
+  const track = isObject(body) && isObject(body["track"]) ? text(body["track"], "id") : null;
+  return need(track);
 }
 
 /** `POST /api/library/effects`. The server checks the manifest. */

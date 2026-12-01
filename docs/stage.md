@@ -472,7 +472,7 @@ bodies, the answers and the errors.
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
 | `GET /stages/{room}/pixels` | `{ "pixels": [...] }`: the pixels of the room, as the engine sees them |
 | `GET /library` | Tracks (with their scenes) and effect modules (with their manifests) |
-| `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac or ogg), `music` (`music.json`), optional `title` (the name of the audio file by default) and `scene` files |
+| `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac, ogg or m4a), optional `music` (`music.json`, which a scene needs), optional `title` (the name of the audio file by default) and `scene` files |
 | `GET /library/tracks/{track}/audio` | The audio file, with range requests |
 | `GET /library/tracks/{track}/music` | `music.json` |
 | `DELETE /library/tracks/{track}` | Moves the folder to the trash of the system |
@@ -546,9 +546,10 @@ commands. The audio plays on the computer that runs the server.
 
 ### Library
 
-Segments: All, Tracks, Scenes, Effects. A track shows its title, duration and
-scenes. A scene shows its room and has Play and Edit (opens Stage). Import
-takes an audio file and a `music.json`, or a folder that holds them and a
+Segments: All, Presets, Scenes, Tracks, Effects. Scenes are the basic
+scenes that Home saves: the scenes of Stage show in Stage alone. A track
+shows its title and duration. Import takes an audio file, with its
+`music.json` for the scenes of Stage, or a folder that holds them and a
 scene. An effect module shows its effects, and has Export and Delete. The
 player bar at the bottom of the shell shows the scene that plays, the time,
 and Play, Pause and Stop.

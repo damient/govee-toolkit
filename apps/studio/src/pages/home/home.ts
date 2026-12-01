@@ -19,6 +19,9 @@ import { element } from "../../core/dom.ts";
 import { latest } from "../../core/latest.ts";
 import { AVAILABLE, available } from "../../core/update.ts";
 import { updateAlert } from "../../shell/update.ts";
+import { saveScene } from "./save-scene.ts";
+import { type Favorites, favorites } from "./favorites.ts";
+import type { Context } from "../library/cards.ts";
 
 const WAND =
   "M6 21L21 6l-3-3L3 18zM15 6l3 3M9 3a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2M19 13a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2";
@@ -62,7 +65,8 @@ async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
   );
 }
 
-function together(cards: HomeCard[], shown: () => HomeCard[]): Pick<BarOptions, "refresh" | "level" | "dim"> {
+/** `room` gives the tab of the bar. */
+function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string): Pick<BarOptions, "refresh" | "level" | "dim" | "save"> {
   const send = latest(
     (percent: number) => dimAll(shown(), percent),
     (failure) => {
@@ -75,6 +79,7 @@ function together(cards: HomeCard[], shown: () => HomeCard[]): Pick<BarOptions, 
     },
     level: () => meanLevel(shown().map((card) => card.snapshot())),
     dim: send,
+    save: () => void saveScene(shown(), room()),
   };
 }
 
@@ -147,8 +152,23 @@ function picked(list: Room[]): string {
   return readLocal("home.room", [ALL, ...list.map((item) => item.id)], ALL);
 }
 
+function lightsSection(grid: HTMLElement, none: HTMLElement): HTMLElement {
+  const section = element("section", "home-section");
+  section.append(element("h2", "home-heading", t("home.lights")), grid, none);
+  return section;
+}
+
+/** The names that a card of a favorite scene shows. Home reads no track: the card shows the lights and the room. */
+function namesOf(cards: HomeCard[], list: () => Room[]): Omit<Context, "reload"> {
+  return {
+    room: (id) => list().find((item) => item.id === id)?.name ?? id,
+    light: (id) => cards.find((card) => card.found.id === id)?.name ?? id,
+    track: () => null,
+  };
+}
+
 /** Fill `cards`, which `follow` reads. Answer the function that shows a new list of rooms. */
-function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal): (next: Room[]) => void {
+function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal, row: HTMLElement): (next: Room[]) => void {
   let list = start;
   const grid = element("div", "light-grid");
   const none = element("p", "home-none", t("home.none"));
@@ -178,17 +198,17 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
         refresh();
       });
     },
-    ...together(cards, shown),
+    ...together(cards, shown, () => picked(list)),
   });
   let top = bar(options());
   const turnedOn = (): void => {
     turnedOff = [];
     refresh();
   };
-  for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn }));
+  for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn, signal }));
   grid.append(...cards.map((card) => card.node), addCard());
-  box.append(top.node, grid, none);
-  newer(grid, signal);
+  box.append(top.node, row, lightsSection(grid, none));
+  newer(grid.parentElement ?? grid, signal);
   filter(picked(list), "");
   return (next) => {
     list = next;
@@ -206,15 +226,21 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
   view.append(box);
   const cards: HomeCard[] = [];
   let setRooms: ((next: Room[]) => void) | null = null;
+  let roomList: Room[] = [];
+  const row: Favorites = favorites(namesOf(cards, () => roomList));
+  signal.addEventListener("abort", row.stop);
   const load = (): void => {
     box.replaceChildren(loading({ block: true }));
+    row.load();
     Promise.all([devices(), rooms()]).then(
       ([lights, list]) => {
         if (!box.isConnected) return;
         box.replaceChildren();
         cards.length = 0;
+        roomList = list;
         setRooms = null;
-        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal);
+        row.draw();
+        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal, row.node);
         else {
           stop();
           box.remove();
@@ -232,7 +258,12 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
     // An open light panel shows the new list through `onPresets`.
     else if (event.what === "presets") loadPresets().catch(() => null);
-    else if (event.what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
+    else if (event.what === "basic-scenes") row.load();
+    else if (event.what === "rooms" && setRooms) rooms().then((next) => {
+      roomList = next;
+      row.draw();
+      setRooms?.(next);
+    }, load);
     else if (event.what === "devices" || event.what === "all") load();
   });
   signal.addEventListener("abort", stop);

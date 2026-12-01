@@ -83,10 +83,13 @@ export function readStatus(body: object): Status | null {
   };
 }
 
-/** `GET /api/devices/{id}/status`. The first call can take the scan window. `share` sends the record to the other pages. */
-export async function status(id: string, share = false): Promise<Status | null> {
+/**
+ * `GET /api/devices/{id}/status`. The first call can take the scan window. `share` sends the record to the other pages.
+ * `signal` cancels the read: a read of a light that does not answer holds a connection of the browser for seconds.
+ */
+export async function status(id: string, share = false, signal?: AbortSignal): Promise<Status | null> {
   const headers: Record<string, string> = share ? { "X-Studio-Client": CLIENT, "X-Studio-Share": "1" } : {};
-  const body = await request(devicePath(id, "status"), { headers });
+  const body = await request(devicePath(id, "status"), signal === undefined ? { headers } : { headers, signal });
   if (typeof body !== "object" || body === null) throw new Failure("unreadable");
   return readStatus(body);
 }
