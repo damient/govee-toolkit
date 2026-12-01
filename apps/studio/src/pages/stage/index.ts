@@ -3,7 +3,7 @@
 import "../library/library.css";
 import "./index.css";
 import { type Effects, watchEffects } from "./effects.ts";
-import type { Library, Stage } from "../../core/stage.ts";
+import type { Library, SceneRef, Stage } from "../../core/stage.ts";
 import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
 import { sceneHref, stageHref } from "./paths.ts";
 import type { Room } from "../../core/api.ts";
@@ -41,16 +41,17 @@ function stageCards(data: IndexData): HTMLLIElement[] {
 function sceneSection(data: IndexData): Section<Segment> {
   if ("failure" in data.library) return { segment: "scenes", cards: [], none: t("stage.library.failed") };
   const name = (id: string): string => data.rooms.find((room) => room.id === id)?.name ?? id;
-  const cards = data.library.tracks.flatMap((track) =>
-    track.scenes.map((scene) => {
-      const href = sceneHref(scene.room, { track: track.id, scene: scene.id });
-      const node = linkCard(seededArt(track.id + scene.id), scene.name, `${track.title} · ${name(scene.room)}`, href, SCENE);
-      markStageScene(node, track.id, scene.id);
-      return node;
-    }),
-  );
-  const none = data.library.tracks.length > 0 ? "stage.index.scenes.none" : "stage.scenes.notracks";
-  return { segment: "scenes", cards, none: t(none) };
+  const card = (track: string | null, scene: SceneRef, meta: string): HTMLLIElement => {
+    const href = sceneHref(scene.room, { track, scene: scene.id });
+    const node = linkCard(seededArt((track ?? "") + scene.id), scene.name, `${meta} · ${name(scene.room)}`, href, SCENE);
+    markStageScene(node, track, scene.id);
+    return node;
+  };
+  const cards = [
+    ...data.library.tracks.flatMap((track) => track.scenes.map((scene) => card(track.id, scene, track.title))),
+    ...data.library.scenes.map((scene) => card(null, scene, t("stage.nomusic"))),
+  ];
+  return { segment: "scenes", cards, none: t("stage.index.scenes.none") };
 }
 
 /** The segments, for the title of the page, and the cards. */

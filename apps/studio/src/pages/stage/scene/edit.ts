@@ -5,12 +5,13 @@ import { t } from "../../../core/i18n.ts";
 const SAVE_MS = 400;
 const RETRY_MS = 1000;
 
-/** `move` is a drag in progress: the timeline moves the clip itself. */
-export type Change = "select" | "layers" | "rows" | "move";
+/** `move` is a drag in progress: the timeline moves the clip itself. `duration` changes the length of a scene with no track. */
+export type Change = "select" | "layers" | "rows" | "move" | "duration";
 
 /** The scene that the page edits. Each change goes to the player at once, and to the file 400 ms after the last one. */
 export class Editor {
-  readonly track: Track;
+  /** `null` for a scene with no track. */
+  readonly track: Track | null;
   readonly id: string;
   readonly data: Scene;
   readonly music: Music;
@@ -21,7 +22,7 @@ export class Editor {
   private sending = false;
   private again = false;
 
-  constructor(track: Track, id: string, data: Scene, music: Music, library: Library) {
+  constructor(track: Track | null, id: string, data: Scene, music: Music, library: Library) {
     this.track = track;
     this.id = id;
     this.data = data;
@@ -30,7 +31,12 @@ export class Editor {
   }
 
   get duration(): number {
+    if (this.track === null) return this.data.duration ?? this.music.duration;
     return this.music.duration || this.track.duration;
+  }
+
+  get trackId(): string | null {
+    return this.track?.id ?? null;
   }
 
   on(listener: (change: Change) => void): () => void {
@@ -95,6 +101,13 @@ export class Editor {
     void this.save(false);
   }
 
+  /** Write the scene now. The player reads the file at the next load. */
+  async write(): Promise<void> {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    await saveScene(this.trackId, this.id, structuredClone(this.data));
+  }
+
   /** One request at a time: the edits made during a request go in the next one. */
   private async live(): Promise<void> {
     if (this.sending) {
@@ -118,7 +131,7 @@ export class Editor {
   private async save(retry: boolean): Promise<void> {
     this.timer = undefined;
     try {
-      await saveScene(this.track.id, this.id, structuredClone(this.data));
+      await saveScene(this.trackId, this.id, structuredClone(this.data));
     } catch (error) {
       if (retry) {
         this.timer = setTimeout(() => void this.save(false), RETRY_MS);

@@ -1,6 +1,7 @@
-// The scenes of the room, by track: open, copy, delete, and a new scene for a track.
+// The scenes of the room, by track: open, copy, delete, and a new scene for a
+// track or with no music.
 
-import { type Library, createScene, deleteScene } from "../../../core/stage.ts";
+import { type Library, type NewScene, createScene, deleteScene } from "../../../core/stage.ts";
 import { faultToast, toast } from "../../../components/toast/toast.ts";
 import { PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
@@ -18,7 +19,10 @@ export interface ListActions {
   reload: () => Promise<void>;
 }
 
-async function create(track: string, body: { name: string; room: string } | { from: string }, actions: ListActions): Promise<void> {
+/** The duration of a new scene with no music, in seconds. The inspector changes it. */
+const SILENT_SECONDS = 60;
+
+async function create(track: string | null, body: NewScene, actions: ListActions): Promise<void> {
   try {
     const scene = await createScene(track, body);
     await actions.reload();
@@ -43,44 +47,48 @@ export function sceneList(library: Library, room: string, current: Pick | null, 
   box.setAttribute("aria-label", t("stage.scenes"));
   const head = element("div", "stage-scenes-head");
   head.append(element("h2", "stage-section-title", t("stage.scenes")));
-  if (library.tracks.length > 0) {
-    const add = menu({
-      label: t("stage.scene.new"),
-      items: library.tracks.map((track) => ({
+  const add = menu({
+    label: t("stage.scene.new"),
+    items: [
+      ...library.tracks.map((track) => ({
         text: track.title,
         icon: PLUS,
         run: () => void create(track.id, { name: track.title, room }, actions),
       })),
-    });
-    add.querySelector(".menu-button svg")?.replaceWith(icon(PLUS));
-    head.append(add);
-  }
+      {
+        text: t("stage.nomusic"),
+        icon: PLUS,
+        run: () => void create(null, { name: t("stage.scene.new"), room, duration: SILENT_SECONDS }, actions),
+      },
+    ],
+  });
+  add.querySelector(".menu-button svg")?.replaceWith(icon(PLUS));
+  head.append(add);
   box.append(head);
-  let count = 0;
-  for (const track of library.tracks) {
-    for (const scene of track.scenes.filter((s) => s.room === room)) {
-      count += 1;
-      const pick = { track: track.id, scene: scene.id };
-      const item = element("div", "stage-scene");
-      const open = element("button", "stage-scene-open");
-      open.type = "button";
-      const here = current?.track === track.id && current.scene === scene.id;
-      if (here) open.setAttribute("aria-current", "true");
-      open.append(element("span", "stage-scene-name", scene.name), element("span", "stage-scene-track", track.title));
-      open.addEventListener("click", () => {
-        actions.open(pick);
-      });
-      const more = menu({
-        label: t("stage.scene.actions", { name: scene.name }),
-        items: [
-          { text: t("stage.scene.copy"), icon: COPY, run: () => void create(track.id, { from: scene.id }, actions) },
-          { text: t("stage.scene.delete"), icon: TRASH, tone: "danger", run: () => void trash(pick, scene.name, actions) },
-        ],
-      });
-      item.append(open, more);
-      box.append(item);
-    }
+  const entries = [
+    ...library.tracks.flatMap((track) => track.scenes.map((scene) => ({ scene, track: track.id, meta: track.title }))),
+    ...library.scenes.map((scene) => ({ scene, track: null, meta: t("stage.nomusic") })),
+  ].filter((entry) => entry.scene.room === room);
+  for (const { scene, track, meta } of entries) {
+    const pick = { track, scene: scene.id };
+    const item = element("div", "stage-scene");
+    const open = element("button", "stage-scene-open");
+    open.type = "button";
+    if (current?.track === track && current.scene === scene.id) open.setAttribute("aria-current", "true");
+    open.append(element("span", "stage-scene-name", scene.name), element("span", "stage-scene-track", meta));
+    open.addEventListener("click", () => {
+      actions.open(pick);
+    });
+    const more = menu({
+      label: t("stage.scene.actions", { name: scene.name }),
+      items: [
+        { text: t("stage.scene.copy"), icon: COPY, run: () => void create(track, { from: scene.id }, actions) },
+        { text: t("stage.scene.delete"), icon: TRASH, tone: "danger", run: () => void trash(pick, scene.name, actions) },
+      ],
+    });
+    item.append(open, more);
+    box.append(item);
   }
-  if (count === 0) box.append(element("p", "stage-quiet", t(library.tracks.length > 0 ? "stage.scenes.none" : "stage.scenes.notracks")));
+  if (entries.length === 0) box.append(element("p", "stage-quiet", t("stage.scenes.none")));
   return box;
 }

@@ -9,6 +9,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- A Stage scene can play with no music. Pick "No music" in the + menu of
+  the scenes, and give its duration in the inspector. The timeline shows no
+  parts and no audio, the Stage cards show "No music", and the player bar
+  plays it like any other scene.
+
 - The player bar has a knob: drag it to move in the track. Space plays or
   pauses the track of the player bar, out of a text field. It presses no
   button, scrolls nothing and takes the focus off the element.

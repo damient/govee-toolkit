@@ -41,6 +41,11 @@ export interface SceneRef {
   room: string;
 }
 
+/** A scene with no track: it plays in silence for `duration` seconds. */
+export interface FreeSceneRef extends SceneRef {
+  duration: number;
+}
+
 export interface Track {
   id: string;
   title: string;
@@ -75,6 +80,8 @@ export interface Module {
 
 export interface Library {
   tracks: Track[];
+  /** The scenes with no track. */
+  scenes: FreeSceneRef[];
   effects: Module[];
 }
 
@@ -102,6 +109,8 @@ export interface Scene {
   [key: string]: unknown;
   name: string;
   room: string;
+  /** Seconds. A scene with no track gives it, a scene of a track does not. */
+  duration?: number;
   rows?: Row[];
   layers: Layer[];
 }

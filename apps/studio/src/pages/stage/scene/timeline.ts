@@ -1,5 +1,6 @@
 // The timeline: the ruler, the sections of the music, the level of the
-// audio, then one row of clips per row of the scene.
+// audio, then one row of clips per row of the scene. A scene with no track
+// has no sections and no audio.
 
 import { type Scale, addRow, mark, rows } from "./clips.ts";
 import { type Clock, clockText, seekTo } from "./clock.ts";
@@ -118,10 +119,13 @@ class Line {
     plus.addEventListener("click", () => {
       addRow(editor);
     });
-    this.content.replaceChildren(
-      row("", ruler(editor, scale), "tl-top"),
+    const music = editor.track === null ? [] : [
       row(t("stage.sections"), sections(editor, scale)),
       row(t("stage.audio"), audio(editor, scale, wave)),
+    ];
+    this.content.replaceChildren(
+      row("", ruler(editor, scale), "tl-top"),
+      ...music,
       ...rows(editor, scale).map(([label, lane]) => row(label, lane)),
       row(plus, element("div", "tl-lane")),
       this.head,
@@ -214,7 +218,10 @@ export function timeline(editor: Editor, clock: Clock, signal: AbortSignal): Tim
   line.observe(signal);
   const off = editor.on((change) => {
     if (change === "select") line.mark();
-    else if ((change === "layers" || change === "rows") && line.ready) line.draw();
+    else if (change === "duration" && line.ready) {
+      line.fit();
+      line.draw();
+    } else if ((change === "layers" || change === "rows") && line.ready) line.draw();
   });
   signal.addEventListener("abort", off);
   return {

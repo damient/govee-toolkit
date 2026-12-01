@@ -1,4 +1,4 @@
-import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, Track, Param, Effect, Module, Library, Layer, Scene, Section, Music, PlayerState, Fixture } from "./stage-types.ts";
+import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Scene, Section, Music, PlayerState, Fixture } from "./stage-types.ts";
 import { Failure } from "./http.ts";
 
 export type * from "./stage-types.ts";
@@ -91,6 +91,12 @@ function sceneRef(value: unknown): SceneRef | null {
   return { id: value.id, name: isString(value.name) ? value.name : value.id, room: isString(value.room) ? value.room : "" };
 }
 
+function freeScene(value: unknown): FreeSceneRef | null {
+  const ref = sceneRef(value);
+  if (ref === null || !isBag(value) || !isNumber(value.duration)) return null;
+  return { ...ref, duration: value.duration };
+}
+
 function trackOf(value: unknown): Track | null {
   if (!isBag(value) || !isString(value.id)) return null;
   const scenes = Array.isArray(value.scenes) ? value.scenes.map((item) => sceneRef(item)).filter((item) => item !== null) : [];
@@ -105,8 +111,9 @@ function trackOf(value: unknown): Track | null {
 export function readLibrary(body: unknown): Library {
   if (!isBag(body)) throw new Failure("unreadable");
   const tracks = Array.isArray(body.tracks) ? body.tracks.map((item) => trackOf(item)).filter((item) => item !== null) : [];
+  const scenes = Array.isArray(body.scenes) ? body.scenes.map((item) => freeScene(item)).filter((item) => item !== null) : [];
   const effects = Array.isArray(body.effects) ? body.effects.map((item) => module(item)).filter((item) => item !== null) : [];
-  return { tracks, effects };
+  return { tracks, scenes, effects };
 }
 
 export function readMusic(body: unknown): Music {
@@ -128,6 +135,9 @@ export function readMusic(body: unknown): Music {
 
 const isLayer = (value: unknown): value is Layer =>
   isBag(value) && isString(value.id) && isString(value.effect) && (value.row === undefined || isString(value.row));
+
+/** The music of a scene with no track: no beat, no part, no level. */
+export const silence = (duration: number): Music => ({ duration, fps: 1, beats: [], sections: [], bands: [], events: [], rms: [] });
 
 /** A layer with no `row` takes a row of its own, named after its ID. */
 export function readScene(body: unknown): Scene {

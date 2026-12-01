@@ -24,6 +24,11 @@ function label(node: HTMLElement, text: string): void {
   node.title = text;
 }
 
+/** The player holds a track, a scene, or both. */
+function loaded(state: Player | null): state is Player {
+  return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
+}
+
 class Bar {
   readonly root = element("section", "player");
   private readonly name = element("span", "player-name");
@@ -77,8 +82,8 @@ class Bar {
     latest = state;
     states.dispatchEvent(new Event("state"));
     this.paint();
-    // The names come with the first track: a page with no track reads no library.
-    if (state.track !== null && this.names === null) this.readNames();
+    // The names come with the first track or scene: a page with neither reads no library.
+    if (loaded(state) && this.names === null) this.readNames();
   }
 
   read(): void {
@@ -108,7 +113,7 @@ class Bar {
   /** Play or pause. Answer false when the player holds no track. */
   toggleState(): boolean {
     const state = this.state;
-    if (state === null || state.state === "empty" || state.track === null) return false;
+    if (!loaded(state)) return false;
     this.run(state.state === "playing" ? pause : play);
     return true;
   }
@@ -147,13 +152,16 @@ class Bar {
   private paint(): void {
     const state = this.state;
     clearInterval(this.timer);
-    this.root.hidden = state === null || state.state === "empty" || state.track === null;
-    if (state === null || state.state === "empty" || state.track === null) return;
+    this.root.hidden = !loaded(state);
+    if (!loaded(state)) return;
     this.root.setAttribute("aria-label", t("player.label"));
     const owner = this.names?.tracks.find((item) => item.id === state.track);
-    const title = owner?.title ?? state.track;
-    // A track that plays alone shows its title, and no scene.
-    if (state.scene === null) {
+    const title = owner?.title ?? state.track ?? "";
+    // A track that plays alone shows its title, and no scene. A scene with no track shows its name.
+    if (state.track === null && state.scene !== null) {
+      this.name.textContent = this.names?.stageScenes.find((item) => item.id === state.scene)?.name ?? state.scene;
+      this.meta.textContent = t("stage.nomusic");
+    } else if (state.scene === null) {
       this.name.textContent = title;
       this.meta.textContent = t("player.alone");
     } else {

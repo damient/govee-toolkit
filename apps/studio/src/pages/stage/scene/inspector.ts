@@ -69,13 +69,35 @@ function params(layer: Layer, editor: Editor, choices: Choices, edit: () => void
   return [box];
 }
 
+/** The seconds that a scene with no track accepts, as the server checks them. */
+export const DURATION = { min: 1, max: 86_400 };
+
+/** The duration of a scene with no track. The player takes it at the next load. */
+function durationField(editor: Editor): HTMLElement {
+  const input = element("input", "stage-input");
+  input.type = "number";
+  Object.assign(input, { min: String(DURATION.min), max: String(DURATION.max), step: "1", value: String(editor.duration) });
+  input.addEventListener("change", () => {
+    const v = Number(input.value);
+    if (input.value === "" || !Number.isFinite(v) || v < DURATION.min || v > DURATION.max) {
+      input.value = String(editor.duration);
+      return;
+    }
+    editor.data.duration = v;
+    input.blur();
+    editor.emit("duration");
+  });
+  return field(t("stage.scene.duration"), input);
+}
+
 /** Draw the inspector of the selected layer. A field that holds the focus keeps the inspector as it is. */
 export function inspector(side: HTMLElement, editor: Editor, choices: Choices): void {
   const focus = document.activeElement;
   if (focus instanceof HTMLElement && side.contains(focus) && focus.matches("input, textarea, select")) return;
   const layer = editor.layer();
   if (!layer) {
-    side.replaceChildren(element("p", "stage-quiet", t("stage.layer.none")));
+    const quiet = element("p", "stage-quiet", t("stage.layer.none"));
+    side.replaceChildren(...(editor.track === null ? [durationField(editor)] : []), quiet);
     return;
   }
   const edit = (): void => {

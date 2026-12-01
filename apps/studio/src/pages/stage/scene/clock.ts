@@ -36,7 +36,7 @@ export class Clock {
 
   /** The player holds the scene of `editor`. */
   holds(editor: Editor): boolean {
-    return this.track === editor.track.id && this.scene === editor.id;
+    return this.track === editor.trackId && this.scene === editor.id;
   }
 }
 
@@ -47,12 +47,26 @@ function answer(clock: Clock, state: PlayerState | null, implied: Partial<Player
     clock.set(state);
     return;
   }
-  Object.assign(clock, { state: implied.state ?? clock.state, track: implied.track ?? clock.track, scene: implied.scene ?? clock.scene });
+  Object.assign(clock, {
+    state: implied.state ?? clock.state,
+    track: implied.track === undefined ? clock.track : implied.track,
+    scene: implied.scene ?? clock.scene,
+  });
   clock.move(implied.t ?? clock.now());
 }
 
 async function loadIn(clock: Clock, editor: Editor): Promise<void> {
-  answer(clock, await load(editor.track.id, editor.id), { state: "stopped", track: editor.track.id, scene: editor.id, t: 0 });
+  answer(clock, await load(editor.trackId, editor.id), { state: "stopped", track: editor.trackId, scene: editor.id, t: 0 });
+}
+
+/** Write the scene and load it again: the player takes a new duration at a load. */
+export async function reload(clock: Clock, editor: Editor): Promise<void> {
+  try {
+    await editor.write();
+    if (clock.holds(editor)) await loadIn(clock, editor);
+  } catch (error) {
+    faultToast(error, t("stage.scene.save.failed"));
+  }
 }
 
 /** Load the scene of `editor` in the player, unless it plays another one. */

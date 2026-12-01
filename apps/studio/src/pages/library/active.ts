@@ -26,7 +26,7 @@ function paintScene(node: HTMLElement): void {
     activeScene() === null &&
     player !== null &&
     player.state !== "empty" &&
-    player.track === node.dataset["stageTrack"] &&
+    (player.track ?? "") === node.dataset["stageTrack"] &&
     player.scene === node.dataset["stageScene"];
   node.classList.toggle("active", held);
 }
@@ -48,9 +48,9 @@ export function markTrack(node: HTMLElement, track: string): void {
   paintTrack(node);
 }
 
-/** Mark the card of a Stage scene while the player holds it. */
-export function markStageScene(node: HTMLElement, track: string, scene: string): void {
-  node.dataset["stageTrack"] = track;
+/** Mark the card of a Stage scene while the player holds it. `track` is `null` for a scene with no track. */
+export function markStageScene(node: HTMLElement, track: string | null, scene: string): void {
+  node.dataset["stageTrack"] = track ?? "";
   node.dataset["stageScene"] = scene;
   paintScene(node);
 }

@@ -37,6 +37,8 @@ export interface EffectModule {
 
 export interface Library {
   tracks: Track[];
+  /** The Stage scenes with no track. */
+  stageScenes: SceneEntry[];
   effects: EffectModule[];
 }
 
@@ -115,6 +117,7 @@ export async function library(): Promise<Library> {
   if (!isObject(body)) throw new Failure("unreadable");
   return {
     tracks: need(list(body, "tracks")).map((item) => readTrack(item)),
+    stageScenes: (list(body, "scenes") ?? []).map((item) => readScene(item)),
     effects: (list(body, "effects") ?? []).map((item) => readModule(item)),
   };
 }
