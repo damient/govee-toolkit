@@ -8,7 +8,11 @@ export const BOOKMARK = "M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z";
 export const BRUSH = "M10 14l8.3-8.3a2 2 0 0 1 2.8 2.8L12.8 16.8M10 14a3.5 3.5 0 0 0-3.5 3.5c0 1.4-1 2.5-2.5 2.5h5a4 4 0 0 0 3.8-3.2";
 export const EDIT = "M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4";
 export const PALETTE = "M12 21a9 9 0 1 1 9-9c0 1.7-1.3 3-3 3h-2.2a1.8 1.8 0 0 0-1.3 3A1.8 1.8 0 0 1 12 21zM7.5 12h.01M9.5 7.5h.01M14.5 7.5h.01";
-export const PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
+/** A triangle with round corners. */
+export const PLAY = "M8 5.6v12.8a1.6 1.6 0 0 0 2.45 1.36l10.2-6.4a1.6 1.6 0 0 0 0-2.72l-10.2-6.4A1.6 1.6 0 0 0 8 5.6z";
+/** Two bars with round corners. */
+export const PAUSE =
+  "M6 6.5A1.5 1.5 0 0 1 7.5 5h1A1.5 1.5 0 0 1 10 6.5v11A1.5 1.5 0 0 1 8.5 19h-1A1.5 1.5 0 0 1 6 17.5zM14 6.5A1.5 1.5 0 0 1 15.5 5h1A1.5 1.5 0 0 1 18 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5z";
 export const PLUS = "M12 5v14M5 12h14";
 export const REFRESH = "M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4";
 export const SUN = "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4";

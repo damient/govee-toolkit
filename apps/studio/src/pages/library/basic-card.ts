@@ -8,8 +8,7 @@ import {
   updateBasicScene,
 } from "../../core/basic-scenes.ts";
 import { EDIT, PAUSE, STAR, icon } from "../../components/icon/icon.ts";
-import { type Context, MUSIC, actions, card, deleteItem } from "./cards.ts";
-import { element } from "../../core/dom.ts";
+import { type Context, MUSIC, actions, card, deleteItem, nameEnd } from "./cards.ts";
 import type { Player } from "../../core/library.ts";
 import { askScene } from "../home/scene-form.ts";
 import { sceneArt } from "../../components/scene-art/scene-art.ts";
@@ -46,17 +45,11 @@ async function edit(scene: BasicScene, context: Context): Promise<void> {
   }
 }
 
-/** The track of the scene, or nothing: the card shows no count of lights and no room. */
 /** A music note after the name of a scene that has a track. */
 function musicMark(node: HTMLElement): void {
-  const name = node.querySelector(".library-name");
-  if (name === null) return;
-  const row = element("span", "library-title");
   const note = icon(MUSIC);
-  note.classList.add("library-note");
   note.setAttribute("aria-label", t("scene.music"));
-  name.replaceWith(row);
-  row.append(name, note);
+  nameEnd(node, note);
 }
 
 /**

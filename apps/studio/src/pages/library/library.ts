@@ -1,5 +1,5 @@
 import "./library.css";
-import { type Context, MUSIC, effectCard, presetCard, trackCard } from "./cards.ts";
+import { type Context, MUSIC, presetCard, trackCard } from "./cards.ts";
 import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { basicSceneCard } from "./basic-card.ts";
 import { type Fit, follow, grid } from "./grid.ts";
@@ -15,7 +15,7 @@ import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
 import { title } from "../../components/title/title.ts";
 
-const SEGMENTS = ["all", "presets", "scenes", "tracks", "effects"] as const;
+const SEGMENTS = ["all", "scenes", "presets", "tracks"] as const;
 type Segment = (typeof SEGMENTS)[number];
 
 const LABELS: Record<Segment, Key> = {
@@ -23,7 +23,6 @@ const LABELS: Record<Segment, Key> = {
   presets: "library.presets",
   tracks: "library.tracks",
   scenes: "library.scenes",
-  effects: "library.effects",
 };
 
 /** The segment stays while the user moves between pages. */
@@ -91,17 +90,14 @@ function content(data: Shelf, draw: Draw): HTMLElement[] {
   const all = segment === "all";
   const { context } = draw;
   const parts: HTMLElement[] = [];
-  if ((all && data.presets.length > 0) || segment === "presets") {
-    parts.push(...section("presets", data.presets.map((preset) => presetCard(preset, context)), draw));
-  }
   if (all || segment === "scenes") {
     parts.push(...section("scenes", data.scenes.map((scene) => basicSceneCard(scene, context)), draw));
   }
+  if ((all && data.presets.length > 0) || segment === "presets") {
+    parts.push(...section("presets", data.presets.map((preset) => presetCard(preset, context)), draw));
+  }
   if (all || segment === "tracks") {
     parts.push(...section("tracks", data.tracks.map((track) => trackCard(track, context)), draw));
-  }
-  if ((all && data.effects.length > 0) || segment === "effects") {
-    parts.push(...section("effects", data.effects.map((module) => effectCard(module, context)), draw));
   }
   return parts;
 }
@@ -144,7 +140,7 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   const go = (to: Segment): void => { select(group, to); draw(); view.scrollTo({ top: 0 }); };
   const draw = (): void => {
     if (data === null) return;
-    const blank = [data.tracks, data.effects, data.presets, data.scenes].every((list) => list.length === 0);
+    const blank = [data.tracks, data.presets, data.scenes].every((list) => list.length === 0);
     for (const node of end) node.hidden = blank;
     const fits: Fit[] = [];
     body.replaceChildren(...(blank ? [empty(context.reload)] : content(data, { context, go, fits })));

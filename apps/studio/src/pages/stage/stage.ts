@@ -17,6 +17,7 @@ import { notice } from "../../components/notice/notice.ts";
 import { sceneMode } from "./scene/scene.ts";
 import { t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
+import { importButton } from "../library/import.ts";
 
 type Mode = "layout" | "scene";
 
@@ -154,7 +155,7 @@ export function stagePage(view: HTMLElement, signal: AbortSignal): void {
     .then((data) => {
       if (signal.aborted) return;
       if (data.rooms.length === 0) empty(root);
-      else if (room === null) root.replaceChildren(title({ text: t("nav.stage") }), stageIndex(data));
+      else if (room === null) root.replaceChildren(title({ text: t("nav.stage"), end: [importButton(() => {}, false)] }), stageIndex(data, signal));
       else showRoom(root, data, room, signal);
     })
     .catch((error: unknown) => {

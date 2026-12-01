@@ -9,8 +9,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
-- The Library lists your presets, your scenes, your tracks and your effect
-  modules, with All, Presets, Scenes, Tracks and Effects segments. Each item
+- The Library lists your scenes, your presets and your tracks, with All,
+  Scenes, Presets and Tracks segments. Each item
   is a card. All shows one row of each category, as many cards as the width
   holds, and a See all card opens the segment of that category. A click on
   a scene card plays the scene, and a click on a track card plays its audio
@@ -24,10 +24,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   plays it: the track starts, each light that answers gets its state, and
   the lights keep it when the track ends. The menu of its card edits the
   name and the music, and deletes it.
-- A scene can show on Home: switch "Show on Home" in the save window, or
-  pick it in the menu of its card. Home shows these scenes as the cards of
-  the Library, under a Favorite scenes label above the Lights label, and a
-  click plays one. A star marks them in the Library.
+- A scene can be a favorite: switch "Favorite" in the save window, or pick
+  "Add to favorites" in the menu of its card. Home shows these scenes as
+  the cards of the Library, under a Favorite scenes label above the Lights
+  label, and a click plays one. A star marks them in the Library.
 - The card of a scene shows a picture made of the colors of its lights,
   as blurred spots. On hover, the Play icon shows over the picture.
 - The scene played last has a border on its card, on every page and every
@@ -36,6 +36,19 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   Pause shows on the card while the track waits, and on hover while it
   plays. A music note after the name marks a scene with a track, and
   Home shows no star on its cards.
+- The card of a preset shows its colors, larger than the card and blurred,
+  and its SKU at the right of the name. A track card shows no duration:
+  it shows a white note over blurred spots of neighbor hues, which its
+  ID fixes, and Play on hover.
+- The Play and Pause icons of the cards, the player bar and the scene form
+  have round corners.
+- The menu button of a card sits at its foot, on the right, and shows on
+  hover in the place of the SKU or the music note. The name stops before
+  it. The menu opens above the button when it fits there. On a touch
+  screen, a long press on a card opens its menu.
+- Stage lists the effect modules under the scenes, as cards that export
+  or delete a module. An effect card shows its name alone. Stage has its
+  own Import button.
 - Import takes an audio file (MP3, WAV, FLAC, OGG or M4A), with its
   `music.json` for the scenes of Stage, or a folder that holds them and
   their scenes. A `.luau` script adds an effect module. A module exports to
@@ -53,8 +66,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage: the menu beside Layout and Scene holds "Send to the lights". When
   it is off, a scene plays in the room view only. The menu shows the state
   that the player keeps.
-- Stage opens on the list of the stages, one for each room, and the list of
-  the scenes. A stage has its own page, `/stage/<room>`, and
+- Stage opens on the list of the stages, one for each room, the list of
+  the scenes and the effect modules. A stage has its own page, `/stage/<room>`, and
   `/stage/<room>?track=..&scene=..` opens that scene. A link keeps its query
   when Studio routes it.
 

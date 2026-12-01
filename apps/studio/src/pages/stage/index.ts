@@ -1,4 +1,4 @@
-// The first view of Stage: the stage of each room, and every scene of the Library.
+// The first view of Stage: the stage of each room, every scene of the Library, and the effect modules.
 
 import "./index.css";
 import type { Library, Stage } from "../../core/stage.ts";
@@ -8,6 +8,7 @@ import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
 import { icon } from "../../components/icon/icon.ts";
 import { t } from "../../core/i18n.ts";
+import { effectSection } from "./effects.ts";
 
 const STAGE = "M4 4h16v16H4zM4 15l5-4 4 3 3-2 4 3";
 const SCENE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 4v5M16 4v5";
@@ -59,13 +60,14 @@ function sceneSection(data: IndexData): HTMLElement {
   return list(rows, t(none));
 }
 
-export function stageIndex(data: IndexData): HTMLElement {
+export function stageIndex(data: IndexData, signal: AbortSignal): HTMLElement {
   const body = element("div", "stage-index");
   body.append(
     element("h2", "stage-index-heading", t("stage.stages")),
     list(stageRows(data), ""),
     element("h2", "stage-index-heading", t("stage.scenes")),
     sceneSection(data),
+    ...effectSection(signal),
   );
   return body;
 }

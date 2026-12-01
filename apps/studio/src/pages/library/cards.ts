@@ -7,20 +7,19 @@ import {
   playTrack,
   type Player,
 } from "../../core/library.ts";
-import { TRASH, icon } from "../../components/icon/icon.ts";
+import { TRASH, icon, PLAY } from "../../components/icon/icon.ts";
 import { type MenuItem, menu } from "../../components/menu/menu.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
-import { clock } from "../../core/time.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { notifyPlayer } from "../../shell/player.ts";
 import { type Preset, deletePreset } from "../../core/presets.ts";
 import { snapshot } from "../home/panel/presets.ts";
+import { seededArt } from "../../components/scene-art/scene-art.ts";
 
 export const MUSIC = "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z";
 export const MODULE = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";
-const PLAY = "M7 4v16l13-8z";
 const EXPORT = "M12 4v12M7 11l5 5 5-5M5 20h14";
 
 /** What a card needs from the page. */
@@ -57,6 +56,56 @@ function playable(art: HTMLElement, text: HTMLElement, play: Play, name: string)
   return button;
 }
 
+/** How long a touch holds a card to open its menu, in milliseconds. */
+const HOLD = 500;
+/** How far a touch moves before it is a scroll and not a hold, in pixels. */
+const SLOP = 10;
+
+/** On a touch screen, a long press opens the menu of the card. The click that ends the press then plays nothing. */
+function longPress(li: HTMLElement, more: HTMLElement): void {
+  let timer = 0;
+  let pressing = false;
+  let fired = false;
+  let start = [0, 0];
+  const cancel = (): void => {
+    pressing = false;
+    window.clearTimeout(timer);
+  };
+  const open = (): void => {
+    cancel();
+    more.querySelector<HTMLButtonElement>(".menu-button")?.click();
+    // After the click above, which the capture below must let through.
+    fired = true;
+  };
+  li.addEventListener("pointerdown", (event) => {
+    fired = false;
+    if (event.pointerType !== "touch" || (event.target instanceof Node && more.contains(event.target))) return;
+    pressing = true;
+    start = [event.clientX, event.clientY];
+    timer = window.setTimeout(open, HOLD);
+  });
+  li.addEventListener("pointermove", (event) => {
+    if (pressing && Math.hypot(event.clientX - (start[0] ?? 0), event.clientY - (start[1] ?? 0)) > SLOP) cancel();
+  });
+  for (const type of ["pointerup", "pointercancel"]) li.addEventListener(type, cancel);
+  // The browser can show its own menu first: the hold opens the menu of the card at once.
+  li.addEventListener("contextmenu", (event) => {
+    if (!pressing && !fired) return;
+    event.preventDefault();
+    if (pressing) open();
+  });
+  li.addEventListener(
+    "click",
+    (event) => {
+      if (!fired) return;
+      fired = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
+}
+
 export function card(mark: string | HTMLElement, name: string, meta: string, more: HTMLElement, play?: Play): HTMLLIElement {
   const li = element("li", "library-card halo");
   const art = element("span", "library-art");
@@ -69,7 +118,18 @@ export function card(mark: string | HTMLElement, name: string, meta: string, mor
   more.classList.add("library-menu");
   if (play === undefined) li.append(art, text, more);
   else li.append(playable(art, text, play, name), more);
+  longPress(li, more);
   return li;
+}
+
+/** Put `end` at the right of the name of `node`: a music note, a SKU. */
+export function nameEnd(node: HTMLElement, end: Element): void {
+  const name = node.querySelector(".library-name");
+  if (name === null) return;
+  const row = element("span", "library-title");
+  end.classList.add("library-end");
+  name.replaceWith(row);
+  row.append(name, end);
 }
 
 /** Ask, then run `remove`. A failure shows in a toast named `name`. */
@@ -99,13 +159,18 @@ export const deleteItem = (name: string, body: Key, remove: () => Promise<void>,
   run: () => void confirmDelete(name, body, remove, context),
 });
 
-export const actions = (name: string, ...items: MenuItem[]): HTMLElement => menu({ label: t("library.actions", { name }), items });
+export const actions = (name: string, ...items: MenuItem[]): HTMLElement => menu({ label: t("library.actions", { name }), items, above: true });
 
 export function trackCard(track: Track, context: Context): HTMLLIElement {
   const more = actions(track.title, deleteItem(track.title, "library.delete.track", () => deleteTrack(track.id), context));
-  if (track.error !== null) return card(MUSIC, track.title, t("library.broken"), more);
   const play = { label: t("library.play.name", { name: track.title }), run: () => playTrack(track.id) };
-  return card(MUSIC, track.title, clock(track.duration), more, play);
+  const broken = track.error !== null;
+  const node = card(seededArt(track.id), track.title, broken ? t("library.broken") : "", more, broken ? undefined : play);
+  // The note shows over the picture, and gives way to Play on hover.
+  const note = icon(MUSIC);
+  note.classList.add("library-glyph");
+  node.querySelector(".library-art > .scene-art")?.after(note);
+  return node;
 }
 
 function download(module: EffectModule): void {
@@ -116,18 +181,20 @@ function download(module: EffectModule): void {
 }
 
 export function effectCard(module: EffectModule, context: Context): HTMLLIElement {
-  const names = module.effects.map((effect) => effect.name).join(", ");
-  const facts = module.version === "" ? names : `${module.version} · ${names}`;
-  const meta = module.error === null ? facts : t("library.broken");
+  const meta = module.error === null ? "" : t("library.broken");
   const save: MenuItem = { text: t("library.export"), icon: EXPORT, run: () => { download(module); } };
   const remove = deleteItem(module.name, "library.delete.effect", () => deleteEffect(module.id), context);
   return card(MODULE, module.name, meta, actions(module.name, save, remove));
 }
 
 export function presetCard(preset: Preset, context: Context): HTMLLIElement {
+  // The colors of the preset fill the art, blurred like the picture of a scene.
+  const art = element("span", "scene-art");
   const snap = snapshot(preset, null);
   snap.classList.add("library-snap");
-  const meta = preset.brightness === undefined ? preset.sku : `${preset.sku} · ${String(preset.brightness)}%`;
+  art.append(snap);
   const remove = deleteItem(preset.name, "panel.preset.delete.body", () => deletePreset(preset.id), context);
-  return card(snap, preset.name, meta, actions(preset.name, remove));
+  const node = card(art, preset.name, "", actions(preset.name, remove));
+  nameEnd(node, element("span", "library-sku", preset.sku));
+  return node;
 }

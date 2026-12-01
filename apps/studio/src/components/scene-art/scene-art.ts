@@ -45,16 +45,15 @@ function random(seed: string): () => number {
   };
 }
 
-/** Blurred spots of the colors of `scene`. A scene with every light off gives a dark picture. */
-export function sceneArt(scene: BasicScene): HTMLElement {
+/** Blurred spots of `colors`, the heaviest first. `seed` fixes their places. */
+function blobArt(colors: string[], seed: string): HTMLElement {
   const art = element("span", "scene-art");
   art.setAttribute("aria-hidden", "true");
-  const colors = palette(scene);
   if (colors.length === 0) {
     art.classList.add("off");
     return art;
   }
-  const next = random(scene.id + scene.name);
+  const next = random(seed);
   // The picture shows the middle of the spots: `inset` in scene-art.css.
   const spots = colors.map((color, index) => {
     const x = Math.round(20 + next() * 60);
@@ -67,4 +66,22 @@ export function sceneArt(scene: BasicScene): HTMLElement {
   blobs.style.background = [...spots, colors[0] ?? "black"].join(", ");
   art.append(blobs);
   return art;
+}
+
+/** Blurred spots of the colors of `scene`. A scene with every light off gives a dark picture. */
+export function sceneArt(scene: BasicScene): HTMLElement {
+  return blobArt(palette(scene), scene.id + scene.name);
+}
+
+/** Spots of 4 neighbor hues that `seed` picks: one track always gets one picture. */
+export function seededArt(seed: string): HTMLElement {
+  const next = random(seed);
+  const hue = Math.round(next() * 360);
+  const colors = [0, 1, 2, 3].map((index) => {
+    const shift = Math.round((next() - 0.5) * 90);
+    const saturation = Math.round(65 + next() * 20);
+    const lightness = Math.round(48 + next() * 14);
+    return `hsl(${String((hue + shift + index * 12) % 360)} ${String(saturation)}% ${String(lightness)}%)`;
+  });
+  return blobArt(colors, seed);
 }

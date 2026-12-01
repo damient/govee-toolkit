@@ -3,7 +3,7 @@ import { type Track, importTrack, library } from "../../core/library.ts";
 import { NAME_MAX } from "../../core/basic-scenes.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";
-import { PAUSE, icon } from "../../components/icon/icon.ts";
+import { PAUSE, icon, PLAY } from "../../components/icon/icon.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
@@ -22,7 +22,6 @@ const NONE = "";
 /** The value of the option that imports an audio file. */
 const ADD = "+add";
 const AUDIO = ".mp3,.wav,.flac,.ogg,.m4a";
-const PLAY = "M7 4v16l13-8z";
 
 function field(label: string, control: HTMLElement): HTMLLabelElement {
   const wrap = element("label", "scene-field");
