@@ -38,9 +38,9 @@ use crate::transport::{DeviceId, Event, Health, KnownDevice, Sent, Verify};
 /// How long one command waits behind the one before it, to one device.
 ///
 /// A device can drop a command that arrives directly behind two others, and
-/// nothing acknowledges a command — see `docs/protocol/lan.md` 1,
-/// "Consecutive commands".
-pub const COMMAND_GAP: Duration = Duration::from_millis(5);
+/// nothing acknowledges a command. One H6022 lost 1 command in 10 at 30 ms and
+/// none at 50 ms: see `docs/protocol/lan.md` 1, "Consecutive commands".
+pub const COMMAND_GAP: Duration = Duration::from_millis(50);
 
 #[derive(Clone, Copy)]
 struct Refresh {

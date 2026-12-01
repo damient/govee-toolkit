@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::codec::Mode;
 use crate::device::DeviceHandle;
 use crate::devices::{Devices, Outcome};
@@ -155,7 +157,8 @@ impl Devices<'_> {
     }
 
     /// Scan for the members, then send the verbs, power on first and power off
-    /// last. A member that fails takes no later step.
+    /// last. A member that fails takes no later step. Two steps are
+    /// [`DeviceHandle::command_gap`] apart, the longest gap of the members.
     pub async fn apply(&self, mut verbs: Vec<Verb>) -> Applied {
         verbs.sort_by_key(Verb::rank);
         let reached = self.ensure_known().await;
@@ -164,6 +167,11 @@ impl Devices<'_> {
         for verb in &verbs {
             if live.is_empty() {
                 break;
+            }
+            if !steps.is_empty() {
+                // A device can drop a command that arrives directly behind two
+                // others.
+                tokio::time::sleep(longest_gap(&live)).await;
             }
             let outcomes = Devices::new(live.clone()).play(verb).await;
             live = passed(&live, &outcomes);
@@ -174,6 +182,15 @@ impl Devices<'_> {
         }
         Applied { reached, steps }
     }
+}
+
+/// A member whose mode is unknown adds no wait: its send fails on its own.
+fn longest_gap(members: &[DeviceHandle<'_>]) -> Duration {
+    members
+        .iter()
+        .filter_map(|member| member.command_gap().ok())
+        .max()
+        .unwrap_or(Duration::ZERO)
 }
 
 /// Each outcome answers the member at its place.

@@ -281,8 +281,8 @@ A fourth rule protects the device rather than the fast path: **two commands to
 one device never go out back to back.** A device drops a command that arrives
 directly behind two others, and nothing says so — see
 [`protocol/lan.md`](protocol/lan.md) 1, "Consecutive commands". One look can
-carry a power, a brightness and a color, so the bridge waits a few milliseconds
-between them. A look that changes one slot writes once and waits not at all, so
+carry a power, a brightness and a color, so the bridge waits `COMMAND_GAP`
+(50 ms over lan) between them. A look that changes one slot writes once and waits not at all, so
 a color chase pays nothing.
 
 One task drives one fixture, so a slow device holds up no other one and no

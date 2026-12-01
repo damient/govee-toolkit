@@ -365,10 +365,14 @@ verified:
 
     Trap: the lamp drops a command that arrives directly behind two others.
     Three commands sent back to back over lan lose the third in 3 attempts of
-    4, and the lamp holds the value the lost one meant to replace. A wait of
-    1 ms between two commands lost none over 4 attempts, and so did 2, 3, 5,
-    10, 20, 50 and 100 ms. Two commands back to back lost none over 4
-    attempts. See docs/protocol/lan.md 1, "Consecutive commands".
+    4, and the lamp holds the value the lost one meant to replace. Two
+    commands back to back lost none over 4 attempts. Power, brightness and
+    white temperature, with a wait between two of them, lost the white
+    temperature in 3 attempts of 6 at 5 ms, 1 of 10 at 30 ms, 0 of 10 at
+    50 ms, 0 of 8 at 100 ms and 0 of 8 at 300 ms. Each wait was measured
+    from the answer of one `/api/apply` of govee-server to the next request.
+    The white temperature sent alone applied 6 times of 6. See
+    docs/protocol/lan.md 1, "Consecutive commands".
 
     Trap: after a command over lan, `devStatus` reports the previous state.
     On two units, with color, brightness and white temperature, reads up to

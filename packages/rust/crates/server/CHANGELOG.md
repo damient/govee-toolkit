@@ -86,6 +86,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `faults` in the state of `/api/player` keeps one fault per light and
   effect, with the last error. A bulb that did not answer added a fault for
   each color that the player sent to it.
+- `POST /api/apply` with `power`, `brightness` and `color` sets the color.
+  The light dropped the third command, and the answer said `ok`. A `draw`
+  behind other changes waits the command gap too.
 
 ## [0.3.0] — 2026-11-29
 

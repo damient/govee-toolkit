@@ -151,12 +151,13 @@ pub(crate) async fn apply(
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
     }
     let solid = verbs.iter().any(Verb::repaints);
+    let behind = !verbs.is_empty();
     let applied = async {
         let govee = sdk.get().await?;
         let devices = govee.devices(Filter::ids(ids.clone()), Some(MODE)).await?;
         let applied = devices.apply(verbs).await;
         let drawn = match &colors {
-            Some(colors) => draw_each(&devices, &applied, colors).await,
+            Some(colors) => draw_each(&devices, &applied, colors, behind).await,
             None => Vec::new(),
         };
         govee_toolkit::Result::Ok((applied, drawn))
@@ -223,10 +224,13 @@ fn applied_event(change: Value, taken: &[&DeviceId], drawing: Option<Value>) -> 
 }
 
 /// A member that failed a verb gets `Ok`: `applied` holds its failure.
+/// `behind`: the drawing follows the verbs of `applied`, so it waits the
+/// command gap of each device.
 async fn draw_each(
     devices: &Devices<'_>,
     applied: &Applied,
     colors: &[[u8; 3]],
+    behind: bool,
 ) -> Vec<Outcome<()>> {
     let cells: Vec<u16> = (0..u16::try_from(colors.len()).unwrap_or(u16::MAX)).collect();
     let args = Args::new();
@@ -243,6 +247,9 @@ async fn draw_each(
             async move {
                 if skipped {
                     return Ok(());
+                }
+                if behind {
+                    tokio::time::sleep(handle.command_gap()?).await;
                 }
                 handle.draw(&drawing).await.map(drop)
             }

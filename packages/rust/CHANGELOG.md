@@ -14,6 +14,15 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `ListedModel::category` and `Device::category`: the product category that
   a listing gives a model, for example `LED Bulbs`. `None` for a device file.
 
+### Fixed
+
+- `Devices::apply` waits `DeviceHandle::command_gap` between two verbs. A
+  device dropped the third command of a power, brightness and color sent
+  with no wait, and the light kept its old color with no error.
+- `lan::COMMAND_GAP` is 50 ms, up from 5 ms. An H6022 lost the third
+  command in 3 attempts of 6 at 5 ms, and none in 10 at 50 ms. An `apply`
+  of three verbs takes about 100 ms more.
+
 ## [1.19.1] — 2026-11-29
 
 ### Fixed
