@@ -55,7 +55,7 @@ export const state = {
   draft: null as Block | null,
   ghost: null as Placed | null,
   hit: { objects: [], lights: [], handles: [] } as Hits,
-  /** The Scene view: each light shows as its lit pixels and its name, without its icon. */
+  /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
   lit: false,
 };
 

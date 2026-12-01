@@ -226,16 +226,13 @@ export function parts(l: Placed): { position: Vec3; size: Vec3; part?: number }[
   return [around(position, add(position, [0, 0, 1], height))];
 }
 
-/** The name alone, beside the first point of the light. */
-function drawName(ctx: CanvasRenderingContext2D, l: Placed, part: number | undefined, p: Paint): LightHit {
-  const screen = (l.path ?? [l.position ?? [0, 0, 0]]).map((pt) => project(pt, state.view));
-  const [x = 0, y = 0] = screen[0] ?? [];
-  if ((part ?? 0) === 0) caption(ctx, l.device, [x + 10, y - 10], p);
-  return { id: l.device, screen };
+/** The lit view draws the pixels in place of the light, and no name: the light keeps its hit target. */
+function hitOnly(l: Placed): LightHit {
+  return { id: l.device, screen: (l.path ?? [l.position ?? [0, 0, 0]]).map((pt) => project(pt, state.view)) };
 }
 
 export function drawLight(ctx: CanvasRenderingContext2D, l: Placed, ghost: boolean, part: number | undefined, p: Paint): LightHit {
-  if (state.lit) return drawName(ctx, l, part, p);
+  if (state.lit) return hitOnly(l);
   const kind = shape(l.device);
   const selected = !ghost && state.selection?.kind === "light" && state.selection.id === l.device;
   ctx.globalAlpha = ghost ? 0.5 : 1;

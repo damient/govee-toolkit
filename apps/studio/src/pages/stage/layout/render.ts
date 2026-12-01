@@ -165,7 +165,7 @@ function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean
   ctx.globalAlpha = 1;
   ctx.font = "11px 'IBM Plex Sans', system-ui, sans-serif";
   const room = Math.abs(top[1][0] - top[3][0]) - 8;
-  if (!ghost && o.label !== "" && ctx.measureText(o.label).width < room) {
+  if (!ghost && !state.lit && o.label !== "" && ctx.measureText(o.label).width < room) {
     const [cx, cy] = uv((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2, b.z1);
     ctx.fillStyle = "rgba(0,0,0,0.7)";
     ctx.textAlign = "center";

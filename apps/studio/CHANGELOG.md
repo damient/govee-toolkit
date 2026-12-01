@@ -102,7 +102,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage Live: the inspector shows a text field for a `text` parameter,
   and a "None" choice for a parameter that can be unset.
 - Stage Live: the room view shows a dark room with its back walls, and each
-  light as its LEDs, white when off.
+  light as its LEDs, white when off. No light and no object shows its name.
 - Stage Live: the color of the LEDs lights the floor, the walls and the
   objects, and the objects cast shadows.
 - Stage: a warning button in the title shows while the player
