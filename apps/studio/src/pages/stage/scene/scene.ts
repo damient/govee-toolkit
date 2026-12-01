@@ -1,6 +1,6 @@
 // The live editor: the lit view, the inspector and the timeline of one scene of the room.
 
-import { Clock, prepare, reload as reloadPlayer, toggle } from "./clock.ts";
+import { Clock, prepare, reload as reloadPlayer, stopOnLeave, toggle } from "./clock.ts";
 import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
 import { type Pick, hasScenes, scenePicker } from "./picker.ts";
 import { litView } from "./view.ts";
@@ -155,5 +155,6 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
   };
 
   lights(center, ctx, clock, signal);
+  stopOnLeave(clock, signal);
   void show(known(ctx.library, ctx.pick) ? ctx.pick : null);
 }

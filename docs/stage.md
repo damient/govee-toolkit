@@ -589,6 +589,7 @@ card renames the room. Each room has two pages:
   `rows` entry. A scene with no track shows no sections and no audio, and
   the inspector gives its duration. A layer is a clip: drag it, drag its edges, add one, delete
   one. Each edit goes to `PUT /player/scene` at once, and to the file 400 ms
-  after the last edit.
+  after the last edit. When the page goes, or the tab closes, the scene
+  stops.
 
 Stage needs a desktop screen. A phone can play a scene.

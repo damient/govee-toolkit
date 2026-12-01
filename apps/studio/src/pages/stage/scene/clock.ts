@@ -100,3 +100,19 @@ export async function seekTo(clock: Clock, editor: Editor, at: number): Promise<
     faultToast(error, t("stage.play.failed"));
   }
 }
+
+/** Stop the Stage scene that the player holds when `signal` aborts: the page goes. A close of the tab stops it too. */
+export function stopOnLeave(clock: Clock, signal: AbortSignal): void {
+  const holds = (): boolean => clock.scene !== null && clock.state !== "stopped";
+  addEventListener("pagehide", () => {
+    if (holds()) navigator.sendBeacon("/api/player/stop");
+  }, { signal });
+  signal.addEventListener("abort", () => {
+    if (!holds()) return;
+    transport("stop")
+      .then(refreshPlayer)
+      .catch((error: unknown) => {
+        faultToast(error, t("stage.play.failed"));
+      });
+  });
+}

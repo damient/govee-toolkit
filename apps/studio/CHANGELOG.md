@@ -80,6 +80,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   Space plays or pauses it. Drag the playhead, or the ruler,
   the parts or the audio, to move it. The wheel zooms the timeline about
   the pointer, and Shift with the wheel scrolls it.
+- Stage Live: a leave of the page, or a close of the tab, stops the scene.
 - Stage Live: the menu of the title holds "Send to the lights". When it is off,
   a scene plays in the room view only, also after a pause.
 - Stage opens on the stages, one for each room, the scenes and the effect
