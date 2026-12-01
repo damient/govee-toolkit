@@ -105,6 +105,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   light as its LEDs, white when off. No light and no object shows its name.
 - Stage Live: the color of the LEDs lights the floor, the walls and the
   objects, and the objects cast shadows.
+- Stage Live: a lamp shows the LEDs of its near side and a closed top, as
+  its diffuser shows them.
 - Stage: a warning button in the title shows while the player
   has a fault. Its list names each light that does not answer and each
   effect that stopped, once. "More details" shows the error.

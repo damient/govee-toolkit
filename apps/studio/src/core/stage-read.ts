@@ -57,7 +57,9 @@ export function readPixels(body: unknown): Pixel[] {
   const out: Pixel[] = [];
   for (const item of items) {
     if (!isBag(item) || !isVec3(item.pos)) throw new Failure("unreadable");
-    out.push({ pos: item.pos, kind: isString(item.kind) ? item.kind : "point", light: isString(item.light) ? item.light : "" });
+    const pixel: Pixel = { pos: item.pos, kind: isString(item.kind) ? item.kind : "point", light: isString(item.light) ? item.light : "" };
+    if (isNumber(item.ring)) pixel.ring = item.ring;
+    out.push(pixel);
   }
   return out;
 }

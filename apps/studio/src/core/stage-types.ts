@@ -33,6 +33,8 @@ export interface Pixel {
   kind: string;
   /** The device ID. */
   light: string;
+  /** The ring of a lamp that holds the pixel: the pixels of one ring circle the axis of the lamp. */
+  ring?: number;
 }
 
 export interface SceneRef {
