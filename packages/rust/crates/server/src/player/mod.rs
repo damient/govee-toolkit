@@ -20,6 +20,8 @@ pub(crate) mod engine;
 mod lan;
 mod lights;
 mod listen;
+#[cfg(test)]
+mod repeat_tests;
 mod routes;
 #[cfg(test)]
 mod session_tests;
@@ -34,6 +36,21 @@ pub(crate) use engine::Engine;
 use engine::{Fault, Frame, Output, Session, encode};
 pub(crate) use routes::{Sources, routes};
 pub(crate) use stage::{Hardware, Stage};
+
+/// The duration of an audio file, in seconds.
+///
+/// # Errors
+///
+/// The file does not decode, or this build has no audio output.
+pub(crate) fn audio_duration(path: &std::path::Path) -> Result<f64, String> {
+    #[cfg(feature = "audio")]
+    return decode::duration(path);
+    #[cfg(not(feature = "audio"))]
+    {
+        let _ = path;
+        Err("this build reads no audio: import the track with its `music.json`".to_owned())
+    }
+}
 
 /// 30 frames a second at most.
 const FRAME: Duration = Duration::from_micros(33_334);
@@ -58,6 +75,8 @@ pub(crate) struct Loaded {
     /// `None` when the track plays alone.
     pub(crate) scene: Option<String>,
     pub(crate) room: Option<String>,
+    /// The track starts again at its end.
+    pub(crate) repeat: bool,
 }
 
 #[derive(Debug, Default)]
@@ -264,10 +283,22 @@ impl Player {
             return false;
         };
         let frame = session.frame();
-        let faults = session.faults();
+        let mut faults = session.faults();
         let ended = session.ended();
         if ended {
             session.stop();
+        }
+        let repeat = inner.loaded.as_ref().is_some_and(|l| l.repeat);
+        if ended && repeat {
+            let output = inner.output;
+            if let Some(session) = inner.session.as_mut() {
+                faults.extend(session.play(output));
+            }
+            self.send(&frame);
+            if merge(&mut inner.faults, faults) {
+                self.publish(&inner, None);
+            }
+            return true;
         }
         self.send(&frame);
         let changed = merge(&mut inner.faults, faults) || ended;
@@ -320,6 +351,7 @@ fn describe(inner: &Inner) -> Value {
         "track": loaded.map(|l| &l.track),
         "scene": loaded.and_then(|l| l.scene.as_ref()),
         "room": loaded.and_then(|l| l.room.as_ref()),
+        "repeat": loaded.is_some_and(|l| l.repeat),
         "output": inner.output,
         "faults": inner.faults,
     })

@@ -18,7 +18,7 @@ use crate::stage::Scene;
 use crate::{Options, Storage, Web};
 
 /// The calls that the fake sessions saw.
-type Log = Arc<Mutex<Vec<String>>>;
+pub(super) type Log = Arc<Mutex<Vec<String>>>;
 
 #[derive(Debug, Default)]
 struct Fake {
@@ -134,7 +134,7 @@ impl Session for FakeSession {
     }
 }
 
-fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
+pub(super) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
     let dir = std::env::temp_dir().join(format!("govee-player-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let track = dir.join("Govee Studio/tracks/song");
@@ -182,7 +182,7 @@ fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
     (dir, app, log)
 }
 
-async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
+pub(super) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
     let request = Request::builder()
         .method(method)
         .uri(uri)
@@ -211,8 +211,8 @@ async fn the_player_loads_plays_pauses_seeks_and_stops() {
     assert_eq!(
         state,
         json!({ "state": "stopped", "t": 0.0, "duration": 60.0, "track": "song",
-            "scene": "calm", "room": "room-1", "output": { "lights": true, "audio": true },
-            "faults": [] })
+            "scene": "calm", "room": "room-1", "repeat": false,
+            "output": { "lights": true, "audio": true }, "faults": [] })
     );
     let (_, state) = call(&app, "POST", "/api/player/play", "").await;
     assert_eq!(state["state"], "playing");

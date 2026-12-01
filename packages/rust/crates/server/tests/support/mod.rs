@@ -105,3 +105,19 @@ pub(crate) async fn import(app: &Router, title: &str) -> String {
     let body: Value = serde_json::from_slice(&body).unwrap();
     body["track"]["id"].as_str().unwrap().to_owned()
 }
+
+/// One second of silence: a WAV of 8000 frames, mono, 16 bits.
+pub(crate) fn wav() -> Vec<u8> {
+    let data = vec![0_u8; 16000];
+    let mut out = Vec::new();
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&u32::try_from(36 + data.len()).unwrap().to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    for word in [16_u32, 0x0001_0001, 8000, 16000, 0x0010_0002] {
+        out.extend_from_slice(&word.to_le_bytes());
+    }
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&u32::try_from(data.len()).unwrap().to_le_bytes());
+    out.extend(data);
+    out
+}

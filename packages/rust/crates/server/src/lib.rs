@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 mod apply;
 mod backup;
+mod basic_scenes;
 mod compat;
 mod control;
 mod devices;
@@ -107,8 +108,8 @@ pub enum Web {
 ///
 /// # Errors
 ///
-/// `InvalidData` when `studio.json`, `rooms.json`, `stages.json` or
-/// `presets.json` does not parse, or the read error.
+/// `InvalidData` when `studio.json`, `rooms.json`, `stages.json`,
+/// `presets.json` or `basic-scenes.json` does not parse, or the read error.
 pub fn router(options: &Options) -> io::Result<Router> {
     Ok(routes(options, None, hardware)?.0)
 }
@@ -133,6 +134,29 @@ fn stage(
         .merge(player::routes(sources))
 }
 
+/// The presets and the basic scenes.
+fn looks(presets: Arc<presets::Store>, basic: Arc<basic_scenes::Store>) -> Router {
+    Router::new()
+        .route("/presets", get(presets::get).post(presets::add))
+        .route(
+            "/presets/{id}",
+            put(presets::replace).delete(presets::remove),
+        )
+        .with_state(presets)
+        .merge(
+            Router::new()
+                .route(
+                    "/basic-scenes",
+                    get(basic_scenes::get).post(basic_scenes::add),
+                )
+                .route(
+                    "/basic-scenes/{id}",
+                    put(basic_scenes::replace).delete(basic_scenes::remove),
+                )
+                .with_state(basic),
+        )
+}
+
 /// The engine of the player: the audio output and the lights over `lan`.
 fn hardware(sdk: &Arc<devices::Sdk>) -> Arc<dyn player::Engine> {
     let outputs = Arc::new(player::Hardware {
@@ -152,6 +176,9 @@ fn routes(
     let stages = Arc::new(stages::Store::open(storage.as_ref().map(Storage::stages))?);
     let presets = Arc::new(presets::Store::open(
         storage.as_ref().map(Storage::presets),
+    )?);
+    let basic = Arc::new(basic_scenes::Store::open(
+        storage.as_ref().map(Storage::basic_scenes),
     )?);
     let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&store)));
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
@@ -186,15 +213,7 @@ fn routes(
                 .with_state(Arc::clone(&rooms)),
         )
         .merge(stage(&folder, &rooms, &stages, events.clone(), engine))
-        .merge(
-            Router::new()
-                .route("/presets", get(presets::get).post(presets::add))
-                .route(
-                    "/presets/{id}",
-                    put(presets::replace).delete(presets::remove),
-                )
-                .with_state(presets),
-        )
+        .merge(looks(presets, basic))
         .route(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),

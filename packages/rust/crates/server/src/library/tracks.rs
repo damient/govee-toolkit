@@ -28,6 +28,16 @@ pub(crate) fn music_of(bytes: &[u8]) -> Result<Music, String> {
     Music::new(data).map_err(|e| format!("`music.json`: {e}"))
 }
 
+/// `music.json`, or a conflict when the track has none.
+pub(crate) fn read_music(dir: &FsPath) -> Result<Vec<u8>, Failure> {
+    fs::read(dir.join("music.json")).map_err(|e| match e.kind() {
+        std::io::ErrorKind::NotFound => Failure::Conflict(
+            "the track has no music data: import it again with its `music.json`".to_owned(),
+        ),
+        _ => Failure::Io(e),
+    })
+}
+
 /// What an import read before it writes the track.
 #[derive(Debug, Default)]
 struct Import {
@@ -118,11 +128,14 @@ fn write(library: &Library, dir: &FsPath, import: Import) -> Result<String, Fail
     let audio = import
         .audio
         .ok_or_else(|| invalid("the import needs `audio`"))?;
-    let (music, duration) = import
-        .music
-        .ok_or_else(|| invalid("the import needs `music`"))?;
+    let duration = match import.music {
+        Some((music, duration)) => {
+            crate::storage::write(&dir.join("music.json"), &music, false)?;
+            duration
+        }
+        None => crate::player::audio_duration(&dir.join(&audio)).map_err(Failure::Invalid)?,
+    };
     let title = import.title.unwrap_or_default().trim().to_owned();
-    crate::storage::write(&dir.join("music.json"), &music, false)?;
     let mut taken: Vec<String> = Vec::new();
     for scene in import.scenes {
         let id = unique(&slug(&scene.name, "scene"), |id| {
@@ -145,8 +158,9 @@ fn write(library: &Library, dir: &FsPath, import: Import) -> Result<String, Fail
     Ok(id)
 }
 
-/// Multipart: `audio`, `music`, an optional `title`, and any count of
-/// `scene`.
+/// Multipart: `audio`, an optional `music`, an optional `title`, and any
+/// count of `scene`. A track with no `music` plays alone: a Stage scene
+/// needs the music data.
 pub(crate) async fn import(State(library): State<Arc<Library>>, multipart: Multipart) -> Answer {
     let tracks = library.tracks()?;
     let dir = blocking(move || staging(&tracks).map_err(Failure::Io)).await?;
@@ -186,7 +200,7 @@ pub(crate) async fn music(
 ) -> Answer {
     let bytes = blocking(move || {
         let (dir, _) = library.track(&track)?;
-        Ok(fs::read(dir.join("music.json"))?)
+        read_music(&dir)
     })
     .await?;
     Ok(([(header::CONTENT_TYPE, "application/json")], bytes).into_response())

@@ -9,10 +9,13 @@ use rodio::{Decoder, Source};
 
 use super::audio::Pcm;
 
-/// Decodes the whole file. A format that the extension does not name gets
-/// the probe of every decoder.
-pub(crate) fn decode(path: &Path) -> Result<Pcm, String> {
-    let fail = |e: &dyn std::fmt::Display| format!("the audio does not decode: {e}");
+fn fail(e: &dyn std::fmt::Display) -> String {
+    format!("the audio does not decode: {e}")
+}
+
+/// A format that the extension does not name gets the probe of every
+/// decoder.
+fn decoder(path: &Path) -> Result<Decoder<std::io::BufReader<File>>, String> {
     let file = File::open(path).map_err(|e| fail(&e))?;
     let length = file.metadata().map_err(|e| fail(&e))?.len();
     let mut builder = Decoder::builder()
@@ -22,7 +25,12 @@ pub(crate) fn decode(path: &Path) -> Result<Pcm, String> {
     if let Some(extension) = path.extension().and_then(|e| e.to_str()) {
         builder = builder.with_hint(extension);
     }
-    let decoder = builder.build().map_err(|e| fail(&e))?;
+    builder.build().map_err(|e| fail(&e))
+}
+
+/// Decodes the whole file.
+pub(crate) fn decode(path: &Path) -> Result<Pcm, String> {
+    let decoder = decoder(path)?;
     let channels = decoder.channels().get();
     let rate = decoder.sample_rate().get();
     let samples: Vec<f32> = decoder.collect();
@@ -34,6 +42,14 @@ pub(crate) fn decode(path: &Path) -> Result<Pcm, String> {
         rate,
         samples: Arc::from(samples),
     })
+}
+
+/// In seconds. The header of the file gives it, or else a full decode.
+pub(crate) fn duration(path: &Path) -> Result<f64, String> {
+    match decoder(path)?.total_duration() {
+        Some(duration) if !duration.is_zero() => Ok(duration.as_secs_f64()),
+        _ => decode(path).map(|pcm| pcm.duration()),
+    }
 }
 
 #[cfg(test)]
@@ -75,6 +91,7 @@ mod tests {
         assert_eq!((pcm.channels, pcm.rate), (2, 8000));
         assert!((pcm.duration() - 1.0).abs() < 1e-3);
         assert!((pcm.samples.first().copied().unwrap() - 0.5).abs() < 1e-3);
+        assert!((duration(&path).unwrap() - 1.0).abs() < 1e-3);
         std::fs::write(dir.join("noise.m4a"), b"not audio").unwrap();
         assert!(decode(&dir.join("noise.m4a")).is_err());
         std::fs::remove_dir_all(&dir).unwrap();

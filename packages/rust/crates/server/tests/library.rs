@@ -7,7 +7,7 @@ mod support;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use serde_json::{Value, json};
-use support::{Part, app, call, folder, import, multipart, music, raw};
+use support::{Part, app, call, folder, import, multipart, music, raw, wav};
 
 #[tokio::test]
 async fn an_import_writes_the_track_its_music_and_its_scenes() {
@@ -73,6 +73,28 @@ async fn an_import_that_is_not_valid_leaves_nothing() {
     }
     let tracks = dir.join("Govee Studio/tracks");
     assert_eq!(std::fs::read_dir(&tracks).unwrap().count(), 0);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
+async fn an_audio_file_alone_is_a_track_with_no_music_data() {
+    let dir = folder("library-audio-alone");
+    let app = app(&dir);
+    let audio = wav();
+    let (status, body) = raw(&app, multipart(&[("audio", Some("Rain.wav"), &audio)])).await;
+    assert_eq!(
+        status,
+        StatusCode::CREATED,
+        "{}",
+        String::from_utf8_lossy(&body)
+    );
+    let (_, listed) = call(&app, "GET", "/api/library", "").await;
+    assert_eq!(listed["tracks"][0]["id"], "rain");
+    assert!((listed["tracks"][0]["duration"].as_f64().unwrap() - 1.0).abs() < 1e-3);
+    let (status, _) = call(&app, "GET", "/api/library/tracks/rain/music", "").await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, _) = raw(&app, multipart(&[("audio", Some("a.mp3"), b"x")])).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

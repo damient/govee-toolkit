@@ -38,7 +38,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   MPL-2.0), and drives the lights of the room
   over `lan`. `/api/events` sends `player` after each change of state.
   `POST /api/player/load` without `scene` plays the track alone: the audio,
-  with no light.
+  with no light. `"repeat": true` starts a track alone again at its end.
+- `/api/basic-scenes` keeps the basic scenes of Studio in
+  `basic-scenes.json`: the state of some lights, an optional track,
+  `repeat` and `favorite`. `/api/events` sends `changed` with `basic-scenes`.
+- `POST /api/library/tracks` takes an audio file without `music`. The
+  server reads the duration from the audio, and the track plays alone.
 - `GET /api/stages/{room}/pixels`: the pixels of a room.
 - `/api/devices` and `/api/scan` give the `category` of a listed model, for
   example `LED Bulbs`, and `null` for a model that has a device file.

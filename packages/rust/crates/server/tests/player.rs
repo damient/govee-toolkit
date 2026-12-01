@@ -7,23 +7,7 @@ mod support;
 
 use axum::http::StatusCode;
 use serde_json::json;
-use support::{app, call, folder, multipart, music, raw};
-
-/// One second of silence: a WAV of 8000 frames, mono, 16 bits.
-fn wav() -> Vec<u8> {
-    let data = vec![0_u8; 16000];
-    let mut out = Vec::new();
-    out.extend_from_slice(b"RIFF");
-    out.extend_from_slice(&u32::try_from(36 + data.len()).unwrap().to_le_bytes());
-    out.extend_from_slice(b"WAVEfmt ");
-    for word in [16_u32, 0x0001_0001, 8000, 16000, 0x0010_0002] {
-        out.extend_from_slice(&word.to_le_bytes());
-    }
-    out.extend_from_slice(b"data");
-    out.extend_from_slice(&u32::try_from(data.len()).unwrap().to_le_bytes());
-    out.extend(data);
-    out
-}
+use support::{app, call, folder, multipart, music, raw, wav};
 
 #[tokio::test]
 async fn a_scene_loads_seeks_and_stops_without_playing() {
@@ -33,7 +17,8 @@ async fn a_scene_loads_seeks_and_stops_without_playing() {
     assert_eq!(
         state,
         json!({ "state": "empty", "t": 0.0, "duration": null, "track": null, "scene": null,
-            "room": null, "output": { "lights": true, "audio": true }, "faults": [] })
+            "room": null, "repeat": false, "output": { "lights": true, "audio": true },
+            "faults": [] })
     );
 
     let rooms = json!({ "rooms": [{ "name": "Living", "devices": ["AA:BB"] }] });

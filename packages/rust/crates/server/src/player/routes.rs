@@ -1,6 +1,5 @@
 //! The routes of `/api/player`.
 
-use std::fs;
 use std::sync::{Arc, Arc as Shared};
 
 use axum::extract::{DefaultBodyLimit, State};
@@ -14,7 +13,7 @@ use super::engine::{Audio, Load, Refusal, Session};
 use super::lights::plans;
 use super::{Loaded, OutputChange, Player, Refused};
 use crate::events::client;
-use crate::library::tracks::music_of;
+use crate::library::tracks::{music_of, read_music};
 use crate::library::{Failure, Library, SCENE_MAX, blocking};
 use crate::stage::{RoomPixels, Scene};
 use crate::{facts, refuse, rooms, stages};
@@ -47,13 +46,17 @@ struct LoadBody {
     /// Without a scene, the track plays alone.
     #[serde(default)]
     scene: Option<String>,
+    /// The track starts again at its end. A track alone only: a scene
+    /// plays once.
+    #[serde(default)]
+    repeat: bool,
 }
 
 fn read(sources: &Sources, id: &str, scene: &str) -> Result<Load, Failure> {
     let library = &sources.library;
     let (dir, track) = library.track(id)?;
     let scene = library.scene(id, scene)?;
-    let music = music_of(&fs::read(dir.join("music.json"))?).map_err(Failure::Invalid)?;
+    let music = music_of(&read_music(&dir)?).map_err(Failure::Invalid)?;
     let devices = sources.rooms.get().devices(&scene.room).unwrap_or_default();
     let stage = sources
         .stages
@@ -96,15 +99,22 @@ fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> 
             track: body.track,
             scene: None,
             room: None,
+            repeat: body.repeat,
         };
         return Ok((engine.listen(audio), loaded));
     };
+    if body.repeat {
+        return Err(Failure::Invalid(
+            "a scene plays once: `repeat` takes a track alone".to_owned(),
+        ));
+    }
     let load = read(sources, &body.track, &scene)?;
     let room = load.scene.room.clone();
     let loaded = Loaded {
         track: body.track,
         scene: Some(scene),
         room: Some(room),
+        repeat: false,
     };
     Ok((engine.load(load), loaded))
 }
