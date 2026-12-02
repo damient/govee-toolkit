@@ -4,6 +4,7 @@ import { keys, tool } from "./keys.ts";
 import { REDO, UNDO } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../setup/room.ts";
+import { layoutShortcuts, shortcutsButton } from "../shortcuts.ts";
 import { install } from "./input.ts";
 import { isoCanvas } from "./canvas.ts";
 import { normalize } from "./lamp.ts";
@@ -77,6 +78,7 @@ export function layout(host: HTMLElement, stage: Stage, devices: Fixture[], sign
   host.append(root);
   const view = isoCanvas(area, signal);
   const toolbar = bar(view.rotate, view.fit);
+  toolbar.append(element("span", "stage-sep"), shortcutsButton(layoutShortcuts, signal));
   const save = saver(signal, saved);
   const panel = (): void => {
     refresh(side);

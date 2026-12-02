@@ -1,12 +1,14 @@
 // The rows of the timeline: one clip per layer. Drag a clip to move it, drag
 // an edge to resize it, click the empty part of a row to add an empty clip.
-// Clips can overlap: the row shows them on levels.
+// Alt and a drag moves a copy. Clips can overlap: the row shows them on levels.
 
 import { MIN_S, clamp, round, stack, touching } from "./fit.ts";
+import { type Near, magnet, marks, snapStart } from "./snap.ts";
 import { type Editor, span } from "./edit.ts";
 import type { Layer } from "../../../core/stage.ts";
 import { element } from "../../../core/dom.ts";
 import { hue } from "../layout/model.ts";
+import { rowLabel } from "./rows.ts";
 import { t } from "../../../core/i18n.ts";
 
 const EDGE_PX = 6;
@@ -20,6 +22,8 @@ const PAD_PX = 5;
 export interface Scale {
   /** Pixels per second. */
   pps: number;
+  /** The time of the playhead, in seconds. */
+  now: () => number;
 }
 
 /** A clip narrower than this has no padding and no name: the padding would make it wider than its time. */
@@ -53,6 +57,25 @@ function slide(layer: Layer, start: number, len: number, editor: Editor): void {
   layer.to = round(layer.from + len);
 }
 
+/** A copy of `layer` stays at its place, with a new id: the drag moves `layer`. */
+function leaveCopy(node: HTMLElement, layer: Layer, editor: Editor): void {
+  const copy = structuredClone(layer);
+  copy.id = editor.newId();
+  editor.data.layers.push(copy);
+  const ghost = node.cloneNode(true);
+  if (ghost instanceof HTMLElement) {
+    ghost.dataset.layer = copy.id;
+    ghost.classList.remove("selected");
+    node.before(ghost);
+  }
+}
+
+/** The time of the edge or of the start of a drag at `at`. Cmd or Ctrl during the drag turns the magnet off. */
+function stick(near: Near, event: PointerEvent, at: number, len: number | null): number {
+  if (!magnet.on || event.metaKey || event.ctrlKey) return at;
+  return len === null ? (near(at) ?? at) : snapStart(near, at, len);
+}
+
 function drag(node: HTMLElement, layer: Layer, editor: Editor, scale: Scale): void {
   node.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
@@ -64,17 +87,20 @@ function drag(node: HTMLElement, layer: Layer, editor: Editor, scale: Scale): vo
     const [from, to] = span(layer, editor.duration);
     const pair = mode === "move" ? undefined : touching(editor, layer, mode);
     const pairNode = pair ? node.parentElement?.querySelector<HTMLElement>(`[data-layer="${CSS.escape(pair.id)}"]`) : null;
+    const near = marks(editor, pair ? [layer, pair] : [layer], scale.now(), scale.pps);
+    const copy = mode === "move" && event.altKey;
     const start = event.clientX;
     let moved = false;
     node.setPointerCapture(event.pointerId);
     const move = (next: PointerEvent): void => {
       const dt = (next.clientX - start) / scale.pps;
       if (!moved && Math.abs(next.clientX - start) < 3) return;
+      if (!moved && copy) leaveCopy(node, layer, editor);
       moved = true;
       if (mode === "move") {
-        slide(layer, from + dt, to - from, editor);
+        slide(layer, stick(near, next, from + dt, to - from), to - from, editor);
         moveRow(node, layer, next);
-      } else resize(layer, pair, mode, mode === "in" ? from + dt : to + dt, editor);
+      } else resize(layer, pair, mode, stick(near, next, mode === "in" ? from + dt : to + dt, null), editor);
       place(node, layer, editor, scale);
       if (pair && pairNode) place(pairNode, pair, editor, scale);
       editor.changed("move");
@@ -149,7 +175,7 @@ export function addRow(editor: Editor): void {
 /** One `[label, lane]` pair per row. */
 export function rows(editor: Editor, scale: Scale): [HTMLElement, HTMLElement][] {
   return editor.rows().map((row) => {
-    const label = element("div", "tl-label", row.label);
+    const label = rowLabel(editor, row);
     const lane = element("div", "tl-lane tl-clips");
     lane.dataset.row = row.id;
     const mine = editor.data.layers.filter((layer) => layer.row === row.id);

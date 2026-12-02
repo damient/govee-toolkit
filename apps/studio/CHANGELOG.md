@@ -9,6 +9,22 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- The timeline of a Stage scene has the keys of a video editor. Cmd or
+  Ctrl and S saves, C copies, X cuts, V pastes at the playhead, D
+  duplicates and B splits at the playhead. Alt and a drag moves a copy of a
+  clip. Esc deselects. The arrow keys move the playhead by one frame, by
+  one second with Shift, or to the previous or next edge of a clip or a
+  section. Home and End go to the start and the end. Cmd or Ctrl and = or -
+  zooms, and Shift and Z shows the whole scene.
+- A magnet holds a dragged clip on a beat, the start of a section, the edge
+  of another clip or the playhead. N or the magnet button turns it on or
+  off, and Cmd or Ctrl during the drag moves the clip free.
+- A double click on the name of a row of the timeline renames the row. A
+  drag of the name moves the row up or down.
+- A help button in the title of Stage, or the "?" key, shows the keyboard
+  shortcuts of the page.
+- Cmd or Ctrl and S saves the layout of a room in Stage.
+
 - The player bar shows the name of a scene that it did not know at its
   first read.
 - A Stage scene can play with no music: pick "No music" and a duration in

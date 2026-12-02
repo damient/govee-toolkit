@@ -2,93 +2,47 @@
 // each section of the music, then one row of clips per row of the scene.
 // A scene with no track has no sections and no audio.
 
+import { MAX_PX, audio, cell, row, ruler } from "./lanes.ts";
 import { type Scale, addRow, mark, rows } from "./clips.ts";
-import { type Clock, clockText, seekTo } from "./clock.ts";
+import { type Clock, seekTo } from "./clock.ts";
 import type { Editor } from "./edit.ts";
 import { PLUS, icon } from "../../../components/icon/icon.ts";
-import { tooltip } from "../../../components/tooltip/tooltip.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
-
-/** A canvas wider than this fails in some engines. */
-const MAX_PX = 30_000;
-const STEPS = [1, 2, 5, 10, 15, 30, 60, 120];
-const TICK_PX = 64;
-const AUDIO_PX = 48;
-
-function row(label: string | HTMLElement, lane: HTMLElement, className = ""): HTMLElement {
-  const node = element("div", `tl-row ${className}`);
-  const head = typeof label === "string" ? element("div", "tl-label", label) : label;
-  node.append(head, lane);
-  return node;
-}
-
-/** A label cell around `node`: the cell hides the playhead under it. */
-function cell(node: HTMLElement): HTMLElement {
-  const box = element("div", "tl-label");
-  box.append(node);
-  return box;
-}
-
-function ruler(editor: Editor, scale: Scale): HTMLElement {
-  const lane = element("div", "tl-lane tl-ruler");
-  const step = STEPS.find((s) => s * scale.pps >= TICK_PX) ?? 300;
-  for (let s = 0; s <= editor.duration; s += step) {
-    const tick = element("span", "tl-tick", clockText(s));
-    tick.style.left = `${s * scale.pps}px`;
-    lane.append(tick);
-  }
-  return lane;
-}
-
-/** The highest `rms` value under each column of pixels, and a mark at the start of each section. */
-function audio(editor: Editor, scale: Scale, color: string): HTMLElement {
-  const lane = element("div", "tl-lane tl-audio");
-  const canvas = element("canvas", "tl-wave");
-  const width = Math.min(MAX_PX, Math.ceil(editor.duration * scale.pps));
-  canvas.width = width;
-  canvas.height = AUDIO_PX;
-  const ctx = canvas.getContext("2d");
-  const { rms, fps } = editor.music;
-  if (ctx && rms.length > 0) {
-    ctx.fillStyle = color;
-    for (let x = 0; x < width; x += 1) {
-      const a = Math.floor((x / scale.pps) * fps);
-      const b = Math.max(a + 1, Math.floor(((x + 1) / scale.pps) * fps));
-      let peak = 0;
-      for (let i = a; i < b && i < rms.length; i += 1) peak = Math.max(peak, rms[i] ?? 0);
-      const h = (peak / 255) * AUDIO_PX;
-      ctx.fillRect(x, (AUDIO_PX - h) / 2, 1, Math.max(1, h));
-    }
-  }
-  lane.append(canvas);
-  for (const section of editor.music.sections) {
-    const flag = element("span", "tl-section");
-    flag.style.left = `${section.start * scale.pps}px`;
-    tooltip(flag, `${clockText(section.start)} - ${section.label}`);
-    lane.append(flag);
-  }
-  return lane;
-}
 
 export interface Timeline {
   root: HTMLElement;
   /** Move the playhead to `at` seconds. `follow` scrolls to keep it in view. */
   playhead: (at: number, follow: boolean) => void;
+  /** The time of the playhead, in seconds. A jump that waits for the player counts. */
+  time: () => number;
+  /** Move the playhead to `at` seconds, and the player after the last jump of a quick series. */
+  jump: (at: number) => void;
+  /** Multiply the zoom by `factor`, about the playhead. */
+  zoom: (factor: number) => void;
+  /** The whole scene in the width of the view. */
+  fitAll: () => void;
 }
 
 const GUTTER = 120;
+/** A key held down repeats the jump: the player seeks once, this long after the last one. */
+const JUMP_MS = 150;
 
 class Line {
   readonly root = element("section", "stage-timeline");
   private readonly scroll = element("div", "tl-scroll");
   private readonly content = element("div", "tl-content");
   private readonly head = element("div", "tl-playhead");
-  private readonly scale: Scale = { pps: 0 };
+  private readonly scale: Scale = {
+    pps: 0,
+    now: () => this.time(),
+  };
   private readonly editor: Editor;
   private readonly clock: Clock;
-  /** The pointer holds the playhead: the clock does not move it. */
+  /** The pointer or a jump holds the playhead: the clock does not move it. */
   dragging = false;
+  private pending: number | null = null;
+  private timer = 0;
 
   constructor(editor: Editor, clock: Clock) {
     this.editor = editor;
@@ -141,6 +95,54 @@ class Line {
     if (x < scroll.scrollLeft + GUTTER || x > scroll.scrollLeft + scroll.clientWidth - 40) scroll.scrollLeft = Math.max(0, x - GUTTER - 40);
   }
 
+  time(): number {
+    if (this.pending !== null) return this.pending;
+    return this.clock.holds(this.editor) ? this.clock.now() : 0;
+  }
+
+  jump(at: number): void {
+    const target = Math.max(0, Math.min(this.editor.duration, at));
+    this.pending = target;
+    this.dragging = true;
+    this.playhead(target, true);
+    clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => {
+      void seekTo(this.clock, this.editor, target).finally(() => {
+        if (this.pending !== target) return;
+        this.pending = null;
+        this.dragging = false;
+      });
+    }, JUMP_MS);
+  }
+
+  /** Forget a jump that waits for the player. */
+  cancel(): void {
+    clearTimeout(this.timer);
+    this.pending = null;
+  }
+
+  /** Draw at `pps`, with the time `at` at `offset` pixels from the left of the lanes. */
+  private zoomTo(pps: number, at: number, offset: number): void {
+    this.scale.pps = Math.max(2, Math.min(this.most, pps));
+    this.draw();
+    this.scroll.scrollLeft = at * this.scale.pps - offset;
+  }
+
+  /** The playhead keeps its place in the view, or comes to the middle when it is out of view. */
+  zoom(factor: number): void {
+    const at = this.time();
+    const room = this.scroll.clientWidth - GUTTER;
+    let offset = at * this.scale.pps - this.scroll.scrollLeft;
+    if (offset < 0 || offset > room) offset = room / 2;
+    this.zoomTo(this.scale.pps * factor, at, offset);
+  }
+
+  fitAll(): void {
+    this.fit();
+    this.draw();
+    this.scroll.scrollLeft = 0;
+  }
+
   /** The time under the pointer, in the song. */
   private timeAt(clientX: number): number {
     const at = (clientX - this.content.getBoundingClientRect().left - GUTTER) / this.scale.pps;
@@ -157,6 +159,7 @@ class Line {
       const target = event.target.closest<HTMLElement>(".tl-playhead, .tl-ruler, .tl-audio");
       if (target === null) return;
       event.preventDefault();
+      this.cancel();
       target.setPointerCapture(event.pointerId);
       this.dragging = true;
       document.body.classList.add("tl-scrubbing");
@@ -186,10 +189,7 @@ class Line {
       if (event.target instanceof Element && event.target.closest(".tl-label") !== null) return;
       event.preventDefault();
       const x = event.clientX - scroll.getBoundingClientRect().left + scroll.scrollLeft - GUTTER;
-      const at = x / this.scale.pps;
-      this.scale.pps = Math.max(2, Math.min(this.most, this.scale.pps * Math.exp(-event.deltaY * 0.002)));
-      this.draw();
-      scroll.scrollLeft = at * this.scale.pps - (x - scroll.scrollLeft);
+      this.zoomTo(this.scale.pps * Math.exp(-event.deltaY * 0.002), x / this.scale.pps, x - scroll.scrollLeft);
     }, { signal, passive: false });
   }
 
@@ -223,11 +223,24 @@ export function timeline(editor: Editor, clock: Clock, signal: AbortSignal): Tim
       line.draw();
     } else if ((change === "layers" || change === "rows") && line.ready) line.draw();
   });
-  signal.addEventListener("abort", off);
+  signal.addEventListener("abort", () => {
+    off();
+    line.cancel();
+  });
   return {
     root: line.root,
     playhead: (at, follow) => {
       if (!line.dragging) line.playhead(at, follow);
+    },
+    time: () => line.time(),
+    jump: (at) => {
+      line.jump(at);
+    },
+    zoom: (factor) => {
+      line.zoom(factor);
+    },
+    fitAll: () => {
+      line.fitAll();
     },
   };
 }

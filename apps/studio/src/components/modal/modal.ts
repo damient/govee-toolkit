@@ -19,6 +19,8 @@ export interface Modal<T> {
   ready?: () => boolean;
   /** The first action is the answer to Esc. */
   actions: readonly [Action<T>, ...Action<T>[]];
+  /** A click outside the modal answers as Esc. Keep it off where a stray click loses an input. */
+  outside?: boolean;
 }
 
 function mark(path: string): HTMLElement {
@@ -78,6 +80,14 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
     };
     modal.content?.addEventListener("change", check);
     check();
+    if (modal.outside === true) {
+      // A click on the backdrop targets the dialog: the box of the dialog tells it from a click on its padding.
+      dialog.addEventListener("click", (event) => {
+        const box = dialog.getBoundingClientRect();
+        const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (event.target === dialog && !inside) close(modal.actions[0].value);
+      });
+    }
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       close(modal.actions[0].value);

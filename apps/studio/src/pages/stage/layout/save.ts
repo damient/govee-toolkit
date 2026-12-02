@@ -24,7 +24,7 @@ export function confirmLeave(body = t("stage.leave.body")): Promise<boolean> {
   });
 }
 
-/** The Save button of the layout. A change stays on the page until a click on it, and a leave asks first. */
+/** The Save button of the layout, also on Cmd or Ctrl and S. A change stays on the page until a save, and a leave asks first. */
 export function saver(signal: AbortSignal, saved: (stage: Stage) => void): Saver {
   let change = 0;
   let stored = 0;
@@ -49,6 +49,15 @@ export function saver(signal: AbortSignal, saved: (stage: Stage) => void): Saver
       })
       .finally(update);
   });
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      if (!button.disabled) button.click();
+    },
+    { signal },
+  );
   guard(() => (dirty() ? confirmLeave() : Promise.resolve(true)), signal);
   addEventListener(
     "beforeunload",

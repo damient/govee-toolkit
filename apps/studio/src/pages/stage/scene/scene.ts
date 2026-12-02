@@ -1,18 +1,18 @@
 // The live editor: the lit view, the inspector and the timeline of one scene of the room.
 
-import { Clock, prepare, stopOnLeave, toggle } from "./clock.ts";
+import { Clock, prepare, stopOnLeave } from "./clock.ts";
 import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
 import type { Pick } from "../paths.ts";
 import { type Lit, litView } from "./view.ts";
 import { Editor } from "./edit.ts";
 import { alert } from "../../../components/alert/alert.ts";
-import { element, typing } from "../../../core/dom.ts";
+import { element } from "../../../core/dom.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { inspector } from "./inspector.ts";
 import { loading } from "../../../components/loading/loading.ts";
 import { normalize } from "../layout/lamp.ts";
 import { open as openRoom } from "../layout/model.ts";
-import { remove } from "./clips.ts";
+import { sceneKeys } from "./keys.ts";
 import { sceneTools } from "./save.ts";
 import { split } from "./split.ts";
 import { t } from "../../../core/i18n.ts";
@@ -45,16 +45,7 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
   const off = editor.on(draw);
   draw();
   signal.addEventListener("abort", off);
-  // On `document`: the listener of the player bar on `window` runs after it, and skips a prevented Space.
-  document.addEventListener("keydown", (event) => {
-    if (typing(event)) return;
-    if (event.key === " ") {
-      event.preventDefault();
-      void toggle(clock, editor);
-    } else if (event.key === "Delete" || event.key === "Backspace") {
-      remove(editor);
-    }
-  }, { signal });
+  sceneKeys(editor, clock, line, signal);
   let frame = 0;
   const loop = (): void => {
     line.playhead(clock.holds(editor) ? clock.now() : 0, clock.state === "playing");
