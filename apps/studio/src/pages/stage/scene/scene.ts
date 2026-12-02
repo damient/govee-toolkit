@@ -1,9 +1,9 @@
 // The live editor: the lit view, the inspector and the timeline of one scene of the room.
 
-import { Clock, prepare, reload as reloadPlayer, stopOnLeave, toggle } from "./clock.ts";
+import { Clock, prepare, stopOnLeave, toggle } from "./clock.ts";
 import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
-import { type Pick, hasScenes, scenePicker } from "./picker.ts";
-import { litView } from "./view.ts";
+import type { Pick } from "../paths.ts";
+import { type Lit, litView } from "./view.ts";
 import { Editor } from "./edit.ts";
 import { alert } from "../../../components/alert/alert.ts";
 import { element, typing } from "../../../core/dom.ts";
@@ -13,6 +13,8 @@ import { loading } from "../../../components/loading/loading.ts";
 import { normalize } from "../layout/lamp.ts";
 import { open as openRoom } from "../layout/model.ts";
 import { remove } from "./clips.ts";
+import { sceneTools } from "./save.ts";
+import { split } from "./split.ts";
 import { t } from "../../../core/i18n.ts";
 import { timeline } from "./timeline.ts";
 
@@ -20,17 +22,15 @@ export interface SceneContext {
   stage: Stage;
   devices: Fixture[];
   library: Library;
-  /** The scene to open first: a deep link, or the last one of the room. */
-  pick: Pick | null;
-  /** Each scene that opens, for the address of the page. */
-  opened: (pick: Pick | null) => void;
+  /** The scene to edit. */
+  pick: Pick;
   /** The `faults` of each player state. */
   faults: (faults: unknown[]) => void;
-  /** The place of the scene picker, in the title of the page. */
-  picker: HTMLElement;
+  /** The place of undo, redo and Save, in the title of the page. */
+  tools: HTMLElement;
 }
 
-/** The parts of one open scene. They go when another scene opens. */
+/** The parts of the open scene. */
 function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bottom: HTMLElement }, devices: Fixture[], signal: AbortSignal): void {
   const line = timeline(editor, clock, signal);
   slots.bottom.replaceChildren(line.root);
@@ -42,15 +42,9 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
   const draw = (): void => {
     inspector(slots.side, editor, choices);
   };
-  const off = editor.on((change) => {
-    if (change === "duration") void reloadPlayer(clock, editor);
-    draw();
-  });
+  const off = editor.on(draw);
   draw();
-  signal.addEventListener("abort", () => {
-    off();
-    editor.flush();
-  });
+  signal.addEventListener("abort", off);
   // On `document`: the listener of the player bar on `window` runs after it, and skips a prevented Space.
   document.addEventListener("keydown", (event) => {
     if (typing(event)) return;
@@ -92,7 +86,7 @@ async function openScene(pick: Pick, ctx: SceneContext, clock: Clock): Promise<E
 }
 
 /** The view of the room, lit by the preview of the player, which also moves the clock. */
-function lights(center: HTMLElement, ctx: SceneContext, clock: Clock, signal: AbortSignal): void {
+function lights(center: HTMLElement, ctx: SceneContext, clock: Clock, signal: AbortSignal): Lit {
   const lit = litView(center, signal);
   const room = ctx.stage.room;
   pixels(room)
@@ -105,12 +99,7 @@ function lights(center: HTMLElement, ctx: SceneContext, clock: Clock, signal: Ab
     ctx.faults(next.faults);
   };
   preview({ frame: lit.frame, state }, signal);
-}
-
-function known(shelf: Library, pick: Pick | null): pick is Pick {
-  if (pick === null) return false;
-  if (pick.track === null) return shelf.scenes.some((s) => s.id === pick.scene);
-  return shelf.tracks.some((track) => track.id === pick.track && track.scenes.some((s) => s.id === pick.scene));
+  return lit;
 }
 
 export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSignal): void {
@@ -119,42 +108,19 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
   const center = element("div", "stage-area");
   const side = element("aside", "stage-side");
   const bottom = element("div", "stage-bottom");
-  root.append(center, side, bottom);
-  host.append(root);
   const clock = new Clock();
-  let current: Pick | null = null;
-  let shown = new AbortController();
-  signal.addEventListener("abort", () => {
-    shown.abort();
-  });
-
-  const list = (): void => {
-    ctx.picker.replaceChildren(scenePicker(ctx.library, ctx.stage.room, current, (pick) => void show(pick)));
-  };
-  const show = async (pick: Pick | null): Promise<void> => {
-    shown.abort();
-    shown = new AbortController();
-    const mine = shown.signal;
-    current = pick;
-    ctx.opened(pick);
-    list();
-    side.replaceChildren();
-    if (!pick) {
-      const hint = hasScenes(ctx.library, ctx.stage.room) ? "stage.scene.pick" : "stage.scenes.none";
-      bottom.replaceChildren(element("p", "stage-quiet stage-pick", t(hint)));
-      return;
-    }
-    bottom.replaceChildren(loading({ block: true }));
-    try {
-      const editor = await openScene(pick, ctx, clock);
-      if (mine.aborted) return;
-      mountScene(editor, clock, { side, bottom }, ctx.devices, mine);
-    } catch (error) {
-      if (!mine.aborted) bottom.replaceChildren(alert({ tone: "error", title: t("stage.scene.failed"), failure: error }));
-    }
-  };
-
-  lights(center, ctx, clock, signal);
+  const lit = lights(center, ctx, clock, signal);
+  root.append(center, side, split(root, lit.fit, signal), bottom);
+  host.append(root);
   stopOnLeave(clock, signal);
-  void show(known(ctx.library, ctx.pick) ? ctx.pick : null);
+  bottom.append(loading({ block: true }));
+  openScene(ctx.pick, ctx, clock)
+    .then((editor) => {
+      if (signal.aborted) return;
+      sceneTools(ctx.tools, editor, clock, signal);
+      mountScene(editor, clock, { side, bottom }, ctx.devices, signal);
+    })
+    .catch((error: unknown) => {
+      if (!signal.aborted) bottom.replaceChildren(alert({ tone: "error", title: t("stage.scene.failed"), failure: error }));
+    });
 }

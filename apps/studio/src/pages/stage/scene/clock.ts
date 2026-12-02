@@ -55,17 +55,18 @@ function answer(clock: Clock, state: PlayerState | null, implied: Partial<Player
   clock.move(implied.t ?? clock.now());
 }
 
+/** A load reads the file: the changes that are not saved go to the player again after it. */
 async function loadIn(clock: Clock, editor: Editor): Promise<void> {
   answer(clock, await load(editor.trackId, editor.id), { state: "stopped", track: editor.trackId, scene: editor.id, t: 0 });
+  await editor.resend();
 }
 
-/** Write the scene and load it again: the player takes a new duration at a load. */
+/** Load the scene again: the player takes a new duration at a load, from the file. */
 export async function reload(clock: Clock, editor: Editor): Promise<void> {
   try {
-    await editor.write();
     if (clock.holds(editor)) await loadIn(clock, editor);
   } catch (error) {
-    faultToast(error, t("stage.scene.save.failed"));
+    faultToast(error, t("stage.play.failed"));
   }
 }
 

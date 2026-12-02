@@ -1,18 +1,20 @@
 // The rows of the timeline: one clip per layer. Drag a clip to move it, drag
-// an edge to resize it, double-click a row to add one.
+// an edge to resize it, click the empty part of a row to add an empty clip.
+// Clips can overlap: the row shows them on levels.
 
+import { MIN_S, clamp, round, stack, touching } from "./fit.ts";
 import { type Editor, span } from "./edit.ts";
 import type { Layer } from "../../../core/stage.ts";
 import { element } from "../../../core/dom.ts";
 import { hue } from "../layout/model.ts";
 import { t } from "../../../core/i18n.ts";
-import { toast } from "../../../components/toast/toast.ts";
 
 const EDGE_PX = 6;
-const MIN_S = 0.1;
 const NEW_S = 4;
-
-const round = (v: number): number => Math.round(v * 100) / 100;
+/** The height of a clip and the space under it. `.tl-clip` in `stage.css` has the same height. */
+const CLIP_PX = 30;
+const LEVEL_PX = 34;
+const PAD_PX = 5;
 
 /** The geometry that the timeline gives the rows. */
 export interface Scale {
@@ -20,13 +22,36 @@ export interface Scale {
   pps: number;
 }
 
+/** A clip narrower than this has no padding and no name: the padding would make it wider than its time. */
+const NARROW_PX = 24;
+
 function place(node: HTMLElement, layer: Layer, editor: Editor, scale: Scale): void {
   const [from, to] = span(layer, editor.duration);
+  const width = Math.max(2, (to - from) * scale.pps);
   node.style.left = `${from * scale.pps}px`;
-  node.style.width = `${Math.max(2, (to - from) * scale.pps)}px`;
+  node.style.width = `${width}px`;
+  node.classList.toggle("narrow", width < NARROW_PX);
 }
 
 type Mode = "move" | "in" | "out";
+
+/** The edge between two clips that touch moves both of them. */
+function resize(layer: Layer, pair: Layer | undefined, mode: "in" | "out", at: number, editor: Editor): void {
+  const d = editor.duration;
+  const [from, to] = span(layer, d);
+  if (mode === "in") {
+    layer.from = round(clamp(at, pair ? span(pair, d)[0] + MIN_S : 0, to - MIN_S));
+    if (pair) pair.to = layer.from;
+  } else {
+    layer.to = round(clamp(at, from + MIN_S, pair ? span(pair, d)[1] - MIN_S : d));
+    if (pair) pair.from = layer.to;
+  }
+}
+
+function slide(layer: Layer, start: number, len: number, editor: Editor): void {
+  layer.from = round(clamp(start, 0, editor.duration - len));
+  layer.to = round(layer.from + len);
+}
 
 function drag(node: HTMLElement, layer: Layer, editor: Editor, scale: Scale): void {
   node.addEventListener("pointerdown", (event) => {
@@ -37,6 +62,8 @@ function drag(node: HTMLElement, layer: Layer, editor: Editor, scale: Scale): vo
     const x = event.clientX - box.left;
     const mode: Mode = x < EDGE_PX ? "in" : x > box.width - EDGE_PX ? "out" : "move";
     const [from, to] = span(layer, editor.duration);
+    const pair = mode === "move" ? undefined : touching(editor, layer, mode);
+    const pairNode = pair ? node.parentElement?.querySelector<HTMLElement>(`[data-layer="${CSS.escape(pair.id)}"]`) : null;
     const start = event.clientX;
     let moved = false;
     node.setPointerCapture(event.pointerId);
@@ -44,22 +71,19 @@ function drag(node: HTMLElement, layer: Layer, editor: Editor, scale: Scale): vo
       const dt = (next.clientX - start) / scale.pps;
       if (!moved && Math.abs(next.clientX - start) < 3) return;
       moved = true;
-      if (mode === "in") layer.from = round(Math.max(0, Math.min(to - MIN_S, from + dt)));
-      else if (mode === "out") layer.to = round(Math.min(editor.duration, Math.max(from + MIN_S, to + dt)));
-      else {
-        const shift = Math.max(-from, Math.min(editor.duration - to, dt));
-        layer.from = round(from + shift);
-        layer.to = round(to + shift);
+      if (mode === "move") {
+        slide(layer, from + dt, to - from, editor);
         moveRow(node, layer, next);
-      }
+      } else resize(layer, pair, mode, mode === "in" ? from + dt : to + dt, editor);
       place(node, layer, editor, scale);
+      if (pair && pairNode) place(pairNode, pair, editor, scale);
       editor.changed("move");
     };
     const end = (): void => {
       node.removeEventListener("pointermove", move);
       node.removeEventListener("pointerup", end);
       node.removeEventListener("pointercancel", end);
-      if (moved) editor.emit("layers");
+      if (moved) editor.changed("layers");
     };
     node.addEventListener("pointermove", move);
     node.addEventListener("pointerup", end);
@@ -77,28 +101,27 @@ function moveRow(node: HTMLElement, layer: Layer, event: PointerEvent): void {
 
 function clip(layer: Layer, editor: Editor, scale: Scale): HTMLElement {
   const effect = editor.effect(layer.effect);
-  const node = element("div", "tl-clip", effect?.name ?? layer.effect);
+  const empty = layer.effect === "";
+  const node = element("div", "tl-clip", empty ? t("stage.effect.empty") : (effect?.name ?? layer.effect));
   node.dataset.layer = layer.id;
   node.style.setProperty("--clip", `hsl(${hue(layer.effect)} 70% 42%)`);
-  if (!effect) {
+  if (empty) node.classList.add("empty");
+  else if (!effect) {
     node.classList.add("missing");
     node.title = t("stage.effect.missing");
   }
+  // The grips show the resize cursor. The drag reads the place of the press, not the grip.
+  node.append(element("span", "tl-grip in"), element("span", "tl-grip out"));
   node.classList.toggle("selected", editor.selected === layer.id);
   place(node, layer, editor, scale);
   drag(node, layer, editor, scale);
   return node;
 }
 
-/** A new layer of 4 s at `at` on `row`, with the first effect of the library. */
+/** A new layer of 4 s at `at` on `row`, with no effect. The inspector shows it, to pick the effect. */
 function add(editor: Editor, row: string, at: number): void {
-  const [first] = editor.effects();
-  if (!first) {
-    toast({ tone: "info", title: t("stage.effect.none") });
-    return;
-  }
   const from = round(Math.max(0, Math.min(editor.duration - MIN_S, at)));
-  const layer: Layer = { id: editor.newId(), row, effect: first[0], from, to: round(Math.min(editor.duration, from + NEW_S)) };
+  const layer: Layer = { id: editor.newId(), row, effect: "", from, to: round(Math.min(editor.duration, from + NEW_S)) };
   editor.data.rows ??= editor.rows();
   editor.data.layers.push(layer);
   editor.selected = layer.id;
@@ -129,11 +152,15 @@ export function rows(editor: Editor, scale: Scale): [HTMLElement, HTMLElement][]
     const label = element("div", "tl-label", row.label);
     const lane = element("div", "tl-lane tl-clips");
     lane.dataset.row = row.id;
-    for (const layer of editor.data.layers) if (layer.row === row.id) lane.append(clip(layer, editor, scale));
-    lane.addEventListener("pointerdown", (event) => {
-      if (event.target === lane) editor.select(null);
-    });
-    lane.addEventListener("dblclick", (event) => {
+    const mine = editor.data.layers.filter((layer) => layer.row === row.id);
+    const { level, levels } = stack(mine, editor.duration);
+    lane.style.minHeight = `${2 * PAD_PX + (levels - 1) * LEVEL_PX + CLIP_PX}px`;
+    for (const layer of mine) {
+      const node = clip(layer, editor, scale);
+      node.style.top = `${PAD_PX + (level.get(layer.id) ?? 0) * LEVEL_PX}px`;
+      lane.append(node);
+    }
+    lane.addEventListener("click", (event) => {
       if (event.target !== lane) return;
       add(editor, row.id, (event.clientX - lane.getBoundingClientRect().left) / scale.pps);
     });

@@ -93,12 +93,42 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - The player bar follows Play, Pause and a seek from the Stage page.
 - Stage: a bulb or a lamp in front of a strip draws in front of it.
+- In the timeline of Stage Live, the playhead stays hidden under the
+  names of the rows, on their borders too.
+- In the timeline of Stage Live, a short clip takes the width of its time.
+  It has no padding and no name, and it does not cover the next clip.
 - A page opened after Home shows at once. Home stops the reads of the
   lights that do not answer when it closes, and these reads held the
   connections of the browser for seconds.
 
 ### Changed
 
+- The timeline of Stage Live shows each part of the music as an orange
+  mark at the top of the audio row, in place of the Parts row. Hover a mark to
+  see the start time and the name of the part.
+- In the timeline of Stage Live, the wheel over the names of the rows
+  scrolls the rows. It zooms only over the lanes.
+- Stage Live saves a scene only on a click on Save, as the room editor
+  does. Undo and redo are beside it, also with Cmd or Ctrl and Z. The page
+  asks before it goes with changes that are not saved. An edit still
+  reaches the player at once.
+- In Stage Live, a click on the empty part of a row adds an empty clip and
+  opens it in the inspector, to pick its effect. The edges of every clip
+  show a grip to resize it.
+- The title of Stage Live gives the name of the scene and the name of the
+  room. The select of the scenes is gone: open a scene from Stage.
+- In Stage Live, drag the bar between the room and the timeline to change
+  their heights. A double click on it gives back the default heights. The
+  room fits the new height.
+- The audio row of the timeline is taller.
+- In Stage Live, clips that overlap on a row show on levels, one under the
+  other, and the row grows to hold them. The scrollbars of the timeline
+  stay on the screen.
+- In Stage Live, a drag of the edge between two clips that touch resizes
+  both clips.
+- In Stage Live, a bulb button before undo and redo switches the output to
+  the lights: a lit bulb sends the scene to the lights, a struck bulb keeps
+  the preview only. It takes the place of the options menu.
 - Stage Live: the inspector shows a text field for a `text` parameter,
   and a "None" choice for a parameter that can be unset.
 - Stage Live: the room view shows a dark room with its back walls, and each

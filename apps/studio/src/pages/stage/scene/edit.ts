@@ -2,13 +2,15 @@ import { type Effect, type Layer, type Library, type Music, type Row, type Scene
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
 
-const SAVE_MS = 400;
-const RETRY_MS = 1000;
+const HISTORY = 200;
 
-/** `move` is a drag in progress: the timeline moves the clip itself. `duration` changes the length of a scene with no track. */
-export type Change = "select" | "layers" | "rows" | "move" | "duration";
+/**
+ * `move` is a drag in progress: the timeline moves the clip itself, and the history waits for the end.
+ * `duration` changes the length of a scene with no track. `saved` follows a write of the file.
+ */
+export type Change = "select" | "layers" | "rows" | "move" | "duration" | "saved";
 
-/** The scene that the page edits. Each change goes to the player at once, and to the file 400 ms after the last one. */
+/** The scene that the page edits. Each change goes to the player at once. Only `write` changes the file. */
 export class Editor {
   /** `null` for a scene with no track. */
   readonly track: Track | null;
@@ -18,9 +20,16 @@ export class Editor {
   readonly library: Library;
   selected: string | null = null;
   private readonly listeners = new Set<(change: Change) => void>();
-  private timer: ReturnType<typeof setTimeout> | undefined;
   private sending = false;
   private again = false;
+  /** The scene as the file holds it. */
+  private stored: string;
+  /** The duration in the file: the player reads it at a load. */
+  storedDuration: number | undefined;
+  /** The scene at the last entry of the history. */
+  private last: string;
+  private readonly past: string[] = [];
+  private readonly future: string[] = [];
 
   constructor(track: Track | null, id: string, data: Scene, music: Music, library: Library) {
     this.track = track;
@@ -28,6 +37,9 @@ export class Editor {
     this.data = data;
     this.music = music;
     this.library = library;
+    this.stored = JSON.stringify(data);
+    this.storedDuration = data.duration;
+    this.last = this.stored;
   }
 
   get duration(): number {
@@ -37,6 +49,11 @@ export class Editor {
 
   get trackId(): string | null {
     return this.track?.id ?? null;
+  }
+
+  /** The page holds a change that the file does not. */
+  get dirty(): boolean {
+    return JSON.stringify(this.data) !== this.stored;
   }
 
   on(listener: (change: Change) => void): () => void {
@@ -88,24 +105,48 @@ export class Editor {
 
   /** Call after each edit of `data`. */
   changed(change: Change = "layers"): void {
+    if (change !== "move") this.commit();
     this.emit(change);
     void this.live();
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.save(true), SAVE_MS);
   }
 
-  /** Write a change that waits. The page calls it when it goes. */
-  flush(): void {
-    if (this.timer === undefined) return;
-    clearTimeout(this.timer);
-    void this.save(false);
+  undo(): void {
+    this.step(this.past, this.future);
   }
 
-  /** Write the scene now. The player reads the file at the next load. */
+  redo(): void {
+    this.step(this.future, this.past);
+  }
+
+  /** Write the scene to its file. */
   async write(): Promise<void> {
-    clearTimeout(this.timer);
-    this.timer = undefined;
-    await saveScene(this.trackId, this.id, structuredClone(this.data));
+    const copy = structuredClone(this.data);
+    await saveScene(this.trackId, this.id, copy);
+    this.stored = JSON.stringify(copy);
+    this.storedDuration = copy.duration;
+    this.emit("saved");
+  }
+
+  private commit(): void {
+    const now = JSON.stringify(this.data);
+    if (now === this.last) return;
+    this.past.push(this.last);
+    if (this.past.length > HISTORY) this.past.shift();
+    this.future.length = 0;
+    this.last = now;
+  }
+
+  private step(from: string[], to: string[]): void {
+    const text = from.pop();
+    if (text === undefined) return;
+    to.push(this.last);
+    this.last = text;
+    const duration = this.data.duration;
+    for (const key of Object.keys(this.data)) Reflect.deleteProperty(this.data, key);
+    Object.assign(this.data, JSON.parse(text));
+    if (!this.layer()) this.selected = null;
+    this.emit(this.data.duration === duration ? "rows" : "duration");
+    void this.live();
   }
 
   /** One request at a time: the edits made during a request go in the next one. */
@@ -128,17 +169,9 @@ export class Editor {
     }
   }
 
-  private async save(retry: boolean): Promise<void> {
-    this.timer = undefined;
-    try {
-      await saveScene(this.trackId, this.id, structuredClone(this.data));
-    } catch (error) {
-      if (retry) {
-        this.timer = setTimeout(() => void this.save(false), RETRY_MS);
-        return;
-      }
-      faultToast(error, t("stage.scene.save.failed"));
-    }
+  /** Send the scene of the page to the player, after a load that read the file. */
+  async resend(): Promise<void> {
+    if (this.dirty) await liveScene(this.data);
   }
 }
 

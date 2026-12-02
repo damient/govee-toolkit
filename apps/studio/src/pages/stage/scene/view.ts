@@ -15,6 +15,8 @@ export interface Lit {
   frame: (frame: Frame) => void;
   /** The pixels of the room, in the order of the frames. */
   pixels: (list: Pixel[]) => void;
+  /** Fit the room to the view again. */
+  fit: () => void;
 }
 
 /** The outline of a dark pixel, so that a light that is off still shows. */
@@ -139,5 +141,6 @@ export function litView(host: HTMLElement, signal: AbortSignal): Lit {
       if (frame.rgb.length >= pixels.length * 3) rgb = frame.rgb;
       canvas.draw();
     },
+    fit: canvas.fit,
   };
 }

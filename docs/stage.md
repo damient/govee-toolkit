@@ -582,14 +582,20 @@ card renames the room. Each room has two pages:
   place". The tools, undo and redo are in the title row. The Save button
   writes the layout. A change stays on the page until a save, and the page
   asks before it goes with changes that are not saved.
-- **`/stage-live/<room>`**: the live editor. A select in the title picks a
-  scene of the room. The page shows the floor with the preview frames, the
-  inspector of the selected layer, and the timeline. The timeline shows a
-  ruler, the sections of the music, the level of the audio, and one row per
-  `rows` entry. A scene with no track shows no sections and no audio, and
-  the inspector gives its duration. A layer is a clip: drag it, drag its edges, add one, delete
-  one. Each edit goes to `PUT /player/scene` at once, and to the file 400 ms
-  after the last edit. When the page goes, or the tab closes, the scene
-  stops.
+- **`/stage-live/<room>?track=<track>&scene=<scene>`**: the live editor of
+  one scene. The title gives the names of the scene and of the room. The
+  page shows the floor with the preview frames, the inspector of the
+  selected layer, and the timeline. The timeline shows a ruler, the level
+  of the audio with a mark at the start of each section of the music (the
+  label shows on hover), and one row per `rows` entry. A scene with no
+  track shows no sections and no audio, and the inspector gives its
+  duration. A layer is a clip: drag it, drag its edges, delete it. Clips
+  that overlap on a row show on levels. The edge between two clips that
+  touch moves both clips. A click
+  on the empty part of a row adds a clip with no effect and selects it.
+  Each edit goes to `PUT /player/scene` at once. Undo, redo and the Save
+  button are in the title row. Only Save writes the file, and the page
+  asks before it goes with changes that are not saved. When the page goes,
+  or the tab closes, the scene stops.
 
 Stage needs a desktop screen. A phone can play a scene.

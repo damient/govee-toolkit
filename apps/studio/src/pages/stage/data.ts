@@ -1,14 +1,11 @@
 // What both pages of one stage read, and the parts of their titles.
 
-import { type Fixture, type Stage, fixtures, library, player, stages } from "../../core/stage.ts";
+import { type Fixture, type Stage, fixtures, library, stages } from "../../core/stage.ts";
 import { type Room, rooms } from "../../core/api.ts";
-import { CHECK } from "../../components/icon/icon.ts";
 import { alert } from "../../components/alert/alert.ts";
 import type { IndexData } from "./index.ts";
 import { element } from "../../core/dom.ts";
-import { follow, lightsOn, toggleLights } from "./output.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { menu } from "../../components/menu/menu.ts";
 import { notice } from "../../components/notice/notice.ts";
 import { t } from "../../core/i18n.ts";
 
@@ -28,14 +25,6 @@ export const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
   room.devices.map((id) => all.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null });
 
 export const stageOf = (data: Data, room: string): Stage => data.stages.get(room) ?? { room, size: [4, 3.5, 2.5], objects: [], lights: [] };
-
-export function options(): HTMLElement {
-  player().then(follow).catch(() => null);
-  return menu({
-    label: t("stage.options"),
-    items: [{ text: t("stage.output.lights"), icon: CHECK, checked: lightsOn, run: toggleLights }],
-  });
-}
 
 /** The notice of a Studio with no room. */
 function empty(root: HTMLElement): void {

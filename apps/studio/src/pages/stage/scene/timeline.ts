@@ -1,11 +1,12 @@
-// The timeline: the ruler, the sections of the music, the level of the
-// audio, then one row of clips per row of the scene. A scene with no track
-// has no sections and no audio.
+// The timeline: the ruler, the level of the audio with a mark at the start of
+// each section of the music, then one row of clips per row of the scene.
+// A scene with no track has no sections and no audio.
 
 import { type Scale, addRow, mark, rows } from "./clips.ts";
 import { type Clock, clockText, seekTo } from "./clock.ts";
 import type { Editor } from "./edit.ts";
 import { PLUS, icon } from "../../../components/icon/icon.ts";
+import { tooltip } from "../../../components/tooltip/tooltip.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -13,13 +14,20 @@ import { t } from "../../../core/i18n.ts";
 const MAX_PX = 30_000;
 const STEPS = [1, 2, 5, 10, 15, 30, 60, 120];
 const TICK_PX = 64;
-const AUDIO_PX = 32;
+const AUDIO_PX = 48;
 
 function row(label: string | HTMLElement, lane: HTMLElement, className = ""): HTMLElement {
   const node = element("div", `tl-row ${className}`);
   const head = typeof label === "string" ? element("div", "tl-label", label) : label;
   node.append(head, lane);
   return node;
+}
+
+/** A label cell around `node`: the cell hides the playhead under it. */
+function cell(node: HTMLElement): HTMLElement {
+  const box = element("div", "tl-label");
+  box.append(node);
+  return box;
 }
 
 function ruler(editor: Editor, scale: Scale): HTMLElement {
@@ -33,19 +41,7 @@ function ruler(editor: Editor, scale: Scale): HTMLElement {
   return lane;
 }
 
-function sections(editor: Editor, scale: Scale): HTMLElement {
-  const lane = element("div", "tl-lane tl-sections");
-  for (const section of editor.music.sections) {
-    const part = element("span", "tl-section", section.label);
-    part.title = `${section.label} ${clockText(section.start)}`;
-    part.style.left = `${section.start * scale.pps}px`;
-    part.style.width = `${Math.max(1, (section.end - section.start) * scale.pps)}px`;
-    lane.append(part);
-  }
-  return lane;
-}
-
-/** The highest `rms` value under each column of pixels. */
+/** The highest `rms` value under each column of pixels, and a mark at the start of each section. */
 function audio(editor: Editor, scale: Scale, color: string): HTMLElement {
   const lane = element("div", "tl-lane tl-audio");
   const canvas = element("canvas", "tl-wave");
@@ -66,6 +62,12 @@ function audio(editor: Editor, scale: Scale, color: string): HTMLElement {
     }
   }
   lane.append(canvas);
+  for (const section of editor.music.sections) {
+    const flag = element("span", "tl-section");
+    flag.style.left = `${section.start * scale.pps}px`;
+    tooltip(flag, `${clockText(section.start)} - ${section.label}`);
+    lane.append(flag);
+  }
   return lane;
 }
 
@@ -119,15 +121,12 @@ class Line {
     plus.addEventListener("click", () => {
       addRow(editor);
     });
-    const music = editor.track === null ? [] : [
-      row(t("stage.sections"), sections(editor, scale)),
-      row(t("stage.audio"), audio(editor, scale, wave)),
-    ];
+    const music = editor.track === null ? [] : [row(t("stage.audio"), audio(editor, scale, wave))];
     this.content.replaceChildren(
       row("", ruler(editor, scale), "tl-top"),
       ...music,
       ...rows(editor, scale).map(([label, lane]) => row(label, lane)),
-      row(plus, element("div", "tl-lane")),
+      row(cell(plus), element("div", "tl-lane")),
       this.head,
     );
     this.content.style.width = `${GUTTER + editor.duration * scale.pps}px`;
@@ -149,13 +148,13 @@ class Line {
   }
 
   /**
-   * A press on the playhead, the ruler, the sections or the audio drags the playhead.
+   * A press on the playhead, the ruler or the audio drags the playhead.
    * The player seeks once, on release: a seek per move would flood the server.
    */
   dragPlayhead(signal: AbortSignal): void {
     this.content.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || !(event.target instanceof Element)) return;
-      const target = event.target.closest<HTMLElement>(".tl-playhead, .tl-ruler, .tl-sections, .tl-audio");
+      const target = event.target.closest<HTMLElement>(".tl-playhead, .tl-ruler, .tl-audio");
       if (target === null) return;
       event.preventDefault();
       target.setPointerCapture(event.pointerId);
@@ -179,11 +178,12 @@ class Line {
     }, { signal });
   }
 
-  /** The wheel zooms about the pointer. A sideways swipe, or Shift and the wheel, scrolls. */
+  /** The wheel zooms about the pointer. Over the names of the rows, a sideways swipe, or Shift and the wheel, it scrolls. */
   zoomOnWheel(signal: AbortSignal): void {
     const { scroll } = this;
     scroll.addEventListener("wheel", (event) => {
       if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.target instanceof Element && event.target.closest(".tl-label") !== null) return;
       event.preventDefault();
       const x = event.clientX - scroll.getBoundingClientRect().left + scroll.scrollLeft - GUTTER;
       const at = x / this.scale.pps;

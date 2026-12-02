@@ -9,6 +9,7 @@ import { alert } from "../../../components/alert/alert.ts";
 import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../setup/room.ts";
 import { remove } from "./clips.ts";
+import { round } from "./fit.ts";
 import { t } from "../../../core/i18n.ts";
 
 const BLENDS = ["screen", "add", "max", "over"];
@@ -19,7 +20,6 @@ function field(name: string, input: HTMLElement): HTMLElement {
   return box;
 }
 
-const round = (v: number): number => Math.round(v * 100) / 100;
 
 function row(...nodes: HTMLElement[]): HTMLElement {
   const box = element("div", "stage-pair");
@@ -48,6 +48,7 @@ function timing(layer: Layer, editor: Editor, edit: () => void): HTMLElement[] {
 }
 
 function params(layer: Layer, editor: Editor, choices: Choices, edit: () => void): HTMLElement[] {
+  if (layer.effect === "") return editor.effects().length > 0 ? [] : [alert({ tone: "info", title: t("stage.effect.none") })];
   const effect = editor.effect(layer.effect);
   if (!effect) return [alert({ tone: "warning", title: t("stage.effect.missing") })];
   if (effect.params.length === 0) return [];
@@ -72,7 +73,7 @@ function params(layer: Layer, editor: Editor, choices: Choices, edit: () => void
 /** The seconds that a scene with no track accepts, as the server checks them. */
 export const DURATION = { min: 1, max: 86_400 };
 
-/** The duration of a scene with no track. The player takes it at the next load. */
+/** The duration of a scene with no track. The player takes it after a save. */
 function durationField(editor: Editor): HTMLElement {
   const input = element("input", "stage-input");
   input.type = "number";
@@ -85,7 +86,7 @@ function durationField(editor: Editor): HTMLElement {
     }
     editor.data.duration = v;
     input.blur();
-    editor.emit("duration");
+    editor.changed("duration");
   });
   return field(t("stage.scene.duration"), input);
 }
@@ -104,14 +105,15 @@ export function inspector(side: HTMLElement, editor: Editor, choices: Choices): 
     editor.changed("layers");
   };
   const head = element("div", "stage-inspector-head");
-  const title = element("h2", "stage-section-title", editor.effect(layer.effect)?.name ?? layer.effect);
+  const name = layer.effect === "" ? t("stage.effect.empty") : (editor.effect(layer.effect)?.name ?? layer.effect);
+  const title = element("h2", "stage-section-title", name);
   const trash = iconButton(TRASH, t("stage.layer.delete"));
   trash.classList.add("stage-danger");
   trash.addEventListener("click", () => {
     remove(editor);
   });
   head.append(title, trash);
-  const effects = editor.effects();
+  const effects: [string, string][] = layer.effect === "" ? [["", t("stage.effect.pick")], ...editor.effects()] : editor.effects();
   const rows = editor.rows().map((item): [string, string] => [item.id, item.label]);
   side.replaceChildren(
     head,

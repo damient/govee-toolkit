@@ -1,6 +1,7 @@
 import type { Fixture, Stage } from "../../../core/stage.ts";
 import { type Tool, close, on, open, redo, state, undo } from "./model.ts";
 import { keys, tool } from "./keys.ts";
+import { REDO, UNDO } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../setup/room.ts";
 import { install } from "./input.ts";
@@ -16,8 +17,6 @@ const ICONS = {
   left: "M6.3 17.7a8 8 0 1 0 5.7-13.7 8.7 8.7 0 0 0-6 2.4L4 8.5M4 4v4.5h4.5",
   right: "M17.7 17.7a8 8 0 1 1-5.7-13.7 8.7 8.7 0 0 1 6 2.4L20 8.5M20 4v4.5h-4.5",
   fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
-  undo: "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
-  redo: "M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3",
 };
 
 function bar(rotate: (step: number) => void, fit: () => void): HTMLElement {
@@ -50,8 +49,8 @@ function bar(rotate: (step: number) => void, fit: () => void): HTMLElement {
       },
     ],
     [ICONS.fit, t("stage.view.fit"), fit],
-    [ICONS.undo, t("stage.undo"), undo],
-    [ICONS.redo, t("stage.redo"), redo],
+    [UNDO, t("stage.undo"), undo],
+    [REDO, t("stage.redo"), redo],
   ];
   for (const [index, [d, text, run]] of actions.entries()) {
     if (index === 0 || index === 3) row.append(element("span", "stage-sep"));
