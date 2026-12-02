@@ -91,6 +91,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- The lit view of Stage shows a strip as its line of pixels. It drew a
+  strip bent at its ends as a filled white shape.
 - The player bar follows Play, Pause and a seek from the Stage page.
 - Stage: a bulb or a lamp in front of a strip draws in front of it.
 - In the timeline of Stage Live, the playhead stays hidden under the

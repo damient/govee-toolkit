@@ -27,7 +27,10 @@ const radius = (): number => Math.max(3, Math.min(10, state.view.scale * 0.03));
 /** The body of a light, as a diffuser that is off. */
 const BODY = "rgba(236, 236, 242, 0.92)";
 
-const ringKey = (p: Pixel): string => `${p.light} ${p.ring ?? ""}`;
+/** The ring of a lamp pixel. The server also gives a strip and a bulb `ring: 0`, which is not a ring. */
+const ringOf = (p: Pixel): number | undefined => (p.kind === "lamp" ? p.ring : undefined);
+
+const ringKey = (p: Pixel): string => `${p.light} ${ringOf(p) ?? ""}`;
 
 /**
  * The pixels on the far side of a lamp: the diffuser hides them. A pixel is
@@ -37,14 +40,14 @@ const ringKey = (p: Pixel): string => `${p.light} ${p.ring ?? ""}`;
 function farSide(pixels: Pixel[]): boolean[] {
   const rings = new Map<string, { sum: [number, number, number]; n: number }>();
   for (const p of pixels) {
-    if (p.ring === undefined) continue;
+    if (ringOf(p) === undefined) continue;
     const ring = rings.get(ringKey(p)) ?? { sum: [0, 0, 0], n: 0 };
     ring.sum = [ring.sum[0] + p.pos[0], ring.sum[1] + p.pos[1], ring.sum[2] + p.pos[2]];
     ring.n += 1;
     rings.set(ringKey(p), ring);
   }
   return pixels.map((p) => {
-    const ring = p.ring === undefined ? undefined : rings.get(ringKey(p));
+    const ring = ringOf(p) === undefined ? undefined : rings.get(ringKey(p));
     if (!ring) return false;
     const [du, dv] = rotate(p.pos[0] - ring.sum[0] / ring.n, p.pos[1] - ring.sum[1] / ring.n, state.view.rot);
     return du + dv + (p.pos[2] - ring.sum[2] / ring.n) < -1e-3;
@@ -54,14 +57,17 @@ function farSide(pixels: Pixel[]): boolean[] {
 /** The top of each lamp, as a closed lid over the ring at the top. The pixels of a ring follow each other in the list. */
 function paintLids(ctx: CanvasRenderingContext2D, pixels: Pixel[], width: number): void {
   const top = new Map<string, number>();
-  for (const p of pixels) if (p.ring !== undefined) top.set(p.light, Math.max(top.get(p.light) ?? 0, p.ring));
+  for (const p of pixels) {
+    const ring = ringOf(p);
+    if (ring !== undefined) top.set(p.light, Math.max(top.get(p.light) ?? 0, ring));
+  }
   ctx.fillStyle = BODY;
   ctx.strokeStyle = BODY;
   ctx.lineWidth = width;
   ctx.lineJoin = "round";
   for (const [light, ring] of top) {
     ctx.beginPath();
-    for (const p of pixels.filter((q) => q.light === light && q.ring === ring)) ctx.lineTo(...project(p.pos, state.view));
+    for (const p of pixels.filter((q) => q.light === light && ringOf(q) === ring)) ctx.lineTo(...project(p.pos, state.view));
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
