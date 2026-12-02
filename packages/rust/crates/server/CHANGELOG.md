@@ -8,6 +8,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A layer of a Stage scene can have an empty `effect`. It paints nothing
+  and reports no fault. The live editor of Studio adds such a layer, and
+  the user picks the effect after.
 - A Stage scene can have no track. It lives in `scenes/` of the work
   folder, gives its `duration` in seconds, and has its own routes under
   `/api/library/scenes`. `/api/library` lists these scenes in `scenes`.

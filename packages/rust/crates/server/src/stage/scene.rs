@@ -204,7 +204,9 @@ pub struct Layer {
     /// The row id.
     #[serde(default)]
     pub row: String,
-    /// `<module id>/<effect id>`.
+    /// `<module id>/<effect id>`. Empty for a layer that paints nothing and
+    /// has no fault.
+    #[serde(default)]
     pub effect: String,
     /// Seconds.
     #[serde(default)]

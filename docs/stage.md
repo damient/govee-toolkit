@@ -211,7 +211,7 @@ track: it gives `duration`, and plays in silence for that duration.
 | --- | ------- | ------- |
 | `id` | Unique in the scene | |
 | `row` | The row id | |
-| `effect` | `<module id>/<effect id>` | |
+| `effect` | `<module id>/<effect id>`. An empty layer paints nothing | empty |
 | `from`, `to` | Seconds | `0`, the end |
 | `fade` | Fade in and out in seconds, a number or `[in, out]` | `1` |
 | `opacity` | 0 to 1 | `1` |

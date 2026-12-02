@@ -158,9 +158,9 @@ impl Scene {
             if !rows.is_empty() && !rows.contains(l.row.as_str()) {
                 return fail(p("row"), "must name a row of rows");
             }
-            match l.effect_ref() {
-                Some((m, e)) if is_id(m) && is_id(e) => {}
-                _ => return fail(p("effect"), "must be <module id>/<effect id>"),
+            let named = l.effect_ref().is_some_and(|(m, e)| is_id(m) && is_id(e));
+            if !(named || l.effect.is_empty()) {
+                return fail(p("effect"), "must be <module id>/<effect id> or empty");
             }
             at_least(&p("from"), l.from, 0.0)?;
             if let Some(to) = l.to

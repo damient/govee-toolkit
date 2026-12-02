@@ -105,6 +105,9 @@ impl LayerRt {
             out: Vec::new(),
             overruns: 0,
         };
+        if layer.effect.is_empty() {
+            return rt;
+        }
         let found = layer.effect_ref().and_then(|(m, e)| {
             let module = modules.get(m)?;
             let index = module.manifest().effects.iter().position(|x| x.id == e)?;

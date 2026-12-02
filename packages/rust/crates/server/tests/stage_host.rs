@@ -86,6 +86,7 @@ fn each_fault_stops_its_layer_alone() {
         layer("crash", "test/crash"),
         layer("refuse", "test/refuse"),
         layer("gone", "nope/warm"),
+        layer("empty", ""),
         bad,
     ];
     let limits = Limits {
@@ -210,6 +211,8 @@ fn checks_a_scene() {
     let mut s = common::scene();
     s.layers[0].effect = "warm".to_owned();
     assert_eq!(s.check().unwrap_err().path, "layers[0].effect");
+    s.layers[0].effect = String::new();
+    assert_eq!(s.check(), Ok(()));
     let mut s = common::scene();
     s.palettes[0].stops = vec!["red".to_owned()];
     assert_eq!(s.check().unwrap_err().path, "palettes[0].stops[0]");
