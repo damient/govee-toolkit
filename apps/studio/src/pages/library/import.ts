@@ -1,5 +1,6 @@
 import { type TrackFiles, importEffect, importTrack } from "../../core/library.ts";
 import { ask } from "../../components/modal/modal.ts";
+import { button } from "../../components/button/button.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 
@@ -109,12 +110,9 @@ export async function startImport(imported: () => void): Promise<void> {
 
 /** The "Import" button. */
 export function importButton(imported: () => void, primary = true): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = primary ? "button primary xs" : "button xs";
-  button.textContent = t("library.import");
-  button.addEventListener("click", () => {
+  const node = button(t("library.import"), { primary, small: true });
+  node.addEventListener("click", () => {
     void startImport(imported);
   });
-  return button;
+  return node;
 }

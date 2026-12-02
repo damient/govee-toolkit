@@ -2,7 +2,7 @@ import { type Stage, saveStage } from "../../../core/stage.ts";
 import { faultToast, toast } from "../../../components/toast/toast.ts";
 import { ask } from "../../../components/modal/modal.ts";
 import { current } from "./model.ts";
-import { element } from "../../../core/dom.ts";
+import { button as textButton } from "../../../components/button/button.ts";
 import { guard } from "../../../core/router.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -12,10 +12,11 @@ export interface Saver {
   changed: () => void;
 }
 
-function confirmLeave(): Promise<boolean> {
+/** Ask before the page goes with changes that are not saved. */
+export function confirmLeave(body = t("stage.leave.body")): Promise<boolean> {
   return ask({
     title: t("stage.leave.title"),
-    body: t("stage.leave.body"),
+    body,
     actions: [
       { label: t("stage.leave.stay"), value: false },
       { label: t("stage.leave.go"), value: true, primary: true },
@@ -27,8 +28,7 @@ function confirmLeave(): Promise<boolean> {
 export function saver(signal: AbortSignal, saved: (stage: Stage) => void): Saver {
   let change = 0;
   let stored = 0;
-  const button = element("button", "button primary", t("stage.save"));
-  button.type = "button";
+  const button = textButton(t("stage.save"), { primary: true, small: true });
   button.disabled = true;
   const dirty = (): boolean => change !== stored;
   const update = (): void => {

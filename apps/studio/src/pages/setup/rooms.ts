@@ -9,7 +9,8 @@ import { draggable } from "./drag.ts";
 import { help } from "../../components/help/help.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
-import { ALERT, CHECK, REFRESH, icon } from "../../components/icon/icon.ts";
+import { button } from "../../components/button/button.ts";
+import { ALERT, CHECK, REFRESH } from "../../components/icon/icon.ts";
 
 const BULB = "M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z";
 const PLUS = "M12 5v14M5 12h14";
@@ -23,12 +24,7 @@ interface Source {
 const keyOf = (source: Source): string => `${source.room ?? "pool"}:${source.id}`;
 const sameName = (a: string, b: string): boolean => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
 
-function button(text: string, d: string, primary = false): HTMLButtonElement {
-  const node = element("button", primary ? "button primary" : "button");
-  node.type = "button";
-  node.append(icon(d), text);
-  return node;
-}
+const withIcon = (text: string, d: string, primary = false): HTMLButtonElement => button(text, { primary, before: d });
 
 /** Every change stays in the page until Finish. */
 class Board {
@@ -133,7 +129,7 @@ class Board {
     const card = element("div", "room-card room-new");
     const error = element("p", "room-error", t("setup.rooms.taken"));
     error.hidden = true;
-    const add = button(t("setup.rooms.add"), PLUS);
+    const add = withIcon(t("setup.rooms.add"), PLUS);
     add.classList.add("xs");
     const input = nameInput("", () => {});
     const submit = (): void => {
@@ -212,7 +208,7 @@ class Board {
 }
 
 function finishRow(board: Board): HTMLElement {
-  const finish = button(t("setup.rooms.finish"), CHECK, true);
+  const finish = withIcon(t("setup.rooms.finish"), CHECK, true);
   finish.addEventListener("click", () => {
     finish.disabled = true;
     saveRooms(board.draft).then(
@@ -252,7 +248,7 @@ export function roomsStep(): HTMLElement {
         section.replaceChildren(filled(notice({ icon: BULB, title: t("setup.rooms.none"), body: t("setup.rooms.none.body"), actions: [back] })));
       },
       (failure: unknown) => {
-        const again = button(t("setup.again"), REFRESH);
+        const again = withIcon(t("setup.again"), REFRESH);
         again.addEventListener("click", run);
         section.replaceChildren(filled(notice({ icon: ALERT, title: t("setup.failed"), body: explain(failure), failure, actions: [again] })));
       },

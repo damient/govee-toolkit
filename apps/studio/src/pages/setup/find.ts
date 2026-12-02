@@ -6,24 +6,23 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { type Draft, lightCard } from "./light.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
+import { button } from "../../components/button/button.ts";
 import { go, pathOf } from "../../core/router.ts";
-import { ALERT, ARROW, REFRESH, WIFI, icon } from "../../components/icon/icon.ts";
+import { ALERT, ARROW, REFRESH, WIFI } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 
 
 type Scan = { kind: "scanning" } | { kind: "found"; list: Found[] } | { kind: "failed"; failure: unknown };
 
-function button(text: string, d: string, run: () => void): HTMLButtonElement {
-  const node = element("button", "button");
-  node.type = "button";
-  node.append(icon(d), text);
+function action(text: string, d: string, run: () => void): HTMLButtonElement {
+  const node = button(text, { before: d });
   node.addEventListener("click", run);
   return node;
 }
 
 function empty(result: Scan, run: () => void): HTMLElement {
   const fill = element("div", "fill");
-  const again = button(t("setup.again"), REFRESH, run);
+  const again = action(t("setup.again"), REFRESH, run);
   fill.append(
     result.kind === "failed"
       ? notice({ icon: ALERT, title: t("setup.failed"), body: explain(result.failure), failure: result.failure, actions: [again] })
@@ -95,9 +94,7 @@ function save(list: Found[], drafts: Map<string, Draft>): Promise<void> {
 }
 
 function actions(list: Found[], drafts: Map<string, Draft>, again: HTMLButtonElement): HTMLElement {
-  const next = element("button", "button primary");
-  next.type = "button";
-  next.append(t("setup.continue"), icon(ARROW));
+  const next = button(t("setup.continue"), { primary: true, after: ARROW });
   next.addEventListener("click", () => {
     next.disabled = true;
     save(list, drafts).then(
@@ -155,7 +152,7 @@ export function findStep(): HTMLElement {
       section.replaceChildren(result.kind === "scanning" ? loading({ block: true, text: t("setup.scanning") }) : empty(result, rescan));
       return;
     }
-    const again = button(t("setup.again"), REFRESH, rescan);
+    const again = action(t("setup.again"), REFRESH, rescan);
     again.disabled = result.kind === "scanning";
     const parts = [fresh(added, drafts, result)];
     if (mine.length > 0) parts.push(known(mine, drafts, result.kind === "scanning"));
