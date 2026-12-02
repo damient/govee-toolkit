@@ -539,7 +539,8 @@ Bluetooth output adds about 200 ms.
 3. Each tick renders the frame for the audio position minus `offset_ms`,
    so that a positive offset moves the lights later, and sends it. A bulb
    receives a color `bulbs.lead` before each beat, so that its own fade
-   lands on the beat, at most one each 0.45 s.
+   lands on the beat, at most one each 0.45 s. After the last beat of the
+   music, a bulb receives a color each 0.45 s.
 4. `stop`: holds black, closes the streams, and puts each light back in the
    state that it had before `play`. A light that streams gets back its
    brightness and its power, and the close of the stream gives back its color.

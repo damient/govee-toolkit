@@ -83,11 +83,12 @@ impl Outputs for Fakes {
             log: Arc::clone(&self.log),
         }))
     }
-    fn lights(&self, plans: Vec<LightPlan>, beats: bool) -> Box<dyn Lights> {
-        self.log
-            .lock()
-            .unwrap()
-            .push(format!("plans {} beats {beats}", plans.len()));
+    fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights> {
+        self.log.lock().unwrap().push(format!(
+            "plans {} beats {}",
+            plans.len(),
+            last_beat.is_some()
+        ));
         Box::new(Record {
             log: Arc::clone(&self.log),
         })

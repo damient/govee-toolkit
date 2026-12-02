@@ -56,12 +56,13 @@ pub(crate) struct Lan {
     plans: Vec<LightPlan>,
     shared: Arc<Shared>,
     pacers: Vec<Pacer>,
-    /// The music has beats: a bulb follows them.
-    beats: bool,
+    /// The time of the last beat of the music: a bulb follows the beats
+    /// until then.
+    last_beat: Option<f64>,
 }
 
 impl Lan {
-    pub(crate) fn new(sdk: Arc<Sdk>, plans: Vec<LightPlan>, beats: bool) -> Self {
+    pub(crate) fn new(sdk: Arc<Sdk>, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Self {
         Self {
             pacers: vec![Pacer::default(); plans.len()],
             shared: Arc::new(Shared {
@@ -70,7 +71,7 @@ impl Lan {
             }),
             sdk,
             plans,
-            beats,
+            last_beat,
         }
     }
 }
@@ -178,7 +179,7 @@ impl Lights for Lan {
     }
 
     fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>) {
-        let beats = self.beats;
+        let last_beat = self.last_beat;
         let mut streams = lock(&self.shared.streams);
         for (index, plan) in self.plans.iter().enumerate() {
             let rgb = output.light(plan.device.as_str()).unwrap_or_default();
@@ -205,7 +206,7 @@ impl Lights for Lan {
             let due = self
                 .pacers
                 .get_mut(index)
-                .is_some_and(|pacer| pacer.due(t, beat, beats));
+                .is_some_and(|pacer| pacer.due(t, beat, last_beat));
             let govee = lock(&self.shared.govee).clone();
             if let (true, Some(govee), Some(color)) = (due, govee, resample(rgb, 1).first()) {
                 let (shared, device, color) =

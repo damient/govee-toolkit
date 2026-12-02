@@ -126,7 +126,8 @@ pub(crate) trait Lights: Send + fmt::Debug {
 }
 
 /// When a bulb takes a color: ahead of each beat, at most one each
-/// [`BULB_GAP`]. With no beat in the music, each [`BULB_GAP`].
+/// [`BULB_GAP`]. With no beat in the music, and after its last beat, each
+/// [`BULB_GAP`].
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Pacer {
     last: Option<f64>,
@@ -134,11 +135,12 @@ pub(crate) struct Pacer {
 }
 
 impl Pacer {
-    pub(crate) fn due(&mut self, t: f64, beat: Option<u32>, beats: bool) -> bool {
+    /// `last_beat` is the time of the last beat of the music, in seconds.
+    pub(crate) fn due(&mut self, t: f64, beat: Option<u32>, last_beat: Option<f64>) -> bool {
         if self.last.is_some_and(|last| (t - last).abs() < BULB_GAP) {
             return false;
         }
-        let due = if beats {
+        let due = if last_beat.is_some_and(|last| t <= last) {
             beat.is_some() && beat != self.beat
         } else {
             true
@@ -184,15 +186,26 @@ mod tests {
     #[test]
     fn a_bulb_takes_one_color_per_beat_and_never_two_within_the_gap() {
         let mut pacer = Pacer::default();
-        assert!(pacer.due(1.0, Some(3), true));
-        assert!(!pacer.due(1.05, Some(3), true));
-        assert!(!pacer.due(1.2, Some(4), true));
-        assert!(pacer.due(1.5, Some(4), true));
-        assert!(!pacer.due(2.0, None, true));
+        assert!(pacer.due(1.0, Some(3), Some(9.0)));
+        assert!(!pacer.due(1.05, Some(3), Some(9.0)));
+        assert!(!pacer.due(1.2, Some(4), Some(9.0)));
+        assert!(pacer.due(1.5, Some(4), Some(9.0)));
+        assert!(!pacer.due(2.0, None, Some(9.0)));
         let mut free = Pacer::default();
-        assert!(free.due(0.0, None, false));
-        assert!(!free.due(0.3, None, false));
-        assert!(free.due(0.5, None, false));
+        assert!(free.due(0.0, None, None));
+        assert!(!free.due(0.3, None, None));
+        assert!(free.due(0.5, None, None));
+    }
+
+    #[test]
+    fn a_bulb_takes_a_color_each_gap_after_the_last_beat() {
+        let mut pacer = Pacer::default();
+        assert!(pacer.due(8.7, Some(9), Some(9.0)));
+        assert!(!pacer.due(9.0, None, Some(9.0)));
+        assert!(!pacer.due(9.1, None, Some(9.0)));
+        assert!(pacer.due(9.2, None, Some(9.0)));
+        assert!(!pacer.due(9.5, None, Some(9.0)));
+        assert!(pacer.due(9.7, None, Some(9.0)));
     }
 
     #[test]

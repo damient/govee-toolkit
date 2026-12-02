@@ -93,6 +93,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- After the last beat of the music, a bulb of a Stage scene takes a color
+  each 0.45 s. It kept the color of the last beat to the end of the track.
 - `POST /api/player/stop` sends the preview the frame at 0 of a Stage
   scene. The preview held the last frame. A Stage session also renders
   from 0 again after a stop.

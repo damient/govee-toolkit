@@ -29,7 +29,8 @@ const SETTLE_STEP: f64 = 1.0 / 30.0;
 /// Where the clock and the lights come from. Tests give fakes.
 pub(crate) trait Outputs: Send + Sync + fmt::Debug {
     fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String>;
-    fn lights(&self, plans: Vec<LightPlan>, beats: bool) -> Box<dyn Lights>;
+    /// `last_beat` is the time of the last beat of the music, in seconds.
+    fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights>;
 }
 
 /// The audio output of this computer and the lights over `lan`.
@@ -53,8 +54,8 @@ impl Outputs for Hardware {
         Ok(Box::new(Silent::new(audio.duration)))
     }
 
-    fn lights(&self, plans: Vec<LightPlan>, beats: bool) -> Box<dyn Lights> {
-        Box::new(Lan::new(Arc::clone(&self.sdk), plans, beats))
+    fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights> {
+        Box::new(Lan::new(Arc::clone(&self.sdk), plans, last_beat))
     }
 }
 
@@ -63,16 +64,16 @@ pub(crate) struct Stage {
     pub(crate) outputs: Arc<dyn Outputs>,
 }
 
-fn has_beats(music: &Music) -> bool {
+fn last_beat(music: &Music) -> Option<f64> {
     let mut beats = Vec::new();
     music.events("beat", f64::NEG_INFINITY, f64::INFINITY, &mut beats);
-    !beats.is_empty()
+    beats.last().map(|beat| beat.t)
 }
 
 impl Engine for Stage {
     fn load(&self, load: Load) -> Result<Box<dyn Session>, Refusal> {
         let clock = self.outputs.clock(&load.audio).map_err(Refusal::Invalid)?;
-        let lights = self.outputs.lights(load.plans, has_beats(&load.music));
+        let lights = self.outputs.lights(load.plans, last_beat(&load.music));
         let renderer = Renderer::new(
             load.scene,
             &load.room,
