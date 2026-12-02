@@ -32,6 +32,7 @@ async fn a_write_of_the_scene_that_is_loaded_reaches_the_player() {
             "scene 2",
             "held frame",
             "stop",
+            "held frame",
             "listen",
             // A load stops the session before it.
             "stop"

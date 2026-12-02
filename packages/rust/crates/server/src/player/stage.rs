@@ -160,11 +160,12 @@ impl Session for Playing {
     fn stop(&mut self) {
         self.lead = None;
         self.clock.pause();
-        self.clock.seek(0.0);
         if self.lights_open {
             self.lights.stop();
             self.lights_open = false;
         }
+        // After the lights close: the frame at 0 goes to the preview alone.
+        self.seek(0.0);
     }
 
     fn seek(&mut self, t: f64) {

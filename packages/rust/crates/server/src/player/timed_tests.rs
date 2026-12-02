@@ -59,7 +59,14 @@ async fn a_pause_sends_the_held_frame_each_20_s_until_the_stop() {
     tokio::time::sleep(Duration::from_secs(60)).await;
     assert_eq!(
         *log.lock().unwrap(),
-        ["held frame", "held frame", "held frame", "stop"]
+        // One frame at the stop, for the preview, then nothing.
+        [
+            "held frame",
+            "held frame",
+            "held frame",
+            "stop",
+            "held frame"
+        ]
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }

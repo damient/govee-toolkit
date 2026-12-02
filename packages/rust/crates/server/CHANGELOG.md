@@ -93,6 +93,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- `POST /api/player/stop` sends the preview the frame at 0 of a Stage
+  scene. The preview held the last frame. A Stage session also renders
+  from 0 again after a stop.
 - During a pause, the player sends the held frame to the lights each 20 s.
   A light disarmed its stream after about 60 s with no frame.
 - `PUT /api/player/output` with `lights` off during a pause applies at the

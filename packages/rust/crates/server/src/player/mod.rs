@@ -205,10 +205,14 @@ impl Player {
         Ok(self.publish(&inner, client))
     }
 
+    /// The preview gets the frame at 0: it held the last frame before.
     pub(crate) fn stop(&self, client: Option<&str>) -> Result<Value, Refused> {
         let mut inner = self.inner();
         inner.halt();
-        inner.session.as_mut().ok_or(Refused::NotLoaded)?.stop();
+        let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
+        session.stop();
+        let frame = session.frame();
+        self.send(&frame);
         inner.status = Status::Stopped;
         Ok(self.publish(&inner, client))
     }

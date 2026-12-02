@@ -262,7 +262,9 @@ async fn the_player_loads_plays_pauses_seeks_and_stops() {
             "held frame",
             "scene 1",
             "held frame",
-            "stop"
+            // The stop sends the preview the frame at 0.
+            "stop",
+            "held frame"
         ]
     );
     std::fs::remove_dir_all(&dir).unwrap();
