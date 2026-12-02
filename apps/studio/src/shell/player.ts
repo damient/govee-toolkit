@@ -191,7 +191,8 @@ class Bar {
     label(this.toggle, t(playing ? "player.pause" : "player.play"));
     label(this.halt, t("player.stop"));
     this.seeker.setAttribute("aria-label", t("player.seek"));
-    this.halt.disabled = state.state === "stopped";
+    // A seek leaves a stopped player away from 0: Stop takes it back.
+    this.halt.disabled = state.state === "stopped" && state.t <= 0;
     this.tick();
     if (playing) {
       this.timer = window.setInterval(() => {

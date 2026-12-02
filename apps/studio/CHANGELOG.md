@@ -107,6 +107,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- Stop in the player bar works after a seek of a stopped player: the
+  playhead of the timeline and the 3D view of Stage go back to 0. Stop was
+  off as soon as the player was stopped.
 - The lit view of Stage shows a strip as its line of pixels. It drew a
   strip bent at its ends as a filled white shape.
 - The player bar follows Play, Pause and a seek from the Stage page.
