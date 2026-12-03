@@ -139,6 +139,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Stage shows a spotlight in the navigation and on the pads of Live, in
+  place of a strip of film. Live shows a grid of pads with one pad lit.
+
 - The timeline of Stage Live shows each part of the music as an orange
   mark at the top of the audio row, in place of the Parts row. Hover a mark to
   see the start time and the name of the part.

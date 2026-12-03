@@ -25,6 +25,8 @@ export interface Route {
 export interface Page extends Route {
   /** The `d` attribute of a 24 × 24 stroked path. */
   icon: string;
+  /** A path of the icon that is filled too. */
+  solid?: string;
 }
 
 /** The phone tab bar holds this many pages. The rest go to "More". */
@@ -47,7 +49,7 @@ function link(page: Page): HTMLAnchorElement {
   if (page.min) a.dataset["min"] = page.min;
   // The name of the link when the rail hides the labels.
   a.title = t(page.label);
-  a.append(icon(page.icon), label(t(page.label)));
+  a.append(icon(page.icon, page.solid), label(t(page.label)));
   return a;
 }
 

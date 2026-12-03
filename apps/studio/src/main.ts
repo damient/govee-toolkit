@@ -23,7 +23,7 @@ import { stagePage } from "./pages/stage/stage.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
 import { DEV } from "./core/version.ts";
-import { STAGE } from "./components/icon/icon.ts";
+import { LIVE, LIVE_LIT, STAGE } from "./components/icon/icon.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
@@ -34,7 +34,6 @@ const LANGUAGE_MS = 700;
 const empty = (): void => {};
 
 const LIBRARY = "M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z";
-const LIVE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 8.5v7l6-3.5z";
 
 const top: Page[] = [
   { id: "home", label: "nav.home", render: home, icon: "M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6" },
@@ -48,6 +47,7 @@ const top: Page[] = [
     id: "live",
     label: "nav.live",
     icon: LIVE,
+    solid: LIVE_LIT,
     render: livePage,
   },
   {
