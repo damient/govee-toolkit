@@ -11,6 +11,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `/api/live` keeps the grids of Live in `live.json`. A grid has a name, a
   size of up to 8 × 8 cells and its pads. A pad names a basic scene, a
   Stage scene or a track. A write sends `changed` with `live`.
+- `POST /api/player/load` takes `"mix": true`: a scene with no track and a
+  track alone play together, the track under the scene. `under` in the
+  state names the track. At the end of the scene, the track goes on alone.
+  `POST /api/player/lift` stops the scene and keeps the track.
 - A layer of a Stage scene can have an empty `effect`. It paints nothing
   and reports no fault. The live editor of Studio adds such a layer, and
   the user picks the effect after.

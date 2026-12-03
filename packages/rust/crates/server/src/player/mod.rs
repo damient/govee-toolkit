@@ -20,6 +20,9 @@ mod edit;
 mod edit_tests;
 pub(crate) mod engine;
 mod lan;
+mod layer;
+#[cfg(test)]
+mod layer_tests;
 mod lights;
 mod listen;
 mod routes;
@@ -96,6 +99,8 @@ struct Inner {
     output: Output,
     faults: Vec<Fault>,
     ticker: Option<JoinHandle<()>>,
+    /// A track alone under a scene with no track.
+    under: Option<layer::Under>,
 }
 
 impl Inner {
@@ -171,6 +176,7 @@ impl Player {
         if let Some(old) = inner.session.as_mut() {
             old.stop();
         }
+        inner.drop_under();
         inner.session = Some(session);
         inner.loaded = Some(loaded);
         inner.status = Status::Stopped;
@@ -183,7 +189,8 @@ impl Player {
         if inner.status != Status::Playing {
             let output = inner.output;
             let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
-            let faults = session.play(output);
+            let mut faults = session.play(output);
+            faults.extend(inner.play_under());
             merge(&mut inner.faults, faults);
             inner.status = Status::Playing;
             inner.halt();
@@ -198,6 +205,7 @@ impl Player {
         let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
         if playing {
             session.pause();
+            inner.pause_under();
             inner.status = Status::Paused;
             inner.halt();
             inner.ticker = Some(self.ticker(KEEP, Self::keep));
@@ -213,6 +221,7 @@ impl Player {
         session.stop();
         let frame = session.frame();
         self.send(&frame);
+        inner.drop_under();
         inner.status = Status::Stopped;
         Ok(self.publish(&inner, client))
     }
@@ -247,7 +256,8 @@ impl Player {
         if inner.status == Status::Playing
             && let Some(session) = inner.session.as_mut()
         {
-            let faults = session.output(output);
+            let mut faults = session.output(output);
+            faults.extend(inner.output_under(output));
             merge(&mut inner.faults, faults);
         }
         self.publish(&inner, client)
@@ -302,6 +312,16 @@ impl Player {
         let frame = session.frame();
         let mut faults = session.faults();
         let ended = session.ended();
+        faults.extend(inner.tick_under());
+        if ended && inner.promote() {
+            self.send(&frame);
+            merge(&mut inner.faults, faults);
+            self.publish(&inner, None);
+            return true;
+        }
+        let Some(session) = inner.session.as_mut() else {
+            return false;
+        };
         if ended {
             session.stop();
         }
@@ -371,5 +391,6 @@ fn describe(inner: &Inner) -> Value {
         "repeat": loaded.is_some_and(|l| l.repeat),
         "output": inner.output,
         "faults": inner.faults,
+        "under": inner.under.as_ref().map(|u| &u.track),
     })
 }

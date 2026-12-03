@@ -53,6 +53,10 @@ struct LoadBody {
     /// plays once.
     #[serde(default)]
     repeat: bool,
+    /// A scene with no track goes over a track alone, and a track alone
+    /// goes under a scene with no track, in place of a replacement.
+    #[serde(default)]
+    mix: bool,
 }
 
 /// The audio and the music of the track, or the silence of a scene with no
@@ -152,10 +156,15 @@ async fn load(
     Json(body): Json<LoadBody>,
 ) -> Response {
     let shared = sources.clone();
+    let mix = body.mix;
     let loaded = blocking(move || open(&shared, body)).await;
+    let player = &sources.player;
     match loaded {
+        Ok((Ok(session), loaded)) if mix => {
+            Json(player.layer(session, loaded, client(&headers))).into_response()
+        }
         Ok((Ok(session), loaded)) => {
-            Json(sources.player.load(session, loaded, client(&headers))).into_response()
+            Json(player.load(session, loaded, client(&headers))).into_response()
         }
         Ok((Err(Refusal::Invalid(error)), _)) => refuse(StatusCode::BAD_REQUEST, &error),
         Err(failure) => failure.into_response(),
@@ -172,6 +181,10 @@ async fn pause(State(sources): State<Sources>, headers: HeaderMap) -> Response {
 
 async fn stop(State(sources): State<Sources>, headers: HeaderMap) -> Response {
     answer(sources.player.stop(client(&headers)))
+}
+
+async fn lift(State(sources): State<Sources>, headers: HeaderMap) -> Response {
+    answer(sources.player.lift(client(&headers)))
 }
 
 #[derive(Debug, Deserialize)]
@@ -207,6 +220,7 @@ pub(crate) fn routes(sources: Sources) -> Router {
         .route("/player/play", post(play))
         .route("/player/pause", post(pause))
         .route("/player/stop", post(stop))
+        .route("/player/lift", post(lift))
         .route("/player/seek", post(seek))
         .route(
             "/player/scene",

@@ -18,7 +18,7 @@ async fn a_scene_loads_seeks_and_stops_without_playing() {
         state,
         json!({ "state": "empty", "t": 0.0, "duration": null, "track": null, "scene": null,
             "room": null, "repeat": false, "output": { "lights": true, "audio": true },
-            "faults": [] })
+            "faults": [], "under": null })
     );
 
     let rooms = json!({ "rooms": [{ "name": "Living", "devices": ["AA:BB"] }] });
