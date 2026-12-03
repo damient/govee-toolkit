@@ -150,8 +150,8 @@ page: move the shared code to `components/`, `shell/` or `core/`.
 - Live (`pages/live/`) shows a grid of pads. A pad plays a basic scene, a
   Stage scene or a track. The server keeps the grids (`/api/live`), so
   every client shows the same ones.
-  - With no grid, an intro shows a small preview of a grid, the three
-    steps and an Add button (`intro.ts`). Add makes a grid of 4 × 3 cells
+  - With no grid, an intro shows a small preview of a grid, a title and
+    an Add button (`intro.ts`). Add makes a grid of 4 × 3 cells
     with a default name, and opens it in Edit mode.
   - In Live mode, the title is the name of the grid. The right of the title
     row holds a tab per grid, a pencil that opens Edit mode and a "+" that

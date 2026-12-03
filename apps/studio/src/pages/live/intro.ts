@@ -1,4 +1,4 @@
-// The first view of Live, with no grid: a small preview of a grid, the three steps and the Add button.
+// The first view of Live, with no grid: a small preview of a grid, the title and the Add button.
 
 import { PLUS } from "../../components/icon/icon.ts";
 import { button } from "../../components/button/button.ts";
@@ -33,12 +33,8 @@ function preview(): HTMLElement {
 /** `add` creates the first grid and opens it in Edit. */
 export function intro(add: () => void): HTMLElement {
   const box = element("section", "live-intro");
-  const text = element("div", "live-intro-text");
-  const steps = element("ol", "live-intro-steps");
-  for (const key of ["live.intro.step1", "live.intro.step2", "live.intro.step3"] as const) steps.append(element("li", "", t(key)));
   const start = button(t("live.intro.add"), { primary: true, before: PLUS });
   start.addEventListener("click", add);
-  text.append(element("h1", "live-intro-title", t("live.intro.title")), element("p", "live-intro-body", t("live.intro.body")), steps, start);
-  box.append(preview(), text);
+  box.append(preview(), element("h1", "live-intro-title", t("live.intro.title")), start);
   return box;
 }

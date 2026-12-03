@@ -17,7 +17,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   each cell from a panel of the items that the grid does not hold yet, by
   a click or a drag. The trash of a pad empties its cell. Save writes the
   draft. With no grid, an intro shows a
-  preview of a grid and the steps. On a tablet or a phone, a wide grid
+  preview of a grid and the Add button. On a tablet or a phone, a wide grid
   wraps its pads onto more rows. A Stage scene with no music plays over
   the track that plays, and a track plays under such a scene.
 - The timeline of a Stage scene has the keys of a video editor. Cmd or

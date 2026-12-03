@@ -1,5 +1,5 @@
 .live-body { display: flex; flex-direction: column; }
-.live-body > .live-intro { align-self: center; margin-top: 6vh; }
+.live-body > .live-intro { align-self: center; margin: 6vh auto 0; }
 
 /* The grid fits the height of the view: each cell stays square. */
 .live-pads {
@@ -107,22 +107,18 @@
 
 /* The first view, with no grid. */
 .live-intro {
-  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: center; width: min(100%, 720px);
-  padding: 28px; border: 1px solid var(--line); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 440px);
+  padding: 32px 28px; text-align: center; border: 1px solid var(--line); border-radius: 18px;
   background: linear-gradient(120deg, rgb(255 61 0 / 10%), transparent 55%), var(--panel);
 }
-.live-intro-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.live-intro-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(100%, 240px); }
 .live-intro-cell {
   position: relative; aspect-ratio: 1; border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
 }
 .live-intro-cell.empty { background: none; box-shadow: inset 0 0 0 1px var(--line); }
 .live-intro-cell kbd { position: absolute; top: 4px; right: 5px; font: 500 9px/1 var(--mono); color: #fff; opacity: .75; }
 .live-intro-cell.lit { box-shadow: 0 0 0 2px var(--ember), 0 0 18px rgb(255 61 0 / 50%); animation: live-lit 1.6s ease-in-out infinite; }
-.live-intro-text { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
 .live-intro-title { margin: 0; font: 600 22px/1.25 var(--sans); }
-.live-intro-body { margin: 0; color: var(--muted); }
-.live-intro-steps { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding-left: 20px; font: 500 13px/1.4 var(--mono); color: var(--muted); }
-.live-intro-steps li::marker { color: var(--ember); }
 
 @keyframes live-lit {
   50% { transform: scale(.94); }
@@ -133,8 +129,7 @@
 }
 
 @media (max-width: 700px) {
-  .live-intro { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
-  .live-intro-preview { width: min(100%, 240px); justify-self: center; }
+  .live-intro { padding: 24px 20px; }
 }
 
 /* The title row: the name of the grid on the left, the tabs and the tools on the right. */
