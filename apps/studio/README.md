@@ -63,8 +63,7 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   shows the main window. The event `studio:panel` reads the lights again.
 - The shell has a rail, with the logo above the navigation, and one view per
   space: Home, Library (scenes), Live (pads), Stage (rooms in
-  3D and the scene timeline) and Settings. Library, Live and Stage show a
-  "Coming soon" card that says what the view will do (`soon.ts`).
+  3D and the scene timeline) and Settings.
 - Each view has a path: `/`, `/settings`, `/setup`. `router.ts` routes the
   links with the history of the browser, so the back button and a reload
   keep the view. `govee-server` answers `index.html` for a path with no dot
@@ -148,6 +147,34 @@ page: move the shared code to `components/`, `shell/` or `core/`.
     on these lights only. Studio keeps that list until a reload, or until
     the user turns a light on from its card or its panel. With no light on
     and no such list, it turns on every light shown that answers.
+- Live (`pages/live/`) shows a grid of pads. A pad plays a basic scene, a
+  Stage scene or a track. The server keeps the grids (`/api/live`), so
+  every client shows the same ones.
+  - With no grid, an intro shows a small preview of a grid, the three
+    steps and an Add button (`intro.ts`). Add makes a grid of 4 × 3 cells
+    with a default name, and opens it in Edit mode.
+  - In Live mode, the title is the name of the grid. The right of the title
+    row holds a tab per grid, a pencil that opens Edit mode and a "+" that
+    adds a grid. A click on a pad or its key plays it. A second press
+    pauses a scene with music or a track, as in the Library. A Stage
+    scene with no music plays over the track that plays alone, and a track
+    plays under such a scene (`play.ts`). The keys are
+    the first four rows of the keyboard, by the place of the key
+    (`keys.ts`).
+  - Edit mode changes a draft of the grid. The title becomes a field for
+    the name. The right of the title row holds Size, Delete, Cancel and
+    Save. Delete asks first. Save writes the draft, and Cancel drops it.
+    The page asks before it leaves a draft with changes.
+  - In Edit mode, a panel on the right of the grid lists the items that no
+    other pad of the grid plays (`panel.ts`). A click on a cell selects it,
+    and a click on an item puts the item there, or in the first empty cell
+    with no selection. The selection then moves to the next empty cell. An
+    item dragged onto a cell goes there, a pad dragged onto a cell swaps
+    the two cells, and a pad dragged onto the panel leaves its cell
+    (`drag.ts`). The trash of a pad empties its cell. On a phone, the panel goes under the grid.
+  - A pad whose scene or track the Library holds no more shows as missing.
+  - A tablet shows 5 columns at most, and a phone 3. A wider grid wraps its
+    cells onto more rows, in their order. The keys stay those of the grid.
 - `/setup` has no entry in the navigation. Its first step shows the
   lights of `config.yaml` at once (`/api/devices`), and runs a `lan` scan
   in the background (`/api/scan`). It shows one card per light
@@ -182,8 +209,7 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   - `alert.ts`: a line in the flow of a view, with a tone: success,
     info, warning or error. The tone sets the color and the icon.
   - `notice.ts`: a centered card with an icon, a title, a text and
-    actions. The welcome card, the "Coming soon" card and an empty result
-    use it.
+    actions. The welcome card and an empty result use it.
   - `help.ts`: a "?" badge with a tooltip, on hover, on focus and on a
     tap. A view puts its hints there, not in a paragraph.
   - `menu.ts`: a button with three dots that opens a list of actions.

@@ -1,7 +1,7 @@
 // `/api/basic-scenes`: the server keeps the basic scenes, so every client shows the same list.
 
 import { type Change, type Outcome, type Status, apply, isStrings, status } from "./control.ts";
-import { type Player, pause, play, playTrack, readState, stop } from "./library.ts";
+import { type Player, lift, pause, play, playTrack, readState, stop } from "./library.ts";
 import { request, send } from "./http.ts";
 
 /** What a light showed at the save. A light with no `on` did not answer: a play sends it nothing. */
@@ -172,10 +172,12 @@ export function clearActiveScene(): void {
   send("/api/basic-scenes/active", "PUT", JSON.stringify({ id: null })).then(answer, () => null);
 }
 
-/** Stop what the player plays: a Stage scene would paint over the lights. */
+/** Stop a Stage scene, which would paint over the lights. A track that plays alone, or under the scene, goes on. */
 async function halt(): Promise<Player> {
   const state = await readState();
-  return state.state === "playing" || state.state === "paused" ? stop() : state;
+  if (state.under !== null) return lift();
+  const running = state.state === "playing" || state.state === "paused";
+  return running && state.scene !== null ? stop() : state;
 }
 
 /**

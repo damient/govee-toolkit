@@ -61,6 +61,8 @@ export interface Player {
   duration: number | null;
   track: string | null;
   scene: string | null;
+  /** The track that plays alone under a scene with no track. */
+  under: string | null;
   faults: Fault[];
   /** `performance.now()` when the client read `t`. */
   at: number;
@@ -139,6 +141,7 @@ export function readPlayer(body: unknown): Player | null {
     duration: typeof body["duration"] === "number" ? body["duration"] : null,
     track: text(body, "track"),
     scene: text(body, "scene"),
+    under: text(body, "under"),
     faults: (list(body, "faults") ?? []).map((item) => readFault(item)),
     at: performance.now(),
   };
@@ -164,6 +167,8 @@ async function command(action: string, body: object = {}): Promise<Player> {
 export const play = (): Promise<Player> => command("play");
 export const pause = (): Promise<Player> => command("pause");
 export const stop = (): Promise<Player> => command("stop");
+/** Stop the scene and keep the track under it. With no track under the scene, the same as `stop`. */
+export const lift = (): Promise<Player> => command("lift");
 /** `t` is in seconds, from 0 to the duration. Out of range is an error. */
 export const seek = (t: number): Promise<Player> => command("seek", { t });
 
@@ -173,9 +178,12 @@ export async function playScene(track: string, scene: string): Promise<Player> {
   return play();
 }
 
-/** `POST /api/player/load` with no scene, then `play`: the audio of the track alone, with no light. `repeat` starts it again at its end. */
-export async function playTrack(track: string, repeat = false): Promise<Player> {
-  await command("load", { track, repeat });
+/**
+ * `POST /api/player/load` with no scene, then `play`: the audio of the track alone, with no light. `repeat` starts it
+ * again at its end. With `mix`, the track goes under a scene with no track that the player holds.
+ */
+export async function playTrack(track: string, repeat = false, mix = false): Promise<Player> {
+  await command("load", { track, repeat, mix });
   return play();
 }
 

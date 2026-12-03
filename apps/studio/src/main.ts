@@ -18,11 +18,12 @@ import { load as loadPrefs, save } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
-import { soon } from "./pages/soon/soon.ts";
+import { livePage } from "./pages/live/live.ts";
 import { stagePage } from "./pages/stage/stage.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
 import { DEV } from "./core/version.ts";
+import { STAGE } from "./components/icon/icon.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
@@ -34,7 +35,6 @@ const empty = (): void => {};
 
 const LIBRARY = "M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z";
 const LIVE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 8.5v7l6-3.5z";
-const STAGE = "M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 16h4M16 8h4M16 16h4M4 12h16";
 
 const top: Page[] = [
   { id: "home", label: "nav.home", render: home, icon: "M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6" },
@@ -48,9 +48,7 @@ const top: Page[] = [
     id: "live",
     label: "nav.live",
     icon: LIVE,
-    render: (view) => {
-      soon(view, { title: "nav.live", body: "soon.live", icon: LIVE });
-    },
+    render: livePage,
   },
   {
     id: "stage",

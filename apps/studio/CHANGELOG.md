@@ -9,6 +9,17 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Live plays the Library from a grid of pads. A pad plays a basic scene, a
+  Stage scene or a track, with a click or a key of the first four rows of
+  the keyboard. A second press pauses a scene with music or a track. A tab
+  per grid switches between them, the pencil opens Edit mode and "+" adds
+  a grid. Edit mode changes a draft: the name in the title, the size, and
+  each cell from a panel of the items that the grid does not hold yet, by
+  a click or a drag. The trash of a pad empties its cell. Save writes the
+  draft. With no grid, an intro shows a
+  preview of a grid and the steps. On a tablet or a phone, a wide grid
+  wraps its pads onto more rows. A Stage scene with no music plays over
+  the track that plays, and a track plays under such a scene.
 - The timeline of a Stage scene has the keys of a video editor. Cmd or
   Ctrl and S saves, C copies, X cuts, V pastes at the playhead, D
   duplicates and B splits at the playhead. Alt and a drag moves a copy of a
@@ -106,6 +117,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   `/stage-live/<room>?track=..&scene=..`. A link keeps its query.
 
 ### Fixed
+
+- A basic scene with no music leaves a track that plays alone: it stops
+  the player only when the player holds a Stage scene. It keeps a track
+  that plays under a Stage scene too.
 
 - Stop in the player bar works after a seek of a stopped player: the
   playhead of the timeline and the 3D view of Stage go back to 0. Stop was

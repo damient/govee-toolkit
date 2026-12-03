@@ -91,9 +91,13 @@ export async function player(): Promise<PlayerState> {
   return state;
 }
 
-/** `POST /api/player/load`: the player reads the files and opens no stream yet. A `null` track loads a scene with no track. Each command answers the state, or `null` when the answer has another shape. */
-export async function load(trackId: string | null, sceneId: string): Promise<PlayerState | null> {
-  const body = trackId === null ? { scene: sceneId } : { track: trackId, scene: sceneId };
+/**
+ * `POST /api/player/load`: the player reads the files and opens no stream yet. A `null` track loads a scene with no
+ * track. With `mix`, a scene with no track goes over a track that plays alone. Each command answers the state, or
+ * `null` when the answer has another shape.
+ */
+export async function load(trackId: string | null, sceneId: string, mix = false): Promise<PlayerState | null> {
+  const body = trackId === null ? { scene: sceneId, mix } : { track: trackId, scene: sceneId, mix };
   return readPlayer(await send("/api/player/load", "POST", JSON.stringify(body)));
 }
 
