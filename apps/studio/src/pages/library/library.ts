@@ -17,8 +17,8 @@ import { title } from "../../components/title/title.ts";
 type Segment = "scenes" | "presets" | "tracks";
 
 const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
-  order: ["scenes", "presets", "tracks"],
-  labels: { all: "library.all", scenes: "library.scenes", presets: "library.presets", tracks: "library.tracks" },
+  order: ["scenes", "tracks", "presets"],
+  labels: { all: "library.all", scenes: "library.scenes", tracks: "library.tracks", presets: "library.presets" },
   memory: { segment: "all" },
 };
 
@@ -28,8 +28,8 @@ type Data = Library & { presets: readonly Preset[]; scenes: BasicScene[] };
 function content(data: Data, context: Context): Section<Segment>[] {
   return [
     { segment: "scenes", cards: data.scenes.map((scene) => basicSceneCard(scene, context)) },
-    { segment: "presets", cards: data.presets.map((preset) => presetCard(preset, context)), optional: true },
     { segment: "tracks", cards: data.tracks.map((track) => trackCard(track, context)) },
+    { segment: "presets", cards: data.presets.map((preset) => presetCard(preset, context)), optional: true },
   ];
 }
 

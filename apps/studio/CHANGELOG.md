@@ -145,6 +145,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - A card with a picture in the Library, in Stage and in the favorites of
   Home shows the colors over the whole card, as a pad of Live does. Its
   text is white.
+- The Library shows the presets last, after the scenes and the tracks.
 - Stage shows a spotlight in the navigation and on the pads of Live, in
   place of a strip of film. Live shows a grid of pads with one pad lit.
 
