@@ -8,6 +8,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `/api/live` keeps the grids of Live in `live.json`. A grid has a name, a
+  size of up to 8 × 8 cells and its pads. A pad names a basic scene, a
+  Stage scene or a track. A write sends `changed` with `live`.
 - A layer of a Stage scene can have an empty `effect`. It paints nothing
   and reports no fault. The live editor of Studio adds such a layer, and
   the user picks the effect after.

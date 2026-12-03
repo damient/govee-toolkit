@@ -18,6 +18,7 @@ mod events;
 mod facts;
 mod fault;
 mod library;
+mod live;
 mod player;
 mod presets;
 mod reset;
@@ -109,7 +110,8 @@ pub enum Web {
 /// # Errors
 ///
 /// `InvalidData` when `studio.json`, `rooms.json`, `stages.json`,
-/// `presets.json` or `basic-scenes.json` does not parse, or the read error.
+/// `presets.json`, `basic-scenes.json` or `live.json` does not parse, or the
+/// read error.
 pub fn router(options: &Options) -> io::Result<Router> {
     Ok(routes(options, None, hardware)?.0)
 }
@@ -141,8 +143,12 @@ fn stage(
         .merge(player::routes(sources))
 }
 
-/// The presets and the basic scenes.
-fn looks(presets: Arc<presets::Store>, basic: Arc<basic_scenes::Store>) -> Router {
+/// The presets, the basic scenes and the grids of Live.
+fn looks(
+    presets: Arc<presets::Store>,
+    basic: Arc<basic_scenes::Store>,
+    live: Arc<live::Store>,
+) -> Router {
     Router::new()
         .route("/presets", get(presets::get).post(presets::add))
         .route(
@@ -162,6 +168,13 @@ fn looks(presets: Arc<presets::Store>, basic: Arc<basic_scenes::Store>) -> Route
                     put(basic_scenes::replace).delete(basic_scenes::remove),
                 )
                 .with_state(basic),
+        )
+        .merge(
+            Router::new()
+                .route("/live", get(live::get))
+                .route("/live/grids", post(live::add))
+                .route("/live/grids/{id}", put(live::replace).delete(live::remove))
+                .with_state(live),
         )
 }
 
@@ -188,6 +201,7 @@ fn routes(
     let basic = Arc::new(basic_scenes::Store::open(
         storage.as_ref().map(Storage::basic_scenes),
     )?);
+    let live = Arc::new(live::Store::open(storage.as_ref().map(Storage::live))?);
     let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&store)));
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
     let engine = engine(&sdk);
@@ -221,7 +235,7 @@ fn routes(
                 .with_state(Arc::clone(&rooms)),
         )
         .merge(stage(&folder, &rooms, &stages, events.clone(), engine))
-        .merge(looks(presets, basic))
+        .merge(looks(presets, basic, live))
         .route(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),
