@@ -22,6 +22,7 @@ import { updateAlert } from "../../shell/update.ts";
 import { saveScene } from "./save-scene.ts";
 import { type Favorites, favorites } from "./favorites.ts";
 import type { Context } from "../library/cards.ts";
+import type { LightState } from "../../core/basic-scenes.ts";
 
 const WAND =
   "M6 21L21 6l-3-3L3 18zM15 6l3 3M9 3a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2M19 13a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2";
@@ -158,10 +159,25 @@ function lightsSection(grid: HTMLElement, none: HTMLElement): HTMLElement {
   return section;
 }
 
-/** The names that a card of a favorite scene shows. */
+/** The change that a light of a scene took, as the server tells it to the other pages. */
+function appliedOf(light: LightState): Applied {
+  const event: Applied = { kind: "applied", ids: [light.device] };
+  if (light.on !== undefined) event.power = light.on;
+  if (light.on !== true) return event;
+  if (light.brightness !== undefined) event.brightness = light.brightness;
+  if (light.drawing !== undefined) event.drawing = light.drawing;
+  else if (light.kelvin !== undefined) Object.assign(event, { colorTemp: light.kelvin, drawing: null });
+  else if (light.color !== undefined) Object.assign(event, { color: light.color, drawing: null });
+  return event;
+}
+
+/** The names that a card of a favorite scene shows, and the lights that its play changed. */
 function namesOf(cards: HomeCard[]): Omit<Context, "reload"> {
   return {
     light: (id) => cards.find((card) => card.found.id === id)?.name ?? id,
+    played: (lights) => {
+      for (const light of lights) follow(cards, appliedOf(light));
+    },
   };
 }
 

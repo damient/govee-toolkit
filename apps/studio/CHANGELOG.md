@@ -136,6 +136,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - A page opened after Home shows at once. Home stops the reads of the
   lights that do not answer when it closes, and these reads held the
   connections of the browser for seconds.
+- A favorite scene played from Home changes the light cards below it to
+  the state that each light took. Home showed the old state until a
+  reload.
 
 ### Changed
 

@@ -180,16 +180,24 @@ async function halt(): Promise<Player> {
   return running && state.scene !== null ? stop() : state;
 }
 
+/** What a play of a scene did. `lights` holds the states that the lights took. */
+export interface Played {
+  player: Player;
+  failed: Outcome[];
+  lights: LightState[];
+}
+
 /**
  * Start the track, then send each light its state. The music goes first: a load stops the old
  * session, which puts its bulbs back. Answer the player and the lights that failed.
  */
-export async function playBasicScene(scene: BasicScene): Promise<{ player: Player; failed: Outcome[] }> {
+export async function playBasicScene(scene: BasicScene): Promise<Played> {
   // The card shows the scene as active at the click: the lights can take seconds.
   activate(scene.id);
   const player = scene.track === undefined ? await halt() : await playTrack(scene.track, scene.repeat);
   const outcomes = await applyLights(scene);
-  return { player, failed: outcomes.filter((outcome) => !outcome.ok) };
+  const done = new Set(outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.id));
+  return { player, failed: outcomes.filter((outcome) => !outcome.ok), lights: scene.lights.filter((light) => done.has(light.device)) };
 }
 
 /**
@@ -197,12 +205,12 @@ export async function playBasicScene(scene: BasicScene): Promise<{ player: Playe
  * pause the track that plays or resume the track that waits: the lights keep
  * their state. Answer the player and the lights that failed.
  */
-export async function pressBasicScene(scene: BasicScene): Promise<{ player: Player; failed: Outcome[] }> {
+export async function pressBasicScene(scene: BasicScene): Promise<Played> {
   if (active === scene.id && scene.track !== undefined) {
     const now = await readState();
     if (now.track === scene.track && now.scene === null) {
-      if (now.state === "playing") return { player: await pause(), failed: [] };
-      if (now.state === "paused") return { player: await play(), failed: [] };
+      if (now.state === "playing") return { player: await pause(), failed: [], lights: [] };
+      if (now.state === "paused") return { player: await play(), failed: [], lights: [] };
     }
   }
   return playBasicScene(scene);

@@ -14,6 +14,7 @@ import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { notifyPlayer } from "../../shell/player.ts";
 import { type Preset, deletePreset } from "../../core/presets.ts";
+import type { LightState } from "../../core/basic-scenes.ts";
 import { snapshot } from "../home/panel/presets.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { markTrack, pressTrack } from "./active.ts";
@@ -28,6 +29,8 @@ export interface Context {
   light: (id: string) => string;
   /** Read the library again. */
   reload: () => void;
+  /** The states that a scene of this page sent and the lights took. The events of the server skip this page. */
+  played?: (lights: LightState[]) => void;
 }
 
 /** A card that plays: the whole card is the button. */

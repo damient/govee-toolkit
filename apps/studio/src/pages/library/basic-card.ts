@@ -19,8 +19,9 @@ import type { MenuItem } from "../../components/menu/menu.ts";
 import { t } from "../../core/i18n.ts";
 
 async function play(scene: BasicScene, context: Context): Promise<Player> {
-  const { player, failed } = await pressBasicScene(scene);
+  const { player, failed, lights } = await pressBasicScene(scene);
   for (const outcome of failed) faultToast(lightFault(outcome.error), context.light(outcome.id));
+  context.played?.(lights);
   return player;
 }
 
