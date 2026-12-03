@@ -142,6 +142,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- A card with a picture in the Library, in Stage and in the favorites of
+  Home shows the colors over the whole card, as a pad of Live does. Its
+  text is white.
 - Stage shows a spotlight in the navigation and on the pads of Live, in
   place of a strip of film. Live shows a grid of pads with one pad lit.
 

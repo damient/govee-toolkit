@@ -98,3 +98,21 @@ svg.library-end { width: 14px; height: 14px; }
 .library-play:is(:hover, :focus-visible) .library-art > .library-glyph, .library-card.paused .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
 /* The heading that a single segment hides keeps its height, so the cards stay in place. */
 .library-heading.spacer { visibility: hidden; }
+
+/* A card with a picture: the picture fills the whole card, as on a pad of Live, and the text turns white over it. */
+.library-card:has(.library-art > .scene-art) { color: #fff; }
+.library-card .library-art > .scene-art {
+  position: absolute; inset: 0; z-index: 0; border-radius: 13px; box-shadow: none; pointer-events: none;
+}
+.library-card:has(.library-art > .scene-art) :is(.library-art > svg, .library-text) { position: relative; z-index: 1; }
+.library-card:has(.library-art > .scene-art) .library-menu { z-index: 1; }
+.library-card:has(.library-art > .scene-art) :is(.library-play, .library-link) { color: #fff; }
+.library-card:has(.library-art > .scene-art) .library-text { text-shadow: 0 1px 3px rgb(0 0 0 / 50%); }
+.library-card:has(.library-art > .scene-art) :is(.library-meta, .library-end) { color: #fff; opacity: .8; }
+.library-card:has(.library-art > .scene-art) .library-menu .menu-button { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+.library-card:has(.library-art > .scene-art) .library-play .library-art > svg:last-child { color: #fff; }
+.library-card .scene-art.off { background: linear-gradient(135deg, #2a2f3a, #0a0d14); }
+.library-card .library-art > .scene-art::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 45%), transparent 55%);
+}
+.library-card .library-art .library-snap { filter: blur(28px) saturate(1.2); }
