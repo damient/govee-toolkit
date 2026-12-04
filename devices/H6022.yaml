@@ -444,6 +444,23 @@ verified:
     acknowledged it. Trap: it was already on the network the credentials named,
     so joining a network it was not on is NOT established.
 
+    Provisioning ran twice more through the CLI (2026-12-04, ble soft
+    1.00.14, wifi soft 1.06.24), on the network the lamp was on, with LAN
+    Control off. `A1 11 00` came 57 and 84 ms after the closing frame, and the
+    join report `EE 11 00` 9.0 and 6.2 s after it. Then the lamp dropped the
+    link, and the release `33 17 00` failed both times. The host wrote the six
+    frames of the transfer within 2 ms, and the lamp accepted them. After the
+    first run the lamp came back to lan. After the second it stayed off lan
+    for 15 minutes, until the phone controller turned LAN Control on. See
+    tests/fixtures/ble-captures/H6022/provision.txt.
+
+    `aa 14` answers the Wi-Fi MAC: the host address table gives that MAC for
+    the IP of the lamp. Trap: the lan identity does not end with it. The
+    Wi-Fi function list of docs/protocol/ble.md 10 answers functions 1 to 5,
+    8, 9 and 10, then pactType 1 and pactCode 1. No frame of
+    docs/protocol/ble.md 7.1 read or switched LAN Control. See
+    tests/fixtures/ble-captures/H6022/.
+
     cloud mode reaches every capability but per-zone brightness. The account
     addresses the lamp by a MAC, whose last two bytes are the ones the ble
     advertisement carries. Every command below went through the Rust CLI, and

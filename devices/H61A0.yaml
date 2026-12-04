@@ -394,6 +394,13 @@ verified:
     and a lan `colorwc`. Only `wifi_provision_with_api` ran: the unit asks for
     an endpoint, so `wifi_provision` was never sent. A hidden network was NOT
     provisioned.
+
+    `aa 14` answers the Wi-Fi MAC (2026-12-04, ble soft 2.07.01, wifi soft
+    2.06.02): the host address table gives that MAC for the IP of the rope.
+    Trap: the lan identity does not end with it. The Wi-Fi function list of
+    docs/protocol/ble.md 10 got no answer. No frame of docs/protocol/ble.md
+    7.1 read or switched LAN Control. See tests/fixtures/ble-captures/H61A0/.
+
     The chunked music channel at 0xA3 0x41 was exercised on the same unit, over
     raw GATT. Effects 50 to 55 were each sent as a transfer followed by the
     sub-mode frame, with the parameters the vendor app computes for 42 ICs. All
