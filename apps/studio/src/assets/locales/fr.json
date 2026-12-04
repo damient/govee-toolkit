@@ -193,6 +193,8 @@
   "panel.tab.presets": "Préréglages",
   "panel.tab.scenes": "Scènes",
   "panel.scene.find": "Chercher une scène",
+  "panel.scene.none.title": "Les scènes viennent d'internet",
+  "panel.scene.none.body": "Connectez cet ordinateur à internet, puis rouvrez la lumière.",
   "panel.preset.add": "Ajouter un préréglage",
   "panel.preset.default": "Préréglage n°{n}",
   "panel.preset.title": "Nommer le préréglage",

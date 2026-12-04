@@ -12,6 +12,8 @@ export interface Applied {
   colorTemp?: number;
   /** One `#RRGGBB` per LED, or `null` when a solid change replaced the drawing. */
   drawing?: string[] | null;
+  /** The code of a scene, or `null` when a drawing or a solid change replaced the scene. */
+  scene?: string | null;
 }
 
 /** A write that changed the data of `what`. `all` asks for a full read. */
@@ -41,15 +43,21 @@ function applied(body: object): Applied | null {
   const field = (key: string): unknown => Reflect.get(body, key);
   const ids = field("ids");
   if (!isStrings(ids)) return null;
-  const [power, brightness, color, colorTemp, drawing] = ["power", "brightness", "color", "color_temp", "drawing"].map(
-    (key) => field(key),
-  );
+  const [power, brightness, color, colorTemp, drawing, scene] = [
+    "power",
+    "brightness",
+    "color",
+    "color_temp",
+    "drawing",
+    "scene",
+  ].map((key) => field(key));
   const event: Applied = { kind: "applied", ids };
   if (typeof power === "boolean") event.power = power;
   if (typeof brightness === "number") event.brightness = brightness;
   if (typeof color === "string") event.color = color;
   if (typeof colorTemp === "number") event.colorTemp = colorTemp;
   if (drawing === null || isStrings(drawing)) event.drawing = drawing;
+  if (scene === null || typeof scene === "string") event.scene = scene;
   return event;
 }
 

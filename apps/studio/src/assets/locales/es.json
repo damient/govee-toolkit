@@ -193,6 +193,8 @@
   "panel.tab.presets": "Preajustes",
   "panel.tab.scenes": "Escenas",
   "panel.scene.find": "Buscar una escena",
+  "panel.scene.none.title": "Las escenas vienen de internet",
+  "panel.scene.none.body": "Conecta este ordenador a internet y vuelve a abrir la luz.",
   "panel.preset.add": "Añadir preajuste",
   "panel.preset.default": "Preajuste n.º {n}",
   "panel.preset.title": "Nombrar el preajuste",

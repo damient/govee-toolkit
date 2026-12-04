@@ -61,6 +61,8 @@ export interface Status {
   features: Features;
   /** The last drawing that the server sent, one `#RRGGBB` per LED. */
   drawing: string[] | null;
+  /** The last `Change.scene` that the server sent. A drawing or a solid change sets it back to `null`. */
+  scene: string | null;
 }
 
 const field = <T>(body: object, key: string, check: (value: unknown) => value is T): T | null => {
@@ -83,6 +85,7 @@ export function readStatus(body: object): Status | null {
     range: field(body, "brightness_range", isPair),
     features: features(Reflect.get(body, "features")),
     drawing: field(body, "drawing", isStrings),
+    scene: field(body, "scene", isString),
   };
 }
 

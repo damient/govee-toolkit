@@ -11,6 +11,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - The panel of a light has a Scenes tab: the scenes of its model, by
   category, with a filter field. A click plays the scene.
+- The panel of a light opens on the tab of what the light shows, and the
+  Scenes tab marks the scene that plays. The tab shows while its list loads,
+  and the last list of the light shows at once.
+- The Scenes tab folds each category, by name. Each scene shows its icon.
+  The bar of a light that plays a scene takes the colors of its icon.
+- A scene unmarks the color of the Color tab, and a color or a drawing
+  unmarks the scene. The color that the light shows has an orange ring.
 - Live plays the Library from a grid of pads. A pad plays a basic scene, a
   Stage scene or a track, with a click or a key of the first four rows of
   the keyboard. A second press pauses a scene with music or a track. A tab

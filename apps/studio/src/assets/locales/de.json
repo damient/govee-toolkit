@@ -193,6 +193,8 @@
   "panel.tab.presets": "Presets",
   "panel.tab.scenes": "Szenen",
   "panel.scene.find": "Szene suchen",
+  "panel.scene.none.title": "Szenen kommen aus dem Internet",
+  "panel.scene.none.body": "Verbinde diesen Computer mit dem Internet und öffne die Leuchte erneut.",
   "panel.preset.add": "Preset hinzufügen",
   "panel.preset.default": "Preset #{n}",
   "panel.preset.title": "Preset benennen",

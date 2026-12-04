@@ -76,7 +76,9 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   - When the light answers, the card shows a power button and the color.
     When the device file gives a range, the card also shows a brightness
     slider on the color bar, which sends the level while the knob moves. A
-    light turned on is read again for its color.
+    light turned on is read again for its color. The bar of a light that
+    plays a scene takes the vivid colors of the icon of the scene
+    (`pages/home/swatch.ts`).
   - Every change goes through `/api/apply`. A change goes to the light at
     once, with one request in flight at most (`core/latest.ts`). A change to
     a light that is off turns it on in the same request.
@@ -95,11 +97,19 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   the page, or full screen on a phone (`components/sheet/`):
   - The head holds the power button. The body holds icon tabs: Color, Draw
     (or Segments), Scenes and Presets. The panel shows each part that
-    `features` of the status gives for the mode that answered.
+    `features` of the status gives for the mode that answered. The panel
+    opens on the tab of what the light shows: the drawing, the scene or the
+    color, from `drawing` and `scene` of the status.
   - Scenes lists the scenes of the library of the model that the light plays
-    (`/api/devices/{id}/scenes`), by category. A field filters a long list.
-    The tab shows when the list holds a scene. A list that does not load
-    leaves the tab hidden and shows no fault.
+    (`/api/devices/{id}/scenes`), in one fold per category, by name. The
+    fold of the scene that plays opens, and a search opens every fold that
+    matches. A field filters a long list. Each scene shows its icon
+    (`/api/devices/{id}/scenes/{code}/icon`), and an icon that does not load
+    goes away. The scene that the light shows is pressed. The browser keeps
+    the last list of each light and shows it at once. The list of the server
+    replaces it when it differs. With no kept list, the tab shows the
+    loading dots until the list comes. An empty list, or a list that does
+    not load, shows a card that asks for a connection to the internet.
   - Color and Draw each hold a brightness slider. A move of one moves the
     other.
   - Color holds the base colors and a chip that shows a color wheel. A

@@ -144,6 +144,7 @@ function follow(cards: HomeCard[], event: Applied): void {
     if (event.brightness !== undefined) change.brightness = event.brightness;
     if (event.color !== undefined) Object.assign(change, { color: event.color, kelvin: 0 });
     if (event.colorTemp !== undefined) change.kelvin = event.colorTemp;
+    if (event.scene !== undefined) change.scene = event.scene;
     if (Object.keys(change).length > 0) card.update(change);
     if (event.drawing !== undefined) card.drawn(event.drawing);
   }
@@ -165,9 +166,9 @@ function appliedOf(light: LightState): Applied {
   if (light.on !== undefined) event.power = light.on;
   if (light.on !== true) return event;
   if (light.brightness !== undefined) event.brightness = light.brightness;
-  if (light.drawing !== undefined) event.drawing = light.drawing;
-  else if (light.kelvin !== undefined) Object.assign(event, { colorTemp: light.kelvin, drawing: null });
-  else if (light.color !== undefined) Object.assign(event, { color: light.color, drawing: null });
+  if (light.drawing !== undefined) Object.assign(event, { drawing: light.drawing, scene: null });
+  else if (light.kelvin !== undefined) Object.assign(event, { colorTemp: light.kelvin, drawing: null, scene: null });
+  else if (light.color !== undefined) Object.assign(event, { color: light.color, drawing: null, scene: null });
   return event;
 }
 

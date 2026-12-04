@@ -3,7 +3,7 @@ import { type Change, type Status, apply, applyOne } from "../../../core/control
 import { type Memory, type ZonesPart, memory, zonesPart } from "./zones.ts";
 import { lightFault } from "../../../components/fault/fault.ts";
 import { t } from "../../../core/i18n.ts";
-import { ColorPart, DRAW_BASE, WHITE, type White, startColor as start } from "./color.ts";
+import { BASE, ColorPart, DRAW_BASE, WHITE, type White, startColor as start } from "./color.ts";
 import { head } from "./head.ts";
 import { type HomeCard, powerButton } from "../card.ts";
 import { latest } from "../../../core/latest.ts";
@@ -15,7 +15,7 @@ import { PresetsUi } from "./preset-ui.ts";
 import { sheet } from "../../../components/sheet/sheet.ts";
 import { element } from "../../../core/dom.ts";
 import { type Slider, type Switch, slider, switchRow } from "./fields.ts";
-import { scenesTab } from "./scene-list.ts";
+import { type ScenesTab, firstTab, sceneAfter, scenesTab } from "./scene-list.ts";
 
 /** Each change goes to the light at once, with one request in flight at most. */
 class LightPanel {
@@ -25,6 +25,8 @@ class LightPanel {
   private readonly zones: ZonesPart | null;
   /** A zone that the selection takes gets this color at once. */
   private brush: ColorPart | null = null;
+  private solid: ColorPart | null = null;
+  private readonly scenes: ScenesTab | null;
   /** A LED that the drag takes out of the selection gets its color back from here. */
   private before: (string | null)[] | null = null;
   private readonly levels: Slider[] = [];
@@ -83,19 +85,15 @@ class LightPanel {
     const panes = this.panes(state);
     const alone = panes.length === 0 ? this.level(state) : null;
     if (alone !== null) this.controls.append(alone);
-    if (state.features.scene)
-      panes.push(
-        scenesTab(this.id, this.run, this.fail, (shown) => {
-          this.bar?.show("scenes", shown);
-        }),
-      );
+    this.scenes = state.features.scene ? scenesTab(this.id, state.scene, this.run, this.fail) : null;
+    if (this.scenes) panes.push(this.scenes);
     if (this.presets !== null && panes.length > 0)
       panes.push(
         this.presets.tab((shown) => {
           this.bar?.show("presets", shown);
         }),
       );
-    this.bar = tabs(panes, drawn === null ? "color" : "draw", t("panel.tabs"));
+    this.bar = tabs(panes, firstTab(state, drawn !== null), t("panel.tabs"));
     if (this.presets) this.presets.view.tabs = this.bar;
     this.controls.append(this.bar.node);
     this.on = state.on === true;
@@ -127,7 +125,8 @@ class LightPanel {
     const solid = element("div", "panel-pane");
     const white = this.white(state);
     if (color) {
-      const part = new ColorPart(start(state), this.paintAll, this.fail, white, !split);
+      const part = new ColorPart(start(state), this.paintAll, this.fail, white, !split, BASE, state.scene === null);
+      this.solid = part;
       const look = (): Look => (white !== null && part.color() === WHITE ? { kelvin: white.kelvin() } : { color: part.color() });
       solid.append(part.node, this.adder(look));
       if (this.presets) Object.assign(this.presets.view, { color: part, white });
@@ -230,6 +229,10 @@ class LightPanel {
       this.kept?.colors.fill(change.color);
     }
     if (change.color !== undefined || change.kelvin !== undefined || change.scene !== undefined) this.card.drawn(null);
+    const scene = sceneAfter(change);
+    if (typeof scene === "string") this.solid?.clear();
+    if (scene !== undefined) this.card.update({ scene });
+    if (scene !== undefined) this.scenes?.show(scene);
     if (change.draw !== undefined) {
       this.card.drawn(change.draw);
       if (this.kept !== null) this.kept.colors = [...change.draw];

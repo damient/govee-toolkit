@@ -193,6 +193,8 @@
   "panel.tab.presets": "Presets",
   "panel.tab.scenes": "Scenes",
   "panel.scene.find": "Find a scene",
+  "panel.scene.none.title": "Scenes load from the internet",
+  "panel.scene.none.body": "Connect this computer to the internet, then open the light again.",
   "panel.preset.add": "Add preset",
   "panel.preset.default": "Preset #{n}",
   "panel.preset.title": "Name the preset",
