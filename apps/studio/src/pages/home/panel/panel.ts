@@ -15,6 +15,7 @@ import { PresetsUi } from "./preset-ui.ts";
 import { sheet } from "../../../components/sheet/sheet.ts";
 import { element } from "../../../core/dom.ts";
 import { type Slider, type Switch, slider, switchRow } from "./fields.ts";
+import { scenesTab } from "./scene-list.ts";
 
 /** Each change goes to the light at once, with one request in flight at most. */
 class LightPanel {
@@ -82,6 +83,12 @@ class LightPanel {
     const panes = this.panes(state);
     const alone = panes.length === 0 ? this.level(state) : null;
     if (alone !== null) this.controls.append(alone);
+    if (state.features.scene)
+      panes.push(
+        scenesTab(this.id, this.run, this.fail, (shown) => {
+          this.bar?.show("scenes", shown);
+        }),
+      );
     if (this.presets !== null && panes.length > 0)
       panes.push(
         this.presets.tab((shown) => {
@@ -222,7 +229,7 @@ class LightPanel {
       this.card.update({ color: change.color, kelvin: 0 });
       this.kept?.colors.fill(change.color);
     }
-    if (change.color !== undefined || change.kelvin !== undefined) this.card.drawn(null);
+    if (change.color !== undefined || change.kelvin !== undefined || change.scene !== undefined) this.card.drawn(null);
     if (change.draw !== undefined) {
       this.card.drawn(change.draw);
       if (this.kept !== null) this.kept.colors = [...change.draw];

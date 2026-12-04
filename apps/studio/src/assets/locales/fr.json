@@ -191,6 +191,8 @@
   "panel.zones.none": "Effacer",
   "panel.gradient": "Dégradé",
   "panel.tab.presets": "Préréglages",
+  "panel.tab.scenes": "Scènes",
+  "panel.scene.find": "Chercher une scène",
   "panel.preset.add": "Ajouter un préréglage",
   "panel.preset.default": "Préréglage n°{n}",
   "panel.preset.title": "Nommer le préréglage",

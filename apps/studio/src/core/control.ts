@@ -11,6 +11,8 @@ export interface Features {
   /** `Change.gradient` works. */
   gradient: boolean;
   draw: Draw | null;
+  /** `GET /api/devices/{id}/scenes` can list scenes that `Change.scene` plays. */
+  scene: boolean;
 }
 
 export interface Draw {
@@ -30,7 +32,7 @@ function draw(value: unknown): Draw | null {
 }
 
 /** A device that `POST /api/apply` can only switch and dim. */
-export const NONE: Features = { color: false, colorTemp: null, segments: null, gradient: false, draw: null };
+export const NONE: Features = { color: false, colorTemp: null, segments: null, gradient: false, draw: null, scene: false };
 
 function features(value: unknown): Features {
   if (typeof value !== "object" || value === null) return NONE;
@@ -41,6 +43,7 @@ function features(value: unknown): Features {
     segments: segments !== null && segments > 0 ? segments : null,
     gradient: "gradient" in value && value.gradient === true,
     draw: "draw" in value ? draw(value.draw) : null,
+    scene: "scene" in value && value.scene === true,
   };
 }
 
@@ -127,6 +130,8 @@ export interface Change {
   gradient?: boolean;
   /** The device keeps the drawing after the request. */
   draw?: string[];
+  /** The code of a scene of `GET /api/devices/{id}/scenes`, as a string. */
+  scene?: string;
 }
 
 /** `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others. */

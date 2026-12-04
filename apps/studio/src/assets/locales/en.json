@@ -191,6 +191,8 @@
   "panel.zones.none": "Clear",
   "panel.gradient": "Gradient",
   "panel.tab.presets": "Presets",
+  "panel.tab.scenes": "Scenes",
+  "panel.scene.find": "Find a scene",
   "panel.preset.add": "Add preset",
   "panel.preset.default": "Preset #{n}",
   "panel.preset.title": "Name the preset",

@@ -191,6 +191,8 @@
   "panel.zones.none": "Cancella",
   "panel.gradient": "Sfumatura",
   "panel.tab.presets": "Preset",
+  "panel.tab.scenes": "Scene",
+  "panel.scene.find": "Cerca una scena",
   "panel.preset.add": "Aggiungi preset",
   "panel.preset.default": "Preset n. {n}",
   "panel.preset.title": "Dai un nome al preset",

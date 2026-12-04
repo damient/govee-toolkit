@@ -94,8 +94,12 @@ page: move the shared code to `components/`, `shell/` or `core/`.
 - A click on a light that answers opens its panel (`panel/`), on the right of
   the page, or full screen on a phone (`components/sheet/`):
   - The head holds the power button. The body holds icon tabs: Color, Draw
-    (or Segments) and Presets. The panel shows each part that `features` of
-    the status gives for the mode that answered.
+    (or Segments), Scenes and Presets. The panel shows each part that
+    `features` of the status gives for the mode that answered.
+  - Scenes lists the scenes of the library of the model that the light plays
+    (`/api/devices/{id}/scenes`), by category. A field filters a long list.
+    The tab shows when the list holds a scene. A list that does not load
+    leaves the tab hidden and shows no fault.
   - Color and Draw each hold a brightness slider. A move of one moves the
     other.
   - Color holds the base colors and a chip that shows a color wheel. A

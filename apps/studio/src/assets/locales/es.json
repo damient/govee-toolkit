@@ -191,6 +191,8 @@
   "panel.zones.none": "Borrar",
   "panel.gradient": "Degradado",
   "panel.tab.presets": "Preajustes",
+  "panel.tab.scenes": "Escenas",
+  "panel.scene.find": "Buscar una escena",
   "panel.preset.add": "Añadir preajuste",
   "panel.preset.default": "Preajuste n.º {n}",
   "panel.preset.title": "Nombrar el preajuste",

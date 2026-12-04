@@ -191,6 +191,8 @@
   "panel.zones.none": "Leeren",
   "panel.gradient": "Verlauf",
   "panel.tab.presets": "Presets",
+  "panel.tab.scenes": "Szenen",
+  "panel.scene.find": "Szene suchen",
   "panel.preset.add": "Preset hinzufügen",
   "panel.preset.default": "Preset #{n}",
   "panel.preset.title": "Preset benennen",
