@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use axum::extract::{Path, State};
+use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
 use govee_toolkit::{DeviceId, Scene, Supported, scenes};
@@ -90,6 +91,16 @@ fn entry(scene: &Scene) -> Value {
     json!({ "name": scene.name, "category": scene.category, "code": scene.code })
 }
 
+/// The model of the light `id` and what it supports on [`MODE`].
+async fn resolve(sdk: &Sdk, id: &str) -> govee_toolkit::Result<(String, Supported)> {
+    let govee = sdk.get().await?;
+    let handle = govee.device(&DeviceId::new(id), Some(MODE))?;
+    handle.ensure_known().await?;
+    let call = handle.resolve()?;
+    let supported = Supported::of(call.spec(), call.mode());
+    Ok((call.sku().to_owned(), supported))
+}
+
 /// The scenes of the library that the light plays on [`MODE`], in the order
 /// of the library. A library that cannot load or fetch gives an empty list.
 pub(crate) async fn list(
@@ -97,16 +108,7 @@ pub(crate) async fn list(
     Extension(fetches): Extension<Arc<Fetches>>,
     Path(id): Path<String>,
 ) -> Response {
-    let resolved = async {
-        let govee = sdk.get().await?;
-        let handle = govee.device(&DeviceId::new(&id), Some(MODE))?;
-        handle.ensure_known().await?;
-        let call = handle.resolve()?;
-        let supported = Supported::of(call.spec(), call.mode());
-        Ok::<_, govee_toolkit::Error>((call.sku().to_owned(), supported))
-    }
-    .await;
-    let (sku, supported) = match resolved {
+    let (sku, supported) = match resolve(&sdk, &id).await {
         Ok(found) => found,
         Err(error) => return failed(&error),
     };
@@ -120,6 +122,52 @@ pub(crate) async fn list(
         .map(entry)
         .collect();
     Json(json!({ "scenes": scenes })).into_response()
+}
+
+#[cfg(feature = "cloud")]
+async fn icon_bytes(url: String) -> Option<Vec<u8>> {
+    scenes::fetch_icon(&url).await.ok()
+}
+
+#[cfg(not(feature = "cloud"))]
+async fn icon_bytes(url: String) -> Option<Vec<u8>> {
+    tokio::task::spawn_blocking(move || scenes::cached_icon(&url))
+        .await
+        .ok()?
+        .ok()
+        .flatten()
+}
+
+/// The icon of the scene `code`, from the cache, or else fetched. A scene
+/// with no icon, and an icon that cannot load, get 404.
+pub(crate) async fn icon(
+    State(sdk): State<Arc<Sdk>>,
+    Path((id, code)): Path<(String, u16)>,
+) -> Response {
+    let sku = match resolve(&sdk, &id).await {
+        Ok((sku, _)) => sku,
+        Err(error) => return failed(&error),
+    };
+    let url = tokio::task::spawn_blocking(move || scenes::icon_url(&sku, code))
+        .await
+        .ok()
+        .and_then(Result::ok)
+        .flatten();
+    let bytes = match url {
+        Some(url) => icon_bytes(url).await,
+        None => None,
+    };
+    let Some((bytes, kind)) = bytes.and_then(|b| scenes::image_type(&b).map(|k| (b, k))) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    (
+        [
+            (header::CONTENT_TYPE, kind),
+            (header::CACHE_CONTROL, "max-age=604800"),
+        ],
+        bytes,
+    )
+        .into_response()
 }
 
 #[cfg(test)]

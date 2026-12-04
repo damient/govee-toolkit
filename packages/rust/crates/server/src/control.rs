@@ -11,6 +11,7 @@ use crate::apply;
 use crate::devices::{MODE, Sdk};
 use crate::events::{self, Events};
 use crate::fault::failed;
+use crate::shown::Look;
 
 /// `brightness_range` is `null` when the mode that answered has none. The first
 /// call for a device that no transport knows scans until the device answers.
@@ -42,10 +43,9 @@ pub(crate) async fn status(
                 fields.insert("online".to_owned(), json!(true));
                 fields.insert("brightness_range".to_owned(), json!(supported.brightness));
                 fields.insert("features".to_owned(), features);
-                fields.insert(
-                    "drawing".to_owned(),
-                    sdk.drawings().get(&DeviceId::new(&id)),
-                );
+                let look = sdk.shown().get(&DeviceId::new(&id));
+                fields.insert("drawing".to_owned(), Look::drawing(look.as_ref()));
+                fields.insert("scene".to_owned(), Look::scene(look.as_ref()));
             }
             if headers.contains_key(events::SHARE) {
                 let mut event = record.clone();

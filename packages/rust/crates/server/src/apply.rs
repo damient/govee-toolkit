@@ -15,6 +15,7 @@ use crate::devices::{MODE, Sdk};
 use crate::events::{self, Events};
 use crate::fault::failed;
 use crate::refuse;
+use crate::shown::Look;
 use crate::studio::Hex;
 
 pub(crate) fn features(supported: &Supported) -> Value {
@@ -147,6 +148,7 @@ pub(crate) async fn apply(
         .as_ref()
         .map(|draw| draw.iter().map(Hex::rgb).collect());
     let change = serde_json::to_value(&body).unwrap_or(Value::Null);
+    let scene = body.scene.clone();
     let verbs = body.verbs();
     if verbs.is_empty() && colors.is_none() {
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
@@ -172,11 +174,12 @@ pub(crate) async fn apply(
         .iter()
         .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
     let errors: Vec<(&DeviceId, &Error)> = applied.failures().chain(drawn).collect();
-    // `Some(None)`: a solid change replaces the drawing.
-    let effect: Option<Option<Arc<[Hex]>>> = match (drawing, solid) {
-        (Some(drawing), _) => Some(Some(drawing)),
-        (None, true) => Some(None),
-        (None, false) => None,
+    // `Some(None)`: a solid change replaces the drawing or the scene.
+    let effect: Option<Option<Look>> = match (drawing, scene, solid) {
+        (Some(drawing), _, _) => Some(Some(Look::Drawing(drawing))),
+        (None, Some(scene), _) => Some(Some(Look::Scene(scene))),
+        (None, None, true) => Some(None),
+        (None, None, false) => None,
     };
     let mut taken: Vec<&DeviceId> = Vec::new();
     let devices: Vec<Value> = ids
@@ -189,8 +192,8 @@ pub(crate) async fn apply(
             if error.is_none() {
                 taken.push(id);
                 match &effect {
-                    Some(Some(drawing)) => sdk.drawings().set(id, drawing),
-                    Some(None) => sdk.drawings().clear(id),
+                    Some(Some(look)) => sdk.shown().set(id, look),
+                    Some(None) => sdk.shown().clear(id),
                     None => {}
                 }
             }
@@ -198,17 +201,18 @@ pub(crate) async fn apply(
         })
         .collect();
     if !taken.is_empty() {
-        let drawing = effect.map(|drawing| json!(drawing.as_deref()));
         events.publish(
             "applied",
-            applied_event(change, &taken, drawing),
+            applied_event(change, &taken, effect.as_ref()),
             events::client(&headers),
         );
     }
     Json(json!({ "devices": devices })).into_response()
 }
 
-fn applied_event(change: Value, taken: &[&DeviceId], drawing: Option<Value>) -> Value {
+/// `effect` sets `drawing` and `scene`: `null` for the one that the light
+/// stopped showing.
+fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look>>) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,
         _ => serde_json::Map::new(),
@@ -218,8 +222,9 @@ fn applied_event(change: Value, taken: &[&DeviceId], drawing: Option<Value>) -> 
         "ids".to_owned(),
         json!(taken.iter().map(ToString::to_string).collect::<Vec<_>>()),
     );
-    if let Some(drawing) = drawing {
-        fields.insert("drawing".to_owned(), drawing);
+    if let Some(look) = effect {
+        fields.insert("drawing".to_owned(), Look::drawing(look.as_ref()));
+        fields.insert("scene".to_owned(), Look::scene(look.as_ref()));
     }
     Value::Object(fields)
 }

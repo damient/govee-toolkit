@@ -12,6 +12,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   plays. The cache lasts 7 days, then a fetch runs in the background.
 - A fetch that fails keeps the cached library. `features.scene` of the
   status tells whether the device has a scene entry.
+- `GET /api/devices/{id}/scenes/{code}/icon` serves the icon of a scene
+  from the cache, and fetches an icon that it does not hold. 404 on a fault.
+- The status and the `applied` event carry `scene`: the last scene that the
+  server sent to the device, or `null` after a drawing or a solid change.
 - `/api/live` keeps the grids of Live in `live.json`. A grid has a name, a
   size of up to 8 × 8 cells and its pads. A pad names a basic scene, a
   Stage scene or a track. A write sends `changed` with `live`.

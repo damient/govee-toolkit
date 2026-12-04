@@ -11,8 +11,8 @@ use govee_toolkit::{Config, DeviceConfig, DeviceId, Govee, Mode, Walk};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
 
-use crate::drawings::Drawings;
 use crate::fault::failed;
+use crate::shown::Shown;
 use crate::storage::Storage;
 use crate::{refuse, rooms};
 
@@ -27,7 +27,7 @@ pub(crate) struct Sdk {
     storage: Option<Storage>,
     rooms: Arc<rooms::Store>,
     govee: Mutex<Option<Arc<Govee>>>,
-    drawings: Drawings,
+    shown: Shown,
 }
 
 impl Sdk {
@@ -36,7 +36,7 @@ impl Sdk {
             storage,
             rooms,
             govee: Mutex::default(),
-            drawings: Drawings::default(),
+            shown: Shown::default(),
         }
     }
 
@@ -60,8 +60,8 @@ impl Sdk {
         self.storage.as_ref()
     }
 
-    pub(crate) fn drawings(&self) -> &Drawings {
-        &self.drawings
+    pub(crate) fn shown(&self) -> &Shown {
+        &self.shown
     }
 
     pub(crate) fn rooms(&self) -> Arc<rooms::Store> {

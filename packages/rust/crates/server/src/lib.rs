@@ -12,7 +12,6 @@ mod basic_scenes;
 mod compat;
 mod control;
 mod devices;
-mod drawings;
 mod entries;
 mod events;
 mod facts;
@@ -26,6 +25,7 @@ mod rooms;
 mod scene_list;
 mod settings;
 mod share;
+mod shown;
 pub mod stage;
 mod stages;
 mod storage;
@@ -225,6 +225,7 @@ fn routes(
             "/devices/{id}/scenes",
             get(scene_list::list).layer(Extension(Arc::new(scene_list::Fetches::default()))),
         )
+        .route("/devices/{id}/scenes/{code}/icon", get(scene_list::icon))
         .route("/apply", post(apply::apply))
         .route("/scan", get(devices::scan))
         .with_state(sdk)
