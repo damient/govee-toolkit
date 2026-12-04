@@ -758,10 +758,12 @@ dependencies = [
 name = "govee-toolkit-server"
 version = "0.3.0"
 dependencies = [
+ "async-trait",
  "axum",
  "clap",
  "futures-util",
  "govee-toolkit",
+ "govee-toolkit-sim",
  "http-body-util",
  "mime_guess",
  "serde",
@@ -770,6 +772,7 @@ dependencies = [
  "tokio",
  "tower",
  "tower-http 0.7.1",
+ "uuid",
 ]
 
 [[package]]

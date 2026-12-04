@@ -40,8 +40,14 @@ tokio = { workspace = true, features = ["rt-multi-thread", "signal"] }
 tower-http = { version = "0.7", features = ["fs"] }
 
 [dev-dependencies]
+async-trait = "0.1"
+# Path-only, so `cargo publish` drops it: the setup tests run on its radio.
+govee-toolkit-sim = { path = "../sim" }
 http-body-util = "0.1"
+# `start_paused`: the setup tests run the waits off the clock.
+tokio = { workspace = true, features = ["test-util"] }
 tower = { version = "0.5", features = ["util"] }
+uuid = "1"
 
 [lints]
 workspace = true

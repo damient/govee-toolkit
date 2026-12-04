@@ -4,6 +4,27 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- `GET`, `PUT` and `DELETE /api/wifi`: the network that the server puts a
+  light on. The answer gives the network name and `saved`. The password stays
+  in `studio.json`, which the server then writes with the permissions
+  `0600`. Only a client on this machine can change it.
+- `GET /api/scan/ble`: the lights of Govee's LAN list that `ble` hears, less
+  the ones in the configuration and the ones on `lan`. The address table of
+  the host relates the Wi-Fi MAC that `ble` reads to the IP of a `lan`
+  device.
+- `POST /api/provision/{endpoint}`: puts one light on the saved network or on
+  the one in the body, turns LAN Control on where the device file declares
+  it, then looks for the light on `lan` for 60 s: by its Wi-Fi MAC in the
+  address table of the host, else as a new identity of its SKU. One light at
+  a time.
+- `POST /api/reset` takes `wifi`, which deletes the saved network.
+- `router_with_ble()`: the router, with the setup routes on a `ble`
+  transport that the caller gives.
+
 ## [0.3.0] — 2026-11-29
 
 ### Added

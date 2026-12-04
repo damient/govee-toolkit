@@ -7,6 +7,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 mod apply;
+#[cfg(feature = "ble")]
+mod arp;
 mod backup;
 mod compat;
 mod control;
@@ -19,11 +21,14 @@ mod presets;
 mod reset;
 mod rooms;
 mod settings;
+#[cfg(feature = "ble")]
+mod setup;
 mod share;
 mod storage;
 mod store;
 mod studio;
 mod web;
+mod wifi;
 
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
@@ -65,6 +70,13 @@ pub struct Options {
     pub welcomed: Welcomed,
 }
 
+/// The `ble` transport of the setup routes. `None` starts one on the adapter
+/// of the system at the first request.
+#[cfg(feature = "ble")]
+type SetupBle = Option<govee_toolkit::ble::Transport>;
+#[cfg(not(feature = "ble"))]
+type SetupBle = Option<std::convert::Infallible>;
+
 /// Studio is past its welcome: `POST /api/welcomed`. The desktop app waits
 /// for it before it shows the menu bar icon.
 #[derive(Debug, Clone, Default)]
@@ -104,12 +116,27 @@ pub enum Web {
 /// `InvalidData` when `studio.json`, `rooms.json` or `presets.json` does not
 /// parse, or the read error.
 pub fn router(options: &Options) -> io::Result<Router> {
-    Ok(routes(options, None)?.0)
+    Ok(routes(options, None, None)?.0)
+}
+
+/// [`router`], with the setup routes on `ble` in place of the adapter of the
+/// system: a simulated one, for a test.
+///
+/// # Errors
+///
+/// As for [`router`].
+#[cfg(feature = "ble")]
+pub fn router_with_ble(
+    options: &Options,
+    ble: govee_toolkit::ble::Transport,
+) -> io::Result<Router> {
+    Ok(routes(options, None, Some(ble))?.0)
 }
 
 fn routes(
     options: &Options,
     listen: Option<SocketAddr>,
+    ble: SetupBle,
 ) -> io::Result<(Router, Arc<share::Share>)> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
@@ -134,7 +161,7 @@ fn routes(
         .route("/devices/{id}/status", get(control::status))
         .route("/apply", post(apply::apply))
         .route("/scan", get(devices::scan))
-        .with_state(sdk)
+        .with_state(Arc::clone(&sdk))
         .merge(
             Router::new()
                 .route("/share", get(share::get).post(share::set))
@@ -158,6 +185,12 @@ fn routes(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),
         )
+        .merge(
+            Router::new()
+                .route("/wifi", get(wifi::get).put(wifi::put).delete(wifi::delete))
+                .with_state(Arc::clone(&store)),
+        )
+        .merge(setup_routes(ble, &sdk, &store))
         .merge(
             Router::new()
                 .route("/settings", get(settings::get).put(settings::put))
@@ -204,13 +237,27 @@ fn routes(
     Ok((app, share))
 }
 
+#[cfg(feature = "ble")]
+fn setup_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<studio::Store>) -> Router {
+    let setup = setup::Setup::new(Arc::clone(sdk), Arc::clone(store), ble);
+    Router::new()
+        .route("/scan/ble", get(setup::scan))
+        .route("/provision/{endpoint}", post(setup::provision))
+        .with_state(Arc::new(setup))
+}
+
+#[cfg(not(feature = "ble"))]
+fn setup_routes(_: SetupBle, _: &Arc<devices::Sdk>, _: &Arc<studio::Store>) -> Router {
+    Router::new()
+}
+
 /// Serve on `listener` until the future is dropped, inside a Tokio runtime.
 ///
 /// # Errors
 ///
 /// As for [`router`], or the listener error.
 pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Result<()> {
-    let (app, share) = routes(options, Some(listener.local_addr()?))?;
+    let (app, share) = routes(options, Some(listener.local_addr()?), None)?;
     share.restore();
     listener.set_nonblocking(true)?;
     let service = app.into_make_service_with_connect_info::<SocketAddr>();
