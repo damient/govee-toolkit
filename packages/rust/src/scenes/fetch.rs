@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::{Error, Scene, cache};
+use super::{Error, Scene, cache, icon};
 
 const LIBRARY: &str = "https://app2.govee.com/appsku/v1/light-effect-libraries";
 /// Without this header the endpoint answers an empty list. 5.6.01, 7.0.0 and
@@ -20,12 +20,8 @@ pub async fn fetch(sku: &str) -> Result<Vec<Scene>, Error> {
         sku: sku.to_owned(),
         reason,
     };
-    let http = reqwest::Client::builder()
-        .timeout(Duration::from_secs(30))
-        .user_agent(concat!("govee-toolkit/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .map_err(|e| failed(e.to_string()))?;
-    let response = http
+    let response = client()
+        .map_err(|e| failed(e.to_string()))?
         // `cache::file` admits only characters that a query string carries as they are.
         .get(format!("{LIBRARY}?sku={sku}"))
         .header(APP_VERSION.0, APP_VERSION.1)
@@ -45,4 +41,49 @@ pub async fn fetch(sku: &str) -> Result<Vec<Scene>, Error> {
     }
     cache::write(&path, &text)?;
     Ok(scenes)
+}
+
+/// An icon larger than this is refused.
+const ICON_MAX_BYTES: usize = 1 << 20;
+
+fn client() -> reqwest::Result<reqwest::Client> {
+    reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .user_agent(concat!("govee-toolkit/", env!("CARGO_PKG_VERSION")))
+        .build()
+}
+
+/// The icon at `url`, from the cache, or else fetched and stored in the
+/// cache. `url` comes from [`super::icon_url`].
+///
+/// # Errors
+///
+/// [`Error::Fetch`] if `url` is not an `https` address with a file name, if
+/// the request fails, or if the answer is not a PNG, JPEG or WebP image of 1
+/// MiB at most. [`Error::Unreadable`] if the cache does not read or write.
+pub async fn fetch_icon(url: &str) -> Result<Vec<u8>, Error> {
+    if let Some(bytes) = icon::cached_icon(url)? {
+        return Ok(bytes);
+    }
+    let path = icon::file(url)?;
+    let failed = |reason: String| Error::Fetch {
+        sku: String::new(),
+        reason: format!("icon `{url}`: {reason}"),
+    };
+    let response = client()
+        .map_err(|e| failed(e.to_string()))?
+        .get(url)
+        .send()
+        .await
+        .map_err(|e| failed(e.to_string()))?;
+    let status = response.status();
+    if !status.is_success() {
+        return Err(failed(format!("HTTP {status}")));
+    }
+    let bytes = response.bytes().await.map_err(|e| failed(e.to_string()))?;
+    if bytes.len() > ICON_MAX_BYTES || icon::image_type(&bytes).is_none() {
+        return Err(failed("the answer is not an image".to_owned()));
+    }
+    cache::write(&path, &bytes)?;
+    Ok(bytes.to_vec())
 }

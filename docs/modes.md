@@ -79,6 +79,7 @@ The cache folder holds:
   time.
 - `scenes/`: one scene library per model, which `govee scenes fetch` writes.
   A scene plays from this copy, and sends no request to the cloud.
+- `scenes/icons/`: the icons of the scenes, which `scenes::fetch_icon` writes.
 
 ## Selecting modes per device
 

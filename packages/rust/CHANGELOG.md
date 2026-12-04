@@ -14,6 +14,8 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `Supported::scene`, `Supported::scene_builtin` and `Supported::plays`:
   which scenes of the library `DeviceHandle::scene` accepts on a mode.
 - `scenes::fetched_at`: when the cached library of a model was written.
+- `scenes::icon_url`, `scenes::cached_icon`, `scenes::fetch_icon` and
+  `scenes::image_type`: the icon of a scene, kept in `scenes/icons/` of the cache.
 - A device file can give `role: scene` to several entries whose
   `scene_type` ranges do not overlap. `DeviceHandle::scene` sends the match.
 - `${name:tail}` in a frame layout: the bytes of `name` after the first one.
