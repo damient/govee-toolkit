@@ -77,6 +77,13 @@
       "source": "docs/protocol/ble.md 2.2: exercised on the unit"
     },
     {
+      "name": "one color over the whole rope",
+      "command": "color",
+      "args": { "r": 255, "g": 0, "b": 0, "zones": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] },
+      "frames_hex": ["33051501ff00000000000000ff7f00000000005d"],
+      "source": "docs/protocol/ble.md 2.3: the bytes of the segment_color vector over every zone, which was exercised on the unit"
+    },
+    {
       "name": "colour red over every zone the mask reaches",
       "command": "segment_color",
       "args": {

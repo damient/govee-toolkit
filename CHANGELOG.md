@@ -40,11 +40,17 @@ at.
   and `lan_control_state`, and the argument roles `mac` and `join_status`.
   A listing model takes an optional `category`.
 - `ble-wifi-mac` family: `read_wifi_mac` reads the Wi-Fi MAC with `aa 14`.
+- `H6008` and `H6022` take `ble-wifi-mac`: `aa 14` answered the Wi-Fi MAC on
+  both units.
 - `devices/listed/govee-lan.yaml` and `govee-lan-dimmable.yaml` declare a
   `ble` mode, `unknown`, with `ble-wifi-mac` and `ble-wifi-provision`. Nobody
   probed a listed model over `ble`. The vectors come from the layout. Each
   model carries the category of Govee's LAN list.
 - `H61A0`: `read_wifi_mac` takes `role: wifi_mac`.
+- `H6022`: `verified:` records that `color` over `lan` ends a scene, and
+  that a `color` right behind `colortemp` was dropped.
+- `H61A0`: `color` over `ble` sends `33 05 15 01` with every segment in the
+  mask. The vector comes from the layout.
 - `devices/schema.yaml`: an entry with `role: wifi_joined` can declare a
   `reply:` with no `frame:`, for a report that the device sends unasked.
 - `H6022`: `wifi_joined` reads `EE 11 <status>`, which the unit sent unasked

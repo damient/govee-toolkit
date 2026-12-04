@@ -19,6 +19,7 @@ include:
   - ble-music
   - ble-segments
   - ble-version-06
+  - ble-wifi-mac
   - ble-wifi-provision
   - cloud-openapi
   - cloud-segments
@@ -593,3 +594,9 @@ verified:
     blue imposed played on sound in blue. Effect 0 with the colors left to
     the firmware changed the effect and played on sound. `devStatus` reports
     no music state.
+
+    `color` over lan, alone, ended Rainbow, Aurora and a scene that the
+    phone controller started, through the CLI (2026-12-04), judged by eye.
+    `devStatus` kept the last solid color during each scene. Trap: a `color`
+    sent right behind `colortemp`, with no wait, was dropped, and the lamp
+    stayed white. With 500 ms between them, both applied.

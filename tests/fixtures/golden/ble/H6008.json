@@ -4,6 +4,13 @@
   "mode": "ble",
   "vectors": [
     {
+      "name": "read the Wi-Fi MAC",
+      "command": "read_wifi_mac",
+      "args": {},
+      "frames_hex": ["aa140000000000000000000000000000000000be"],
+      "source": "docs/protocol/ble.md 3: exercised on the unit, see the verified notes"
+    },
+    {
       "name": "power on",
       "command": "power",
       "args": {

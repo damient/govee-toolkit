@@ -13,6 +13,7 @@ include:
   - ble-core
   - ble-color
   - ble-version-06
+  - ble-wifi-mac
   - ble-wifi-provision
   - cloud-openapi
 

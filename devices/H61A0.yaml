@@ -85,6 +85,18 @@ commands:
   # Every frame here is 20 bytes: proType, commandType, payload, then a XOR of
   # the 19 bytes before it. See docs/protocol/ble.md 1.2.
   ble:
+    color:
+      role: color
+      frame: "33 05 15 01 ${r} ${g} ${b} 00 00 00 00 00 ${zones:mask16} <pad:20> <xor>"
+      args:
+        r: { type: int, range: [0, 255], role: red }
+        g: { type: int, range: [0, 255], role: green }
+        b: { type: int, range: [0, 255], role: blue }
+        zones: { type: zones, count: 15, role: zones }
+      notes: >-
+        One color over the whole rope: the frame of `segment_color` with every
+        zone of the mask. The frame of sub-mode 13 is not declared here.
+
     colortemp:
       role: color_temp
       frame: "33 05 15 01 00 00 00 ${kelvin:16} ${white_r} ${white_g} ${white_b} ${zones:mask16} <pad:20> <xor>"
