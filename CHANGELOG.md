@@ -32,6 +32,10 @@ at.
 
 - `H6022`: `scene_drawing` plays the scenes of type 5 of the library, a
   stored drawing, over `lan` and `ble`. Exercised by eye over `lan`.
+- `H6022`, `H6008` and `H61A0`: `verified:` records the `aa 14` read, the
+  Wi-Fi function list, the join report after provisioning and the LAN
+  Control frames that got no answer over `ble`. The captures are under
+  `tests/fixtures/ble-captures/`.
 
 ### 2026-11-30
 

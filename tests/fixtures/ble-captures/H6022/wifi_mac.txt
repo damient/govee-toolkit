@@ -1,0 +1,9 @@
+# H6022: the Wi-Fi MAC read of docs/protocol/ble.md 3, over the encoded link.
+# Captured 2026-12-04, ble soft version 1.00.14, wifi soft version 1.06.24.
+# The frames are the plaintext. The transport encodes each one: ble.md 9.
+#
+# The six bytes are redacted to the placeholder, and the checksum is
+# recomputed. The real answer was the MAC that the host address table held
+# for the IP of this unit. The lan identity of the unit does not end with it.
+> aa 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 be
+< aa 14 aa bb cc dd ee ff 00 00 00 00 00 00 00 00 00 00 00 af
