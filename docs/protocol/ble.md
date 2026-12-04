@@ -614,6 +614,10 @@ A3 FF <last piece>                                  closing frame
   with the same cutting.
 - The library's other types take other command types, and some take another
   parameter layout.
+- On a model with a grid of cells, a library type can carry a drawing in the
+  layout of 6.3. Its first byte is a marker that the body replaces with the
+  first byte of the drawing, and the header carries the command type of the
+  drawing. The device file declares this as a second `scene` entry.
 - The transfer plays the scene. The last frame sets the code that the device
   reports back. That code is a record, not a check: the device reports it for
   a scene that it does not play.

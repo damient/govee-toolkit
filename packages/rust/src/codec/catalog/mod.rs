@@ -20,6 +20,7 @@ mod bounds;
 mod mode;
 mod overrides;
 mod role;
+mod select;
 mod spec;
 
 pub use bounds::{ArgBound, Bounds, CapabilityRef, resolve as resolve_bounds};

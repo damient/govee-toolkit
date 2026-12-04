@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use crate::codec::catalog::Device;
 use crate::codec::{ArgBound, ArgRole, Mode, Role};
+use crate::scenes::Scene;
 
 /// What the role verbs of [`DeviceHandle`](crate::DeviceHandle) accept on one
 /// mode. A verb at `false` or `None` fails with
@@ -10,6 +11,8 @@ use crate::codec::{ArgBound, ArgRole, Mode, Role};
 /// refuse a value.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[non_exhaustive]
+// One field per role of the device file.
+#[allow(clippy::struct_excessive_bools)]
 pub struct Supported {
     /// `power` has an entry.
     pub power: bool,
@@ -28,6 +31,11 @@ pub struct Supported {
     /// `[columns, rows]` from `measurements.segment_grid`, where it holds
     /// [`Supported::draw`] cells. `None` for a strip.
     pub grid: Option<[usize; 2]>,
+    /// The ranges of the scene type, one per entry of `scene`. Empty without
+    /// an entry.
+    pub scene: Vec<[i64; 2]>,
+    /// `scene_builtin` has an entry.
+    pub scene_builtin: bool,
 }
 
 /// The zones of [`Supported::segments`].
@@ -66,7 +74,25 @@ impl Supported {
             gradient: has(Role::SegmentGradient),
             draw,
             grid: draw.and_then(|cells| grid(device, cells)),
+            scene: device
+                .entries_for(mode, Role::Scene)
+                .filter_map(|(_, command)| command.range_of(ArgRole::SceneType))
+                .collect(),
+            scene_builtin: has(Role::SceneBuiltin),
         }
+    }
+
+    /// [`DeviceHandle::scene`](crate::DeviceHandle::scene) accepts `scene`:
+    /// a stored scene needs `scene_builtin`, another one a `scene` entry whose
+    /// range of the scene type holds its type.
+    #[must_use]
+    pub fn plays(&self, scene: &Scene) -> bool {
+        if scene.param.is_empty() {
+            return self.scene_builtin;
+        }
+        self.scene
+            .iter()
+            .any(|&[low, high]| (low..=high).contains(&scene.scene_type))
     }
 }
 
@@ -111,5 +137,23 @@ mod tests {
             );
         }
         assert!(lights > 0);
+    }
+
+    #[test]
+    fn plays_a_stored_scene_and_the_types_of_the_range() {
+        let catalog = Catalog::embedded().unwrap();
+        let device = catalog.devices().find(|d| d.sku == "H6022").unwrap();
+        let supported = Supported::of(device, Mode::Lan);
+        let scene = |scene_type, param: &[u8]| Scene {
+            name: "Test".to_owned(),
+            category: "Test".to_owned(),
+            code: 1,
+            scene_type,
+            param: param.to_vec(),
+        };
+        assert!(supported.plays(&scene(0, &[])));
+        assert!(supported.plays(&scene(2, &[1])));
+        assert!(supported.plays(&scene(5, &[1])));
+        assert!(!supported.plays(&scene(3, &[1])));
     }
 }

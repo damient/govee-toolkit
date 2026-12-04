@@ -42,10 +42,12 @@ pub enum Token {
         /// How many bytes the mask occupies.
         width: usize,
     },
-    /// A byte-string argument, emitted as it is.
+    /// A byte-string argument, emitted from its byte `skip` on.
     Bytes {
         /// The argument name.
         name: String,
+        /// `0` for `bytes`, `1` for `tail`.
+        skip: usize,
     },
     /// The opcode, as literal bytes. The payload `<len:16>` counts starts
     /// after it.
@@ -194,7 +196,7 @@ impl Frame {
                 | Token::Arg16Le { name }
                 | Token::Text { name, .. }
                 | Token::Mask { name, .. }
-                | Token::Bytes { name } => [Some(name.as_str()), None],
+                | Token::Bytes { name, .. } => [Some(name.as_str()), None],
                 Token::Repeat { list, count, .. } => [Some(list.as_str()), Some(count.as_str())],
                 Token::Groups { cells, colors } => [Some(cells.as_str()), Some(colors.as_str())],
                 Token::Literal(_)
@@ -331,7 +333,8 @@ fn parse_arg_ref(inner: &str) -> Option<Token> {
         "mask8" => Token::Mask { name, width: 1 },
         "mask16" => Token::Mask { name, width: 2 },
         "mask32" => Token::Mask { name, width: 4 },
-        "bytes" => Token::Bytes { name },
+        "bytes" => Token::Bytes { name, skip: 0 },
+        "tail" => Token::Bytes { name, skip: 1 },
         _ => return None,
     })
 }

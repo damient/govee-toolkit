@@ -81,15 +81,22 @@ impl<'a> DeviceHandle<'a> {
     ///
     /// As for [`DeviceHandle::send`], plus [`Error::NoRoleCommand`].
     fn role_entry(&self, role: Role) -> Result<RoleEntry<'a>> {
+        self.role_entry_by(role, None)
+    }
+
+    /// As for [`DeviceHandle::role_entry`]. `selected` picks among the entries
+    /// by [`Role::selector`].
+    fn role_entry_by(&self, role: Role, selected: Option<i64>) -> Result<RoleEntry<'a>> {
         let call = self.resolve()?;
-        let (command, spec) =
-            call.spec()
-                .entry_for(call.mode(), role)
-                .ok_or_else(|| Error::NoRoleCommand {
-                    sku: call.sku().to_owned(),
-                    mode: call.mode(),
-                    role,
-                })?;
+        let found = match selected {
+            Some(value) => call.spec().entry_by(call.mode(), role, value),
+            None => call.spec().entry_for(call.mode(), role),
+        };
+        let (command, spec) = found.ok_or_else(|| Error::NoRoleCommand {
+            sku: call.sku().to_owned(),
+            mode: call.mode(),
+            role,
+        })?;
         let command = command.to_owned();
         Ok(RoleEntry {
             call,

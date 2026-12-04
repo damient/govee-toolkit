@@ -20,7 +20,7 @@ impl DeviceHandle<'_> {
             let args = Args::new().int(entry.arg(ArgRole::SceneCode)?, code);
             return entry.send(&args).await;
         }
-        let entry = self.role_entry(Role::Scene)?;
+        let entry = self.role_entry_by(Role::Scene, Some(scene.scene_type))?;
         let args = Args::new()
             .int(entry.arg(ArgRole::SceneCode)?, code)
             .int(entry.arg(ArgRole::SceneType)?, scene.scene_type)

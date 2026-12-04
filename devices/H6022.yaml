@@ -99,6 +99,44 @@ commands:
         rendering the firmware computed. It clamps a value outside the range
         above in silence. See docs/protocol/ble.md 2.3.
 
+    scene_drawing:
+      role: scene
+      body: &scene_body "5A ${param:tail}"
+      chunk:
+        size: 17
+        head_size: 14
+        header: &scene_header "A3 00 01 ${total} 58 ${chunk:bytes} <pad:20> <xor>"
+        data: &scene_data "A3 ${index} ${chunk:bytes} <pad:20> <xor>"
+        footer: &scene_footer "A3 FF ${chunk:bytes} <pad:20> <xor>"
+        then: &scene_then "33 05 04 ${code:16le} <pad:20> <xor>"
+      args:
+        code: &scene_code { type: int, range: [0, 65535], role: scene_code }
+        param: &scene_param { type: bytes, max_len: 512, role: scene_param }
+        scene_type: &scene_type { type: int, range: [5, 5], role: scene_type }
+      notes: &scene_notes >-
+        The library's type 5: a drawing that the device stores, in the layout
+        of `draw_cells`. The library gives its first byte as 41, and the body
+        replaces it with 5A. See docs/protocol/ble.md 6.5.
+
+  lan:
+    scene_drawing:
+      cmd: "ptReal"
+      role: scene
+      body: *scene_body
+      chunk:
+        size: 17
+        head_size: 14
+        header: *scene_header
+        data: *scene_data
+        footer: *scene_footer
+        then: *scene_then
+      payload: { command: "${frames}" }
+      args:
+        code: *scene_code
+        param: *scene_param
+        scene_type: *scene_type
+      notes: *scene_notes
+
 overrides:
   lan:
     draw_cells:
@@ -516,9 +554,13 @@ verified:
 
     `scene_builtin` was exercised over lan, in `ptReal`, through the CLI
     (2026-11-25), and judged by eye. The stored scenes Rainbow (code 42) and
-    Fire (code 40) played from the code frame alone. `scene` was not
-    exercised: the scene library gives this model types 0 and 5 only, and
-    the family plays types 1 and 2.
+    Fire (code 40) played from the code frame alone. The library gives this
+    model types 0 and 5 only.
+
+    `scene_drawing` was exercised over lan, in `ptReal`, through the CLI
+    (2026-12-04), and judged by eye. Aurora (code 8481) played over a solid
+    blue. The type 1 and 2 layout of `scene` with type 5 changed nothing.
+    TODO: `scene_drawing` over ble is the lan frames, not exercised.
 
     `music` was exercised over lan, in `ptReal`, through the CLI
     (2026-11-25), and judged by eye with sound in the room. Effect 4 with

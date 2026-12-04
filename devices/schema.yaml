@@ -119,6 +119,8 @@ commands:
   #   ${name:mask16}         two bytes of the same
   #   ${name:mask32}         four bytes of the same
   #   ${name:bytes}          the bytes of `name`, as they are
+  #   ${name:tail}           the bytes of `name` after the first one. An empty
+  #                          `name` is an error
   #   <op:B0>                the opcode, one or more literal bytes. Marks where
   #                          the payload begins.
   #   <len:16>               the payload length, big-endian, filled in on
@@ -323,7 +325,9 @@ commands:
     #
     # `role:` names an entry an SDK issues on its own initiative, so that no
     # command name lives in SDK code. At most one entry per mode can claim a
-    # given role. A role nobody claims has no command: the SDK does without it
+    # given role. `scene` is the exception: several entries can claim it when
+    # the `role: scene_type` ranges do not overlap, and the SDK sends the entry
+    # whose range holds the type of the scene. A role nobody claims has no command: the SDK does without it
     # and says so, rather than guessing an entry name.
     #
     #   status          reports the device's state. Fire-and-verify sends it

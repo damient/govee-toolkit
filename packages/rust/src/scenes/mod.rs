@@ -8,7 +8,7 @@ mod error;
 mod fetch;
 mod library;
 
-pub use cache::{load, store};
+pub use cache::{fetched_at, load, store};
 pub use error::Error;
 #[cfg(feature = "cloud")]
 pub use fetch::fetch;

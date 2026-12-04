@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::time::SystemTime;
 
 use super::{Error, Scene, parse};
 
@@ -37,6 +38,26 @@ pub fn load(sku: &str) -> Result<Vec<Scene>, Error> {
         }
     };
     parse(sku, &text, &path)
+}
+
+/// When the cached library of `sku` was last written, or `None` if the cache
+/// holds none.
+///
+/// # Errors
+///
+/// [`Error::Unreadable`] if the file system gives no time, and
+/// [`Error::BadSku`].
+pub fn fetched_at(sku: &str) -> Result<Option<SystemTime>, Error> {
+    let path = file(sku)?;
+    let unreadable = |e: std::io::Error| Error::Unreadable {
+        path: path.clone(),
+        reason: e.to_string(),
+    };
+    match std::fs::metadata(&path) {
+        Ok(meta) => meta.modified().map(Some).map_err(unreadable),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(unreadable(e)),
+    }
 }
 
 /// Check that `text` reads as a library of `sku`, then write it to the cache.

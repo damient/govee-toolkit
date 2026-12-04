@@ -26,6 +26,13 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### 2026-12-04
+
+#### Added
+
+- `H6022`: `scene_drawing` plays the scenes of type 5 of the library, a
+  stored drawing, over `lan` and `ble`. Exercised by eye over `lan`.
+
 ### 2026-11-30
 
 #### Added
