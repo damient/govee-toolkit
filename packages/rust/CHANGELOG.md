@@ -44,6 +44,8 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 ### Fixed
 
+- `color()` fills an argument with `role: zones` with every zone, as
+  `white()` does. A `color` entry that takes a zone mask failed before.
 - `Devices::apply` waits `DeviceHandle::command_gap` between two verbs. A
   device dropped the third command of a power, brightness and color sent
   with no wait, and the light kept its old color with no error.

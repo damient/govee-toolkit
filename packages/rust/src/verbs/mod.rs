@@ -59,6 +59,8 @@ impl<'a> DeviceHandle<'a> {
     ///
     /// As for [`DeviceHandle::power`], for `role: color` and the three
     /// components `role: red`, `role: green` and `role: blue`.
+    /// [`Error::ZoneMaskUnbounded`] where the entry paints by zone mask and
+    /// nothing bounds that mask.
     pub async fn color(&self, rgb: [u8; 3]) -> Result<Served> {
         let entry = self.role_entry(Role::Color)?;
 
@@ -70,6 +72,11 @@ impl<'a> DeviceHandle<'a> {
         ] {
             let name = entry.arg(arg_role)?;
             args.insert(name, ArgValue::Int(i64::from(value)));
+        }
+        // An entry that paints by zone mask names the zones, and a color
+        // applies to the whole device.
+        if let Some(name) = entry.marked(ArgRole::Zones) {
+            args = args.zones(name, white::every_zone(&entry)?);
         }
 
         entry.send(&args).await
