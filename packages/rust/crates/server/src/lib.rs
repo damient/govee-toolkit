@@ -23,6 +23,7 @@ mod player;
 mod presets;
 mod reset;
 mod rooms;
+mod scene_list;
 mod settings;
 mod share;
 pub mod stage;
@@ -220,6 +221,10 @@ fn routes(
         .route("/devices", get(devices::list).put(entries::put))
         .route("/devices/{id}/identify", post(devices::identify))
         .route("/devices/{id}/status", get(control::status))
+        .route(
+            "/devices/{id}/scenes",
+            get(scene_list::list).layer(Extension(Arc::new(scene_list::Fetches::default()))),
+        )
         .route("/apply", post(apply::apply))
         .route("/scan", get(devices::scan))
         .with_state(sdk)

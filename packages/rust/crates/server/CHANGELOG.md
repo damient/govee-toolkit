@@ -8,6 +8,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `GET /api/devices/{id}/scenes` lists the library scenes that the device
+  plays. The cache lasts 7 days, then a fetch runs in the background.
+- A fetch that fails keeps the cached library. `features.scene` of the
+  status tells whether the device has a scene entry.
 - `/api/live` keeps the grids of Live in `live.json`. A grid has a name, a
   size of up to 8 × 8 cells and its pads. A pad names a basic scene, a
   Stage scene or a track. A write sends `changed` with `live`.

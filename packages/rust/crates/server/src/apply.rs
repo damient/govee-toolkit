@@ -25,6 +25,7 @@ pub(crate) fn features(supported: &Supported) -> Value {
         "segments": segments,
         "gradient": segments.is_some() && supported.gradient,
         "draw": supported.draw.map(|cells| json!({ "cells": cells, "grid": supported.grid })),
+        "scene": !supported.scene.is_empty() || supported.scene_builtin,
     })
 }
 
