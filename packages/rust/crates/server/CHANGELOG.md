@@ -96,7 +96,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `GET /api/scan/ble`: the lights of Govee's LAN list that `ble` hears, less
   the ones in the configuration and the ones on `lan`. The address table of
   the host relates the Wi-Fi MAC that `ble` reads to the IP of a `lan`
-  device.
+  device. A light whose advertised name ends with the last two
+  bytes of a `lan` identity of its SKU counts as on `lan` too: the address
+  table came back empty in the server process on macOS. Each light carries
+  `identify`: whether its device file gives power and color over `ble`.
+- `POST /api/ble/{endpoint}/identify` runs the walk of `govee identify` over
+  `ble` on a light of `/api/scan/ble`. During a setup, it gets 409.
 - `POST /api/provision/{endpoint}`: puts one light on the saved network or on
   the one in the body, turns LAN Control on where the device file declares
   it, then looks for the light on `lan` for 60 s: by its Wi-Fi MAC in the

@@ -40,7 +40,7 @@ pub(crate) struct Setup {
     given: Option<Ble>,
     started: Mutex<Option<(Ble, Arc<Govee>)>>,
     /// Held for the whole of one provisioning.
-    busy: Mutex<()>,
+    pub(crate) busy: Mutex<()>,
 }
 
 impl Setup {
@@ -54,7 +54,7 @@ impl Setup {
         }
     }
 
-    async fn get(&self) -> govee_toolkit::Result<(Ble, Arc<Govee>)> {
+    pub(crate) async fn get(&self) -> govee_toolkit::Result<(Ble, Arc<Govee>)> {
         let mut started = self.started.lock().await;
         if let Some((ble, govee)) = &*started {
             return Ok((ble.clone(), Arc::clone(govee)));
@@ -79,6 +79,14 @@ impl Setup {
     }
 }
 
+/// Whether `POST /api/ble/{endpoint}/identify` can light the light: the walk
+/// sends `power` and `color`.
+fn identifies(device: &Device) -> bool {
+    [Role::Power, Role::Color]
+        .into_iter()
+        .all(|role| device.command_for(Mode::Ble, role).is_some())
+}
+
 /// A light that the setup can put on the network, and that `lan` then
 /// reaches.
 fn provisions(device: &Device) -> bool {
@@ -86,21 +94,6 @@ fn provisions(device: &Device) -> bool {
         .into_iter()
         .any(|role| device.command_for(Mode::Ble, role).is_some());
     transfer && device.modes.get(Mode::Lan).support != Support::None
-}
-
-/// Whether a `lan` identity ends with the Wi-Fi MAC. It does on some models
-/// only.
-pub(crate) fn ends_with(id: &str, mac: [u8; 6]) -> bool {
-    let digits: Vec<u8> = id
-        .bytes()
-        .filter(u8::is_ascii_hexdigit)
-        .map(|b| b.to_ascii_uppercase())
-        .collect();
-    let wanted: Vec<u8> = mac
-        .iter()
-        .flat_map(|byte| format!("{byte:02X}").into_bytes())
-        .collect();
-    digits.len() >= wanted.len() && digits.ends_with(&wanted)
 }
 
 pub(crate) async fn scan(State(setup): State<Arc<Setup>>) -> Response {
@@ -117,13 +110,18 @@ async fn found(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
     let (heard, on_lan) = tokio::join!(ble.scan(ble.scan_window()), lan_scan);
     let heard = heard?;
     // A `lan` scan that fails leaves the configuration to compare with.
-    let mut known: Vec<String> = on_lan
+    let mut known: Vec<(String, Option<String>)> = on_lan
         .unwrap_or_default()
         .into_iter()
-        .map(|device| device.id.to_string())
+        .map(|device| (device.id.to_string(), Some(device.sku)))
         .collect();
     if let Some(config) = setup.sdk.config(&main) {
-        known.extend(config.devices.keys().map(ToString::to_string));
+        known.extend(
+            config
+                .devices
+                .iter()
+                .map(|(id, entry)| (id.to_string(), entry.sku.clone())),
+        );
     }
     let on_lan: Vec<[u8; 6]> = arp::macs(main.endpoints(Mode::Lan))
         .await
@@ -136,12 +134,24 @@ async fn found(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
         let Ok(file) = catalog.device(&discovered.sku) else {
             continue;
         };
-        if !provisions(file) || known.contains(&discovered.endpoint) {
+        if !provisions(file) || known.iter().any(|(id, _)| *id == discovered.endpoint) {
+            continue;
+        }
+        let advertised = ble.advertised(&discovered.id);
+        let named = known.iter().any(|(id, sku)| {
+            sku.as_deref()
+                .is_some_and(|sku| sku.eq_ignore_ascii_case(&file.sku))
+                && advertised
+                    .as_deref()
+                    .is_some_and(|name| crate::same::name_matches(name, id))
+        });
+        if named {
             continue;
         }
         let handle = govee.device(discovered.id.as_str(), Some(Mode::Ble))?;
         if let Ok(mac) = handle.wifi_mac().await
-            && (on_lan.contains(&mac) || known.iter().any(|id| ends_with(id, mac)))
+            && (on_lan.contains(&mac)
+                || known.iter().any(|(id, _)| crate::same::ends_with(id, mac)))
         {
             continue;
         }
@@ -151,7 +161,8 @@ async fn found(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
             "name": file.name,
             "family": file.family,
             "category": catalog.category(&file.sku),
-            "advertised": ble.advertised(&discovered.id),
+            "advertised": advertised,
+            "identify": identifies(file),
         }));
     }
     Ok(devices)
@@ -259,7 +270,7 @@ impl Wanted {
             by_table.or_else(|| {
                 devices
                     .iter()
-                    .find(|device| ends_with(device.id.as_str(), mac))
+                    .find(|device| crate::same::ends_with(device.id.as_str(), mac))
             })
         });
         let new = || {
@@ -373,14 +384,5 @@ mod tests {
             wanted.find(&devices, &macs).map(DeviceId::as_str),
             Some("1C:8B:C4:A2:C0:46:64:6E")
         );
-    }
-
-    #[test]
-    fn a_lan_identity_ends_with_the_mac() {
-        let mac = [0xc4, 0xa2, 0xc0, 0x46, 0x64, 0x6e];
-        assert!(ends_with("1C:8B:C4:A2:C0:46:64:6E", mac));
-        assert!(ends_with("1c:8b:c4:a2:c0:46:64:6e", mac));
-        assert!(!ends_with("1C:8B:C4:A2:C0:46:64:6F", mac));
-        assert!(!ends_with("46:64:6E", mac));
     }
 }

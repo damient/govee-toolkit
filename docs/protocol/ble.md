@@ -84,9 +84,10 @@ read the SKU out of the name:
 | `ihoment_...`, `Govee_...`, `Minger_...` | older name prefixes |
 
 The first two forms were both seen on units here; the third is reported rather
-than seen. In the `GV` form the four hex digits carry the last two bytes of the
-device's Wi-Fi MAC, with the final byte one higher. That held on the two units
-measured, and nothing else confirms it.
+than seen. The four hex digits that end the name carry the last two bytes of the
+`lan` identity. In the `GV` form the final byte is one higher. That held on five
+units of three families, and nothing else confirms it. Two lights of one model
+can share these 16 bits, so a match is a hint and not an identity.
 
 An advertisement carries the Bluetooth address, and the rest of this project
 identifies a device by its Wi-Fi MAC. Nothing observed relates the two, so the
@@ -94,6 +95,9 @@ transport asks the caller to bind them. The `aa 14` read of §3 answers the
 Wi-Fi MAC. The `lan` identity ends with that MAC on some models only, so the
 MAC relates the two through the address table of the host: the `lan` scan
 reply gives the IP, and the table gives the MAC of that IP.
+
+Trap: the address table can come back empty. On one host, `arp -an` printed
+the full table in a shell and nothing in the server process, with exit code 0.
 
 **A name family is not a dialect.** A device that advertises under one of these
 names carries the GATT of 1.1; whether it answers the frames of 2 is a

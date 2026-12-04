@@ -1,4 +1,5 @@
-//! `GET /api/scan/ble` and `POST /api/provision/{endpoint}`, on a simulated
+//! `GET /api/scan/ble`, `POST /api/provision/{endpoint}` and
+//! `POST /api/ble/{endpoint}/identify`, on a simulated
 //! radio.
 
 #![cfg(feature = "ble")]
@@ -96,6 +97,8 @@ async fn a_listed_light_off_the_lan_is_found() {
     assert!(found["category"].is_string(), "{found}");
     assert!(found["name"].is_string(), "{found}");
     assert_eq!(found["advertised"], json!(device.name()));
+    // The listing declares no `power` or `color` over `ble`.
+    assert_eq!(found["identify"], json!(false));
 }
 
 #[tokio::test(start_paused = true)]
@@ -165,4 +168,24 @@ async fn one_light_at_a_time() {
     let body: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(body["code"], json!("busy"));
     assert_eq!(first.await.unwrap().unwrap().status(), StatusCode::OK);
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_identify_lights_a_light_that_only_ble_reaches() {
+    let dir = folder("identify", "devices: {}\n");
+    // A model whose device file declares `power` and `color` over `ble`, in
+    // plaintext frames.
+    let device = BleDevice::start(SimOptions::new(ENDPOINT, "H61A0"));
+    let ble = ble(&device);
+    call(&dir, &ble, "GET", "/api/scan/ble", "").await;
+    let uri = format!("/api/ble/{ENDPOINT}/identify");
+    let (status, answer) = call(&dir, &ble, "POST", &uri, "").await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert!(
+        device
+            .received()
+            .iter()
+            .any(|frame| frame.first() == Some(&0x33)),
+        "a command went out"
+    );
 }

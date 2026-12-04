@@ -20,10 +20,14 @@ mod facts;
 mod fault;
 mod library;
 mod live;
+#[cfg(feature = "ble")]
+mod nearby;
 mod player;
 mod presets;
 mod reset;
 mod rooms;
+#[cfg(feature = "ble")]
+mod same;
 mod scene_list;
 mod settings;
 #[cfg(feature = "ble")]
@@ -335,6 +339,7 @@ fn setup_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<studio::Stor
     Router::new()
         .route("/scan/ble", get(setup::scan))
         .route("/provision/{endpoint}", post(setup::provision))
+        .route("/ble/{endpoint}/identify", post(nearby::identify))
         .with_state(Arc::new(setup))
 }
 
