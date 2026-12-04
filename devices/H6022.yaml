@@ -99,6 +99,15 @@ commands:
         rendering the firmware computed. It clamps a value outside the range
         above in silence. See docs/protocol/ble.md 2.3.
 
+    wifi_joined:
+      role: wifi_joined
+      reply: "EE 11 ${status}"
+      args:
+        status: { type: int, range: [0, 255], role: join_status }
+      notes: >-
+        Sent unasked about 9 s after the closing frame of the transfer, then
+        the link drops. See docs/protocol/ble.md 4.
+
 overrides:
   lan:
     draw_cells:

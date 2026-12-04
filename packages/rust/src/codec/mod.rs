@@ -108,6 +108,8 @@ struct Inner {
     /// overlay resolves against these too.
     families: BTreeMap<String, Family>,
     listings: Vec<Listing>,
+    /// Uppercased SKU to the category that its listing gives it.
+    categories: BTreeMap<String, String>,
 }
 
 impl Catalog {
@@ -175,7 +177,8 @@ impl Catalog {
             inner.push(device, file)?;
         }
         for (file, yaml) in listings {
-            let (listing, devices) = inner.parse_listing(file, yaml)?;
+            let (listing, devices, categories) = inner.parse_listing(file, yaml)?;
+            inner.categories.extend(categories);
             for device in devices {
                 inner.push(device, file)?;
             }

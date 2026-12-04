@@ -157,6 +157,42 @@ pub trait Transport: Debug + Send + Sync + 'static {
     /// frames at all.
     async fn read(&self, id: &DeviceId, request: &Encoded) -> Result<Reply>;
 
+    /// [`Transport::read`], with `timeout` for each answer in place of the
+    /// mode's own. A mode that does not override this waits its own timeout.
+    ///
+    /// # Errors
+    ///
+    /// As for [`Transport::read`].
+    async fn read_within(
+        &self,
+        id: &DeviceId,
+        request: &Encoded,
+        timeout: Duration,
+    ) -> Result<Reply> {
+        let _ = timeout;
+        self.read(id, request).await
+    }
+
+    /// Wait up to `timeout` for a notification that `layout` reads, and send
+    /// nothing. It serves a device that reports on its own, such as a join.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NoReplyLayout`] on a mode whose device sends no notification,
+    /// which the default gives, and as for [`Transport::read`].
+    async fn listen(
+        &self,
+        id: &DeviceId,
+        layout: &crate::codec::reply::Layout,
+        timeout: Duration,
+    ) -> Result<Reply> {
+        let _ = (id, layout, timeout);
+        Err(Error::NoReplyLayout {
+            mode: self.mode(),
+            reason: "this mode carries no notification".to_owned(),
+        })
+    }
+
     /// Release what this transport holds, before it is dropped.
     ///
     /// A mode whose wire takes no acknowledgement holds the link open here,

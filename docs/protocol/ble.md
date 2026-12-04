@@ -88,7 +88,10 @@ measured, and nothing else confirms it.
 
 An advertisement carries the Bluetooth address, and the rest of this project
 identifies a device by its Wi-Fi MAC. Nothing observed relates the two, so the
-transport asks the caller to bind them.
+transport asks the caller to bind them. The `aa 14` read of §3 answers the
+Wi-Fi MAC. The `lan` identity ends with that MAC on some models only, so the
+MAC relates the two through the address table of the host: the `lan` scan
+reply gives the IP, and the table gives the MAC of that IP.
 
 **A name family is not a dialect.** A device that advertises under one of these
 names carries the GATT of 1.1; whether it answers the frames of 2 is a
@@ -328,7 +331,7 @@ bytes it was asked with.
 | `aa 0f` | segment count, one byte |
 | `aa 40` | IC count, 16-bit big-endian; matches the LAN native resolution |
 | `aa 05` | the live sub-mode, then its payload |
-| `aa 14` | Wi-Fi MAC, 6 bytes |
+| `aa 14` | Wi-Fi MAC, 6 bytes. See the trap below |
 | `aa 20` | hard version, ASCII |
 | `aa 21` | soft version, ASCII |
 | `aa 06` | a version, ASCII. See the trap below |
@@ -340,7 +343,11 @@ A read frame can carry a sub-type byte, as `aa 07 03` does. The same frame
 without it gets no answer at all, which looks exactly like an unimplemented
 read: see §7.
 
-Four of these are traps:
+Five of these are traps:
+
+- **The `lan` identity does not always end with the MAC of `aa 14`.** On
+  some models it does. On others the two differ, sometimes in the first bytes
+  only. Match the MAC against the address table of the host: see 1.3.
 
 - **What `aa 05` reports depends on the family.** On one it mirrors back codes
   the device never played, and the device file declares no command for it. On
@@ -429,6 +436,17 @@ accepted. The device answers the transfer once, after the closing frame, and
 not once per frame. The device file reads it with a `reply:` in the `chunk:`
 block, and `provision_wifi()` reports what it carried. An accepted transfer
 still says nothing about the network: watch the network for that.
+
+After the transfer, a device can report the join unasked, as `EE 11
+<status>` on the notify characteristic: `0` says that it joined. The report
+comes seconds after the closing frame. A device can then drop the link by
+itself, and a release written after that finds no link. The device file records
+whether the model sends the report.
+
+`join_wifi()` runs the transfer, then two optional steps that the device file
+declares by role: it listens up to 60 s for the join report, and then turns LAN
+Control on. A device file that declares neither leaves both to the phone
+controller.
 
 ## 5. Throughput
 

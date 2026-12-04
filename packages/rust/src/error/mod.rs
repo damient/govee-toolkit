@@ -311,7 +311,11 @@ impl Error {
                 Role::WifiLink
                 | Role::WifiApiType
                 | Role::WifiProvision
-                | Role::WifiProvisionWithApi => "no_provisioning_command",
+                | Role::WifiProvisionWithApi
+                | Role::WifiMac
+                | Role::WifiJoined
+                | Role::LanControl
+                | Role::LanControlState => "no_provisioning_command",
             },
             Self::NoRoleArg { .. } => "no_role_arg",
             Self::ZoneCountUnknown { .. } => "zone_count_unknown",

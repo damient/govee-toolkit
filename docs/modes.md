@@ -28,11 +28,12 @@ Three `ble` constraints change what an application can do with it:
   outruns the budget waits. The numbers live in the `measurements.ble` block of
   each device file.
 - **Bind the identity once.** This project keys a device by its Wi-Fi MAC, and
-  an advertisement carries a Bluetooth address instead. Nothing observed relates
-  the two, so `ble` enabled for a device is not enough to reach it. The
-  application must tell the transport which address belongs to which identity,
-  through `ble::Transport::bind`. A device seen only over Bluetooth has no Wi-Fi
-  MAC until something declares it: see `protocol/ble.md` 1.3.
+  an advertisement carries a Bluetooth address instead. The advertisement does
+  not relate the two, so `ble` enabled for a device is not enough to reach it.
+  The application must tell the transport which address belongs to which
+  identity, through `ble::Transport::bind`. `DeviceHandle::wifi_mac` reads the
+  Wi-Fi MAC over `ble`, which the address table of the host relates to a `lan`
+  device: see `protocol/ble.md` 1.3.
 
 ## Two levels
 

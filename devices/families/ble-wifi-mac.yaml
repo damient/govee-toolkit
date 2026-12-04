@@ -1,0 +1,15 @@
+schema_version: 1
+
+family: "ble-wifi-mac"
+
+description: >-
+  The read of `aa 14`, the Wi-Fi MAC. See docs/protocol/ble.md 3.
+
+commands:
+  ble:
+    read_wifi_mac:
+      frame: "AA 14 <pad:20> <xor>"
+      reply: "AA 14 ${mac:bytes:6}"
+      role: wifi_mac
+      args:
+        mac: { type: bytes, max_len: 6, role: mac }

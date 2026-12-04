@@ -26,6 +26,24 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### Unreleased
+
+#### Added
+
+- `devices/schema.yaml`: the roles `wifi_mac`, `wifi_joined`, `lan_control`
+  and `lan_control_state`, and the argument roles `mac` and `join_status`.
+  A listing model takes an optional `category`.
+- `ble-wifi-mac` family: `read_wifi_mac` reads the Wi-Fi MAC with `aa 14`.
+- `devices/listed/govee-lan.yaml` and `govee-lan-dimmable.yaml` declare a
+  `ble` mode, `unknown`, with `ble-wifi-mac` and `ble-wifi-provision`. Nobody
+  probed a listed model over `ble`. The vectors come from the layout. Each
+  model carries the category of Govee's LAN list.
+- `H61A0`: `read_wifi_mac` takes `role: wifi_mac`.
+- `devices/schema.yaml`: an entry with `role: wifi_joined` can declare a
+  `reply:` with no `frame:`, for a report that the device sends unasked.
+- `H6022`: `wifi_joined` reads `EE 11 <status>`, which the unit sent unasked
+  after a transfer, then dropped the link.
+
 ### 2026-11-30
 
 #### Added

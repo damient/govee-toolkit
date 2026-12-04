@@ -16,8 +16,69 @@ mod rust;
 mod text;
 
 /// `(surface, role, reason)`: a role that a surface leaves out on purpose.
-const OMITTED: &[(&str, &str, &str)] =
-    &[("cli", "draw", "`send` reaches the drawing entry by name")];
+const OMITTED: &[(&str, &str, &str)] = &[
+    ("cli", "draw", "`send` reaches the drawing entry by name"),
+    (
+        "cli",
+        "wifi_mac",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "node",
+        "wifi_mac",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "python",
+        "wifi_mac",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "cli",
+        "wifi_joined",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "node",
+        "wifi_joined",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "python",
+        "wifi_joined",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "cli",
+        "lan_control",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "node",
+        "lan_control",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "python",
+        "lan_control",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "cli",
+        "lan_control_state",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "node",
+        "lan_control_state",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+    (
+        "python",
+        "lan_control_state",
+        "Studio sets up Wi-Fi through the Rust facade",
+    ),
+];
 
 const SURFACES: [&str; 4] = ["cli", "rust", "node", "python"];
 

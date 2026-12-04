@@ -137,7 +137,7 @@ impl Shared {
             // An advertisement with no advertisement data says nothing about
             // the flag, so it leaves the record alone.
             let encoded = device.beacon.map(|beacon| beacon.encoded);
-            devices
+            let tracked = devices
                 .entry(id.clone())
                 .and_modify(|tracked| {
                     // A device that turns out to be another SKU must not keep
@@ -160,6 +160,7 @@ impl Shared {
                         self.budget_for(&device.sku),
                     )
                 });
+            device.name.clone_into(&mut tracked.name);
 
             let reported = Discovered {
                 id,
@@ -177,6 +178,16 @@ impl Shared {
             found.push(reported);
         }
         found
+    }
+}
+
+impl super::Transport {
+    /// The name that the device last advertised, or `None` if no scan heard
+    /// it.
+    #[must_use]
+    pub fn advertised(&self, id: &DeviceId) -> Option<String> {
+        let devices = self.shared.devices.lock().ok()?;
+        devices.get(id).map(|tracked| tracked.name.clone())
     }
 }
 

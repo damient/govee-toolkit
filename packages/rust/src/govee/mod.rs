@@ -112,6 +112,17 @@ impl Govee {
         Ok(found)
     }
 
+    /// The devices that the transport of `mode` knows, each with the endpoint
+    /// that last reached it. Empty when this build carries no such transport.
+    #[must_use]
+    pub fn endpoints(&self, mode: Mode) -> Vec<crate::transport::KnownDevice> {
+        self.inner
+            .transports
+            .get(&mode)
+            .map(|transport| transport.devices())
+            .unwrap_or_default()
+    }
+
     pub(crate) fn hear(&self, ids: impl IntoIterator<Item = DeviceId>) {
         if let Ok(mut heard) = self.inner.heard.lock() {
             heard.extend(ids);

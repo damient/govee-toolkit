@@ -1,0 +1,76 @@
+{
+  "description": "Conformance vectors for the models of devices/listed/govee-lan.yaml over ble, with H1141 as the model that resolves to the listing. Every SDK must produce exactly these bytes for these arguments. Nobody sent them to a listed model. See ../README.md.",
+  "sku": "H1141",
+  "mode": "ble",
+  "vectors": [
+    {
+      "name": "read the Wi-Fi MAC",
+      "command": "read_wifi_mac",
+      "args": {},
+      "frames_hex": [
+        "aa140000000000000000000000000000000000be"
+      ],
+      "source": "docs/protocol/ble.md 3: worked out from the documented layout"
+    },
+    {
+      "name": "read the dynamic API type",
+      "command": "read_dynamic_api",
+      "args": {},
+      "frames_hex": [
+        "aaab000000000000000000000000000000000001"
+      ],
+      "source": "docs/protocol/ble.md 3: worked out from the documented layout"
+    },
+    {
+      "name": "wake the Wi-Fi module before provisioning",
+      "command": "wifi_link_start",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "3317010000000000000000000000000000000025"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout"
+    },
+    {
+      "name": "Wi-Fi provisioning, SSID Test, password abc, UTC+2",
+      "command": "wifi_provision",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 0,
+        "iot_version": 0
+      },
+      "frames_hex": [
+        "a1110001000000000000000000000000000000b1",
+        "a1110104546573740361626300020000000000e2",
+        "a111ff000000000000000000000000000000004f"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout, the worked example"
+    },
+    {
+      "name": "Wi-Fi provisioning carrying the API block",
+      "command": "wifi_provision_with_api",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 0,
+        "iot_version": 0,
+        "api_url": "https://device.govee.com"
+      },
+      "frames_hex": [
+        "a1110003000000000000000000000000000000b3",
+        "a111010454657374036162630002000000186892",
+        "a11102747470733a2f2f6465766963652e676fb5",
+        "a111037665652e636f6d0000000000000000008a",
+        "a111ff000000000000000000000000000000004f"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout"
+    }
+  ],
+  "errors": []
+}

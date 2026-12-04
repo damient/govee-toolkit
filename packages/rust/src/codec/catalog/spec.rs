@@ -184,6 +184,11 @@ pub enum ArgRole {
     /// Whether provisioning must carry the hidden-network flag, captured from
     /// the same reply. No command encodes that flag yet.
     HideSsid,
+    /// A MAC, six bytes, captured from a reply.
+    Mac,
+    /// Whether the device joined the network, captured from a reply. `0`
+    /// says it joined.
+    JoinStatus,
     /// Which effect to play. The identifiers are the mode's own: the same
     /// number names another effect over another mode.
     Effect,
@@ -208,7 +213,7 @@ pub enum ArgRole {
 }
 
 impl ArgRole {
-    pub(crate) const ALL: [Self; 31] = [
+    pub(crate) const ALL: [Self; 33] = [
         Self::Enable,
         Self::Colors,
         Self::Zones,
@@ -232,6 +237,8 @@ impl ArgRole {
         Self::ApiUrl,
         Self::ApiType,
         Self::HideSsid,
+        Self::Mac,
+        Self::JoinStatus,
         Self::Effect,
         Self::Sensitivity,
         Self::Soft,
@@ -264,6 +271,7 @@ impl ArgRole {
             | Self::IotVersion
             | Self::ApiType
             | Self::HideSsid
+            | Self::JoinStatus
             | Self::Effect
             | Self::Sensitivity
             | Self::Soft
@@ -271,7 +279,7 @@ impl ArgRole {
             | Self::AckStatus
             | Self::SceneCode
             | Self::SceneType => crate::codec::args::INT,
-            Self::SceneParam => crate::codec::args::BYTES,
+            Self::SceneParam | Self::Mac => crate::codec::args::BYTES,
             Self::Colors => crate::codec::args::RGB_LIST,
             Self::Zones => crate::codec::args::ZONES,
             Self::Network | Self::Password | Self::ApiUrl => crate::codec::args::TEXT,
@@ -305,6 +313,8 @@ impl fmt::Display for ArgRole {
             Self::ApiUrl => "api_url",
             Self::ApiType => "api_type",
             Self::HideSsid => "hide_ssid",
+            Self::Mac => "mac",
+            Self::JoinStatus => "join_status",
             Self::Effect => "effect",
             Self::Sensitivity => "sensitivity",
             Self::Soft => "soft",
