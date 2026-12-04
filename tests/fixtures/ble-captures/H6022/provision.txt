@@ -1,0 +1,27 @@
+# H6022: Wi-Fi provisioning and the join report, docs/protocol/ble.md 4.
+# Captured 2026-12-04, ble soft version 1.00.14, wifi soft version 1.06.24,
+# through `govee provision`, twice. The unit was already on the network that
+# the credentials named, with LAN Control off. The frames are the plaintext,
+# sent over the encoded link of ble.md 9. The left column is the time in ms
+# from the closing frame of the transfer, run 1 then run 2.
+#
+# The four data frames are NOT recorded: they carry the network name and the
+# password in the clear. See tests/fixtures/ble-captures/H6008/provision.txt.
+#
+#  -3065 / -3065
+> aa ab 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01
+< aa ab 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03
+> 33 17 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 25
+#     -2 / -2
+> a1 11 00 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b4
+# (four data frames, omitted. The host wrote the six frames of the transfer
+# within 2 ms, with no 300 ms pause between them.)
+#      0 / 0
+> a1 11 ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 4f
+#    +57 / +84
+< a1 11 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b0
+#  +8965 / +6205: the join report, status 0.
+< ee 11 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff
+# Then the unit dropped the link. The release, written 70 s and 20 s after the
+# closing frame, failed on a link that was gone:
+> 33 17 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 24

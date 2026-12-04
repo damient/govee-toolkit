@@ -64,6 +64,8 @@ The BCC is the XOR of bytes 0 to 18. `proType` says what kind of frame it is:
 | `0xA1` | multi-packet write, Wi-Fi provisioning |
 | `0xA3` | multi-packet write, music effects |
 | `0xA5` | colour from the host. Short frames, and a different checksum: see §8 |
+| `0xAB` | single read with a multi-packet answer, the Wi-Fi function list: see §10 |
+| `0xEE` | a report that the device sends unasked, after Wi-Fi provisioning: see §7.2 |
 
 A device file writes the layout as a `frame:` that ends in `<pad:20> <xor>`,
 which is this shape. `0xA5` is the exception at both ends: its frames are
@@ -420,9 +422,12 @@ end      a111ff000000000000000000000000000000004f
 ```
 
 Write 300 ms between two frames of the transfer. This is the pace the phone
-controller keeps, for every device. Trap: a unit that takes the write budget of
-§5 on a single frame drops the transfer at that rate. It then answers nothing,
-and it stays off the network. The same transfer at 300 ms was accepted.
+controller keeps, for every device. The evidence on a faster pace does not
+agree. One unit dropped a transfer paced at the write budget of §5: it
+answered nothing, and it stayed off the network. Later, a unit of the same
+model and a unit of another model each accepted a transfer whose frames the
+host wrote back to back, and both joined. Nobody established what the first
+unit needed, so keep the 300 ms pace.
 
 Status comes back on the notify characteristic as `A1 11 <status>`; `0` means
 accepted. The device answers the transfer once, after the closing frame, and
@@ -629,6 +634,47 @@ nothing either way. Assume a malformed request before concluding that a device
 lacks a capability, and re-check after a firmware update. Behavior changes
 without notice.
 
+### 7.1 LAN Control
+
+No frame on this wire switches LAN Control, or reads it. The phone controller
+switches it over its cloud channel, with a short frame outside the 20-byte
+layout of §1.2:
+
+| Frame | Meaning |
+| ----- | ------- |
+| `ea 01 eb` | read the switch. The answer is 4 bytes, with the state in byte 2 |
+| `e3 01 <0\|1> <xor>` | set the switch |
+
+Over `ble`, these frames got no answer and no effect, on three models:
+
+- The short frames as they are, of 3 and 4 bytes.
+- The same frames padded to 20 bytes, with the XOR of §1.2.
+- `aa ea`, `aa ea 01`, `33 e3 <0|1>` and `33 e3 01 <0|1>`.
+
+A write that turns the switch on left the device absent from a `lan` scan. A
+write that turns it off left the device on `lan`. The same links answered
+`aa 14`, so the link was not the silent part. As §7 says, this does not
+establish that the hardware lacks the command.
+
+A new Wi-Fi provisioning (§4) left LAN Control off on one unit in one run. In
+an earlier run on the same unit, the device came back to `lan` after the
+transfer. Nobody established what turned it on.
+
+### 7.2 Reports after provisioning
+
+After the transfer of §4, a device sends reports unasked, on the notify
+characteristic. Each is a 20-byte frame of §1.2 under `proType` `0xEE`.
+
+| Frame | Meaning |
+| ----- | ------- |
+| `ee 11 <status>` | the join report: `0` says that the device joined the network |
+| `ee 20 01` | seen once, about ten seconds after the join report. Not established |
+
+The join report comes seconds after the closing frame of the transfer. The
+phone controller waits up to 60 s for it. One model then dropped the link by
+itself, so a release written after the report found no link. Another model
+kept the link, and took the release.
+
 ## 8. Colour from the host: `proType` `0xA5`
 
 The host computes a colour and writes one frame per colour. The frames are
@@ -698,3 +744,43 @@ The padding carries nothing. The session seed covers every frame after step 2.
 
 Where the base seed lives is the owner's call: an SDK that ships it lets anyone
 who reads the code drive any device of this generation in range.
+
+## 10. The Wi-Fi function list: `proType` `0xAB`
+
+The device reports which Wi-Fi functions it carries. The phone controller reads
+the list before it offers a Wi-Fi setting, such as LAN Control.
+
+The request is a 20-byte frame of §1.2:
+
+```
+AB 03 <padding> <xor>
+```
+
+The answer is several frames on the notify characteristic. The first one is:
+
+```
+| 0: AB | 1: 00 | 2..3: frame count, little-endian | 4: data bytes in the last frame | 5: 03 | 6..18: data | 19: BCC |
+```
+
+The frame count counts every frame of the answer, the first one included.
+A frame between the first and the last carries `AB <index>`, then 17 data
+bytes. The last frame carries `AB FF`, then the number of data bytes that the
+first frame gives. Join the data of every frame in order.
+
+The joined data is a count of entries, then the entries:
+
+| Entry | Layout |
+| ----- | ------ |
+| Common functions | `01 <length> <one function id per byte>` |
+| Wi-Fi protocol | `02 <pactType, 16-bit little-endian> <pactCode>`, no length byte |
+
+Function 4 says that the device carries the LAN API that the phone controller
+switches with LAN Control (§7.1). The phone controller turns on the LAN
+Control setting only for a device that lists it. Other function ids are not
+established here.
+
+A device that does not carry the list answers nothing. This silence is the
+silence of §7.
+
+A device file declares no entry for this read: a `reply:` matches one frame,
+and the answer here spans several.
