@@ -70,6 +70,8 @@ export interface ResetChoice {
   /** The `devices:` entries of the configuration file (names, modes, groups), and the rooms. */
   devices: boolean;
   presets: boolean;
+  /** The Wi-Fi network that the server gives to a light. */
+  wifi: boolean;
 }
 
 /** `POST /api/reset`. Only the computer of the server can reset. */

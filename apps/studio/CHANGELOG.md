@@ -9,6 +9,14 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Setup opens on a "Lights on Bluetooth" section. Its search starts at once
+  and lists the lights in Bluetooth range that support LAN Control and are
+  not on the network yet. "Connect to Wi-Fi" gives a light the saved
+  network, asks for it the first time, and reports whether the light
+  answers on the network. Each section has its own "Scan again". A
+  light card has an identify button that lights it over Bluetooth.
+- Settings shows the Wi-Fi network for new lights, with Change and Forget.
+  The reset can clear it.
 - The panel of a light has a Scenes tab: the scenes of its model, by
   category, with a filter field. A click plays the scene.
 - The panel of a light opens on the tab of what the light shows, and the
@@ -151,6 +159,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- A light card of Setup marks the selection with its border alone. The
+  status dot is larger, the online dot takes the green of Home, and the
+  offline dot is lighter.
+- A modal dialog and a sheet blur the page behind them more.
+- The Wi-Fi dialog has no description. The help badge of the password field
+  says that the password travels unencrypted over Bluetooth.
 - A card with a picture in the Library, in Stage and in the favorites of
   Home shows the colors over the whole card, as a pad of Live does. Its
   text is white.

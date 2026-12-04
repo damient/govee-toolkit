@@ -4,6 +4,7 @@ import { help } from "../../components/help/help.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { type Draft, lightCard } from "./light.ts";
+import { nearbyStep } from "./nearby.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
 import { button } from "../../components/button/button.ts";
@@ -63,14 +64,16 @@ function newTitle(count: number): string {
   return t(count === 1 ? "setup.new.one" : "setup.new.other", { count: String(count) });
 }
 
-function fresh(list: Found[], drafts: Map<string, Draft>, result: Scan): HTMLElement {
+function fresh(list: Found[], drafts: Map<string, Draft>, result: Scan, again: HTMLButtonElement): HTMLElement {
   const count = list.length;
   const h2 = element("h2", "section-title", newTitle(count));
   h2.append(help(t("setup.help")));
+  const head = element("div", "group-head");
+  head.append(h2, again);
   const section = element("section", "light-group");
-  if (result.kind !== "found") section.append(h2, waiting(result));
-  else if (count > 0) section.append(h2, grid(list, drafts));
-  else section.append(h2, alert({ tone: "success", title: t("setup.new.none"), body: t("setup.new.none.body") }));
+  if (result.kind !== "found") section.append(head, waiting(result));
+  else if (count > 0) section.append(head, grid(list, drafts));
+  else section.append(head, alert({ tone: "success", title: t("setup.new.none"), body: t("setup.new.none.body") }));
   return section;
 }
 
@@ -93,7 +96,7 @@ function save(list: Found[], drafts: Map<string, Draft>): Promise<void> {
   return saveDevices(keep, remove);
 }
 
-function actions(list: Found[], drafts: Map<string, Draft>, again: HTMLButtonElement): HTMLElement {
+function actions(list: Found[], drafts: Map<string, Draft>): HTMLElement {
   const next = button(t("setup.continue"), { primary: true, after: ARROW });
   next.addEventListener("click", () => {
     next.disabled = true;
@@ -108,7 +111,7 @@ function actions(list: Found[], drafts: Map<string, Draft>, again: HTMLButtonEle
     );
   });
   const row = element("div", "buttons end");
-  row.append(again, next);
+  row.append(next);
   return row;
 }
 
@@ -144,19 +147,24 @@ export function findStep(): HTMLElement {
   const drafts = new Map<string, Draft>();
   let configured: Found[] | null = null;
   let result: Scan = { kind: "scanning" };
+  // Built once: a new `lan` scan keeps what the Bluetooth section found.
+  const bluetooth = nearbyStep(() => {
+    rescan();
+  });
   const draw = (): void => {
     if (configured === null) return;
     const mine = merged(configured, result);
     const added = result.kind === "found" ? result.list.filter((found) => !found.configured) : [];
     if (mine.length === 0 && added.length === 0) {
-      section.replaceChildren(result.kind === "scanning" ? loading({ block: true, text: t("setup.scanning") }) : empty(result, rescan));
+      section.replaceChildren(bluetooth.node, result.kind === "scanning" ? loading({ block: true, text: t("setup.scanning") }) : empty(result, rescan));
       return;
     }
     const again = action(t("setup.again"), REFRESH, rescan);
+    again.classList.add("xs");
     again.disabled = result.kind === "scanning";
-    const parts = [fresh(added, drafts, result)];
+    const parts = [fresh(added, drafts, result, again)];
     if (mine.length > 0) parts.push(known(mine, drafts, result.kind === "scanning"));
-    section.replaceChildren(...parts, actions([...mine, ...added], drafts, again));
+    section.replaceChildren(bluetooth.node, ...parts, actions([...mine, ...added], drafts));
   };
   const rescan = scanner(section, (next) => {
     result = next;

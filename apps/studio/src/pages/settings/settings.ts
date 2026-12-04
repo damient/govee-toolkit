@@ -7,6 +7,7 @@ import { share } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
 import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
+import { wifiControl } from "./wifi.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
 import { checkNow } from "../../shell/update.ts";
@@ -116,9 +117,9 @@ function setupLink(): HTMLAnchorElement {
 export function settings(view: HTMLElement, change: (code: Language) => void): void {
   const note = document.createElement("p");
   note.className = "settings-note";
-  const lights = card(row("settings.setup", setupLink()));
-  const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
   const local = share().then((state) => state.local);
+  const lights = card(row("settings.setup", setupLink()), row("settings.wifi", wifiControl(local)));
+  const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
   const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(local)));
   const line = document.createElement("p");
   line.className = "settings-versions";

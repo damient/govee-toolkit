@@ -7,7 +7,7 @@
   color: var(--text);
   box-shadow: 0 24px 64px rgb(0 0 0 / 35%);
 }
-.modal::backdrop { background: rgb(0 0 0 / 45%); backdrop-filter: blur(2px); }
+.modal::backdrop { background: rgb(0 0 0 / 45%); backdrop-filter: var(--backdrop-blur); }
 .modal h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; }
 .modal p { margin: 0 0 22px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .modal .buttons { justify-content: flex-end; }
@@ -19,3 +19,13 @@
 .modal.centered .buttons { justify-content: center; }
 .modal-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 4px auto 16px; border-radius: 50%; color: var(--accent-cyan); background: color-mix(in oklab, var(--accent-cyan) 14%, transparent); }
 .modal-icon svg { width: 36px; height: 36px; stroke-width: 2.25; }
+.modal .wifi-form { display: flex; flex-direction: column; gap: 14px; margin: 0 0 22px; text-align: start; }
+.modal .wifi-form .field { display: flex; flex-direction: column; gap: 6px; }
+.modal .wifi-form .field-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.modal .wifi-form input:not([type="checkbox"]) {
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel-2); color: var(--text); font: 500 15px/1.3 var(--sans);
+}
+.modal .wifi-form input:focus { border-color: var(--accent-ember); outline: none; }
+.modal .wifi-form .check { display: flex; gap: 10px; align-items: center; font-size: 14px; cursor: pointer; }
+.modal .wifi-form .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ember); }

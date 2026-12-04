@@ -23,3 +23,13 @@
 /* Setup is a column, so a wait or an empty result takes the free space. */
 .view.column { display: flex; flex-direction: column; }
 .scan { display: flex; flex: 1; flex-direction: column; gap: 28px; }
+
+.group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.nearby-card { display: flex; flex-direction: column; gap: 12px; }
+.nearby-name { display: flex; flex: 1; min-width: 0; align-items: center; gap: 6px; }
+.nearby-name .light-sku { flex: 0 1 auto; }
+.nearby-name .help-badge { width: 14px; height: 14px; font-size: 9px; }
+.nearby-card .button { align-self: flex-start; }
+.nearby-state { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.nearby-state:empty { display: none; }
+.nearby-state.done { color: var(--accent-cyan); }

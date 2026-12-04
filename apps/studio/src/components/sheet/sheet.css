@@ -6,7 +6,7 @@
   animation: sheet-in .2s ease-out;
 }
 .sheet:focus { outline: none; }
-.sheet::backdrop { background: rgb(0 0 0 / 60%); backdrop-filter: blur(6px); }
+.sheet::backdrop { background: rgb(0 0 0 / 60%); backdrop-filter: var(--backdrop-blur); }
 .sheet-head {
   display: flex; flex: none; align-items: center; gap: 12px;
   padding: max(16px, env(safe-area-inset-top)) max(16px, var(--safe-right)) 16px 20px;
