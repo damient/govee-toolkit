@@ -1,0 +1,39 @@
+# A fictional device that declares every role around a Wi-Fi transfer. The
+# join report and LAN Control take frames of this fixture, not of a device.
+schema_version: 1
+sku: "HTEST6"
+family: "test"
+name: "Device that reports the join and takes LAN Control"
+include:
+  - ble-wifi-mac
+  - ble-wifi-provision
+
+capabilities:
+  power:
+
+modes:
+  ble:
+    support: full
+    capabilities: all
+
+commands:
+  ble:
+    joined:
+      role: wifi_joined
+      frame: "AA 70 <pad:20> <xor>"
+      reply: "AA 70 ${status}"
+      args:
+        status: { type: int, range: [0, 255], role: join_status }
+
+    lan_control:
+      role: lan_control
+      frame: "33 70 ${on} <pad:20> <xor>"
+      args:
+        on: { type: int, range: [0, 1], role: enable }
+
+    lan_control_state:
+      role: lan_control_state
+      frame: "AA 71 <pad:20> <xor>"
+      reply: "AA 71 ${on}"
+      args:
+        on: { type: int, range: [0, 1], role: enable }

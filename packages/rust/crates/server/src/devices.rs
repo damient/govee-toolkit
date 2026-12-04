@@ -52,7 +52,7 @@ impl Sdk {
     }
 
     /// Current, because every write of the server calls [`Sdk::reload`].
-    fn config<'a>(&self, govee: &'a Govee) -> Option<&'a Config> {
+    pub(crate) fn config<'a>(&self, govee: &'a Govee) -> Option<&'a Config> {
         self.storage.is_some().then(|| govee.config())
     }
 

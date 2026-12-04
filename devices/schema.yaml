@@ -303,6 +303,9 @@ commands:
   #   ack_status  int       the status a chunked transfer is acknowledged
   #                         with, captured by the `reply:` in its `chunk:`
   #                         block: 0 accepts the transfer
+  #   mac         bytes     a MAC, captured from a reply
+  #   join_status int       whether the device joined the network, captured
+  #                         from a reply: 0 says it joined
   #   scene_code  int       the code of a scene of the scene library
   #   scene_param bytes     the parameters of that scene
   #   scene_type  int       the type of that scene
@@ -383,6 +386,20 @@ commands:
     #                   optional field, so the two are separate entries and the
     #                   SDK picks by what `wifi_api_type` answered.
     #
+    # Four more serve what comes around a transfer. Each one is optional:
+    #
+    #   mac             reads a MAC. It ends the identity that the device
+    #                   reports over `lan` on some models only.
+    #   wifi_joined     reports whether the device joined the network. The SDK
+    #                   waits 60 s for it after the transfer. An entry with a
+    #                   `reply:` and no `frame:` is a report that the device
+    #                   sends unasked: the SDK listens and sends nothing. This
+    #                   role is the one that may declare a `reply:` alone.
+    #   lan_control     turns LAN Control on. The SDK sends it after
+    #                   `wifi_joined`.
+    #   lan_control_state
+    #                   reports whether LAN Control is on.
+    #
     # An SDK knows no argument name either, so a role it fills arguments for
     # marks them with an argument `role:`:
     #
@@ -434,6 +451,12 @@ commands:
     #                   sends 0 for the run mode and the IoT version.
     #   wifi_provision_with_api
     #                   all of those, plus one marked `role: api_url`.
+    #   wifi_mac        one captured field marked `role: mac`, with
+    #                   `max_len: 6`.
+    #   wifi_joined     one captured field marked `role: join_status`.
+    #   lan_control     one marked `role: enable`.
+    #   lan_control_state
+    #                   one captured field marked `role: enable`.
   ble:
     # <command-name>:
     #   role: status                  # same roles as above
@@ -616,8 +639,9 @@ verified:
 #   source: ""          # required: the repository path of the model list
 #   device: {}          # required: the body of a device file, with no `sku`
 #                       # and no `name`
-#   models:             # required: one entry per SKU
-#     - { sku: "", name: "", category: "" }   # category is optional
+#   models:             # required: one entry per SKU. `category` is
+#     - { sku: "", name: "", category: "" }   # optional: the category that
+#                       # the source gives the model
 #
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU
 # that two listings name, or one listing twice, fails to load.

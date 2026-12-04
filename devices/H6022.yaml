@@ -118,6 +118,15 @@ commands:
         of `draw_cells`. The library gives its first byte as 41, and the body
         replaces it with 5A. See docs/protocol/ble.md 6.5.
 
+    wifi_joined:
+      role: wifi_joined
+      reply: "EE 11 ${status}"
+      args:
+        status: { type: int, range: [0, 255], role: join_status }
+      notes: >-
+        Sent unasked about 9 s after the closing frame of the transfer, then
+        the link drops. See docs/protocol/ble.md 4.
+
   lan:
     scene_drawing:
       cmd: "ptReal"

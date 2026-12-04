@@ -1,5 +1,5 @@
 //! `POST /api/reset`. The API key, the sharing switch and the other keys of
-//! `config.yaml` stay.
+//! `config.yaml` stay. `wifi` deletes the saved network.
 
 use std::sync::Arc;
 
@@ -16,6 +16,8 @@ use crate::share::Local;
 use crate::studio::StudioSettings;
 use crate::{events, refuse, refuse_io, storage};
 
+// The body of the request: one switch per part.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Reset {
@@ -25,6 +27,8 @@ pub(crate) struct Reset {
     devices: bool,
     #[serde(default)]
     presets: bool,
+    #[serde(default)]
+    wifi: bool,
 }
 
 /// Only a client on this machine can reset.
@@ -37,7 +41,7 @@ pub(crate) async fn reset(
         Ok(storage) => storage,
         Err((status, error)) => return refuse(status, error),
     };
-    if !body.prefs && !body.devices && !body.presets {
+    if !body.prefs && !body.devices && !body.presets && !body.wifi {
         return refuse(StatusCode::BAD_REQUEST, "choose what to reset");
     }
     let path = storage.config.clone();
@@ -49,6 +53,7 @@ pub(crate) async fn reset(
         prefs,
         devices,
         presets,
+        wifi,
     } = body;
     let written = storage::blocking(move || {
         if devices {
@@ -62,6 +67,9 @@ pub(crate) async fn reset(
         if presets {
             saved.set(None, false)?;
         }
+        if wifi {
+            store.update(|studio| studio.server.settings.wifi = None)?;
+        }
         Ok(())
     })
     .await;
@@ -71,12 +79,18 @@ pub(crate) async fn reset(
     if devices {
         backup.sdk.reload().await;
     }
-    let answer = Json(json!({ "prefs": prefs, "devices": devices, "presets": presets }));
+    let answer = Json(json!({
+        "prefs": prefs,
+        "devices": devices,
+        "presets": presets,
+        "wifi": wifi,
+    }));
     let changed = [
         (devices, "devices"),
         (devices, "rooms"),
         (devices, "stages"),
         (presets, "presets"),
+        (wifi, "wifi"),
     ];
     let changed = changed
         .into_iter()

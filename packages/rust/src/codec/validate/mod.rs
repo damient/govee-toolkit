@@ -4,14 +4,16 @@
 //! machine-checkable and run in CI. They check the *shape* of a file, never
 //! whether a device behaves that way.
 
-use self::command::{check_command, check_role_args};
+use self::command::check_command;
 use self::modes::check_mode_capabilities;
+use self::roles::check_role_args;
 use crate::codec::capabilities::groups_fit;
 use crate::codec::catalog::{Command, Device, Mode, Role};
 
 mod cloud;
 mod command;
 mod modes;
+mod roles;
 
 /// One thing wrong with a device file.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -34,6 +34,14 @@ pub enum Role {
     WifiProvision,
     /// The credentials and the endpoint that [`Role::WifiApiType`] reports.
     WifiProvisionWithApi,
+    /// Reads the Wi-Fi MAC over `ble`.
+    WifiMac,
+    /// Reports whether the device joined the network after provisioning.
+    WifiJoined,
+    /// Turns LAN Control on and off.
+    LanControl,
+    /// Reports whether LAN Control is on.
+    LanControlState,
     /// Plays an effect that the device renders from its own microphone.
     Music,
     /// Uploads the parameters of a scene, then plays it.
@@ -44,7 +52,7 @@ pub enum Role {
 
 impl Role {
     /// Every role. `Display` gives the name that a device file writes.
-    pub const CLAIMABLE: [Self; 17] = [
+    pub const CLAIMABLE: [Self; 21] = [
         Self::Status,
         Self::Power,
         Self::Brightness,
@@ -59,6 +67,10 @@ impl Role {
         Self::WifiApiType,
         Self::WifiProvision,
         Self::WifiProvisionWithApi,
+        Self::WifiMac,
+        Self::WifiJoined,
+        Self::LanControl,
+        Self::LanControlState,
         Self::Music,
         Self::Scene,
         Self::SceneBuiltin,
@@ -82,6 +94,10 @@ impl fmt::Display for Role {
             Self::WifiApiType => "wifi_api_type",
             Self::WifiProvision => "wifi_provision",
             Self::WifiProvisionWithApi => "wifi_provision_with_api",
+            Self::WifiMac => "wifi_mac",
+            Self::WifiJoined => "wifi_joined",
+            Self::LanControl => "lan_control",
+            Self::LanControlState => "lan_control_state",
             Self::Music => "music",
             Self::Scene => "scene",
             Self::SceneBuiltin => "scene_builtin",

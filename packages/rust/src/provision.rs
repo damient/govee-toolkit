@@ -83,21 +83,11 @@ impl DeviceHandle<'_> {
     /// role, [`Error::ModeNotImplemented`] if this build carries no `ble`
     /// transport, [`Error::Codec`] if an argument is outside what the file
     /// declares, [`Error::ProvisionRefused`] if the device refuses the
-    /// transfer, and [`Error::Transport`] if a write fails or the
-    /// acknowledgement does not arrive.
+    /// transfer, and [`Error::Transport`] if a write of the wake or of the
+    /// transfer fails or the acknowledgement does not arrive. A failed
+    /// release is no error.
     pub async fn provision_wifi(&self, credentials: &WifiCredentials) -> Result<Provisioned> {
-        let modes = self.modes();
-        let pinned_elsewhere = self.pinned().is_some_and(|mode| mode != MODE);
-        if pinned_elsewhere || !modes.contains(&MODE) {
-            return Err(Error::NoModeAvailable {
-                id: self.id().clone(),
-                modes: self
-                    .pinned()
-                    .map_or_else(|| modes.to_vec(), |mode| vec![mode]),
-            });
-        }
-        let sku = self.govee.sku(self.id())?;
-        let device = self.govee.catalog().device(&sku)?;
+        let (sku, device) = self.over_ble()?;
 
         let api_url = self.read_api_url(&sku, device).await?;
         let (command, args) = credentials.encode(&sku, device, api_url.as_deref())?;
@@ -109,7 +99,11 @@ impl DeviceHandle<'_> {
         // stay awake.
         let release = self.set_wifi_link(&sku, device, 0).await;
         let outcome = transfer?;
-        release?;
+        // A device that joins drops the link by itself, so a release that
+        // finds no link says nothing about the transfer.
+        if let Err(error) = release {
+            tracing::debug!(id = %self.id(), %error, "the Wi-Fi module release failed");
+        }
         Ok(outcome)
     }
 

@@ -11,6 +11,8 @@ device:
   include:
     - lan-documented
     - cloud-openapi
+    - ble-wifi-mac
+    - ble-wifi-provision
 
   capabilities:
     power:
@@ -31,6 +33,13 @@ device:
       notes: >-
         The documented HTTPS API. The API answers with an error for a
         capability the model does not carry. Nobody probed this model.
+    ble:
+      support: unknown
+      capabilities: []
+      unreachable: {}
+      notes: >-
+        Reads the Wi-Fi MAC and puts the model on a Wi-Fi network, with
+        the frames of docs/protocol/ble.md 3 and 4. Nobody probed this model.
 
   overrides:
     lan:
@@ -42,23 +51,23 @@ device:
       colortemp: { drop: true }
 
 models:
-  - { sku: "H1811", name: "Bubble Projector Light" }
-  - { sku: "H1880", name: "Tri-Zone Galaxy Light Projector" }
-  - { sku: "H3860", name: "Holiday Pattern Projector Light" }
-  - { sku: "H6093", name: "Star Light Projector (Aurora)" }
-  - { sku: "H6094", name: "Star Light Projector (Ocean Wave)" }
-  - { sku: "H6095", name: "Star Light Projector (Nebula)" }
-  - { sku: "H609D", name: "Galaxy Light Projector 2 Pro" }
-  - { sku: "H60B0", name: "Uplighter Floor Lamp" }
-  - { sku: "H60B3", name: "Uplighter Floor Lamp" }
-  - { sku: "H6630", name: "Gaming Pixel Light" }
-  - { sku: "H6631", name: "Gaming Pixel Light" }
-  - { sku: "H7012", name: "LED Bulb String Lights" }
-  - { sku: "H7013", name: "LED Bulb String Lights" }
-  - { sku: "H7070", name: "Outdoor Projector Light" }
-  - { sku: "H7071", name: "Outdoor Decoration Projector Light" }
-  - { sku: "H7073", name: "Outdoor Projector Light" }
-  - { sku: "H8015", name: "Smart Bulb" }
-  - { sku: "H8630", name: "Gaming Pixel Light" }
-  - { sku: "R1810", name: "Star Light Projector (Cosmos)" }
-  - { sku: "R60B3", name: "Uplighter Floor Lamp" }
+  - { sku: "H1811", name: "Bubble Projector Light", category: "Projector Light" }
+  - { sku: "H1880", name: "Tri-Zone Galaxy Light Projector", category: "Projector Light" }
+  - { sku: "H3860", name: "Holiday Pattern Projector Light", category: "Projector Light" }
+  - { sku: "H6093", name: "Star Light Projector (Aurora)", category: "Projector Light" }
+  - { sku: "H6094", name: "Star Light Projector (Ocean Wave)", category: "Projector Light" }
+  - { sku: "H6095", name: "Star Light Projector (Nebula)", category: "Projector Light" }
+  - { sku: "H609D", name: "Galaxy Light Projector 2 Pro", category: "Projector Light" }
+  - { sku: "H60B0", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H6630", name: "Gaming Pixel Light", category: "Pixel Light" }
+  - { sku: "H6631", name: "Gaming Pixel Light", category: "Pixel Light" }
+  - { sku: "H7012", name: "LED Bulb String Lights", category: "String Lights" }
+  - { sku: "H7013", name: "LED Bulb String Lights", category: "String Lights" }
+  - { sku: "H7070", name: "Outdoor Projector Light", category: "Projector Light" }
+  - { sku: "H7071", name: "Outdoor Decoration Projector Light", category: "Projector Light" }
+  - { sku: "H7073", name: "Outdoor Projector Light", category: "Projector Light" }
+  - { sku: "H8015", name: "Smart Bulb", category: "LED Bulbs" }
+  - { sku: "H8630", name: "Gaming Pixel Light", category: "Pixel Light" }
+  - { sku: "R1810", name: "Star Light Projector (Cosmos)", category: "Projector Light" }
+  - { sku: "R60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }

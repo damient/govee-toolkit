@@ -85,6 +85,17 @@ pub(crate) struct ServerSettings {
     /// `None` is the default work folder of the storage.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) work_folder: Option<std::path::PathBuf>,
+    /// The network that the server puts a light on. No route answers the
+    /// password, and a backup holds it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) wifi: Option<Wifi>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Wifi {
+    pub(crate) network: String,
+    pub(crate) password: String,
 }
 
 /// What every client that the server admits can change.
@@ -195,6 +206,10 @@ impl From<Language> for String {
 impl Checked for Studio {
     fn checked(self) -> Result<Self, String> {
         Ok(self)
+    }
+
+    fn private(&self) -> bool {
+        self.server.settings.wifi.is_some()
     }
 
     fn parse(text: &str) -> Result<Self, String> {

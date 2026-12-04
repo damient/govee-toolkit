@@ -21,6 +21,26 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `${name:tail}` in a frame layout: the bytes of `name` after the first one.
 - `ListedModel::category` and `Device::category`: the product category that
   a listing gives a model, for example `LED Bulbs`. `None` for a device file.
+- `DeviceHandle::wifi_mac()` reads the Wi-Fi MAC over `ble`. The identity
+  that the device reports over `lan` ends with it on some models only.
+- `DeviceHandle::join_wifi()` runs `provision_wifi()`, waits up to
+  `JOIN_TIMEOUT` (60 s) for the join report, then turns LAN Control on. It
+  returns a `WifiSetup` with `Joined` (`yes`, `no`, `unknown`) and
+  `LanControl` (`on`, `not_declared`).
+- `DeviceHandle::lan_control_on()` reads whether LAN Control is on.
+- `Role::WifiMac`, `Role::WifiJoined`, `Role::LanControl` and
+  `Role::LanControlState`, with `ArgRole::Mac` and `ArgRole::JoinStatus`.
+- `Transport::read_within()`: a read with a timeout of its own. `ble`
+  overrides it. Another mode waits its own timeout.
+- `Govee::endpoints()`: the devices that the transport of a mode knows, each
+  with the endpoint that last reached it.
+- `ble::Transport::advertised()`: the name that a device last advertised.
+- `Catalog::category()`: the category that a listing gives a model.
+- `Transport::listen()`: waits for a notification that the device sends
+  unasked, and sends nothing. `ble` implements it.
+- An entry with `role: wifi_joined` can declare a `reply:` with no `frame:`:
+  `join_wifi()` listens for that report.
+- `govee-toolkit-sim`: `BleDevice::report()` notifies a frame unasked.
 
 ### Fixed
 
@@ -30,6 +50,11 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `lan::COMMAND_GAP` is 50 ms, up from 5 ms. An H6022 lost the third
   command in 3 attempts of 6 at 5 ms, and none in 10 at 50 ms. An `apply`
   of three verbs takes about 100 ms more.
+- `ble`: a chunked transfer that reads an acknowledgement waits the chunk gap
+  (300 ms) between two frames, as a transfer that reads nothing does. The
+  frames went out back to back.
+- `provision_wifi()` returns the outcome of the transfer when the release of
+  the Wi-Fi module fails. A device that joins drops the link by itself.
 
 ## [1.19.1] — 2026-11-29
 

@@ -152,6 +152,15 @@ impl BleDevice {
         self.inner.notify.subscribe()
     }
 
+    /// Notify `payload` unasked, as a device that reports on its own does.
+    /// The device pads it and adds the BCC.
+    pub fn report(&self, payload: &[u8]) {
+        let _ = self
+            .inner
+            .notify
+            .send(super::state::sealed(payload.to_vec()));
+    }
+
     /// Take one frame.
     ///
     /// Returns as soon as the frame is recorded; any answer is notified after

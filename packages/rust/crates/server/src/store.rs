@@ -24,6 +24,11 @@ pub(crate) trait Checked:
 {
     fn checked(self) -> Result<Self, String>;
 
+    /// The file holds a secret, so only its owner can read it.
+    fn private(&self) -> bool {
+        false
+    }
+
     fn parse(text: &str) -> Result<Self, String> {
         let value: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
         value.checked()
@@ -108,7 +113,8 @@ impl<T: Checked> JsonStore<T> {
             return Ok(());
         };
         let text = value.map(storage::json_text).transpose()?;
-        storage::put(path, text.as_deref(), false, keep)
+        let private = value.is_some_and(Checked::private);
+        storage::put(path, text.as_deref(), private, keep)
     }
 }
 

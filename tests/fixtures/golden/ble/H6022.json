@@ -457,6 +457,13 @@
         "3305042121000000000000000000000000000032"
       ],
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
+      "name": "the join report, sent unasked",
+      "command": "wifi_joined",
+      "args": {},
+      "frames_hex": [],
+      "source": "docs/protocol/ble.md 4: the entry sends nothing. The unit sent the report, captured after a transfer"
     }
   ],
   "errors": [
