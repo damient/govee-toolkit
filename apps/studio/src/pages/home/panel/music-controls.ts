@@ -182,15 +182,53 @@ function removable(button: HTMLButtonElement, remove: () => void): HTMLElement {
   return wrap;
 }
 
-/** The color list of a transfer: a chip per color, and the picker that edits the chip that is pressed. */
+/** A press outside `field` and Esc call `close` while `open` holds. Esc then leaves the panel open. */
+function dismiss(field: HTMLElement, open: () => boolean, close: () => void): void {
+  const watch = (event: Event): void => {
+    if (!field.isConnected) {
+      document.removeEventListener("pointerdown", watch, true);
+      document.removeEventListener("keydown", watch, true);
+      return;
+    }
+    if (!open()) return;
+    if (event instanceof KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+    } else if (event.target instanceof Node && field.contains(event.target)) return;
+    close();
+  };
+  document.addEventListener("pointerdown", watch, true);
+  document.addEventListener("keydown", watch, true);
+}
+
+/** The field of the color list: the chips, and under them the bubble that holds `picker`. */
+function framed(picker: HTMLElement): { field: HTMLElement; row: HTMLElement; bubble: HTMLElement } {
+  const row = element("div", "panel-swatches");
+  const bubble = element("div", "panel-bubble");
+  bubble.append(picker);
+  const field = labeled(t("panel.colors"), row, bubble);
+  field.classList.add("panel-music-colors");
+  return { field, row, bubble };
+}
+
+/** Point the arrow of `bubble` at the middle of `anchor`, once the row is laid out. */
+function aim(field: HTMLElement, anchor: Element | undefined, bubble: HTMLElement): void {
+  requestAnimationFrame(() => {
+    if (!anchor) return;
+    const box = anchor.getBoundingClientRect();
+    bubble.style.setProperty("--arrow", `${box.left + box.width / 2 - field.getBoundingClientRect().left}px`);
+  });
+}
+
+/** The color list of a transfer: a chip per color. A press on a chip opens the picker in a bubble under it. */
 function colorList(
   [fewest, most]: [number, number],
   state: EffectState,
   resend: () => void,
   failed: (failure: unknown) => void,
 ): HTMLElement {
-  const row = element("div", "panel-swatches");
-  let at = 0;
+  let [at, open] = [0, false];
   const part = colorPart(
     state.colors[0] ?? WHITE,
     (picked) => {
@@ -200,36 +238,37 @@ function colorList(
     },
     failed,
   );
-  const select = (place: number): void => {
-    at = Math.min(place, state.colors.length - 1);
+  const { field, row, bubble } = framed(part.node);
+  const select = (index: number, show: boolean): void => {
+    at = Math.min(index, state.colors.length - 1);
+    open = show;
     part.show(state.colors[at] ?? WHITE);
     draw();
   };
   const draw = (): void => {
-    const chips = state.colors.map((color, place) => {
-      const button = chip(color, place === at, () => {
-        select(place);
+    const chips = state.colors.map((color, index) => {
+      const button = chip(color, open && index === at, () => {
+        select(index, !(open && index === at));
       });
-      if (place !== at || state.colors.length <= fewest) return button;
+      if (!open || index !== at || state.colors.length <= fewest) return button;
       return removable(button, () => {
-        state.colors.splice(place, 1);
-        select(at);
+        state.colors.splice(index, 1);
+        select(at, false);
         resend();
       });
     });
-    row.replaceChildren(...chips);
-    if (state.colors.length < most)
-      row.append(
-        roundButton(PLUS, t("panel.music.add"), () => {
-          state.colors.push(state.colors[at] ?? WHITE);
-          select(state.colors.length - 1);
-          resend();
-        }),
-      );
+    const add = roundButton(PLUS, t("panel.music.add"), () => {
+      state.colors.push(state.colors[at] ?? WHITE);
+      select(state.colors.length - 1, true);
+      resend();
+    });
+    row.replaceChildren(...chips, ...(state.colors.length < most ? [add] : []));
+    bubble.hidden = !open;
+    if (open) aim(field, row.children[at], bubble);
   };
-  select(0);
-  part.node.classList.add("panel-music-picker");
-  return labeled(t("panel.colors"), row, part.node);
+  dismiss(field, () => open, () => { select(at, false); });
+  select(0, false);
+  return field;
 }
 
 export function transferControls(
@@ -239,6 +278,8 @@ export function transferControls(
   failed: (failure: unknown) => void,
 ): HTMLElement[] {
   const rows = controls.params.map((param) => paramRow(param, state, resend, failed));
-  rows.push(colorList(controls.colors.range, state, resend, failed));
+  // An effect with a color control of its own shows that control alone, and sends the default list.
+  if (!controls.params.some((param) => param.kind === "rgb"))
+    rows.push(colorList(controls.colors.range, state, resend, failed));
   return rows;
 }

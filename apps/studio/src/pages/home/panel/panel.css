@@ -140,7 +140,17 @@
 .panel-music-controls { display: flex; flex-direction: column; gap: 32px; }
 .panel-music-controls[hidden] { display: none; }
 .panel-music-controls .seg { align-self: flex-start; }
-.panel-music-picker { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.panel-music-colors { position: relative; }
+.panel-bubble {
+  position: absolute; z-index: 5; top: calc(100% + 10px); left: 0; right: 0; padding: 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
+}
+.panel-bubble[hidden] { display: none; }
+/* Points at the chip that the picker edits. */
+.panel-bubble::before {
+  content: ""; position: absolute; top: -7px; left: calc(var(--arrow, 24px) - 6px); width: 12px; height: 12px;
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--panel-2); transform: rotate(45deg);
+}
 .panel-music-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--panel-2); color: var(--muted); }
 .panel-music[aria-pressed="true"] .panel-music-icon { color: var(--ember); }
 .panel-music-icon svg { width: 24px; height: 24px; }

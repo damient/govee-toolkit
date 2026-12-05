@@ -12,11 +12,14 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - The panel of a light has a Music tab: the effects of its model, by name,
   in the language of Studio, or numbered when the model has no list. A
   sensitivity slider goes with every effect. The effect that plays shows its
-  controls: the color picker of the Color tab, whose first swatch,
-  "Automatic colors", lets the light pick the colors, and "Dynamic" or
-  "Soft". An effect of the chunked transfer shows its own controls instead
-  (a number of keys, a direction, a gradient and others) and a list of 1 to
-  8 colors to edit. Each effect keeps its settings while the panel is open.
+  controls: the color picker of the Color tab, with a round "auto" button
+  that lets the light pick the colors, and "Dynamic" or "Soft". An effect
+  of the chunked transfer shows its own controls instead (a number of keys,
+  a direction, a gradient and others) and a list of 1 to 8 colors. A press
+  on a color opens the picker in a bubble under it.
+  An effect with a color control of its own, such as a background color,
+  shows that control and no list. Each effect keeps its settings while the
+  panel is open.
 - The panel of a light marks one thing at a time: a color, the white, a
   drawing, a scene or a music effect. A pick in one tab clears the mark in
   the others.
