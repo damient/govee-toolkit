@@ -16,7 +16,7 @@ body:has(> .panel) { background: transparent; }
   border-radius: 12px;
   background: transparent;
 }
-.panel-controls { display: grid; gap: 14px; padding: 16px 16px 14px; }
+.panel .panel-controls { display: grid; gap: 14px; padding: 16px 16px 14px; }
 .panel-power { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .panel-power .button { justify-content: center; text-transform: uppercase; }
 .panel-power .panel-on { border-color: var(--accent-cyan); background: var(--accent-cyan); color: #fff; }
