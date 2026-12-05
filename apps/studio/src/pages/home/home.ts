@@ -80,7 +80,7 @@ function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string
     },
     level: () => meanLevel(shown().map((card) => card.snapshot())),
     dim: send,
-    save: () => void saveScene(shown(), room()),
+    save: (anchor) => void saveScene(shown(), room(), anchor),
   };
 }
 

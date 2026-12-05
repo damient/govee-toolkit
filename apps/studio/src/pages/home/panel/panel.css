@@ -87,16 +87,10 @@
 .panel-pane[hidden] { display: none; }
 .panel-tabbar[hidden], .panel-tab[hidden] { display: none; }
 
-.panel-preset-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.panel-preset-actions .button[hidden] { display: none; }
 .panel-preset-name {
-  width: 100%; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  width: 100%; margin: 0 0 18px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--panel); color: var(--text); font: 500 15px/1.3 var(--sans);
 }
-.panel-preset-head { position: relative; display: grid; }
-.panel-bubble.panel-preset-bubble { left: auto; right: -6px; width: 260px; }
-.panel-preset-bubble-title { display: block; margin-bottom: 10px; }
-.panel-bubble.panel-preset-bubble::before { left: auto; right: 16px; }
 .panel-preset-name:focus { border-color: var(--ember); outline: none; }
 .panel-presets { gap: 8px; }
 .panel-preset { display: flex; align-items: center; gap: 4px; padding-right: 4px; border: 1px solid var(--line); border-radius: 10px; }

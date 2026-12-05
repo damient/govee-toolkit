@@ -6,6 +6,7 @@ import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { BOOKMARK_ADD, REFRESH, icon } from "../../components/icon/icon.ts";
 import { brightness, search, toolButton } from "./tools.ts";
 import { element } from "../../core/dom.ts";
+import { unpop } from "../../components/popover/popover.ts";
 
 /** The value of the "All" tab. A room ID is never empty. */
 export const ALL = "";
@@ -33,8 +34,8 @@ export interface BarOptions {
   /** The start value of the slider, in percent. */
   level(): number;
   dim(percent: number): void;
-  /** A click on the scene button: save the lights shown. */
-  save(): void;
+  /** A click on the scene button: save the lights shown. `anchor` is the button. */
+  save(anchor: HTMLElement): void;
 }
 
 function roomPicker(rooms: Room[], current: string, pick: (room: string) => void): HTMLElement {
@@ -103,9 +104,13 @@ function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
   return button;
 }
 
-function saveButton(save: () => void): HTMLButtonElement {
+function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
   const button = toolButton(BOOKMARK_ADD, t("scene.save.open"));
-  button.addEventListener("click", save);
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-expanded", "false");
+  button.addEventListener("click", () => {
+    if (!unpop(button)) save(button);
+  });
   return button;
 }
 
@@ -119,8 +124,8 @@ export function bar(options: BarOptions): Bar {
   set(null);
   const end = element("div", "home-end");
   end.append(
-    saveButton(() => {
-      options.save();
+    saveButton((anchor) => {
+      options.save(anchor);
     }),
     search((value) => {
       query = value;

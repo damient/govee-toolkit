@@ -14,3 +14,4 @@
 .scene-listen { flex: none; width: 36px; height: 36px; border-radius: 50%; }
 .scene-listen:disabled { opacity: .4; cursor: default; }
 .scene-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.popover .scene-name { background: var(--panel); }

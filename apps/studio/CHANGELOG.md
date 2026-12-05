@@ -188,6 +188,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The scene button of Home and the preset button of the panel open their
+  form in a bubble under the button, in place of a modal. On a phone, the
+  bubble takes the width of the screen.
 - The panel of a light opens as a drawer on the right, as the panel of
   Live: the page stays in view, a click outside closes it, and the card of
   its light takes a light orange border. The power button stays on the

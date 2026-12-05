@@ -1,5 +1,5 @@
 import { BOOKMARK_ADD, icon } from "../../../components/icon/icon.ts";
-import { dismiss } from "./dismiss.ts";
+import { pop, unpop } from "../../../components/popover/popover.ts";
 import { element } from "../../../core/dom.ts";
 import { nameField } from "./preset-form.ts";
 import { t } from "../../../core/i18n.ts";
@@ -23,58 +23,48 @@ function bookmarkButton(): HTMLButtonElement {
   const button = element("button", "icon-button");
   button.type = "button";
   button.setAttribute("aria-label", t("panel.preset.add"));
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-expanded", "false");
   tooltip(button, t("panel.preset.add"));
   button.append(icon(BOOKMARK_ADD));
   return button;
 }
 
-/** The button of the head that saves the look as a preset. Its bubble asks for the name. */
+/**
+ * The button of the head that saves the look as a preset. Its bubble asks for the name. A press outside the bubble
+ * closes it and keeps the edit: the user can change the look, then save into the preset.
+ */
 export function presetButton(hooks: PresetHooks): PresetButton {
-  const node = element("span", "panel-preset-head");
   const button = bookmarkButton();
-  const bubble = element("div", "panel-bubble panel-preset-bubble");
-  const submit = (): void => {
-    const name = input.value.trim();
-    if (name === "") return;
-    close();
-    hooks.save(name);
-  };
-  const input = nameField(submit);
-  const title = element("span", "panel-label panel-preset-bubble-title");
-  const save = element("button", "button xs primary", t("panel.preset.save"));
-  save.type = "button";
-  save.addEventListener("click", submit);
-  const cancel = element("button", "button xs", t("modal.cancel"));
-  cancel.type = "button";
-  cancel.addEventListener("click", () => {
-    close();
-    hooks.cancel();
-  });
-  const actions = element("div", "panel-preset-actions");
-  actions.append(cancel, save);
-  bubble.append(title, input, actions);
-  node.append(button, bubble);
-  const set = (shown: boolean): void => {
-    bubble.hidden = !shown;
-    button.setAttribute("aria-expanded", String(shown));
-  };
-  const close = set.bind(null, false);
   const open = (name: string, editing: boolean): void => {
+    const input = nameField(() => {
+      input.closest(".popover")?.querySelector<HTMLButtonElement>(".button.primary:not(:disabled)")?.click();
+    });
     input.value = name;
-    title.textContent = t(editing ? "panel.preset.update" : "panel.preset.add");
-    set(true);
-    input.focus();
+    input.autofocus = true;
+    input.addEventListener("input", () => {
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    void pop<"save" | "cancel" | null>({
+      anchor: button,
+      title: t(editing ? "panel.preset.update" : "panel.preset.add"),
+      content: input,
+      ready: () => input.value.trim() !== "",
+      dismissed: null,
+      actions: [
+        { label: t("modal.cancel"), value: "cancel" },
+        { label: t("panel.preset.save"), value: "save", primary: true },
+      ],
+    }).then((answer) => {
+      if (answer === "save") hooks.save(input.value.trim());
+      else if (answer === "cancel") hooks.cancel();
+    });
     input.select();
   };
-  const shown = (): boolean => bubble.hidden !== true;
   button.addEventListener("click", () => {
-    if (shown()) close();
-    else {
-      const { name, editing } = hooks.start();
-      open(name, editing);
-    }
+    if (unpop(button)) return;
+    const { name, editing } = hooks.start();
+    open(name, editing);
   });
-  dismiss(node, shown, close);
-  set(false);
-  return { node, open };
+  return { node: button, open };
 }

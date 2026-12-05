@@ -91,7 +91,7 @@ SKU.
   text in a tooltip. Keep a security warning visible on the screen. Do not
   put a card in a card. Use the shared parts before a new one: `title.ts`,
   `loading.ts`, `notice.ts`, `alert.ts`, `help.ts`, `tooltip.ts`,
-  `menu.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`.
+  `menu.ts`, `popover.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`.
 - **An error in Studio speaks to a user who is not technical.** The text says
   what happened and what the user can do, in plain words. The raw message (a
   socket error, an address, an error code of the system) goes under a "More
