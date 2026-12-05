@@ -1,4 +1,5 @@
-//! What the server last sent to each light: a drawing or a scene. The light
+//! What the server last sent to each light: a drawing, a scene or a music
+//! effect. The light
 //! answers no read of either, so a client that opens later reads it here.
 
 use std::collections::HashMap;
@@ -14,6 +15,8 @@ pub(crate) enum Look {
     Drawing(Arc<[Hex]>),
     /// The name or the code of the request, as the client sent it.
     Scene(String),
+    /// The code of the effect.
+    Music(i64),
 }
 
 impl Look {
@@ -29,6 +32,14 @@ impl Look {
     pub(crate) fn scene(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Scene(scene)) => json!(scene),
+            _ => Value::Null,
+        }
+    }
+
+    /// `null` when the look is not a music effect.
+    pub(crate) fn music(look: Option<&Self>) -> Value {
+        match look {
+            Some(Self::Music(code)) => json!(code),
             _ => Value::Null,
         }
     }

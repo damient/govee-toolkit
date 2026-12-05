@@ -14,11 +14,12 @@ use serde_json::{Value, json};
 use crate::devices::{MODE, Sdk};
 use crate::events::{self, Events};
 use crate::fault::failed;
+use crate::music::MusicChange;
 use crate::refuse;
 use crate::shown::Look;
 use crate::studio::Hex;
 
-pub(crate) fn features(supported: &Supported) -> Value {
+pub(crate) fn features(supported: &Supported, sku: &str) -> Value {
     let segments = supported.segments.map(|segments| segments.zones);
     json!({
         "color": supported.color,
@@ -27,6 +28,7 @@ pub(crate) fn features(supported: &Supported) -> Value {
         "gradient": segments.is_some() && supported.gradient,
         "draw": supported.draw.map(|cells| json!({ "cells": cells, "grid": supported.grid })),
         "scene": !supported.scene.is_empty() || supported.scene_builtin,
+        "music": crate::music::features(supported, sku),
     })
 }
 
@@ -97,6 +99,7 @@ pub(crate) struct Apply {
     scene: Option<String>,
     /// One color per LED of the `draw` entry, sent after the other changes.
     draw: Option<Vec<Hex>>,
+    music: Option<MusicChange>,
 }
 
 impl Apply {
@@ -113,6 +116,7 @@ impl Apply {
             None => verbs.extend(self.gradient.map(Verb::Gradient)),
         }
         verbs.extend(self.scene.map(Verb::Scene));
+        verbs.extend(self.music.map(|music| Verb::Music(music.verb())));
         verbs
     }
 }
@@ -149,6 +153,7 @@ pub(crate) async fn apply(
         .map(|draw| draw.iter().map(Hex::rgb).collect());
     let change = serde_json::to_value(&body).unwrap_or(Value::Null);
     let scene = body.scene.clone();
+    let music = body.music.as_ref().map(|music| music.effect);
     let verbs = body.verbs();
     if verbs.is_empty() && colors.is_none() {
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
@@ -175,11 +180,12 @@ pub(crate) async fn apply(
         .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
     let errors: Vec<(&DeviceId, &Error)> = applied.failures().chain(drawn).collect();
     // `Some(None)`: a solid change replaces the drawing or the scene.
-    let effect: Option<Option<Look>> = match (drawing, scene, solid) {
-        (Some(drawing), _, _) => Some(Some(Look::Drawing(drawing))),
-        (None, Some(scene), _) => Some(Some(Look::Scene(scene))),
-        (None, None, true) => Some(None),
-        (None, None, false) => None,
+    let effect: Option<Option<Look>> = match (drawing, scene, music, solid) {
+        (Some(drawing), _, _, _) => Some(Some(Look::Drawing(drawing))),
+        (None, Some(scene), _, _) => Some(Some(Look::Scene(scene))),
+        (None, None, Some(music), _) => Some(Some(Look::Music(music))),
+        (None, None, None, true) => Some(None),
+        (None, None, None, false) => None,
     };
     let mut taken: Vec<&DeviceId> = Vec::new();
     let devices: Vec<Value> = ids
@@ -210,8 +216,8 @@ pub(crate) async fn apply(
     Json(json!({ "devices": devices })).into_response()
 }
 
-/// `effect` sets `drawing` and `scene`: `null` for the one that the light
-/// stopped showing.
+/// `effect` sets `drawing`, `scene` and `music`: `null` for the one that the
+/// light stopped showing.
 fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look>>) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,
@@ -225,6 +231,7 @@ fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look
     if let Some(look) = effect {
         fields.insert("drawing".to_owned(), Look::drawing(look.as_ref()));
         fields.insert("scene".to_owned(), Look::scene(look.as_ref()));
+        fields.insert("music".to_owned(), Look::music(look.as_ref()));
     }
     Value::Object(fields)
 }

@@ -8,6 +8,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `features.music` of the status lists the music effects of the device:
+  the code, the effect key and its names by language. A model with no table
+  gets one effect per value of the range, with no name.
+- `POST /api/apply` takes `music`: `{effect, sensitivity, color}`. The status
+  and the `applied` event carry `music`, the code of the last effect that the
+  server sent, or `null` after another change.
 - `GET /api/devices/{id}/scenes` lists the library scenes that the device
   plays. The cache lasts 7 days, then a fetch runs in the background.
 - A fetch that fails keeps the cached library. `features.scene` of the

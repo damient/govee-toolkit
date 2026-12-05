@@ -20,6 +20,7 @@ mod facts;
 mod fault;
 mod library;
 mod live;
+mod music;
 #[cfg(feature = "ble")]
 mod nearby;
 mod player;

@@ -32,7 +32,7 @@ pub(crate) async fn status(
         handle.ensure_known().await?;
         let call = handle.resolve()?;
         let supported = Supported::of(call.spec(), call.mode());
-        let features = apply::features(&supported);
+        let features = apply::features(&supported, &call.spec().sku);
         Ok::<_, govee_toolkit::Error>((call.status().await?, supported, features))
     }
     .await;
@@ -46,6 +46,7 @@ pub(crate) async fn status(
                 let look = sdk.shown().get(&DeviceId::new(&id));
                 fields.insert("drawing".to_owned(), Look::drawing(look.as_ref()));
                 fields.insert("scene".to_owned(), Look::scene(look.as_ref()));
+                fields.insert("music".to_owned(), Look::music(look.as_ref()));
             }
             if headers.contains_key(events::SHARE) {
                 let mut event = record.clone();
