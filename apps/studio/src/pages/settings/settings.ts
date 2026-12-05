@@ -105,12 +105,18 @@ function checkButton(): HTMLButtonElement {
   return node;
 }
 
-function setupLink(): HTMLAnchorElement {
-  const link = document.createElement("a");
-  link.className = "button xs";
-  link.href = pathOf("setup");
-  link.textContent = t("settings.setup.open");
-  return link;
+function link(page: string, text: Key): HTMLAnchorElement {
+  const node = document.createElement("a");
+  node.className = "button xs";
+  node.href = pathOf(page);
+  node.textContent = t(text);
+  return node;
+}
+
+function wifiRow(local: Promise<boolean>): HTMLLIElement {
+  const control = wifiControl(local);
+  control.append(link("wifi", "settings.wifi.update"));
+  return row("settings.wifi", control);
 }
 
 /** `change` applies a new language. */
@@ -118,7 +124,7 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   const note = document.createElement("p");
   note.className = "settings-note";
   const local = share().then((state) => state.local);
-  const lights = card(row("settings.setup", setupLink()), row("settings.wifi", wifiControl(local)));
+  const lights = card(row("settings.setup", link("setup", "settings.setup.open")), wifiRow(local));
   const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
   const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(local)));
   const line = document.createElement("p");

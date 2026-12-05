@@ -24,6 +24,15 @@ export interface Nearby {
   identify: boolean;
 }
 
+/** A light of the configuration that a `ble` scan hears. */
+export interface Added {
+  id: string;
+  /** The handle of the platform for the peripheral. */
+  endpoint: string;
+  /** `POST /api/ble/{endpoint}/identify` can light it. */
+  identify: boolean;
+}
+
 /** What `POST /api/provision` did. */
 export interface Provisioned {
   /** The device ID on the network, when a `lan` scan found the light. */
@@ -55,6 +64,10 @@ function isNearby(value: unknown): value is Nearby {
     "identify" in value &&
     typeof value.identify === "boolean"
   );
+}
+
+function isAdded(value: unknown): value is Added {
+  return typeof value === "object" && value !== null && "id" in value && text(value.id) && "endpoint" in value && text(value.endpoint) && "identify" in value && typeof value.identify === "boolean";
 }
 
 const JOINED = new Set(["yes", "no", "unknown"]);
@@ -89,11 +102,6 @@ export async function saveWifi(credentials: Credentials): Promise<Wifi> {
   return asWifi(await send("/api/wifi", "PUT", JSON.stringify(credentials)));
 }
 
-/** `DELETE /api/wifi`. */
-export async function forgetWifi(): Promise<void> {
-  await send("/api/wifi", "DELETE", "");
-}
-
 /** `GET /api/scan/ble`: answers when the `ble` scan window ends. */
 export async function nearby(): Promise<Nearby[]> {
   const list = listOf(await request("/api/scan/ble"));
@@ -101,9 +109,26 @@ export async function nearby(): Promise<Nearby[]> {
   return list;
 }
 
-/** `POST /api/provision/{endpoint}`. Without `credentials`, the server uses the saved network. Answers after up to a minute. */
-export async function provision(endpoint: string, credentials?: Credentials & { save: boolean }): Promise<Provisioned> {
-  const body = await send(`/api/provision/${encodeURIComponent(endpoint)}`, "POST", JSON.stringify(credentials ?? {}));
+/** `GET /api/scan/ble/added`: answers when the `ble` scan window ends. */
+export async function added(): Promise<Added[]> {
+  const list = listOf(await request("/api/scan/ble/added"));
+  if (!list.every((item) => isAdded(item))) throw new Failure("unreadable");
+  return list;
+}
+
+/** `GET /api/scan/lan/{id}`: `true` when the light answers on the network, `false` after a minute. */
+export async function reachable(id: string): Promise<boolean> {
+  const body = await request(`/api/scan/lan/${encodeURIComponent(id)}`);
+  if (typeof body !== "object" || body === null || !("reachable" in body) || typeof body.reachable !== "boolean") throw new Failure("unreadable");
+  return body.reachable;
+}
+
+/**
+ * `POST /api/provision/{endpoint}`. Without `credentials`, the server uses the saved network.
+ * Answers after up to a minute. `search: false` answers after the join report, with no search on the network.
+ */
+export async function provision(endpoint: string, credentials?: Credentials & { save: boolean }, search = true): Promise<Provisioned> {
+  const body = await send(`/api/provision/${encodeURIComponent(endpoint)}`, "POST", JSON.stringify({ ...credentials, ...(search ? {} : { search: false }) }));
   if (!isProvisioned(body)) throw new Failure("unreadable");
   return body;
 }

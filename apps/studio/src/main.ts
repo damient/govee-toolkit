@@ -18,6 +18,7 @@ import { load as loadPrefs, save } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
+import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
 import { livePage } from "./pages/live/live.ts";
 import { stagePage } from "./pages/stage/stage.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
@@ -82,6 +83,8 @@ const bottom: Page[] = [
 const hidden: Route[] = [
   { id: "setup", label: "nav.setup", render: setup },
   { id: "setup/rooms", label: "nav.setup", render: rooms },
+  { id: "wifi", label: "nav.settings", under: "settings", render: rejoinNetwork },
+  { id: "wifi/lights", label: "nav.settings", under: "settings", render: rejoinLights },
   { id: "stage-live", label: "nav.stage", min: "desktop", nested: true, under: "stage", render: stageLivePage },
 ];
 

@@ -1,21 +1,20 @@
-import { type Wifi, forgetWifi, saveWifi, wifi } from "../../core/ble.ts";
+import { type Wifi, saveWifi, wifi } from "../../core/ble.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { askWifi } from "./wifi-form.ts";
 import { button } from "../../components/button/button.ts";
 import { t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
 
-/** The saved network and its buttons. Only the computer of the server can change them. */
-export function wifiControl(local: Promise<boolean>): HTMLElement {
+/** The saved network and its button. Only the computer of the server can change it. `changed` runs on each state that it shows. */
+export function wifiControl(local: Promise<boolean>, changed: (state: Wifi) => void = () => {}): HTMLElement {
   const box = element("span", "wifi-control");
   const name = element("span", "muted");
   const change = button(t("wifi.change"), { small: true });
-  const forget = button(t("wifi.forget"), { small: true });
   let current: Wifi = { network: null, saved: false };
   const show = (state: Wifi): void => {
     current = state;
-    name.textContent = state.network ?? t("wifi.none");
-    forget.hidden = !state.saved;
+    name.textContent = state.network ?? "";
+    changed(state);
   };
   change.addEventListener("click", () => {
     void (async () => {
@@ -27,24 +26,13 @@ export function wifiControl(local: Promise<boolean>): HTMLElement {
       faultToast(failure);
     });
   });
-  forget.addEventListener("click", () => {
-    forgetWifi().then(
-      () => {
-        show({ network: null, saved: false });
-      },
-      (failure: unknown) => {
-        faultToast(failure);
-      },
-    );
-  });
-  box.append(name, change, forget);
+  box.append(name, change);
   wifi().then(show, () => {
     name.textContent = "";
   });
   local.then(
     (here) => {
       change.disabled = !here;
-      forget.disabled = !here;
     },
     () => {},
   );

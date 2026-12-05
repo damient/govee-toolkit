@@ -1,3 +1,4 @@
+import "./wifi-form.css";
 import { type Credentials } from "../../core/ble.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { help } from "../../components/help/help.ts";
@@ -24,19 +25,31 @@ function field(label: string, input: HTMLInputElement, hint?: string): HTMLLabel
   return node;
 }
 
-/** `undefined` when the user cancels. An empty password joins an open network. */
-export async function askWifi(options: Options = {}): Promise<Asked | undefined> {
+export interface Fields {
+  form: HTMLFormElement;
+  network: HTMLInputElement;
+  password: HTMLInputElement;
+}
+
+/** The form with the network and the password. */
+export function wifiFields(value: string | null): Fields {
   const form = element("form", "wifi-form");
   const network = element("input", "");
   network.required = true;
   network.maxLength = 32;
   network.autocomplete = "off";
-  network.value = options.network ?? "";
+  network.value = value ?? "";
   const password = element("input", "");
   password.type = "password";
   password.maxLength = 63;
   password.autocomplete = "off";
   form.append(field(t("wifi.network"), network, t("wifi.network.help")), field(t("wifi.password"), password, t("wifi.password.help")));
+  return { form, network, password };
+}
+
+/** `undefined` when the user cancels. An empty password joins an open network. */
+export async function askWifi(options: Options = {}): Promise<Asked | undefined> {
+  const { form, network, password } = wifiFields(options.network ?? null);
   const keep = element("input", "");
   keep.type = "checkbox";
   keep.checked = true;

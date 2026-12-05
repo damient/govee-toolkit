@@ -30,8 +30,17 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   network, asks for it the first time, and reports whether the light
   answers on the network. Each section has its own "Scan again". A
   light card has an identify button that lights it over Bluetooth.
-- Settings shows the Wi-Fi network for new lights, with Change and Forget.
+- Settings shows the Wi-Fi network for lights, with an Edit button.
   The reset can clear it.
+- "Update lights" in Settings opens a page in two steps that gives the
+  lights a new Wi-Fi network. The first step shows the fields of the
+  network name and the password, and saves what changed. The second lists
+  the lights of the configuration and selects the ones in Bluetooth range,
+  with an identify button on each and an "All" switch. "Update Wi-Fi"
+  sends the network to each light in turn, and two icons beside its name
+  show each step: sent, then connected. At the end, "Done" goes back to
+  Settings and "Retry" runs the lights that failed again. The second step
+  opens the first when no network is saved.
 - The panel of a light has a Scenes tab: the scenes of its model, by
   category, with a filter field. A click plays the scene.
 - The panel of a light opens on the tab of what the light shows, and the

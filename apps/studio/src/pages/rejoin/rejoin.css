@@ -1,0 +1,16 @@
+.rejoin-form { width: 100%; max-width: 480px; margin: 0 auto; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.rejoin-form input:disabled { opacity: .6; }
+
+.rejoin-all { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
+
+.light-name .rejoin-steps { display: flex; flex: none; gap: 6px; margin-left: auto; padding-left: 8px; }
+.rejoin-step {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--muted);
+}
+.rejoin-step svg { width: 15px; height: 15px; }
+.rejoin-step:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.rejoin-step.todo { opacity: .45; }
+.rejoin-step.running { border-color: var(--accent-cyan); color: var(--text); }
+.rejoin-step.done { border-color: var(--accent-green); color: var(--accent-green); }
+.rejoin-step.failed { border-color: var(--ember); color: var(--ember); }
