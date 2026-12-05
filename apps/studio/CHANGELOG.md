@@ -159,6 +159,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- The form that saves a scene from Home opens at once, also while Home
+  reads the status of the lights. The music list fills when the library
+  answers. The form read the scenes and the library first, and these reads
+  waited behind the status reads, up to 5 seconds per light that does not
+  answer.
 - A basic scene with no music leaves a track that plays alone: it stops
   the player only when the player holds a Stage scene. It keeps a track
   that plays under a Stage scene too.

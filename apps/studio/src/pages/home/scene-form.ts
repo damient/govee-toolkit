@@ -98,13 +98,26 @@ function repeatChoice(repeat: boolean): { node: HTMLElement; value: () => boolea
   return { node: group, value: () => radios[1]?.checked === true };
 }
 
-/** The option `ADD` imports an audio file and picks the new track. `loop` shows while a track is picked. */
-function musicSelect(tracks: Track[], start: string, loop: HTMLElement): HTMLSelectElement {
+/**
+ * The option `ADD` imports an audio file and picks the new track. `loop` shows while a track is picked.
+ * The select keeps `start` and stays disabled until `tracks` answers: the modal opens before the library.
+ */
+function musicSelect(tracks: Promise<Track[]>, start: string, loop: HTMLElement): { node: HTMLSelectElement; importing: () => boolean } {
   const music = element("select", "scene-music");
-  fill(music, tracks, start);
-  loop.hidden = music.value === NONE;
-  let last = music.value;
+  let importing = false;
+  music.replaceChildren(option(start, t(start === NONE ? "scene.music.none" : "loading.label")));
+  music.disabled = true;
+  loop.hidden = start === NONE;
+  let last = start;
+  void tracks.then((list) => {
+    fill(music, list, last);
+    last = music.value;
+    loop.hidden = music.value === NONE;
+    music.disabled = false;
+    music.dispatchEvent(new Event("change", { bubbles: true }));
+  });
   music.addEventListener("change", () => {
+    if (music.disabled) return;
     if (music.value !== ADD) {
       last = music.value;
       loop.hidden = music.value === NONE;
@@ -113,6 +126,7 @@ function musicSelect(tracks: Track[], start: string, loop: HTMLElement): HTMLSel
     music.value = last;
     void pickAudio().then(async (file) => {
       if (file === null) return;
+      importing = true;
       music.disabled = true;
       // The modal checks `ready` on a change: the save waits for the import.
       music.dispatchEvent(new Event("change", { bubbles: true }));
@@ -124,12 +138,13 @@ function musicSelect(tracks: Track[], start: string, loop: HTMLElement): HTMLSel
       } catch (failure) {
         faultToast(failure, t("library.import.failed", { name: file.name }));
       } finally {
+        importing = false;
         music.disabled = false;
         music.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
   });
-  return music;
+  return { node: music, importing: () => importing };
 }
 
 /** Plays the track of `music` in this browser, apart from the player. `stop` ends it. */
@@ -184,14 +199,15 @@ function favoriteSwitch(on: boolean): { node: HTMLElement; value: () => boolean 
 
 /** Ask the name, the music, the repeat and the favorite of a scene. `null` on a cancel. */
 export async function askScene(title: string, start: SceneFields): Promise<SceneFields | null> {
-  const tracks = await library().then(
+  const tracks = library().then(
     (read) => read.tracks,
     () => [],
   );
   const name = nameInput(start.name);
   const repeat = repeatChoice(start.repeat);
   const loop = field(t("scene.repeat"), repeat.node);
-  const music = musicSelect(tracks, start.track ?? NONE, loop);
+  const select = musicSelect(tracks, start.track ?? NONE, loop);
+  const music = select.node;
   const listen = listenButton(music);
   const row = element("div", "scene-field");
   const label = element("label", "scene-label", t("scene.music"));
@@ -206,7 +222,7 @@ export async function askScene(title: string, start: SceneFields): Promise<Scene
   const saved = await ask({
     title,
     content: form,
-    ready: () => name.value.trim() !== "" && !music.disabled,
+    ready: () => name.value.trim() !== "" && !select.importing(),
     actions: [
       { label: t("modal.cancel"), value: false },
       { label: t("scene.save"), value: true, primary: true },

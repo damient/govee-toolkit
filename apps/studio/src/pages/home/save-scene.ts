@@ -1,4 +1,4 @@
-import { addBasicScene, basicScenes, loadBasicScenes, stateOf } from "../../core/basic-scenes.ts";
+import { addBasicScene, basicScenes, stateOf } from "../../core/basic-scenes.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { ALL } from "./bar.ts";
 import type { HomeCard } from "./card.ts";
@@ -14,8 +14,7 @@ function defaultName(): string {
 
 /** Ask a name, then save the state of `cards`. `room` is the tab of Home. A light that does not answer goes in with no state. */
 export async function saveScene(cards: HomeCard[], room: string): Promise<void> {
-  // The default name counts the scenes of the server.
-  await loadBasicScenes().catch(() => null);
+  // The event stream keeps `basicScenes()` current: a read here waits behind the status reads of the cards.
   const fields = await askScene(t("scene.save.title"), { name: defaultName(), repeat: false });
   if (fields === null) return;
   const lights = cards.map((card) => stateOf(card.found.id, card.snapshot(), card.drawingNow()));
