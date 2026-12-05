@@ -25,7 +25,7 @@ export const LOOK_KEYS = ["color", "color_temp", "segment", "draw", "scene", "hu
 /** What the look of `set` shows, for the marks of the tabs. */
 export function shownOfSet(set: CueSet): Shown | null {
   if (set.draw !== undefined || set.segment !== undefined) return { kind: "draw" };
-  if (set.scene !== undefined) return { kind: "scene", code: set.scene };
+  if (set.scene !== undefined) return { kind: "scene", code: set.scene, hue: set.hue ?? 0 };
   if (set.color_temp !== undefined) return { kind: "white", kelvin: set.color_temp };
   if (set.color !== undefined) return { kind: "color", hex: set.color };
   return null;
@@ -41,6 +41,7 @@ const whiteStatus = (bounds: [number, number], kelvin: number | undefined): Stat
   features: { ...NONE, colorTemp: bounds },
   drawing: null,
   scene: null,
+  hue: null,
   music: null,
 });
 
@@ -120,7 +121,7 @@ export function lookTabs(set: CueSet, common: Common, look: SetLook, fail: (fail
       if (change.scene !== undefined) marked(change.hue === undefined ? { scene: change.scene } : { scene: change.scene, hue: change.hue });
       return Promise.resolve();
     };
-    const scenes = scenesTab(common.scenes, set.scene ?? null, run, fail);
+    const scenes = scenesTab(common.scenes, shownOfSet(set), run, fail);
     marks.push(scenes);
     panes.push(scenes);
   }

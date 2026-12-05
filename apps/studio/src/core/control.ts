@@ -67,6 +67,8 @@ export interface Status {
   drawing: string[] | null;
   /** The last `Change.scene` that the server sent. A drawing or a solid change sets it back to `null`. */
   scene: string | null;
+  /** The `Change.hue` of `scene`: 0 for a scene sent with none, `null` with no `scene`. */
+  hue: number | null;
   /** The code of the last `Change.music` that the server sent, as `scene`. */
   music: number | null;
 }
@@ -92,6 +94,7 @@ export function readStatus(body: object): Status | null {
     features: features(Reflect.get(body, "features")),
     drawing: field(body, "drawing", isStrings),
     scene: field(body, "scene", isString),
+    hue: field(body, "hue", isNumber),
     music: field(body, "music", isNumber),
   };
 }

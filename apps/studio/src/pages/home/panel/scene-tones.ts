@@ -1,4 +1,5 @@
 import type { Change } from "../../../core/control.ts";
+import type { Shown } from "../../../core/shown.ts";
 import type { LightScene, SceneTone } from "../../../core/light-scenes.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
@@ -10,9 +11,13 @@ export interface TonePane {
   draw(scene: LightScene | undefined): void;
 }
 
-/** How the scene tab plays a scene: `send` with a color choice, `play` with the choice that the scene holds. */
+/**
+ * How the scene tab plays a scene: `send` with a color choice, `play` with the choice that the scene holds. `hold`
+ * keeps the choice of the scene that the light shows, and gives its code, or `null` when the light shows no scene.
+ */
 interface Sender {
   hueOf: (code: number) => number;
+  hold: (shown: Shown | null) => string | null;
   send: (scene: LightScene, hue: number) => void;
   play: (scene: LightScene) => void;
 }
@@ -21,6 +26,11 @@ interface Sender {
 export function sceneSender(run: (change: Change) => Promise<void>, fail: (failure: unknown) => void): Sender {
   const hues = new Map<number, number>();
   const hueOf = (code: number): number => hues.get(code) ?? 0;
+  const hold = (shown: Shown | null): string | null => {
+    if (shown?.kind !== "scene") return null;
+    if (/^\d+$/u.test(shown.code)) hues.set(Number(shown.code), shown.hue);
+    return shown.code;
+  };
   const send = (scene: LightScene, hue: number): void => {
     hues.set(scene.code, hue);
     const change: Change = scene.tones.length > 0 ? { scene: String(scene.code), hue } : { scene: String(scene.code) };
@@ -29,7 +39,7 @@ export function sceneSender(run: (change: Change) => Promise<void>, fail: (failu
   const play = (scene: LightScene): void => {
     send(scene, hueOf(scene.code));
   };
-  return { hueOf, send, play };
+  return { hueOf, hold, send, play };
 }
 
 function toneButton(tone: SceneTone, place: number, pick: (hue: number) => void): HTMLButtonElement {
@@ -69,7 +79,8 @@ export function tonePane(hueOf: (code: number) => number, pick: (scene: LightSce
   };
   const draw = (scene: LightScene | undefined): void => {
     node.hidden = scene === undefined || scene.tones.length === 0;
-    if (scene !== undefined && scene.code !== drawn?.code) {
+    // A list read again gives new objects, whose tones can differ from the kept list.
+    if (scene !== undefined && scene !== drawn) {
       grid.replaceChildren(
         ...scene.tones.map((tone, place) =>
           toneButton(tone, place, (hue) => {

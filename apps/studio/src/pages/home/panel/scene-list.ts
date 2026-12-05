@@ -110,13 +110,13 @@ function noScene(failure?: unknown): HTMLElement {
 /** `show` presses the scene that the light shows, or none. It sends nothing. */
 export interface ScenesTab extends Tab, Marks {}
 
-/** `playing` is the code of the scene that the server sent last, as text. */
-export function scenesTab(id: string, playing: string | null, run: (change: Change) => Promise<void>, fail: (failure: unknown) => void): ScenesTab {
+/** `playing` is what the light shows when the panel opens. */
+export function scenesTab(id: string, playing: Shown | null, run: (change: Change) => Promise<void>, fail: (failure: unknown) => void): ScenesTab {
   const node = element("div", "panel-pane panel-scenes");
   const list = element("div", "panel-scene-groups");
-  let now = playing;
+  let now: string | null = null;
   let shownList: LightScene[] = [];
-  const { hueOf, send, play } = sceneSender(run, fail);
+  const { hueOf, hold, send, play } = sceneSender(run, fail);
   const tones = tonePane(hueOf, send);
   const press = (): void => {
     for (const button of list.querySelectorAll<HTMLButtonElement>(".panel-scene"))
@@ -155,8 +155,9 @@ export function scenesTab(id: string, playing: string | null, run: (change: Chan
     },
   );
   const mark = (shown: Shown | null): void => {
-    now = shown?.kind === "scene" ? shown.code : null;
+    now = hold(shown);
     press();
   };
+  mark(playing);
   return { id: "scenes", icon: SPARKLES, label: t("panel.tab.scenes"), node, show: mark };
 }

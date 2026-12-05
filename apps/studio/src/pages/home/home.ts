@@ -145,6 +145,7 @@ function follow(cards: HomeCard[], event: Applied): void {
     if (event.color !== undefined) Object.assign(change, { color: event.color, kelvin: 0 });
     if (event.colorTemp !== undefined) change.kelvin = event.colorTemp;
     if (event.scene !== undefined) change.scene = event.scene;
+    if (event.hue !== undefined) change.hue = event.hue;
     if (event.music !== undefined) change.music = event.music;
     if (Object.keys(change).length > 0) card.update(change);
     if (event.drawing !== undefined) card.drawn(event.drawing);

@@ -14,8 +14,7 @@ import { statusMark } from "../../components/light/mark.ts";
 import { white } from "../../components/light/white.ts";
 import { clamp } from "../../core/math.ts";
 import { range as rangeInput } from "../../components/range/range.ts";
-import { bands, iconGradient } from "./swatch.ts";
-import { sceneIcon } from "../../core/light-scenes.ts";
+import { bands, scenePaint } from "./swatch.ts";
 
 export const POWER = "M7 6a7.75 7.75 0 1 0 10 0M12 4v8";
 /** What a click on a card leaves to the element itself. */
@@ -228,6 +227,7 @@ export class HomeCard {
         features: NONE,
         drawing: null,
         scene: null,
+        hue: null,
         music: null,
         ...this.state,
         on: wanted,
@@ -260,12 +260,10 @@ export class HomeCard {
     this.dismiss = null;
   }
 
-  /** The colors of the icon of `scene`, once they load. A failed load keeps the color. */
   private sceneSwatch(scene: string | null): void {
-    const url = scene === null ? null : sceneIcon(this.found.id, scene);
-    if (url === null) return;
-    void iconGradient(url).then((paint) => {
-      if (paint !== null && this.state?.scene === scene && this.drawing === null) this.swatch.style.background = paint;
+    if (scene === null) return;
+    scenePaint(this.found.id, scene, this.state?.hue ?? 0, (paint) => {
+      if (this.state?.scene === scene && this.drawing === null) this.swatch.style.background = paint;
     });
   }
 

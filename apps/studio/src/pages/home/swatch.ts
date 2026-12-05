@@ -1,3 +1,5 @@
+import { keptScenes, sceneIcon } from "../../core/light-scenes.ts";
+
 /** One hard band per LED, in LED order. Neighbors of one color share a band. */
 export function bands(colors: string[]): string {
   const step = 100 / colors.length;
@@ -110,7 +112,7 @@ function gradientOf(url: string): Promise<string | null> {
 const gradients = new Map<string, Promise<string | null>>();
 
 /** `gradientOf`, read once for each icon. A load that fails is tried again on the next call. */
-export function iconGradient(url: string): Promise<string | null> {
+function iconGradient(url: string): Promise<string | null> {
   const known = gradients.get(url);
   if (known !== undefined) return known;
   const made = gradientOf(url).then((paint) => {
@@ -119,4 +121,24 @@ export function iconGradient(url: string): Promise<string | null> {
   });
   gradients.set(url, made);
   return made;
+}
+
+/**
+ * Gives `paint` the colors of `scene` on the light `id`: the colors of its choice `hue` when the kept list of scenes
+ * holds them, else the colors of its icon once they load. A failed load gives nothing.
+ */
+export function scenePaint(id: string, scene: string, hue: number, paint: (value: string) => void): void {
+  const tone = keptScenes(id)
+    ?.find((item) => String(item.code) === scene)
+    ?.tones.find((item) => item.hue === hue);
+  const [first, ...rest] = tone?.colors ?? [];
+  if (first !== undefined) {
+    paint(rest.length === 0 ? first : `linear-gradient(90deg, ${[first, ...rest].join(", ")})`);
+    return;
+  }
+  const url = sceneIcon(id, scene);
+  if (url === null) return;
+  void iconGradient(url).then((value) => {
+    if (value !== null) paint(value);
+  });
 }
