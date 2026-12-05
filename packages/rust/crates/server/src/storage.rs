@@ -11,8 +11,8 @@ use serde::Serialize;
 /// The files that the server reads and writes.
 #[derive(Debug, Clone)]
 pub struct Storage {
-    /// The folder of `studio.json`, `rooms.json`, `presets.json`,
-    /// `basic-scenes.json`, `live.json` and `credentials.env`.
+    /// The folder of `studio.json`, `server.json`, `rooms.json`,
+    /// `presets.json`, `basic-scenes.json`, `live.json` and `credentials.env`.
     pub dir: PathBuf,
     /// The configuration file of the SDK.
     pub config: PathBuf,
@@ -68,6 +68,10 @@ impl Storage {
 
     pub(crate) fn studio(&self) -> PathBuf {
         self.dir.join("studio.json")
+    }
+
+    pub(crate) fn server(&self) -> PathBuf {
+        self.dir.join("server.json")
     }
 
     pub(crate) fn rooms(&self) -> PathBuf {

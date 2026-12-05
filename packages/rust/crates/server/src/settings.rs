@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use crate::share::Local;
 use crate::studio::{Store, StudioSettings};
 use crate::work::Folder;
-use crate::{events, refuse, storage};
+use crate::{events, refuse, server, storage};
 
 #[derive(Debug, Clone)]
 pub(crate) struct Desktop(pub(crate) Option<String>);
@@ -60,6 +60,7 @@ pub(crate) async fn put(
     Extension(desktop): Extension<Desktop>,
     Extension(folder): Extension<Arc<Folder>>,
     Extension(local): Extension<Local>,
+    Extension(server): Extension<Arc<server::Store>>,
     Json(body): Json<Value>,
 ) -> Response {
     let Value::Object(mut changes) = body else {
@@ -89,12 +90,10 @@ pub(crate) async fn put(
     };
     let before = folder.path();
     let saved = storage::blocking(move || {
-        store.update(|studio| {
-            studio.studio.settings = prefs;
-            if let Some(path) = work {
-                studio.server.settings.work_folder = path;
-            }
-        })
+        if let Some(path) = work {
+            server.update(|server| server.settings.work_folder = path)?;
+        }
+        store.update(|studio| studio.studio.settings = prefs)
     });
     match saved.await {
         Ok(studio) => {

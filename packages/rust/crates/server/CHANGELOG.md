@@ -124,6 +124,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   transport that the caller gives.
 ### Changed
 
+- The settings of the server move from the `server` part of `studio.json`
+  to `server.json`: the share switch, `work_folder` and the Wi-Fi network.
+  `studio.json` keeps the preferences of the interface only. At start, the
+  server moves the `server` part of an older `studio.json` to
+  `server.json`, unless `server.json` exists. The `server` part of a
+  backup is the content of `server.json`, and an older backup imports as
+  before. With a network saved, `server.json` has the permissions `0600`
+  and `studio.json` holds no secret.
 - **Breaking:** `Storage` adds `work` and `trash`.
 - The pixels of a room follow the order of the lights in its layout, where
   they followed `rooms.json`. The `seed` of a pixel follows the order in

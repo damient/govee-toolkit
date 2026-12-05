@@ -60,12 +60,14 @@ async fn the_password_stays_on_the_server() {
     assert_eq!(answer, json!({ "network": "Home", "saved": true }));
     let (_, settings) = call(&dir, "GET", "/api/settings", "").await;
     assert!(!settings.to_string().contains("hunter22"), "{settings}");
-    let file = std::fs::read_to_string(dir.join("studio.json")).unwrap();
+    let file = std::fs::read_to_string(dir.join("server.json")).unwrap();
     assert!(file.contains("hunter22"));
+    let prefs = std::fs::read_to_string(dir.join("studio.json")).unwrap_or_default();
+    assert!(!prefs.contains("hunter22"), "{prefs}");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let mode = std::fs::metadata(dir.join("studio.json"))
+        let mode = std::fs::metadata(dir.join("server.json"))
             .unwrap()
             .permissions()
             .mode();

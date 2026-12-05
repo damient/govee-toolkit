@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::{fs, io};
 
+use crate::server;
 use crate::storage::{Storage, Trash};
-use crate::studio;
 
 /// The longest id, in characters.
 pub(crate) const ID_MAX: usize = 64;
@@ -14,18 +14,18 @@ pub(crate) const ID_MAX: usize = 64;
 pub(crate) struct Folder {
     /// `None` keeps no files: every route of the work folder answers 404.
     storage: Option<Storage>,
-    store: Arc<studio::Store>,
+    store: Arc<server::Store>,
 }
 
 impl Folder {
-    pub(crate) fn new(storage: Option<Storage>, store: Arc<studio::Store>) -> Self {
+    pub(crate) fn new(storage: Option<Storage>, store: Arc<server::Store>) -> Self {
         Self { storage, store }
     }
 
     /// The setting `work_folder`, or the default of the storage.
     pub(crate) fn path(&self) -> Option<PathBuf> {
         let storage = self.storage.as_ref()?;
-        let set = self.store.get().server.settings.work_folder.clone();
+        let set = self.store.get().settings.work_folder.clone();
         Some(set.unwrap_or_else(|| storage.work.clone()))
     }
 

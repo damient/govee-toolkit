@@ -11,8 +11,8 @@ use axum::{Extension, Json};
 use serde::Deserialize;
 use serde_json::json;
 
+use crate::server::{Store, Wifi};
 use crate::share::Local;
-use crate::studio::{Store, Wifi};
 use crate::{events, refuse, storage};
 
 /// The bounds of the `ble` provisioning entries, in UTF-8 bytes.
@@ -45,13 +45,13 @@ pub(crate) fn invalid(network: &str, password: &str) -> Option<String> {
 }
 
 pub(crate) async fn save(store: Arc<Store>, wifi: Option<Wifi>) -> std::io::Result<()> {
-    storage::blocking(move || store.update(|studio| studio.server.settings.wifi = wifi))
+    storage::blocking(move || store.update(|server| server.settings.wifi = wifi))
         .await
         .map(drop)
 }
 
 pub(crate) async fn get(State(store): State<Arc<Store>>) -> Response {
-    answer(store.get().server.settings.wifi.as_ref())
+    answer(store.get().settings.wifi.as_ref())
 }
 
 pub(crate) async fn put(
@@ -92,6 +92,6 @@ async fn stored(store: &Arc<Store>, wifi: Option<Wifi>) -> Response {
     if let Err(error) = save(Arc::clone(store), wifi).await {
         return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
     }
-    let response = answer(store.get().server.settings.wifi.as_ref());
+    let response = answer(store.get().settings.wifi.as_ref());
     events::changed(response, vec!["wifi"])
 }

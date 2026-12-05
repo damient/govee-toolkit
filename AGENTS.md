@@ -275,6 +275,11 @@ ships none. `crates/sim` and
 `crates/xtask` carry `publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
 to all three.
 
+**`studio.json` holds the preferences of the interface only**: the theme,
+the language, the advanced switch, the favorites. A setting of the server,
+a parameter of the lights or a secret does not go in it. Before you add a
+key to `studio.json`, find the file that owns that kind of value.
+
 The codec keeps building on its own (`cargo check --no-default-features`), and
 `tools/check-no-io.sh` fails the build if anything under `src/codec/` or
 `src/profile/` imports `std::net`, `std::fs`, `std::thread`, `tokio` or

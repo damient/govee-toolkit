@@ -26,10 +26,12 @@ mod nearby;
 mod player;
 mod presets;
 mod reset;
+mod restore;
 mod rooms;
 #[cfg(feature = "ble")]
 mod same;
 mod scene_list;
+mod server;
 mod settings;
 #[cfg(feature = "ble")]
 mod setup;
@@ -226,6 +228,9 @@ fn routes(
 ) -> io::Result<(Router, Arc<share::Share>)> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
+    let server_path = storage.as_ref().map(Storage::server);
+    let server = Arc::new(server::Store::open(server_path.clone())?);
+    server::migrate(&store, &server, server_path.as_deref())?;
     let rooms = Arc::new(rooms::Store::open(storage.as_ref().map(Storage::rooms))?);
     let stages = Arc::new(stages::Store::open(storage.as_ref().map(Storage::stages))?);
     let presets = Arc::new(presets::Store::open(
@@ -235,13 +240,14 @@ fn routes(
         storage.as_ref().map(Storage::basic_scenes),
     )?);
     let live = Arc::new(live::Store::open(storage.as_ref().map(Storage::live))?);
-    let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&store)));
+    let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&server)));
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
     let engine = engine(&sdk);
-    let share = Arc::new(share::Share::new(listen, Arc::clone(&store)));
+    let share = Arc::new(share::Share::new(listen, Arc::clone(&server)));
     let backup = Arc::new(backup::Backup {
         storage,
         store: Arc::clone(&store),
+        server: Arc::clone(&server),
         share: Arc::clone(&share),
         sdk: Arc::clone(&sdk),
         rooms: Arc::clone(&rooms),
@@ -278,20 +284,14 @@ fn routes(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),
         )
-        .merge(wifi_routes(ble, &sdk, &store))
-        .merge(
-            Router::new()
-                .route("/settings", get(settings::get).put(settings::put))
-                .layer(Extension(settings::Desktop(options.desktop.clone())))
-                .layer(Extension(Arc::clone(&folder)))
-                .with_state(store),
-        )
+        .merge(wifi_routes(ble, &sdk, &server))
+        .merge(settings_routes(options, &folder, &server, store))
         .merge(
             Router::new()
                 .route("/backup", get(backup::export).post(backup::import))
                 .route(
                     "/backup/restore",
-                    get(backup::restorable).post(backup::restore),
+                    get(restore::restorable).post(restore::restore),
                 )
                 .route("/reset", post(reset::reset))
                 .with_state(backup),
@@ -326,8 +326,23 @@ fn routes(
     Ok((app, share))
 }
 
+/// `/api/settings`: the preferences in `studio.json`, and the work folder.
+fn settings_routes(
+    options: &Options,
+    folder: &Arc<work::Folder>,
+    server: &Arc<server::Store>,
+    store: Arc<studio::Store>,
+) -> Router {
+    Router::new()
+        .route("/settings", get(settings::get).put(settings::put))
+        .layer(Extension(settings::Desktop(options.desktop.clone())))
+        .layer(Extension(Arc::clone(folder)))
+        .layer(Extension(Arc::clone(server)))
+        .with_state(store)
+}
+
 /// The saved network, and the routes that put a light on it.
-fn wifi_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<studio::Store>) -> Router {
+fn wifi_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<server::Store>) -> Router {
     Router::new()
         .route("/wifi", get(wifi::get).put(wifi::put).delete(wifi::delete))
         .with_state(Arc::clone(store))
@@ -335,7 +350,7 @@ fn wifi_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<studio::Store
 }
 
 #[cfg(feature = "ble")]
-fn setup_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<studio::Store>) -> Router {
+fn setup_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<server::Store>) -> Router {
     let setup = setup::Setup::new(Arc::clone(sdk), Arc::clone(store), ble);
     Router::new()
         .route("/scan/ble", get(setup::scan))
@@ -345,7 +360,7 @@ fn setup_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<studio::Stor
 }
 
 #[cfg(not(feature = "ble"))]
-fn setup_routes(_: SetupBle, _: &Arc<devices::Sdk>, _: &Arc<studio::Store>) -> Router {
+fn setup_routes(_: SetupBle, _: &Arc<devices::Sdk>, _: &Arc<server::Store>) -> Router {
     Router::new()
 }
 

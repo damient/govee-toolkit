@@ -46,13 +46,12 @@ Two places hold the files:
 
 | Place | Holds |
 | ----- | ----- |
-| The configuration folder | `config.yaml`, `rooms.json`, `stages.json`, `studio.json` |
+| The configuration folder | `config.yaml`, `rooms.json`, `stages.json`, `studio.json`, `server.json` |
 | The work folder | Tracks, scenes and effects: the files of the user |
 
 The work folder is `~/Documents/Govee Studio` by default, on every platform
 (the documents folder of the system). The setting `work_folder` changes
-it. The server keeps it in the `server` part of `studio.json`, beside the
-sharing switch, so only a client on this machine can change it. A backup
+it. The server keeps it in `server.json`, beside the sharing switch, so only a client on this machine can change it. A backup
 carries it, and a reset of the settings keeps it. The server creates the
 folder at the first write. A backup does not carry the work folder.
 

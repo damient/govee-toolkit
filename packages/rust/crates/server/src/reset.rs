@@ -48,6 +48,7 @@ pub(crate) async fn reset(
     let rooms = Arc::clone(&backup.rooms);
     let layouts = Arc::clone(&backup.stages);
     let store = Arc::clone(&backup.store);
+    let server = Arc::clone(&backup.server);
     let saved = Arc::clone(&backup.presets);
     let Reset {
         prefs,
@@ -68,7 +69,7 @@ pub(crate) async fn reset(
             saved.set(None, false)?;
         }
         if wifi {
-            store.update(|studio| studio.server.settings.wifi = None)?;
+            server.update(|server| server.settings.wifi = None)?;
         }
         Ok(())
     })

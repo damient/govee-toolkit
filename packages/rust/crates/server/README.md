@@ -89,10 +89,17 @@ to stderr as one JSON record.
 The server keeps its files in the configuration folder of the system, which
 [`docs/modes.md`](../../../../docs/modes.md#where-the-files-are) gives.
 
-- `studio.json`: two parts, `server` and `studio`. Each part holds a
-  `version` and `settings`. The `server` settings hold the share switch and
-  `work_folder`, the `studio` settings the theme, the language and the `advanced` switch. Each write goes to a temporary file, then a rename
-  replaces the file. A file that does not parse stops the start.
+- `studio.json`: the preferences of the interface, in a `studio` part
+  with a `version` and `settings`: the theme, the language, the `advanced`
+  switch and the favorite colors. Each write goes to a temporary file, then
+  a rename replaces the file. A file that does not parse stops the start.
+- `server.json`: the settings of the server, with a `version` and
+  `settings`: the share switch, `work_folder` and `wifi`, the network that
+  the server puts a light on. Only a client on this machine can change
+  them. With a network saved, the server writes the file with the
+  permissions `0600`. At start, the server moves the `server` part of a
+  `studio.json` from server 0.3.0 or earlier to `server.json`, unless
+  `server.json` exists. A file that does not parse stops the start.
 - `rooms.json`: the rooms of the lights, with its own `version`. A room
   has an `id`, a `name` and the IDs of its `devices`. A room can be empty,
   and a device can be in more than one room. A file that does not parse
@@ -127,11 +134,12 @@ deletion there moves the item to the trash of the system.
 
 ## Compatibility
 
-`studio.json` and a backup carry two versions:
+`studio.json`, `server.json` and a backup carry two versions:
 
 - `studio.version`: the Studio release that gave the Studio settings their
   shape, such as `0.1.0`.
-- `server.version`: the `govee-server` that wrote the file.
+- `server.version`, or `version` in `server.json`: the `govee-server` that
+  wrote the file.
 
 An import accepts a Studio version that this table holds, and `src/compat.rs`
 holds the same table. A file from a newer Studio or a newer server gets an
@@ -174,9 +182,9 @@ shape of the settings adds a row.
 | `PUT /api/live/grids/{id}` | one grid, which replaces the grid `id` in its place and keeps its `id`. The answer is the one of `GET`. An unknown `id` gets 404, and a grid that `POST` refuses gets 400 |
 | `DELETE /api/live/grids/{id}` | deletes the grid `id`, and answers as `GET`. An unknown `id` gets 404 |
 | `GET /api/share` | `{ "fixed", "shared", "url", "control", "local" }`: `fixed` when `--listen` opens the network already, `url` while sharing is on, `control` when the caller can switch sharing, `local` when the caller is on this machine |
-| `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `studio.json`, and answers as `GET`. A client from the network gets 403, a server started with a network `--listen` 409 |
+| `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `server.json`, and answers as `GET`. A client from the network gets 403, a server started with a network `--listen` 409 |
 | `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "server" }`: `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), and the operating system (`macos`, `windows`, `linux`). A client can read it only |
-| `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in the `server` part of `studio.json` and creates the folder at the first write. A client from the network that sends it gets 403 |
+| `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in `server.json` and creates the folder at the first write. A client from the network that sends it gets 403 |
 | `POST /api/welcomed` | `{ "welcomed": true }`. Studio sends it when it is past its welcome. The desktop app waits for it before it shows the menu bar icon. The server keeps it until it stops |
 | `GET /api/stages/{room}/pixels` | `{ "pixels": [{ "pos", "u", "h", "angle", "ring", "col", "kind", "light", "seed" }] }`: the pixels of the room as the engine renders them, in the order of a preview frame. A light of the room with no placement has none. The SKU of each light comes from `config.yaml`. A room that is not there, or that has no layout, gets 404 |
 | `GET /api/stages` | `{ "stages": [{ "room", "size", "objects", "lights" }] }`: the layouts of `stages.json`, as `docs/stage.md` gives them |
@@ -204,9 +212,9 @@ shape of the settings adds a row.
 | `PUT /api/player/output` | `{ "lights", "audio" }`, each optional. Both are on at start |
 | `GET /api/player/ws` | a WebSocket: the state as a JSON text message at the start and at each change, and a binary message per preview frame, 30 a second at most: `GSF1`, `t` (f64), the pixel count (u32), then 3 bytes per pixel, little endian. A message from the client is ignored |
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
-| `PUT /api/wifi` | `{ "network", "password" }` saves the network in `studio.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
+| `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
 | `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. A client from the network gets 403 |
-| `GET /api/backup` | one JSON file to download: `{ "format": "govee-toolkit-backup", "server", "studio", "config", "credentials", "rooms", "presets", "stages" }`. `server` and `studio` are the two parts of `studio.json`, each with its `version` (see [Compatibility](#compatibility)). The answer names no file: Studio names it `govee-toolkit-studio-<date>-<time>.json`. `config` is the text of `config.yaml` or `null`, `credentials` holds `GOVEE_API_KEY` or is `null`, `rooms` is the content of `rooms.json`, `presets` the content of `presets.json`, `stages` the content of `stages.json`. A client from the network gets 403 |
+| `GET /api/backup` | one JSON file to download: `{ "format": "govee-toolkit-backup", "server", "studio", "config", "credentials", "rooms", "presets", "stages" }`. `server` is the content of `server.json` and `studio` the `studio` part of `studio.json`, each with its `version` (see [Compatibility](#compatibility)). The answer names no file: Studio names it `govee-toolkit-studio-<date>-<time>.json`. `config` is the text of `config.yaml` or `null`, `credentials` holds `GOVEE_API_KEY` or is `null`, `rooms` is the content of `rooms.json`, `presets` the content of `presets.json`, `stages` the content of `stages.json`. A client from the network gets 403 |
 | `POST /api/backup` | that file. The server checks all of it, keeps a `.import.bak` copy of each file, replaces the files and gives them to the SDK. A file that is not valid gets 400 and changes nothing. A client from the network gets 403 |
 | `GET /api/backup/restore` | `{ "restorable": bool }`: `true` while a `.import.bak` copy exists, so that `POST` can undo the last import. A client from the network gets 403 |
 | `POST /api/backup/restore` | puts back the files from the `.import.bak` copies of the last import, then deletes the copies. With no copy, 409. A client from the network gets 403 |

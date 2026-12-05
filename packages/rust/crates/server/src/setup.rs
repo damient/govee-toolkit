@@ -21,7 +21,7 @@ use tokio::sync::Mutex;
 
 use crate::devices::Sdk;
 use crate::fault::failed;
-use crate::studio::{Store, Wifi};
+use crate::server::{Store, Wifi};
 use crate::{arp, refuse, wifi};
 
 /// How long the server looks for a light on `lan` after the setup.
@@ -191,7 +191,7 @@ pub(crate) async fn provision(
             network,
             password: body.password.unwrap_or_default(),
         },
-        None => match setup.store.get().server.settings.wifi.clone() {
+        None => match setup.store.get().settings.wifi.clone() {
             Some(wifi) => wifi,
             None => {
                 return refuse_code(

@@ -1,10 +1,12 @@
-//! `studio.json`. A change to the shape of the Studio settings raises
-//! [`VERSION`] and adds a row to [`crate::compat::TABLE`].
+//! `studio.json`: the preferences of the interface only. A change to the
+//! shape of the Studio settings raises [`VERSION`] and adds a row to
+//! [`crate::compat::TABLE`].
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::compat;
+use crate::server::Server;
 use crate::store::{Checked, JsonStore};
 
 pub(crate) const VERSION: &str = "0.1.0";
@@ -12,24 +14,12 @@ pub(crate) const VERSION: &str = "0.1.0";
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Studio {
-    pub(crate) server: ServerPart,
+    /// The settings of the server in a file from server 0.3.0 or earlier.
+    /// [`crate::server::migrate`] moves them to `server.json`. The server
+    /// never writes this part.
+    #[serde(skip_serializing)]
+    pub(crate) server: Option<Server>,
     pub(crate) studio: StudioPart,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub(crate) struct ServerPart {
-    pub(crate) version: String,
-    pub(crate) settings: ServerSettings,
-}
-
-impl Default for ServerPart {
-    fn default() -> Self {
-        Self {
-            version: compat::SERVER.to_owned(),
-            settings: ServerSettings::default(),
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,32 +60,9 @@ impl Studio {
                 None => format!("the settings are not valid: {e}"),
             }
         })?;
-        compat::SERVER.clone_into(&mut studio.server.version);
         VERSION.clone_into(&mut studio.studio.version);
         Ok(studio)
     }
-}
-
-/// What only a client on this machine can change.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub(crate) struct ServerSettings {
-    /// The server opens its network listener at start.
-    pub(crate) share: bool,
-    /// `None` is the default work folder of the storage.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) work_folder: Option<std::path::PathBuf>,
-    /// The network that the server puts a light on. No route answers the
-    /// password, and a backup holds it.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) wifi: Option<Wifi>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Wifi {
-    pub(crate) network: String,
-    pub(crate) password: String,
 }
 
 /// What every client that the server admits can change.
@@ -214,10 +181,6 @@ impl Checked for Studio {
         Ok(self)
     }
 
-    fn private(&self) -> bool {
-        self.server.settings.wifi.is_some()
-    }
-
     fn parse(text: &str) -> Result<Self, String> {
         Self::from_value(serde_json::from_str(text).map_err(|e| e.to_string())?)
     }
@@ -248,7 +211,7 @@ mod tests {
         let store = Store::open(Some(path("missing"))).unwrap();
         assert_eq!(*store.get(), Studio::default());
         assert_eq!(store.get().studio.settings.theme, Theme::Dark);
-        assert!(!store.get().server.settings.share);
+        assert!(store.get().server.is_none());
     }
 
     #[test]
@@ -256,20 +219,13 @@ mod tests {
         let path = path("update");
         let store = Store::open(Some(path.clone())).unwrap();
         store
-            .update(|s| {
-                s.server.settings.share = true;
-                s.studio.settings.theme = Theme::Light;
-            })
+            .update(|s| s.studio.settings.theme = Theme::Light)
             .unwrap();
         let again = Store::open(Some(path.clone())).unwrap().get();
-        assert!(again.server.settings.share);
         assert_eq!(again.studio.settings.theme, Theme::Light);
         let file: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(file.pointer("/studio/version"), Some(&json!(VERSION)));
-        assert_eq!(
-            file.pointer("/server/version"),
-            Some(&json!(compat::SERVER))
-        );
+        assert_eq!(file.pointer("/server"), None);
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
     }
 

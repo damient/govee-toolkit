@@ -13,7 +13,7 @@ use axum::{Extension, Json, Router};
 use serde_json::{Value, json};
 use tokio::task::AbortHandle;
 
-use crate::studio::Store;
+use crate::server::Store;
 use crate::{refuse, storage};
 
 const RETRY: std::time::Duration = std::time::Duration::from_secs(5);
@@ -49,7 +49,7 @@ impl Share {
     /// At boot the network can come up after the server: a failed start tries
     /// again every [`RETRY`] while the setting stays on.
     pub(crate) fn restore(self: &Arc<Self>) {
-        let wanted = |share: &Self| share.store.get().server.settings.share && !share.fixed();
+        let wanted = |share: &Self| share.store.get().settings.share && !share.fixed();
         if !wanted(self) || self.start().is_ok() {
             return;
         }
@@ -228,7 +228,7 @@ pub(crate) async fn set(
         share.stop();
     }
     let store = Arc::clone(&share.store);
-    let saved = storage::blocking(move || store.update(|studio| studio.server.settings.share = on));
+    let saved = storage::blocking(move || store.update(|server| server.settings.share = on));
     if let Err(error) = saved.await {
         return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
     }

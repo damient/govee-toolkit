@@ -69,7 +69,9 @@ The configuration folder holds:
   format. The SDK reads it after every other source. `govee-server` writes
   it with the permissions `0600` when it imports a backup.
 - `.env`: read when the search for a `.env` finds nothing else.
-- `studio.json`: the settings of the server and the settings of Studio.
+- `studio.json`: the preferences of the interface of Studio.
+- `server.json`: the settings of `govee-server`, such as the share switch
+  and the Wi-Fi network for lights. It can hold a password.
 - `rooms.json`: the rooms of the lights, which `govee-server` keeps.
 - `presets.json`: the presets of Studio, which `govee-server` keeps.
 - `devices/`: the device files of the user, when `catalog.local_devices` is on.
