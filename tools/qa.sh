@@ -213,14 +213,20 @@ status=$?
 # artifacts as a run that passes, and a person who iterates on one failure
 # fills the disk.
 #
-# A single-check run ($1 given) and a package run (-p given) leave the
-# artifacts alone: each built a fraction of them, so the sweep would remove
-# what the other checks need.
+# A single-check run ($1 given) and a package run (-p given) skip this sweep:
+# each built a fraction of the artifacts, so the sweep would remove what the
+# other checks need. The size cap below is the one sweep they get.
 if [ -z "$only" ] && [ -z "$crate" ]; then
   echo
   "$root/tools/clean-target.sh"
   "$root/tools/clean-target.sh" --root "$root/packages/python"
   "$root/tools/clean-target.sh" --root "$root/packages/node"
 fi
+
+# Every run caps each cargo workspace, the desktop app included. Builds out of
+# qa.sh (cargo run, cargo test, npm run dev) never sweep, so without the cap a
+# target directory grows to tens of gibibytes.
+echo
+"$root/tools/clean-target.sh" --all --maxsize "${QA_TARGET_MAX:-10G}"
 
 exit "$status"
