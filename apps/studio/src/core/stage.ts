@@ -5,6 +5,7 @@ import {
   type Pixel,
   type PlayerState,
   type Scene,
+  type SceneMode,
   type Stage,
   type Fixture,
   readFixtures,
@@ -14,6 +15,7 @@ import {
   readPlayer,
   readScene,
   readStages,
+  wireScene,
 } from "./stage-read.ts";
 
 export { silence } from "./stage-read.ts";
@@ -57,8 +59,11 @@ export async function music(trackId: string): Promise<Music> {
 
 export const audioUrl = (trackId: string): string => `${track(trackId)}/audio`;
 
-/** The body of `createScene`: a new scene for `room`, or a copy of `from`. A new scene with no track gives `duration`, in seconds. */
-export type NewScene = { name: string; room: string; duration?: number } | { from: string };
+/**
+ * The body of `createScene`: a new scene for `room`, or a copy of `from`. A new scene with no track gives `duration`, in
+ * seconds. `mode` is fixed at the creation.
+ */
+export type NewScene = { name: string; room: string; mode: SceneMode; duration?: number } | { from: string };
 
 /** `GET /api/library/tracks/{track}/scenes/{scene}`, or `/api/library/scenes/{scene}` for a `null` track. */
 export async function scene(trackId: string | null, id: string): Promise<Scene> {
@@ -67,7 +72,7 @@ export async function scene(trackId: string | null, id: string): Promise<Scene> 
 
 /** `PUT` of a scene. The server checks the scene before the write. */
 export async function saveScene(trackId: string | null, id: string, data: Scene): Promise<void> {
-  await send(`${scenes(trackId)}/${enc(id)}`, "PUT", JSON.stringify(data));
+  await send(`${scenes(trackId)}/${enc(id)}`, "PUT", JSON.stringify(wireScene(data)));
 }
 
 /** `POST` of a scene, for a track or with no track. Answers the new ID. */
@@ -113,7 +118,7 @@ export async function seek(t: number): Promise<PlayerState | null> {
 
 /** `PUT /api/player/scene`: the player renders `data` from now, and writes no file. The scene must target the loaded room. */
 export async function liveScene(data: Scene): Promise<void> {
-  await send("/api/player/scene", "PUT", JSON.stringify(data));
+  await send("/api/player/scene", "PUT", JSON.stringify(wireScene(data)));
 }
 
 /** `PUT /api/player/output`: `lights` off keeps the preview and sends nothing to the lights. */

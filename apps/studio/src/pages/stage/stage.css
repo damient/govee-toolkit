@@ -58,6 +58,7 @@
 .stage-vector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .stage-params { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .stage-sub { margin: 0; color: var(--muted); font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.stage-light-name { display: flex; align-items: center; gap: 6px; font: 500 12px/1.3 var(--mono); }
 .stage-inspector-head { display: flex; align-items: center; gap: 8px; }
 
 /* The live editor: the view and the inspector, the timeline under them. */
@@ -122,6 +123,16 @@ body.tl-scrubbing, body.tl-scrubbing * { cursor: ew-resize !important; user-sele
 .tl-grip:hover { background: rgb(255 255 255 / 30%); }
 .tl-clip.empty { border: 1px dashed var(--muted); background: var(--panel-2); color: var(--muted); box-shadow: none; }
 .tl-clip.missing { border: 1px dashed var(--ember); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, transparent 6px 12px); color: var(--muted); }
+/* A cue lets the pointer through to the row, except on its head: a click on the rest of a row adds a cue. */
+.tl-cue { position: absolute; top: 5px; height: 30px; --cue: var(--muted); pointer-events: none; }
+.tl-cue-hold { position: absolute; inset: 0; border-left: 2px solid var(--text); border-radius: 0 6px 6px 0; background: var(--cue); opacity: .3; }
+.tl-cue-head {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 100%; padding: 0 8px 0 6px;
+  overflow: hidden; color: var(--text); font: 500 11px/30px var(--mono); white-space: nowrap; cursor: grab; touch-action: none; user-select: none; pointer-events: auto;
+}
+.tl-cue-swatch { flex: none; width: 12px; height: 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--cue); }
+.tl-cue-text { overflow: hidden; text-overflow: ellipsis; }
+.tl-cue.selected .tl-cue-hold { opacity: .5; outline: 2px solid var(--text); outline-offset: 1px; }
 .tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; z-index: 1; width: 2px; background: var(--ember); cursor: ew-resize; touch-action: none; }
 /* A grip wider than the line, so that the pointer can take it. */
 .tl-playhead::before { position: absolute; inset: 0 -5px; content: ""; }

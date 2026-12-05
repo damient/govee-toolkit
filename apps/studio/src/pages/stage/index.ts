@@ -81,7 +81,7 @@ function sceneSection(data: IndexData): Section<Segment> {
   const card = (track: string | null, scene: SceneRef, meta: string): HTMLLIElement => {
     const href = liveHref(scene.room, { track, scene: scene.id });
     const more = sceneMenu(track, scene.id, scene.name);
-    const node = linkCard(seededArt((track ?? "") + scene.id), scene.name, `${meta} · ${name(scene.room)}`, href, SCENE, more);
+    const node = linkCard(seededArt((track ?? "") + scene.id), scene.name, `${meta} · ${name(scene.room)} · ${t(`stage.mode.${scene.mode}.short`)}`, href, SCENE, more);
     markStageScene(node, track, scene.id);
     return node;
   };

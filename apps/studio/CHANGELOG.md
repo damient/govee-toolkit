@@ -9,6 +9,18 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- A scene of Stage has a mode, picked with two buttons when it is created:
+  "Commands and scenes" or "Real-time effects". A new scene is named
+  "Scene #n" and starts with no music. A scene card shows its mode. In a scene
+  of commands, the timeline has one row per light of the room, and each
+  row holds the cues of its light: each cue is a block from its time to
+  the next cue of the row, with a swatch of its look. Two cues of a light
+  never share a time: a cue moves between its neighbours. Drag a cue to
+  move it, click a row to add one, and delete, copy, paste, undo and redo
+  as with clips. The inspector of a cue gives its name, its light, its
+  time, and the controls of Home that the light takes: power, brightness,
+  color, white, zones or drawing, the scenes of the device with their hue
+  turn, and the gradient.
 - The Scenes tab shows the color choices of the scene that plays, at the
   bottom of the panel: 12 choices, each with its colors. A press plays the
   scene in those colors. Each scene keeps its choice while the panel is

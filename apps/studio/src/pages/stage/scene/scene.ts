@@ -4,7 +4,9 @@ import { Clock, prepare, stopOnLeave } from "./clock.ts";
 import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
 import type { Pick } from "../paths.ts";
 import { type Lit, litView } from "./view.ts";
+import { CueLights } from "./cue-lights.ts";
 import { Editor } from "./edit.ts";
+import { perLight } from "./cue-ops.ts";
 import { alert } from "../../../components/alert/alert.ts";
 import { element } from "../../../core/dom.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
@@ -32,6 +34,15 @@ export interface SceneContext {
 
 /** The parts of the open scene. */
 function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bottom: HTMLElement }, devices: Fixture[], signal: AbortSignal): void {
+  if (editor.cues) {
+    const room = new CueLights(devices);
+    editor.lights = room;
+    perLight(editor, room.room);
+    editor.rebase();
+    room.load(signal, () => {
+      editor.emit("light");
+    });
+  }
   const line = timeline(editor, clock, signal);
   slots.bottom.replaceChildren(line.root);
   const choices = {

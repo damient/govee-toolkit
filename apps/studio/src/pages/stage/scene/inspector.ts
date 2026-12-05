@@ -6,6 +6,7 @@ import { type Editor, fades, span } from "./edit.ts";
 import type { Layer } from "../../../core/stage.ts";
 import { TRASH } from "../../../components/icon/icon.ts";
 import { alert } from "../../../components/alert/alert.ts";
+import { cueInspector } from "./cue-inspector.ts";
 import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../setup/room.ts";
 import { remove } from "./clips.ts";
@@ -91,13 +92,18 @@ function durationField(editor: Editor): HTMLElement {
   return field(t("stage.scene.duration"), input);
 }
 
-/** Draw the inspector of the selected layer. A field that holds the focus keeps the inspector as it is. */
+/** Draw the inspector of the selected layer or cue. A field that holds the focus keeps the inspector as it is. */
 export function inspector(side: HTMLElement, editor: Editor, choices: Choices): void {
   const focus = document.activeElement;
   if (focus instanceof HTMLElement && side.contains(focus) && focus.matches("input, textarea, select")) return;
+  const cue = editor.cues ? editor.cue() : undefined;
+  if (cue) {
+    cueInspector(side, editor, cue);
+    return;
+  }
   const layer = editor.layer();
   if (!layer) {
-    const quiet = element("p", "stage-quiet", t("stage.layer.none"));
+    const quiet = element("p", "stage-quiet", t(editor.cues ? "stage.cue.none" : "stage.layer.none"));
     side.replaceChildren(...(editor.track === null ? [durationField(editor)] : []), quiet);
     return;
   }

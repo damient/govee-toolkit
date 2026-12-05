@@ -20,10 +20,11 @@ function blocked(event: KeyboardEvent): boolean {
   return event.target instanceof Element && event.target.closest("input, select, textarea, [contenteditable]") !== null;
 }
 
-/** The starts and the ends of the clips and of the sections, in order. */
+/** The starts and the ends of the clips, the cues and the starts of the sections, in order. */
 function edges(editor: Editor): number[] {
   const d = editor.duration;
   const all = [0, d, ...editor.music.sections.map((s) => s.start), ...editor.data.layers.flatMap((l) => span(l, d))];
+  for (const cue of editor.data.cues ?? []) all.push(cue.at);
   all.sort((a, b) => a - b);
   return all;
 }

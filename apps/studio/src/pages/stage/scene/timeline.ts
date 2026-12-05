@@ -80,7 +80,8 @@ class Line {
       row("", ruler(editor, scale), "tl-top"),
       ...music,
       ...rows(editor, scale).map(([label, lane]) => row(label, lane)),
-      row(cell(plus), element("div", "tl-lane")),
+      // The rows of a `cues` scene are the lights of the room.
+      ...(editor.cues ? [] : [row(cell(plus), element("div", "tl-lane"))]),
       this.head,
     );
     this.content.style.width = `${GUTTER + editor.duration * scale.pps}px`;
@@ -221,7 +222,7 @@ export function timeline(editor: Editor, clock: Clock, signal: AbortSignal): Tim
     else if (change === "duration" && line.ready) {
       line.fit();
       line.draw();
-    } else if ((change === "layers" || change === "rows") && line.ready) line.draw();
+    } else if ((change === "layers" || change === "cues" || change === "rows" || change === "light") && line.ready) line.draw();
   });
   signal.addEventListener("abort", () => {
     off();

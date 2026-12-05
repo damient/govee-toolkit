@@ -1,4 +1,5 @@
-import { type Effect, type Layer, type Library, type Music, type Row, type Scene, type Track, liveScene, saveScene } from "../../../core/stage.ts";
+import { type Cue, type Effect, type Layer, type Library, type Music, type Row, type Scene, type Track, liveScene, saveScene } from "../../../core/stage.ts";
+import type { CueLights } from "./cue-lights.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -6,9 +7,10 @@ const HISTORY = 200;
 
 /**
  * `move` is a drag in progress: the timeline moves the clip itself, and the history waits for the end.
- * `duration` changes the length of a scene with no track. `saved` follows a write of the file.
+ * `duration` changes the length of a scene with no track. `saved` follows a write of the file. `cues` is an edit of a
+ * cue, and `light` the features of the lights that came in.
  */
-export type Change = "select" | "layers" | "rows" | "move" | "duration" | "saved";
+export type Change = "select" | "layers" | "cues" | "rows" | "move" | "duration" | "saved" | "light";
 
 /** The scene that the page edits. Each change goes to the player at once. Only `write` changes the file. */
 export class Editor {
@@ -19,6 +21,8 @@ export class Editor {
   readonly music: Music;
   readonly library: Library;
   selected: string | null = null;
+  /** The lights of the room and their features, in a `cues` scene. */
+  lights: CueLights | null = null;
   private readonly listeners = new Set<(change: Change) => void>();
   private sending = false;
   private again = false;
@@ -76,11 +80,26 @@ export class Editor {
     return this.data.layers.find((layer) => layer.id === id);
   }
 
-  /** The rows of the scene. A scene with no `rows` has one row per layer, and a layer keeps a row that `rows` does not list. */
+  /** The scene holds cues, not layers. */
+  get cues(): boolean {
+    return this.data.mode === "cues";
+  }
+
+  /** The list of the cues. A `cues` scene with no list gets one. */
+  cueList(): Cue[] {
+    this.data.cues ??= [];
+    return this.data.cues;
+  }
+
+  cue(id: string | null = this.selected): Cue | undefined {
+    return this.data.cues?.find((cue) => cue.id === id);
+  }
+
+  /** The rows of the scene. A scene with no `rows` has one row per layer or cue, which keeps a row that `rows` does not list. */
   rows(): Row[] {
     const rows = [...(this.data.rows ?? [])];
-    for (const layer of this.data.layers) {
-      if (!rows.some((row) => row.id === layer.row)) rows.push({ id: layer.row, label: layer.row });
+    for (const item of [...this.data.layers, ...(this.data.cues ?? [])]) {
+      if (!rows.some((row) => row.id === item.row)) rows.push({ id: item.row, label: item.row });
     }
     // An empty scene gets a row to add the first clip to. It reaches the file with that clip.
     return rows.length > 0 ? rows : [{ id: "row-1", label: t("stage.row", { n: "1" }) }];
@@ -97,10 +116,21 @@ export class Editor {
     return this.library.effects.flatMap((m) => m.effects.map((e): [string, string] => [`${m.id}/${e.id}`, `${e.name} (${m.name})`]));
   }
 
+  /** A new ID for a layer, or for a cue in a `cues` scene. */
   newId(): string {
-    let n = this.data.layers.length + 1;
-    while (this.data.layers.some((layer) => layer.id === `l${n}`)) n += 1;
-    return `l${n}`;
+    const [prefix, list] = this.cues ? ["c", this.cueList()] : ["l", this.data.layers];
+    let n = list.length + 1;
+    while (list.some((item) => item.id === `${prefix}${n}`)) n += 1;
+    return `${prefix}${n}`;
+  }
+
+  /**
+   * Take `data` as the file and the start of the history, after a change that keeps what the scene plays: a scene
+   * that the page writes in another form.
+   */
+  rebase(): void {
+    this.stored = JSON.stringify(this.data);
+    this.last = this.stored;
   }
 
   /** Call after each edit of `data`. */
@@ -144,7 +174,7 @@ export class Editor {
     const duration = this.data.duration;
     for (const key of Object.keys(this.data)) Reflect.deleteProperty(this.data, key);
     Object.assign(this.data, JSON.parse(text));
-    if (!this.layer()) this.selected = null;
+    if (!this.layer() && !this.cue()) this.selected = null;
     this.emit(this.data.duration === duration ? "rows" : "duration");
     void this.live();
   }

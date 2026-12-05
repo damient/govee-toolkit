@@ -1,4 +1,4 @@
-import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Scene, Section, Music, PlayerState, Fixture } from "./stage-types.ts";
+import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Cue, Scene, Section, Music, PlayerState, Fixture } from "./stage-types.ts";
 import { Failure } from "./http.ts";
 
 export type * from "./stage-types.ts";
@@ -90,7 +90,8 @@ function module(value: unknown): Module | null {
 
 function sceneRef(value: unknown): SceneRef | null {
   if (!isBag(value) || !isString(value.id)) return null;
-  return { id: value.id, name: isString(value.name) ? value.name : value.id, room: isString(value.room) ? value.room : "" };
+  const room = isString(value.room) ? value.room : "";
+  return { id: value.id, name: isString(value.name) ? value.name : value.id, room, mode: value.mode === "cues" ? "cues" : "stream" };
 }
 
 function freeScene(value: unknown): FreeSceneRef | null {
@@ -141,13 +142,27 @@ const isLayer = (value: unknown): value is Layer =>
 /** The music of a scene with no track: no beat, no part, no level. */
 export const silence = (duration: number): Music => ({ duration, fps: 1, beats: [], sections: [], bands: [], events: [], rms: [] });
 
-/** A layer with no `row` takes a row of its own, named after its ID. */
+const isCue = (value: unknown): value is Cue =>
+  isBag(value) && isString(value.id) && isNumber(value.at) && isBag(value.set) && (value.row === undefined || isString(value.row));
+
+/** A layer or a cue with no `row` takes a row of its own, named after its ID. A scene with no `layers` has none. */
 export function readScene(body: unknown): Scene {
-  if (!isBag(body) || !Array.isArray(body.layers)) throw new Failure("unreadable");
-  const layers: unknown[] = body.layers;
+  if (!isBag(body)) throw new Failure("unreadable");
+  const layers: unknown[] = Array.isArray(body.layers) ? body.layers : [];
   if (!layers.every((item) => isLayer(item))) throw new Failure("unreadable");
   for (const layer of layers) if (!isString(layer.row)) layer.row = layer.id;
-  return { ...body, name: isString(body.name) ? body.name : "", room: isString(body.room) ? body.room : "", layers };
+  const scene: Scene = { ...body, name: isString(body.name) ? body.name : "", room: isString(body.room) ? body.room : "", layers };
+  if (body.mode !== "cues") return scene;
+  const cues: unknown[] = Array.isArray(body.cues) ? body.cues : [];
+  if (!cues.every((item) => isCue(item))) throw new Failure("unreadable");
+  for (const cue of cues) if (!isString(cue.row)) cue.row = cue.id;
+  return { ...scene, mode: "cues", cues };
+}
+
+/** The scene as the server takes it: a `cues` scene gives no `layers`, a `stream` scene no `cues`. */
+export function wireScene(scene: Scene): Record<string, unknown> {
+  const { layers, cues, ...rest } = scene;
+  return scene.mode === "cues" ? { ...rest, cues: cues ?? [] } : { ...rest, layers };
 }
 
 export function readPlayer(value: unknown): PlayerState | null {

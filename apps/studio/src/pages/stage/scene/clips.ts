@@ -6,7 +6,9 @@ import { MIN_S, clamp, round, stack, touching } from "./fit.ts";
 import { type Near, magnet, marks, snapStart } from "./snap.ts";
 import { type Editor, span } from "./edit.ts";
 import type { Layer } from "../../../core/stage.ts";
+import { cueRows, markCue } from "./cues.ts";
 import { element } from "../../../core/dom.ts";
+import { removeCue } from "./cue-ops.ts";
 import { hue } from "../layout/model.ts";
 import { rowLabel } from "./rows.ts";
 import { t } from "../../../core/i18n.ts";
@@ -154,7 +156,12 @@ function add(editor: Editor, row: string, at: number): void {
   editor.changed("layers");
 }
 
+/** Delete the selected clip, or the selected cue. */
 export function remove(editor: Editor): void {
+  if (editor.cues) {
+    removeCue(editor);
+    return;
+  }
   const id = editor.selected;
   if (id === null) return;
   const index = editor.data.layers.findIndex((layer) => layer.id === id);
@@ -174,6 +181,7 @@ export function addRow(editor: Editor): void {
 
 /** One `[label, lane]` pair per row. */
 export function rows(editor: Editor, scale: Scale): [HTMLElement, HTMLElement][] {
+  if (editor.cues) return cueRows(editor, scale);
   return editor.rows().map((row) => {
     const label = rowLabel(editor, row);
     const lane = element("div", "tl-lane tl-clips");
@@ -196,5 +204,6 @@ export function rows(editor: Editor, scale: Scale): [HTMLElement, HTMLElement][]
 
 /** Mark the selected clip, with no new drawing. */
 export function mark(root: HTMLElement, editor: Editor): void {
+  markCue(root, editor);
   for (const node of root.querySelectorAll<HTMLElement>(".tl-clip")) node.classList.toggle("selected", node.dataset.layer === editor.selected);
 }

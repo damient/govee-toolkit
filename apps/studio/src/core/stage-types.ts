@@ -37,10 +37,14 @@ export interface Pixel {
   ring?: number;
 }
 
+/** `stream`: layers of effects. `cues`: native commands at a time. The mode of a scene is fixed at its creation. */
+export type SceneMode = "stream" | "cues";
+
 export interface SceneRef {
   id: string;
   name: string;
   room: string;
+  mode: SceneMode;
 }
 
 /** A scene with no track: it plays in silence for `duration` seconds. */
@@ -102,6 +106,36 @@ export interface Layer {
   params?: Record<string, unknown>;
 }
 
+/** The values of a cue: the keys of `POST /api/apply`, without `ids` and `music`. One Look key at most. */
+export interface CueSet {
+  power?: boolean;
+  brightness?: number;
+  color?: string;
+  /** Kelvin. */
+  color_temp?: number;
+  segment?: { zones: number[]; color: string } | { colors: string[] };
+  gradient?: boolean;
+  /** A name or a code, as text, of the scenes of the model. */
+  scene?: string;
+  /** With `scene`: the `hue` of one of its tones. */
+  hue?: number;
+  /** One `#rrggbb` per LED. */
+  draw?: string[];
+}
+
+/** A cue of a `cues` scene. The keys that Studio does not edit stay as they are. */
+export interface Cue {
+  [key: string]: unknown;
+  id: string;
+  row: string;
+  /** Seconds. */
+  at: number;
+  /** Device IDs. Missing: every light of the room. */
+  only?: string[];
+  label?: string;
+  set: CueSet;
+}
+
 export interface Row {
   id: string;
   label: string;
@@ -113,8 +147,13 @@ export interface Scene {
   room: string;
   /** Seconds. A scene with no track gives it, a scene of a track does not. */
   duration?: number;
+  /** Missing: `stream`. */
+  mode?: SceneMode;
   rows?: Row[];
+  /** Empty in a `cues` scene. */
   layers: Layer[];
+  /** `cues` mode only. */
+  cues?: Cue[];
 }
 
 export interface Section {

@@ -1,7 +1,7 @@
 // The + button of Stage: import files, or create a scene for a room, with a track or with no music.
 
 import "../home/scene-form.css";
-import { type Track, createScene, library } from "../../core/stage.ts";
+import { type Library, type SceneMode, type Track, createScene, library } from "../../core/stage.ts";
 import { field, nameInput, pickAudio } from "../home/scene-form.ts";
 import { DURATION } from "./scene/inspector.ts";
 import { PLUS, icon } from "../../components/icon/icon.ts";
@@ -42,7 +42,7 @@ function fill(select: HTMLSelectElement, tracks: Track[], value: string): void {
     ...tracks.map((track) => option(track.id, track.title)),
     option(ADD, t("scene.music.add")),
   );
-  select.value = tracks.some((track) => track.id === value) ? value : (tracks[0]?.id ?? NONE);
+  select.value = tracks.some((track) => track.id === value) ? value : NONE;
 }
 
 /** The option `ADD` imports an audio file and picks the new track. */
@@ -78,21 +78,46 @@ function musicSelect(tracks: Track[]): { node: HTMLSelectElement; tracks: () => 
   return { node: music, tracks: () => known };
 }
 
+/** The modes in the order of the dialog: the first is the default. */
+const MODES: SceneMode[] = ["cues", "stream"];
+
+function modeChoice(): { node: HTMLElement; value: () => SceneMode } {
+  const group = element("div", "seg scene-mode");
+  group.setAttribute("role", "radiogroup");
+  group.setAttribute("aria-label", t("stage.mode"));
+  const radios = MODES.map((mode, index) => {
+    const label = element("label", "");
+    const input = element("input", "");
+    Object.assign(input, { type: "radio", name: "scene-mode", value: mode, checked: index === 0 });
+    label.append(input, t(`stage.mode.${mode}`));
+    group.append(label);
+    return input;
+  });
+  return { node: group, value: () => (radios.find((radio) => radio.checked)?.value === "stream" ? "stream" : "cues") };
+}
+
+/** `Scene #n`, with the smallest `n` that no scene of the library uses. */
+function defaultName(read: Library | null): string {
+  const names = new Set([...(read?.scenes ?? []), ...(read?.tracks ?? []).flatMap((track) => track.scenes)].map((scene) => scene.name));
+  let n = 1;
+  while (names.has(t("stage.create.name", { n: String(n) }))) n += 1;
+  return t("stage.create.name", { n: String(n) });
+}
+
 function durationInput(): HTMLInputElement {
   const input = element("input", "scene-name");
   Object.assign(input, { type: "number", min: String(DURATION.min), max: String(DURATION.max), step: "1", value: String(SILENT_SECONDS) });
   return input;
 }
 
-/** Ask the name, the room and the music, create the scene, and open it in Stage Live. */
+/** Ask the name, the room, the mode and the music, create the scene, and open it in Stage Live. */
 async function createDialog(rooms: Room[]): Promise<void> {
-  const tracks = await library().then(
-    (read) => read.tracks,
-    () => [],
-  );
+  const read = await library().catch(() => null);
+  const tracks = read?.tracks ?? [];
   const room = roomSelect(rooms);
+  const mode = modeChoice();
   const music = musicSelect(tracks);
-  const name = nameInput(tracks[0]?.title ?? t("stage.create.title"));
+  const name = nameInput(defaultName(read));
   const seconds = durationInput();
   const duration = field(t("stage.scene.duration"), seconds);
   const silent = (): boolean => music.node.value === NONE;
@@ -101,7 +126,7 @@ async function createDialog(rooms: Room[]): Promise<void> {
     duration.hidden = !silent();
   });
   const form = element("div", "scene-form");
-  form.append(field(t("scene.name"), name), field(t("stage.create.room"), room), field(t("scene.music"), music.node), duration);
+  form.append(field(t("scene.name"), name), field(t("stage.create.room"), room), field(t("stage.mode"), mode.node), field(t("scene.music"), music.node), duration);
   const valid = (): boolean => !silent() || (seconds.valueAsNumber >= DURATION.min && seconds.valueAsNumber <= DURATION.max);
   const ok = await ask({
     title: t("stage.create.title"),
@@ -114,7 +139,7 @@ async function createDialog(rooms: Room[]): Promise<void> {
   });
   if (!ok) return;
   const track = silent() ? null : (music.tracks().find((item) => item.id === music.node.value)?.id ?? null);
-  const body = { name: name.value.trim(), room: room.value, ...(track === null ? { duration: seconds.valueAsNumber } : {}) };
+  const body = { name: name.value.trim(), room: room.value, mode: mode.value(), ...(track === null ? { duration: seconds.valueAsNumber } : {}) };
   try {
     const scene = await createScene(track, body);
     go(liveHref(room.value, { track, scene }));

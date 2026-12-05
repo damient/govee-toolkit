@@ -3,6 +3,7 @@
 import { type Editor, fades, span } from "./edit.ts";
 import { MIN_S, round } from "./fit.ts";
 import type { Layer } from "../../../core/stage.ts";
+import { copyCue, cutCue, duplicateCue, pasteCue } from "./cue-ops.ts";
 import { remove } from "./clips.ts";
 
 /** The copied clip, while Studio stays open. */
@@ -24,17 +25,29 @@ function put(editor: Editor, source: Layer, row: string, from: number): void {
 }
 
 export function copy(editor: Editor): void {
+  if (editor.cues) {
+    copyCue(editor);
+    return;
+  }
   const layer = editor.layer();
   if (layer) board = structuredClone(layer);
 }
 
 export function cut(editor: Editor): void {
+  if (editor.cues) {
+    cutCue(editor);
+    return;
+  }
   copy(editor);
   remove(editor);
 }
 
 /** Paste at `at`, on the row of the selected clip, else on the row of the copy. */
 export function paste(editor: Editor, at: number): void {
+  if (editor.cues) {
+    pasteCue(editor, at);
+    return;
+  }
   if (!board) return;
   const rows = editor.rows();
   const row = editor.layer()?.row ?? (rows.some((r) => r.id === board?.row) ? board.row : rows[0]?.id);
@@ -43,6 +56,10 @@ export function paste(editor: Editor, at: number): void {
 
 /** A copy of the selected clip just after it, on its row. */
 export function duplicate(editor: Editor): void {
+  if (editor.cues) {
+    duplicateCue(editor);
+    return;
+  }
   const layer = editor.layer();
   if (layer) put(editor, layer, layer.row, span(layer, editor.duration)[1]);
 }

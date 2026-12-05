@@ -8,7 +8,7 @@
 }
 .scene-name:focus { border-color: var(--ember); outline: none; }
 .scene-music { width: 100%; padding-top: 9px; padding-bottom: 9px; font-size: 14px; }
-.scene-repeat { align-self: flex-start; }
+.scene-repeat, .scene-mode { align-self: flex-start; }
 .scene-row { display: flex; gap: 8px; align-items: center; }
 .scene-row .scene-music { flex: 1; min-width: 0; }
 .scene-listen { flex: none; width: 36px; height: 36px; border-radius: 50%; }
