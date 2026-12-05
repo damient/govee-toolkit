@@ -116,7 +116,7 @@ impl Apply {
             None => verbs.extend(self.gradient.map(Verb::Gradient)),
         }
         verbs.extend(self.scene.map(Verb::Scene));
-        verbs.extend(self.music.map(|music| Verb::Music(music.verb())));
+        verbs.extend(self.music.map(|music| music.verb()));
         verbs
     }
 }

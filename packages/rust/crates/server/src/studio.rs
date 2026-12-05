@@ -149,6 +149,12 @@ impl Hex {
     }
 }
 
+impl From<[u8; 3]> for Hex {
+    fn from(rgb: [u8; 3]) -> Self {
+        Self(rgb)
+    }
+}
+
 impl TryFrom<String> for Hex {
     type Error = String;
 

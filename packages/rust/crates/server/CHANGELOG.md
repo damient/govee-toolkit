@@ -9,9 +9,15 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 ### Added
 
 - `features.music` of the status lists the music effects of the device:
-  the code, the effect key and its names by language. A model with no table
-  gets one effect per value of the range, with no name.
-- `POST /api/apply` takes `music`: `{effect, sensitivity, color}`. The status
+  the code, the effect key, its names by language and its `controls`. A
+  model with no table gets one effect per value of the range, with no name.
+  `controls` gives the fields of the single frame that the effect takes, or
+  the color list and the params of the chunked transfer, with the bounds
+  worked out for the LED count of the device. An effect that needs the
+  transfer is listed on a mode with a `music_transfer` entry only.
+- `POST /api/apply` takes `music`: `{effect, sensitivity, color, soft,
+  colors, params}`. An effect that needs the transfer goes out through
+  `music_with()`. The status
   and the `applied` event carry `music`, the code of the last effect that the
   server sent, or `null` after another change.
 - `GET /api/devices/{id}/scenes` lists the library scenes that the device
