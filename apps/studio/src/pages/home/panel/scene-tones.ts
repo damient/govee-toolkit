@@ -60,6 +60,16 @@ function toneButton(tone: SceneTone, place: number, pick: (hue: number) => void)
   return button;
 }
 
+/** Scrolls the grid, and only the grid, to `button`. The grid shows part of the choices. */
+function reveal(grid: HTMLElement, button: HTMLElement): void {
+  // A pane that the panel did not attach yet has no box.
+  requestAnimationFrame(() => {
+    const box = grid.getBoundingClientRect();
+    const item = button.getBoundingClientRect();
+    if (item.top < box.top || item.bottom > box.bottom) grid.scrollTop += item.top - box.top - (box.height - item.height) / 2;
+  });
+}
+
 /**
  * `hueOf` gives the choice that a scene plays, and `pick` plays a choice of the scene on the pane. The pane sticks to
  * the bottom of the panel, so a long list of scenes leaves it in view.
@@ -76,6 +86,8 @@ export function tonePane(hueOf: (code: number) => number, pick: (scene: LightSce
     const hue = drawn === undefined ? null : String(hueOf(drawn.code));
     for (const button of grid.querySelectorAll<HTMLButtonElement>(".panel-tone"))
       button.setAttribute("aria-pressed", String(button.dataset["hue"] === hue));
+    const pressed = grid.querySelector<HTMLButtonElement>('.panel-tone[aria-pressed="true"]');
+    if (pressed !== null) reveal(grid, pressed);
   };
   const draw = (scene: LightScene | undefined): void => {
     node.hidden = scene === undefined || scene.tones.length === 0;

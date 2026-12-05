@@ -114,9 +114,10 @@ export interface ScenesTab extends Tab, Marks {}
 export function scenesTab(id: string, playing: Shown | null, run: (change: Change) => Promise<void>, fail: (failure: unknown) => void): ScenesTab {
   const node = element("div", "panel-pane panel-scenes");
   const list = element("div", "panel-scene-groups");
-  let now: string | null = null;
   let shownList: LightScene[] = [];
   const { hueOf, hold, send, play } = sceneSender(run, fail);
+  // Before the first draw: the fold of the scene that plays opens with the list.
+  let now = hold(playing);
   const tones = tonePane(hueOf, send);
   const press = (): void => {
     for (const button of list.querySelectorAll<HTMLButtonElement>(".panel-scene"))
@@ -158,6 +159,5 @@ export function scenesTab(id: string, playing: Shown | null, run: (change: Chang
     now = hold(shown);
     press();
   };
-  mark(playing);
   return { id: "scenes", icon: SPARKLES, label: t("panel.tab.scenes"), node, show: mark };
 }
