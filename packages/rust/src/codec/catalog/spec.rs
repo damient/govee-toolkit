@@ -210,6 +210,9 @@ pub enum ArgRole {
     SceneParam,
     /// The type of a scene. Its `range:` names the types that the entry plays.
     SceneType,
+    /// The turn of the colors of a scene around the hue circle, in degrees.
+    /// Optional: an entry without it plays the colors of the library.
+    SceneHue,
     /// How many triples the argument marked [`ArgRole::Colors`] holds.
     ColorCount,
     /// The bytes after the colors of a music transfer, which
@@ -218,7 +221,7 @@ pub enum ArgRole {
 }
 
 impl ArgRole {
-    pub(crate) const ALL: [Self; 35] = [
+    pub(crate) const ALL: [Self; 36] = [
         Self::Enable,
         Self::Colors,
         Self::Zones,
@@ -252,6 +255,7 @@ impl ArgRole {
         Self::SceneCode,
         Self::SceneParam,
         Self::SceneType,
+        Self::SceneHue,
         Self::ColorCount,
         Self::EffectParams,
     ];
@@ -286,6 +290,7 @@ impl ArgRole {
             | Self::AckStatus
             | Self::SceneCode
             | Self::SceneType
+            | Self::SceneHue
             | Self::ColorCount => crate::codec::args::INT,
             Self::SceneParam | Self::Mac | Self::EffectParams => crate::codec::args::BYTES,
             Self::Colors => crate::codec::args::RGB_LIST,
@@ -331,6 +336,7 @@ impl fmt::Display for ArgRole {
             Self::SceneCode => "scene_code",
             Self::SceneParam => "scene_param",
             Self::SceneType => "scene_type",
+            Self::SceneHue => "scene_hue",
             Self::ColorCount => "color_count",
             Self::EffectParams => "effect_params",
         })

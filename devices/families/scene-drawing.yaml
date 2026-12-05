@@ -1,0 +1,51 @@
+schema_version: 1
+
+family: "scene-drawing"
+
+description: >-
+  A scene of the scene library whose parameters are a drawing on the grid of
+  cells, in the layout of `draw_cells`. A chunked transfer carries the
+  drawing, and a frame then names its code. `hue` turns its colors, as the
+  color choices of the phone controller do. The `lan` entries carry the `ble`
+  frames inside `ptReal`. See docs/protocol/ble.md 6.3 and 6.5.
+
+commands:
+  ble:
+    scene_drawing:
+      role: scene
+      body: &body "5A ${param,hue:drawing}"
+      chunk:
+        size: 17
+        head_size: 14
+        header: &header "A3 00 01 ${total} 58 ${chunk:bytes} <pad:20> <xor>"
+        data: &data "A3 ${index} ${chunk:bytes} <pad:20> <xor>"
+        footer: &footer "A3 FF ${chunk:bytes} <pad:20> <xor>"
+        then: &then "33 05 04 ${code:16le} <pad:20> <xor>"
+      args:
+        code: &code { type: int, range: [0, 65535], role: scene_code }
+        param: &param { type: bytes, max_len: 512, role: scene_param }
+        scene_type: &scene_type { type: int, range: [5, 5], role: scene_type }
+        hue: &hue { type: int, range: [0, 359], default: 0, role: scene_hue }
+      notes: &notes >-
+        The library's type 5. The library gives the first byte as 41, and the
+        body replaces it with 5A. A turn other than 0 fails on parameters
+        that break the layout.
+  lan:
+    scene_drawing:
+      cmd: "ptReal"
+      role: scene
+      body: *body
+      chunk:
+        size: 17
+        head_size: 14
+        header: *header
+        data: *data
+        footer: *footer
+        then: *then
+      payload: { command: "${frames}" }
+      args:
+        code: *code
+        param: *param
+        scene_type: *scene_type
+        hue: *hue
+      notes: *notes

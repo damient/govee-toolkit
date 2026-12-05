@@ -11,6 +11,16 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 ### Added
 
+- `DeviceHandle::scene_hue()`, `Devices::scene_hue()` and `Verb::SceneHue`:
+  play a scene with its colors turned around the hue circle.
+  `scene_tones()` and `Tone` give the 12 color choices of the phone
+  controller for a scene, each with its palette of up to 5 colors.
+- `ArgRole::SceneHue`, the frame fields `${param,hue:drawing}` and
+  `${param,hue,scene_type:scene}`, and `codec::tone`: the palette of scene
+  parameters in each `Layout` (a drawing of `docs/protocol/ble.md` 6.3, and
+  library types 1 and 2), and the parameters with their colors turned.
+  `Command::scene_palette(param, scene_type)` gives the palette of a scene on
+  an entry that turns it.
 - `codec::music::Music` reads `devices/music/`: the names of each music
   effect by language, and the effect list of each group of models.
   `Music::table` gives the one table that names a model.

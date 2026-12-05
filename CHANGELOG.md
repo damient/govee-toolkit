@@ -30,6 +30,13 @@ at.
 
 #### Added
 
+- `devices/families/scene-drawing.yaml`: the `scene_drawing` entry of
+  H6022, shared, with `hue`, `role: scene_hue`, which turns the colors of a
+  type 5 scene around the hue circle, as the color choices of the phone
+  controller do. H6022 includes it. The turn is NOT verified on a unit.
+- `devices/families/scene-rgbic.yaml`: `scene` takes `hue`, `role:
+  scene_hue`, which turns the colors of a scene of type 1 or 2. The turn is
+  NOT verified on a unit.
 - `devices/music/effects.yaml`: 152 music effects, each with its names in
   English, French, German, Spanish and Italian.
 - `devices/music/tables.yaml`: 40 effect lists of the phone controller, for

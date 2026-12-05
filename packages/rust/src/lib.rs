@@ -165,5 +165,5 @@ pub use transport::{DeviceId, DeviceStatus, Health, Reply, State, Transport};
 #[cfg(feature = "transport")]
 pub use verbs::{
     Drawing, IDENTIFY_COLOR, IDENTIFY_HOLD, IDENTIFY_WAIT, Identify, Music, MusicControls,
-    MusicSupport, MusicTransferSupport, Paint, Painting, Segments, Supported,
+    MusicSupport, MusicTransferSupport, Paint, Painting, Segments, Supported, Tone, scene_tones,
 };

@@ -655,6 +655,42 @@ A3 FF <last piece>                                  closing frame
 - An effect can carry parameters of its own for a list of models. Those
   replace the shared ones on a model of that list.
 
+The phone controller offers 12 color choices for a scene of type 1, of type
+2, or whose parameters are a drawing of 6.3. It makes them on the host, and
+the library carries no data for them:
+
+- The palette of a drawing is the background color, then the group colors.
+  The color with the most cells comes first.
+- The palette of type 1 or type 2 is the colors in the order of the
+  parameters.
+- Black, grey, near white and dark colors are not in a palette. A palette
+  keeps each color once, and 5 colors at most.
+- Choice `n` turns each color of the palette by `30 × n` degrees around the
+  hue circle, with the saturation and the value kept. `n` goes from 0 to 11,
+  and choice 0 is the scene as the library gives it.
+- To play a choice, the phone controller turns each color of the parameters
+  by the same angle, and sends the transfer as usual. White channels stay as
+  they are. Nothing on the device keeps the choice.
+- A device file declares the turn with the `drawing` or `scene` field and an
+  argument of `role: scene_hue`. See `devices/schema.yaml`.
+
+Where the colors sit in the parameters of type 1 and type 2:
+
+- Type 2 starts with an effect count. Each effect follows behind its length
+  byte. In an effect, byte 5 gives the count `M` of 6-byte brightness
+  entries. At `i = 6 + 6 × M`, byte `i + 3` gives the count `K` of colors,
+  and `K` RGB triples start at `i + 4`. A field of 3 bytes and a field of 4
+  bytes close the effect.
+- Type 1 starts with a byte that gives the layout in bits 6 to 4, and the
+  bytes of one color (3 to 5) in bits 2 to 0. Byte 1 gives the count `N` of
+  entries. Bytes 4 and 5 of a color are white channels.
+- In layout 0 of type 1, `N` entries of 5 bytes follow, then a color count and
+  the colors.
+- In layout 1 of type 1, each of the `N` entries carries 5 bytes, then its
+  color.
+- Parameters must end with the last field of the layout. The phone
+  controller offers no choice for other parameters.
+
 ## 7. Probing
 
 A failed probe and an unimplemented feature look identical: the firmware answers

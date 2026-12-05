@@ -18,6 +18,7 @@ mod white;
 pub use draw::Drawing;
 pub use identify::{IDENTIFY_COLOR, IDENTIFY_HOLD, IDENTIFY_WAIT, Identify};
 pub use music::{Music, MusicControls};
+pub use scene::{Tone, scene_tones};
 pub use segment::{Paint, Painting};
 pub use supported::{MusicSupport, MusicTransferSupport, Segments, Supported};
 

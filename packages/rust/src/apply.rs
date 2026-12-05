@@ -28,6 +28,9 @@ pub enum Verb {
     MusicWith(Music, MusicControls),
     /// [`crate::DeviceHandle::scene_named`], with the name or the code.
     Scene(String),
+    /// [`crate::DeviceHandle::scene_hue`], with the name or the code, and the
+    /// turn in degrees.
+    SceneHue(String, u16),
 }
 
 impl Verb {
@@ -42,7 +45,7 @@ impl Verb {
             Self::Segment(_) => "segment",
             Self::Gradient(_) => "gradient",
             Self::Music(_) | Self::MusicWith(..) => "music",
-            Self::Scene(_) => "scene",
+            Self::Scene(_) | Self::SceneHue(..) => "scene",
         }
     }
 
@@ -55,7 +58,8 @@ impl Verb {
             | Self::Segment(_)
             | Self::Music(_)
             | Self::MusicWith(..)
-            | Self::Scene(_) => true,
+            | Self::Scene(_)
+            | Self::SceneHue(..) => true,
             Self::Power(_) | Self::Brightness(_) | Self::Gradient(_) => false,
         }
     }
@@ -70,7 +74,7 @@ impl Verb {
             Self::Color(_) => 4,
             Self::Segment(_) => 5,
             Self::Music(_) | Self::MusicWith(..) => 6,
-            Self::Scene(_) => 7,
+            Self::Scene(_) | Self::SceneHue(..) => 7,
             Self::Power(false) => 8,
         }
     }
@@ -157,6 +161,7 @@ impl Devices<'_> {
             Verb::Music(music) => self.music(music).await,
             Verb::MusicWith(music, controls) => self.music_with(music, controls).await,
             Verb::Scene(query) => self.scene(query).await,
+            Verb::SceneHue(query, hue) => self.scene_hue(query, *hue).await,
         }
     }
 

@@ -466,6 +466,18 @@
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
+      "name": "a type 5 scene turned by 120 degrees: the background and each group change color, code 8481",
+      "command": "scene_drawing",
+      "args": { "code": 8481, "hue": 120, "param": [65, 1, 1, 1, 100, 0, 1, 26, 0, 3, 12, 0, 2, 2, 255, 0, 0, 0, 1, 1, 0, 255, 0, 2, 50, 100, 255, 0, 1, 255, 255, 0, 0, 0, 0], "scene_type": 5 },
+      "frames_hex": [
+        "a3000103585a0101016400011a00030c000202d2",
+        "a30100ff000001010000ff023264ff0001ffff08",
+        "a3ff00000000000000000000000000000000005c",
+        "3305042121000000000000000000000000000032"
+      ],
+      "source": "docs/protocol/ble.md 6.3 and 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
       "name": "the join report, sent unasked",
       "command": "wifi_joined",
       "args": {},

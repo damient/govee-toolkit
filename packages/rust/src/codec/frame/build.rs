@@ -8,6 +8,7 @@ use super::fields::{
     zones_arg,
 };
 use super::groups::groups;
+use super::turned::turned;
 use super::{Frame, RepeatItem, Token};
 use crate::codec::args::{ArgValue, Args};
 use crate::codec::error::{Error, Result};
@@ -22,7 +23,8 @@ impl Frame {
     ///
     /// [`Error::MissingArg`], [`Error::ArgType`] or [`Error::FrameWidth`] if
     /// a value is absent, of the wrong shape, or too wide for its field;
-    /// [`Error::ArgSyntax`] for a `tail` of no bytes;
+    /// [`Error::ArgSyntax`] for a `tail` of no bytes, and for turned scene
+    /// parameters that break the layout of their colors;
     /// [`Error::FieldTooLong`] for a string its length prefix cannot count or
     /// a zone its mask cannot carry, and [`Error::FrameOverflow`] for a frame
     /// already past the size `<pad:...>` declares.
@@ -83,6 +85,9 @@ impl Frame {
                         got: format!("{} bytes", bytes.len()),
                     })?;
                     out.extend_from_slice(kept);
+                }
+                Token::Turned { param, hue, layout } => {
+                    out.extend(turned(command, args, (param, hue), layout)?);
                 }
                 Token::Pad(size) => pad(&mut out, command, *size, checksum.is_some())?,
                 Token::Span { width, little } => {
@@ -156,6 +161,10 @@ impl Frame {
                 },
                 Token::Bytes { name, skip } => match args.get(name) {
                     Some(ArgValue::Bytes(bytes)) => bytes.len().saturating_sub(*skip),
+                    _ => 0,
+                },
+                Token::Turned { param, .. } => match args.get(param) {
+                    Some(ArgValue::Bytes(bytes)) => bytes.len(),
                     _ => 0,
                 },
                 Token::Pad(declared) => return *declared,

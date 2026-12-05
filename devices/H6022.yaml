@@ -13,6 +13,7 @@ include:
   - lan-music
   - cells-grid
   - scene-rgbic
+  - scene-drawing
   - ble-core
   - ble-reads
   - ble-color
@@ -101,25 +102,6 @@ commands:
         rendering the firmware computed. It clamps a value outside the range
         above in silence. See docs/protocol/ble.md 2.3.
 
-    scene_drawing:
-      role: scene
-      body: &scene_body "5A ${param:tail}"
-      chunk:
-        size: 17
-        head_size: 14
-        header: &scene_header "A3 00 01 ${total} 58 ${chunk:bytes} <pad:20> <xor>"
-        data: &scene_data "A3 ${index} ${chunk:bytes} <pad:20> <xor>"
-        footer: &scene_footer "A3 FF ${chunk:bytes} <pad:20> <xor>"
-        then: &scene_then "33 05 04 ${code:16le} <pad:20> <xor>"
-      args:
-        code: &scene_code { type: int, range: [0, 65535], role: scene_code }
-        param: &scene_param { type: bytes, max_len: 512, role: scene_param }
-        scene_type: &scene_type { type: int, range: [5, 5], role: scene_type }
-      notes: &scene_notes >-
-        The library's type 5: a drawing that the device stores, in the layout
-        of `draw_cells`. The library gives its first byte as 41, and the body
-        replaces it with 5A. See docs/protocol/ble.md 6.5.
-
     wifi_joined:
       role: wifi_joined
       reply: "EE 11 ${status}"
@@ -128,25 +110,6 @@ commands:
       notes: >-
         Sent unasked about 9 s after the closing frame of the transfer, then
         the link drops. See docs/protocol/ble.md 4.
-
-  lan:
-    scene_drawing:
-      cmd: "ptReal"
-      role: scene
-      body: *scene_body
-      chunk:
-        size: 17
-        head_size: 14
-        header: *scene_header
-        data: *scene_data
-        footer: *scene_footer
-        then: *scene_then
-      payload: { command: "${frames}" }
-      args:
-        code: *scene_code
-        param: *scene_param
-        scene_type: *scene_type
-      notes: *scene_notes
 
 overrides:
   lan:

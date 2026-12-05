@@ -43,6 +43,7 @@ pub mod measurements;
 pub mod music;
 pub mod reply;
 pub mod spread;
+pub mod tone;
 pub mod validate;
 pub mod white;
 

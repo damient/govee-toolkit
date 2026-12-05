@@ -145,6 +145,22 @@ commands:
   #   ${cells,colors:groups} the zone argument `cells` grouped by the colors of
   #                          `colors`, in the layout of ../docs/protocol/ble.md
   #                          6.3. `colors` holds one color, or one per index.
+  #   ${param,hue:drawing}   the bytes of `param` after the first one, read as
+  #                          a drawing in the layout of
+  #                          ../docs/protocol/ble.md 6.3. The integer `hue`
+  #                          turns the background and the color of each group
+  #                          by that many degrees around the hue circle. A
+  #                          turn of 0 sends the bytes as they are. Another
+  #                          turn fails on bytes that break the layout
+  #   ${param,hue,scene_type:scene}
+  #                          the bytes of `param`, read in the layout of the
+  #                          library type that the integer `scene_type` gives
+  #                          (1 or 2, ../docs/protocol/ble.md 6.5). The
+  #                          integer `hue` turns each color by that many
+  #                          degrees. A turn of 0 sends the bytes as they
+  #                          are, for any type. Another turn fails on a type
+  #                          with no known layout, and on bytes that break
+  #                          the layout
   #
   # Three errors, because the field would carry something other than what the
   # caller asked for:
@@ -309,6 +325,10 @@ commands:
   #   scene_code  int       the code of a scene of the scene library
   #   scene_param bytes     the parameters of that scene
   #   scene_type  int       the type of that scene
+  #   scene_hue   int       the turn of the colors of that scene, in degrees,
+  #                         which a `drawing` or `scene` field reads.
+  #                         Optional. With it, an SDK offers the color
+  #                         choices of the phone controller for the scene
   #   color_count int       how many triples the argument marked `colors`
   #                         holds
   #   effect_params
