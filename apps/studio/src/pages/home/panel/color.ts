@@ -113,6 +113,7 @@ export class ColorPart {
   private marked: boolean;
   /** The first swatch when it shows a color that no other swatch has. A drag of the wheel recolors it. */
   private extra: HTMLElement | null = null;
+  private lead: HTMLElement | null = null;
 
   /**
    * `failed` shows a failed save of the favorites. `titled` `false` leaves the title to a tab. `marked` `false` presses
@@ -180,6 +181,12 @@ export class ColorPart {
     if (this.white) this.white.row.hidden = hex !== WHITE;
   }
 
+  /** Put `button` before the first swatch. `mark` leaves its `aria-pressed` alone. */
+  prepend(button: HTMLElement): void {
+    this.lead = button;
+    this.draw();
+  }
+
   /** The light shows something else than a color: no swatch stays pressed. */
   clear(): void {
     this.marked = false;
@@ -233,7 +240,8 @@ export class ColorPart {
     const favorites = prefs().favorites;
     const extra = !this.base.includes(this.current) && !favorites.includes(this.current);
     this.extra = extra ? swatch(this.current, this.choose) : null;
-    this.swatches.replaceChildren(...this.base.map((hex) => swatch(hex, this.choose)), this.custom);
+    const lead = this.lead ? [this.lead] : [];
+    this.swatches.replaceChildren(...lead, ...this.base.map((hex) => swatch(hex, this.choose)), this.custom);
     const added = favorites.map((hex) => favorite(hex, this.choose, this.remove));
     this.favorites.replaceChildren(...(this.extra ? [this.extra] : []), ...added);
     this.favorites.hidden = this.favorites.childElementCount === 0;

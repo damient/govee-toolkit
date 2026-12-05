@@ -201,6 +201,8 @@
   "panel.music.effect": "Effekt {n}",
   "panel.music.sensitivity": "Empfindlichkeit",
   "panel.music.auto": "Automatische Farben",
+  "panel.music.add": "Farbe hinzufügen",
+  "panel.music.remove": "Diese Farbe entfernen",
   "panel.preset.add": "Preset hinzufügen",
   "panel.preset.default": "Preset #{n}",
   "panel.preset.title": "Preset benennen",

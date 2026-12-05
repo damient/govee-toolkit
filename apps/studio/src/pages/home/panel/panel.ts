@@ -92,7 +92,7 @@ class LightPanel {
     const { music, scene } = state.features;
     const effects: (ScenesTab | MusicTab | null)[] = [
       scene ? scenesTab(this.id, state.scene, this.run, this.fail) : null,
-      music === null ? null : musicTab(music, state.music, this.send),
+      music === null ? null : musicTab(music, state.music, this.send, this.fail),
     ];
     for (const tab of effects) if (tab !== null) panes.push(tab);
     for (const tab of effects) if (tab !== null) this.marks.push(tab);
