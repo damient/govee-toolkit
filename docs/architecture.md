@@ -96,9 +96,12 @@ the user's explicit list; the trait only removes the repetition. See
 
 Discovery is two questions, so the trait asks two. `Transport::scan` enumerates
 what is there and spends the whole window. `Transport::scan_for` looks for one
-device and returns at its answer. The facade builds one precondition on the
-second (`DeviceHandle::ensure_known`), so the CLI and every binding get it
-from the crate rather than write it again.
+device and returns at its answer. In `lan`, a scan that starts while another
+scan is out, or less than half a window after its end, sends no request: it
+shares the replies and the end of that scan.
+The facade builds one precondition on the second
+(`DeviceHandle::ensure_known`), so the CLI and every binding get it from the
+crate rather than write it again.
 
 One resolver turns targets into handles. `Govee::device` gives the handle of
 one device: an identity, or a name that the configuration gives. It reads the

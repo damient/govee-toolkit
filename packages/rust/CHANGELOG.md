@@ -90,6 +90,8 @@ workspace crates with `publish = false`, and the same entries cover them.
   frames went out back to back.
 - `provision_wifi()` returns the outcome of the transfer when the release of
   the Wi-Fi module fails. A device that joins drops the link by itself.
+- `lan::Transport::scan` and `scan_for` share the scan that is out, or the
+  one that ended less than half a window ago. A burst of scans slowed `status`.
 
 ## [1.19.1] — 2026-11-29
 

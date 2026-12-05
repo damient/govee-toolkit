@@ -10,6 +10,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use tokio::sync::broadcast;
 
+use super::flight::Joined;
 use super::shared::{Shared, Tracked};
 use crate::codec::Mode;
 use crate::lan::discovery::{DiscoveredDevice, scan_request};
@@ -34,7 +35,8 @@ impl Shared {
         Ok(found.into_iter().find(|device| &device.id == id))
     }
 
-    /// Send one `scan` request and read the replies until `window` runs out.
+    /// Send one `scan` request, or join the one that is out, and read the
+    /// replies until the scan ends.
     ///
     /// `until` names the device that ends the wait. Every reply is recorded
     /// whether or not it is that one, because it arrived.
@@ -43,29 +45,42 @@ impl Shared {
         window: Duration,
         until: Option<&DeviceId>,
     ) -> Result<Vec<DiscoveredDevice>> {
+        // Subscribe before the join: a reply between the two is in both.
         let mut replies = self.replies.subscribe();
-        self.socket
-            .send_to(&scan_request(), self.endpoints.scan_target)
-            .await?;
+        let Joined {
+            deadline,
+            send,
+            mut found,
+        } = self.flight.join(window);
+        if send
+            && let Err(e) = self
+                .socket
+                .send_to(&scan_request(), self.endpoints.scan_target)
+                .await
+        {
+            self.flight.abandon(deadline);
+            return Err(e);
+        }
 
-        let deadline = tokio::time::Instant::now() + window;
-        let mut found: std::collections::BTreeMap<DeviceId, DiscoveredDevice> =
-            std::collections::BTreeMap::new();
-        loop {
-            match tokio::time::timeout_at(deadline, replies.recv()).await {
-                Ok(Ok(device)) => {
-                    let wanted = until == Some(&device.id);
-                    found.insert(device.id.clone(), device);
-                    if wanted {
-                        break;
+        let already = until.is_some_and(|id| found.contains_key(id));
+        if !already {
+            loop {
+                match tokio::time::timeout_at(deadline, replies.recv()).await {
+                    Ok(Ok(device)) => {
+                        let wanted = until == Some(&device.id);
+                        found.insert(device.id.clone(), device);
+                        if wanted {
+                            break;
+                        }
                     }
+                    // The scan's own record below holds what a slow reader
+                    // misses.
+                    Ok(Err(broadcast::error::RecvError::Lagged(_))) => {}
+                    Ok(Err(broadcast::error::RecvError::Closed)) | Err(_) => break,
                 }
-                // A slow reader missing replies is not a failed scan; the next
-                // one will see the device again.
-                Ok(Err(broadcast::error::RecvError::Lagged(_))) => {}
-                Ok(Err(broadcast::error::RecvError::Closed)) | Err(_) => break,
             }
         }
+        found.extend(self.flight.found(deadline));
 
         if !found.is_empty() {
             self.persist_cache();
@@ -102,6 +117,7 @@ impl Shared {
 
         if let Some(device) = DiscoveredDevice::from_data(&reply.data) {
             self.register(&device);
+            self.flight.record(&device);
             let _ = self.replies.send(device);
             return;
         }

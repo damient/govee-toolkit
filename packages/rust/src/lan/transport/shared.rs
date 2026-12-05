@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::{broadcast, watch};
 
+use super::flight::Flight;
 use crate::codec::{Encoded, Mode};
 use crate::lan::cache::Cache;
 use crate::lan::discovery::{DiscoveredDevice, Endpoints};
@@ -81,6 +82,7 @@ pub(super) struct Shared {
     pub(super) cache: Mutex<Cache>,
     pub(super) events: broadcast::Sender<Event>,
     pub(super) replies: broadcast::Sender<DiscoveredDevice>,
+    pub(super) flight: Flight,
 }
 
 impl Shared {

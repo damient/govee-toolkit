@@ -133,6 +133,9 @@ the device as unreachable.
   send.
 - Do not re-run a multicast scan before each command: scan at startup plus a
   periodic background refresh, with a persistent on-disk cache.
+- Keep one scan request out at a time. Every device answers every scan
+  request, and a burst of requests delays the `devStatus` answers of the
+  devices past a short status timeout.
 - Fire-and-verify: send without waiting for an ACK, verify state asynchronously.
 
 Measuring a device's headroom: see [2.7](#27-throughput).

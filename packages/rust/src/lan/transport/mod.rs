@@ -9,6 +9,7 @@
 //! correlation. Each device owns a [`tokio::sync::watch`] channel holding its
 //! last status, so one reply wakes every waiter.
 
+mod flight;
 mod impl_transport;
 mod inbound;
 mod options;
@@ -21,6 +22,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::{broadcast, watch};
 use tokio::task::JoinSet;
 
+use self::flight::Flight;
 use self::inbound::{receive_loop, refresh_loop};
 pub use self::options::Options;
 use self::shared::{Shared, datagram};
@@ -100,6 +102,7 @@ impl Transport {
             cache: Mutex::new(options.cache),
             events,
             replies,
+            flight: Flight::default(),
         });
 
         // A short process selects before the first scan of the refresh loop.
@@ -204,8 +207,11 @@ impl Transport {
 
     /// Send a discovery request and collect replies for `window`.
     ///
-    /// Devices found are recorded in the cache, which is written out if
-    /// anything changed. Nothing on the send path calls this.
+    /// A scan that starts while another scan is out, or less than half a
+    /// window after its end, sends no request. It returns the replies of that
+    /// scan at its end, which can come before `window` runs out. Devices found
+    /// are recorded in the cache, which is written out if anything changed.
+    /// Nothing on the send path calls this.
     ///
     /// # Errors
     ///
@@ -218,8 +224,9 @@ impl Transport {
 
     /// Send a discovery request and stop at the reply from one device.
     ///
-    /// `window` is the longest this waits. Devices that answer before the one
-    /// asked for are recorded too. Nothing on the send path calls this.
+    /// `window` is the longest this waits. A scan that is out is shared as for
+    /// [`Transport::scan`]. Devices that answer before the one asked for are
+    /// recorded too. Nothing on the send path calls this.
     ///
     /// # Errors
     ///
