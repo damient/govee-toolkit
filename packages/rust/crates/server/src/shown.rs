@@ -13,8 +13,9 @@ use crate::studio::Hex;
 #[derive(Debug, Clone)]
 pub(crate) enum Look {
     Drawing(Arc<[Hex]>),
-    /// The name or the code of the request, as the client sent it.
-    Scene(String),
+    /// The name or the code of the request, as the client sent it, and the
+    /// `hue` of the request, 0 when it had none.
+    Scene(String, u16),
     /// The code of the effect.
     Music(i64),
 }
@@ -31,7 +32,15 @@ impl Look {
     /// `null` when the look is not a scene.
     pub(crate) fn scene(look: Option<&Self>) -> Value {
         match look {
-            Some(Self::Scene(scene)) => json!(scene),
+            Some(Self::Scene(scene, _)) => json!(scene),
+            _ => Value::Null,
+        }
+    }
+
+    /// The `hue` of the scene, `null` when the look is not a scene.
+    pub(crate) fn hue(look: Option<&Self>) -> Value {
+        match look {
+            Some(Self::Scene(_, hue)) => json!(hue),
             _ => Value::Null,
         }
     }
@@ -65,5 +74,19 @@ impl Shown {
 
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<DeviceId, Look>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_hue_follows_the_scene_and_nothing_else() {
+        let scene = Look::Scene("2867".to_owned(), 120);
+        assert_eq!(Look::hue(Some(&scene)), json!(120));
+        assert_eq!(Look::scene(Some(&scene)), json!("2867"));
+        assert_eq!(Look::hue(Some(&Look::Music(3))), Value::Null);
+        assert_eq!(Look::hue(None), Value::Null);
     }
 }

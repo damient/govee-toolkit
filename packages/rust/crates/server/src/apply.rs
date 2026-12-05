@@ -93,7 +93,11 @@ pub(crate) async fn apply(
         .as_ref()
         .map(|draw| draw.iter().map(Hex::rgb).collect());
     let change = serde_json::to_value(&body).unwrap_or(Value::Null);
-    let scene = body.set.scene.clone();
+    let scene = body
+        .set
+        .scene
+        .clone()
+        .map(|scene| (scene, body.set.hue.unwrap_or(0)));
     let music = body.music.as_ref().map(|music| music.effect);
     let verbs = body.verbs();
     if verbs.is_empty() && colors.is_none() {
@@ -116,7 +120,7 @@ pub(crate) async fn apply(
     // `Some(None)`: a solid change replaces the drawing or the scene.
     let effect: Option<Option<Look>> = match (drawing, scene, music, solid) {
         (Some(drawing), _, _, _) => Some(Some(Look::Drawing(drawing))),
-        (None, Some(scene), _, _) => Some(Some(Look::Scene(scene))),
+        (None, Some((scene, hue)), _, _) => Some(Some(Look::Scene(scene, hue))),
         (None, None, Some(music), _) => Some(Some(Look::Music(music))),
         (None, None, None, true) => Some(None),
         (None, None, None, false) => None,
@@ -150,8 +154,8 @@ pub(crate) async fn apply(
     Json(json!({ "devices": devices })).into_response()
 }
 
-/// `effect` sets `drawing`, `scene` and `music`: `null` for the one that the
-/// light stopped showing.
+/// `effect` sets `drawing`, `scene`, `hue` and `music`: `null` for the ones
+/// that the light stopped showing.
 fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look>>) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,
@@ -165,6 +169,7 @@ fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look
     if let Some(look) = effect {
         fields.insert("drawing".to_owned(), Look::drawing(look.as_ref()));
         fields.insert("scene".to_owned(), Look::scene(look.as_ref()));
+        fields.insert("hue".to_owned(), Look::hue(look.as_ref()));
         fields.insert("music".to_owned(), Look::music(look.as_ref()));
     }
     Value::Object(fields)
