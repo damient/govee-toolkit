@@ -44,6 +44,7 @@ chooses a transport.
 | How the protocol works, for any device | `docs/protocol/*.md` |
 | What a specific model does, and numbers measured on it | `devices/<SKU>.yaml` |
 | The models of Govee's LAN list that no device file describes | `devices/listed/govee-lan.yaml` (`models:` is generated from `docs/lan-supported-devices.json`), and `devices/listed/govee-lan-dimmable.yaml` for the models with no solid color |
+| The names of the music effects, and the effect list of each group of models | `devices/music/` |
 | Human-readable "does my device work" | `docs/compatibility.md` |
 | Govee's own list of LAN-capable models | `docs/lan-supported-devices.json` (the table in `docs/lan-supported-devices.md` and the `models:` of `devices/listed/govee-lan.yaml` are generated from it) |
 | Full feature list | `docs/features.md` |
@@ -249,7 +250,8 @@ SKU.
 - Two techniques that pay off, in order: decompile the vendor's desktop app, and
   capture its UDP traffic on port 4003. Both beat guessing frames. What you
   learn that way is describable in your own words; **no decompiled output,
-  extracted string, resource or firmware image is ever committed**: see
+  firmware image or media protected by copyright (images, icons, music,
+  video) is ever committed**: see
   `CONTRIBUTING.md`, "Legal and provenance".
 
 ## Packages

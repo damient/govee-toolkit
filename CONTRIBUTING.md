@@ -20,11 +20,12 @@ here, and the boundary is not negotiable.
 - Describe behavior in your own words: what a frame looks like on the wire,
   what a device does when it receives it, which field changed what. That is an
   observation, and observations are the substance of this repository.
-- Do **not** commit, quote at length, or attach to an issue or pull request any
-  artifact taken out of Govee software: decompiler or disassembler output,
-  extracted strings, resources, assets, firmware images, or source recovered by
-  any means. Knowledge gained from an application may be written down; the
-  contents of that application may not be pasted.
+- Do **not** commit, quote at length, or attach to an issue or pull request
+  code or media taken out of Govee software: decompiler or disassembler
+  output, source recovered by any means, firmware images, or media protected
+  by copyright (images, icons, music, video, etc.). Knowledge gained from an
+  application may be written down; the code and the media of that
+  application may not be pasted.
 - Captures must come from **hardware you own**, on **your own network**. Do not
   submit traffic captured from someone else's device or network.
 - No credential, account token, API key, or personally identifying network
