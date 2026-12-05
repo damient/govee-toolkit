@@ -67,6 +67,9 @@ pub(crate) struct LightPlan {
     pub(crate) gradient: bool,
     /// 1 to 100.
     pub(crate) brightness: u8,
+    /// The zone count of the `segment` entry on [`MODE`], for the preview of
+    /// a `cues` scene. `None` when the device file is not known or has none.
+    pub(crate) segments: Option<usize>,
 }
 
 /// The plan of each light that has pixels, in room order. The rate of the
@@ -104,6 +107,9 @@ pub(crate) fn plans(
                 rate: clean.map_or(Rate::Measured, |clean| Rate::Fixed(want.min(clean))),
                 gradient: settings.gradient.unwrap_or(false),
                 brightness: settings.brightness.unwrap_or(BRIGHTNESS),
+                segments: file
+                    .and_then(|file| govee_toolkit::Supported::of(file, MODE).segments)
+                    .map(|segments| segments.zones),
                 device,
             }
         })

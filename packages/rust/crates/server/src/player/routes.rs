@@ -85,6 +85,7 @@ fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Fai
     let library = &sources.library;
     let place = track.map_or(Place::Free, |id| Place::Track(id.to_owned()));
     let scene = library.scene(&place, scene)?;
+    library.fit_cues(&place, &scene)?;
     let (audio, music) = sound(library, track, &scene)?;
     let devices = sources.rooms.get().devices(&scene.room).unwrap_or_default();
     let stage = sources
@@ -104,6 +105,7 @@ fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Fai
         music: Shared::new(music),
         plans: plans(&scene, &room, &skus),
         modules: library.modules()?,
+        devices,
         scene,
         room,
     })
@@ -201,7 +203,18 @@ async fn seek(
     answer(sources.player.seek(body.t, client(&headers)))
 }
 
+/// A `cues` scene fits the lights of the room and the loaded track first.
 async fn scene(State(sources): State<Sources>, Json(scene): Json<Scene>) -> Response {
+    let state = sources.player.state();
+    let place = match state.get("track").and_then(serde_json::Value::as_str) {
+        Some(track) => Place::Track(track.to_owned()),
+        None => Place::Free,
+    };
+    let library = Arc::clone(&sources.library);
+    let fits = scene.clone();
+    if let Err(failure) = blocking(move || library.fit_cues(&place, &fits)).await {
+        return failure.into_response();
+    }
     answer(sources.player.scene(scene))
 }
 

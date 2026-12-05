@@ -4,14 +4,12 @@ use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
-use govee_toolkit::{
-    Applied, Args, DeviceId, Devices, Drawing, Error, Filter, Outcome, Painting, Resolution,
-    Supported, Verb,
-};
+use govee_toolkit::{DeviceId, Error, Supported, Verb};
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
-use crate::devices::{MODE, Sdk};
+use crate::change::{self, Set};
+use crate::devices::Sdk;
 use crate::events::{self, Events};
 use crate::fault::failed;
 use crate::music::MusicChange;
@@ -33,96 +31,36 @@ pub(crate) fn features(supported: &Supported, sku: &str) -> Value {
 }
 
 #[derive(Debug, Deserialize, Serialize)]
-#[serde(untagged)]
-pub(crate) enum Zones {
-    Listed(Listed),
-    Every(Every),
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Listed {
-    /// Zero-based.
-    zones: Vec<u16>,
-    color: Hex,
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Every {
-    /// As many as `features.segments`.
-    colors: Vec<Hex>,
-}
-
-impl Zones {
-    fn is_empty(&self) -> bool {
-        match self {
-            Self::Listed(listed) => listed.zones.is_empty(),
-            Self::Every(every) => every.colors.is_empty(),
-        }
-    }
-
-    fn painting(self, gradient: bool) -> Painting {
-        let (zones, colors, resolution) = match self {
-            Self::Listed(Listed { zones, color }) => {
-                (Some(zones), vec![color.rgb()], Resolution::default())
-            }
-            Self::Every(Every { colors }) => {
-                // An exact count: the mask spreads no color.
-                let count = u16::try_from(colors.len()).unwrap_or(u16::MAX);
-                let colors = colors.iter().map(Hex::rgb).collect();
-                (None, colors, Resolution::Exact(count))
-            }
-        };
-        Painting {
-            zones,
-            colors,
-            resolution,
-            gradient,
-        }
-    }
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(try_from = "Map<String, Value>")]
 pub(crate) struct Apply {
     ids: Vec<String>,
-    power: Option<bool>,
-    brightness: Option<i64>,
-    color: Option<Hex>,
-    /// In kelvin.
-    color_temp: Option<i64>,
-    segment: Option<Zones>,
-    /// With `segment`, the paint carries it, and `None` sets it off.
-    gradient: Option<bool>,
-    /// A name or a code of the cached scene library of each model.
-    scene: Option<String>,
-    /// With `scene`, the turn of its colors in degrees: a `hue` of its
-    /// `tones`.
-    hue: Option<u16>,
-    /// One color per LED of the `draw` entry, sent after the other changes.
-    draw: Option<Vec<Hex>>,
+    #[serde(flatten)]
+    set: Set,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     music: Option<MusicChange>,
 }
 
+/// `flatten` would pass `ids` to the `deny_unknown_fields` of [`Set`].
+impl TryFrom<Map<String, Value>> for Apply {
+    type Error = serde_json::Error;
+
+    fn try_from(mut fields: Map<String, Value>) -> Result<Self, Self::Error> {
+        let ids = fields
+            .remove("ids")
+            .ok_or_else(|| serde::de::Error::missing_field("ids"))?;
+        let music = fields.remove("music").filter(|music| !music.is_null());
+        Ok(Self {
+            ids: serde_json::from_value(ids)?,
+            music: music.map(serde_json::from_value).transpose()?,
+            set: serde_json::from_value(Value::Object(fields))?,
+        })
+    }
+}
+
 impl Apply {
-    fn verbs(self) -> Vec<Verb> {
-        let mut verbs = Vec::new();
-        verbs.extend(self.power.map(Verb::Power));
-        verbs.extend(self.brightness.map(Verb::Brightness));
-        verbs.extend(self.color.map(|hex| Verb::Color(hex.rgb())));
-        verbs.extend(self.color_temp.map(Verb::ColorTemp));
-        match self.segment {
-            Some(segment) => verbs.push(Verb::Segment(
-                segment.painting(self.gradient.unwrap_or(false)),
-            )),
-            None => verbs.extend(self.gradient.map(Verb::Gradient)),
-        }
-        verbs.extend(self.scene.map(|scene| match self.hue {
-            Some(hue) if hue != 0 => Verb::SceneHue(scene, hue),
-            _ => Verb::Scene(scene),
-        }));
-        verbs.extend(self.music.map(|music| music.verb()));
+    fn verbs(&self) -> Vec<Verb> {
+        let mut verbs = self.set.verbs();
+        verbs.extend(self.music.as_ref().map(MusicChange::verb));
         verbs
     }
 }
@@ -146,38 +84,25 @@ pub(crate) async fn apply(
     if body.ids.is_empty() {
         return refuse(StatusCode::BAD_REQUEST, "`ids` is empty");
     }
-    if body.segment.as_ref().is_some_and(Zones::is_empty) {
-        return refuse(StatusCode::BAD_REQUEST, "`segment` names no zone");
-    }
-    if body.hue.is_some() && body.scene.is_none() {
-        return refuse(StatusCode::BAD_REQUEST, "`hue` needs a `scene`");
+    if let Some(refusal) = body.set.refusal() {
+        return refuse(StatusCode::BAD_REQUEST, refusal);
     }
     let ids: Vec<DeviceId> = body.ids.iter().map(DeviceId::new).collect();
-    if body.draw.as_ref().is_some_and(Vec::is_empty) {
-        return refuse(StatusCode::BAD_REQUEST, "`draw` is empty");
-    }
-    let drawing: Option<Arc<[Hex]>> = body.draw.take().map(Into::into);
+    let drawing: Option<Arc<[Hex]>> = body.set.draw.take().map(Into::into);
     let colors: Option<Vec<[u8; 3]>> = drawing
         .as_ref()
         .map(|draw| draw.iter().map(Hex::rgb).collect());
     let change = serde_json::to_value(&body).unwrap_or(Value::Null);
-    let scene = body.scene.clone();
+    let scene = body.set.scene.clone();
     let music = body.music.as_ref().map(|music| music.effect);
     let verbs = body.verbs();
     if verbs.is_empty() && colors.is_none() {
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
     }
     let solid = verbs.iter().any(Verb::repaints);
-    let behind = !verbs.is_empty();
     let applied = async {
         let govee = sdk.get().await?;
-        let devices = govee.devices(Filter::ids(ids.clone()), Some(MODE)).await?;
-        let applied = devices.apply(verbs).await;
-        let drawn = match &colors {
-            Some(colors) => draw_each(&devices, &applied, colors, behind).await,
-            None => Vec::new(),
-        };
-        govee_toolkit::Result::Ok((applied, drawn))
+        change::send(&govee, ids.clone(), verbs, colors.as_deref()).await
     }
     .await;
     let (applied, drawn) = match applied {
@@ -243,38 +168,4 @@ fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look
         fields.insert("music".to_owned(), Look::music(look.as_ref()));
     }
     Value::Object(fields)
-}
-
-/// A member that failed a verb gets `Ok`: `applied` holds its failure.
-/// `behind`: the drawing follows the verbs of `applied`, so it waits the
-/// command gap of each device.
-async fn draw_each(
-    devices: &Devices<'_>,
-    applied: &Applied,
-    colors: &[[u8; 3]],
-    behind: bool,
-) -> Vec<Outcome<()>> {
-    let cells: Vec<u16> = (0..u16::try_from(colors.len()).unwrap_or(u16::MAX)).collect();
-    let args = Args::new();
-    let drawing = Drawing {
-        cells: Some(&cells),
-        colors,
-        resolution: Resolution::default(),
-        args: &args,
-    };
-    let skip: Vec<&DeviceId> = applied.failures().map(|(id, _)| id).collect();
-    devices
-        .each(|handle| {
-            let skipped = skip.contains(&handle.id());
-            async move {
-                if skipped {
-                    return Ok(());
-                }
-                if behind {
-                    tokio::time::sleep(handle.command_gap()?).await;
-                }
-                handle.draw(&drawing).await.map(drop)
-            }
-        })
-        .await
 }

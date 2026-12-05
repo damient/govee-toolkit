@@ -3,18 +3,33 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
 
-use crate::stage::fx::{Band, Kind};
+pub use super::layer::{Blend, Duck, Fade, Layer, LayerPalette, Modulate};
+use crate::stage::cue::Cue;
 
 /// The palette of a scene that gives none.
 pub const DEFAULT_STOPS: [&str; 3] = ["#ff2a6d", "#7b2cff", "#05d9e8"];
 
-/// A scene: one room, a stack of layers, and one track or a duration.
+/// What the timeline of a scene holds. Fixed at the creation.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+    /// Layers of effects, streamed.
+    #[default]
+    Stream,
+    /// Cues of native commands. No stream opens.
+    Cues,
+}
+
+/// A scene: one room, a stack of layers or a list of cues, and one track or
+/// a duration.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Scene {
     /// `1`.
     pub version: u32,
+    /// `stream` or `cues`.
+    #[serde(default)]
+    pub mode: Mode,
     /// The name that the Library shows.
     #[serde(default)]
     pub name: String,
@@ -27,15 +42,17 @@ pub struct Scene {
     /// Moves the lights later (+) or earlier (-) against the sound, in ms.
     #[serde(default)]
     pub offset_ms: f64,
-    /// The gain, the gamma and the low-pass of the whole scene.
-    #[serde(default)]
-    pub master: Master,
-    /// How the player drives the bulbs.
-    #[serde(default)]
-    pub bulbs: Bulbs,
-    /// The palette timeline.
-    #[serde(default = "default_palettes")]
-    pub palettes: Vec<PaletteEntry>,
+    /// The gain, the gamma and the low-pass of the whole scene. `None` reads
+    /// as the default: [`Scene::master`]. A `cues` scene gives none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub master: Option<Master>,
+    /// How the player drives the bulbs: [`Scene::bulbs`]. A `cues` scene
+    /// gives none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bulbs: Option<Bulbs>,
+    /// The palette timeline: [`Scene::palettes`]. A `cues` scene gives none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub palettes: Option<Vec<PaletteEntry>>,
     /// The device ids that an effect walks. Every light of the room when
     /// missing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -46,17 +63,38 @@ pub struct Scene {
     /// The rows of the timeline. A row has no effect on the render.
     #[serde(default)]
     pub rows: Vec<Row>,
-    /// The layers, bottom first.
+    /// The layers, bottom first. A `cues` scene gives none.
     #[serde(default)]
     pub layers: Vec<Layer>,
+    /// The cues. A `stream` scene gives none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cues: Vec<Cue>,
 }
 
-fn default_palettes() -> Vec<PaletteEntry> {
-    vec![PaletteEntry {
-        from: 0.0,
-        fade: 2.0,
-        stops: DEFAULT_STOPS.iter().map(|s| (*s).to_owned()).collect(),
-    }]
+impl Scene {
+    /// `master`, or its default.
+    #[must_use]
+    pub fn master(&self) -> Master {
+        self.master.unwrap_or_default()
+    }
+
+    /// `bulbs`, or its default.
+    #[must_use]
+    pub fn bulbs(&self) -> Bulbs {
+        self.bulbs.unwrap_or_default()
+    }
+
+    /// `palettes`, or the default palette.
+    #[must_use]
+    pub fn palettes(&self) -> Vec<PaletteEntry> {
+        self.palettes.clone().unwrap_or_else(|| {
+            vec![PaletteEntry {
+                from: 0.0,
+                fade: 2.0,
+                stops: DEFAULT_STOPS.iter().map(|s| (*s).to_owned()).collect(),
+            }]
+        })
+    }
 }
 
 /// `master` of a scene.
@@ -165,6 +203,10 @@ pub struct LightSettings {
     /// The zone count of the stream.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zones: Option<Zones>,
+    /// `cues` only: each cue of the light goes this many seconds before its
+    /// `at`, 0 to 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lead: Option<f64>,
 }
 
 /// A zone count, or a timeline of zone counts.
@@ -194,165 +236,4 @@ pub struct Row {
     /// The label of the row.
     #[serde(default)]
     pub label: String,
-}
-
-/// One layer: an effect over a time span.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Layer {
-    /// Unique in the scene.
-    pub id: String,
-    /// The row id.
-    #[serde(default)]
-    pub row: String,
-    /// `<module id>/<effect id>`. Empty for a layer that paints nothing and
-    /// has no fault.
-    #[serde(default)]
-    pub effect: String,
-    /// Seconds.
-    #[serde(default)]
-    pub from: f64,
-    /// Seconds. The end of the track when missing.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub to: Option<f64>,
-    /// Fade in and out, in seconds.
-    #[serde(default)]
-    pub fade: Fade,
-    /// 0 to 1.
-    #[serde(default = "one")]
-    pub opacity: f64,
-    /// How the colors of the layer join the buffer.
-    #[serde(default)]
-    pub blend: Blend,
-    /// Skips the low-pass, and screens onto the smoothed result.
-    #[serde(default)]
-    pub sharp: bool,
-    /// The pixel kinds that the layer paints. The kinds of the effect when
-    /// missing.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub kinds: Option<Vec<Kind>>,
-    /// The device ids that the layer paints. All when missing.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub only: Option<Vec<String>>,
-    /// The palette of the layer. The scene palette when missing.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub palette: Option<LayerPalette>,
-    /// The opacity follows a band.
-    #[serde(default, rename = "mod", skip_serializing_if = "Option::is_none")]
-    pub modulate: Option<Modulate>,
-    /// The layer dims while a word sounds.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub duck: Option<Duck>,
-    /// The parameters of the effect.
-    #[serde(default)]
-    pub params: Map<String, Value>,
-}
-
-/// `fade` of a layer: one number for both ends, or `[in, out]`.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum Fade {
-    /// The same fade at both ends.
-    Both(f64),
-    /// `[in, out]`.
-    Pair([f64; 2]),
-}
-
-impl Default for Fade {
-    fn default() -> Self {
-        Self::Both(1.0)
-    }
-}
-
-impl Fade {
-    /// `(in, out)`, in seconds.
-    #[must_use]
-    pub fn pair(self) -> (f64, f64) {
-        match self {
-            Self::Both(x) => (x, x),
-            Self::Pair([a, b]) => (a, b),
-        }
-    }
-}
-
-/// `blend` of a layer. `docs/stage.md`, "Render", gives the formulas.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Blend {
-    /// `1 - (1 - a)(1 - b)`.
-    #[default]
-    Screen,
-    /// `a + b`.
-    Add,
-    /// The larger of `a` and `b`.
-    Max,
-    /// `a + (c - a) * o`.
-    Over,
-}
-
-/// `palette` of a layer: stops, or a timeline as `palettes`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum LayerPalette {
-    /// One palette for the whole layer.
-    Stops(Vec<String>),
-    /// A palette timeline.
-    Timeline(Vec<PaletteEntry>),
-}
-
-/// `mod` of a layer: the opacity follows a band.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-pub struct Modulate {
-    /// The band.
-    pub by: Band,
-    /// The opacity at silence.
-    #[serde(default)]
-    pub floor: f64,
-    /// The opacity that the band adds at full level.
-    #[serde(default = "one")]
-    pub gain: f64,
-    /// The rate at which the follower rises, per second.
-    #[serde(default = "mod_attack")]
-    pub attack: f64,
-    /// The rate at which the follower falls, per second.
-    #[serde(default = "mod_release")]
-    pub release: f64,
-}
-
-fn mod_attack() -> f64 {
-    30.0
-}
-fn mod_release() -> f64 {
-    3.0
-}
-
-/// `duck` of a layer: the layer dims while a word sounds.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Duck {
-    /// `|`-separated words, matched whole. Empty matches none.
-    #[serde(default)]
-    pub words: String,
-    /// `[t0, end]` of words that the transcription missed.
-    #[serde(default)]
-    pub add: Vec<[f64; 2]>,
-    /// 0 to 1: how much the layer dims.
-    #[serde(default = "depth")]
-    pub depth: f64,
-    /// Seconds after the end of a word before the layer comes back.
-    #[serde(default = "duck_release")]
-    pub release: f64,
-}
-
-fn depth() -> f64 {
-    0.6
-}
-fn duck_release() -> f64 {
-    0.6
-}
-
-impl Layer {
-    /// `(module id, effect id)` of `effect`.
-    #[must_use]
-    pub fn effect_ref(&self) -> Option<(&str, &str)> {
-        self.effect.split_once('/')
-    }
 }

@@ -62,6 +62,8 @@ async fn save(library: Arc<Library>, place: Place, id: String, scene: Scene) -> 
         if !path.exists() {
             return Err(Failure::NotFound(NO_SCENE));
         }
+        library.same_mode(&place, &id, &scene)?;
+        library.fit_cues(&place, &scene)?;
         json_file(&path, &scene)?;
         drop(writer);
         library.saved(&place, &id, &scene);
@@ -74,7 +76,7 @@ async fn save(library: Arc<Library>, place: Place, id: String, scene: Scene) -> 
     ))
 }
 
-/// The body is a scene, or `{ "name", "room" }` for an empty scene, or
+/// The body is a scene, or `{ "name", "room", "mode" }` for an empty scene, or
 /// `{ "from": "<scene id>" }` with an optional `name` for a copy. A scene
 /// with no track also gives `duration`.
 fn scene_of(library: &Library, place: &Place, mut body: Value) -> Result<Scene, Failure> {
@@ -124,6 +126,7 @@ async fn add(library: Arc<Library>, place: Place, body: Value) -> Answer {
         scene.name = scene.name.trim().chars().take(NAME_MAX).collect();
         scene.check().map_err(|e| Failure::Invalid(e.to_string()))?;
         place.fit(&scene)?;
+        library.fit_cues(&place, &scene)?;
         let dir = library.scene_dir(&place)?;
         let _writer = library.writer();
         let id = unique(&slug(&scene.name, "scene"), |id| {

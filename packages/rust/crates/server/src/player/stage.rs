@@ -5,15 +5,19 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use govee_toolkit::DeviceId;
+
 use super::audio::Clock;
 #[cfg(not(feature = "audio"))]
 use super::audio::Silent;
+use super::commands::{Commands, LanCommands};
+use super::cues::Cueing;
 use super::engine::{Audio, Engine, Fault, Frame, Load, Output, Refusal, Session};
 use super::lan::Lan;
 use super::lights::{LightPlan, Lights};
 use super::listen::Listening;
 use crate::devices::Sdk;
-use crate::stage::{Engine as Renderer, FaultKind, Music, Scene};
+use crate::stage::{Engine as Renderer, FaultKind, Mode, Music, Scene};
 
 /// Black holds this long after the lights open, before the audio starts:
 /// the streams arm and the lights power on meanwhile. An estimate: tune it
@@ -31,6 +35,8 @@ pub(crate) trait Outputs: Send + Sync + fmt::Debug {
     fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String>;
     /// `last_beat` is the time of the last beat of the music, in seconds.
     fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights>;
+    /// The native commands of a `cues` scene to `devices`.
+    fn commands(&self, devices: Vec<DeviceId>) -> Box<dyn Commands>;
 }
 
 /// The audio output of this computer and the lights over `lan`.
@@ -57,6 +63,10 @@ impl Outputs for Hardware {
     fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights> {
         Box::new(Lan::new(Arc::clone(&self.sdk), plans, last_beat))
     }
+
+    fn commands(&self, devices: Vec<DeviceId>) -> Box<dyn Commands> {
+        Box::new(LanCommands::new(Arc::clone(&self.sdk), devices))
+    }
 }
 
 #[derive(Debug)]
@@ -73,6 +83,10 @@ fn last_beat(music: &Music) -> Option<f64> {
 impl Engine for Stage {
     fn load(&self, load: Load) -> Result<Box<dyn Session>, Refusal> {
         let clock = self.outputs.clock(&load.audio).map_err(Refusal::Invalid)?;
+        if load.scene.mode == Mode::Cues {
+            let commands = self.outputs.commands(load.devices.clone());
+            return Ok(Box::new(Cueing::new(load, clock, commands)));
+        }
         let lights = self.outputs.lights(load.plans, last_beat(&load.music));
         let renderer = Renderer::new(
             load.scene,
@@ -193,6 +207,9 @@ impl Session for Playing {
     }
 
     fn scene(&mut self, scene: Scene) -> Result<(), String> {
+        if scene.mode != Mode::Stream {
+            return Err("the mode of a scene is fixed at its creation".to_owned());
+        }
         self.renderer.replace_scene(scene);
         Ok(())
     }
@@ -222,7 +239,7 @@ impl Session for Playing {
             self.start_clock();
         }
         let at = self.music_time(t);
-        let lead = self.renderer.scene().bulbs.lead;
+        let lead = self.renderer.scene().bulbs().lead;
         self.music.events("beat", at, at + lead, &mut self.beats);
         let beat = self.beats.first().map(|beat| beat.index);
         let output = self.renderer.render(at);

@@ -8,12 +8,14 @@ use govee_toolkit::DeviceId;
 use serde_json::json;
 
 use super::audio::Clock;
+use super::commands::Commands;
 use super::engine::{Audio, Engine, Fault, Load, Output};
 use super::lights::{LightPlan, Lights, plans};
 use super::stage::{Outputs, Stage as StageEngine};
+use crate::change::Set;
 use crate::stage::{EffectHost, Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
 
-type Log = Arc<Mutex<Vec<String>>>;
+pub(super) type Log = Arc<Mutex<Vec<String>>>;
 
 /// A clock that a test moves by hand.
 #[derive(Debug)]
@@ -93,6 +95,37 @@ impl Outputs for Fakes {
             log: Arc::clone(&self.log),
         })
     }
+    fn commands(&self, devices: Vec<DeviceId>) -> Box<dyn Commands> {
+        self.log
+            .lock()
+            .unwrap()
+            .push(format!("commands {}", devices.len()));
+        Box::new(Record {
+            log: Arc::clone(&self.log),
+        })
+    }
+}
+
+impl Commands for Record {
+    fn open(&mut self) {
+        self.log.lock().unwrap().push("commands open".to_owned());
+    }
+    fn send(&mut self, device: &str, set: Set) {
+        let set = serde_json::to_string(&set).unwrap();
+        self.log
+            .lock()
+            .unwrap()
+            .push(format!("send {device} {set}"));
+    }
+    fn stop(&mut self, stored: &[String]) {
+        self.log
+            .lock()
+            .unwrap()
+            .push(format!("commands stop {stored:?}"));
+    }
+    fn faults(&mut self) -> Vec<Fault> {
+        Vec::new()
+    }
 }
 
 fn load(offset_ms: f64) -> Load {
@@ -120,10 +153,11 @@ fn load(offset_ms: f64) -> Load {
         scene,
         room,
         modules: Modules::new(),
+        devices: vec![DeviceId::new("AA")],
     }
 }
 
-fn engine() -> (StageEngine, Arc<Mutex<f64>>, Log) {
+pub(super) fn engine() -> (StageEngine, Arc<Mutex<f64>>, Log) {
     let (t, log) = (Arc::new(Mutex::new(0.0)), Log::default());
     let outputs = Arc::new(Fakes {
         t: Arc::clone(&t),

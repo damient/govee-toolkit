@@ -32,6 +32,9 @@ pub(crate) struct Load {
     pub(crate) room: RoomPixels,
     pub(crate) modules: Modules,
     pub(crate) plans: Vec<LightPlan>,
+    /// The lights of the room in `rooms.json`, placed in the layout or not.
+    /// A `cues` scene sends to each of them.
+    pub(crate) devices: Vec<govee_toolkit::DeviceId>,
 }
 
 /// Where the frames go. The preview always gets them.

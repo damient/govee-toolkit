@@ -29,7 +29,7 @@ pub const DURATION_MIN: f64 = 1.0;
 /// The longest scene with no track, in seconds.
 pub const DURATION_MAX: f64 = 86_400.0;
 
-fn fail<T>(path: impl Into<String>, message: impl Into<String>) -> Result<T, Problem> {
+pub(super) fn fail<T>(path: impl Into<String>, message: impl Into<String>) -> Result<T, Problem> {
     Err(Problem {
         path: path.into(),
         message: message.into(),
@@ -44,7 +44,7 @@ fn at_least(path: &str, x: f64, lo: f64) -> Result<(), Problem> {
     }
 }
 
-fn inside(path: &str, x: f64, lo: f64, hi: f64) -> Result<(), Problem> {
+pub(super) fn inside(path: &str, x: f64, lo: f64, hi: f64) -> Result<(), Problem> {
     if x.is_finite() && (lo..=hi).contains(&x) {
         Ok(())
     } else {
@@ -132,14 +132,17 @@ impl Scene {
         if !self.offset_ms.is_finite() {
             return fail("offset_ms", "must be a number");
         }
-        at_least("master.gain", self.master.gain, 0.0)?;
-        if !(self.master.gamma.is_finite() && self.master.gamma > 0.0) {
+        let master = self.master();
+        at_least("master.gain", master.gain, 0.0)?;
+        if !(master.gamma.is_finite() && master.gamma > 0.0) {
             return fail("master.gamma", "must be above 0");
         }
-        at_least("master.attack", self.master.attack, 0.0)?;
-        at_least("master.release", self.master.release, 0.0)?;
-        inside("bulbs.lead", self.bulbs.lead, 0.0, 1.0)?;
-        timeline("palettes", &self.palettes)?;
+        at_least("master.attack", master.attack, 0.0)?;
+        at_least("master.release", master.release, 0.0)?;
+        inside("bulbs.lead", self.bulbs().lead, 0.0, 1.0)?;
+        if let Some(palettes) = &self.palettes {
+            timeline("palettes", palettes)?;
+        }
         for (id, l) in &self.lights {
             light(id, l)?;
         }
@@ -192,7 +195,7 @@ impl Scene {
                 at_least(&p("duck.release"), d.release, 0.0)?;
             }
         }
-        Ok(())
+        super::cue::check(self, &rows)
     }
 }
 

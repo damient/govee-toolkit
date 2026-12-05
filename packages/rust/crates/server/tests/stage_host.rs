@@ -142,7 +142,7 @@ fn each_fault_stops_its_layer_alone() {
 #[test]
 fn host_imports_reach_the_music() {
     let mut s = scene(vec![layer("k", "test/kicks")]);
-    s.master.attack = 0.0;
+    s.master.get_or_insert_default().attack = 0.0;
     s.lights.clear();
     let mut engine = Engine::new(s, &common::room(), common::music(), &common::modules());
     // 3 kicks: the effect paints red 0.3, the gain 0.9 makes it 0.27, and
@@ -214,7 +214,9 @@ fn checks_a_scene() {
     s.layers[0].effect = String::new();
     assert_eq!(s.check(), Ok(()));
     let mut s = common::scene();
-    s.palettes[0].stops = vec!["red".to_owned()];
+    let mut palettes = s.palettes();
+    palettes[0].stops = vec!["red".to_owned()];
+    s.palettes = Some(palettes);
     assert_eq!(s.check().unwrap_err().path, "palettes[0].stops[0]");
     let round: Scene =
         serde_json::from_value(serde_json::to_value(common::scene()).unwrap()).unwrap();

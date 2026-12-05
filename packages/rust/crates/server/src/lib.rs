@@ -11,6 +11,7 @@ mod apply;
 mod arp;
 mod backup;
 mod basic_scenes;
+mod change;
 mod compat;
 mod control;
 mod devices;
@@ -146,7 +147,7 @@ fn stage(
     events: events::Events,
     engine: Arc<dyn player::Engine>,
 ) -> Router {
-    let library = Arc::new(library::Library::new(Arc::clone(folder)));
+    let library = Arc::new(library::Library::new(Arc::clone(folder), Arc::clone(rooms)));
     let player = Arc::new(player::Player::new(engine, events));
     let held = Arc::downgrade(&player);
     library.on_save(Box::new(move |track, id, scene| {

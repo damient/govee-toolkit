@@ -8,6 +8,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A Stage scene takes `mode`: `stream` (the default) or `cues`. A `cues`
+  scene holds `cues` (`{id, row, at, only, label, set}`, with `set` the
+  values of `POST /api/apply`) in place of layers, and opens no stream: the
+  player sends the native commands of each cue over `lan`, each
+  `lights.<id>.lead` early. Play, seek and the live edit send the state at
+  `t`, and the stop puts each light back. `POST /library/scenes` and
+  `POST /library/tracks/{track}/scenes` take `mode`, and `GET /library`
+  gives the `mode` of each scene. A write that changes the mode gets 409.
 - `GET /api/devices/{id}/scenes` gives `tones` for a scene that has color
   choices: `{hue, colors}`, with up to 5 `"#rrggbb"`. `POST /api/apply`
   takes `hue` with `scene`, and refuses `hue` with no `scene` with 400.
@@ -133,6 +141,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   transport that the caller gives.
 ### Changed
 
+- A Stage scene file writes `master`, `bulbs` and `palettes` only when the
+  scene gives them. A scene that leaves them out reads their defaults.
 - The settings of the server move from the `server` part of `studio.json`
   to `server.json`: the share switch, `work_folder` and the Wi-Fi network.
   `studio.json` keeps the preferences of the interface only. At start, the

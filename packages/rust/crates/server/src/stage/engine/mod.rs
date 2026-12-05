@@ -99,7 +99,7 @@ struct Derived {
 impl Derived {
     #[allow(clippy::cast_possible_truncation)]
     fn new(scene: &Scene, room: &RoomPixels, music: &Music) -> Self {
-        let master = scene.master;
+        let master = scene.master();
         let mut d = Self {
             pixels: Vec::with_capacity(room.len()),
             devices: room.lights.iter().map(|l| l.device.clone()).collect(),
@@ -113,7 +113,7 @@ impl Derived {
                 layer: crate::stage::fx::Span::default(),
                 music: music.info().clone(),
             },
-            palette: Timeline::new(&scene.palettes),
+            palette: Timeline::new(&scene.palettes()),
             master,
             gains: Vec::with_capacity(room.len()),
             tc: Vec::with_capacity(room.len()),

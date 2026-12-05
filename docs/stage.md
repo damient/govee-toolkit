@@ -165,6 +165,18 @@ The engine adds two kinds of event: `beat` from `beats` and `bar` from
 a track plays with that track. A scene in `scenes/` of the work folder has no
 track: it gives `duration`, and plays in silence for that duration.
 
+A scene has one of two modes, and the mode is fixed at the creation:
+
+| `mode` | The timeline holds | The lights receive |
+| ------ | ------------------ | ------------------ |
+| `stream` | Layers: Luau effects that paint pixels | One `SegmentStream` per light that has segments, and a color on the beat for a bulb (see [Player](#player)) |
+| `cues` | Cues: a state, a scene of the device or a drawing, at a time | The native commands of the cue, and no stream |
+
+The user never mixes the two in one scene. A light can take a stream or
+commands, not both at once: a native command stops a stream. A bulb of a
+`stream` scene takes colors: the `razer` channel rendered nothing on the bulb
+that was probed (`devices/H6008.yaml`).
+
 ```json
 {
   "version": 1,
@@ -195,14 +207,20 @@ track: it gives `duration`, and plays in silence for that duration.
 
 | Key | Meaning | Default |
 | --- | ------- | ------- |
+| `mode` | `stream` or `cues`. A write that changes the mode of a scene that exists fails | `stream` |
 | `duration` | Seconds, 1 to 86400. A scene with no track must give it. A scene of a track must not: the track gives it | |
 | `offset_ms` | Moves the lights later (+) or earlier (-) against the sound | `0` |
-| `master` | `gain`, `gamma`, and the per-pixel low-pass: `attack` and `release`, time constants in seconds | as above |
-| `bulbs` | `lead`: the player sends a bulb its color this many seconds before each beat, 0 to 1. A bulb fades to a new color on its own, so the fade lands on the beat. The best value depends on the model | `{ "lead": 0.25 }` |
+| `master` | `gain`, `gamma`, and the per-pixel low-pass: `attack` and `release`, time constants in seconds. `stream` only | as above |
+| `bulbs` | `lead`: the player sends a bulb its color this many seconds before each beat, 0 to 1. A bulb fades to a new color on its own, so the fade lands on the beat. The best value depends on the model. `stream` only | `{ "lead": 0.25 }` |
 | `palettes` | A timeline: from `from`, the palette crosses to `stops` in `fade` seconds | `["#ff2a6d", "#7b2cff", "#05d9e8"]` |
 | `cycle` | Device ids that an effect walks, for example the origin of a ripple | every light of the room |
-| `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100, 100 by default), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`). Without `zones`, a light streams every pixel. When the device file measured a clean rate under 20 Hz for that count, it streams the largest measured count that keeps 20 Hz | |
-| `rows` | The rows of the timeline, in order. A row has no effect on the render | one row per layer |
+| `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100, 100 by default), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`). Without `zones`, a light streams every pixel. When the device file measured a clean rate under 20 Hz for that count, it streams the largest measured count that keeps 20 Hz. In `cues` mode, `lights.<id>` takes `lead` alone (see [Cue](#cue)) | |
+| `rows` | The rows of the timeline, in order. A row has no effect on the render | one row per layer or cue, one row per light of the room in a `cues` scene |
+| `layers` | The layers. A `cues` scene must give none | `[]` |
+| `cues` | The cues. A `stream` scene must give none | `[]` |
+
+`palettes`, `cycle`, `master` and `bulbs` are for the effects: a `cues`
+scene must not give them.
 
 ### Layer
 
@@ -227,9 +245,75 @@ A layer that names a light that is not in the room paints nothing. A layer
 whose effect is not imported is shown in the timeline with a warning, and
 renders nothing.
 
+### Cue
+
+A cue sets some values on some lights at a time `at`. A value holds until a
+later cue changes it on the same light. A cue has no end and no fade: a
+fade is what the firmware does on its own.
+
+```json
+{
+  "version": 1,
+  "name": "evening",
+  "room": "living-room",
+  "mode": "cues",
+  "duration": 120,
+  "lights": { "1C:8B:C4:A2:C0:46:64:6E": { "lead": 0.1 } },
+  "rows": [{ "id": "1C:8B:C4:A2:C0:46:64:6E", "label": "lamp" }],
+  "cues": [
+    { "id": "c1", "row": "1C:8B:C4:A2:C0:46:64:6E", "at": 0, "only": ["1C:8B:C4:A2:C0:46:64:6E"],
+      "set": { "power": true, "brightness": 60, "color": "#ff8800" } },
+    { "id": "c2", "row": "1C:8B:C4:A2:C0:46:64:6E", "at": 12.5, "only": ["1C:8B:C4:A2:C0:46:64:6E"],
+      "set": { "scene": "Aurora", "hue": 30 } }
+  ]
+}
+```
+
+Studio writes one row per light of the room, with the device id as the row
+id, and one light in the `only` of each cue. The format also takes a cue
+with several lights in `only`, or with no `only`: Studio splits it into one
+cue per light when it opens the scene.
+
+| Key | Meaning | Default |
+| --- | ------- | ------- |
+| `id` | Unique in the scene | |
+| `row` | The row id | |
+| `at` | Seconds, from 0 to the duration | |
+| `only` | Device ids that the cue sets | every light of the room |
+| `label` | A name that the timeline shows | none |
+| `set` | The values. The keys and the values are those of `POST /api/apply`, without `ids` and `music`: `power`, `brightness`, `color`, `color_temp`, `segment`, `gradient`, `scene` with `hue`, `draw` | |
+
+`set` must give one value at least. The check refuses a value that a light
+of `only` does not support, as `POST /api/apply` does. A light that is not in
+the room makes the check fail.
+
+The values fall in four groups. A cue replaces the group that it sets, on
+each light of `only`, and keeps the other groups:
+
+| Group | Keys |
+| ----- | ---- |
+| Power | `power` |
+| Brightness | `brightness` |
+| Look | `color`, `color_temp`, `segment`, `scene` with `hue`, `draw`. One of them at most in a cue |
+| Gradient | `gradient` |
+
+The state of a light at `t` is, for each group, the value of the last cue at
+or before `t` that sets that group on that light. A group that no cue has
+set yet keeps the value of the light before `play`.
+
+`lights.<id>.lead` sends each cue of that light this many seconds before
+`at`, 0 to 1. It covers the latency of a model, and only a measurement
+gives its value.
+
+The preview paints the state at `t`: `power` off is black, `brightness`
+scales the color, `color` fills the light, `color_temp` is the RGB of the
+kelvin, `segment` and `draw` paint their zones, and `scene` paints the
+grey. The preview of
+a scene of the device is an estimate: the firmware plays the animation.
+
 ### Render
 
-For each frame at time `t`, the `stage` module:
+For each frame of a `stream` scene at time `t`, the `stage` module:
 
 1. Computes the envelope of each layer from `from`, `to`, `fade` and
    `opacity`, then applies `mod` and `duck`.
@@ -481,9 +565,9 @@ bodies, the answers and the errors.
 | `DELETE /library/tracks/{track}` | Moves the folder to the trash of the system |
 | `GET /library/tracks/{track}/scenes/{scene}` | The scene |
 | `PUT /library/tracks/{track}/scenes/{scene}` | Writes a scene that exists, after a check. When the player holds that scene, it renders the new one from now |
-| `POST /library/tracks/{track}/scenes` | Creates a scene from a scene or `{ "name", "room" }`, or copies one with `{ "from": "<scene id>" }` |
+| `POST /library/tracks/{track}/scenes` | Creates a scene from a scene or `{ "name", "room", "mode" }`, or copies one with `{ "from": "<scene id>" }`. `mode` is `stream` by default |
 | `DELETE /library/tracks/{track}/scenes/{scene}` | Moves the scene to the trash |
-| `GET`, `PUT`, `DELETE /library/scenes/{scene}`, `POST /library/scenes` | The same, for a scene with no track. A new scene gives `{ "name", "room", "duration" }` |
+| `GET`, `PUT`, `DELETE /library/scenes/{scene}`, `POST /library/scenes` | The same, for a scene with no track. A new scene gives `{ "name", "room", "duration", "mode" }` |
 | `POST /library/effects` | Body: the text of the `.luau` script. Checks the manifest. `?replace=true` replaces a module with the same id |
 | `GET /library/effects/{module}` | The `.luau` script, to export it |
 | `DELETE /library/effects/{module}` | Moves the module to the trash |
@@ -554,6 +638,34 @@ a track with no beat.
 A light that fails to open its stream shows as a fault, and the other lights
 go ahead. A stream that fails during the playback stops for that light only.
 
+### A `cues` scene
+
+The clock and the commands of the player are the same. The lights receive
+commands over `lan` alone, as the streams do, and the player opens no
+stream.
+
+1. `load`: reads the track and the scene, and builds the pixels of the room
+   for the preview. It creates no effect.
+2. `play` with the lights on: reads the state of each light, then applies the
+   state at `t` (see [Cue](#cue)) to each light, holds the lead-in of 1 s,
+   then starts the audio.
+3. Each tick sends each cue whose `at` minus the `lead` of its light the
+   clock has passed since the last tick, in the order of `at`. A cue sends
+   one command per light, through `POST /api/apply` logic. The preview
+   paints the state at `t`.
+4. `seek`, and `PUT /player/scene` while it plays: applies the state at the
+   new `t` to each light, with no replay of the cues before it.
+5. `pause` sends nothing more. `stop` puts each light back in the state that
+   it had before `play`. A light that showed a drawing or a scene of the
+   device gets a native color command, because the device keeps playing what
+   it stored: the color that it reported before `play`, or white when it
+   reported none.
+
+Every light of the room in `rooms.json` receives its cues, with or without a
+position in the layout. The preview paints the placed lights only. A light
+that does not enable `lan` shows in the preview and receives nothing. A command that fails shows as a fault for that light, and the other
+lights go ahead.
+
 Studio, the Library and the Stage page, and the mobile view, send the same
 commands. The audio plays on the computer that runs the server.
 
@@ -573,7 +685,9 @@ and Play, Pause and Stop.
 
 `/stage` lists the stages, the scenes and the effect modules. Its + button
 imports files, or creates a scene for a room, with a track or with no
-music for a duration. The menu of a
+music for a duration. The dialog asks for the mode: commands and scenes
+(`cues`) or real-time effects (`stream`). A scene card shows its mode. The
+menu of a
 scene card renames, duplicates or deletes the scene. The menu of a room
 card renames the room. Each room has two pages:
 
@@ -598,5 +712,19 @@ card renames the room. Each room has two pages:
   button are in the title row. Only Save writes the file, and the page
   asks before it goes with changes that are not saved. When the page goes,
   or the tab closes, the scene stops.
+
+  In a `cues` scene, the rows are the lights of the room, and a row holds
+  cues in place of clips. A row cannot be added, renamed or moved. A cue
+  shows as a block from its `at` to the next cue of the row, with a swatch
+  of its look. Two cues of a row stay 0.1 s apart at least: drag moves a cue
+  between its neighbors, and an add on a time that a cue holds does nothing.
+  When the file gives two cues of a light at one time, Studio keeps the last
+  one. A click on the empty part of a row adds a cue at that time and
+  selects it. Copy and paste moves a cue to another light, and the paste
+  drops the values that the light does not support. The inspector of a cue
+  gives `at`, the light, and the controls of Home for the values of `set`:
+  power, brightness, color, white, segments, gradient, the scenes of the
+  device with their hue turn, and the drawing. A control shows only when the
+  light supports it.
 
 Stage needs a desktop screen. A phone can play a scene.

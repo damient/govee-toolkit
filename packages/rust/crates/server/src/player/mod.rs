@@ -13,6 +13,10 @@ use tokio::task::JoinHandle;
 use crate::events::Events;
 
 mod audio;
+mod commands;
+mod cues;
+#[cfg(test)]
+mod cues_tests;
 #[cfg(feature = "audio")]
 mod decode;
 mod edit;

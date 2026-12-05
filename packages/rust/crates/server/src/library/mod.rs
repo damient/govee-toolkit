@@ -17,6 +17,7 @@ use crate::refuse;
 use crate::stage::{EffectHost, EffectModule, Modules, Scene, Track};
 use crate::work::{Folder, discard, is_id};
 
+mod cues;
 pub(crate) mod effects;
 pub(crate) mod scenes;
 pub(crate) mod tracks;
@@ -41,6 +42,7 @@ pub(crate) struct Library {
     /// Called after a write of a scene that exists, so that the player
     /// renders the new file when it holds that scene.
     on_save: OnceLock<OnSave>,
+    rooms: Arc<crate::rooms::Store>,
 }
 
 /// Takes the track (`None` for a scene with no track), the scene id and the
@@ -144,9 +146,10 @@ fn not_found(error: io::Error, what: &'static str) -> Failure {
 }
 
 impl Library {
-    pub(crate) fn new(folder: Arc<Folder>) -> Self {
+    pub(crate) fn new(folder: Arc<Folder>, rooms: Arc<crate::rooms::Store>) -> Self {
         Self {
             folder,
+            rooms,
             writer: Mutex::new(()),
             host: EffectHost::default(),
             loaded: Mutex::new(BTreeMap::new()),
@@ -306,8 +309,9 @@ impl Library {
             .into_iter()
             .map(|scene| match self.scene(place, &scene) {
                 Ok(s) if *place == Place::Free => json!({ "id": scene, "name": s.name,
-                    "room": s.room, "duration": s.duration, "error": null }),
-                Ok(s) => json!({ "id": scene, "name": s.name, "room": s.room, "error": null }),
+                    "room": s.room, "mode": s.mode, "duration": s.duration, "error": null }),
+                Ok(s) => json!({ "id": scene, "name": s.name, "room": s.room, "mode": s.mode,
+                    "error": null }),
                 Err(error) => json!({ "id": scene, "name": null, "room": null,
                     "error": error.message() }),
             })

@@ -22,7 +22,7 @@ fn render(body: &str) -> (Vec<u8>, Vec<(FaultKind, String)>) {
         layers: vec![layer],
         ..common::scene()
     };
-    scene.master.attack = 0.0;
+    scene.master.get_or_insert_default().attack = 0.0;
     scene.lights.clear();
     let mut engine = Engine::new(scene, &common::room(), common::music(), &modules);
     let rgb = engine.render(1.0).rgb().to_vec();
