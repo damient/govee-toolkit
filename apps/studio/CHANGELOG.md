@@ -10,14 +10,15 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 ### Added
 
 - The panel of a light has a Music tab: the effects of its model, by name,
-  in the language of Studio, or numbered when the model has no list. A
-  sensitivity slider goes with every effect. The effect that plays shows its
-  controls: the color picker of the Color tab, with a round "auto" button
-  that lets the light pick the colors, and "Dynamic" or "Soft". An effect
-  of the chunked transfer shows its own controls instead (a number of keys,
-  a direction, a gradient and others) and a list of 1 to 8 colors. A press
-  on a color opens the picker in a bubble under it.
-  An effect with a color control of its own, such as a background color,
+  in the language of Studio, or numbered when the model has no list. The
+  effect that plays shows its controls at the bottom of the panel, in view
+  however long the list of effects: the sensitivity, then the colors, then
+  the rest. A frame effect gets the color picker of the Color tab, with a
+  round "auto" button that lets the light pick the colors, and "Dynamic" or
+  "Soft". An effect of the chunked transfer shows its own controls instead
+  (a number of keys, a direction, a gradient and others) and a list of 1 to
+  8 colors. A press on a color opens the picker in a bubble under it. An
+  effect with a color control of its own, such as a background color,
   shows that control and no list. Each effect keeps its settings while the
   panel is open.
 - The panel of a light marks one thing at a time: a color, the white, a
@@ -173,6 +174,15 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The panel of a light opens as a drawer on the right, as the panel of
+  Live: the page stays in view, a click outside closes it, and the card of
+  its light takes a light orange border. The power button stays on the
+  card, out of the head of the panel.
+- A slider of the panel shows its label on the left and the slider on the
+  right half of the row.
+- The bookmark button in the head of the panel saves the look as a preset.
+  It asks for the name in a bubble. Its icon, a bookmark with a plus, also
+  marks the button of Home that saves the lights as a scene.
 - A light card of Setup marks the selection with its border alone. The
   status dot is larger, the online dot takes the green of Home, and the
   offline dot is lighter.

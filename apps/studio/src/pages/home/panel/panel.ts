@@ -1,11 +1,10 @@
 import "./panel.css";
-import { type Change, type Status, apply, applyOne } from "../../../core/control.ts";
+import { type Change, type Status, applyOne } from "../../../core/control.ts";
 import { type Memory, type ZonesPart, memory, zonesPart } from "./zones.ts";
-import { lightFault } from "../../../components/fault/fault.ts";
 import { t } from "../../../core/i18n.ts";
 import { BASE, ColorPart, DRAW_BASE, WHITE, startColor as start } from "./color.ts";
 import { head } from "./head.ts";
-import { type HomeCard, powerButton } from "../card.ts";
+import type { HomeCard } from "../card.ts";
 import { latest } from "../../../core/latest.ts";
 import { BRUSH, PALETTE } from "../../../components/icon/icon.ts";
 import { type Tab, type Tabs, tabs } from "./tabs.ts";
@@ -35,14 +34,12 @@ class LightPanel {
   private readonly levels: Slider[] = [];
   private readonly presets: PresetsUi | null;
   private bar: Tabs | null = null;
+  /** What the preset button saves, by tab. */
+  private readonly looks: { color?: () => Look; draw?: () => Look } = {};
   /** `true`: the zones are the LEDs of `Change.draw`, else the zones of `Change.segment`. */
   private readonly leds: boolean;
   /** The color of a LED that Studio did not paint, for a drawing that sends every LED. */
   private readonly base: string;
-  /** Shows the state of the power button. `power` sets it. */
-  private showPower: (lit: boolean) => void = () => {
-    // The button does not exist before `show`.
-  };
   private readonly run = async (change: Change): Promise<void> => {
     await this.change(change);
     this.took(change);
@@ -55,8 +52,6 @@ class LightPanel {
   );
 
   private readonly card: HomeCard;
-  /** The state of the power switch when the panel opens. */
-  private readonly on: boolean;
 
   constructor(card: HomeCard, state: Status) {
     this.card = card;
@@ -105,7 +100,6 @@ class LightPanel {
     this.bar = tabs(panes, tabOf(this.shown), t("panel.tabs"));
     if (this.presets) this.presets.view.tabs = this.bar;
     this.controls.append(this.bar.node);
-    this.on = state.on === true;
   }
 
   /** Every tab has one, and a move shows on the others. */
@@ -144,10 +138,12 @@ class LightPanel {
         },
       });
       const look = (): Look => (white !== null && part.color() === WHITE ? { kelvin: white.kelvin() } : { color: part.color() });
-      solid.append(part.node, this.adder(look));
+      solid.append(part.node);
+      this.looks.color = look;
       if (this.presets) Object.assign(this.presets.view, { color: part, white });
     } else if (white !== null) {
-      solid.append(white.row, this.adder(() => ({ kelvin: white.kelvin() })));
+      solid.append(white.row);
+      this.looks.color = () => ({ kelvin: white.kelvin() });
       if (this.presets) this.presets.view.white = white;
     }
     const dim = solid.childElementCount > 0 ? this.level(state) : null;
@@ -168,8 +164,7 @@ class LightPanel {
     pane.append(this.brush.node, this.zones.node);
     if (!this.leds && state.features.gradient) pane.append(this.gradient(this.kept).row);
     const kept = this.kept;
-    const cells = (): { cells: string[] } => ({ cells: kept.colors.map((hex) => hex ?? this.base) });
-    pane.append(this.adder(cells));
+    this.looks.draw = () => ({ cells: kept.colors.map((hex) => hex ?? this.base) });
     const label = t(this.leds ? "panel.tab.draw" : "panel.tab.zones");
     return { id: "draw", icon: BRUSH, label, node: pane };
   }
@@ -177,17 +172,18 @@ class LightPanel {
   show(): void {
     const panel = sheet({
       head: head(this.card),
-      end: [this.power(this.on)],
+      end: [this.presets?.button(this.looks, () => this.bar?.current()) ?? []].flat(),
       label: this.card.name,
+      modal: false,
+      closed: () => {
+        this.card.node.classList.remove("open");
+      },
     });
+    this.card.node.classList.add("open");
     panel.body.append(this.controls);
     loadPresets().catch((failure: unknown) => {
       this.fail(failure);
     });
-  }
-
-  private adder(look: () => Look): HTMLElement {
-    return this.presets?.adder(look) ?? element("span", "");
   }
 
   private readonly fail = (failure: unknown): void => {
@@ -247,31 +243,7 @@ class LightPanel {
   private async change(change: Change): Promise<void> {
     const wake = this.card.on() === false;
     await applyOne(this.id, wake ? { ...change, power: true } : change);
-    if (!wake) return;
-    this.card.powered({ id: this.id, ok: true, error: null }, true);
-    this.showPower(true);
-  }
-
-  /** The power button of the head, as the one of the card. */
-  private power(on: boolean): HTMLButtonElement {
-    const { button, set } = powerButton(this.card.name, (wanted) =>
-      apply([this.id], { power: wanted }).then(
-        ([answer]) => {
-          if (!answer) return;
-          this.card.powered(answer, wanted);
-          if (answer.ok) {
-            this.card.clear();
-            set(wanted);
-          } else this.fail(lightFault(answer.error));
-        },
-        (failure: unknown) => {
-          this.fail(failure);
-        },
-      ),
-    );
-    this.showPower = set;
-    set(on);
-    return button;
+    if (wake) this.card.powered({ id: this.id, ok: true, error: null }, true);
   }
 
   private gradient(kept: Memory): Switch {

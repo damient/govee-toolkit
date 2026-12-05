@@ -3,7 +3,7 @@ import { loading } from "../../components/loading/loading.ts";
 import { POWER } from "./card.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { BOOKMARK, REFRESH, icon } from "../../components/icon/icon.ts";
+import { BOOKMARK_ADD, REFRESH, icon } from "../../components/icon/icon.ts";
 import { brightness, search, toolButton } from "./tools.ts";
 import { element } from "../../core/dom.ts";
 
@@ -104,7 +104,7 @@ function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
 }
 
 function saveButton(save: () => void): HTMLButtonElement {
-  const button = toolButton(BOOKMARK, t("scene.save.open"));
+  const button = toolButton(BOOKMARK_ADD, t("scene.save.open"));
   button.addEventListener("click", save);
   return button;
 }

@@ -5,6 +5,8 @@ export const ARROW = "M5 12h14M13 18l6-6M13 6l6 6";
 export const BACK = "M15 6l-6 6 6 6";
 export const CHECK = "M5 12l5 5L20 7";
 export const BOOKMARK = "M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z";
+/** A bookmark with a plus at its top left corner. */
+export const BOOKMARK_ADD = "M14 5h3a1 1 0 0 1 1 1v15l-6-4-6 4v-7M6 1v8M2 5h8";
 export const BRUSH = "M10 14l8.3-8.3a2 2 0 0 1 2.8 2.8L12.8 16.8M10 14a3.5 3.5 0 0 0-3.5 3.5c0 1.4-1 2.5-2.5 2.5h5a4 4 0 0 0 3.8-3.2";
 export const EDIT = "M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4";
 export const PALETTE = "M12 21a9 9 0 1 1 9-9c0 1.7-1.3 3-3 3h-2.2a1.8 1.8 0 0 0-1.3 3A1.8 1.8 0 0 1 12 21zM7.5 12h.01M9.5 7.5h.01M14.5 7.5h.01";

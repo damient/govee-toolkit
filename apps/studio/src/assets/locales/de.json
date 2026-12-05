@@ -205,7 +205,6 @@
   "panel.music.remove": "Diese Farbe entfernen",
   "panel.preset.add": "Preset hinzufügen",
   "panel.preset.default": "Preset #{n}",
-  "panel.preset.title": "Preset benennen",
   "panel.preset.name": "Name des Presets",
   "panel.preset.save": "Speichern",
   "panel.preset.update": "Preset aktualisieren",

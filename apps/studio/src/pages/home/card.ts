@@ -35,7 +35,7 @@ export interface PowerButton {
 }
 
 /** The button stays disabled until `press` settles. */
-export function powerButton(name: string, press: (wanted: boolean) => Promise<void>, spinner = false): PowerButton {
+function powerButton(name: string, press: (wanted: boolean) => Promise<void>, spinner = false): PowerButton {
   const button = element("button", "home-power");
   button.type = "button";
   button.append(icon(POWER));

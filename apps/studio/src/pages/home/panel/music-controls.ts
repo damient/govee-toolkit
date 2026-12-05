@@ -8,6 +8,7 @@ import {
 import { BASE, ColorPart, WHITE } from "./color.ts";
 import { CLOSE, PLUS, SPARKLES, icon } from "../../../components/icon/icon.ts";
 import { slider, switchRow } from "./fields.ts";
+import { dismiss } from "./dismiss.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
@@ -111,7 +112,7 @@ export function frameControls(
         resend();
       }),
     );
-  if (controls.color) rows.push(autoColor(state, resend, failed));
+  if (controls.color) rows.unshift(autoColor(state, resend, failed));
   return rows;
 }
 
@@ -180,26 +181,6 @@ function removable(button: HTMLButtonElement, remove: () => void): HTMLElement {
   cross.addEventListener("click", remove);
   wrap.append(button, cross);
   return wrap;
-}
-
-/** A press outside `field` and Esc call `close` while `open` holds. Esc then leaves the panel open. */
-function dismiss(field: HTMLElement, open: () => boolean, close: () => void): void {
-  const watch = (event: Event): void => {
-    if (!field.isConnected) {
-      document.removeEventListener("pointerdown", watch, true);
-      document.removeEventListener("keydown", watch, true);
-      return;
-    }
-    if (!open()) return;
-    if (event instanceof KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-    } else if (event.target instanceof Node && field.contains(event.target)) return;
-    close();
-  };
-  document.addEventListener("pointerdown", watch, true);
-  document.addEventListener("keydown", watch, true);
 }
 
 /** The field of the color list: the chips, and under them the bubble that holds `picker`. */
@@ -271,15 +252,18 @@ function colorList(
   return field;
 }
 
+const rgb = (param: MusicParam): boolean => param.kind === "rgb";
+
 export function transferControls(
   controls: TransferControls,
   state: EffectState,
   resend: () => void,
   failed: (failure: unknown) => void,
 ): HTMLElement[] {
-  const rows = controls.params.map((param) => paramRow(param, state, resend, failed));
-  // An effect with a color control of its own shows that control alone, and sends the default list.
-  if (!controls.params.some((param) => param.kind === "rgb"))
-    rows.push(colorList(controls.colors.range, state, resend, failed));
+  // The colors come first. An effect with a color control of its own shows that control alone, and sends the default list.
+  const colored = [...controls.params.filter(rgb), ...controls.params.filter((param) => !rgb(param))];
+  const rows = colored.map((param) => paramRow(param, state, resend, failed));
+  if (!controls.params.some(rgb))
+    rows.unshift(colorList(controls.colors.range, state, resend, failed));
   return rows;
 }

@@ -41,7 +41,7 @@ export function slider(
   level: number | null,
   change: (level: number) => void,
 ): Slider {
-  const row = element("label", "panel-field");
+  const row = element("label", text === null ? "panel-field" : "panel-slider");
   const track = element("span", "home-swatch panel-track");
   const input = range("home-level range-bar", name);
   input.min = String(low);

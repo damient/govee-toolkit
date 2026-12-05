@@ -1,13 +1,11 @@
 import { type Preset, addPreset, deletePreset, updatePreset } from "../../../core/presets.ts";
 import { type Look, type PresetLight, playPreset } from "./presets.ts";
-import { BOOKMARK, icon } from "../../../components/icon/icon.ts";
-import { askName, confirmDelete } from "./preset-form.ts";
-import { t } from "../../../core/i18n.ts";
+import { type PresetButton, presetButton } from "./preset-button.ts";
+import { confirmDelete, defaultName } from "./preset-form.ts";
 import type { Change } from "../../../core/control.ts";
 import { type ColorPart, type White, WHITE } from "./color.ts";
 import type { Slider } from "./fields.ts";
 import type { Tab, Tabs } from "./tabs.ts";
-import { element } from "../../../core/dom.ts";
 import { presetsTab } from "./preset-list.ts";
 
 
@@ -27,7 +25,7 @@ export class PresetsUi {
   private readonly fail: (failure: unknown) => void;
   private readonly brightness: () => number | null;
   private editing: Preset | null = null;
-  private readonly refreshers: (() => void)[] = [];
+  private head: PresetButton | null = null;
 
   /** `brightness` answers in percent. */
   constructor(
@@ -60,48 +58,38 @@ export class PresetsUi {
     );
   }
 
-  /** The buttons save `look` and the brightness. */
-  adder(look: () => Look): HTMLElement {
-    const wrap = element("div", "panel-preset-actions");
-    const save = element("button", "button xs");
-    save.type = "button";
-    const cancel = element("button", "button xs", t("modal.cancel"));
-    cancel.type = "button";
-    const refresh = (): void => {
-      save.replaceChildren(icon(BOOKMARK), t(this.editing === null ? "panel.preset.add" : "panel.preset.update"));
-      cancel.hidden = this.editing === null;
-    };
-    save.addEventListener("click", () => {
-      this.save(look());
+  /**
+   * The button of the head, or `null` with no look. It saves the drawing from the Draw tab, the color from the other
+   * tabs, and the brightness.
+   */
+  button(looks: { color?: () => Look; draw?: () => Look }, tab: () => string | undefined): HTMLElement | null {
+    const { color, draw } = looks;
+    const fallback = color ?? draw;
+    if (fallback === undefined) return null;
+    const look = (): Look => (tab() === "draw" && draw ? draw() : fallback());
+    this.head = presetButton({
+      start: () => ({ name: this.editing?.name ?? defaultName(), editing: this.editing !== null }),
+      save: (name) => {
+        this.save(look(), name);
+      },
+      cancel: () => {
+        this.editing = null;
+      },
     });
-    cancel.addEventListener("click", () => {
-      this.stop();
-    });
-    this.refreshers.push(refresh);
-    refresh();
-    wrap.append(save, cancel);
-    return wrap;
+    return this.head.node;
   }
 
-  private save(look: Look): void {
+  private save(look: Look, name: string): void {
     const editing = this.editing;
     const level = this.brightness();
     const dim = level === null ? {} : { brightness: Math.round(level) };
     // A drawing belongs to the model that shows it.
     const sku = look.cells === undefined ? (editing?.sku ?? this.light.sku) : this.light.sku;
-    askName(editing?.name ?? null)
-      .then(async (name) => {
-        if (name === null) return;
-        const preset = { name, sku, ...look, ...dim };
-        if (editing === null) await addPreset(preset);
-        else {
-          await updatePreset(editing.id, preset);
-          this.stop();
-        }
-      })
-      .catch((failure: unknown) => {
-        this.fail(failure);
-      });
+    const preset = { name, sku, ...look, ...dim };
+    this.editing = null;
+    (editing === null ? addPreset(preset) : updatePreset(editing.id, preset)).catch((failure: unknown) => {
+      this.fail(failure);
+    });
   }
 
   private edit(preset: Preset): void {
@@ -116,12 +104,7 @@ export class PresetsUi {
     const { brightness } = preset;
     if (brightness !== undefined) for (const level of levels) level.set(brightness);
     this.editing = preset;
-    for (const refresh of this.refreshers) refresh();
-  }
-
-  private stop(): void {
-    this.editing = null;
-    for (const refresh of this.refreshers) refresh();
+    this.head?.open(preset.name, true);
   }
 
   private remove(preset: Preset): void {
@@ -129,7 +112,7 @@ export class PresetsUi {
       .then(async (yes) => {
         if (!yes) return;
         await deletePreset(preset.id);
-        if (this.editing?.id === preset.id) this.stop();
+        if (this.editing?.id === preset.id) this.editing = null;
       })
       .catch((failure: unknown) => {
         this.fail(failure);

@@ -44,14 +44,24 @@ function change(effect: MusicEffect, state: EffectState, sensitivity: number | n
   return music;
 }
 
+function sensitivityRow(music: MusicFeatures, level: number | null, set: (value: number) => void): HTMLElement | null {
+  if (music.sensitivity === null) return null;
+  const name = t("panel.music.sensitivity");
+  return slider(name, name, music.sensitivity, level, set).row;
+}
+
 interface Pane {
   node: HTMLElement;
   /** Shows the controls of `effect`, and hides the pane for `undefined`. A second call for the same effect keeps them. */
   draw(effect: MusicEffect | undefined): void;
 }
 
-/** The controls of the effect that plays. A control picked with no effect would send nothing. */
+/**
+ * The controls of the effect that plays, under `lead`. A control picked with no effect would send nothing. The pane
+ * sticks to the bottom of the panel, so a long list of effects leaves it in view.
+ */
 function pane(
+  lead: HTMLElement | null,
   stateOf: (effect: MusicEffect) => EffectState,
   resend: () => void,
   failed: (failure: unknown) => void,
@@ -65,6 +75,7 @@ function pane(
     const spec = effect.controls;
     const state = stateOf(effect);
     node.replaceChildren(
+      ...(lead === null ? [] : [lead]),
       ...(spec.kind === "frame"
         ? frameControls(spec, state, resend, failed)
         : transferControls(spec, state, resend, failed)),
@@ -103,23 +114,17 @@ export function musicTab(
   const resend = (): void => {
     if (now !== null) play(now);
   };
-  const controls = pane(stateOf, resend, failed);
+  const controls = pane(sensitivityRow(music, sensitivity, (value) => {
+    sensitivity = value;
+    resend();
+  }), stateOf, resend, failed);
   const press = (): void => {
     for (const button of grid.querySelectorAll<HTMLButtonElement>(".panel-music"))
       button.setAttribute("aria-pressed", String(button.dataset["code"] === String(now)));
     controls.draw(effectOf(now));
   };
   grid.append(...music.effects.map((effect, place) => effectButton(effect, place, play)));
-  node.append(grid);
-  if (music.sensitivity !== null) {
-    const name = t("panel.music.sensitivity");
-    const level = slider(name, name, music.sensitivity, sensitivity, (value) => {
-      sensitivity = value;
-      resend();
-    });
-    node.append(level.row);
-  }
-  node.append(controls.node);
+  node.append(grid, controls.node);
   press();
   const show = (shown: Shown | null): void => {
     now = shown?.kind === "music" ? shown.code : null;
