@@ -8,6 +8,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `GET /api/devices/{id}/scenes` gives `tones` for a scene that has color
+  choices: `{hue, colors}`, with up to 5 `"#rrggbb"`. `POST /api/apply`
+  takes `hue` with `scene`, and refuses `hue` with no `scene` with 400.
 - `GET /api/scan/ble/added` lists the lights of `config.yaml` that a `ble`
   scan hears, as `{id, endpoint, identify}`, to give them a new network.
 - `GET /api/scan/lan/{id}` answers `{reachable}` when the light answers a

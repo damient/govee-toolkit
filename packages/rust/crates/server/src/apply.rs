@@ -97,6 +97,9 @@ pub(crate) struct Apply {
     gradient: Option<bool>,
     /// A name or a code of the cached scene library of each model.
     scene: Option<String>,
+    /// With `scene`, the turn of its colors in degrees: a `hue` of its
+    /// `tones`.
+    hue: Option<u16>,
     /// One color per LED of the `draw` entry, sent after the other changes.
     draw: Option<Vec<Hex>>,
     music: Option<MusicChange>,
@@ -115,7 +118,10 @@ impl Apply {
             )),
             None => verbs.extend(self.gradient.map(Verb::Gradient)),
         }
-        verbs.extend(self.scene.map(Verb::Scene));
+        verbs.extend(self.scene.map(|scene| match self.hue {
+            Some(hue) if hue != 0 => Verb::SceneHue(scene, hue),
+            _ => Verb::Scene(scene),
+        }));
         verbs.extend(self.music.map(|music| music.verb()));
         verbs
     }
@@ -142,6 +148,9 @@ pub(crate) async fn apply(
     }
     if body.segment.as_ref().is_some_and(Zones::is_empty) {
         return refuse(StatusCode::BAD_REQUEST, "`segment` names no zone");
+    }
+    if body.hue.is_some() && body.scene.is_none() {
+        return refuse(StatusCode::BAD_REQUEST, "`hue` needs a `scene`");
     }
     let ids: Vec<DeviceId> = body.ids.iter().map(DeviceId::new).collect();
     if body.draw.as_ref().is_some_and(Vec::is_empty) {

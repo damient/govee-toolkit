@@ -9,7 +9,8 @@ use axum::extract::{Path, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
-use govee_toolkit::{DeviceId, Scene, Supported, scenes};
+use govee_toolkit::codec::Device;
+use govee_toolkit::{DeviceId, Mode, Scene, Supported, scene_tones, scenes};
 use serde_json::{Value, json};
 
 use crate::devices::{MODE, Sdk};
@@ -87,18 +88,32 @@ async fn library(fetches: &Arc<Fetches>, sku: &str) -> Vec<Scene> {
     held
 }
 
-fn entry(scene: &Scene) -> Value {
-    json!({ "name": scene.name, "category": scene.category, "code": scene.code })
+fn hex([r, g, b]: [u8; 3]) -> String {
+    format!("#{r:02x}{g:02x}{b:02x}")
 }
 
-/// The model of the light `id` and what it supports on [`MODE`].
-async fn resolve(sdk: &Sdk, id: &str) -> govee_toolkit::Result<(String, Supported)> {
+/// `tones` is left out for a scene that has no color choice.
+fn entry(device: &Device, mode: Mode, scene: &Scene) -> Value {
+    let mut entry = json!({ "name": scene.name, "category": scene.category, "code": scene.code });
+    let tones: Vec<Value> = scene_tones(device, mode, scene)
+        .iter()
+        .map(|tone| json!({ "hue": tone.hue, "colors": tone.colors.iter().copied().map(hex).collect::<Vec<_>>() }))
+        .collect();
+    if let (false, Some(fields)) = (tones.is_empty(), entry.as_object_mut()) {
+        fields.insert("tones".to_owned(), Value::Array(tones));
+    }
+    entry
+}
+
+/// The model of the light `id`, its device file, and what it supports on
+/// [`MODE`].
+async fn resolve(sdk: &Sdk, id: &str) -> govee_toolkit::Result<(String, Device, Supported)> {
     let govee = sdk.get().await?;
     let handle = govee.device(&DeviceId::new(id), Some(MODE))?;
     handle.ensure_known().await?;
     let call = handle.resolve()?;
     let supported = Supported::of(call.spec(), call.mode());
-    Ok((call.sku().to_owned(), supported))
+    Ok((call.sku().to_owned(), call.spec().clone(), supported))
 }
 
 /// The scenes of the library that the light plays on [`MODE`], in the order
@@ -108,7 +123,7 @@ pub(crate) async fn list(
     Extension(fetches): Extension<Arc<Fetches>>,
     Path(id): Path<String>,
 ) -> Response {
-    let (sku, supported) = match resolve(&sdk, &id).await {
+    let (sku, device, supported) = match resolve(&sdk, &id).await {
         Ok(found) => found,
         Err(error) => return failed(&error),
     };
@@ -119,7 +134,7 @@ pub(crate) async fn list(
         .await
         .iter()
         .filter(|scene| supported.plays(scene))
-        .map(entry)
+        .map(|scene| entry(&device, MODE, scene))
         .collect();
     Json(json!({ "scenes": scenes })).into_response()
 }
@@ -145,7 +160,7 @@ pub(crate) async fn icon(
     Path((id, code)): Path<(String, u16)>,
 ) -> Response {
     let sku = match resolve(&sdk, &id).await {
-        Ok((sku, _)) => sku,
+        Ok((sku, ..)) => sku,
         Err(error) => return failed(&error),
     };
     let url = tokio::task::spawn_blocking(move || scenes::icon_url(&sku, code))
