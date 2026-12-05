@@ -1,4 +1,5 @@
 import { type Status, isStrings, readStatus } from "./control.ts";
+import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
 
 /** What `POST /api/apply` changed on the lights in `ids`. A key that is missing did not change. */
@@ -11,12 +12,16 @@ export interface Applied {
   colorTemp?: number;
   /** One `#RRGGBB` per LED, or `null` when a solid change replaced the drawing. */
   drawing?: string[] | null;
+  /** The code of a scene, or `null` when a drawing or a solid change replaced the scene. */
+  scene?: string | null;
+  /** The code of a music effect, or `null` when another change replaced it. */
+  music?: number | null;
 }
 
 /** A write that changed the data of `what`. `all` asks for a full read. */
 export interface Changed {
   kind: "changed";
-  what: "devices" | "rooms" | "presets" | "all";
+  what: "devices" | "rooms" | "presets" | "basic-scenes" | "live" | "stages" | "library" | "all";
 }
 
 export interface Read {
@@ -25,24 +30,38 @@ export interface Read {
   state: Status;
 }
 
-export type ServerEvent = Applied | Changed | Read;
+/** A change of state of the player: load, play, pause, stop, seek, output, a fault, the end of the track. */
+export interface PlayerEvent {
+  kind: "player";
+  state: Player;
+}
 
-const AREAS: readonly string[] = ["devices", "rooms", "presets", "all"] satisfies Changed["what"][];
+export type ServerEvent = Applied | Changed | Read | PlayerEvent;
+
+const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "live", "stages", "library", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
 
 function applied(body: object): Applied | null {
   const field = (key: string): unknown => Reflect.get(body, key);
   const ids = field("ids");
   if (!isStrings(ids)) return null;
-  const [power, brightness, color, colorTemp, drawing] = ["power", "brightness", "color", "color_temp", "drawing"].map(
-    (key) => field(key),
-  );
+  const [power, brightness, color, colorTemp, drawing, scene, music] = [
+    "power",
+    "brightness",
+    "color",
+    "color_temp",
+    "drawing",
+    "scene",
+    "music",
+  ].map((key) => field(key));
   const event: Applied = { kind: "applied", ids };
   if (typeof power === "boolean") event.power = power;
   if (typeof brightness === "number") event.brightness = brightness;
   if (typeof color === "string") event.color = color;
   if (typeof colorTemp === "number") event.colorTemp = colorTemp;
   if (drawing === null || isStrings(drawing)) event.drawing = drawing;
+  if (scene === null || typeof scene === "string") event.scene = scene;
+  if (music === null || typeof music === "number") event.music = music;
   return event;
 }
 
@@ -61,6 +80,10 @@ function parse(data: string): ServerEvent | null {
   if (field("kind") === "status") {
     const [id, state] = [field("id"), readStatus(body)];
     return typeof id === "string" && state !== null ? { kind: "status", id, state } : null;
+  }
+  if (field("kind") === "player") {
+    const state = readPlayer(body);
+    return state === null ? null : { kind: "player", state };
   }
   const what = field("what");
   return field("kind") === "changed" && isArea(what) ? { kind: "changed", what } : null;

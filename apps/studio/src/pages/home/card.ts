@@ -14,6 +14,8 @@ import { statusMark } from "../../components/light/mark.ts";
 import { white } from "../../components/light/white.ts";
 import { clamp } from "../../core/math.ts";
 import { range as rangeInput } from "../../components/range/range.ts";
+import { bands, iconGradient } from "./swatch.ts";
+import { sceneIcon } from "../../core/light-scenes.ts";
 
 export const POWER = "M7 6a7.75 7.75 0 1 0 10 0M12 4v8";
 /** What a click on a card leaves to the element itself. */
@@ -26,19 +28,6 @@ function shown(state: Status): string | null {
   return hex === "000000" ? null : `#${hex}`;
 }
 
-/** One hard band per LED, in LED order. Neighbors of one color share a band. */
-function bands(colors: string[]): string {
-  const step = 100 / colors.length;
-  const stops: string[] = [];
-  let from = 0;
-  colors.forEach((color, cell) => {
-    if (colors[cell + 1] === color) return;
-    const to = (cell + 1) * step;
-    stops.push(`${color} ${from.toFixed(2)}% ${to.toFixed(2)}%`);
-    from = to;
-  });
-  return `linear-gradient(90deg, ${stops.join(", ")})`;
-}
 
 export interface PowerButton {
   button: HTMLButtonElement;
@@ -46,7 +35,7 @@ export interface PowerButton {
 }
 
 /** The button stays disabled until `press` settles. */
-export function powerButton(name: string, press: (wanted: boolean) => Promise<void>, spinner = false): PowerButton {
+function powerButton(name: string, press: (wanted: boolean) => Promise<void>, spinner = false): PowerButton {
   const button = element("button", "home-power");
   button.type = "button";
   button.append(icon(POWER));
@@ -76,6 +65,8 @@ export interface CardEvents {
   open(card: HomeCard): void;
   /** The user turned the light on, from the card or from its panel. */
   turnedOn(): void;
+  /** Cancels the reads of the light when the page closes. */
+  signal: AbortSignal;
 }
 
 /** The card asks the light for its state when it is made. */
@@ -168,7 +159,7 @@ export class HomeCard {
   /** Never rejects. With `share`, the other pages get the state that the light answers. */
   read(share = false): Promise<void> {
     this.slot.replaceChildren(statusMark(t("light.checking"), loading({ size: "s" })));
-    return status(this.found.id, share).then(
+    return status(this.found.id, share, this.events.signal).then(
       (answer) => {
         this.settle(answer);
       },
@@ -236,6 +227,8 @@ export class HomeCard {
         range: null,
         features: NONE,
         drawing: null,
+        scene: null,
+        music: null,
         ...this.state,
         on: wanted,
       };
@@ -267,6 +260,15 @@ export class HomeCard {
     this.dismiss = null;
   }
 
+  /** The colors of the icon of `scene`, once they load. A failed load keeps the color. */
+  private sceneSwatch(scene: string | null): void {
+    const url = scene === null ? null : sceneIcon(this.found.id, scene);
+    if (url === null) return;
+    void iconGradient(url).then((paint) => {
+      if (paint !== null && this.state?.scene === scene && this.drawing === null) this.swatch.style.background = paint;
+    });
+  }
+
   private draw(): void {
     const state = this.state;
     this.node.classList.toggle("offline", state === null);
@@ -274,6 +276,7 @@ export class HomeCard {
     const lit = state?.on === true;
     const solid = state === null ? null : shown(state);
     this.swatch.style.background = lit && this.drawing !== null ? bands(this.drawing) : (solid ?? "");
+    if (lit && this.drawing === null) this.sceneSwatch(state?.scene ?? null);
     this.level.hidden = (state?.range ?? null) === null;
     const reach = t(state === null ? "light.offline" : "home.light.online");
     this.dot.classList.toggle("online", state !== null);

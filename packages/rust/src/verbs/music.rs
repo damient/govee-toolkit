@@ -5,10 +5,15 @@
 //! command that ends music and stays where it was, so a color, a temperature
 //! or the power ends it.
 
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
+use crate::codec::music::Music as Library;
 use crate::codec::{ArgRole, Args, Role};
 use crate::device::DeviceHandle;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::event::Served;
+use crate::verbs::Supported;
 
 /// What to play, in the terms the device file declares.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,7 +65,98 @@ impl Music {
     }
 }
 
+/// The controls of an effect of `devices/music/`, for
+/// [`DeviceHandle::music_with`]. Empty takes the defaults of the effect.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MusicControls {
+    /// The color list of a transfer. Empty sends the list of the library.
+    pub colors: Vec<[u8; 3]>,
+    /// By key of `devices/music/controls.yaml`. A control left out takes its
+    /// default.
+    pub values: BTreeMap<String, i64>,
+}
+
+impl MusicControls {
+    fn is_empty(&self) -> bool {
+        self.colors.is_empty() && self.values.is_empty()
+    }
+}
+
+/// The embedded library, read once.
+///
+/// # Errors
+///
+/// As for [`Library::embedded`].
+fn library() -> Result<&'static Library> {
+    static LIBRARY: OnceLock<Library> = OnceLock::new();
+    if let Some(library) = LIBRARY.get() {
+        return Ok(library);
+    }
+    let library = Library::embedded()?;
+    Ok(LIBRARY.get_or_init(|| library))
+}
+
 impl DeviceHandle<'_> {
+    /// Play `music.effect` as the phone controller does. An effect that
+    /// `devices/music/` gives a transfer goes out over [`Role::MusicTransfer`]
+    /// with `controls`, and `music.soft` and `music.color` do not apply. Any
+    /// other effect goes out as [`DeviceHandle::music`], and takes no
+    /// controls.
+    ///
+    /// Serves [`Role::MusicTransfer`].
+    ///
+    /// # Errors
+    ///
+    /// As for [`DeviceHandle::music`]. For a transfer: as for
+    /// [`DeviceHandle::power`] on `role: music_transfer`, and
+    /// [`crate::codec::Error::MusicParam`] for a control the effect does not
+    /// take, a value out of its bounds, a color list out of its bounds, or a
+    /// device file with no `draw` entry to give the LED count. Controls on an
+    /// effect with no transfer fail the same way.
+    pub async fn music_with(&self, music: &Music, controls: &MusicControls) -> Result<Served> {
+        let call = self.resolve()?;
+        let library = library()?;
+        let found = library.entry(call.sku(), music.effect);
+        let Some((key, transfer)) = found.and_then(|entry| {
+            let transfer = entry.transfer.as_ref()?;
+            Some((entry.effect.as_str(), transfer))
+        }) else {
+            if !controls.is_empty() {
+                let effect =
+                    found.map_or_else(|| music.effect.to_string(), |entry| entry.effect.clone());
+                return Err(param(&effect, "the effect takes no controls".to_owned()));
+            }
+            return self.music(music).await;
+        };
+        let entry = self.role_entry(Role::MusicTransfer)?;
+        let leds = Supported::of(entry.device(), entry.mode())
+            .draw
+            .and_then(|cells| i64::try_from(cells).ok());
+        let tail = transfer.tail(key, &library.controls, leds, &controls.values)?;
+        let colors = if controls.colors.is_empty() {
+            transfer.colors.default.clone()
+        } else {
+            controls.colors.clone()
+        };
+        let [fewest, most] = transfer.colors.range;
+        if !(fewest..=most).contains(&colors.len()) {
+            return Err(param(
+                key,
+                format!("{} colors, outside {fewest}..={most}", colors.len()),
+            ));
+        }
+        let count = i64::try_from(colors.len()).unwrap_or(i64::MAX);
+        let mut args = Args::new()
+            .int(entry.arg(ArgRole::Effect)?, music.effect)
+            .int(entry.arg(ArgRole::ColorCount)?, count)
+            .bytes(entry.arg(ArgRole::EffectParams)?, tail);
+        args = args.rgb(entry.arg(ArgRole::Colors)?, colors);
+        if let Some(name) = entry.marked(ArgRole::Sensitivity) {
+            args = args.int(name, music.sensitivity);
+        }
+        entry.send(&args).await
+    }
+
     /// Play a music effect.
     ///
     /// An identifier the entry accepts is not one the device renders: firmware
@@ -95,4 +191,11 @@ impl DeviceHandle<'_> {
 
         entry.send(&args).await
     }
+}
+
+fn param(effect: &str, reason: String) -> Error {
+    Error::Codec(crate::codec::Error::MusicParam {
+        effect: effect.to_owned(),
+        reason,
+    })
 }

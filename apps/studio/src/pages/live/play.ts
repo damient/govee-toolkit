@@ -1,0 +1,84 @@
+// Play a pad, and tell the pad that the player holds.
+
+import { activeScene, basicScenes, clearActiveScene, pressBasicScene } from "../../core/basic-scenes.ts";
+import { type Player, pause, play, playTrack, readState } from "../../core/library.ts";
+import { load, transport } from "../../core/stage.ts";
+import { notifyPlayer, playerState, refreshPlayer } from "../../shell/player.ts";
+import { type Catalog, lightName } from "./items.ts";
+import type { Pad } from "../../core/live.ts";
+import { faultToast } from "../../components/toast/toast.ts";
+import { lightFault } from "../../components/fault/fault.ts";
+import { pressTrack } from "../library/active.ts";
+
+/** The player holds the Stage scene of `pad`. */
+const holdsStage = (player: Player, pad: Pad): boolean =>
+  player.state !== "empty" && player.scene === pad.scene && (player.track ?? null) === (pad.track ?? null);
+
+/** The player holds the track of `pad` alone, or under a scene with no track, and no basic scene claims it. */
+function holdsTrack(player: Player, pad: Pad): boolean {
+  const claimed = basicScenes().find((scene) => scene.id === activeScene())?.track === pad.track;
+  const alone = player.track === pad.track && player.scene === null;
+  return player.state !== "empty" && (alone || player.under === pad.track) && !claimed;
+}
+
+/** A scene with no track, which a track can play under. */
+const silent = (player: Player): boolean => player.state !== "empty" && player.scene !== null && player.track === null;
+
+/** Play the track of `pad`. Under a scene with no track, the track joins the scene. A second press pauses, or resumes. */
+async function pressTrackPad(pad: Pad): Promise<Player> {
+  const now = await readState();
+  const track = pad.track ?? "";
+  if (!silent(now) || activeScene() !== null) return pressTrack(track);
+  if (now.under === track && now.state !== "stopped") return now.state === "playing" ? pause() : play();
+  return playTrack(track, false, true);
+}
+
+/** `active` when the pad is what plays. `playing` or `paused` when the player holds its audio. */
+export function padState(pad: Pad): { active: boolean; playing: boolean; paused: boolean } {
+  const player = playerState();
+  const scene = basicScenes().find((item) => item.id === pad.scene);
+  let active = false;
+  let held = false;
+  if (pad.kind === "basic") {
+    active = activeScene() === pad.scene;
+    held = active && player !== null && scene?.track !== undefined && player.track === scene.track && player.scene === null;
+  } else if (player !== null && player.state !== "stopped") {
+    // A stopped player still holds its scene or its track, but plays nothing: the pad is not active.
+    active = pad.kind === "stage" ? activeScene() === null && holdsStage(player, pad) : holdsTrack(player, pad);
+    held = active;
+  }
+  return { active, playing: held && player?.state === "playing", paused: held && player?.state === "paused" };
+}
+
+/** Load the Stage scene of `pad` and play it. A second press pauses it, or resumes it. */
+async function pressStage(pad: Pad): Promise<void> {
+  const now = await readState();
+  if (activeScene() === null && holdsStage(now, pad) && now.state !== "stopped") {
+    notifyPlayer(now.state === "playing" ? await pause() : await play());
+    return;
+  }
+  clearActiveScene();
+  // A scene with no track goes over a track that plays alone.
+  await load(pad.track ?? null, pad.scene ?? "", true);
+  await transport("play");
+  refreshPlayer();
+}
+
+/** Play `pad`. A failure shows in a toast named `name`. */
+export async function pressPad(pad: Pad, catalog: Catalog, name: string): Promise<void> {
+  try {
+    if (pad.kind === "track") {
+      notifyPlayer(await pressTrackPad(pad));
+    } else if (pad.kind === "stage") {
+      await pressStage(pad);
+    } else {
+      const scene = catalog.basic.find((item) => item.id === pad.scene);
+      if (scene === undefined) return;
+      const { player, failed } = await pressBasicScene(scene);
+      notifyPlayer(player);
+      for (const outcome of failed) faultToast(lightFault(outcome.error), lightName(catalog, outcome.id));
+    }
+  } catch (failure) {
+    faultToast(failure, name);
+  }
+}

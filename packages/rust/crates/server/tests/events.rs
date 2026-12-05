@@ -1,6 +1,6 @@
 //! `GET /api/events`, read in process.
 
-#![allow(clippy::unwrap_used)]
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use axum::Router;
 use axum::body::Body;
@@ -55,4 +55,29 @@ async fn a_write_that_changes_the_state_reaches_every_reader() {
         next_event(&mut body).await,
         json!({ "v": 1, "kind": "changed", "what": "rooms", "client": "tab-1" })
     );
+}
+
+#[tokio::test]
+async fn a_change_of_the_player_reaches_every_reader() {
+    let app = router(&Options {
+        web: Web::None,
+        storage: None,
+        ..Options::default()
+    })
+    .unwrap();
+    let stream = app
+        .clone()
+        .oneshot(Request::get("/api/events").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let mut body = stream.into_body();
+    let request = Request::put("/api/player/output")
+        .header("content-type", "application/json")
+        .body(Body::from(r#"{"lights":false}"#))
+        .unwrap();
+    assert_eq!(app.oneshot(request).await.unwrap().status(), StatusCode::OK);
+    let event = next_event(&mut body).await;
+    assert_eq!(event["kind"], "player");
+    assert_eq!(event["state"], "empty");
+    assert_eq!(event["output"], json!({ "lights": false, "audio": true }));
 }

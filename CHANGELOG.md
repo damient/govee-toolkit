@@ -26,12 +26,77 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### 2026-12-05
+
+#### Added
+
+- `devices/families/scene-drawing.yaml`: the `scene_drawing` entry of
+  H6022, shared, with `hue`, `role: scene_hue`, which turns the colors of a
+  type 5 scene around the hue circle, as the color choices of the phone
+  controller do. H6022 includes it. The turn is NOT verified on a unit.
+- `devices/families/scene-rgbic.yaml`: `scene` takes `hue`, `role:
+  scene_hue`, which turns the colors of a scene of type 1 or 2. The turn is
+  NOT verified on a unit.
+- `devices/music/effects.yaml`: 152 music effects, each with its names in
+  English, French, German, Spanish and Italian.
+- `devices/music/tables.yaml`: 40 effect lists of the phone controller, for
+  123 models, with the value of the `effect` argument of each effect. NOT
+  verified on a unit.
+- `devices/music/controls.yaml`: the controls of the music effects, with
+  their labels in the five languages.
+- `devices/music/tables.yaml`: an entry of a table can say how the phone
+  controller drives the effect for that group of models. `frame:` gives the
+  fields of the single frame that it offers, and `transfer:` the color list,
+  the controls and the bytes of the chunked transfer, as formulas of the LED
+  count. Table `h6102-1` gives it for its 11 effects. The tails of effects 50
+  and 51 give the bytes that `H61A0` rendered over `ble`.
+- `devices/music/tables.yaml`: table `h6022-1`, the 8 effects of `H6022`
+  with their transfer, read from the module of the phone controller 7.6.20
+  that serves the H6020 family. NOT verified on a unit.
+- `devices/families/music-transfer.yaml`: `music_effect`, the chunked music
+  transfer, with `role: music_transfer`, over `ble` and over `lan` in
+  `ptReal`. `H61A0` and `H6022` include it. NOT verified on `lan`, and NOT
+  verified on `H6022`.
+
+### 2026-12-04
+
+#### Added
+
+- `H6022`: `scene_drawing` plays the scenes of type 5 of the library, a
+  stored drawing, over `lan` and `ble`. Exercised by eye over `lan`.
+- `H6022`, `H6008` and `H61A0`: `verified:` records the `aa 14` read, the
+  Wi-Fi function list, the join report after provisioning and the LAN
+  Control frames that got no answer over `ble`. The captures are under
+  `tests/fixtures/ble-captures/`.
+- `devices/schema.yaml`: the roles `wifi_mac`, `wifi_joined`, `lan_control`
+  and `lan_control_state`, and the argument roles `mac` and `join_status`.
+  A listing model takes an optional `category`.
+- `ble-wifi-mac` family: `read_wifi_mac` reads the Wi-Fi MAC with `aa 14`.
+- `H6008` and `H6022` take `ble-wifi-mac`: `aa 14` answered the Wi-Fi MAC on
+  both units.
+- `devices/listed/govee-lan.yaml` and `govee-lan-dimmable.yaml` declare a
+  `ble` mode, `unknown`, with `ble-wifi-mac` and `ble-wifi-provision`. Nobody
+  probed a listed model over `ble`. The vectors come from the layout. Each
+  model carries the category of Govee's LAN list.
+- `H61A0`: `read_wifi_mac` takes `role: wifi_mac`.
+- `H6022`: `verified:` records that `color` over `lan` ends a scene, and
+  that a `color` right behind `colortemp` was dropped.
+- `H61A0`: `color` over `ble` sends `33 05 15 01` with every segment in the
+  mask. The vector comes from the layout.
+- `devices/schema.yaml`: an entry with `role: wifi_joined` can declare a
+  `reply:` with no `frame:`, for a report that the device sends unasked.
+- `H6022`: `wifi_joined` reads `EE 11 <status>`, which the unit sent unasked
+  after a transfer, then dropped the link.
+
 ### 2026-11-30
 
 #### Added
 
 - `devices/listed/govee-lan.yaml` takes `H1312` and `R1312`, two ceiling
   fans with lights that Govee's LAN list adds.
+- A model of a listing carries the `category` of its source.
+  `devices/listed/govee-lan.yaml` takes it from Govee's LAN list, and
+  `catalog.json` gives it to each listed model.
 
 ### 2026-11-28
 

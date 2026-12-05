@@ -1,0 +1,20 @@
+/* A fixed position, so that no box clips the bubble. */
+.popover {
+  position: fixed; z-index: 20; width: min(380px, calc(100vw - 16px)); padding: 20px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); color: var(--text);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 35%);
+}
+/* Points at the anchor. */
+.popover::before {
+  content: ""; position: absolute; top: -7px; left: calc(var(--arrow, 24px) - 6px); width: 12px; height: 12px;
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--panel-2); transform: rotate(45deg);
+}
+.popover.above::before { top: auto; bottom: -7px; transform: rotate(225deg); }
+.popover h2 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+.popover p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.popover .buttons { justify-content: flex-end; }
+
+/* Phone: the bubble takes the width of the screen. */
+@media (max-width: 700px) {
+  .popover { width: calc(100vw - 16px); }
+}

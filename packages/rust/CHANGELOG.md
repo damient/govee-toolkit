@@ -1,11 +1,95 @@
 # Changelog
 
 Changes to `govee-toolkit`, the crate published to crates.io from
-`packages/rust`. `govee-toolkit-sim` and `xtask` are workspace crates with
-`publish = false`, and the same entries cover them. `govee-toolkit-cli`
-releases apart and keeps
-[its own changelog](crates/cli/CHANGELOG.md). The policy is
+`packages/rust`. `govee-toolkit-sim` and `xtask` are
+workspace crates with `publish = false`, and the same entries cover them.
+`govee-toolkit-cli` releases apart, and keeps its own changelog:
+[cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
+
+## [Unreleased]
+
+### Added
+
+- `DeviceHandle::scene_hue()`, `Devices::scene_hue()` and `Verb::SceneHue`:
+  play a scene with its colors turned around the hue circle.
+  `scene_tones()` and `Tone` give the 12 color choices of the phone
+  controller for a scene, each with its palette of up to 5 colors.
+- `ArgRole::SceneHue`, the frame fields `${param,hue:drawing}` and
+  `${param,hue,scene_type:scene}`, and `codec::tone`: the palette of scene
+  parameters in each `Layout` (a drawing of `docs/protocol/ble.md` 6.3, and
+  library types 1 and 2), and the parameters with their colors turned.
+  `Command::scene_palette(param, scene_type)` gives the palette of a scene on
+  an entry that turns it.
+- `codec::music::Music` reads `devices/music/`: the names of each music
+  effect by language, and the effect list of each group of models.
+  `Music::table` gives the one table that names a model.
+- `Supported::music` and `MusicSupport`: the bounds of the effect and of the
+  sensitivity of the `music` entry, and whether it takes a color and `soft`.
+- `DeviceHandle::music_with()` and `Devices::music_with()`, with
+  `MusicControls`, and `Verb::MusicWith`: play an effect with the controls of
+  `devices/music/`. An effect with a `transfer:` goes out over
+  `role: music_transfer`, with its color list and the tail that the library
+  works out. Any other effect goes out as `music()`.
+- `Role::MusicTransfer`, with `ArgRole::ColorCount` and
+  `ArgRole::EffectParams`.
+- `Supported::music_transfer` and `MusicTransferSupport`: the bounds of the
+  entry, and the LED count that the formulas read.
+- `codec::music` reads `devices/music/controls.yaml` into `Music::controls`,
+  and `Entry::frame` and `Entry::transfer`, per table. `Transfer::resolve`
+  works out the bounds of each control for a LED count, and
+  `Transfer::tail` the bytes. `Music::entry` gives the entry of a code for a
+  model. `Formula` is the formula language of `devices/music/tables.yaml`.
+- `codec::Error::MusicParam`, code `music_param`, for a control the effect
+  does not take, a value out of its bounds and a formula that gives no byte.
+- `codec::Error::MusicTable`, code `music_table`, for a table of
+  `devices/music/` that does not hold together.
+- `Supported::scene`, `Supported::scene_builtin` and `Supported::plays`:
+  which scenes of the library `DeviceHandle::scene` accepts on a mode.
+- `scenes::fetched_at`: when the cached library of a model was written.
+- `scenes::icon_url`, `scenes::cached_icon`, `scenes::fetch_icon` and
+  `scenes::image_type`: the icon of a scene, kept in `scenes/icons/` of the cache.
+- A device file can give `role: scene` to several entries whose
+  `scene_type` ranges do not overlap. `DeviceHandle::scene` sends the match.
+- `${name:tail}` in a frame layout: the bytes of `name` after the first one.
+- `ListedModel::category` and `Device::category`: the product category that
+  a listing gives a model, for example `LED Bulbs`. `None` for a device file.
+- `DeviceHandle::wifi_mac()` reads the Wi-Fi MAC over `ble`. The identity
+  that the device reports over `lan` ends with it on some models only.
+- `DeviceHandle::join_wifi()` runs `provision_wifi()`, waits up to
+  `JOIN_TIMEOUT` (60 s) for the join report, then turns LAN Control on. It
+  returns a `WifiSetup` with `Joined` (`yes`, `no`, `unknown`) and
+  `LanControl` (`on`, `not_declared`).
+- `DeviceHandle::lan_control_on()` reads whether LAN Control is on.
+- `Role::WifiMac`, `Role::WifiJoined`, `Role::LanControl` and
+  `Role::LanControlState`, with `ArgRole::Mac` and `ArgRole::JoinStatus`.
+- `Transport::read_within()`: a read with a timeout of its own. `ble`
+  overrides it. Another mode waits its own timeout.
+- `Govee::endpoints()`: the devices that the transport of a mode knows, each
+  with the endpoint that last reached it.
+- `ble::Transport::advertised()`: the name that a device last advertised.
+- `Catalog::category()`: the category that a listing gives a model.
+- `Transport::listen()`: waits for a notification that the device sends
+  unasked, and sends nothing. `ble` implements it.
+- An entry with `role: wifi_joined` can declare a `reply:` with no `frame:`:
+  `join_wifi()` listens for that report.
+- `govee-toolkit-sim`: `BleDevice::report()` notifies a frame unasked.
+
+### Fixed
+
+- `color()` fills an argument with `role: zones` with every zone, as
+  `white()` does. A `color` entry that takes a zone mask failed before.
+- `Devices::apply` waits `DeviceHandle::command_gap` between two verbs. A
+  device dropped the third command of a power, brightness and color sent
+  with no wait, and the light kept its old color with no error.
+- `lan::COMMAND_GAP` is 50 ms, up from 5 ms. An H6022 lost the third
+  command in 3 attempts of 6 at 5 ms, and none in 10 at 50 ms. An `apply`
+  of three verbs takes about 100 ms more.
+- `ble`: a chunked transfer that reads an acknowledgement waits the chunk gap
+  (300 ms) between two frames, as a transfer that reads nothing does. The
+  frames went out back to back.
+- `provision_wifi()` returns the outcome of the transfer when the release of
+  the Wi-Fi module fails. A device that joins drops the link by itself.
 
 ## [1.19.1] — 2026-11-29
 

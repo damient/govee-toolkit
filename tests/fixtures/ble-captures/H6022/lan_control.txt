@@ -1,0 +1,21 @@
+# H6022: LAN Control over ble, probed and NOT found. docs/protocol/ble.md 7.
+# Captured 2026-12-04, ble soft version 1.00.14, wifi soft version 1.06.24.
+# The frames are the plaintext, sent over the encoded link of ble.md 9. The
+# same link answered `aa 14` and `ab 03` in the same session.
+#
+# The short frames take the layout that the phone controller sends over its
+# cloud channel: `ea 01` reads the switch, `e3 01 <0|1>` sets it. Each is
+# also sent padded to 20 bytes, and wrapped under proType 33 or AA.
+# Reads. No answer to any within 1 s.
+> ea 01 eb
+> ea 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 eb
+> aa ea 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 40
+> aa ea 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41
+# Writes, with LAN Control off in the phone controller and the lamp absent
+# from a lan scan. No answer within 1 s, and the lamp stayed absent from a lan
+# scan and a lan status request 5 s after each write, and in a lan scan
+# about 40 s after the last one.
+> e3 01 01 e3
+> e3 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 e3
+> 33 e3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 d1
+> 33 e3 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 d0

@@ -4,6 +4,13 @@
   "mode": "ble",
   "vectors": [
     {
+      "name": "read the Wi-Fi MAC",
+      "command": "read_wifi_mac",
+      "args": {},
+      "frames_hex": ["aa140000000000000000000000000000000000be"],
+      "source": "docs/protocol/ble.md 3: exercised on the unit, see the verified notes"
+    },
+    {
       "name": "power on",
       "command": "power",
       "args": {
@@ -230,6 +237,17 @@
         "330504080000000000000000000000000000003a"
       ],
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout"
+    },
+    {
+      "name": "a type 1 scene turned by 120 degrees, its colors in the layout of type 1",
+      "command": "scene",
+      "args": { "code": 108, "param": [3, 1, 9, 9, 9, 0, 0, 2, 255, 0, 0, 0, 0, 255], "scene_type": 1, "hue": 120 },
+      "frames_hex": [
+        "a300010201030109090900000200ff00ff0000a8",
+        "a3ff00000000000000000000000000000000005c",
+        "3305046c0000000000000000000000000000005e"
+      ],
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
       "name": "a type 1 scene of 20 bytes, code 107",

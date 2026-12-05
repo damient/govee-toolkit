@@ -8,9 +8,10 @@ use super::fields::{
     zones_arg,
 };
 use super::groups::groups;
+use super::turned::turned;
 use super::{Frame, RepeatItem, Token};
 use crate::codec::args::{ArgValue, Args};
-use crate::codec::error::Result;
+use crate::codec::error::{Error, Result};
 
 impl Frame {
     /// Emit the bytes.
@@ -20,14 +21,13 @@ impl Frame {
     ///
     /// # Errors
     ///
-    /// [`Error::MissingArg`](crate::codec::Error::MissingArg),
-    /// [`Error::ArgType`](crate::codec::Error::ArgType) or
-    /// [`Error::FrameWidth`](crate::codec::Error::FrameWidth) if a value is
-    /// absent, of the wrong shape, or too wide for its field;
-    /// [`Error::FieldTooLong`](crate::codec::Error::FieldTooLong) for a string
-    /// its length prefix cannot count or a zone its mask cannot carry, and
-    /// [`Error::FrameOverflow`](crate::codec::Error::FrameOverflow) for a frame
-    /// already past the size `<pad:…>` declares.
+    /// [`Error::MissingArg`], [`Error::ArgType`] or [`Error::FrameWidth`] if
+    /// a value is absent, of the wrong shape, or too wide for its field;
+    /// [`Error::ArgSyntax`] for a `tail` of no bytes, and for turned scene
+    /// parameters that break the layout of their colors;
+    /// [`Error::FieldTooLong`] for a string its length prefix cannot count or
+    /// a zone its mask cannot carry, and [`Error::FrameOverflow`] for a frame
+    /// already past the size `<pad:...>` declares.
     pub fn build(&self, command: &str, args: &Args) -> Result<Vec<u8>> {
         let mut out: Vec<u8> = Vec::with_capacity(self.size_hint(args));
         let mut len_pos: Option<usize> = None;
@@ -76,8 +76,18 @@ impl Frame {
                     name,
                     *width,
                 )?),
-                Token::Bytes { name } => {
-                    out.extend_from_slice(bytes_arg(command, args, name)?);
+                Token::Bytes { name, skip } => {
+                    let bytes = bytes_arg(command, args, name)?;
+                    let kept = bytes.get(*skip..).ok_or_else(|| Error::ArgSyntax {
+                        command: command.to_owned(),
+                        arg: name.clone(),
+                        expected: format!("more than {skip} bytes"),
+                        got: format!("{} bytes", bytes.len()),
+                    })?;
+                    out.extend_from_slice(kept);
+                }
+                Token::Turned { param, hue, layout } => {
+                    out.extend(turned(command, args, (param, hue), layout)?);
                 }
                 Token::Pad(size) => pad(&mut out, command, *size, checksum.is_some())?,
                 Token::Span { width, little } => {
@@ -149,7 +159,11 @@ impl Frame {
                     Some(ArgValue::Text(text)) => prefix + text.len(),
                     _ => *prefix,
                 },
-                Token::Bytes { name } => match args.get(name) {
+                Token::Bytes { name, skip } => match args.get(name) {
+                    Some(ArgValue::Bytes(bytes)) => bytes.len().saturating_sub(*skip),
+                    _ => 0,
+                },
+                Token::Turned { param, .. } => match args.get(param) {
                     Some(ArgValue::Bytes(bytes)) => bytes.len(),
                     _ => 0,
                 },

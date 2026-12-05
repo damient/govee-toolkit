@@ -18,7 +18,10 @@ name = "govee-server"
 path = "src/main.rs"
 
 [features]
-default = ["lan", "ble", "cloud"]
+default = ["lan", "ble", "cloud", "audio"]
+# The audio output of the player. Without it, the player keeps the time on a
+# silent clock. On Linux it needs the ALSA headers.
+audio = ["dep:rodio"]
 lan = ["govee-toolkit/lan"]
 ble = ["govee-toolkit/ble"]
 cloud = ["govee-toolkit/cloud"]
@@ -27,21 +30,38 @@ cloud = ["govee-toolkit/cloud"]
 axum = { version = "0.8", default-features = false, features = [
   "http1",
   "json",
+  "multipart",
+  "query",
   "tokio",
+  "ws",
 ] }
 clap = { version = "4", features = ["derive"] }
+dirs = "6"
 futures-util = { version = "0.3", default-features = false }
 govee-toolkit = { path = "../..", version = "1.19", default-features = false }
 mime_guess = "2"
+# The decoders are `symphonia` (MPL-2.0): mp3, wav, flac, ogg and m4a.
+rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "wav", "flac", "vorbis", "mp4"], optional = true }
+mlua = { version = "0.12", features = ["luau", "send", "serialize"] }
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 serde_norway = "0.9"
-tokio = { workspace = true, features = ["rt-multi-thread", "signal"] }
+thiserror = "2"
+tokio = { workspace = true, features = ["fs", "io-util", "rt-multi-thread", "signal"] }
+tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["fs"] }
+trash = "5"
 
 [dev-dependencies]
+async-trait = "0.1"
+# Path-only, so `cargo publish` drops it: the setup tests run on its radio.
+govee-toolkit-sim = { path = "../sim" }
 http-body-util = "0.1"
+# `start_paused`: the setup tests run the waits off the clock.
+tokio = { workspace = true, features = ["test-util"] }
+tokio-tungstenite = "0.29"
 tower = { version = "0.5", features = ["util"] }
+uuid = "1"
 
 [lints]
 workspace = true

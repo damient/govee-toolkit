@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use crate::codec::catalog::Device;
 use crate::codec::{ArgBound, ArgRole, Mode, Role};
+use crate::scenes::Scene;
 
 /// What the role verbs of [`DeviceHandle`](crate::DeviceHandle) accept on one
 /// mode. A verb at `false` or `None` fails with
@@ -10,6 +11,8 @@ use crate::codec::{ArgBound, ArgRole, Mode, Role};
 /// refuse a value.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[non_exhaustive]
+// One field per role of the device file.
+#[allow(clippy::struct_excessive_bools)]
 pub struct Supported {
     /// `power` has an entry.
     pub power: bool,
@@ -28,6 +31,44 @@ pub struct Supported {
     /// `[columns, rows]` from `measurements.segment_grid`, where it holds
     /// [`Supported::draw`] cells. `None` for a strip.
     pub grid: Option<[usize; 2]>,
+    /// The ranges of the scene type, one per entry of `scene`. Empty without
+    /// an entry.
+    pub scene: Vec<[i64; 2]>,
+    /// `scene_builtin` has an entry.
+    pub scene_builtin: bool,
+    /// `None` without a `music` entry.
+    pub music: Option<MusicSupport>,
+    /// `None` without a `music_transfer` entry.
+    pub music_transfer: Option<MusicTransferSupport>,
+}
+
+/// The arguments of the `music` entry of [`Supported::music`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
+pub struct MusicSupport {
+    /// The bounds of the effect identifier. `None` where the mode refuses an
+    /// identifier it does not know.
+    pub effect: Option<[i64; 2]>,
+    /// The bounds of the sensitivity. `None` without the argument.
+    pub sensitivity: Option<[i64; 2]>,
+    /// The entry takes a color to impose.
+    pub color: bool,
+    /// The entry takes the choice between on the beat and in fades.
+    pub soft: bool,
+}
+
+/// The arguments of the `music_transfer` entry of
+/// [`Supported::music_transfer`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
+pub struct MusicTransferSupport {
+    /// The bounds of the effect identifier, as for [`MusicSupport::effect`].
+    pub effect: Option<[i64; 2]>,
+    /// The bounds of the sensitivity. `None` without the argument.
+    pub sensitivity: Option<[i64; 2]>,
+    /// The LED count that the formulas of `devices/music/` read:
+    /// [`Supported::draw`]. `None` without a `draw` entry.
+    pub leds: Option<usize>,
 }
 
 /// The zones of [`Supported::segments`].
@@ -66,7 +107,38 @@ impl Supported {
             gradient: has(Role::SegmentGradient),
             draw,
             grid: draw.and_then(|cells| grid(device, cells)),
+            scene: device
+                .entries_for(mode, Role::Scene)
+                .filter_map(|(_, command)| command.range_of(ArgRole::SceneType))
+                .collect(),
+            scene_builtin: has(Role::SceneBuiltin),
+            music: device
+                .entry_for(mode, Role::Music)
+                .map(|(_, command)| MusicSupport {
+                    effect: range(device, mode, Role::Music, ArgRole::Effect),
+                    sensitivity: range(device, mode, Role::Music, ArgRole::Sensitivity),
+                    color: command.arg_for(ArgRole::ColorMode).is_some(),
+                    soft: command.arg_for(ArgRole::Soft).is_some(),
+                }),
+            music_transfer: has(Role::MusicTransfer).then(|| MusicTransferSupport {
+                effect: range(device, mode, Role::MusicTransfer, ArgRole::Effect),
+                sensitivity: range(device, mode, Role::MusicTransfer, ArgRole::Sensitivity),
+                leds: draw,
+            }),
         }
+    }
+
+    /// [`DeviceHandle::scene`](crate::DeviceHandle::scene) accepts `scene`:
+    /// a stored scene needs `scene_builtin`, another one a `scene` entry whose
+    /// range of the scene type holds its type.
+    #[must_use]
+    pub fn plays(&self, scene: &Scene) -> bool {
+        if scene.param.is_empty() {
+            return self.scene_builtin;
+        }
+        self.scene
+            .iter()
+            .any(|&[low, high]| (low..=high).contains(&scene.scene_type))
     }
 }
 
@@ -111,5 +183,23 @@ mod tests {
             );
         }
         assert!(lights > 0);
+    }
+
+    #[test]
+    fn plays_a_stored_scene_and_the_types_of_the_range() {
+        let catalog = Catalog::embedded().unwrap();
+        let device = catalog.devices().find(|d| d.sku == "H6022").unwrap();
+        let supported = Supported::of(device, Mode::Lan);
+        let scene = |scene_type, param: &[u8]| Scene {
+            name: "Test".to_owned(),
+            category: "Test".to_owned(),
+            code: 1,
+            scene_type,
+            param: param.to_vec(),
+        };
+        assert!(supported.plays(&scene(0, &[])));
+        assert!(supported.plays(&scene(2, &[1])));
+        assert!(supported.plays(&scene(5, &[1])));
+        assert!(!supported.plays(&scene(3, &[1])));
     }
 }

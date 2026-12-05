@@ -1,0 +1,67 @@
+schema_version: 1
+
+# The controls of the music effects, with the labels that the phone controller
+# shows, by language. An entry of tables.yaml names a control by its key.
+#
+# `kind:` says what the control holds:
+#   int     a whole number, in the range that the effect gives
+#   switch  0 or 1
+#   choice  one `value` of `options`
+#   rgb     one color, packed as 0xRRGGBB
+
+controls:
+  style:
+    kind: choice
+    names: {en: "Effect type", fr: "Type d'effet", de: "Effekttyp", es: "Tipo de efecto", it: "Tipo di effetto"}
+    options:
+      - {value: 0, names: {en: "Dynamic", fr: "Dynamique", de: "Dynamisch", es: "Dinámico", it: "Dinamico"}}
+      - {value: 1, names: {en: "Soft", fr: "Douce", de: "Weich", es: "Suave", it: "Morbido"}}
+  point:
+    kind: int
+    names: {en: "Separation point", fr: "Point de séparation", de: "Trennpunkt", es: "Punto de separación", it: "Punto di separazione"}
+  gradient:
+    kind: switch
+    names: {en: "Gradient", fr: "Dégradé", de: "Gradient", es: "Gradiente", it: "Gradiente"}
+  keys:
+    kind: int
+    names: {en: "Number of keys", fr: "Nombre de touches", de: "Anzahl der Tasten", es: "Número de teclas", it: "Numero di tasti"}
+  segments:
+    kind: int
+    names: {en: "Number of segments", fr: "Nombre de segments", de: "Anzahl der Segmente", es: "Número de segmentos", it: "Numero di segmenti"}
+  speed:
+    kind: int
+    names: {en: "Speed", fr: "Vitesse", de: "Geschwindigkeit", es: "Velocidad", it: "Velocità"}
+  direction:
+    kind: choice
+    names: {en: "Direction", fr: "Direction", de: "Richtung", es: "Dirección", it: "Direzione"}
+    options:
+      - {value: 0, names: {en: "Clockwise", fr: "Sens horaire", de: "Im Uhrzeigersinn", es: "Sentido horario", it: "Senso orario"}}
+      - {value: 1, names: {en: "Two-way", fr: "Double sens", de: "Zweiweg", es: "Bidireccional", it: "Doppio senso"}}
+      - {value: 2, names: {en: "Counterclockwise", fr: "Sens antihoraire", de: "Gegen Uhrzeigersinn", es: "Sentido antihorario", it: "Senso antiorario"}}
+  background:
+    kind: rgb
+    names: {en: "Background color", fr: "Couleur de fond", de: "Hintergrundfarbe", es: "Color de fondo", it: "Colore sfondo"}
+  relative_brightness:
+    kind: int
+    names: {en: "Relative brightness", fr: "Luminosité relative", de: "Relative Helligkeit", es: "Brillo relativo", it: "Luminosità relativa"}
+  colorful:
+    kind: switch
+    names: {en: "Colorful Effects", fr: "Effets colorés", de: "Farbenfrohe Effekte", es: "Efectos coloridos", it: "Effetti colorati"}
+  disperse:
+    kind: switch
+    names: {en: "Disperse Effect", fr: "Effet dispersé", de: "Dispergierwirkung", es: "Efecto de dispersión", it: "Dispersione"}
+  fault:
+    kind: switch
+    names: {en: "Fault Effect", fr: "Effet de défaut", de: "Fehlereffekt", es: "Efecto de error", it: "Rottura"}
+  vertical:
+    kind: choice
+    names: {en: "Direction", fr: "Direction", de: "Richtung", es: "Dirección", it: "Direzione"}
+    options:
+      - {value: 0, names: {en: "Up", fr: "Haut", de: "Oben", es: "Arriba", it: "Su"}}
+      - {value: 1, names: {en: "Down", fr: "Bas", de: "Unten", es: "Abajo", it: "Giù"}}
+  horizontal:
+    kind: choice
+    names: {en: "Direction", fr: "Direction", de: "Richtung", es: "Dirección", it: "Direzione"}
+    options:
+      - {value: 0, names: {en: "Left", fr: "Gauche", de: "Links", es: "Izquierda", it: "Sinistra"}}
+      - {value: 1, names: {en: "Right", fr: "Droite", de: "Rechts", es: "Derecha", it: "Destra"}}

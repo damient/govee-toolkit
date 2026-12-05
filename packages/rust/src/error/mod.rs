@@ -302,7 +302,8 @@ impl Error {
                 | Role::ColorTemp
                 | Role::Music
                 | Role::Scene
-                | Role::SceneBuiltin => "no_verb_command",
+                | Role::SceneBuiltin
+                | Role::MusicTransfer => "no_verb_command",
                 Role::SegmentEnable
                 | Role::SegmentColor
                 | Role::SegmentColorMasked
@@ -311,7 +312,11 @@ impl Error {
                 Role::WifiLink
                 | Role::WifiApiType
                 | Role::WifiProvision
-                | Role::WifiProvisionWithApi => "no_provisioning_command",
+                | Role::WifiProvisionWithApi
+                | Role::WifiMac
+                | Role::WifiJoined
+                | Role::LanControl
+                | Role::LanControlState => "no_provisioning_command",
             },
             Self::NoRoleArg { .. } => "no_role_arg",
             Self::ZoneCountUnknown { .. } => "zone_count_unknown",

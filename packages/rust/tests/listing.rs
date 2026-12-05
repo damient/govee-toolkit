@@ -63,7 +63,22 @@ fn a_listed_model_carries_power_brightness_and_color_and_nothing_else() {
         );
         assert_eq!(device.modes.get(mode).support, Support::Unknown);
     }
-    assert_eq!(device.commands.get(Mode::Ble).len(), 0);
+    // Over `ble`, the Wi-Fi setup alone, and nobody probed it.
+    assert_eq!(device.modes.get(Mode::Ble).support, Support::Unknown);
+    for role in [Role::Power, Role::Brightness, Role::Color] {
+        assert!(device.command_for(Mode::Ble, role).is_none(), "{role:?}");
+    }
+    for role in [Role::WifiMac, Role::WifiLink, Role::WifiProvision] {
+        assert!(device.command_for(Mode::Ble, role).is_some(), "{role:?}");
+    }
+}
+
+#[test]
+fn a_listed_model_carries_the_category_of_its_source() {
+    let catalog = Catalog::embedded().expect("embedded catalog");
+    let device = first_of(&catalog, "govee-lan");
+    assert!(catalog.category(&device.sku).is_some(), "{}", device.sku);
+    assert_eq!(catalog.category("HNONE"), None);
 }
 
 #[test]

@@ -1,0 +1,28 @@
+# H6008: Wi-Fi provisioning and the join report, docs/protocol/ble.md 4.
+# Captured 2026-12-04, ble soft version 1.01.25, through `govee provision`.
+# The unit was already on the network that the credentials named, and lan
+# reached it after the run. The frames are the plaintext, sent over the
+# encoded link of ble.md 9. The left column is the time in ms from the closing
+# frame of the transfer.
+#
+# The four data frames are NOT recorded: they carry the network name and the
+# password in the clear. See provision.txt in this folder.
+#
+#  -3096
+> aa ab 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01
+< aa ab 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03
+> 33 17 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 25
+#     -2
+> a1 11 00 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b4
+# (four data frames, omitted. The host wrote the six frames of the transfer
+# within 2 ms, with no 300 ms pause between them.)
+#      0
+> a1 11 ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 4f
+#   +144
+< a1 11 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b0
+# +13285: the join report, status 0.
+< ee 11 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff
+# +23845: a second report. Nobody established what it says.
+< ee 20 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 cf
+# +25147: the link was still up, and the release went out.
+> 33 17 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 24

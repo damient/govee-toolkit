@@ -6,6 +6,15 @@ releases under `dmx-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md). The design
 is [`../../../../docs/dmx.md`](../../../../docs/dmx.md).
 
+## [Unreleased]
+
+### Changed
+
+- A look that carries several commands to one device waits 50 ms between
+  two of them over lan, up from 5 ms: `govee-toolkit` raised
+  `lan::COMMAND_GAP`. An H6022 lost a command at 5 ms. A look that changes
+  one slot writes once and waits not at all.
+
 ## [1.5.0] — 2026-11-23
 
 ### Added

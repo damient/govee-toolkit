@@ -49,6 +49,9 @@ struct Category {
 #[serde(rename_all = "camelCase")]
 struct RawScene {
     scene_name: String,
+    /// The normal, the pressed and the dark icon, in this order.
+    #[serde(default)]
+    icon_urls: Vec<String>,
     #[serde(default)]
     light_effects: Vec<Effect>,
 }
@@ -113,6 +116,31 @@ pub fn parse(sku: &str, text: &str, path: &std::path::Path) -> Result<Vec<Scene>
         }
     }
     Ok(scenes)
+}
+
+/// The address of the icon of each code of the library in `text`: the dark
+/// icon, or the normal one when the scene has no dark icon. A scene with no
+/// icon is left out.
+pub(super) fn icons(text: &str, path: &std::path::Path) -> Result<Vec<(u16, String)>, Error> {
+    let answer: Answer = serde_json::from_str(text).map_err(|e| Error::Unreadable {
+        path: path.to_owned(),
+        reason: e.to_string(),
+    })?;
+    let mut icons = Vec::new();
+    for raw in answer.data.categories.into_iter().flat_map(|c| c.scenes) {
+        let pick = [raw.icon_urls.get(2), raw.icon_urls.first()]
+            .into_iter()
+            .flatten()
+            .find(|url| !url.is_empty());
+        if let Some(url) = pick {
+            icons.extend(
+                raw.light_effects
+                    .iter()
+                    .map(|e| (e.scene_code, url.clone())),
+            );
+        }
+    }
+    Ok(icons)
 }
 
 fn variant_name(scene: &str, letter: &str, index: usize, variants: usize) -> String {

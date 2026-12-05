@@ -139,6 +139,13 @@ pub fn encode(device: &Device, mode: Mode, command: &str, args: &Args) -> Result
         .unwrap_or_default();
     captured.extend(chunked.iter().flat_map(|layout| layout.capture_names()));
     captured.extend(spec.reads.iter().map(|read| read.arg.as_str()));
+    // A `reply:` with no `frame:` is a report that the device sends unasked:
+    // it captures its arguments, and the entry sends nothing.
+    let notice = match (&spec.frame, &spec.reply) {
+        (None, Some(reply)) if spec.frames.is_empty() => Some(ReplyLayout::parse(command, reply)?),
+        _ => None,
+    };
+    captured.extend(notice.iter().flat_map(ReplyLayout::capture_names));
     let resolved = resolve(command, spec, &sends, &captured, args)?;
 
     let (frames, replies) = match (exchanges, chunked) {

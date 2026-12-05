@@ -9,12 +9,38 @@ export function currentId(): string {
 }
 
 let changed = (): void => {};
+let leave: (() => Promise<boolean>) | null = null;
+/** The path that the page shows. The back and forward buttons change the address before the guard answers. */
+let here = location.pathname + location.search;
 
-/** Show the page at `path`. `replace` changes the current entry of the history. */
-export function go(path: string, replace = false): void {
-  if (replace) history.replaceState(null, "", path);
-  else if (path !== location.pathname) history.pushState(null, "", path);
+const where = (): string => location.pathname + location.search;
+
+/** Ask `confirm` before the page goes to another path, until `signal` aborts. A `false` answer keeps the page. */
+export function guard(confirm: () => Promise<boolean>, signal: AbortSignal): void {
+  leave = confirm;
+  signal.addEventListener("abort", () => {
+    if (leave === confirm) leave = null;
+  });
+}
+
+function allowed(path: string): Promise<boolean> {
+  if (leave === null || path === here) return Promise.resolve(true);
+  return leave();
+}
+
+function show(): void {
+  here = where();
   changed();
+}
+
+/** Show the page at `path`, which can carry a query. `replace` changes the current entry of the history. */
+export function go(path: string, replace = false): void {
+  void allowed(path).then((yes) => {
+    if (!yes) return;
+    if (replace) history.replaceState(null, "", path);
+    else if (path !== where()) history.pushState(null, "", path);
+    show();
+  });
 }
 
 /** The link of `event` when Studio shows its page: same origin, no API, no new tab, no download. */
@@ -32,11 +58,16 @@ function internal(event: MouseEvent): URL | null {
 /** Route the links of the page, and the back and forward buttons. `change` draws the page at the new path. */
 export function listen(change: () => void): void {
   changed = change;
-  addEventListener("popstate", change);
+  addEventListener("popstate", () => {
+    void allowed(where()).then((yes) => {
+      if (yes) show();
+      else history.pushState(null, "", here);
+    });
+  });
   document.addEventListener("click", (event) => {
     const url = internal(event);
     if (!url) return;
     event.preventDefault();
-    go(url.pathname);
+    go(url.pathname + url.search);
   });
 }

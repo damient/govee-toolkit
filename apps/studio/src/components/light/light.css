@@ -11,18 +11,14 @@
 .light-icon { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--panel-2); color: var(--muted); }
 .light-card.selected .light-icon { color: var(--ember); }
 .light-icon svg { width: 26px; height: 26px; }
-.light-check {
-  position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; margin: 0;
-  border: 2px solid var(--panel); border-radius: 50%; appearance: none; cursor: pointer;
-  background: var(--ember) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 14px no-repeat;
-}
-.light-check:not(:checked) { opacity: 0; }
-.light-check:focus-visible { opacity: 1; outline: 2px solid var(--ember); outline-offset: 2px; }
-.light-check:not(:checked):focus-visible { background: none; }
+/* The border marks the selection: the box stays for the keyboard and a screen reader. */
+.light-check { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.light-card:has(.light-check:focus-visible) { outline: 2px solid var(--ember); outline-offset: 2px; }
 .light-find { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 50%; color: var(--muted); }
 .light-find:hover:not(:disabled) { border-color: var(--muted); color: var(--text); }
 .light-find svg { width: 17px; height: 17px; }
-.light-find .rest { color: var(--accent-cyan); fill: currentcolor; }
+.light-find svg.rest, .light-offline > svg { width: 22px; height: 22px; }
+.light-find .rest { color: var(--accent-green); fill: currentcolor; }
 .light-offline svg { fill: currentcolor; }
 .light-find .act, .light-find:is(:hover, :focus-visible) .rest { display: none; }
 .light-find:is(:hover, :focus-visible) .act { display: block; }
@@ -37,7 +33,7 @@
 }
 .light-input:focus { outline: none; }
 .light-sku { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font: 500 15px/1.5 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
-.light-offline { cursor: help; color: color-mix(in oklab, var(--muted) 70%, transparent); }
+.light-offline { cursor: help; color: color-mix(in oklab, var(--muted) 35%, transparent); }
 .light-offline:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .light-card.offline .light-icon { color: var(--muted); }
 .light-card.offline .light-icon svg { opacity: .5; }

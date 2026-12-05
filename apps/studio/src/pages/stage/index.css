@@ -1,0 +1,2 @@
+/* The cards scroll under the title: the view of Stage does not scroll. */
+.stage-index { flex: 1; min-height: 0; overflow: auto; }

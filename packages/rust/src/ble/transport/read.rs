@@ -47,7 +47,14 @@ impl Shared {
         let link = self.connect(id, &route).await?;
 
         let mut captured = Captured::new();
+        // A frame that waits for no answer is a slice of a chunked transfer:
+        // the next one keeps the pace of the send path.
+        let mut unanswered = false;
         for (frame, layout) in request.exchanges() {
+            if unanswered {
+                tokio::time::sleep(self.options.chunk_gap).await;
+            }
+            unanswered = layout.is_none();
             // Subscribe before the write, or a reply that arrives first is
             // lost. A frame that expects none takes no receiver.
             let replies = layout.map(|_| link.replies());
@@ -71,6 +78,32 @@ impl Shared {
         Ok(Reply {
             id: id.clone(),
             fields: captured,
+        })
+    }
+
+    /// Wait for a notification that `layout` reads, and write nothing.
+    ///
+    /// # Errors
+    ///
+    /// As for [`Shared::read`].
+    pub(super) async fn listen(
+        &self,
+        id: &DeviceId,
+        layout: &Layout,
+        timeout: Duration,
+    ) -> Result<Reply> {
+        let route = self.route_and_claim(id, Instant::now(), false)?;
+        let link = self.connect(id, &route).await?;
+        let Some(fields) = await_reply(link.replies(), layout, "", timeout).await else {
+            return Err(Error::Unreachable {
+                id: id.clone(),
+                endpoint: route.endpoint,
+                timeout_ms: crate::transport::millis(timeout),
+            });
+        };
+        Ok(Reply {
+            id: id.clone(),
+            fields,
         })
     }
 

@@ -157,8 +157,14 @@ cargo-sweep`; `clean-target.sh --help` lists the flags.
 passing run keeps its own artifacts and drops everything older. The Python
 binding is a cargo workspace of its own, so it carries a target directory of
 its own: `qa.sh` stamps and sweeps it with a second run of the script, which
-`--root` points at that workspace. A run for one check (`qa.sh clippy`) sweeps
-nothing: it builds a fraction of the artifacts.
+`--root` points at that workspace. A run for one check (`qa.sh clippy`) skips
+that sweep: it builds a fraction of the artifacts.
+
+Every run of `qa.sh`, a run for one check included, then caps each of the four
+cargo workspaces at 10 GiB (`QA_TARGET_MAX`) with `clean-target.sh --all
+--maxsize`. The builds out of `qa.sh` (`cargo run`, `cargo test`, `npm run
+dev`) never sweep, and the cap stops them from filling the disk. A target
+under the cap keeps every artifact.
 
 `check-captures.sh` scans every tracked file under `tests/fixtures/` and
 `devices/` for what a packet capture carries out of a home network: a MAC that

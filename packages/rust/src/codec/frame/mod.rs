@@ -9,6 +9,9 @@ use crate::codec::error::{Error, Result};
 mod build;
 mod fields;
 mod groups;
+mod turned;
+
+pub use turned::Turned;
 
 /// One element of a parsed frame layout.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,10 +45,12 @@ pub enum Token {
         /// How many bytes the mask occupies.
         width: usize,
     },
-    /// A byte-string argument, emitted as it is.
+    /// A byte-string argument, emitted from its byte `skip` on.
     Bytes {
         /// The argument name.
         name: String,
+        /// `0` for `bytes`, `1` for `tail`.
+        skip: usize,
     },
     /// The opcode, as literal bytes. The payload `<len:16>` counts starts
     /// after it.
@@ -78,6 +83,16 @@ pub enum Token {
         cells: String,
         /// The list argument that holds one color, or one color per index.
         colors: String,
+    },
+    /// Scene parameters with every color turned around the hue circle. See
+    /// [`crate::codec::tone`].
+    Turned {
+        /// The byte-string argument that holds the parameters.
+        param: String,
+        /// The integer argument that holds the turn, in degrees.
+        hue: String,
+        /// Where the colors sit.
+        layout: Turned,
     },
     /// The XOR checksum of every preceding byte.
     Xor,
@@ -194,9 +209,10 @@ impl Frame {
                 | Token::Arg16Le { name }
                 | Token::Text { name, .. }
                 | Token::Mask { name, .. }
-                | Token::Bytes { name } => [Some(name.as_str()), None],
+                | Token::Bytes { name, .. } => [Some(name.as_str()), None],
                 Token::Repeat { list, count, .. } => [Some(list.as_str()), Some(count.as_str())],
                 Token::Groups { cells, colors } => [Some(cells.as_str()), Some(colors.as_str())],
+                Token::Turned { param, hue, .. } => [Some(param.as_str()), Some(hue.as_str())],
                 Token::Literal(_)
                 | Token::Opcode(_)
                 | Token::Len16
@@ -321,6 +337,9 @@ fn parse_arg_ref(inner: &str) -> Option<Token> {
             colors: colors.to_owned(),
         });
     }
+    if kind == "drawing" || kind == "scene" {
+        return turned::parse(name, kind);
+    }
     let name = name.to_owned();
     Some(match kind {
         "8" => Token::Arg { name, bits: 8 },
@@ -331,7 +350,8 @@ fn parse_arg_ref(inner: &str) -> Option<Token> {
         "mask8" => Token::Mask { name, width: 1 },
         "mask16" => Token::Mask { name, width: 2 },
         "mask32" => Token::Mask { name, width: 4 },
-        "bytes" => Token::Bytes { name },
+        "bytes" => Token::Bytes { name, skip: 0 },
+        "tail" => Token::Bytes { name, skip: 1 },
         _ => return None,
     })
 }

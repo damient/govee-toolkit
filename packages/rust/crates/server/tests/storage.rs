@@ -59,9 +59,10 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
         "desktop": null,
         "os": std::env::consts::OS,
     });
+    let work = json!(dir.join("Govee Studio"));
     assert_eq!(
         settings,
-        json!({ "theme": "dark", "language": null, "advanced": false, "favorites": [], "server": server })
+        json!({ "theme": "dark", "language": null, "advanced": false, "favorites": [], "work_folder": work, "server": server })
     );
 
     let change = json!({ "theme": "light", "language": "en" }).to_string();
@@ -69,7 +70,7 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         settings,
-        json!({ "theme": "light", "language": "en", "advanced": false, "favorites": [], "server": server })
+        json!({ "theme": "light", "language": "en", "advanced": false, "favorites": [], "work_folder": work, "server": server })
     );
 
     // A new router reads the file again, as a restart does.
@@ -77,7 +78,7 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
     assert_eq!(settings["theme"], "light");
     let file: Value =
         serde_json::from_str(&std::fs::read_to_string(dir.join("studio.json")).unwrap()).unwrap();
-    assert_eq!(file["server"]["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(file.get("server"), None);
     assert_eq!(file["studio"]["version"], "0.1.0");
     assert_eq!(file["studio"]["settings"]["language"], "en");
     std::fs::remove_dir_all(&dir).unwrap();
@@ -237,7 +238,7 @@ async fn the_share_switch_survives_a_restart() {
         return;
     }
     assert_eq!(state["shared"], true, "{state}");
-    let file = std::fs::read_to_string(dir.join("studio.json")).unwrap();
+    let file = std::fs::read_to_string(dir.join("server.json")).unwrap();
     assert!(file.contains("\"share\": true"), "{file}");
 
     let second = start(&dir);

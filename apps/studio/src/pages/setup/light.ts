@@ -9,7 +9,7 @@ import { element } from "../../core/dom.ts";
 import { iconButton } from "./room.ts";
 import { statusMark } from "../../components/light/mark.ts";
 
-const ONLINE = "M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z";
+export const ONLINE = "M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z";
 
 function rest(): SVGSVGElement[] {
   const answered = icon(ONLINE);
@@ -19,14 +19,15 @@ function rest(): SVGSVGElement[] {
   return [answered, find];
 }
 
-function identifyButton(found: Found): HTMLButtonElement {
+/** A green dot that turns into the identify button on hover. `run` lights the light, `name` titles a failure. */
+export function identifyButton(run: () => Promise<void>, name: string): HTMLButtonElement {
   const button = iconButton(SEARCH, t("light.identify"));
   button.classList.add("light-find");
   button.replaceChildren(...rest());
   button.addEventListener("click", () => {
     button.disabled = true;
     button.replaceChildren(loading({ size: "s" }));
-    identify(found.id).then(
+    run().then(
       () => {
         button.replaceChildren(icon(CHECK));
         setTimeout(() => {
@@ -37,7 +38,7 @@ function identifyButton(found: Found): HTMLButtonElement {
       (failure: unknown) => {
         button.disabled = false;
         button.replaceChildren(...rest());
-        faultToast(failure, labelOf(found));
+        faultToast(failure, name);
       },
     );
   });
@@ -45,7 +46,7 @@ function identifyButton(found: Found): HTMLButtonElement {
 }
 
 function status(found: Found, checking: boolean): HTMLElement {
-  if (found.online === true) return identifyButton(found);
+  if (found.online === true) return identifyButton(() => identify(found.id), labelOf(found));
   if (found.online === false) return statusMark(t("light.offline"), icon(ONLINE));
   if (checking) return statusMark(t("light.checking"), loading({ size: "s" }));
   return statusMark(t("light.unknown"), icon(ONLINE));

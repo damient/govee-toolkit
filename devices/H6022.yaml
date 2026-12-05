@@ -13,12 +13,15 @@ include:
   - lan-music
   - cells-grid
   - scene-rgbic
+  - scene-drawing
   - ble-core
   - ble-reads
   - ble-color
   - ble-music
+  - music-transfer
   - ble-segments
   - ble-version-06
+  - ble-wifi-mac
   - ble-wifi-provision
   - cloud-openapi
   - cloud-segments
@@ -98,6 +101,15 @@ commands:
         that field: a frame sent with the field at zero reads back with the
         rendering the firmware computed. It clamps a value outside the range
         above in silence. See docs/protocol/ble.md 2.3.
+
+    wifi_joined:
+      role: wifi_joined
+      reply: "EE 11 ${status}"
+      args:
+        status: { type: int, range: [0, 255], role: join_status }
+      notes: >-
+        Sent unasked about 9 s after the closing frame of the transfer, then
+        the link drops. See docs/protocol/ble.md 4.
 
 overrides:
   lan:
@@ -365,10 +377,14 @@ verified:
 
     Trap: the lamp drops a command that arrives directly behind two others.
     Three commands sent back to back over lan lose the third in 3 attempts of
-    4, and the lamp holds the value the lost one meant to replace. A wait of
-    1 ms between two commands lost none over 4 attempts, and so did 2, 3, 5,
-    10, 20, 50 and 100 ms. Two commands back to back lost none over 4
-    attempts. See docs/protocol/lan.md 1, "Consecutive commands".
+    4, and the lamp holds the value the lost one meant to replace. Two
+    commands back to back lost none over 4 attempts. Power, brightness and
+    white temperature, with a wait between two of them, lost the white
+    temperature in 3 attempts of 6 at 5 ms, 1 of 10 at 30 ms, 0 of 10 at
+    50 ms, 0 of 8 at 100 ms and 0 of 8 at 300 ms. Each wait was measured
+    from the answer of one `/api/apply` of govee-server to the next request.
+    The white temperature sent alone applied 6 times of 6. See
+    docs/protocol/lan.md 1, "Consecutive commands".
 
     Trap: after a command over lan, `devStatus` reports the previous state.
     On two units, with color, brightness and white temperature, reads up to
@@ -444,6 +460,23 @@ verified:
     acknowledged it. Trap: it was already on the network the credentials named,
     so joining a network it was not on is NOT established.
 
+    Provisioning ran twice more through the CLI (2026-12-04, ble soft
+    1.00.14, wifi soft 1.06.24), on the network the lamp was on, with LAN
+    Control off. `A1 11 00` came 57 and 84 ms after the closing frame, and the
+    join report `EE 11 00` 9.0 and 6.2 s after it. Then the lamp dropped the
+    link, and the release `33 17 00` failed both times. The host wrote the six
+    frames of the transfer within 2 ms, and the lamp accepted them. After the
+    first run the lamp came back to lan. After the second it stayed off lan
+    for 15 minutes, until the phone controller turned LAN Control on. See
+    tests/fixtures/ble-captures/H6022/provision.txt.
+
+    `aa 14` answers the Wi-Fi MAC: the host address table gives that MAC for
+    the IP of the lamp. Trap: the lan identity does not end with it. The
+    Wi-Fi function list of docs/protocol/ble.md 10 answers functions 1 to 5,
+    8, 9 and 10, then pactType 1 and pactCode 1. No frame of
+    docs/protocol/ble.md 7.1 read or switched LAN Control. See
+    tests/fixtures/ble-captures/H6022/.
+
     cloud mode reaches every capability but per-zone brightness. The account
     addresses the lamp by a MAC, whose last two bytes are the ones the ble
     advertisement carries. Every command below went through the Rust CLI, and
@@ -512,12 +545,22 @@ verified:
 
     `scene_builtin` was exercised over lan, in `ptReal`, through the CLI
     (2026-11-25), and judged by eye. The stored scenes Rainbow (code 42) and
-    Fire (code 40) played from the code frame alone. `scene` was not
-    exercised: the scene library gives this model types 0 and 5 only, and
-    the family plays types 1 and 2.
+    Fire (code 40) played from the code frame alone. The library gives this
+    model types 0 and 5 only.
+
+    `scene_drawing` was exercised over lan, in `ptReal`, through the CLI
+    (2026-12-04), and judged by eye. Aurora (code 8481) played over a solid
+    blue. The type 1 and 2 layout of `scene` with type 5 changed nothing.
+    TODO: `scene_drawing` over ble is the lan frames, not exercised.
 
     `music` was exercised over lan, in `ptReal`, through the CLI
     (2026-11-25), and judged by eye with sound in the room. Effect 4 with
     blue imposed played on sound in blue. Effect 0 with the colors left to
     the firmware changed the effect and played on sound. `devStatus` reports
     no music state.
+
+    `color` over lan, alone, ended Rainbow, Aurora and a scene that the
+    phone controller started, through the CLI (2026-12-04), judged by eye.
+    `devStatus` kept the last solid color during each scene. Trap: a `color`
+    sent right behind `colortemp`, with no wait, was dropped, and the lamp
+    stayed white. With 500 ms between them, both applied.

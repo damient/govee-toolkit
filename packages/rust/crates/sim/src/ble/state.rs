@@ -142,7 +142,7 @@ pub(super) fn check(frame: &[u8]) -> std::io::Result<()> {
     Ok(())
 }
 
-fn sealed(mut answer: Vec<u8>) -> Vec<u8> {
+pub(super) fn sealed(mut answer: Vec<u8>) -> Vec<u8> {
     answer.resize(FRAME_LEN, 0);
     let sum = bcc(&answer);
     if let Some(last) = answer.last_mut() {

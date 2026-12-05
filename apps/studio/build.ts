@@ -53,7 +53,7 @@ function families(): Record<string, string> {
 
 export function options(dev: boolean): esbuild.BuildOptions {
   return {
-    define: { STUDIO_VERSION: JSON.stringify(version()), STUDIO_FAMILY_ICONS: JSON.stringify(families()) },
+    define: { STUDIO_DEV: JSON.stringify(dev), STUDIO_VERSION: JSON.stringify(version()), STUDIO_FAMILY_ICONS: JSON.stringify(families()) },
     entryPoints: [join(src, "main.ts")],
     outfile: join(dist, "app.js"),
     external: ["/fonts/*"],

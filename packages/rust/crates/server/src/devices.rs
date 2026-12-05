@@ -11,8 +11,8 @@ use govee_toolkit::{Config, DeviceConfig, DeviceId, Govee, Mode, Walk};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
 
-use crate::drawings::Drawings;
 use crate::fault::failed;
+use crate::shown::Shown;
 use crate::storage::Storage;
 use crate::{refuse, rooms};
 
@@ -27,7 +27,7 @@ pub(crate) struct Sdk {
     storage: Option<Storage>,
     rooms: Arc<rooms::Store>,
     govee: Mutex<Option<Arc<Govee>>>,
-    drawings: Drawings,
+    shown: Shown,
 }
 
 impl Sdk {
@@ -36,7 +36,7 @@ impl Sdk {
             storage,
             rooms,
             govee: Mutex::default(),
-            drawings: Drawings::default(),
+            shown: Shown::default(),
         }
     }
 
@@ -52,7 +52,7 @@ impl Sdk {
     }
 
     /// Current, because every write of the server calls [`Sdk::reload`].
-    fn config<'a>(&self, govee: &'a Govee) -> Option<&'a Config> {
+    pub(crate) fn config<'a>(&self, govee: &'a Govee) -> Option<&'a Config> {
         self.storage.is_some().then(|| govee.config())
     }
 
@@ -60,8 +60,8 @@ impl Sdk {
         self.storage.as_ref()
     }
 
-    pub(crate) fn drawings(&self) -> &Drawings {
-        &self.drawings
+    pub(crate) fn shown(&self) -> &Shown {
+        &self.shown
     }
 
     pub(crate) fn rooms(&self) -> Arc<rooms::Store> {
@@ -100,15 +100,23 @@ impl Sdk {
     }
 }
 
-fn family(govee: &Govee, sku: Option<&str>) -> Option<String> {
-    let file = govee.catalog().device(sku?).ok()?;
-    Some(file.family.clone())
+/// The family of the device file, and the category that a listing gives the
+/// model.
+fn kind(govee: &Govee, sku: Option<&str>) -> (Option<String>, Option<String>) {
+    let Some(file) = sku.and_then(|sku| govee.catalog().device(sku).ok()) else {
+        return (None, None);
+    };
+    (Some(file.family.clone()), file.category.clone())
 }
 
 fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config>) -> Value {
     let mut value = device.to_json(Some(MODE));
     if let Some(fields) = value.as_object_mut() {
-        fields.insert("family".to_owned(), json!(family(govee, Some(&device.sku))));
+        let (family, category) = kind(govee, Some(&device.sku));
+        fields.insert("family".to_owned(), json!(family));
+        fields.insert("category".to_owned(), json!(category));
+        let length = crate::facts::length_m(Some(&device.sku));
+        fields.insert("length_m".to_owned(), json!(length));
         let name = config.and_then(|config| config.name_for(&device.id));
         let configured = config.is_some_and(|config| config.devices.contains_key(&device.id));
         fields.insert("name".to_owned(), json!(name));
@@ -118,11 +126,14 @@ fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config
 }
 
 fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
+    let (family, category) = kind(govee, entry.sku.as_deref());
     json!({
         "id": id.to_string(),
         "sku": entry.sku,
         "name": entry.name,
-        "family": family(govee, entry.sku.as_deref()),
+        "family": family,
+        "category": category,
+        "length_m": crate::facts::length_m(entry.sku.as_deref()),
     })
 }
 

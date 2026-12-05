@@ -30,6 +30,7 @@
 #   tools/clean-target.sh --keep-incremental 0   drop every incremental session
 #   tools/clean-target.sh --keep-copies 3        keep 3 copies of each artifact
 #   tools/clean-target.sh --root packages/python sweep another cargo workspace
+#   tools/clean-target.sh --all --maxsize 20G    cap each of the 4 workspaces
 #
 # Without cargo-sweep the script falls back to a full clean above
 # QA_CLEAN_ABOVE_GIB gibibytes (default 5):
@@ -38,6 +39,23 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+
+# --all runs the script once per cargo workspace of the repository. Each
+# workspace keeps its own target directory and its own profiles.
+for flag in "$@"; do
+  [ "$flag" = --all ] || continue
+  rest=()
+  for arg in "$@"; do
+    [ "$arg" = --all ] || rest+=("$arg")
+  done
+  status=0
+  for dir in packages/rust packages/node packages/python apps/desktop/src-tauri; do
+    echo "== $dir"
+    "$0" ${rest[@]+"${rest[@]}"} --root "$root/$dir" || status=$?
+  done
+  exit "$status"
+done
+
 # The workspace to sweep. One run sweeps one target directory.
 workspace="$root/packages/rust"
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -285,6 +303,13 @@ full_clean() {
 
 if [ "$mode" = force ]; then
   full_clean
+fi
+
+# A target that fits the cap keeps every artifact, so a run of one check can
+# cap the size without removing what the other checks need.
+if [ "$mode" = maxsize ] && [ -n "$maxsize" ] && [ "$before" -le "$(to_mib "$maxsize")" ]; then
+  printf 'at or below %s, keeping the cache\n' "$maxsize"
+  exit 0
 fi
 
 # cargo-sweep keeps these as artifacts of an installed toolchain, so no sweep

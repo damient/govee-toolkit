@@ -1,0 +1,45 @@
+schema_version: 1
+
+family: "music-transfer"
+
+description: >-
+  The music effects that need the chunked transfer: the transfer stores a color
+  list and the parameters of one effect, and the music frame of sub-mode 19
+  after it plays them. devices/music/tables.yaml gives the parameters of each
+  effect. The `lan` entry carries the `ble` frames inside `ptReal`. See
+  docs/protocol/ble.md 6.2 and docs/protocol/lan.md 2.9.
+
+commands:
+  ble:
+    music_effect:
+      role: music_transfer
+      body: &body >-
+        ${colors_count} (${colors}:rgb)×${colors_count} ${params:bytes}
+      chunk: &chunk
+        size: 17
+        head_size: 13
+        header: "A3 00 01 ${total} 41 ${effect} ${chunk:bytes} <pad:20> <xor>"
+        data:   "A3 ${index} ${chunk:bytes} <pad:20> <xor>"
+        footer: "A3 FF ${chunk:bytes} <pad:20> <xor>"
+        then:   "33 05 13 ${effect} ${sensitivity} <pad:20> <xor>"
+      args: &args
+        effect: { type: int, range: [0, 255], role: effect }
+        colors: { type: rgb_list, max_len: 8, role: colors }
+        colors_count: { type: int, range: [1, 8], role: color_count }
+        params: { type: bytes, max_len: 32, role: effect_params }
+        sensitivity: { type: int, range: [0, 255], role: sensitivity }
+      notes: &notes >-
+        Trap: an effect that the single music frame acknowledges can render
+        nothing without this transfer before it. The color list runs 1 to 8
+        entries, the bound of the phone controller. 32 bytes of parameters is
+        a cap of this file, against the 9 bytes of the longest tail that the
+        phone controller sends.
+  lan:
+    music_effect:
+      cmd: "ptReal"
+      role: music_transfer
+      body: *body
+      chunk: *chunk
+      payload: { command: "${frames}" }
+      args: *args
+      notes: *notes

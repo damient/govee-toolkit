@@ -1,0 +1,156 @@
+/* The page fills the view: the canvas and the timeline take the free height. */
+.view.stage-view[data-min] { display: flex; flex-direction: column; place-items: stretch; padding-bottom: 16px; overflow: hidden; }
+
+.stage {
+  --stage-canvas: var(--ink);
+  --stage-floor: color-mix(in oklab, var(--text) 7%, var(--ink));
+  --stage-wall-a: color-mix(in oklab, var(--text) 4%, var(--ink));
+  --stage-wall-b: color-mix(in oklab, var(--text) 10%, var(--ink));
+  display: flex; flex: 1; flex-direction: column; min-height: 0;
+}
+.stage .page-head { margin-bottom: 16px; }
+.stage-body { display: flex; flex: 1; min-height: 0; }
+.stage-room { min-width: 160px; }
+
+/* The room editor takes the height of the player bar. */
+.app:has(.stage-layout) > .player { display: none; }
+.stage-layout { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; min-height: 0; }
+.stage-area { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--stage-canvas); }
+.stage-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+/* The toolbar takes the shape of `.seg`, the other control of a title row. */
+.stage-toolbar { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.stage-toolbar .icon-button { width: 26px; height: 26px; border-radius: 999px; }
+.stage-toolbar .icon-button svg { width: 16px; height: 16px; }
+.stage-toolbar .icon-button:hover { background: var(--panel-2); }
+.stage-toolbar-sep { width: 1px; margin: 4px 3px; background: var(--line); }
+.stage-toolbar [aria-pressed="true"] { background: var(--panel-2); color: var(--ember); }
+.stage-sep { width: 1px; margin: 4px 8px; background: var(--line); }
+
+.stage-side {
+  display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 14px; overflow: auto;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.stage-section { display: flex; flex-direction: column; gap: 10px; }
+.stage-section + .stage-section { padding-top: 12px; border-top: 1px solid var(--line); }
+.stage-section-title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; overflow: hidden; font: 600 15px/1.3 var(--sans); text-overflow: ellipsis; }
+.stage-quiet { margin: 0; color: var(--muted); font: 500 12px/1.5 var(--mono); }
+.stage-chips { display: flex; flex-direction: column; gap: 6px; }
+.stage-chip { width: 100%; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.stage-row { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.stage-row-title { padding-bottom: 8px; color: var(--muted); font: 500 11px/1.2 var(--mono); }
+.stage-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stage-field-name { overflow: hidden; color: var(--muted); font: 500 11px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.stage-input {
+  width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel-2); color: var(--text); font: 500 12px/1.3 var(--mono);
+}
+.stage-input:focus { border-color: var(--ember); outline: none; }
+.stage-input[type="color"] { height: 30px; padding: 2px; }
+.stage-field-error { margin: 0; color: var(--ember); font-size: 12px; }
+.stage-code { resize: vertical; }
+.stage-actions { display: flex; gap: 4px; }
+.stage-danger:hover { color: var(--ember); }
+.stage-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.stage-select { width: 100%; }
+.stage-color { display: flex; gap: 6px; }
+.stage-swatch { flex: none; width: 40px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.stage-color:not(.palette) .stage-input, .stage-color.palette .stage-swatch { opacity: .5; }
+.stage-vector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.stage-params { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.stage-sub { margin: 0; color: var(--muted); font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.stage-light-name { display: flex; align-items: center; gap: 6px; font: 500 12px/1.3 var(--mono); }
+.stage-inspector-head { display: flex; align-items: center; gap: 8px; }
+
+/* The live editor: the view and the inspector, the timeline under them. */
+/* `--tl-height` is the height that the bar between the view and the timeline sets. */
+.stage-scene-mode {
+  display: grid; flex: 1; gap: 0 12px; min-height: 0;
+  grid-template: "view side" minmax(0, 1fr) "split split" 12px "bottom bottom" var(--tl-height, minmax(220px, 40%)) / minmax(0, 1fr) 300px;
+}
+.stage-split { grid-area: split; position: relative; cursor: row-resize; touch-action: none; }
+.stage-split::after { position: absolute; top: 5px; left: 50%; width: 40px; height: 2px; margin-left: -20px; border-radius: 1px; background: var(--line); content: ""; }
+.stage-split:hover::after { background: var(--muted); }
+body.stage-splitting, body.stage-splitting * { cursor: row-resize !important; user-select: none; }
+.stage-scene-mode > .stage-area { grid-area: view; }
+.stage-scene-mode > .stage-side { grid-area: side; }
+.stage-bottom { display: flex; grid-area: bottom; min-height: 0; }
+.stage-tools { display: flex; align-items: center; gap: 8px; }
+
+.stage-timeline {
+  display: flex; flex: 1; flex-direction: column; min-width: 0;
+  overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.tl-scroll { flex: 1; min-height: 0; overflow: scroll; }
+/* A styled scrollbar stays on the screen: the overlay scrollbar of macOS hides when the pointer rests. */
+.tl-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.tl-scroll::-webkit-scrollbar-track { background: var(--panel); }
+.tl-scroll::-webkit-scrollbar-thumb { border: 2px solid var(--panel); border-radius: 999px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.tl-scroll::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+.tl-scroll::-webkit-scrollbar-corner { background: var(--panel); }
+.tl-content { position: relative; min-width: 100%; }
+.tl-row { display: flex; min-height: 34px; border-bottom: 1px solid var(--line); }
+/* The label covers the border of its row with its own: the playhead passes under the label, and shows through a border of the row. */
+.tl-label {
+  position: sticky; left: 0; z-index: 2; flex: none; width: var(--tl-gutter); margin-bottom: -1px; padding: 8px 10px; overflow: hidden;
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--muted);
+  font: 500 12px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap;
+}
+.tl-lane { position: relative; flex: 1; }
+.tl-top { position: sticky; top: 0; z-index: 3; min-height: 26px; background: var(--panel); }
+.tl-tick { position: absolute; top: 0; bottom: 0; padding: 6px 4px; border-left: 1px solid var(--line); color: var(--muted); font: 500 10px/1 var(--mono); }
+.tl-ruler, .tl-audio { cursor: ew-resize; }
+body.tl-scrubbing, body.tl-scrubbing * { cursor: ew-resize !important; user-select: none; }
+/* A triangle at the top of the audio row. The box is wider than the triangle, so that the pointer finds it. */
+.tl-section { position: absolute; top: 0; z-index: 1; width: 12px; height: 10px; margin-left: -6px; }
+.tl-section::before {
+  position: absolute; top: 0; left: 2px; width: 8px; height: 8px; content: "";
+  background: var(--ember); clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+.tl-wave { display: block; height: 48px; margin: 1px 0; }
+.tl-clips { min-height: 40px; cursor: copy; }
+.tl-clip {
+  position: absolute; top: 5px; height: 30px; padding: 0 8px; overflow: hidden; border-radius: 6px;
+  background: var(--clip); color: #fff; font: 500 11px/30px var(--mono); text-overflow: ellipsis; white-space: nowrap;
+  cursor: grab; touch-action: none; user-select: none;
+  box-shadow: inset 4px 0 0 -2px rgb(255 255 255 / 35%), inset -4px 0 0 -2px rgb(255 255 255 / 35%);
+}
+.tl-clip.narrow { padding: 0; color: transparent; }
+.tl-clip.selected { outline: 2px solid var(--text); outline-offset: 1px; }
+/* EDGE_PX in clips.ts is the width of a grip. */
+.tl-grip { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+.tl-grip.in { left: 0; }
+.tl-grip.out { right: 0; }
+.tl-grip:hover { background: rgb(255 255 255 / 30%); }
+.tl-clip.empty { border: 1px dashed var(--muted); background: var(--panel-2); color: var(--muted); box-shadow: none; }
+.tl-clip.missing { border: 1px dashed var(--ember); background: repeating-linear-gradient(135deg, var(--panel-2) 0 6px, transparent 6px 12px); color: var(--muted); }
+/* A cue lets the pointer through to the row, except on its head: a click on the rest of a row adds a cue. */
+.tl-cue { position: absolute; top: 5px; height: 30px; --cue: var(--muted); pointer-events: none; }
+.tl-cue-hold { position: absolute; inset: 0; border-left: 2px solid var(--text); border-radius: 0 6px 6px 0; background: var(--cue); opacity: .3; }
+.tl-cue-head {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 100%; padding: 0 8px 0 6px;
+  overflow: hidden; color: var(--text); font: 500 11px/30px var(--mono); white-space: nowrap; cursor: grab; touch-action: none; user-select: none; pointer-events: auto;
+}
+.tl-cue-swatch { flex: none; width: 12px; height: 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--cue); }
+.tl-cue-text { overflow: hidden; text-overflow: ellipsis; }
+.tl-cue.selected .tl-cue-hold { opacity: .5; outline: 2px solid var(--text); outline-offset: 1px; }
+.tl-playhead { position: absolute; top: 0; bottom: 0; left: 0; z-index: 1; width: 2px; background: var(--ember); cursor: ew-resize; touch-action: none; }
+/* A grip wider than the line, so that the pointer can take it. */
+.tl-playhead::before { position: absolute; inset: 0 -5px; content: ""; }
+.tl-add { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 12px/1 var(--mono); cursor: pointer; }
+.tl-add:hover { color: var(--text); }
+.tl-add svg { width: 14px; height: 14px; }
+.tl-row-name { cursor: grab; user-select: none; }
+.tl-row-name .room-input { width: 100%; margin: -4px 0; padding: 3px 6px; font: inherit; }
+body.tl-row-dragging, body.tl-row-dragging * { cursor: grabbing !important; user-select: none; }
+.tl-drop-before, .tl-drop-after { position: relative; }
+.tl-drop-before::after, .tl-drop-after::after { position: absolute; right: 0; left: 0; z-index: 4; height: 2px; background: var(--ember); content: ""; }
+.tl-drop-before::after { top: -1px; }
+.tl-drop-after::after { bottom: -1px; }
+.modal:has(.stage-keys) { width: min(720px, calc(100vw - 32px)); }
+.stage-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 28px; max-height: 65vh; margin: 0 0 22px; overflow: auto; }
+.stage-keys h3 { margin: 12px 0 6px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.stage-keys dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin: 0; font-size: 13px; }
+.stage-keys dt { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-keys dd { margin: 0; color: var(--muted); }
+.stage-keys-combo { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; }
+.stage-keys kbd { min-width: 22px; padding: 2px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--panel-2); color: var(--text); font: 500 11px/1.4 var(--mono); text-align: center; }

@@ -188,6 +188,19 @@
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout"
     },
     {
+      "name": "a type 2 scene turned by 120 degrees, its colors in the layout of type 2",
+      "command": "scene",
+      "args": { "code": 300, "param": [1, 32, 16, 0, 0, 5, 0, 1, 1, 2, 3, 4, 5, 6, 1, 50, 0, 3, 0, 255, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0], "scene_type": 2, "hue": 120 },
+      "frames_hex": [
+        "a300010302012010000005000101020304050691",
+        "a301013200030000ffffffff00ff00000000006d",
+        "a3ff00000000000000000000000000000000005c",
+        "3305042c0100000000000000000000000000001f"
+      ],
+      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAwIBIBAAAAUAAQECAwQFBpE=", "owEBMgADAAD/////AP8AAAAAAG0=", "o/8AAAAAAAAAAAAAAAAAAAAAAFw=", "MwUELAEAAAAAAAAAAAAAAAAAAB8="] } } },
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
       "name": "a type 1 scene of 20 bytes, code 107",
       "command": "scene",
       "args": { "code": 107, "param": [65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84], "scene_type": 1 },
@@ -214,6 +227,18 @@
       "frame_hex": "3305130063010000000000000000000000000047",
       "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUTAGMBAAAAAAAAAAAAAAAAAEc="] } } },
       "source": "docs/protocol/lan.md 2.9 and ble.md 2.7: derived from the layout, not captured. The unit rendered nothing: it kept the effect before it"
+    },
+    {
+      "name": "music effect 50 in ptReal, with the parameters the vendor app computes for 42 ICs",
+      "command": "music_effect",
+      "args": { "effect": 50, "colors": [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 0, 255], [0, 255, 255], [139, 0, 255]], "colors_count": 7, "params": [3, 0, 99], "sensitivity": 99 },
+      "frames_hex": [
+        "a3000102413207ff0000ff7f00ffff0000ff0054",
+        "a3ff0000ff00ffff8b00ff0300630000000000b7",
+        "3305133263000000000000000000000000000074"
+      ],
+      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAkEyB/8AAP9/AP//AAD/AFQ=", "o/8AAP8A//+LAP8DAGMAAAAAALc=", "MwUTMmMAAAAAAAAAAAAAAAAAAHQ="] } } },
+      "source": "docs/protocol/lan.md 2.9 and ble.md 6.2: derived from the layout, not captured. The frames are the ones of the ble vector, which the unit rendered over ble"
     }
   ],
   "errors": [

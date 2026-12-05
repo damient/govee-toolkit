@@ -4,14 +4,16 @@
 //! machine-checkable and run in CI. They check the *shape* of a file, never
 //! whether a device behaves that way.
 
-use self::command::{check_command, check_role_args};
+use self::command::check_command;
 use self::modes::check_mode_capabilities;
+use self::roles::check_role_args;
 use crate::codec::capabilities::groups_fit;
 use crate::codec::catalog::{Command, Device, Mode, Role};
 
 mod cloud;
 mod command;
 mod modes;
+mod roles;
 
 /// One thing wrong with a device file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,11 +77,12 @@ pub fn device(device: &Device) -> Vec<Problem> {
                 .filter(|(_, command)| command.role == Some(role))
                 .map(|(name, command)| (name.as_str(), command))
                 .collect();
-            if claimants.len() > 1 {
+            if claimants.len() > 1 && !selectable(role, &claimants) {
                 problems.push(at(
                     &mode.to_string(),
                     format!(
-                        "`role: {role}` is claimed by {}; at most one command may claim a role",
+                        "`role: {role}` is claimed by {}; at most one command may claim a role, \
+                         or each must give its selector a range that no other overlaps",
                         claimants
                             .iter()
                             .map(|(name, _)| *name)
@@ -164,3 +167,22 @@ fn groups(device: &Device) -> Vec<Problem> {
 
 #[cfg(test)]
 mod tests;
+
+/// Each claimant bounds the selector of `role`, and no two ranges overlap.
+fn selectable(role: Role, claimants: &[(&str, &Command)]) -> bool {
+    let Some(selector) = role.selector() else {
+        return false;
+    };
+    let mut ranges = Vec::new();
+    for (_, command) in claimants {
+        match command.range_of(selector) {
+            Some(range) => ranges.push(range),
+            None => return false,
+        }
+    }
+    ranges.sort_unstable();
+    ranges.windows(2).all(|pair| match pair {
+        [[_, high], [low, _]] => high < low,
+        _ => true,
+    })
+}

@@ -33,7 +33,13 @@ constructible_struct_adds_field = { required-update = "minor" }
 
 [workspace]
 resolver = "3"
-members = ["crates/cli", "crates/dmx", "crates/server", "crates/sim", "crates/xtask"]
+members = [
+  "crates/cli",
+  "crates/dmx",
+  "crates/server",
+  "crates/sim",
+  "crates/xtask",
+]
 
 [workspace.package]
 version = "1.19.1"
@@ -179,6 +185,55 @@ print_stderr = "warn"
 # Full DWARF is three quarters of a debug rlib. The line tables keep a
 # backtrace readable and cost a fraction of the disk.
 debug = "line-tables-only"
+
+# The player of Stage decodes a whole track at the load, and runs a Luau
+# virtual machine per layer. Unoptimized, the decode of a track of 9 min
+# takes 22 s (0.37 s optimized), and an effect frame takes 2 to 5 times as
+# long.
+[profile.dev.package.symphonia]
+opt-level = 3
+
+[profile.dev.package.symphonia-bundle-flac]
+opt-level = 3
+
+[profile.dev.package.symphonia-bundle-mp3]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-aac]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-pcm]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-vorbis]
+opt-level = 3
+
+[profile.dev.package.symphonia-core]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-isomp4]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-ogg]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-riff]
+opt-level = 3
+
+[profile.dev.package.symphonia-metadata]
+opt-level = 3
+
+[profile.dev.package.symphonia-utils-xiph]
+opt-level = 3
+
+[profile.dev.package.rodio]
+opt-level = 3
+
+[profile.dev.package.mlua]
+opt-level = 3
+
+[profile.dev.package.mlua-sys]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

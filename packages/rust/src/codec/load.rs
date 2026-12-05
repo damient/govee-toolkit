@@ -26,15 +26,31 @@ pub struct ListedModel {
     pub sku: String,
     /// The model name that the source gives.
     pub name: String,
+    /// The product category that the source gives, for example `LED Bulbs`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
 }
+
+/// A listing, its models as devices, and the uppercased SKU and category of
+/// each model that has one.
+type ParsedListing = (Listing, Vec<Device>, Vec<(String, String)>);
 
 #[derive(Deserialize)]
 struct ListingFile {
     schema_version: u32,
     listing: String,
     source: String,
-    models: Vec<ListedModel>,
+    models: Vec<ModelRow>,
     device: serde_norway::Mapping,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ModelRow {
+    sku: String,
+    name: String,
+    #[serde(default)]
+    category: Option<String>,
 }
 
 impl Catalog {
@@ -53,11 +69,21 @@ impl Catalog {
     pub fn listings(&self) -> &[Listing] {
         &self.0.listings
     }
+
+    /// The category that the source of a listing gives the model, such as
+    /// `Ceiling Light`. `None` for a model that no listing names.
+    #[must_use]
+    pub fn category(&self, sku: &str) -> Option<&str> {
+        self.0
+            .categories
+            .get(&sku.to_uppercase())
+            .map(String::as_str)
+    }
 }
 
 impl Inner {
     /// Call after every device file: a SKU that one claims is skipped.
-    pub(super) fn parse_listing(&self, file: &str, yaml: &str) -> Result<(Listing, Vec<Device>)> {
+    pub(super) fn parse_listing(&self, file: &str, yaml: &str) -> Result<ParsedListing> {
         let parsed: ListingFile = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
         check_version(file, parsed.schema_version)?;
 
@@ -83,16 +109,30 @@ impl Inner {
                 device.sku.clone_from(&model.sku);
                 device.name.clone_from(&model.name);
                 device.listing = Some(parsed.listing.clone());
+                device.category.clone_from(&model.category);
                 device
             })
+            .collect();
+        let categories = parsed
+            .models
+            .iter()
+            .filter_map(|model| Some((model.sku.to_uppercase(), model.category.clone()?)))
             .collect();
         let listing = Listing {
             listing: parsed.listing,
             source: parsed.source,
-            models: parsed.models,
+            models: parsed
+                .models
+                .into_iter()
+                .map(|model| ListedModel {
+                    sku: model.sku,
+                    name: model.name,
+                    category: model.category,
+                })
+                .collect(),
             device: template,
         };
-        Ok((listing, devices))
+        Ok((listing, devices, categories))
     }
 }
 

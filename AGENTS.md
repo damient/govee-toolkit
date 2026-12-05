@@ -44,6 +44,7 @@ chooses a transport.
 | How the protocol works, for any device | `docs/protocol/*.md` |
 | What a specific model does, and numbers measured on it | `devices/<SKU>.yaml` |
 | The models of Govee's LAN list that no device file describes | `devices/listed/govee-lan.yaml` (`models:` is generated from `docs/lan-supported-devices.json`), and `devices/listed/govee-lan-dimmable.yaml` for the models with no solid color |
+| The names of the music effects, their controls, and the effect list of each group of models | `devices/music/` |
 | Human-readable "does my device work" | `docs/compatibility.md` |
 | Govee's own list of LAN-capable models | `docs/lan-supported-devices.json` (the table in `docs/lan-supported-devices.md` and the `models:` of `devices/listed/govee-lan.yaml` are generated from it) |
 | Full feature list | `docs/features.md` |
@@ -90,7 +91,7 @@ SKU.
   text in a tooltip. Keep a security warning visible on the screen. Do not
   put a card in a card. Use the shared parts before a new one: `title.ts`,
   `loading.ts`, `notice.ts`, `alert.ts`, `help.ts`, `tooltip.ts`,
-  `menu.ts`, `family.ts`, `fault.ts`, `toast.ts`.
+  `menu.ts`, `popover.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`.
 - **An error in Studio speaks to a user who is not technical.** The text says
   what happened and what the user can do, in plain words. The raw message (a
   socket error, an address, an error code of the system) goes under a "More
@@ -249,7 +250,8 @@ SKU.
 - Two techniques that pay off, in order: decompile the vendor's desktop app, and
   capture its UDP traffic on port 4003. Both beat guessing frames. What you
   learn that way is describable in your own words; **no decompiled output,
-  extracted string, resource or firmware image is ever committed**: see
+  firmware image or media protected by copyright (images, icons, music,
+  video) is ever committed**: see
   `CONTRIBUTING.md`, "Legal and provenance".
 
 ## Packages
@@ -266,8 +268,17 @@ error record are declared once.
 `crates/server` publishes the `govee-server` binary as `govee-toolkit-server`.
 None of them holds protocol logic. `govee-server` embeds the build of
 `apps/studio`, which `server-release.yml` vendors as `web/` before the
-upload. `crates/sim` and `crates/xtask` carry `publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
+upload. The scene engine of Stage is the `stage` module of `crates/server`
+(`docs/stage.md`). An effect is a Luau script in the work folder of Studio,
+never in the repository: `docs/stage.md` gives examples, and the server
+ships none. `crates/sim` and
+`crates/xtask` carry `publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
 to all three.
+
+**`studio.json` holds the preferences of the interface only**: the theme,
+the language, the advanced switch, the favorites. A setting of the server,
+a parameter of the lights or a secret does not go in it. Before you add a
+key to `studio.json`, find the file that owns that kind of value.
 
 The codec keeps building on its own (`cargo check --no-default-features`), and
 `tools/check-no-io.sh` fails the build if anything under `src/codec/` or
@@ -322,6 +333,11 @@ run the scripts and every command that reaches `ble` in that panel. From
 the shell tool, restrict a command to `--mode lan`. Exit code 134 from
 `govee`, `python` or `node` is this fault, not an SDK fault.
 
+**To start Studio, run `npm run dev` in `apps/studio/`.** Run it in the
+Terminal panel. Open <http://127.0.0.1:4080>, not port 4081: only the dev
+server reloads the page after a change in `src/`. A change in Rust needs a
+restart of `npm run dev`. Do not use `npm run serve`, which does not reload.
+
 Run the narrowest form that covers the change, and the full run before you
 push:
 
@@ -354,13 +370,20 @@ the run, since a tag moved to a new commit reruns the job.
 
 ## Repository
 
-- MIT, no copyleft dependencies.
-- Commit subjects are [Conventional Commits](https://www.conventionalcommits.org/):
+- MIT. A dependency carries a permissive license or MPL-2.0, a weak copyleft
+  that applies file by file. No strong copyleft (GPL, LGPL, AGPL):
+  `packages/rust/deny.toml` enforces it.
+- A pull request lands as one squashed commit: the title of the pull request
+  becomes the subject on `main`, and the body becomes the message. Merge
+  commits and rebase merges are off in the repository settings.
+- The title of a pull request is a [Conventional Commit](https://www.conventionalcommits.org/):
   `<type>(<scope>)!: <summary>`, types `feat`, `fix`, `perf`, `refactor`,
   `docs`, `test`, `build`, `ci`, `chore`, `revert`. The type decides the semver
-  bump at release, so `feat` and `fix` are not interchangeable. The body carries
-  the reasoning.
-- Every commit carries `Signed-off-by` (`git commit -s`); CI enforces it.
+  bump at release, so `feat` and `fix` are not interchangeable. The body
+  carries the reasoning and ends with the `Signed-off-by` line of the person
+  who opens it. `pr.yml` checks both.
+- Commits on a branch follow the same convention and carry `Signed-off-by`
+  (`git commit -s`), but CI does not check them: they do not reach `main`.
 - **Never sign the work with a tool.** Do not write `🤖 Generated with
   Claude Code`, a `Co-Authored-By: Claude` trailer, a "written by an AI" note
   or any other tool attribution. This holds for commit messages, pull request

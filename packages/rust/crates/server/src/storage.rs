@@ -11,13 +11,28 @@ use serde::Serialize;
 /// The files that the server reads and writes.
 #[derive(Debug, Clone)]
 pub struct Storage {
-    /// The folder of `studio.json`, `rooms.json`, `presets.json` and
-    /// `credentials.env`.
+    /// The folder of `studio.json`, `server.json`, `rooms.json`,
+    /// `presets.json`, `basic-scenes.json`, `live.json` and `credentials.env`.
     pub dir: PathBuf,
     /// The configuration file of the SDK.
     pub config: PathBuf,
     /// `false` reads the `credentials.env` of [`Storage::dir`] alone.
     pub system_env: bool,
+    /// The work folder of the tracks, the scenes and the effects when the
+    /// setting `work_folder` is not set. The server creates it at the first
+    /// write.
+    pub work: PathBuf,
+    /// Where a deletion in the work folder goes.
+    pub trash: Trash,
+}
+
+/// Where a deletion in the work folder goes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Trash {
+    /// The trash of the system, which the user can empty or restore from.
+    System,
+    /// A folder. A deletion moves the item into it.
+    Dir(PathBuf),
 }
 
 impl Storage {
@@ -32,15 +47,20 @@ impl Storage {
             dir: paths::config_dir(),
             config: paths::config_file_from(&env),
             system_env: true,
+            work: documents().join(WORK_NAME),
+            trash: Trash::System,
         })
     }
 
-    /// Every file in `dir`, and no variable from the process.
+    /// Every file in `dir`, and no variable from the process. The work folder
+    /// is `dir/Govee Studio`, and a deletion goes to `dir/trash`.
     #[must_use]
     pub fn in_dir(dir: impl Into<PathBuf>) -> Self {
         let dir = dir.into();
         Self {
             config: dir.join("config.yaml"),
+            work: dir.join(WORK_NAME),
+            trash: Trash::Dir(dir.join("trash")),
             dir,
             system_env: false,
         }
@@ -50,12 +70,28 @@ impl Storage {
         self.dir.join("studio.json")
     }
 
+    pub(crate) fn server(&self) -> PathBuf {
+        self.dir.join("server.json")
+    }
+
     pub(crate) fn rooms(&self) -> PathBuf {
         self.dir.join("rooms.json")
     }
 
+    pub(crate) fn stages(&self) -> PathBuf {
+        self.dir.join("stages.json")
+    }
+
     pub(crate) fn presets(&self) -> PathBuf {
         self.dir.join("presets.json")
+    }
+
+    pub(crate) fn basic_scenes(&self) -> PathBuf {
+        self.dir.join("basic-scenes.json")
+    }
+
+    pub(crate) fn live(&self) -> PathBuf {
+        self.dir.join("live.json")
     }
 
     pub(crate) fn credentials(&self) -> PathBuf {
@@ -73,6 +109,16 @@ impl Storage {
     pub(crate) fn sdk_config(&self) -> govee_toolkit::Result<Config> {
         Config::load_from_with(&self.config, self.env()?)
     }
+}
+
+const WORK_NAME: &str = "Govee Studio";
+
+/// With no documents folder, the home folder. With no home, the
+/// configuration folder.
+fn documents() -> PathBuf {
+    dirs::document_dir()
+        .or_else(|| dirs::home_dir().map(|home| home.join("Documents")))
+        .unwrap_or_else(paths::config_dir)
 }
 
 pub(crate) fn invalid(error: impl std::fmt::Display) -> io::Error {

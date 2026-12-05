@@ -64,6 +64,8 @@ The BCC is the XOR of bytes 0 to 18. `proType` says what kind of frame it is:
 | `0xA1` | multi-packet write, Wi-Fi provisioning |
 | `0xA3` | multi-packet write, music effects |
 | `0xA5` | colour from the host. Short frames, and a different checksum: see §8 |
+| `0xAB` | single read with a multi-packet answer, the Wi-Fi function list: see §10 |
+| `0xEE` | a report that the device sends unasked, after Wi-Fi provisioning: see §7.2 |
 
 A device file writes the layout as a `frame:` that ends in `<pad:20> <xor>`,
 which is this shape. `0xA5` is the exception at both ends: its frames are
@@ -82,13 +84,20 @@ read the SKU out of the name:
 | `ihoment_...`, `Govee_...`, `Minger_...` | older name prefixes |
 
 The first two forms were both seen on units here; the third is reported rather
-than seen. In the `GV` form the four hex digits carry the last two bytes of the
-device's Wi-Fi MAC, with the final byte one higher. That held on the two units
-measured, and nothing else confirms it.
+than seen. The four hex digits that end the name carry the last two bytes of the
+`lan` identity. In the `GV` form the final byte is one higher. That held on five
+units of three families, and nothing else confirms it. Two lights of one model
+can share these 16 bits, so a match is a hint and not an identity.
 
 An advertisement carries the Bluetooth address, and the rest of this project
 identifies a device by its Wi-Fi MAC. Nothing observed relates the two, so the
-transport asks the caller to bind them.
+transport asks the caller to bind them. The `aa 14` read of §3 answers the
+Wi-Fi MAC. The `lan` identity ends with that MAC on some models only, so the
+MAC relates the two through the address table of the host: the `lan` scan
+reply gives the IP, and the table gives the MAC of that IP.
+
+Trap: the address table can come back empty. On one host, `arp -an` printed
+the full table in a shell and nothing in the server process, with exit code 0.
 
 **A name family is not a dialect.** A device that advertises under one of these
 names carries the GATT of 1.1; whether it answers the frames of 2 is a
@@ -328,7 +337,7 @@ bytes it was asked with.
 | `aa 0f` | segment count, one byte |
 | `aa 40` | IC count, 16-bit big-endian; matches the LAN native resolution |
 | `aa 05` | the live sub-mode, then its payload |
-| `aa 14` | Wi-Fi MAC, 6 bytes |
+| `aa 14` | Wi-Fi MAC, 6 bytes. See the trap below |
 | `aa 20` | hard version, ASCII |
 | `aa 21` | soft version, ASCII |
 | `aa 06` | a version, ASCII. See the trap below |
@@ -340,7 +349,11 @@ A read frame can carry a sub-type byte, as `aa 07 03` does. The same frame
 without it gets no answer at all, which looks exactly like an unimplemented
 read: see §7.
 
-Four of these are traps:
+Five of these are traps:
+
+- **The `lan` identity does not always end with the MAC of `aa 14`.** On
+  some models it does. On others the two differ, sometimes in the first bytes
+  only. Match the MAC against the address table of the host: see 1.3.
 
 - **What `aa 05` reports depends on the family.** On one it mirrors back codes
   the device never played, and the device file declares no command for it. On
@@ -420,15 +433,29 @@ end      a111ff000000000000000000000000000000004f
 ```
 
 Write 300 ms between two frames of the transfer. This is the pace the phone
-controller keeps, for every device. Trap: a unit that takes the write budget of
-§5 on a single frame drops the transfer at that rate. It then answers nothing,
-and it stays off the network. The same transfer at 300 ms was accepted.
+controller keeps, for every device. The evidence on a faster pace does not
+agree. One unit dropped a transfer paced at the write budget of §5: it
+answered nothing, and it stayed off the network. Later, a unit of the same
+model and a unit of another model each accepted a transfer whose frames the
+host wrote back to back, and both joined. Nobody established what the first
+unit needed, so keep the 300 ms pace.
 
 Status comes back on the notify characteristic as `A1 11 <status>`; `0` means
 accepted. The device answers the transfer once, after the closing frame, and
 not once per frame. The device file reads it with a `reply:` in the `chunk:`
 block, and `provision_wifi()` reports what it carried. An accepted transfer
 still says nothing about the network: watch the network for that.
+
+After the transfer, a device can report the join unasked, as `EE 11
+<status>` on the notify characteristic: `0` says that it joined. The report
+comes seconds after the closing frame. A device can then drop the link by
+itself, and a release written after that finds no link. The device file records
+whether the model sends the report.
+
+`join_wifi()` runs the transfer, then two optional steps that the device file
+declares by role: it listens up to 60 s for the join report, and then turns LAN
+Control on. A device file that declares neither leaves both to the phone
+controller.
 
 ## 5. Throughput
 
@@ -512,9 +539,11 @@ firmware has none to render. The seven fields §2.7 lists belong to the effects
 that need no transfer.
 
 The colour count is one byte and the phone controller allows 1 to 8 entries. Which
-parameters follow the colours is a property of the effect, not of the protocol:
-a device file records the ones somebody drove on its unit, and the codec passes
-them through uninterpreted.
+parameters follow the colours is a property of the effect, not of the protocol.
+`devices/music/tables.yaml` gives them per effect and group of models, as
+formulas that read the controls of the effect and the LED count of the device.
+Some bytes are not controls: the phone controller works them out from the LED
+count alone. The codec passes the bytes through uninterpreted.
 
 Status comes back on the notify characteristic as `A3 <commandType>
 <sub-command> <status>`; `0` means accepted. An accepted transfer is not a
@@ -614,6 +643,10 @@ A3 FF <last piece>                                  closing frame
   with the same cutting.
 - The library's other types take other command types, and some take another
   parameter layout.
+- On a model with a grid of cells, a library type can carry a drawing in the
+  layout of 6.3. Its first byte is a marker that the body replaces with the
+  first byte of the drawing, and the header carries the command type of the
+  drawing. The device file declares this as a second `scene` entry.
 - The transfer plays the scene. The last frame sets the code that the device
   reports back. That code is a record, not a check: the device reports it for
   a scene that it does not play.
@@ -622,12 +655,89 @@ A3 FF <last piece>                                  closing frame
 - An effect can carry parameters of its own for a list of models. Those
   replace the shared ones on a model of that list.
 
+The phone controller offers 12 color choices for a scene of type 1, of type
+2, or whose parameters are a drawing of 6.3. It makes them on the host, and
+the library carries no data for them:
+
+- The palette of a drawing is the background color, then the group colors.
+  The color with the most cells comes first.
+- The palette of type 1 or type 2 is the colors in the order of the
+  parameters.
+- Black, grey, near white and dark colors are not in a palette. A palette
+  keeps each color once, and 5 colors at most.
+- Choice `n` turns each color of the palette by `30 × n` degrees around the
+  hue circle, with the saturation and the value kept. `n` goes from 0 to 11,
+  and choice 0 is the scene as the library gives it.
+- To play a choice, the phone controller turns each color of the parameters
+  by the same angle, and sends the transfer as usual. White channels stay as
+  they are. Nothing on the device keeps the choice.
+- A device file declares the turn with the `drawing` or `scene` field and an
+  argument of `role: scene_hue`. See `devices/schema.yaml`.
+
+Where the colors sit in the parameters of type 1 and type 2:
+
+- Type 2 starts with an effect count. Each effect follows behind its length
+  byte. In an effect, byte 5 gives the count `M` of 6-byte brightness
+  entries. At `i = 6 + 6 × M`, byte `i + 3` gives the count `K` of colors,
+  and `K` RGB triples start at `i + 4`. A field of 3 bytes and a field of 4
+  bytes close the effect.
+- Type 1 starts with a byte that gives the layout in bits 6 to 4, and the
+  bytes of one color (3 to 5) in bits 2 to 0. Byte 1 gives the count `N` of
+  entries. Bytes 4 and 5 of a color are white channels.
+- In layout 0 of type 1, `N` entries of 5 bytes follow, then a color count and
+  the colors.
+- In layout 1 of type 1, each of the `N` entries carries 5 bytes, then its
+  color.
+- Parameters must end with the last field of the layout. The phone
+  controller offers no choice for other parameters.
+
 ## 7. Probing
 
 A failed probe and an unimplemented feature look identical: the firmware answers
 nothing either way. Assume a malformed request before concluding that a device
 lacks a capability, and re-check after a firmware update. Behavior changes
 without notice.
+
+### 7.1 LAN Control
+
+No frame on this wire switches LAN Control, or reads it. The phone controller
+switches it over its cloud channel, with a short frame outside the 20-byte
+layout of §1.2:
+
+| Frame | Meaning |
+| ----- | ------- |
+| `ea 01 eb` | read the switch. The answer is 4 bytes, with the state in byte 2 |
+| `e3 01 <0\|1> <xor>` | set the switch |
+
+Over `ble`, these frames got no answer and no effect, on three models:
+
+- The short frames as they are, of 3 and 4 bytes.
+- The same frames padded to 20 bytes, with the XOR of §1.2.
+- `aa ea`, `aa ea 01`, `33 e3 <0|1>` and `33 e3 01 <0|1>`.
+
+A write that turns the switch on left the device absent from a `lan` scan. A
+write that turns it off left the device on `lan`. The same links answered
+`aa 14`, so the link was not the silent part. As §7 says, this does not
+establish that the hardware lacks the command.
+
+A new Wi-Fi provisioning (§4) left LAN Control off on one unit in one run. In
+an earlier run on the same unit, the device came back to `lan` after the
+transfer. Nobody established what turned it on.
+
+### 7.2 Reports after provisioning
+
+After the transfer of §4, a device sends reports unasked, on the notify
+characteristic. Each is a 20-byte frame of §1.2 under `proType` `0xEE`.
+
+| Frame | Meaning |
+| ----- | ------- |
+| `ee 11 <status>` | the join report: `0` says that the device joined the network |
+| `ee 20 01` | seen once, about ten seconds after the join report. Not established |
+
+The join report comes seconds after the closing frame of the transfer. The
+phone controller waits up to 60 s for it. One model then dropped the link by
+itself, so a release written after the report found no link. Another model
+kept the link, and took the release.
 
 ## 8. Colour from the host: `proType` `0xA5`
 
@@ -698,3 +808,43 @@ The padding carries nothing. The session seed covers every frame after step 2.
 
 Where the base seed lives is the owner's call: an SDK that ships it lets anyone
 who reads the code drive any device of this generation in range.
+
+## 10. The Wi-Fi function list: `proType` `0xAB`
+
+The device reports which Wi-Fi functions it carries. The phone controller reads
+the list before it offers a Wi-Fi setting, such as LAN Control.
+
+The request is a 20-byte frame of §1.2:
+
+```
+AB 03 <padding> <xor>
+```
+
+The answer is several frames on the notify characteristic. The first one is:
+
+```
+| 0: AB | 1: 00 | 2..3: frame count, little-endian | 4: data bytes in the last frame | 5: 03 | 6..18: data | 19: BCC |
+```
+
+The frame count counts every frame of the answer, the first one included.
+A frame between the first and the last carries `AB <index>`, then 17 data
+bytes. The last frame carries `AB FF`, then the number of data bytes that the
+first frame gives. Join the data of every frame in order.
+
+The joined data is a count of entries, then the entries:
+
+| Entry | Layout |
+| ----- | ------ |
+| Common functions | `01 <length> <one function id per byte>` |
+| Wi-Fi protocol | `02 <pactType, 16-bit little-endian> <pactCode>`, no length byte |
+
+Function 4 says that the device carries the LAN API that the phone controller
+switches with LAN Control (§7.1). The phone controller turns on the LAN
+Control setting only for a device that lists it. Other function ids are not
+established here.
+
+A device that does not carry the list answers nothing. This silence is the
+silence of §7.
+
+A device file declares no entry for this read: a `reply:` matches one frame,
+and the answer here spans several.

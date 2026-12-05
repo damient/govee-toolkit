@@ -5,13 +5,15 @@ family: "scene-rgbic"
 description: >-
   A scene of the scene library. A chunked transfer carries its parameters, and
   a frame then names its code. The `lan` entries carry the `ble` frames inside
-  `ptReal`. See docs/protocol/ble.md 6.5 and docs/protocol/lan.md 2.9.
+  `ptReal`. `hue` turns the colors of the scene, as the color choices of the
+  phone controller do. See docs/protocol/ble.md 6.5 and docs/protocol/lan.md
+  2.9.
 
 commands:
   ble:
     scene:
       role: scene
-      body: &body "${param:bytes}"
+      body: &body "${param,hue,scene_type:scene}"
       chunk:
         size: 17
         head_size: 14
@@ -23,10 +25,13 @@ commands:
         code: &code { type: int, range: [0, 65535], role: scene_code }
         param: &param { type: bytes, max_len: 512, role: scene_param }
         scene_type: &scene_type { type: int, range: [1, 2], role: scene_type }
+        hue: &hue { type: int, range: [0, 359], default: 0, role: scene_hue }
       notes: &notes >-
         The library's types 1 and 2 are the command types 1 and 2 of the
         transfer. The other types take other command types. The transfer
-        plays the scene: the code frame sets what the device reports back.
+        plays the scene: the code frame sets what the device reports back. A
+        turn other than 0 fails on parameters that break the layout of their
+        type.
     scene_builtin:
       role: scene_builtin
       frame: &label "33 05 04 ${code:16le} <pad:20> <xor>"
@@ -49,6 +54,7 @@ commands:
         code: *code
         param: *param
         scene_type: *scene_type
+        hue: *hue
       notes: *notes
     scene_builtin:
       cmd: "ptReal"

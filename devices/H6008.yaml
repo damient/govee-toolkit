@@ -13,6 +13,7 @@ include:
   - ble-core
   - ble-color
   - ble-version-06
+  - ble-wifi-mac
   - ble-wifi-provision
   - cloud-openapi
 
@@ -251,6 +252,19 @@ verified:
     stayed off the network. That number is the host colour channel and not this
     path. See tests/fixtures/ble-captures/H6008/provision.txt and
     docs/protocol/ble.md 4.
+
+    On 2026-12-04 (ble soft 1.01.25) the unit on lan accepted a transfer whose
+    six frames the host wrote within 2 ms, and lan reached it after the run.
+    So the trap above did not repeat. `A1 11 00` came 144 ms after the
+    closing frame, the join report `EE 11 00` 13.3 s after it, and `EE 20 01`
+    23.8 s after it. The link stayed up, and the release went out at 25 s.
+    See tests/fixtures/ble-captures/H6008/provision_join.txt.
+
+    `aa 14` answers the Wi-Fi MAC, and the lan identity of the unit on lan
+    ends with it. The Wi-Fi function list of docs/protocol/ble.md 10 answers
+    functions 1 to 5, 9 and 10, then pactType 1 and pactCode 1, the same
+    bytes on two units. No frame of docs/protocol/ble.md 7.1 read or switched
+    LAN Control. See tests/fixtures/ble-captures/H6008/.
 
     The four version reads answer two values: `aa 06` and `aa 21` both answer
     1.01.25, and `aa 20` and `aa 07 03` both answer 1.07.03. The file declares

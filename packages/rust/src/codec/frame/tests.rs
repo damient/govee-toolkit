@@ -132,3 +132,13 @@ fn a_little_endian_field_refuses_a_value_past_16_bits() {
     let err = frame.build("x", &args).expect_err("should not build");
     assert_eq!(err.code(), "frame_width");
 }
+
+#[test]
+fn a_tail_drops_the_first_byte() {
+    let frame = Frame::parse("x", "5A ${param:tail}").expect("should parse");
+    let args = crate::codec::Args::new().bytes("param", [0x41, 1, 2]);
+    assert_eq!(frame.build("x", &args).expect("should build"), [0x5A, 1, 2]);
+    let empty = crate::codec::Args::new().bytes("param", []);
+    let err = frame.build("x", &empty).expect_err("no first byte");
+    assert_eq!(err.code(), "arg_syntax");
+}
