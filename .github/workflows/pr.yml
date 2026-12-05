@@ -1,0 +1,50 @@
+name: Pull request
+
+# A pull request lands as one squashed commit: its title becomes the subject on
+# main and its body becomes the message. This checks both, and runs again when
+# either is edited, which ci.yml does not do.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  message:
+    name: Pull request title and sign-off
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: The title is a conventional commit and the body is signed off
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          types='feat|fix|perf|refactor|docs|test|build|ci|chore|revert'
+          bad=0
+          if ! printf '%s' "$TITLE" \
+            | grep -qE "^($types)(\([a-z0-9-]+\))?!?: .+"; then
+            echo "::error::title: $TITLE"
+            echo "A title is <type>(<scope>)!: <summary>, types $types."
+            echo "See CONTRIBUTING.md, 'Commit messages'."
+            bad=1
+          fi
+          # A bot cannot certify the DCO: what it opens is a version bump that
+          # nobody wrote.
+          case $AUTHOR in
+          *"[bot]") ;;
+          *)
+            if ! printf '%s\n' "$BODY" | grep -qE '^Signed-off-by: .+ <.+@.+>'; then
+              echo "::error::the body has no 'Signed-off-by: Name <email>' line"
+              echo "The body becomes the commit message on main. See CONTRIBUTING.md, 'Sign-off (DCO)'."
+              bad=1
+            fi
+            ;;
+          esac
+          exit "$bad"

@@ -64,27 +64,26 @@ The body is where the reasoning goes, and it is the part worth writing: what
 the change does, and why it is shaped that way. The subject is an index, not a
 summary of the reasoning.
 
-CI checks every commit in a pull request. `git rebase -i main` with `reword`
-fixes a subject; the convention is what decides the semver bump at release, so
-`feat` and `fix` are not interchangeable.
+A pull request lands as one squashed commit. Its title becomes the subject on
+`main`, and its body becomes the message. So the title follows this convention,
+and the body carries the reasoning. CI checks the title. The convention decides
+the semver bump at release, so `feat` and `fix` are not interchangeable.
 
-`main` keeps a linear history: a pull request lands rebased or squashed, never
-as a merge commit. Bring a branch up to date with `git rebase main`, not
-`git merge main`.
+The commits on the branch are free. They do not reach `main`. Bring a branch up
+to date with `git rebase main` or `git merge main`.
 
 ## Sign-off (DCO)
 
 There is no CLA. Contributions stay [MIT](LICENSE), and are certified with the
-**Developer Certificate of Origin 1.1**: every commit carries a `Signed-off-by:`
-line matching the author.
+**Developer Certificate of Origin 1.1**: the body of the pull request carries a
+`Signed-off-by:` line with your name and email.
 
-```bash
-git commit -s              # adds the line for you
-git commit -s --amend      # adds it to the commit you just made
+```
+Signed-off-by: Your Name <you@example.com>
 ```
 
-The line is checked in CI. A pull request whose commits are missing it does not
-merge; `git rebase --signoff main` fixes a branch.
+The body becomes the message of the squashed commit, so the line stays on
+`main`. CI checks it, and a pull request without it does not merge.
 
 <details>
 <summary>Developer Certificate of Origin 1.1</summary>

@@ -29,7 +29,7 @@ while IFS= read -r path; do
   # The jobs that always run cover these, or pages.yml builds them.
   site/* | social/* | tools/*.sh | tools/README.md) ;;
   *.md | LICENSE | typos.toml | .github/dependabot.yml) ;;
-  .github/workflows/pages.yml | .github/workflows/*-release.yml) ;;
+  .github/workflows/pages.yml | .github/workflows/pr.yml | .github/workflows/*-release.yml) ;;
   *) core=true python=true node=true mcp=true docs=true apps=true ;;
   esac
 done

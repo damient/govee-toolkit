@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs every check .github/workflows/ci.yml runs that makes sense locally, in
-# the same order. Sign-off, commit convention and changelog entry are left out:
-# they walk the pull request's commit range, which only exists on the pull
-# request.
+# the same order. The changelog entry is left out: it diffs the pull request's
+# range, which only exists on the pull request. The title and the sign-off are
+# in pr.yml, and they read the pull request itself.
 #
 # Kept in step with ci.yml by hand: the workflow is the authority, this is the
 # local mirror of it. The reporter and the skip rule are in lib/qa.sh.

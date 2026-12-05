@@ -368,12 +368,17 @@ the run, since a tag moved to a new commit reruns the job.
 - MIT. A dependency carries a permissive license or MPL-2.0, a weak copyleft
   that applies file by file. No strong copyleft (GPL, LGPL, AGPL):
   `packages/rust/deny.toml` enforces it.
-- Commit subjects are [Conventional Commits](https://www.conventionalcommits.org/):
+- A pull request lands as one squashed commit: the title of the pull request
+  becomes the subject on `main`, and the body becomes the message. Merge
+  commits and rebase merges are off in the repository settings.
+- The title of a pull request is a [Conventional Commit](https://www.conventionalcommits.org/):
   `<type>(<scope>)!: <summary>`, types `feat`, `fix`, `perf`, `refactor`,
   `docs`, `test`, `build`, `ci`, `chore`, `revert`. The type decides the semver
-  bump at release, so `feat` and `fix` are not interchangeable. The body carries
-  the reasoning.
-- Every commit carries `Signed-off-by` (`git commit -s`); CI enforces it.
+  bump at release, so `feat` and `fix` are not interchangeable. The body
+  carries the reasoning and ends with the `Signed-off-by` line of the person
+  who opens it. `pr.yml` checks both.
+- Commits on a branch follow the same convention and carry `Signed-off-by`
+  (`git commit -s`), but CI does not check them: they do not reach `main`.
 - **Never sign the work with a tool.** Do not write `🤖 Generated with
   Claude Code`, a `Co-Authored-By: Claude` trailer, a "written by an AI" note
   or any other tool attribution. This holds for commit messages, pull request
