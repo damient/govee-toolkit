@@ -3,6 +3,7 @@ import { type Wheel, wheel } from "./wheel.ts";
 import { t } from "../../../core/i18n.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
 import type { Status } from "../../../core/control.ts";
+import type { Shown } from "../../../core/shown.ts";
 import { CLOSE, STAR, icon } from "../../../components/icon/icon.ts";
 
 export const WHITE = "#ffffff";
@@ -182,6 +183,15 @@ export class ColorPart {
   /** The light shows something else than a color: no swatch stays pressed. */
   clear(): void {
     this.marked = false;
+    this.mark();
+  }
+
+  /**
+   * Press the swatch of the current color while the light shows a color or the white, else none. Sends nothing. It
+   * leaves the wheel where it is: a late answer must not move a drag. `show` moves it.
+   */
+  follow(shown: Shown | null): void {
+    this.marked = shown?.kind === "color" || shown?.kind === "white";
     this.mark();
   }
 

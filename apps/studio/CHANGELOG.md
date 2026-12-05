@@ -9,6 +9,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- The panel of a light has a Music tab: the effects of its model, by name,
+  in the language of Studio, or numbered when the model has no list. A
+  sensitivity slider and an "Automatic colors" switch with swatches go with
+  the effect.
+- The panel of a light marks one thing at a time: a color, the white, a
+  drawing, a scene or a music effect. A pick in one tab clears the mark in
+  the others.
 - Setup opens on a "Lights on Bluetooth" section. Its search starts at once
   and lists the lights in Bluetooth range that support LAN Control and are
   not on the network yet. "Connect to Wi-Fi" gives a light the saved

@@ -1,5 +1,6 @@
 import { CLIENT, Failure, request, send } from "./http.ts";
 import { devicePath, listOf } from "./api.ts";
+import { type MusicChange, type MusicFeatures, musicFeatures } from "./music.ts";
 
 /** What the mode that answered can take, beside power and brightness. */
 export interface Features {
@@ -13,6 +14,8 @@ export interface Features {
   draw: Draw | null;
   /** `GET /api/devices/{id}/scenes` can list scenes that `Change.scene` plays. */
   scene: boolean;
+  /** The effects that `Change.music` plays, or `null` without them. */
+  music: MusicFeatures | null;
 }
 
 export interface Draw {
@@ -32,7 +35,7 @@ function draw(value: unknown): Draw | null {
 }
 
 /** A device that `POST /api/apply` can only switch and dim. */
-export const NONE: Features = { color: false, colorTemp: null, segments: null, gradient: false, draw: null, scene: false };
+export const NONE: Features = { color: false, colorTemp: null, segments: null, gradient: false, draw: null, scene: false, music: null };
 
 function features(value: unknown): Features {
   if (typeof value !== "object" || value === null) return NONE;
@@ -44,6 +47,7 @@ function features(value: unknown): Features {
     gradient: "gradient" in value && value.gradient === true,
     draw: "draw" in value ? draw(value.draw) : null,
     scene: "scene" in value && value.scene === true,
+    music: "music" in value ? musicFeatures(value.music) : null,
   };
 }
 
@@ -63,6 +67,8 @@ export interface Status {
   drawing: string[] | null;
   /** The last `Change.scene` that the server sent. A drawing or a solid change sets it back to `null`. */
   scene: string | null;
+  /** The code of the last `Change.music` that the server sent, as `scene`. */
+  music: number | null;
 }
 
 const field = <T>(body: object, key: string, check: (value: unknown) => value is T): T | null => {
@@ -86,6 +92,7 @@ export function readStatus(body: object): Status | null {
     features: features(Reflect.get(body, "features")),
     drawing: field(body, "drawing", isStrings),
     scene: field(body, "scene", isString),
+    music: field(body, "music", isNumber),
   };
 }
 
@@ -135,6 +142,8 @@ export interface Change {
   draw?: string[];
   /** The code of a scene of `GET /api/devices/{id}/scenes`, as a string. */
   scene?: string;
+  /** An effect of `Features.music`, which the light plays from its own microphone. */
+  music?: MusicChange;
 }
 
 /** `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others. */

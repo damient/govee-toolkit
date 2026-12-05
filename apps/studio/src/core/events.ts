@@ -14,6 +14,8 @@ export interface Applied {
   drawing?: string[] | null;
   /** The code of a scene, or `null` when a drawing or a solid change replaced the scene. */
   scene?: string | null;
+  /** The code of a music effect, or `null` when another change replaced it. */
+  music?: number | null;
 }
 
 /** A write that changed the data of `what`. `all` asks for a full read. */
@@ -43,13 +45,14 @@ function applied(body: object): Applied | null {
   const field = (key: string): unknown => Reflect.get(body, key);
   const ids = field("ids");
   if (!isStrings(ids)) return null;
-  const [power, brightness, color, colorTemp, drawing, scene] = [
+  const [power, brightness, color, colorTemp, drawing, scene, music] = [
     "power",
     "brightness",
     "color",
     "color_temp",
     "drawing",
     "scene",
+    "music",
   ].map((key) => field(key));
   const event: Applied = { kind: "applied", ids };
   if (typeof power === "boolean") event.power = power;
@@ -58,6 +61,7 @@ function applied(body: object): Applied | null {
   if (typeof colorTemp === "number") event.colorTemp = colorTemp;
   if (drawing === null || isStrings(drawing)) event.drawing = drawing;
   if (scene === null || typeof scene === "string") event.scene = scene;
+  if (music === null || typeof music === "number") event.music = music;
   return event;
 }
 

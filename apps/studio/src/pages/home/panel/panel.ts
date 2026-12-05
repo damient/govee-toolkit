@@ -3,7 +3,7 @@ import { type Change, type Status, apply, applyOne } from "../../../core/control
 import { type Memory, type ZonesPart, memory, zonesPart } from "./zones.ts";
 import { lightFault } from "../../../components/fault/fault.ts";
 import { t } from "../../../core/i18n.ts";
-import { BASE, ColorPart, DRAW_BASE, WHITE, type White, startColor as start } from "./color.ts";
+import { BASE, ColorPart, DRAW_BASE, WHITE, startColor as start } from "./color.ts";
 import { head } from "./head.ts";
 import { type HomeCard, powerButton } from "../card.ts";
 import { latest } from "../../../core/latest.ts";
@@ -14,8 +14,10 @@ import type { Look } from "./presets.ts";
 import { PresetsUi } from "./preset-ui.ts";
 import { sheet } from "../../../components/sheet/sheet.ts";
 import { element } from "../../../core/dom.ts";
-import { type Slider, type Switch, slider, switchRow } from "./fields.ts";
-import { type ScenesTab, firstTab, sceneAfter, scenesTab } from "./scene-list.ts";
+import { type Slider, type Switch, slider, switchRow, whiteSlider } from "./fields.ts";
+import { type MusicTab, musicTab } from "./music.ts";
+import { type ScenesTab, scenesTab } from "./scene-list.ts";
+import { type Marks, type Shown, lookFields, shownAfter, shownOf, tabOf } from "../../../core/shown.ts";
 
 /** Each change goes to the light at once, with one request in flight at most. */
 class LightPanel {
@@ -25,8 +27,9 @@ class LightPanel {
   private readonly zones: ZonesPart | null;
   /** A zone that the selection takes gets this color at once. */
   private brush: ColorPart | null = null;
-  private solid: ColorPart | null = null;
-  private readonly scenes: ScenesTab | null;
+  /** What the light shows. Every control in `marks` follows it. */
+  private readonly shown: Shown | null;
+  private readonly marks: Marks[] = [];
   /** A LED that the drag takes out of the selection gets its color back from here. */
   private before: (string | null)[] | null = null;
   private readonly levels: Slider[] = [];
@@ -65,6 +68,7 @@ class LightPanel {
     this.kept = count === null ? null : memory(this.id, count);
     const drawn = this.card.drawingNow();
     if (this.leds && this.kept !== null && drawn?.length === count) this.kept.colors = [...drawn];
+    this.shown = shownOf(state, drawn !== null);
     const layout = { leds: this.leds, columns: draw?.grid?.[0] ?? null };
     this.zones =
       this.kept === null
@@ -85,15 +89,20 @@ class LightPanel {
     const panes = this.panes(state);
     const alone = panes.length === 0 ? this.level(state) : null;
     if (alone !== null) this.controls.append(alone);
-    this.scenes = state.features.scene ? scenesTab(this.id, state.scene, this.run, this.fail) : null;
-    if (this.scenes) panes.push(this.scenes);
+    const { music, scene } = state.features;
+    const effects: (ScenesTab | MusicTab | null)[] = [
+      scene ? scenesTab(this.id, state.scene, this.run, this.fail) : null,
+      music === null ? null : musicTab(music, state.music, this.send),
+    ];
+    for (const tab of effects) if (tab !== null) panes.push(tab);
+    for (const tab of effects) if (tab !== null) this.marks.push(tab);
     if (this.presets !== null && panes.length > 0)
       panes.push(
         this.presets.tab((shown) => {
           this.bar?.show("presets", shown);
         }),
       );
-    this.bar = tabs(panes, firstTab(state, drawn !== null), t("panel.tabs"));
+    this.bar = tabs(panes, tabOf(this.shown), t("panel.tabs"));
     if (this.presets) this.presets.view.tabs = this.bar;
     this.controls.append(this.bar.node);
     this.on = state.on === true;
@@ -123,10 +132,17 @@ class LightPanel {
     const split = this.zones !== null && color;
     const panes: Tab[] = [];
     const solid = element("div", "panel-pane");
-    const white = this.white(state);
+    const white = whiteSlider(state, (kelvin) => {
+      this.send({ kelvin });
+    });
     if (color) {
-      const part = new ColorPart(start(state), this.paintAll, this.fail, white, !split, BASE, state.scene === null);
-      this.solid = part;
+      const lit = this.shown?.kind === "color" || this.shown?.kind === "white";
+      const part = new ColorPart(start(state), this.paintAll, this.fail, white, !split, BASE, lit);
+      this.marks.push({
+        show: (shown) => {
+          part.follow(shown);
+        },
+      });
       const look = (): Look => (white !== null && part.color() === WHITE ? { kelvin: white.kelvin() } : { color: part.color() });
       solid.append(part.node, this.adder(look));
       if (this.presets) Object.assign(this.presets.view, { color: part, white });
@@ -137,7 +153,14 @@ class LightPanel {
     const dim = solid.childElementCount > 0 ? this.level(state) : null;
     if (dim !== null) solid.prepend(dim);
     if (solid.childElementCount > 0) panes.push({ id: "color", icon: PALETTE, label: t("panel.tab.color"), node: solid });
-    if (!split || this.zones === null || this.kept === null) return panes;
+    const draw = split ? this.drawPane(state) : null;
+    if (draw !== null) panes.push(draw);
+    return panes;
+  }
+
+  /** The tab that paints the zones or the LEDs, or `null` when the light has neither. */
+  private drawPane(state: Status): Tab | null {
+    if (this.zones === null || this.kept === null) return null;
     const pane = element("div", "panel-pane");
     this.brush = new ColorPart(this.base, this.paint, this.fail, null, false, DRAW_BASE);
     const level = this.level(state);
@@ -148,8 +171,7 @@ class LightPanel {
     const cells = (): { cells: string[] } => ({ cells: kept.colors.map((hex) => hex ?? this.base) });
     pane.append(this.adder(cells));
     const label = t(this.leds ? "panel.tab.draw" : "panel.tab.zones");
-    panes.push({ id: "draw", icon: BRUSH, label, node: pane });
-    return panes;
+    return { id: "draw", icon: BRUSH, label, node: pane };
   }
 
   show(): void {
@@ -166,31 +188,6 @@ class LightPanel {
 
   private adder(look: () => Look): HTMLElement {
     return this.presets?.adder(look) ?? element("span", "");
-  }
-
-  /** The white temperature slider, or `null` when the mode has none. The white swatch sends its value. */
-  private white(state: Status): White | null {
-    const bounds = state.features.colorTemp;
-    if (bounds === null) return null;
-    const on = state.kelvin !== null && state.kelvin > 0;
-    let kelvin = on && state.kelvin !== null ? state.kelvin : Math.round((bounds[0] + bounds[1]) / 2);
-    const { row, track, set } = slider(null, t("panel.white"), bounds, kelvin, (value) => {
-      kelvin = value;
-      this.send({ kelvin });
-    });
-    track.classList.add("panel-white");
-    return {
-      row,
-      on,
-      pick: () => {
-        this.send({ kelvin });
-      },
-      kelvin: () => kelvin,
-      set: (value) => {
-        kelvin = value;
-        set(value);
-      },
-    };
   }
 
   private readonly fail = (failure: unknown): void => {
@@ -228,11 +225,12 @@ class LightPanel {
       this.card.update({ color: change.color, kelvin: 0 });
       this.kept?.colors.fill(change.color);
     }
-    if (change.color !== undefined || change.kelvin !== undefined || change.scene !== undefined) this.card.drawn(null);
-    const scene = sceneAfter(change);
-    if (typeof scene === "string") this.solid?.clear();
-    if (scene !== undefined) this.card.update({ scene });
-    if (scene !== undefined) this.scenes?.show(scene);
+    const shown = shownAfter(change);
+    if (shown !== undefined) {
+      if (shown.kind !== "draw") this.card.drawn(null);
+      this.card.update(lookFields(shown));
+      for (const mark of this.marks) mark.show(shown);
+    }
     if (change.draw !== undefined) {
       this.card.drawn(change.draw);
       if (this.kept !== null) this.kept.colors = [...change.draw];

@@ -1,5 +1,6 @@
 import { type LightScene, keptScenes, lightScenes, sceneIcon } from "../../../core/light-scenes.ts";
-import type { Change, Status } from "../../../core/control.ts";
+import type { Change } from "../../../core/control.ts";
+import type { Marks, Shown } from "../../../core/shown.ts";
 import { SPARKLES } from "../../../components/icon/icon.ts";
 import type { Tab } from "./tabs.ts";
 import { element } from "../../../core/dom.ts";
@@ -105,23 +106,8 @@ function noScene(failure?: unknown): HTMLElement {
   return notice(failure === undefined ? card : { ...card, failure });
 }
 
-/** The tab of what the light shows: the drawing, the scene or the color. `drawn`: the light shows a drawing. */
-export function firstTab(state: Status, drawn: boolean): string {
-  if (drawn) return "draw";
-  return state.features.scene && state.scene !== null ? "scenes" : "color";
-}
-
-/** The scene that the light shows after `change`: a code, `null` after a color or a drawing, `undefined` for no change. */
-export function sceneAfter(change: Change): string | null | undefined {
-  if (change.scene !== undefined) return change.scene;
-  const painted = [change.color, change.kelvin, change.draw, change.segment].some((value) => value !== undefined);
-  return painted ? null : undefined;
-}
-
-export interface ScenesTab extends Tab {
-  /** Press the scene of `code`, or none. Sends nothing. */
-  show(code: string | null): void;
-}
+/** `show` presses the scene that the light shows, or none. It sends nothing. */
+export interface ScenesTab extends Tab, Marks {}
 
 /** `playing` is the code of the scene that the server sent last, as text. */
 export function scenesTab(id: string, playing: string | null, run: (change: Change) => Promise<void>, fail: (failure: unknown) => void): ScenesTab {
@@ -167,8 +153,8 @@ export function scenesTab(id: string, playing: string | null, run: (change: Chan
       if (shownList.length === 0) node.replaceChildren(noScene(failure));
     },
   );
-  const mark = (code: string | null): void => {
-    now = code;
+  const mark = (shown: Shown | null): void => {
+    now = shown?.kind === "scene" ? shown.code : null;
     press();
   };
   return { id: "scenes", icon: SPARKLES, label: t("panel.tab.scenes"), node, show: mark };
