@@ -198,6 +198,8 @@
   "panel.scene.find": "Find a scene",
   "panel.scene.none.title": "Scenes load from the internet",
   "panel.scene.none.body": "Connect this computer to the internet, then open the light again.",
+  "panel.scene.tones": "Colors",
+  "panel.scene.tone": "Colors {n}",
   "panel.tab.music": "Music",
   "panel.music.effect": "Effect {n}",
   "panel.music.sensitivity": "Sensitivity",

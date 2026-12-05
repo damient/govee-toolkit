@@ -9,6 +9,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- The Scenes tab shows the color choices of the scene that plays, at the
+  bottom of the panel: 12 choices, each with its colors. A press plays the
+  scene in those colors. Each scene keeps its choice while the panel is
+  open.
 - The panel of a light has a Music tab: the effects of its model, by name,
   in the language of Studio, or numbered when the model has no list. The
   effect that plays shows its controls at the bottom of the panel, in view

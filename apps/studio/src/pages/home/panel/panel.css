@@ -161,3 +161,13 @@
 .panel-music-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--panel-2); color: var(--muted); }
 .panel-music[aria-pressed="true"] .panel-music-icon { color: var(--ember); }
 .panel-music-icon svg { width: 24px; height: 24px; }
+.panel-tone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 196px; overflow-y: auto; }
+.panel-tone {
+  display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 7px; border: 1px solid var(--line); border-radius: 999px;
+  background: none; color: var(--muted); cursor: pointer;
+}
+.panel-tone[aria-pressed="true"] { border-color: var(--ember); color: var(--text); }
+.panel-tone-place { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--panel-2); font: 500 12px/1 var(--mono); }
+.panel-tone[aria-pressed="true"] .panel-tone-place { background: var(--ember); color: var(--panel); }
+.panel-tone-dots { display: flex; gap: 6px; }
+.panel-tone-dot { width: 18px; height: 18px; border-radius: 50%; }

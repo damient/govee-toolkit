@@ -7,6 +7,7 @@ import { element } from "../../../core/dom.ts";
 import { loading } from "../../../components/loading/loading.ts";
 import { notice } from "../../../components/notice/notice.ts";
 import { t } from "../../../core/i18n.ts";
+import { sceneSender, tonePane } from "./scene-tones.ts";
 
 /** Above this count, a field filters the list. */
 const FILTER_FROM = 12;
@@ -114,14 +115,15 @@ export function scenesTab(id: string, playing: string | null, run: (change: Chan
   const node = element("div", "panel-pane panel-scenes");
   const list = element("div", "panel-scene-groups");
   let now = playing;
+  let shownList: LightScene[] = [];
+  const { hueOf, send, play } = sceneSender(run, fail);
+  const tones = tonePane(hueOf, send);
   const press = (): void => {
     for (const button of list.querySelectorAll<HTMLButtonElement>(".panel-scene"))
       button.setAttribute("aria-pressed", String(button.dataset["code"] === now));
+    tones.draw(shownList.find((scene) => String(scene.code) === now));
   };
   // The panel marks the scene that the light took, with `show`.
-  const play = (scene: LightScene): void => {
-    run({ scene: String(scene.code) }).catch(fail);
-  };
   const view: View = { id, play, now: () => now, opened: new Set() };
   const draw = (scenes: LightScene[], query: string): void => {
     list.replaceChildren(...sections(view, scenes, query));
@@ -132,14 +134,13 @@ export function scenesTab(id: string, playing: string | null, run: (change: Chan
     query = typed;
     draw(shownList, query);
   });
-  let shownList: LightScene[] = [];
   const show = (scenes: LightScene[]): void => {
     shownList = scenes;
     if (scenes.length === 0) {
       node.replaceChildren(noScene());
       return;
     }
-    node.replaceChildren(...(scenes.length >= FILTER_FROM ? [field] : []), list);
+    node.replaceChildren(...(scenes.length >= FILTER_FROM ? [field] : []), list, tones.node);
     draw(scenes, query);
   };
   const kept = keptScenes(id);

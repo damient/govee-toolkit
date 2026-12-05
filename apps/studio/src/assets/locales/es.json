@@ -198,6 +198,8 @@
   "panel.scene.find": "Buscar una escena",
   "panel.scene.none.title": "Las escenas vienen de internet",
   "panel.scene.none.body": "Conecta este ordenador a internet y vuelve a abrir la luz.",
+  "panel.scene.tones": "Colores",
+  "panel.scene.tone": "Colores {n}",
   "panel.tab.music": "Música",
   "panel.music.effect": "Efecto {n}",
   "panel.music.sensitivity": "Sensibilidad",

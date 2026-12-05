@@ -2,11 +2,26 @@ import { Failure, request } from "./http.ts";
 import { devicePath } from "./api.ts";
 import { readText, writeLocal } from "./prefs.ts";
 
-/** A scene of the library of the model, that the light plays. */
+/** A color choice of a scene: `Change.hue`, and the palette that it gives, as `"#rrggbb"`. */
+export interface SceneTone {
+  hue: number;
+  colors: string[];
+}
+
+/** A scene of the library of the model, that the light plays. `tones` is empty for a scene with no color choice. */
 export interface LightScene {
   name: string;
   category: string;
   code: number;
+  tones: SceneTone[];
+}
+
+function asTone(value: unknown): SceneTone | null {
+  if (typeof value !== "object" || value === null) return null;
+  if (!("hue" in value) || typeof value.hue !== "number") return null;
+  if (!("colors" in value) || !Array.isArray(value.colors)) return null;
+  const colors = value.colors.filter((color: unknown): color is string => typeof color === "string");
+  return { hue: value.hue, colors };
 }
 
 function asScene(value: unknown): LightScene | null {
@@ -14,7 +29,8 @@ function asScene(value: unknown): LightScene | null {
   if (!("name" in value) || typeof value.name !== "string") return null;
   if (!("category" in value) || typeof value.category !== "string") return null;
   if (!("code" in value) || typeof value.code !== "number") return null;
-  return { name: value.name, category: value.category, code: value.code };
+  const tones = "tones" in value && Array.isArray(value.tones) ? value.tones.flatMap((item: unknown) => asTone(item) ?? []) : [];
+  return { name: value.name, category: value.category, code: value.code, tones };
 }
 
 const listOf = (value: unknown): LightScene[] => (Array.isArray(value) ? value.flatMap((item: unknown) => asScene(item) ?? []) : []);

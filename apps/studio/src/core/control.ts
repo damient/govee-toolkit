@@ -142,6 +142,8 @@ export interface Change {
   draw?: string[];
   /** The code of a scene of `GET /api/devices/{id}/scenes`, as a string. */
   scene?: string;
+  /** With `scene`, the `hue` of one of its `tones`. */
+  hue?: number;
   /** An effect of `Features.music`, which the light plays from its own microphone. */
   music?: MusicChange;
 }
