@@ -23,6 +23,11 @@ use crate::transport::registry::Devices;
 use crate::transport::status::DeviceStatus;
 use crate::transport::{DeviceId, millis};
 
+/// Requests for one status read. A `devStatus` request can go unanswered
+/// (`docs/protocol/lan.md` 1, "Read after a command"), and a lost request is
+/// not a device that is gone.
+const STATUS_ATTEMPTS: u32 = 2;
+
 /// One device, as the transport tracks it.
 pub(super) struct Tracked {
     pub(super) ip: IpAddr,
@@ -138,21 +143,28 @@ impl Shared {
         };
         watcher.mark_unchanged();
 
-        if send_it {
-            let bytes = datagram(request)?;
-            if let Err(e) = self.socket.send_to(&bytes, addr).await {
-                self.clear_probe(id);
-                return Err(e);
+        // A waiter that did not send waits as long as the sender and its
+        // second request.
+        let mut outcome = Ok(Ok(()));
+        for _ in 0..STATUS_ATTEMPTS {
+            if send_it {
+                let bytes = datagram(request)?;
+                if let Err(e) = self.socket.send_to(&bytes, addr).await {
+                    self.clear_probe(id);
+                    return Err(e);
+                }
+            }
+            outcome = tokio::time::timeout(timeout, watcher.changed()).await;
+            if outcome.is_ok() {
+                break;
             }
         }
-
-        let outcome = tokio::time::timeout(timeout, watcher.changed()).await;
         self.clear_probe(id);
 
         let unreachable = || Error::Unreachable {
             id: id.clone(),
             endpoint: addr.to_string(),
-            timeout_ms: millis(timeout),
+            timeout_ms: millis(timeout) * u64::from(STATUS_ATTEMPTS),
         };
         match outcome {
             Ok(Ok(())) => {

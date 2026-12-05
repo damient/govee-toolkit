@@ -92,6 +92,8 @@ workspace crates with `publish = false`, and the same entries cover them.
   the Wi-Fi module fails. A device that joins drops the link by itself.
 - `lan::Transport::scan` and `scan_for` share the scan that is out, or the
   one that ended less than half a window ago. A burst of scans slowed `status`.
+- `lan::Transport::status` sends a second `devStatus` request when the first
+  one is not answered. A device that is gone fails after 1 s, up from 500 ms.
 
 ## [1.19.1] — 2026-11-29
 

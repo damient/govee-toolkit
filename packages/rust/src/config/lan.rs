@@ -29,7 +29,8 @@ pub struct LanConfig {
     pub scan_window_ms: u64,
     /// How often to rescan in the background. `null` scans only when asked.
     pub refresh_interval_seconds: Option<u64>,
-    /// How long a status request waits for an answer.
+    /// How long one status request waits for an answer. A read sends a second
+    /// request after silence.
     pub status_timeout_ms: u64,
     /// Shortest interval between two verifications of one device. `null`
     /// disables fire-and-verify, and with it everything the breaker learns.

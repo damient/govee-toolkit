@@ -20,7 +20,8 @@ pub struct Options {
     pub scan_window: Duration,
     /// How often to rescan in the background. `None` scans only when asked.
     pub refresh_interval: Option<Duration>,
-    /// How long a status request waits for its answer.
+    /// How long one status request waits for its answer. A read sends a
+    /// second request after silence, so a device that is gone costs twice this.
     pub status_timeout: Duration,
     /// The shortest interval between two verifications of the same device.
     /// `None` disables verification: the breaker then learns nothing, which is

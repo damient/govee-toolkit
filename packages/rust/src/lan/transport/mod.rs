@@ -333,8 +333,8 @@ impl Transport {
     /// # Errors
     ///
     /// [`Error::UnknownDevice`], [`Error::Unavailable`] or [`Error::Io`] as for
-    /// [`Transport::send`], and [`Error::Unreachable`] if nothing answers in
-    /// time.
+    /// [`Transport::send`], and [`Error::Unreachable`] if nothing answers two
+    /// requests in time.
     pub async fn status(&self, id: &DeviceId, request: &Encoded) -> Result<DeviceStatus> {
         self.reopen().await?;
         let answer = self
