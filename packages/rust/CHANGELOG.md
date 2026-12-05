@@ -15,7 +15,23 @@ workspace crates with `publish = false`, and the same entries cover them.
   effect by language, and the effect list of each group of models.
   `Music::table` gives the one table that names a model.
 - `Supported::music` and `MusicSupport`: the bounds of the effect and of the
-  sensitivity of the `music` entry, and whether it takes a color.
+  sensitivity of the `music` entry, and whether it takes a color and `soft`.
+- `DeviceHandle::music_with()` and `Devices::music_with()`, with
+  `MusicControls`, and `Verb::MusicWith`: play an effect with the controls of
+  `devices/music/`. An effect with a `transfer:` goes out over
+  `role: music_transfer`, with its color list and the tail that the library
+  works out. Any other effect goes out as `music()`.
+- `Role::MusicTransfer`, with `ArgRole::ColorCount` and
+  `ArgRole::EffectParams`.
+- `Supported::music_transfer` and `MusicTransferSupport`: the bounds of the
+  entry, and the LED count that the formulas read.
+- `codec::music` reads `devices/music/controls.yaml` into `Music::controls`,
+  and `Entry::frame` and `Entry::transfer`, per table. `Transfer::resolve`
+  works out the bounds of each control for a LED count, and
+  `Transfer::tail` the bytes. `Music::entry` gives the entry of a code for a
+  model. `Formula` is the formula language of `devices/music/tables.yaml`.
+- `codec::Error::MusicParam`, code `music_param`, for a control the effect
+  does not take, a value out of its bounds and a formula that gives no byte.
 - `codec::Error::MusicTable`, code `music_table`, for a table of
   `devices/music/` that does not hold together.
 - `Supported::scene`, `Supported::scene_builtin` and `Supported::plays`:

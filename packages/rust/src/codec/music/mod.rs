@@ -1,25 +1,36 @@
-//! The music effects of `devices/music/`: a name per effect, and per model
-//! the effect each identifier of the `music` entry plays.
+//! The music effects of `devices/music/`: a name per effect, how the phone
+//! controller drives it, and per model the effect each identifier of the
+//! `music` entry plays.
 //!
-//! The tables come from the configuration of the phone controller. They are
-//! not verified on a unit: a device file records what somebody watched.
+//! The tables and the controls come from the phone controller. They are not
+//! verified on a unit: a device file records what somebody watched.
+
+mod effect;
+mod formula;
+#[cfg(test)]
+mod tests;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+pub use effect::{
+    Choice, ColorList, Control, ControlKind, FrameControls, LEDS, Param, Resolved, Transfer,
+};
+pub use formula::Formula;
 use serde::{Deserialize, Serialize};
 
 use super::error::{Error, Result};
 use super::{EMBEDDED_MUSIC, SCHEMA_VERSION};
 
-/// One effect of the library: its names, by language code.
+/// One effect of the library.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Effect {
-    /// `en` is always present.
+    /// By language code. `en` is always present.
     pub names: BTreeMap<String, String>,
 }
 
-/// One identifier of a [`Table`].
+/// One identifier of a [`Table`]. One effect can take other controls and
+/// other bytes in another table.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Entry {
@@ -27,6 +38,13 @@ pub struct Entry {
     pub code: i64,
     /// A key of [`Music::effects`].
     pub effect: String,
+    /// The effect plays from the single music frame. `None` where nobody
+    /// read which fields the phone controller offers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frame: Option<FrameControls>,
+    /// The effect needs the chunked transfer before the frame that plays it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transfer: Option<Transfer>,
 }
 
 /// The effects that one group of models lists, in the order of the phone
@@ -47,12 +65,14 @@ pub struct Table {
     pub effects: Vec<Entry>,
 }
 
-/// Every effect and every table. Several tables can name one model: the
-/// phone controller picks among them by firmware version.
+/// Every effect, every control and every table. Several tables can name one
+/// model: the phone controller picks among them by firmware version.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Music {
     /// By identifier, such as `spectrum`.
     pub effects: BTreeMap<String, Effect>,
+    /// By key, such as `gradient`.
+    pub controls: BTreeMap<String, Control>,
     /// In the order of the files.
     pub tables: Vec<Table>,
 }
@@ -64,6 +84,8 @@ struct File {
     #[serde(default)]
     effects: BTreeMap<String, Effect>,
     #[serde(default)]
+    controls: BTreeMap<String, Control>,
+    #[serde(default)]
     tables: Vec<Table>,
 }
 
@@ -73,8 +95,10 @@ impl Music {
     /// # Errors
     ///
     /// [`Error::DeviceFile`] if a file does not parse, and
-    /// [`Error::MusicTable`] if an effect has no `en` name, or a table has the
-    /// id of another, names an unknown effect, or lists a code twice.
+    /// [`Error::MusicTable`] if an effect, a control or an option has no `en`
+    /// name, a choice has no option, or a table has the id of another, names
+    /// an unknown effect, lists a code twice, or carries a transfer that does
+    /// not hold together.
     pub fn embedded() -> Result<Self> {
         Self::from_sources(EMBEDDED_MUSIC.iter().copied())
     }
@@ -100,6 +124,7 @@ impl Music {
                 });
             }
             music.effects.extend(parsed.effects);
+            music.controls.extend(parsed.controls);
             music.tables.extend(parsed.tables);
         }
         music.check()?;
@@ -118,6 +143,22 @@ impl Music {
         {
             return Err(bad(id, "the effect has no `en` name".to_owned()));
         }
+        for (id, control) in &self.controls {
+            let named = control.names.contains_key("en")
+                && control
+                    .options
+                    .iter()
+                    .all(|option| option.names.contains_key("en"));
+            if !named {
+                return Err(bad(
+                    id,
+                    "the control or an option has no `en` name".to_owned(),
+                ));
+            }
+            if control.options.is_empty() == (control.kind == ControlKind::Choice) {
+                return Err(bad(id, "only a `choice` control has options".to_owned()));
+            }
+        }
         let mut ids = BTreeSet::new();
         for table in &self.tables {
             if !ids.insert(table.id.as_str()) {
@@ -133,6 +174,14 @@ impl Music {
                         &table.id,
                         format!("code {} is listed twice", entry.code),
                     ));
+                }
+                let problems = entry
+                    .transfer
+                    .as_ref()
+                    .map(|transfer| transfer.problems(&self.controls))
+                    .unwrap_or_default();
+                if let Some(problem) = problems.into_iter().next() {
+                    return Err(bad(&table.id, format!("`{}`: {problem}", entry.effect)));
                 }
             }
         }
@@ -152,46 +201,14 @@ impl Music {
         let first = naming.next()?;
         naming.next().is_none().then_some(first)
     }
-}
 
-#[cfg(test)]
-#[allow(clippy::unwrap_used)]
-mod tests {
-    use super::*;
-
-    const EFFECTS: &str = "schema_version: 1\neffects:\n  spectrum: { names: { en: Spectrum } }\n";
-
-    #[test]
-    fn the_embedded_library_reads() {
-        let music = Music::embedded().unwrap();
-        assert!(!music.effects.is_empty());
-    }
-
-    #[test]
-    fn a_table_finds_its_model_in_any_case() {
-        let tables = "schema_version: 1\ntables:\n  - { id: a, skus: [H1234], source: s, effects: [{ code: 3, effect: spectrum }] }\n";
-        let music = Music::from_sources([("e.yaml", EFFECTS), ("t.yaml", tables)]).unwrap();
-        assert_eq!(music.table("h1234").unwrap().id, "a");
-        assert!(music.table("H9999").is_none());
-    }
-
-    #[test]
-    fn a_model_that_two_tables_name_gets_no_table() {
-        let tables = "schema_version: 1\ntables:\n  - { id: a, skus: [H1], source: s, effects: [] }\n  - { id: b, skus: [h1], source: s, effects: [] }\n";
-        let music = Music::from_sources([("e.yaml", EFFECTS), ("t.yaml", tables)]).unwrap();
-        assert!(music.table("H1").is_none());
-    }
-
-    #[test]
-    fn an_unknown_effect_a_repeated_code_and_a_repeated_id_are_refused() {
-        for tables in [
-            "  - { id: a, skus: [H1], source: s, effects: [{ code: 1, effect: nothing }] }\n",
-            "  - { id: a, skus: [H1], source: s, effects: [{ code: 1, effect: spectrum }, { code: 1, effect: spectrum }] }\n",
-            "  - { id: a, skus: [H1], source: s, effects: [] }\n  - { id: a, skus: [H2], source: s, effects: [] }\n",
-        ] {
-            let yaml = format!("schema_version: 1\ntables:\n{tables}");
-            let refused = Music::from_sources([("e.yaml", EFFECTS), ("t.yaml", yaml.as_str())]);
-            assert!(matches!(refused, Err(Error::MusicTable { .. })), "{tables}");
-        }
+    /// The entry of `code` in the table of `sku`. `None` where
+    /// [`Music::table`] gives no table or the table lists no such code.
+    #[must_use]
+    pub fn entry(&self, sku: &str, code: i64) -> Option<&Entry> {
+        self.table(sku)?
+            .effects
+            .iter()
+            .find(|entry| entry.code == code)
     }
 }

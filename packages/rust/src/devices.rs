@@ -11,7 +11,7 @@ use crate::error::{Error, Result};
 use crate::event::{Device, Served};
 use crate::scenes::{self, Scene};
 use crate::transport::DeviceId;
-use crate::verbs::{Music, Paint};
+use crate::verbs::{Music, MusicControls, Paint};
 
 /// What one member answered.
 #[derive(Debug)]
@@ -198,6 +198,12 @@ impl<'a> Devices<'a> {
     /// [`DeviceHandle::music`] on every member.
     pub async fn music(&self, music: &Music) -> Vec<Outcome> {
         self.each(|handle| async move { handle.music(music).await })
+            .await
+    }
+
+    /// [`DeviceHandle::music_with`] on every member.
+    pub async fn music_with(&self, music: &Music, controls: &MusicControls) -> Vec<Outcome> {
+        self.each(|handle| async move { handle.music_with(music, controls).await })
             .await
     }
 

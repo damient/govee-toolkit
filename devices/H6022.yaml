@@ -17,6 +17,7 @@ include:
   - ble-reads
   - ble-color
   - ble-music
+  - music-transfer
   - ble-segments
   - ble-version-06
   - ble-wifi-mac

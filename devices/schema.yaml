@@ -309,6 +309,11 @@ commands:
   #   scene_code  int       the code of a scene of the scene library
   #   scene_param bytes     the parameters of that scene
   #   scene_type  int       the type of that scene
+  #   color_count int       how many triples the argument marked `colors`
+  #                         holds
+  #   effect_params
+  #               bytes     the bytes after the colors of a music transfer,
+  #                         which devices/music/tables.yaml gives per effect
   #
   # Quote `role: "on"`: a YAML 1.1 reader takes a bare `on` for true.
   # A captured field with no role reaches the caller under the name this file
@@ -370,6 +375,12 @@ commands:
     #   scene           plays a scene of the scene library from its parameters.
     #   scene_builtin   plays a scene that the device stores, from its code. The
     #                   SDK takes it for a scene with no parameters.
+    #   music_transfer  stores the colors and the parameters of a music effect,
+    #                   then plays it. The SDK takes it for an effect that
+    #                   devices/music/tables.yaml gives a `transfer:`, and the
+    #                   `music` entry for the other effects. The formulas there
+    #                   read the LED count from the `count:` on the cells of the
+    #                   `draw` entry of the same mode.
     #
     # Four more put a device on a Wi-Fi network. An SDK runs them in one
     # order that no key here expresses: wake, wait, transfer, release. Declare
@@ -440,6 +451,10 @@ commands:
     #   scene           `role: scene_code`, `role: scene_param` and
     #                   `role: scene_type`, whose range bounds the scene types.
     #   scene_builtin   one argument marked `role: scene_code`.
+    #   music_transfer  one each of `role: effect`, `role: colors`,
+    #                   `role: color_count` and `role: effect_params`. The SDK
+    #                   also supplies the one marked `role: sensitivity`, where
+    #                   this file declares it.
     #   wifi_link       one marked `role: enable`.
     #   wifi_api_type   one captured field marked `role: api_type`. A second,
     #                   `role: hide_ssid`, records whether the device wants the

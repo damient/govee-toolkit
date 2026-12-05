@@ -471,6 +471,31 @@
       "args": {},
       "frames_hex": [],
       "source": "docs/protocol/ble.md 4: the entry sends nothing. The unit sent the report, captured after a transfer"
+    },
+    {
+      "name": "music effect 57, with the defaults of the phone controller",
+      "command": "music_effect",
+      "args": {
+        "effect": 57,
+        "colors": [
+          [255, 0, 0],
+          [255, 127, 0],
+          [255, 255, 0],
+          [0, 255, 0],
+          [0, 0, 255],
+          [0, 255, 255],
+          [139, 0, 255]
+        ],
+        "colors_count": 7,
+        "params": [1, 0],
+        "sensitivity": 99
+      },
+      "frames_hex": [
+        "a3000102413907ff0000ff7f00ffff0000ff005f",
+        "a3ff0000ff00ffff8b00ff0100000000000000d6",
+        "330513396300000000000000000000000000007f"
+      ],
+      "source": "docs/protocol/ble.md 6.2: derived from the layout, not captured. Effect 57 with the defaults of the phone controller 7.6.20 for this model"
     }
   ],
   "errors": [

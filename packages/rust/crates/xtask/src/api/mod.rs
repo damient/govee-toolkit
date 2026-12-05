@@ -17,6 +17,21 @@ mod text;
 
 /// `(surface, role, reason)`: a role that a surface leaves out on purpose.
 const OMITTED: &[(&str, &str, &str)] = &[
+    (
+        "cli",
+        "music_transfer",
+        "Studio plays the effects of the transfer through the Rust facade",
+    ),
+    (
+        "node",
+        "music_transfer",
+        "Studio plays the effects of the transfer through the Rust facade",
+    ),
+    (
+        "python",
+        "music_transfer",
+        "Studio plays the effects of the transfer through the Rust facade",
+    ),
     ("cli", "draw", "`send` reaches the drawing entry by name"),
     (
         "cli",

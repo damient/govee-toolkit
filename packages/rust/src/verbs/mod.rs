@@ -17,9 +17,9 @@ mod white;
 
 pub use draw::Drawing;
 pub use identify::{IDENTIFY_COLOR, IDENTIFY_HOLD, IDENTIFY_WAIT, Identify};
-pub use music::Music;
+pub use music::{Music, MusicControls};
 pub use segment::{Paint, Painting};
-pub use supported::{MusicSupport, Segments, Supported};
+pub use supported::{MusicSupport, MusicTransferSupport, Segments, Supported};
 
 use crate::codec::catalog::{Command, Device};
 use crate::codec::{ArgBound, ArgRole, ArgValue, Args, Mode, Role};

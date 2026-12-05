@@ -539,9 +539,11 @@ firmware has none to render. The seven fields §2.7 lists belong to the effects
 that need no transfer.
 
 The colour count is one byte and the phone controller allows 1 to 8 entries. Which
-parameters follow the colours is a property of the effect, not of the protocol:
-a device file records the ones somebody drove on its unit, and the codec passes
-them through uninterpreted.
+parameters follow the colours is a property of the effect, not of the protocol.
+`devices/music/tables.yaml` gives them per effect and group of models, as
+formulas that read the controls of the effect and the LED count of the device.
+Some bytes are not controls: the phone controller works them out from the LED
+count alone. The codec passes the bytes through uninterpreted.
 
 Status comes back on the notify characteristic as `A3 <commandType>
 <sub-command> <status>`; `0` means accepted. An accepted transfer is not a

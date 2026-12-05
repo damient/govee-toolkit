@@ -48,11 +48,13 @@ pub enum Role {
     Scene,
     /// Plays a scene that the firmware stores, by its code alone.
     SceneBuiltin,
+    /// Stores the colors and the parameters of a music effect, then plays it.
+    MusicTransfer,
 }
 
 impl Role {
     /// Every role. `Display` gives the name that a device file writes.
-    pub const CLAIMABLE: [Self; 21] = [
+    pub const CLAIMABLE: [Self; 22] = [
         Self::Status,
         Self::Power,
         Self::Brightness,
@@ -74,6 +76,7 @@ impl Role {
         Self::Music,
         Self::Scene,
         Self::SceneBuiltin,
+        Self::MusicTransfer,
     ];
 }
 
@@ -101,6 +104,7 @@ impl fmt::Display for Role {
             Self::Music => "music",
             Self::Scene => "scene",
             Self::SceneBuiltin => "scene_builtin",
+            Self::MusicTransfer => "music_transfer",
         })
     }
 }

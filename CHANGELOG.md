@@ -35,6 +35,21 @@ at.
 - `devices/music/tables.yaml`: 40 effect lists of the phone controller, for
   123 models, with the value of the `effect` argument of each effect. NOT
   verified on a unit.
+- `devices/music/controls.yaml`: the controls of the music effects, with
+  their labels in the five languages.
+- `devices/music/tables.yaml`: an entry of a table can say how the phone
+  controller drives the effect for that group of models. `frame:` gives the
+  fields of the single frame that it offers, and `transfer:` the color list,
+  the controls and the bytes of the chunked transfer, as formulas of the LED
+  count. Table `h6102-1` gives it for its 11 effects. The tails of effects 50
+  and 51 give the bytes that `H61A0` rendered over `ble`.
+- `devices/music/tables.yaml`: table `h6022-1`, the 8 effects of `H6022`
+  with their transfer, read from the module of the phone controller 7.6.20
+  that serves the H6020 family. NOT verified on a unit.
+- `devices/families/music-transfer.yaml`: `music_effect`, the chunked music
+  transfer, with `role: music_transfer`, over `ble` and over `lan` in
+  `ptReal`. `H61A0` and `H6022` include it. NOT verified on `lan`, and NOT
+  verified on `H6022`.
 
 ### 2026-12-04
 

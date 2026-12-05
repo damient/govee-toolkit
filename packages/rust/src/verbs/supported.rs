@@ -38,6 +38,8 @@ pub struct Supported {
     pub scene_builtin: bool,
     /// `None` without a `music` entry.
     pub music: Option<MusicSupport>,
+    /// `None` without a `music_transfer` entry.
+    pub music_transfer: Option<MusicTransferSupport>,
 }
 
 /// The arguments of the `music` entry of [`Supported::music`].
@@ -51,6 +53,22 @@ pub struct MusicSupport {
     pub sensitivity: Option<[i64; 2]>,
     /// The entry takes a color to impose.
     pub color: bool,
+    /// The entry takes the choice between on the beat and in fades.
+    pub soft: bool,
+}
+
+/// The arguments of the `music_transfer` entry of
+/// [`Supported::music_transfer`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
+pub struct MusicTransferSupport {
+    /// The bounds of the effect identifier, as for [`MusicSupport::effect`].
+    pub effect: Option<[i64; 2]>,
+    /// The bounds of the sensitivity. `None` without the argument.
+    pub sensitivity: Option<[i64; 2]>,
+    /// The LED count that the formulas of `devices/music/` read:
+    /// [`Supported::draw`]. `None` without a `draw` entry.
+    pub leds: Option<usize>,
 }
 
 /// The zones of [`Supported::segments`].
@@ -100,7 +118,13 @@ impl Supported {
                     effect: range(device, mode, Role::Music, ArgRole::Effect),
                     sensitivity: range(device, mode, Role::Music, ArgRole::Sensitivity),
                     color: command.arg_for(ArgRole::ColorMode).is_some(),
+                    soft: command.arg_for(ArgRole::Soft).is_some(),
                 }),
+            music_transfer: has(Role::MusicTransfer).then(|| MusicTransferSupport {
+                effect: range(device, mode, Role::MusicTransfer, ArgRole::Effect),
+                sensitivity: range(device, mode, Role::MusicTransfer, ArgRole::Sensitivity),
+                leds: draw,
+            }),
         }
     }
 

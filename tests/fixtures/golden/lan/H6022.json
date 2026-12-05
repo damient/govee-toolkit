@@ -227,6 +227,32 @@
       ],
       "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAlhaAQIDBAUGBwgJCgsMDaM=", "o/8ODxAREhMUAAAAAAAAAAAAAEk=", "MwUEISEAAAAAAAAAAAAAAAAAADI="] } } },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
+      "name": "music effect 57 in ptReal, with the defaults of the phone controller",
+      "command": "music_effect",
+      "args": {
+        "effect": 57,
+        "colors": [
+          [255, 0, 0],
+          [255, 127, 0],
+          [255, 255, 0],
+          [0, 255, 0],
+          [0, 0, 255],
+          [0, 255, 255],
+          [139, 0, 255]
+        ],
+        "colors_count": 7,
+        "params": [1, 0],
+        "sensitivity": 99
+      },
+      "frames_hex": [
+        "a3000102413907ff0000ff7f00ffff0000ff005f",
+        "a3ff0000ff00ffff8b00ff0100000000000000d6",
+        "330513396300000000000000000000000000007f"
+      ],
+      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAkE5B/8AAP9/AP//AAD/AF8=", "o/8AAP8A//+LAP8BAAAAAAAAANY=", "MwUTOWMAAAAAAAAAAAAAAAAAAH8="] } } },
+      "source": "docs/protocol/lan.md 2.9 and ble.md 6.2: derived from the layout, not captured. The frames are the ones of the ble vector"
     }
   ],
   "errors": [

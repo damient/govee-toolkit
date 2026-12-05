@@ -5,7 +5,7 @@ use crate::device::DeviceHandle;
 use crate::devices::{Devices, Outcome};
 use crate::error::Error;
 use crate::transport::DeviceId;
-use crate::verbs::{Music, Painting};
+use crate::verbs::{Music, MusicControls, Painting};
 
 /// One role verb, for [`Devices::apply`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +24,8 @@ pub enum Verb {
     Gradient(bool),
     /// [`crate::DeviceHandle::music`].
     Music(Music),
+    /// [`crate::DeviceHandle::music_with`].
+    MusicWith(Music, MusicControls),
     /// [`crate::DeviceHandle::scene_named`], with the name or the code.
     Scene(String),
 }
@@ -39,7 +41,7 @@ impl Verb {
             Self::ColorTemp(_) => "color_temp",
             Self::Segment(_) => "segment",
             Self::Gradient(_) => "gradient",
-            Self::Music(_) => "music",
+            Self::Music(_) | Self::MusicWith(..) => "music",
             Self::Scene(_) => "scene",
         }
     }
@@ -52,6 +54,7 @@ impl Verb {
             | Self::ColorTemp(_)
             | Self::Segment(_)
             | Self::Music(_)
+            | Self::MusicWith(..)
             | Self::Scene(_) => true,
             Self::Power(_) | Self::Brightness(_) | Self::Gradient(_) => false,
         }
@@ -66,7 +69,7 @@ impl Verb {
             Self::ColorTemp(_) => 3,
             Self::Color(_) => 4,
             Self::Segment(_) => 5,
-            Self::Music(_) => 6,
+            Self::Music(_) | Self::MusicWith(..) => 6,
             Self::Scene(_) => 7,
             Self::Power(false) => 8,
         }
@@ -152,6 +155,7 @@ impl Devices<'_> {
             Verb::Segment(painting) => self.segment(&painting.paint()).await,
             Verb::Gradient(on) => self.gradient(*on).await,
             Verb::Music(music) => self.music(music).await,
+            Verb::MusicWith(music, controls) => self.music_with(music, controls).await,
             Verb::Scene(query) => self.scene(query).await,
         }
     }

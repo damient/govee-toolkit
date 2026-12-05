@@ -214,6 +214,18 @@
       "frame_hex": "3305130063010000000000000000000000000047",
       "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUTAGMBAAAAAAAAAAAAAAAAAEc="] } } },
       "source": "docs/protocol/lan.md 2.9 and ble.md 2.7: derived from the layout, not captured. The unit rendered nothing: it kept the effect before it"
+    },
+    {
+      "name": "music effect 50 in ptReal, with the parameters the vendor app computes for 42 ICs",
+      "command": "music_effect",
+      "args": { "effect": 50, "colors": [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 0, 255], [0, 255, 255], [139, 0, 255]], "colors_count": 7, "params": [3, 0, 99], "sensitivity": 99 },
+      "frames_hex": [
+        "a3000102413207ff0000ff7f00ffff0000ff0054",
+        "a3ff0000ff00ffff8b00ff0300630000000000b7",
+        "3305133263000000000000000000000000000074"
+      ],
+      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAkEyB/8AAP9/AP//AAD/AFQ=", "o/8AAP8A//+LAP8DAGMAAAAAALc=", "MwUTMmMAAAAAAAAAAAAAAAAAAHQ="] } } },
+      "source": "docs/protocol/lan.md 2.9 and ble.md 6.2: derived from the layout, not captured. The frames are the ones of the ble vector, which the unit rendered over ble"
     }
   ],
   "errors": [

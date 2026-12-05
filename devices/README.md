@@ -125,7 +125,9 @@ than the shared definition, write its own device file.
 its names, in the languages of Studio, as the phone controller shows them.
 [`music/tables.yaml`](music/tables.yaml) gives, for a group of models, the
 effects that the phone controller lists and the value of the `effect`
-argument of `role: music` for each.
+argument of `role: music` for each. An entry can also give the controls and
+the bytes of the effect for that group:
+[`music/controls.yaml`](music/controls.yaml) names the controls.
 
 The rules:
 

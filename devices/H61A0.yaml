@@ -16,6 +16,7 @@ include:
   - ble-core
   - ble-reads
   - ble-music
+  - music-transfer
   - ble-segments
   - ble-wifi-provision
   - cloud-openapi
@@ -111,36 +112,6 @@ commands:
         kelvin value and its RGB rendering in the same frame, and one carrying
         only the kelvin value leaves the zones dark. See
         docs/protocol/ble.md 2.3.
-    music_effect:
-      body: >-
-        ${colors_count} (${colors}:rgb)×${colors_count} ${params:bytes}
-      chunk:
-        size: 17
-        head_size: 13
-        header: "A3 00 01 ${total} 41 ${effect} ${chunk:bytes} <pad:20> <xor>"
-        data:   "A3 ${index} ${chunk:bytes} <pad:20> <xor>"
-        footer: "A3 FF ${chunk:bytes} <pad:20> <xor>"
-        then:   "33 05 13 ${effect} ${sensitivity} <pad:20> <xor>"
-      args:
-        effect: { type: int, range: [0, 255] }
-        colors: { type: rgb_list, max_len: 8, role: colors }
-        colors_count: { type: int, range: [1, 8] }
-        params: { type: bytes, max_len: 32 }
-        sensitivity: { type: int, range: [0, 255] }
-      notes: >-
-        The chunked music channel. The transfer carries a color list and the
-        parameters of one effect, and the `33 05 13` frame after it plays what
-        was transferred. This is the channel that reaches the effects the
-        single `music` frame above acknowledges and does not render.
-
-        `params` is the per-effect tail, and the codec does not interpret it:
-        which bytes follow the colors is a property of the effect, so nothing
-        checks its length or each byte. Nothing established a cap either; 32 is
-        what this file allows, against the 9 bytes of the longest tail the
-        vendor app sends.
-
-        The color list runs 1 to 8 entries, which is the vendor app's bound.
-        See docs/protocol/ble.md 6.
     read_wifi_mac:
       frame: "AA 14 <pad:20> <xor>"
       reply: "AA 14 ${mac:bytes:6}"
@@ -270,8 +241,8 @@ overrides:
         and 255 render nothing here, and the rope keeps what the frame before
         it left. Two sessions disagree on 0: see `verified:`. An
         effect this frame cannot render is not one the device lacks: 50
-        renders over `music_effect` below, which carries the parameters this
-        frame has no room for. Nothing maps an identifier to an effect. `soft`
+        renders over `music_effect`, which carries the parameters this frame
+        has no room for. Nothing maps an identifier to an effect. `soft`
         0 renders sharp on the beat and 1 renders in fades. `color_mode` 0
         leaves the colors to the firmware and 1 imposes the triplet. The zone
         mask has no field here. Every byte is read back at `read_mode`, an

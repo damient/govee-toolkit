@@ -21,6 +21,15 @@ const IMPOSED_COLOR: [ArgRole; 4] = [
     ArgRole::Blue,
 ];
 
+/// What a `role: music_transfer` entry must mark. `role: sensitivity` is
+/// optional.
+const MUSIC_TRANSFER: [ArgRole; 4] = [
+    ArgRole::Effect,
+    ArgRole::Colors,
+    ArgRole::ColorCount,
+    ArgRole::EffectParams,
+];
+
 /// What every provisioning entry must mark, whatever its frames look like.
 const WIFI_CREDENTIALS: [ArgRole; 6] = [
     ArgRole::Network,
@@ -65,6 +74,7 @@ pub(super) fn check_role_args(role: Role, command: &Command) -> Vec<String> {
         Role::Music => &[ArgRole::Effect],
         Role::Scene => &[ArgRole::SceneCode, ArgRole::SceneParam, ArgRole::SceneType],
         Role::SceneBuiltin => &[ArgRole::SceneCode],
+        Role::MusicTransfer => &MUSIC_TRANSFER,
     };
     let mut problems: Vec<String> = required
         .iter()

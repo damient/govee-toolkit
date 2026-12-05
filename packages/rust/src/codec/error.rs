@@ -337,6 +337,15 @@ pub enum Error {
         /// What is wrong.
         reason: String,
     },
+    /// A control of a music effect takes no such value, or a formula of
+    /// `devices/music/` cannot be worked out.
+    #[error("music effect `{effect}`: {reason}")]
+    MusicParam {
+        /// The key of the effect.
+        effect: String,
+        /// What is wrong.
+        reason: String,
+    },
 }
 
 /// Result alias for this crate.
@@ -378,6 +387,7 @@ impl Error {
             Self::UnresolvedBounds { .. } => "unresolved_bounds",
             Self::Override { .. } => "override",
             Self::MusicTable { .. } => "music_table",
+            Self::MusicParam { .. } => "music_param",
         }
     }
 }

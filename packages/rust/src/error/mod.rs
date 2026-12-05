@@ -302,7 +302,8 @@ impl Error {
                 | Role::ColorTemp
                 | Role::Music
                 | Role::Scene
-                | Role::SceneBuiltin => "no_verb_command",
+                | Role::SceneBuiltin
+                | Role::MusicTransfer => "no_verb_command",
                 Role::SegmentEnable
                 | Role::SegmentColor
                 | Role::SegmentColorMasked
