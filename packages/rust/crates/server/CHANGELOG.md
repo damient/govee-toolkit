@@ -8,6 +8,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `GET /api/scan/ble/added` lists the lights of `config.yaml` that a `ble`
+  scan hears, as `{id, endpoint, identify}`, to give them a new network.
+- `GET /api/scan/lan/{id}` answers `{reachable}` when the light answers a
+  `lan` scan, or `false` after 60 s.
+- `POST /api/provision/{endpoint}` takes `search: false`: the answer comes
+  after the join report, with no search on `lan`.
 - `features.music` of the status lists the music effects of the device:
   the code, the effect key, its names by language and its `controls`. A
   model with no table gets one effect per value of the range, with no name.

@@ -25,6 +25,8 @@ mod music;
 mod nearby;
 mod player;
 mod presets;
+#[cfg(feature = "ble")]
+mod rejoin;
 mod reset;
 mod restore;
 mod rooms;
@@ -354,6 +356,8 @@ fn setup_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<server::Stor
     let setup = setup::Setup::new(Arc::clone(sdk), Arc::clone(store), ble);
     Router::new()
         .route("/scan/ble", get(setup::scan))
+        .route("/scan/ble/added", get(rejoin::added))
+        .route("/scan/lan/{id}", get(rejoin::wait))
         .route("/provision/{endpoint}", post(setup::provision))
         .route("/ble/{endpoint}/identify", post(nearby::identify))
         .with_state(Arc::new(setup))

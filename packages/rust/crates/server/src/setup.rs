@@ -6,7 +6,6 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::Duration;
 
 use axum::Json;
 use axum::extract::{Path, State};
@@ -21,20 +20,15 @@ use tokio::sync::Mutex;
 
 use crate::devices::Sdk;
 use crate::fault::failed;
+use crate::rejoin::{lan_ids, on_lan};
 use crate::server::{Store, Wifi};
 use crate::{arp, refuse, wifi};
-
-/// How long the server looks for a light on `lan` after the setup.
-pub(crate) const LAN_SEARCH: Duration = Duration::from_secs(60);
-
-/// The pause between two `lan` scans of that search.
-const LAN_RETRY: Duration = Duration::from_secs(2);
 
 const ENABLES_BLE: &str = "defaults:\n  modes: [ble]\n";
 
 #[derive(Debug)]
 pub(crate) struct Setup {
-    sdk: Arc<Sdk>,
+    pub(crate) sdk: Arc<Sdk>,
     store: Arc<Store>,
     /// `None` starts a transport on the adapter of the system.
     given: Option<Ble>,
@@ -81,7 +75,7 @@ impl Setup {
 
 /// Whether `POST /api/ble/{endpoint}/identify` can light the light: the walk
 /// sends `power` and `color`.
-fn identifies(device: &Device) -> bool {
+pub(crate) fn identifies(device: &Device) -> bool {
     [Role::Power, Role::Color]
         .into_iter()
         .all(|role| device.command_for(Mode::Ble, role).is_some())
@@ -89,7 +83,7 @@ fn identifies(device: &Device) -> bool {
 
 /// A light that the setup can put on the network, and that `lan` then
 /// reaches.
-fn provisions(device: &Device) -> bool {
+pub(crate) fn provisions(device: &Device) -> bool {
     let transfer = [Role::WifiProvision, Role::WifiProvisionWithApi]
         .into_iter()
         .any(|role| device.command_for(Mode::Ble, role).is_some());
@@ -175,6 +169,8 @@ pub(crate) struct Body {
     password: Option<String>,
     #[serde(default)]
     save: bool,
+    /// `false` answers after the join report, with no search on `lan`.
+    search: Option<bool>,
 }
 
 pub(crate) async fn provision(
@@ -210,13 +206,18 @@ pub(crate) async fn provision(
     {
         return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
     }
-    match run(&setup, &endpoint, &wifi).await {
+    match run(&setup, &endpoint, &wifi, body.search != Some(false)).await {
         Ok(answer) => Json(answer).into_response(),
         Err(error) => failed(&error),
     }
 }
 
-async fn run(setup: &Setup, endpoint: &str, wifi: &Wifi) -> govee_toolkit::Result<Value> {
+async fn run(
+    setup: &Setup,
+    endpoint: &str,
+    wifi: &Wifi,
+    search: bool,
+) -> govee_toolkit::Result<Value> {
     let (ble, govee) = setup.get().await?;
     let handle = govee.device(endpoint, Some(Mode::Ble))?;
     handle.ensure_known().await?;
@@ -224,7 +225,11 @@ async fn run(setup: &Setup, endpoint: &str, wifi: &Wifi) -> govee_toolkit::Resul
         // Read before the transfer: the light can drop the link once it joins.
         mac: handle.wifi_mac().await.ok(),
         sku: ble.sku(handle.id()).unwrap_or_default(),
-        before: lan_ids(setup).await,
+        before: if search {
+            lan_ids(setup).await
+        } else {
+            Vec::new()
+        },
     };
     let credentials = WifiCredentials {
         network: wifi.network.clone(),
@@ -233,7 +238,11 @@ async fn run(setup: &Setup, endpoint: &str, wifi: &Wifi) -> govee_toolkit::Resul
         utc_offset_minutes: 0,
     };
     let done = handle.join_wifi(&credentials).await?;
-    let id = on_lan(setup, &wanted).await;
+    let id = if search {
+        on_lan(setup, &wanted).await
+    } else {
+        None
+    };
     Ok(json!({
         "id": id.as_ref().map(ToString::to_string),
         "joined": done.joined.as_str(),
@@ -246,9 +255,9 @@ async fn run(setup: &Setup, endpoint: &str, wifi: &Wifi) -> govee_toolkit::Resul
 }
 
 /// What tells the provisioned light apart on `lan`.
-struct Wanted {
+pub(crate) struct Wanted {
     /// The Wi-Fi MAC, read over `ble`.
-    mac: Option<[u8; 6]>,
+    pub(crate) mac: Option<[u8; 6]>,
     sku: String,
     /// The identities that answered `lan` before the transfer.
     before: Vec<DeviceId>,
@@ -258,7 +267,7 @@ impl Wanted {
     /// In order: the device whose IP has the Wi-Fi MAC in the table of the
     /// host, the device whose identity ends with that MAC, a new identity of
     /// the SKU.
-    fn find<'a>(
+    pub(crate) fn find<'a>(
         &self,
         devices: &'a [govee_toolkit::Device],
         macs: &HashMap<DeviceId, [u8; 6]>,
@@ -279,36 +288,6 @@ impl Wanted {
             })
         };
         by_mac.or_else(new).map(|device| &device.id)
-    }
-}
-
-async fn lan_ids(setup: &Setup) -> Vec<DeviceId> {
-    let Ok(govee) = setup.sdk.get().await else {
-        return Vec::new();
-    };
-    let devices = govee.scan(Some(&[Mode::Lan])).await.unwrap_or_default();
-    devices.into_iter().map(|device| device.id).collect()
-}
-
-/// The provisioned light on `lan`, from scans that run for [`LAN_SEARCH`] at
-/// most.
-async fn on_lan(setup: &Setup, wanted: &Wanted) -> Option<DeviceId> {
-    let govee = setup.sdk.get().await.ok()?;
-    let deadline = tokio::time::Instant::now() + LAN_SEARCH;
-    loop {
-        if let Ok(devices) = govee.scan(Some(&[Mode::Lan])).await {
-            let macs = match wanted.mac {
-                Some(_) => arp::macs(govee.endpoints(Mode::Lan)).await,
-                None => HashMap::new(),
-            };
-            if let Some(id) = wanted.find(&devices, &macs) {
-                return Some(id.clone());
-            }
-        }
-        if tokio::time::Instant::now() + LAN_RETRY >= deadline {
-            return None;
-        }
-        tokio::time::sleep(LAN_RETRY).await;
     }
 }
 
