@@ -36,6 +36,21 @@ pub struct Supported {
     pub scene: Vec<[i64; 2]>,
     /// `scene_builtin` has an entry.
     pub scene_builtin: bool,
+    /// `None` without a `music` entry.
+    pub music: Option<MusicSupport>,
+}
+
+/// The arguments of the `music` entry of [`Supported::music`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
+pub struct MusicSupport {
+    /// The bounds of the effect identifier. `None` where the mode refuses an
+    /// identifier it does not know.
+    pub effect: Option<[i64; 2]>,
+    /// The bounds of the sensitivity. `None` without the argument.
+    pub sensitivity: Option<[i64; 2]>,
+    /// The entry takes a color to impose.
+    pub color: bool,
 }
 
 /// The zones of [`Supported::segments`].
@@ -79,6 +94,13 @@ impl Supported {
                 .filter_map(|(_, command)| command.range_of(ArgRole::SceneType))
                 .collect(),
             scene_builtin: has(Role::SceneBuiltin),
+            music: device
+                .entry_for(mode, Role::Music)
+                .map(|(_, command)| MusicSupport {
+                    effect: range(device, mode, Role::Music, ArgRole::Effect),
+                    sensitivity: range(device, mode, Role::Music, ArgRole::Sensitivity),
+                    color: command.arg_for(ArgRole::ColorMode).is_some(),
+                }),
         }
     }
 

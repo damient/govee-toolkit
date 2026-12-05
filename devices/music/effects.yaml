@@ -1,0 +1,310 @@
+schema_version: 1
+
+# The names of the music effects, as the phone controller shows them, by
+# language. A table in tables.yaml names an effect by its key.
+
+effects:
+  alternate:
+    names: {en: "Alternate", fr: "Alternatif", de: "Wechseln", es: "Alternar", it: "Alternato"}
+  alternate_jianshan:
+    names: {en: "Alternate", fr: "Alterner", de: "Wechsel", es: "Alternar", it: "Alternato"}
+  aspiring:
+    names: {en: "Aspiring", fr: "Aspirant", de: "Aufstrebend", es: "Creciente", it: "Motivazionale"}
+  beat:
+    names: {en: "Beat", fr: "Battement", de: "Beat", es: "Ritmo", it: "Battito"}
+  beat_flash:
+    names: {en: "Beat Flash", fr: "Rythme Flash", de: "Flash besiegen", es: "Beat Flash", it: "Batti Flash"}
+  blink:
+    names: {en: "Blink", fr: "Clignotement", de: "Blinkt", es: "Parpadeo", it: "Lampeggio"}
+  bloom:
+    names: {en: "Bloom", fr: "Floraison", de: "Blüte", es: "Florecimiento", it: "Fioritura"}
+  bounce:
+    names: {en: "Bounce", fr: "Rebond", de: "Abprallen", es: "Rebote", it: "Rimbalzo"}
+  bounce_tantiao:
+    names: {en: "Bounce", fr: "Rebond", de: "Bouncen", es: "Rebote", it: "Rimbalzo"}
+  bouncing_ball:
+    names: {en: "Bouncing Ball", fr: "Balle rebondissante", de: "Springender Ball", es: "Bola botando", it: "Palla rimbalzante"}
+  bouncing_ball_tanqiu:
+    names: {en: "Bouncing Ball", fr: "Balle rebondissante", de: "Hupfball", es: "Bola botando", it: "Palla rimbalzante"}
+  bouncing_colors:
+    names: {en: "Bouncing Colors", fr: "Couleurs rebondissantes", de: "Dynamische Farben", es: "Colores rebotantes", it: "Colori rimbalzanti"}
+  brilliant:
+    names: {en: "Brilliant", fr: "Brillant", de: "Brillant", es: "Brillante", it: "Brillante"}
+  cadence:
+    names: {en: "Cadence", fr: "Rythme", de: "Kadenz", es: "Cadencia", it: "Ritmo"}
+  candy_crush:
+    names: {en: "Candy Crush", fr: "Candy Crush", de: "Candy Crush", es: "Candy Crush", it: "Candy Crush"}
+  cardiogram:
+    names: {en: "Cardiogram", fr: "Cardiogramme", de: "Kardiogramm", es: "Cardiograma", it: "Elettrocardiogramma"}
+  christmas_night:
+    names: {en: "Christmas Night", fr: "Nuit de Noël", de: "Weihnachtsnacht", es: "Noche navideña", it: "Notte di natale"}
+  circle:
+    names: {en: "Circle", fr: "Cercle", de: "Kreis", es: "Círculo", it: "Cerchio"}
+  color_flip:
+    names: {en: "Color Flip", fr: "Couleur Flip", de: "Farbe drehen", es: "Baile de colores", it: "Inversione di colore"}
+  color_painting:
+    names: {en: "Color Painting", fr: "Peinture couleur", de: "Farbmalerei", es: "Pintura de color", it: "Dipinto colorato"}
+  colorful:
+    names: {en: "Colorful", fr: "Coloré", de: "Bunt", es: "Colorido", it: "Colorato"}
+  colorful_old:
+    names: {en: "Colorful", fr: "Coloré", de: "Bunt", es: "Colorido", it: "Colorato"}
+  cover:
+    names: {en: "Cover", fr: "Couverture", de: "Abdeckung", es: "Cubierta", it: "Copertina"}
+  crossing:
+    names: {en: "Crossing", fr: "Croisement", de: "Kreuzung", es: "Travesía", it: "Croce"}
+  custom:
+    names: {en: "Custom", fr: "Personnalisé", de: "Benutzerdefiniert", es: "Personalizado", it: "Personalizzato"}
+  dancing_lines:
+    names: {en: "Dancing Lines", fr: "Lignes dansantes", de: "Tanzende Linien", es: "Línea espectral", it: "Linee di danza"}
+  dandelion:
+    names: {en: "Dandelion", fr: "Pissenlit", de: "Löwenzahn", es: "Diente de león", it: "Dente di leone"}
+  day_and_night:
+    names: {en: "Day and Night", fr: "Jour et nuit", de: "Tag und Nacht", es: "Día y noche", it: "Giorno e notte"}
+  dazzle:
+    names: {en: "Dazzle", fr: "Éclat", de: "Blenden", es: "Resplandor", it: "Bagliore"}
+  dream_color:
+    names: {en: "Dream color", fr: "Couleur de rêve", de: "Traumfarbe", es: "Color de ensueño", it: "Sogno"}
+  drifting:
+    names: {en: "Drifting", fr: "Dérive", de: "Treibend", es: "A la deriva", it: "Fluttuante"}
+  dynamic:
+    names: {en: "Dynamic", fr: "Dynamique", de: "Dynamisch", es: "Dinámico", it: "Dinamico"}
+  dynamic_lingdong:
+    names: {en: "Dynamic", fr: "Dynamique", de: "Dynamisch", es: "Dinámico", it: "Dinamico"}
+  energetic:
+    names: {en: "Energic", fr: "Énergique", de: "Energie", es: "Enérgico", it: "Energia"}
+  expansion:
+    names: {en: "Expansion", fr: "Extension", de: "Expansion", es: "Expansión", it: "Espansione"}
+  falling_sand:
+    names: {en: "Falling Sand", fr: "Chute de sable", de: "Fallender Sand", es: "Arena cayendo", it: "Cascata di sabbia"}
+  fantasy:
+    names: {en: "Fantasy", fr: "Fantaisie", de: "Fantasie", es: "Fantasía", it: "Fantasia"}
+  fascination:
+    names: {en: "Fascination", fr: "Fascination", de: "Faszination", es: "Fascinación", it: "Fascino"}
+  fire:
+    names: {en: "Fire", fr: "Feu", de: "Feuer", es: "Fuego", it: "Fuoco"}
+  fireworks:
+    names: {en: "Fireworks", fr: "Feux d'artifices", de: "Feuerwerk", es: "Fuegos artificiales", it: "Fuochi d'artificio"}
+  flexing:
+    names: {en: "Flexing", fr: "Flexibilité", de: "Biegen", es: "Doblar", it: "Flessione"}
+  floating_mist:
+    names: {en: "Floating Mist", fr: "Brume flottante", de: "Schwebender Nebel", es: "Niebla flotante", it: "Nebbia fluttuante"}
+  flow:
+    names: {en: "Flow", fr: "Flux", de: "Fließen", es: "Flujo", it: "Flusso"}
+  flowing_light:
+    names: {en: "Flowing Light", fr: "Lumière fluide", de: "Fliessendes Licht", es: "Serpentina", it: "Luce fluttuante"}
+  fluctuate:
+    names: {en: "Fluctuate", fr: "Fluctuation", de: "Fluktuieren", es: "Fluctuar", it: "Fluttuante"}
+  fluttering:
+    names: {en: "Fluttering", fr: "Vibrant", de: "Flimmernd", es: "Aleteo", it: "Sfarfallio"}
+  fountain:
+    names: {en: "Fountain", fr: "Fontaine", de: "Brunnen", es: "Fuente", it: "Fontana"}
+  funny:
+    names: {en: "Funny", fr: "Drôle", de: "Lustig", es: "Divertido", it: "Divertente"}
+  fusion:
+    names: {en: "Fusion", fr: "Fusion", de: "Fusion", es: "Fusión", it: "Fusione"}
+  genre_blues:
+    names: {en: "Blues", fr: "Blues", de: "Blues", es: "Blues", it: "Blues"}
+  genre_classical:
+    names: {en: "Classical", fr: "Classical", de: "Classical", es: "Classical", it: "Classical"}
+  genre_country:
+    names: {en: "Country", fr: "Country", de: "Country", es: "Country", it: "Country"}
+  genre_electronic:
+    names: {en: "Electronic", fr: "Electronic", de: "Electronic", es: "Electronic", it: "Electronic"}
+  genre_hiphop:
+    names: {en: "HipHop", fr: "HipHop", de: "HipHop", es: "HipHop", it: "HipHop"}
+  genre_jazz:
+    names: {en: "Jazz", fr: "Jazz", de: "Jazz", es: "Jazz", it: "Jazz"}
+  genre_metal:
+    names: {en: "Metal", fr: "Metal", de: "Metal", es: "Metal", it: "Metal"}
+  genre_pop:
+    names: {en: "POP", fr: "POP", de: "POP", es: "POP", it: "POP"}
+  genre_punk:
+    names: {en: "PUNK", fr: "PUNK", de: "PUNK", es: "PUNK", it: "PUNK"}
+  genre_rb:
+    names: {en: "R&B", fr: "R&B", de: "R&B", es: "R&B", it: "R&B"}
+  genre_reggae:
+    names: {en: "Reggae", fr: "Reggae", de: "Reggae", es: "Reggae", it: "Reggae"}
+  genre_rock:
+    names: {en: "Rock", fr: "Rock", de: "Rock", es: "Rock", it: "Rock"}
+  graffiti:
+    names: {en: "Graffiti", fr: "Graffiti", de: "Graffiti", es: "Grafiti", it: "Graffiti"}
+  gridding:
+    names: {en: "Gridding", fr: "Quadrillage", de: "Rastern", es: "Cuadrícula", it: "Griglia"}
+  half_circle:
+    names: {en: "Half-Circle", fr: "Demi-cercle", de: "Halbkreis", es: "Semicírculo", it: "Semicerchio"}
+  heart_beating:
+    names: {en: "Heart Beating", fr: "Battement de coeur", de: "Herzschlag", es: "Latidos del corazón", it: "Battito cardiaco"}
+  hooray:
+    names: {en: "Hooray", fr: "Hourra", de: "Juhu", es: "Hurra", it: "Urrà"}
+  intersection:
+    names: {en: "Intersection", fr: "Intersection", de: "Knotenpunkt", es: "Intersección", it: "Intersezione"}
+  joy:
+    names: {en: "Hopping", fr: "Sautillant", de: "Hüpfen", es: "Saltando", it: "Saltellante"}
+  jumping:
+    names: {en: "Jumping", fr: "Saut", de: "Springend", es: "Salto", it: "Salto"}
+  kaleidoscope:
+    names: {en: "Kaleidoscope", fr: "Kaléidoscope", de: "Kaleidoskop", es: "Caleindoscopio", it: "Caleidoscopio"}
+  light_waves:
+    names: {en: "Light Waves", fr: "Ondes de lumière", de: "Lichtwellen", es: "Olas de luz", it: "Onde luminose"}
+  loading:
+    names: {en: "Loading", fr: "Chargement en cours", de: "Wird geladen", es: "Cargando", it: "Caricamento in corso"}
+  loop:
+    names: {en: "Loop", fr: "Boucle", de: "Schleife", es: "Bucle", it: "Ciclo continuo"}
+  luminous:
+    names: {en: "Luminous", fr: "Lumineux", de: "Leuchtend", es: "Luminoso", it: "Luminosa"}
+  luminous_liuying:
+    names: {en: "Luminous", fr: "Lumineux", de: "Leuchtend", es: "Luminoso", it: "Luminosa"}
+  magic:
+    names: {en: "Magic", fr: "Magie", de: "Magie", es: "Magia", it: "Magia"}
+  matrix:
+    names: {en: "Matrix", fr: "Matrice", de: "Matrix", es: "Matrix", it: "Matrice"}
+  meteor_shower:
+    names: {en: "Meteor shower", fr: "Pluie de météores", de: "Meteorregen", es: "Lluvia de meteoritos", it: "Pioggia di stelle"}
+  mic:
+    names: {en: "Mic", fr: "Mic", de: "Mic", es: "Mic", it: "Mic"}
+  mixing:
+    names: {en: "Mixing", fr: "Mix", de: "Tageslicht", es: "Mezclado", it: "Mescolamento"}
+  neon:
+    names: {en: "Neon", fr: "Néon", de: "Neon", es: "Neón", it: "Neon"}
+  none:
+    names: {en: "None", fr: "Aucun", de: "Keiner", es: "Ninguno", it: "Nessuno"}
+  orbit:
+    names: {en: "Orbit", fr: "Orbite", de: "Orbit", es: "Órbita", it: "Orbita"}
+  overlapping:
+    names: {en: "Overlapping", fr: "Chevauchement", de: "Überlappend", es: "Superposición", it: "Sovrapposizione"}
+  party:
+    names: {en: "Party", fr: "Fête", de: "Party", es: "Fiesta", it: "Party"}
+  piano_keys:
+    names: {en: "Piano Keys", fr: "Touches de piano", de: "Klaviertasten", es: "Teclas del piano", it: "Tasti pianoforte"}
+  rainbow_circle:
+    names: {en: "Rainbow Circle", fr: "Cercle arc-en-ciel", de: "Regenbogenkreis", es: "Círculo de arcoiris", it: "Cerchio arcobaleno"}
+  rainbow_rain:
+    names: {en: "Rainbow Rain", fr: "Pluie d'arc-en-ciel", de: "Regenbogen Regen", es: "Lluvia arcoiris", it: "Pioggia arcobaleno"}
+  recording:
+    names: {en: "Recording", fr: "Enregistrement", de: "Aufnahme", es: "Grabar", it: "Registra"}
+  refresh:
+    names: {en: "Refresh", fr: "Actualiser", de: "Aktualisieren", es: "Actualizar", it: "Aggiorna"}
+  revel:
+    names: {en: "Revel", fr: "Festivités", de: "Ausgelassen", es: "Carnaval", it: "Festa"}
+  reverse:
+    names: {en: "Reverse", fr: "Inverser", de: "Umkehren", es: "Revertir", it: "Inversione"}
+  rhythm:
+    names: {en: "Rhythm", fr: "Rythme", de: "Rhythmus", es: "Ritmo", it: "Ritmo"}
+  ripple:
+    names: {en: "Ripple", fr: "Ondulation", de: "Welligkeit", es: "Onda", it: "Ondulazione"}
+  rippling:
+    names: {en: "Rippling", fr: "Ondulation", de: "Geplätscher", es: "Ondulación", it: "sfavillio"}
+  rolling:
+    names: {en: "Rolling", fr: "Roulement", de: "Rollen", es: "Vibrante", it: "Lampo"}
+  roomfeast_beat_halo:
+    names: {en: "Beat Halo", fr: "Halo rythmique", de: "Besiege Halo", es: "Compás con halo", it: "Battere Halo"}
+  roomfeast_christmas:
+    names: {en: "Christmas", fr: "Noël", de: "Weihnachten", es: "Navidad", it: "Natale"}
+  roomfeast_kaleidoscope:
+    names: {en: "Kaleidoscope", fr: "Kaléidoscope", de: "Kaleidoskop", es: "Caleindoscopio", it: "Caleidoscopio"}
+  roomfeast_light_wave:
+    names: {en: "Light Wave", fr: "Onde lumineuse dynamique", de: "Dynamische Lichtwelle", es: "Onda de luz dinámica", it: "Onda luminosa dinamica"}
+  roomfeast_moving_square:
+    names: {en: "Moving Square", fr: "Carré déplaçant", de: "Bewegendes Quadrat", es: "Cuadrado en movimiento", it: "Quadrato mobile"}
+  roomfeast_new_year:
+    names: {en: "New Year", fr: "Bonne Année", de: "Frohes Neues Jahr", es: "Feliz año nuevo", it: "Buon Anno Nuovo"}
+  roomfeast_shining_star:
+    names: {en: "Shining Star", fr: "Étoile brillante", de: "Leuchtender Stern", es: "Estrella brillante", it: "Stella splendente"}
+  roomfeast_snowman:
+    names: {en: "Snowman", fr: "Bonhomme de neige", de: "Schneemann", es: "Muñeco de nieve", it: "Pupazzo di neve"}
+  roomfeast_tracking:
+    names: {en: "Tracking", fr: "Suivi des vagues", de: "Wellenverfolgung", es: "Seguimiento de olas", it: "Monitoraggio delle onde"}
+  roomfeast_tridonic_rays:
+    names: {en: "Tridonic Rays", fr: "Rayons prismatiques", de: "Tridonic Strahlen", es: "Rayos triangulares", it: "Raggi tridonici"}
+  roomfeast_tunnel:
+    names: {en: "Tunnel", fr: "Tunnel du temps", de: "Zeittunnel", es: "Túnel del tiempo", it: "Tunnel del tempo"}
+  roomfeast_windmill:
+    names: {en: "Windmill", fr: "Moulin à vent tournant", de: "Drehende Windmühle", es: "Molino de viento giratorio", it: "Mulino a vento rotante"}
+  separation:
+    names: {en: "Separation", fr: "Séparation", de: "Trennung", es: "Separación", it: "Separazione"}
+  shimmer:
+    names: {en: "Shimmer", fr: "Scintillement", de: "Schimmern", es: "Centelleo", it: "Luccichio"}
+  shiny:
+    names: {en: "Shiny", fr: "Lumineux", de: "Glänzend", es: "Brillante", it: "Spendente"}
+  shrink:
+    names: {en: "Shrink", fr: "Rétrécissement", de: "Schrumpfen", es: "Reducir", it: "Restringi"}
+  shuffle:
+    names: {en: "Shuffle", fr: "Battage", de: "mischen", es: "Baile aleatorio", it: "Onde casuali"}
+  skittles:
+    names: {en: "Skittles", fr: "Quilles", de: "Skittles", es: "Skittles", it: "Birilli"}
+  sky:
+    names: {en: "Sky", fr: "Ciel", de: "Himmel", es: "Cielo", it: "Cielo"}
+  smudge:
+    names: {en: "Smudge", fr: "Trace", de: "Verschmieren", es: "Patrón de cortina", it: "Sfuma"}
+  soft:
+    names: {en: "Soft", fr: "Douce", de: "Weich", es: "Suave", it: "Morbido"}
+  sound_wave:
+    names: {en: "Sound Wave", fr: "Onde sonore", de: "Schallwelle", es: "Onda de sonido", it: "Onda sonora"}
+  sparkle:
+    names: {en: "Sparkle", fr: "Étincelle", de: "Glitzern", es: "Brillo", it: "Scintillio"}
+  spectrum:
+    names: {en: "Spectrum", fr: "Spectre", de: "Spektrum", es: "Espectro", it: "Spettro"}
+  spin:
+    names: {en: "Spin", fr: "Vrille", de: "Rotieren", es: "Girar", it: "Rotazione"}
+  splash:
+    names: {en: "Splash", fr: "Projections d'eau", de: "Spritzen", es: "Salpicadura", it: "Spruzzo"}
+  sprawl:
+    names: {en: "Sprawl", fr: "Expansion", de: "Ausbreitung", es: "Se está extendiendo", it: "Espansione"}
+  spring:
+    names: {en: "Spring", fr: "Printemps", de: "Federn", es: "Primavera", it: "Sorgente"}
+  stacking:
+    names: {en: "Stacking", fr: "Pile", de: "Stacking", es: "Apilamiento", it: "Ammasso"}
+  stage:
+    names: {en: "Stage", fr: "Scène", de: "Bühne", es: "Escenario", it: "Palcoscenico"}
+  star_flash:
+    names: {en: "Star", fr: "Étoile", de: "Stern", es: "Estrella", it: "Stella"}
+  starlight:
+    names: {en: "Starlight", fr: "Lumière des étoiles", de: "Sternenlicht", es: "Luz de estrella", it: "Luce di stelle"}
+  starry_sky:
+    names: {en: "Starry Sky", fr: "Ciel étoilé", de: "Sternenklare Nacht", es: "Cielo estrellado", it: "Cielo stellato"}
+  stars:
+    names: {en: "Stars", fr: "Étoiles", de: "Sterne", es: "Estrellas", it: "Stelle"}
+  stippling:
+    names: {en: "Stippling", fr: "Pointillé", de: "Tupfen", es: "Punteado", it: "Puntinatura"}
+  strike:
+    names: {en: "Strike", fr: "choquer", de: "Schlag", es: "Golpear", it: "Colpire"}
+  surge:
+    names: {en: "Surge", fr: "Afflux", de: "Woge", es: "Olas", it: "Picco"}
+  surge_hailang:
+    names: {en: "Surge", fr: "Afflux", de: "Woge", es: "Olas", it: "Picco"}
+  sway:
+    names: {en: "Sway", fr: "Balancement", de: "Schwingen", es: "Oscilar", it: "Agitare"}
+  swiping:
+    names: {en: "Swiping", fr: "Balayage", de: "Wischen", es: "Diapositiva", it: "alternanza"}
+  tap_dance:
+    names: {en: "Tap Dance", fr: "Claquettes", de: "Stepptanz", es: "Baile de claqué", it: "Tip tap"}
+  thump:
+    names: {en: "Thump", fr: "Cogner", de: "Pulsieren", es: "Latido", it: "Lampo"}
+  torch:
+    names: {en: "Torch", fr: "Lampe torche", de: "Fackel", es: "Antorcha", it: "Torcia"}
+  touching:
+    names: {en: "Touching", fr: "Émouvant", de: "Berühren", es: "Conmovedor", it: "Toccante"}
+  twinkle:
+    names: {en: "Twinkle", fr: "Scintillement", de: "Funkelt", es: "Centelleo", it: "Luccichio"}
+  twinkle_shanshuo:
+    names: {en: "Twinkle", fr: "Scintillement", de: "Funkelt", es: "Centelleo", it: "Luccichio"}
+  ufo:
+    names: {en: "UFO", fr: "OVNI", de: "UFO", es: "UFO", it: "Ufo"}
+  undulate:
+    names: {en: "Undulate", fr: "Ondulation", de: "Wellig", es: "Ondular", it: "Ondeggio"}
+  vibrate:
+    names: {en: "Vibrate", fr: "Jaillir", de: "sprühen", es: "Vibrar", it: "Vibrare"}
+  vivid:
+    names: {en: "Vivid", fr: "Captivant", de: "Lebendig", es: "Vívida", it: "Vivida"}
+  wander:
+    names: {en: "Wander", fr: "Flâner", de: "Bewegen", es: "Vagando", it: "Vagare"}
+  waves:
+    names: {en: "Waves", fr: "Vagues", de: "In Wellen", es: "Olas", it: "Onde"}
+  waves_bowen:
+    names: {en: "Waves", fr: "Vagues", de: "In Wellen", es: "Olas", it: "Onde"}
+  waving:
+    names: {en: "Waving", fr: "Agitant", de: "Winken", es: "Ondulación", it: "Saluto"}
+  whirlwind:
+    names: {en: "Whirlwind", fr: "Tornade", de: "Wirbelwind", es: "Torbellino", it: "Turbinio"}
+  windmill:
+    names: {en: "Windmill", fr: "Moulin à vent", de: "Windmühle", es: "Molino de viento", it: "Mulino a vento"}

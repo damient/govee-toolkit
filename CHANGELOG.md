@@ -26,6 +26,16 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### 2026-12-05
+
+#### Added
+
+- `devices/music/effects.yaml`: 152 music effects, each with its names in
+  English, French, German, Spanish and Italian.
+- `devices/music/tables.yaml`: 40 effect lists of the phone controller, for
+  123 models, with the value of the `effect` argument of each effect. NOT
+  verified on a unit.
+
 ### 2026-12-04
 
 #### Added

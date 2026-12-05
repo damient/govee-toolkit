@@ -11,6 +11,13 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 ### Added
 
+- `codec::music::Music` reads `devices/music/`: the names of each music
+  effect by language, and the effect list of each group of models.
+  `Music::table` gives the one table that names a model.
+- `Supported::music` and `MusicSupport`: the bounds of the effect and of the
+  sensitivity of the `music` entry, and whether it takes a color.
+- `codec::Error::MusicTable`, code `music_table`, for a table of
+  `devices/music/` that does not hold together.
 - `Supported::scene`, `Supported::scene_builtin` and `Supported::plays`:
   which scenes of the library `DeviceHandle::scene` accepts on a mode.
 - `scenes::fetched_at`: when the cached library of a model was written.

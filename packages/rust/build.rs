@@ -1,4 +1,5 @@
-//! Embeds `devices/*.yaml`, `devices/families/` and `devices/listed/`.
+//! Embeds `devices/*.yaml`, `devices/families/`, `devices/listed/` and
+//! `devices/music/`.
 //!
 //! The catalog is compiled in, so an SDK ships as a single artifact with no
 //! data directory to install. Adding a SKU therefore means rebuilding — the
@@ -34,6 +35,7 @@ fn main() {
     let mut out = list("EMBEDDED", &entries);
     out.push_str(&list("EMBEDDED_FAMILIES", &sub_files(&devices, "families")));
     out.push_str(&list("EMBEDDED_LISTINGS", &sub_files(&devices, "listed")));
+    out.push_str(&list("EMBEDDED_MUSIC", &sub_files(&devices, "music")));
 
     let dest = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("devices.rs");
     fs::write(&dest, out).expect("write devices.rs");

@@ -328,6 +328,15 @@ pub enum Error {
         /// Second file to declare it.
         second: String,
     },
+
+    /// A table of `devices/music/` does not hold together.
+    #[error("music table `{table}`: {reason}")]
+    MusicTable {
+        /// The table, or the effect, at fault.
+        table: String,
+        /// What is wrong.
+        reason: String,
+    },
 }
 
 /// Result alias for this crate.
@@ -368,6 +377,7 @@ impl Error {
             Self::CapabilityBounds { .. } => "capability_bounds",
             Self::UnresolvedBounds { .. } => "unresolved_bounds",
             Self::Override { .. } => "override",
+            Self::MusicTable { .. } => "music_table",
         }
     }
 }

@@ -118,3 +118,21 @@ The rules:
 A `candidate_aliases` entry never resolves to the file that names it. Where the
 SKU is on the list, it resolves to the listing. To give a listed model more
 than the shared definition, write its own device file.
+
+## Music effects
+
+[`music/effects.yaml`](music/effects.yaml) gives each music effect a key and
+its names, in the languages of Studio, as the phone controller shows them.
+[`music/tables.yaml`](music/tables.yaml) gives, for a group of models, the
+effects that the phone controller lists and the value of the `effect`
+argument of `role: music` for each.
+
+The rules:
+
+- the tables come from the configuration of the phone controller, and nobody
+  verified them on a unit. What one unit rendered goes in its `verified:`;
+- the phone controller picks a table by firmware version too, so several
+  tables can name one model. Such a model gets no table;
+- a model with no table shows one effect per value of the `effect` range of
+  its device file, with no name;
+- an effect whose code is outside that range does not show.

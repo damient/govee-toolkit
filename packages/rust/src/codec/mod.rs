@@ -40,6 +40,7 @@ pub mod frame;
 pub mod geometry;
 mod load;
 pub mod measurements;
+pub mod music;
 pub mod reply;
 pub mod spread;
 pub mod validate;

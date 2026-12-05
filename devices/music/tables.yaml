@@ -1,0 +1,423 @@
+schema_version: 1
+
+# The effects that each group of models lists in the phone controller, in its
+# order, and the value of the `effect` argument for each. Read from the
+# configuration of the phone controller 7.6.20, NOT verified on a unit.
+#
+# The phone controller picks a table by model, firmware version and protocol
+# version. A model that several tables name gets no table: nothing here
+# chooses between them.
+
+tables:
+  - id: "h6163-1"
+    skus: [H6163, H6117, H6125, H6126, H6116, H6127, H6102]
+    source: "phone controller 7.6.20"
+    sub_mode: 17
+    effects:
+      - { code: 16, effect: energetic }
+      - { code: 17, effect: rhythm }
+      - { code: 18, effect: spectrum }
+      - { code: 19, effect: rolling }
+      - { code: 50, effect: separation }
+      - { code: 51, effect: joy }
+      - { code: 52, effect: piano_keys }
+      - { code: 53, effect: fountain }
+      - { code: 55, effect: day_and_night }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6671-1"
+    skus: [H6671, H6672]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 4, effect: spectrum }
+      - { code: 6, effect: rolling }
+      - { code: 50, effect: separation }
+      - { code: 51, effect: joy }
+      - { code: 52, effect: piano_keys }
+      - { code: 53, effect: fountain }
+      - { code: 55, effect: day_and_night }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h617g-1"
+    skus: [H617G, H618G]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 4, effect: spectrum }
+      - { code: 6, effect: rolling }
+      - { code: 50, effect: separation }
+      - { code: 51, effect: joy }
+      - { code: 7, effect: piano_keys }
+      - { code: 53, effect: fountain }
+      - { code: 55, effect: day_and_night }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6163-2"
+    skus: [H6163, H6117, H6125, H6126, H6143, H6144, H6116, H6127, H6102]
+    source: "phone controller 7.6.20"
+    sub_mode: 17
+    effects:
+      - { code: 16, effect: energetic }
+      - { code: 17, effect: rhythm }
+      - { code: 18, effect: spectrum }
+      - { code: 19, effect: rolling }
+      - { code: 50, effect: separation }
+      - { code: 51, effect: joy }
+      - { code: 52, effect: piano_keys }
+      - { code: 53, effect: fountain }
+      - { code: 55, effect: day_and_night }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6119-1"
+    skus: [H6119]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 4, effect: spectrum }
+      - { code: 6, effect: rolling }
+  - id: "h6119-2"
+    skus: [H6119]
+    source: "phone controller 7.6.20"
+    sub_mode: 12
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 1, effect: rhythm }
+      - { code: 2, effect: rolling }
+  - id: "h6159-1"
+    skus: [H6159, H6110, H6138, H6139, H614A, H614B, H614E, H6196, H6195, H613B, H613A, H613C, H613E, H613D, H613F, H615A, H615B, H615C, H615D, H615E, H6141, H6142, H6109]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 3, effect: rhythm }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6163-3"
+    skus: [H6163, H6117]
+    source: "phone controller 7.6.20"
+    sub_mode: 1
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 1, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6159-2"
+    skus: [H6159, H6110, H6138, H6139, H614A, H614B, H614E, H6196, H6195, H613B, H613A, H613C, H613E, H613D, H615A, H615B, H615C, H615D, H615E, H6141, H6142]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 3, effect: rhythm }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h1161-1"
+    skus: [H1161]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 48, effect: rhythm }
+      - { code: 49, effect: bloom }
+      - { code: 50, effect: shiny }
+      - { code: 52, effect: beat }
+      - { code: 51, effect: waves }
+      - { code: 53, effect: spectrum }
+      - { code: 54, effect: rolling }
+  - id: "h1161-2"
+    skus: [H1161]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 48, effect: rhythm }
+      - { code: 49, effect: bloom }
+      - { code: 50, effect: shiny }
+      - { code: 52, effect: beat }
+      - { code: 51, effect: waves }
+      - { code: 53, effect: spectrum }
+      - { code: 54, effect: rolling }
+  - id: "h608a-1"
+    skus: [H608A, H608B, H608C, H608D]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: energetic }
+      - { code: 22, effect: starlight }
+      - { code: 3, effect: rhythm }
+      - { code: 74, effect: heart_beating }
+      - { code: 72, effect: joy }
+      - { code: 81, effect: luminous_liuying }
+      - { code: 113, effect: rolling }
+      - { code: 49, effect: shiny }
+  - id: "h7063-1"
+    skus: [H7063]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 72, effect: joy }
+      - { code: 52, effect: piano_keys }
+      - { code: 100, effect: waves }
+      - { code: 99, effect: colorful }
+      - { code: 73, effect: rolling }
+      - { code: 81, effect: luminous_liuying }
+  - id: "h6109-1"
+    skus: [H6109, H6110, H614A, H614B, H614E, H6159, H6138, H6139, H613A, H613B, H613C, H613D, H613E, H613F, H6118, H6121, H6141, H6142, H6154, H615A, H615B, H615C, H615D, H615E, H6160, H616B, H6170, H6178, H6192, H6195, H6196, H6197]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 3, effect: rhythm }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6118-1"
+    skus: [H6118, H6121, H613A, H613B, H613C, H613D, H613E, H613F, H6141, H6142, H6154, H615A, H615B, H615C, H615D, H615E, H6160, H616B, H6170, H6178, H6192, H6195, H6196, H6197]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6102-1"
+    skus: [H6102, H6116, H6117, H6119, H611B, H611Z, H6123, H6125, H6126, H6127, H612A, H612B, H612C, H612D, H612E, H612F, H6145, H6146, H6147, H614C, H6161, H6163, H6168, H616C, H616D, H616E, H6171, H6172, H6173, H6175, H6176, H617A, H617B, H617C, H617E, H617F, H618A, H618B, H618C, H618F, H619A, H619B, H619C, H619D, H619E, H619Z, H61A0, H61A1, H61A2, H61A3, H61A5, H61A8, H61A9, H61B1, H61B2, H61B5, H61BA, H61BC, H61BE, H61E0, H61E1, H70A1, H70A2, H70A3, H802A, H80B5]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 4, effect: spectrum }
+      - { code: 6, effect: rolling }
+      - { code: 50, effect: separation }
+      - { code: 51, effect: joy }
+      - { code: 52, effect: piano_keys }
+      - { code: 53, effect: fountain }
+      - { code: 55, effect: day_and_night }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6101-1"
+    skus: [H6101]
+    source: "phone controller 7.6.20"
+    sub_mode: 1
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 1, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6104-1"
+    skus: [H6104]
+    source: "phone controller 7.6.20"
+    sub_mode: 1
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 1, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6104-2"
+    skus: [H6104]
+    source: "phone controller 7.6.20"
+    sub_mode: 1
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 1, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6127-1"
+    skus: [H6127, H6116, H6161]
+    source: "phone controller 7.6.20"
+    sub_mode: 1
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 1, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6138-1"
+    skus: [H6138, H6139]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 0, effect: dynamic }
+      - { code: 1, effect: soft }
+  - id: "h6138-2"
+    skus: [H6138, H6139]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 3, effect: rhythm }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6159-3"
+    skus: [H6159, H6110, H614A, H614B, H614E, H6109]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 0, effect: dynamic }
+      - { code: 1, effect: soft }
+  - id: "h6159-4"
+    skus: [H6159, H6110, H614A, H614B, H614E]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 3, effect: rhythm }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6125-1"
+    skus: [H6125, H6126]
+    source: "phone controller 7.6.20"
+    sub_mode: 12
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 4, effect: rhythm }
+      - { code: 3, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6199-1"
+    skus: [H6199, H6198]
+    source: "phone controller 7.6.20"
+    sub_mode: 12
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 5, effect: rhythm }
+      - { code: 3, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6199-2"
+    skus: [H6199, H6198]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 4, effect: spectrum }
+      - { code: 6, effect: rolling }
+  - id: "h6053-1"
+    skus: [H6053, H6056, H6046]
+    source: "phone controller 7.6.20"
+    sub_mode: 12
+    effects:
+      - { code: 0, effect: vivid }
+      - { code: 5, effect: rhythm }
+      - { code: 6, effect: strike }
+      - { code: 7, effect: vibrate }
+      - { code: 73, effect: beat }
+      - { code: 80, effect: torch }
+      - { code: 81, effect: rainbow_circle }
+      - { code: 82, effect: shiny }
+  - id: "h6053-2"
+    skus: [H6053, H6056, H6046]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: vivid }
+      - { code: 3, effect: rhythm }
+      - { code: 8, effect: strike }
+      - { code: 9, effect: vibrate }
+      - { code: 73, effect: beat }
+      - { code: 80, effect: torch }
+      - { code: 81, effect: rainbow_circle }
+      - { code: 82, effect: shiny }
+  - id: "h6054-1"
+    skus: [H6054, H6049]
+    source: "phone controller 7.6.20"
+    sub_mode: 12
+    effects:
+      - { code: 0, effect: vivid }
+      - { code: 5, effect: rhythm }
+      - { code: 6, effect: strike }
+      - { code: 7, effect: vibrate }
+      - { code: 73, effect: beat }
+      - { code: 80, effect: torch }
+      - { code: 81, effect: rainbow_circle }
+      - { code: 82, effect: shiny }
+  - id: "h6054-2"
+    skus: [H6054, H6049]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: vivid }
+      - { code: 3, effect: rhythm }
+      - { code: 8, effect: strike }
+      - { code: 9, effect: vibrate }
+      - { code: 73, effect: beat }
+      - { code: 80, effect: torch }
+      - { code: 81, effect: rainbow_circle }
+      - { code: 82, effect: shiny }
+  - id: "h6163-4"
+    skus: [H6163, H6117, H6125, H6126, H6116, H6127, H6102]
+    source: "phone controller 7.6.20"
+    sub_mode: 17
+    effects:
+      - { code: 16, effect: energetic }
+      - { code: 17, effect: rhythm }
+      - { code: 18, effect: spectrum }
+      - { code: 19, effect: rolling }
+  - id: "h6163-5"
+    skus: [H6163, H6117, H6125, H6126, H6116, H6127, H6102]
+    source: "phone controller 7.6.20"
+    sub_mode: 17
+    effects:
+      - { code: 16, effect: energetic }
+      - { code: 17, effect: rhythm }
+      - { code: 18, effect: spectrum }
+      - { code: 19, effect: rolling }
+      - { code: 50, effect: separation }
+      - { code: 51, effect: joy }
+      - { code: 52, effect: piano_keys }
+      - { code: 53, effect: fountain }
+      - { code: 55, effect: day_and_night }
+      - { code: 48, effect: bloom }
+      - { code: 49, effect: shiny }
+  - id: "h6143-1"
+    skus: [H6143, H6144, H611A]
+    source: "phone controller 7.6.20"
+    sub_mode: 17
+    effects:
+      - { code: 16, effect: energetic }
+      - { code: 17, effect: rhythm }
+      - { code: 18, effect: spectrum }
+      - { code: 19, effect: rolling }
+  - id: "h6143-2"
+    skus: [H6143, H6144, H611A]
+    source: "phone controller 7.6.20"
+    sub_mode: 17
+    effects:
+      - { code: 16, effect: energetic }
+      - { code: 17, effect: rhythm }
+      - { code: 18, effect: spectrum }
+      - { code: 19, effect: rolling }
+  - id: "h6143-3"
+    skus: [H6143, H6144, H611A]
+    source: "phone controller 7.6.20"
+    sub_mode: 19
+    effects:
+      - { code: 5, effect: energetic }
+      - { code: 3, effect: rhythm }
+      - { code: 4, effect: spectrum }
+      - { code: 6, effect: rolling }
+  - id: "h6145-1"
+    skus: [H6145, H6146, H6147, H6171]
+    source: "phone controller 7.6.20"
+    sub_mode: 12
+    effects:
+      - { code: 0, effect: energetic }
+      - { code: 5, effect: rhythm }
+      - { code: 3, effect: spectrum }
+      - { code: 2, effect: rolling }
+  - id: "h6179-1"
+    skus: [H6179]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 0, effect: dynamic }
+      - { code: 1, effect: soft }
+  - id: "h6118-2"
+    skus: [H6118, H6194]
+    source: "phone controller 7.6.20"
+    sub_mode: 14
+    effects:
+      - { code: 0, effect: dynamic }
+      - { code: 1, effect: soft }
+  - id: "h6148-1"
+    skus: [H6148]
+    source: "phone controller 7.6.20"
+    sub_mode: 15
+    effects:
+      - { code: 0, effect: colorful_old }
+      - { code: 1, effect: mixing }
