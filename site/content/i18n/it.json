@@ -1,5 +1,5 @@
 {
-  "$source": "3a3a2854b131771c2cc18a255c246811099cf915",
+  "$source": "482be2346c9b70f175d7892c158f9772e9e04222",
   "meta.title": "Govee Toolkit: pieno controllo delle tue luci Govee, in locale",
   "meta.title_page": "{title} | Govee Toolkit",
   "meta.description": "Prendi il pieno controllo delle tue luci Govee dal tuo computer: ogni segmento, in tempo reale, anche da una console luci DMX. Da riga di comando, Rust, Python o Node.js.",
@@ -309,7 +309,6 @@
   "model.description_probe": "Cosa raggiunge Govee Toolkit sul Govee {sku} ({name}) è ancora da sondare.",
   "model.description_dmx": ", e da una console DMX",
   "model.description_verified": "Verificato il {date}.",
-  "model.description_untested": "Non testato su questo modello.",
   "model.path_lan": "Wi-Fi",
   "model.path_ble": "Bluetooth",
   "model.path_cloud": "il cloud",

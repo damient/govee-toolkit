@@ -60,7 +60,6 @@
   "model.description_probe": "What Govee Toolkit reaches on the Govee {sku} ({name}) is still to probe.",
   "model.description_dmx": ", and from a DMX desk",
   "model.description_verified": "Verified on {date}.",
-  "model.description_untested": "Untested on this model.",
   "model.path_lan": "Wi-Fi",
   "model.path_ble": "Bluetooth",
   "model.path_cloud": "the cloud",

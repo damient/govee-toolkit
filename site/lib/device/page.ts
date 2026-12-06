@@ -66,8 +66,7 @@ function lede(d: Device, t: T): string {
   const vars = { paths: joined(paths, t), ways: t(hasDmx(d) ? "model.ways_dmx" : "model.ways") };
   const intro = `model.intro.${d.sku}`;
   const model = filled(d.name) ? `${d.sku} (${d.name})` : d.sku;
-  const text = t.has(intro) ? `${t(intro)} ${t("model.lede_model", vars)}` : t("model.lede_named", { ...vars, model });
-  return d.listing === undefined ? text : `${text} ${t("model.description_untested")}`;
+  return t.has(intro) ? `${t(intro)} ${t("model.lede_model", vars)}` : t("model.lede_named", { ...vars, model });
 }
 
 const alt = (d: Device): string => (filled(d.name) ? `Govee ${d.sku} ${d.name}` : `Govee ${d.sku}`);

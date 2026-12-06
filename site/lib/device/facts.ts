@@ -12,8 +12,7 @@ export function describe(d: Device, t: T): string {
   const what = paths.length > 0
     ? t("model.description_reach", { ...names, paths: joined(paths, t), dmx: hasDmx(d) ? t("model.description_dmx") : "" })
     : t("model.description_probe", names);
-  if (filled(d.verified?.date)) return `${what} ${t("model.description_verified", { date: d.verified.date })}`;
-  return d.listing === undefined ? what : `${what} ${t("model.description_untested")}`;
+  return filled(d.verified?.date) ? `${what} ${t("model.description_verified", { date: d.verified.date })}` : what;
 }
 
 /** The words, joined with commas and the word for "and". */
