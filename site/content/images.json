@@ -120,7 +120,7 @@
       "src": "https://mds.gvetk.com/christmas-sparkle-string-lights/govee-christmas-sparkle-string-lights.jpg",
       "width": 1028,
       "height": 1028,
-      "skus": ["H6870", "H6871"],
+      "skus": ["H6870", "H6871", "H80C4", "H80C5"],
       "webp": [
         {
           "src": "https://mds.gvetk.com/christmas-sparkle-string-lights/govee-christmas-sparkle-string-lights-800.webp",
@@ -132,6 +132,96 @@
         "width": 1200,
         "height": 630
       }
+    },
+    {
+      "src": "https://mds.gvetk.com/strip-light/govee-pro-strip-light.jpg",
+      "width": 1000,
+      "height": 1000,
+      "skus": ["H619A", "H619B", "H619C", "H619D", "H619E", "H619Z"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/strip-light/govee-pro-strip-light-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/ceiling-light/govee-h60a6-ceiling-light-pro-round.jpg",
+      "width": 1100,
+      "height": 1100,
+      "skus": ["H60A6"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/ceiling-light/govee-h60a6-ceiling-light-pro-round-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/ceiling-light/govee-h1232-ceiling-light-pro-square.jpg",
+      "width": 1060,
+      "height": 1060,
+      "skus": ["H1232"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/ceiling-light/govee-h1232-ceiling-light-pro-square-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/cone-tree-lights/govee-cone-tree-lights.jpg",
+      "width": 810,
+      "height": 810,
+      "skus": ["H6840", "H6841", "H6842", "H6843", "H8840", "H8841", "R6842"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/cone-tree-lights/govee-cone-tree-lights-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/tree-lights/govee-h6800-tree-lights.jpg",
+      "width": 1060,
+      "height": 1060,
+      "skus": ["H6800"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/tree-lights/govee-h6800-tree-lights-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/net-lights/govee-net-lights.jpg",
+      "width": 1090,
+      "height": 1090,
+      "skus": ["H6810", "H6811", "H8811"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/net-lights/govee-net-lights-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/ball-lights/govee-h6850-ball-lights.jpg",
+      "width": 1060,
+      "height": 1060,
+      "skus": ["H6850"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/ball-lights/govee-h6850-ball-lights-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/icicle-lights/govee-icicle-lights.jpg",
+      "width": 782,
+      "height": 782,
+      "skus": ["H70D1", "H70D2", "H70D3", "H80D1"]
     }
   ]
 }
