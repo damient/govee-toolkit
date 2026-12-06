@@ -101,9 +101,9 @@ model in.
 | `H6009` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
 | `H600A` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
 | `H6010` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H601A` | 6inch Smart RGBWW LED Downlight | Downlight | listed, not verified |
-| `H601B` | 4inch Smart RGBWW LED Downlight | Downlight | listed, not verified |
-| `H601C` | 6inch Recessed Downlight (Can Light) | Downlight | listed, not verified |
+| `H601A` | Smart RGBWW LED Downlight (15cm) | Downlight | listed, not verified |
+| `H601B` | Smart RGBWW LED Downlight (10cm) | Downlight | listed, not verified |
+| `H601C` | Recessed Downlight (15cm) | Downlight | listed, not verified |
 | `H6020` | Govee Table Lamp 2 Pro x Sound by JBL | Table Lamps | listed, not verified |
 | `H6022` | Govee Table Lamp 2 | Table Lamps | [`H6022`](../devices/H6022.yaml) |
 | `H6038` | Govee Wall Sconce | Wall Lights | listed, not verified |
@@ -127,7 +127,7 @@ model in.
 | `H606A` | Govee Glide Hexa Light Panel Ultra | Wall Lights | listed, not verified |
 | `H6072` | Govee RGBICWW Floor Lamp | Floor Lamps | listed, not verified |
 | `H6073` | Smart RGB LED Floor Lamp | Floor Lamps | listed, not verified |
-| `H6076` | Govee Floor Lamp (H6076A) | Floor Lamps | listed, not verified |
+| `H6076` | Govee Floor Lamp | Floor Lamps | listed, not verified |
 | `H6078` | Govee RGBICWW Cylinder Floor Lamp | Floor Lamps | listed, not verified |
 | `H607C` | Govee RGBICWW Floor Lamp 2 | Floor Lamps | listed, not verified |
 | `H6087` | Govee RGBIC Fixture Lights | Discontinued | listed, not verified |
@@ -137,8 +137,8 @@ model in.
 | `H6094` | Star Light Projector (Ocean Wave) | Projector Light | listed, not verified |
 | `H6095` | Star Light Projector (Nebula) | Projector Light | listed, not verified |
 | `H609D` | Govee Galaxy Light Projector 2 Pro | Projector Light | listed, not verified |
-| `H60A0` | 12inch Ceiling Light | Ceiling Light | listed, not verified |
-| `H60A1` | 12inch Ceiling Light | Ceiling Light | listed, not verified |
+| `H60A0` | Ceiling Light (30cm) | Ceiling Light | listed, not verified |
+| `H60A1` | Ceiling Light (30cm) | Ceiling Light | listed, not verified |
 | `H60A4` | Govee Square Ceiling Light | Ceiling Light | listed, not verified |
 | `H60A6` | Govee Ceiling Light Pro | Ceiling Light | listed, not verified |
 | `H60B0` | Govee Uplighter Floor Lamp | Floor Lamps | listed, not verified |
@@ -257,8 +257,8 @@ model in.
 | `H705E` | Permanent Outdoor Lights 2 (30m) | Landscape Lighting | listed, not verified |
 | `H705F` | Permanent Outdoor Lights 2 (45m) | Landscape Lighting | listed, not verified |
 | `H7060` | Govee RGBIC Flood Lights | Landscape Lighting | listed, not verified |
-| `H7061` | 2 Pack RGBIC Flood Lights | Landscape Lighting | listed, not verified |
-| `H7062` | 6 Pack RGBIC Flood Lights | Landscape Lighting | listed, not verified |
+| `H7061` | RGBIC Flood Lights (2 Pack) | Landscape Lighting | listed, not verified |
+| `H7062` | RGBIC Flood Lights (6 Pack) | Landscape Lighting | listed, not verified |
 | `H7063` | Govee Outdoor Flood Light | Landscape Lighting | listed, not verified |
 | `H7065` | Govee RGBIC Spotlights | Landscape Lighting | listed, not verified |
 | `H7066` | Govee RGBIC Spotlights | Landscape Lighting | listed, not verified |
@@ -277,10 +277,10 @@ model in.
 | `H7087` | Govee Outdoor Tree Lights | Landscape Lighting | listed, not verified |
 | `H7093` | Govee Outdoor Spotlights 2 | Landscape Lighting | listed, not verified |
 | `H7094` | Govee Outdoor Spotlights 2 | Landscape Lighting | listed, not verified |
-| `H70B1` | 520LED Curtain Lights (1.5*2m) | Landscape Lighting | listed, not verified |
-| `H70B6` | Govee Curtain Lights Pro | Holiday Lights | listed, not verified |
+| `H70B1` | Curtain Lights (520 LED) | Curtain Lights | listed, not verified |
+| `H70B6` | Govee Curtain Lights Pro | Curtain Lights | listed, not verified |
 | `H70B8` | Govee Lightwall | Holiday Lights | listed, not verified |
-| `H70BC` | 400LED Curtain Lights | Landscape Lighting | listed, not verified |
+| `H70BC` | Curtain Lights (400 LED) | Curtain Lights | listed, not verified |
 | `H70C1` | RGBIC String Light (10m) | Strip Lights | listed, not verified |
 | `H70C2` | RGBIC String Light (20m) | Strip Lights | listed, not verified |
 | `H70C4` | Christmas String Lights 2 (20m) | Holiday Lights | listed, not verified |
@@ -309,7 +309,7 @@ model in.
 | `H806C` | Permanent Outdoor Lights Pro (60m) | Landscape Lighting | listed, not verified |
 | `H8076` | Govee Floor Lamp (H8076A) | Floor Lamps | listed, not verified |
 | `H807C` | Govee Corner Floor Lamp 2 | Floor Lamps | listed, not verified |
-| `H80A1` | 12inch Ceiling Light | Ceiling Light | listed, not verified |
+| `H80A1` | Ceiling Light (30cm) | Ceiling Light | listed, not verified |
 | `H80A4` | Govee Square Ceiling Light | Ceiling Light | listed, not verified |
 | `H80C4` | Christmas String Lights 2 (20m) | Holiday Lights | listed, not verified |
 | `H80C5` | Christmas String Lights 2 (30m) | Holiday Lights | listed, not verified |

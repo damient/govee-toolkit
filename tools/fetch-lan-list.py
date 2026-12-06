@@ -11,12 +11,17 @@ models that the list adds, removes or moves to another category.
 
 A model that the file already holds keeps its name and its category: those are
 cleaned by hand. A new model gets its name with the spaces collapsed, the
-full-width brackets replaced, and a leading length moved to the end, as "(5m)". A new category takes the spelling of an existing
+full-width brackets replaced, a leading length moved to the end, as "(5m)",
+a leading size in inches moved to the end in centimeters, as "(15cm)", and a
+leading pack count moved to the end, as "(2 Pack)". A new category takes the spelling of an existing
 one that differs only in case.
 
 The list files a model that is no longer sold under "Discontinued", in place
 of its category. The script gives such a model the category that its name
 names, and keeps "Discontinued" when no rule matches.
+
+A model whose name holds a word of `OWN_CATEGORIES` takes that category,
+whatever the list files it under.
 """
 
 import argparse
@@ -69,19 +74,38 @@ def fetch(market: str) -> dict[str, dict[str, str]]:
 
 # A length that opens a name, as "5m" or "2*7.5m".
 LENGTH = re.compile(r"^(Govee )?((?:\d+(?:\.\d+)?\*)?\d+(?:\.\d+)?m) (.+)$")
+# A size in inches that opens a name, as "6inch". It ends the name in
+# centimeters, rounded to the centimeter.
+INCHES = re.compile(r"^(Govee )?(\d+(?:\.\d+)?) ?inch (.+)$", re.IGNORECASE)
+# A pack count that opens a name, as "2 Pack".
+PACK = re.compile(r"^(Govee )?(\d+) ?Pack (.+)$", re.IGNORECASE)
 
 
 def clean(text: str) -> str:
     """Collapses the spaces, replaces the full-width brackets, and moves a
-    leading length to the end of the name, as "(5m)"."""
+    leading length to the end of the name, as "(5m)", a leading size in
+    inches, as "(15cm)", and a leading pack count, as "(2 Pack)"."""
     text = text.replace("\uff08", " (").replace("\uff09", ") ")
     text = re.sub(r"\s*\(\s*", " (", text)
     text = re.sub(r"\s*\)", ")", text)
-    return LENGTH.sub(r"\1\3 (\2)", " ".join(text.split()))
+    text = LENGTH.sub(r"\1\3 (\2)", " ".join(text.split()))
+    text = INCHES.sub(lambda m: f"{m[1] or ''}{m[3]} ({round(float(m[2]) * 2.54)}cm)", text)
+    return PACK.sub(r"\1\3 (\2 Pack)", text)
+
+
+# A category that the repository gives a model by its name, in place of the
+# category of the list.
+OWN_CATEGORIES: list[tuple[str, str]] = [
+    (r"\bcurtain\b", "Curtain Lights"),
+]
 
 
 def categorize(name: str, category: str) -> str:
-    """The category of a discontinued model, guessed from its name."""
+    """The category that the repository gives a model, else the category of a
+    discontinued model, guessed from its name."""
+    for word, own in OWN_CATEGORIES:
+        if re.search(word, name, re.IGNORECASE):
+            return own
     if category != DISCONTINUED:
         return category
     for words, guess in CATEGORY_WORDS:

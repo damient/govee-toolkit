@@ -41,6 +41,18 @@ at.
   height, "Cone Tree Lights (1.87m)", "(2.28m)" and "(2.74m)".
 - `devices/listed/govee-lan.yaml`: H6810, H6811 and H8811 put the LED
   count at the end, "Net Lights (240 LED)" and "Net Lights (480 LED)".
+- `devices/listed/govee-lan.yaml`: H70BC and H70B1 put the LED count at
+  the end, "Curtain Lights (400 LED)" and "Curtain Lights (520 LED)".
+- `devices/listed/govee-lan.yaml`: H70B1, H70B6 and H70BC move to a new
+  category, "Curtain Lights".
+- `devices/listed/govee-lan.yaml`: a size in inches that opened a name now
+  ends it in centimeters, rounded to the centimeter. H601A and H601B are
+  "Smart RGBWW LED Downlight (15cm)" and "(10cm)", H601C is "Recessed
+  Downlight (15cm)", and H60A0, H60A1 and H80A1 are "Ceiling Light (30cm)".
+- `devices/listed/govee-lan.yaml`: H7061 and H7062 put the pack count at
+  the end, "RGBIC Flood Lights (2 Pack)" and "(6 Pack)".
+- `devices/listed/govee-lan.yaml`: H6076 drops the SKU from its name, which
+  is now "Floor Lamp".
 
 ### 2026-12-05
 
