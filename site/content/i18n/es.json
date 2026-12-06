@@ -1,5 +1,5 @@
 {
-  "$source": "482be2346c9b70f175d7892c158f9772e9e04222",
+  "$source": "c92937e5f47e73b1c676bbfa4ef314f0127e0b7f",
   "meta.title": "Govee Toolkit: toma el control total de tus luces Govee en local",
   "meta.title_page": "{title} | Govee Toolkit",
   "meta.description": "Toma el control total de tus luces Govee desde tu propio ordenador: cada segmento, en tiempo real, incluso desde una mesa de luces DMX. Desde la línea de comandos, Rust, Python o Node.js.",
@@ -327,8 +327,8 @@
     "Discontinued": "Descatalogados",
     "Monitor Lights": "Luces de monitor"
   },
-  "model.description_reach": "Controla tu Govee {sku} ({name}) desde tu propio ordenador, por {paths}{dmx}.",
-  "model.description_probe": "Lo que Govee Toolkit alcanza en el Govee {sku} ({name}) está pendiente de sondear.",
+  "model.description_reach": "Controla tu Govee {sku} {name} desde tu propio ordenador, por {paths}{dmx}.",
+  "model.description_probe": "Lo que Govee Toolkit alcanza en el Govee {sku} {name} está pendiente de sondear.",
   "model.description_dmx": ", y desde una consola DMX",
   "model.description_verified": "Verificado el {date}.",
   "model.path_lan": "Wi-Fi",

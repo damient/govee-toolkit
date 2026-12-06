@@ -1,5 +1,5 @@
 {
-  "$source": "482be2346c9b70f175d7892c158f9772e9e04222",
+  "$source": "c92937e5f47e73b1c676bbfa4ef314f0127e0b7f",
   "meta.title": "Govee Toolkit: volle Kontrolle über deine Govee-Leuchten, lokal",
   "meta.title_page": "{title} | Govee Toolkit",
   "meta.description": "Übernimm die volle Kontrolle über deine Govee-Leuchten von deinem eigenen Rechner aus: jedes Segment, in Echtzeit, sogar von einem DMX-Lichtpult. Von der Kommandozeile, aus Rust, Python oder Node.js.",
@@ -57,8 +57,8 @@
   "pill.full": "voll",
   "pill.capped": "begrenzt",
   "pill.partial": "teilweise",
-  "model.description_reach": "Steuere die Govee {sku} ({name}) von deinem eigenen Computer aus, über {paths}{dmx}.",
-  "model.description_probe": "Was Govee Toolkit auf der Govee {sku} ({name}) erreicht, ist noch zu prüfen.",
+  "model.description_reach": "Steuere die Govee {sku} {name} von deinem eigenen Computer aus, über {paths}{dmx}.",
+  "model.description_probe": "Was Govee Toolkit auf der Govee {sku} {name} erreicht, ist noch zu prüfen.",
   "model.description_dmx": ", und von einem DMX-Pult",
   "model.description_verified": "Verifiziert am {date}.",
   "model.path_lan": "WLAN",

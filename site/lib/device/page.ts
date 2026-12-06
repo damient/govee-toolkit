@@ -21,7 +21,7 @@ import { glance } from "./sections.ts";
  */
 export function devicePage(d: Device, reference: Reference, pages: Device[], t: T) {
   const trail = deviceTrail(d, t);
-  const title = filled(d.name) ? `Govee ${d.sku} (${d.name})` : `Govee ${d.sku}`;
+  const title = filled(d.name) ? `Govee ${d.sku} ${d.name}` : `Govee ${d.sku}`;
   const body = `<div class="device">
   <div class="shell">
     ${hero(d, trail, t)}
@@ -65,7 +65,7 @@ function lede(d: Device, t: T): string {
   if (paths.length === 0) return describe(d, t);
   const vars = { paths: joined(paths, t), ways: t(hasDmx(d) ? "model.ways_dmx" : "model.ways") };
   const intro = `model.intro.${d.sku}`;
-  const model = filled(d.name) ? `${d.sku} (${d.name})` : d.sku;
+  const model = filled(d.name) ? `${d.sku} ${d.name}` : d.sku;
   return t.has(intro) ? `${t(intro)} ${t("model.lede_model", vars)}` : t("model.lede_named", { ...vars, model });
 }
 
