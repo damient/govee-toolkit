@@ -1,6 +1,6 @@
 //! `live.json` and `/api/live`. A grid of Live holds pads, and each pad
-//! names a basic scene, a Stage scene or a track. Studio plays a pad: the
-//! server keeps the grids, so every client shows the same ones.
+//! names a basic scene, a Stage scene, a track or an action. Studio plays a
+//! pad: the server keeps the grids, so every client shows the same ones.
 
 use std::sync::Arc;
 
@@ -59,6 +59,21 @@ pub(crate) enum Kind {
     Stage,
     /// `track` plays alone.
     Track,
+    /// `action` applies to every light or to the player.
+    Action,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Action {
+    /// Turn every light on.
+    On,
+    /// Turn every light off.
+    Off,
+    /// Pause the player.
+    Pause,
+    /// Stop the player.
+    Stop,
 }
 
 /// A pad does not check that its scene or its track exists: Studio shows a
@@ -73,6 +88,8 @@ pub(crate) struct Pad {
     scene: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     track: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    action: Option<Action>,
 }
 
 impl Checked for Live {
@@ -150,7 +167,11 @@ fn target(pad: &Pad) -> Result<(), String> {
             Err(format!("`{track}` is not a track id"))
         }
     };
+    if pad.kind != Kind::Action && pad.action.is_some() {
+        return Err("only an action pad has an `action`".to_owned());
+    }
     match (pad.kind, pad.scene.as_deref(), pad.track.as_deref()) {
+        (Kind::Action, None, None) if pad.action.is_some() => Ok(()),
         (Kind::Basic, Some(scene), None) => {
             if scene.is_empty() || scene.len() > SCENE_MAX || scene.chars().any(char::is_control) {
                 Err(format!("`{scene}` is not a basic scene id"))
@@ -168,6 +189,9 @@ fn target(pad: &Pad) -> Result<(), String> {
         (Kind::Basic, ..) => Err("a basic pad has a `scene` and no `track`".to_owned()),
         (Kind::Stage, ..) => Err("a Stage pad has a `scene`".to_owned()),
         (Kind::Track, ..) => Err("a track pad has a `track` and no `scene`".to_owned()),
+        (Kind::Action, ..) => {
+            Err("an action pad has an `action` and no `scene` or `track`".to_owned())
+        }
     }
 }
 

@@ -8,6 +8,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A pad of Live takes the kind `action`, with `action` set to `on`, `off`,
+  `pause` or `stop`. Studio runs it.
 - A Stage scene takes `favorite`: Studio shows a favorite scene on Home and
   in the menu bar panel. `GET /library` gives the `favorite` of each scene,
   and a copy of a scene is not a favorite.

@@ -19,11 +19,12 @@ fn a_grid_holds_pads_of_each_kind() {
         { "at": 0, "kind": "basic", "scene": "scene-1" },
         { "at": 1, "kind": "stage", "track": "rain", "scene": "drop" },
         { "at": 2, "kind": "stage", "scene": "loop" },
+        { "at": 3, "kind": "action", "action": "stop" },
     ]);
     let grids = list(grid(&pads)).unwrap();
     assert_eq!(grids[0].id, "grid-1");
     let cells: Vec<u16> = grids[0].pads.iter().map(|pad| pad.at).collect();
-    assert_eq!(cells, [0, 1, 2, 5]);
+    assert_eq!(cells, [0, 1, 2, 3, 5]);
     // Studio reads a missing key, not `null`, for a Stage scene with no track.
     let written = serde_json::to_value(&grids[0].pads[2]).unwrap();
     assert!(written.get("track").is_none());
@@ -39,6 +40,10 @@ fn a_grid_refuses_a_pad_that_does_not_fit() {
     assert!(one(json!({ "at": 0, "kind": "stage", "track": "a" })).is_err());
     assert!(one(json!({ "at": 0, "kind": "stage", "scene": "Drop" })).is_err());
     assert!(one(json!({ "at": 0, "kind": "flash" })).is_err());
+    assert!(one(json!({ "at": 0, "kind": "action" })).is_err());
+    assert!(one(json!({ "at": 0, "kind": "action", "action": "flash" })).is_err());
+    assert!(one(json!({ "at": 0, "kind": "action", "action": "on", "track": "a" })).is_err());
+    assert!(one(json!({ "at": 0, "kind": "track", "track": "a", "action": "on" })).is_err());
     let twice = json!([
         { "at": 1, "kind": "track", "track": "a" },
         { "at": 1, "kind": "track", "track": "b" },
