@@ -1,7 +1,4 @@
-import { escapeAttr } from "./html.ts";
-import type { T } from "./locales.ts";
 import type { Catalog, Device } from "./types.ts";
-
 
 // A rule and a category name a shape of product, never a model.
 const SHAPE_WORDS: [RegExp[], string][] = [
@@ -54,10 +51,4 @@ export function everyModel(catalog: Catalog, categories: Map<string, string>): D
       return category === undefined ? d : Object.assign({}, d, { category });
     })
     .toSorted((a, b) => a.sku.localeCompare(b.sku));
-}
-
-/** The mark beside the name of a listed model. */
-export function infoBadge(t: T): string {
-  const tip = t("list.untested");
-  return `<span class="info-tip" tabindex="0" role="img" aria-label="${escapeAttr(tip)}" data-tip="${escapeAttr(tip)}">i</span>`;
 }

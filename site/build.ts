@@ -8,10 +8,10 @@ import { assets } from "./lib/assets.ts";
 import { base, dist, repo, repoUrl, root } from "./lib/config.ts";
 import { type Doc, docPage, readDocs } from "./lib/content.ts";
 import { sweepStaging, watchSources } from "./lib/dev.ts";
-import { categoryPages } from "./lib/categories.ts";
+import { categoryPages, listData } from "./lib/categories.ts";
 import { crumbs } from "./lib/crumbs.ts";
 import { devicePage } from "./lib/device/page.ts";
-import { renderIndex } from "./lib/devices.ts";
+import { renderCards } from "./lib/cards.ts";
 import { type Draft, type Frame, type Page, address, emit } from "./lib/emit.ts";
 import { attachImages } from "./lib/images.ts";
 import { everyModel } from "./lib/listed.ts";
@@ -40,17 +40,19 @@ interface Shared {
 // one. The process id keeps a manual build off the staging of `npm run dev`.
 const out = join(root, `.dist-build-${process.pid}`);
 
-function sources(t: T): Source[] {
+function sources(t: T, devices: Device[], locale: Locale): Source[] {
   return [
     {
       src: "devices.html",
       url: "devices/",
       nav: "devices",
+      klass: "is-cards",
       title: t("page.devices_title"),
-      render: (template, devices) => renderIndex(template, devices, { kind: "all" }, t),
+      render: (template, all) => renderCards(template, all, { kind: "all" }, t),
       sources: [DEVICES_DIR],
       trail: [[t("page.devices"), "devices/"]],
       description: t("page.devices_description"),
+      jsonld: [listData(devices, { kind: "all" }, t("page.devices_title"), locale, "devices/")],
     },
     {
       src: "add-device.html",
@@ -119,7 +121,7 @@ async function localePages(locale: Locale, { layout, devices, reference, api, cs
   const docsHome = nav[0]?.url ?? REFERENCE_URL;
   const frame: Frame = { layout: translate(layout, t), css, vars: { base, repo: repoUrl, badge_dmx: dmxBadge(), ...modeBadges() } };
   const pages: Draft[] = [
-    ...(await sourcePages([...sources(t), ...categoryPages(devices, renderIndex, locale)], devices, locale)),
+    ...(await sourcePages([...sources(t, devices, locale), ...categoryPages(devices, renderCards, locale)], devices, locale)),
     ...docPages(docs, nav, docsHome, locale),
     ...(ref === null ? [] : [refPage(ref, api, nav, docsHome, locale)]),
     ...(faq === null ? [] : [faq]),

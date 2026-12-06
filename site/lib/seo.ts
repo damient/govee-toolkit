@@ -2,7 +2,7 @@
 
 import { SITE_URL, base, repoUrl } from "./config.ts";
 import { escapeAttr, escapeHtml, filled } from "./html.ts";
-import { ENGLISH, LOCALES, type Locale, type Sitemap, absolute, hreflangs, prefix, strings } from "./locales.ts";
+import { LOCALES, type Locale, type Sitemap, absolute, hreflangs, prefix, strings } from "./locales.ts";
 import type { Crumb, Device } from "./types.ts";
 import type { Section } from "./content.ts";
 
@@ -74,7 +74,7 @@ export function collectionData(name: string, locale: Locale, url: string, items:
         "@type": "ListItem",
         position: index + 1,
         name: item,
-        url: absolute(ENGLISH, at),
+        url: absolute(locale, at),
       })),
     },
   };

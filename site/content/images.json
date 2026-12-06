@@ -222,6 +222,18 @@
       "width": 782,
       "height": 782,
       "skus": ["H70D1", "H70D2", "H70D3", "H80D1"]
+    },
+    {
+      "src": "https://mds.gvetk.com/curtain-lights/govee-h70b1-curtain-lights.jpg",
+      "width": 1150,
+      "height": 1150,
+      "skus": ["H70B1", "H70BC"],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/curtain-lights/govee-h70b1-curtain-lights-800.webp",
+          "width": 800
+        }
+      ]
     }
   ]
 }

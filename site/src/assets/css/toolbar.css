@@ -1,5 +1,5 @@
-/* The filter over a table: a search field, an optional category select and a
-   count. The device list and the LAN Control list use it. */
+/* The filter over the device list: a search field, a category select and a
+   count. */
 .toolbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 1.6em; }
 .toolbar .note { margin: 0; }
 
