@@ -175,7 +175,6 @@ function sourcePages(list: Source[], devices: Device[], locale: Locale): Promise
   }));
 }
 
-// Outside English, a model page is noindex: its text comes from the device file.
 function deviceEntry(device: Device, reference: Reference, devices: Device[], locale: Locale): Draft {
   const { breadcrumb: trail, faq, ...page } = devicePage(device, reference, devices, strings(locale));
   return {
@@ -183,7 +182,6 @@ function deviceEntry(device: Device, reference: Reference, devices: Device[], lo
     nav: "devices",
     klass: "is-device",
     sources: deviceSources(device),
-    ...(locale.id === ENGLISH.id ? {} : { noindex: true }),
     jsonld: [breadcrumb(trail, locale), deviceData(device, page, locale), faq],
   };
 }

@@ -63,9 +63,9 @@ the site that ships.
 
 English sits at the root of the site. `fr`, `de`, `es` and `it` sit under
 `/fr/`, `/de/`, `/es/` and `/it/`, and `LOCALES` in `lib/locales.ts` lists
-them. A model page exists in every language, but outside English it carries
-`noindex` and stays out of the sitemap and the `hreflang` links: its notes,
-names and values come from the device files, in English.
+them. A model page exists in every language, and each language version is
+in the sitemap and the `hreflang` links. The names and the values of a model
+come from the device files, in English.
 
 - A string of the layout, of a page under `src/pages/` or of a renderer lives
   in `content/i18n/en.json`. Each language holds the same keys. A key that a
