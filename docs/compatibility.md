@@ -83,7 +83,7 @@ such in the device file until someone verifies them.
 | --- | ------ | ---- | ----- | ----- | ------- | -------- |
 | [H6008](../devices/H6008.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | full | full | full | ✅ 2026-09-22 |
 | [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | capped | full | capped | ✅ 2026-09-22 |
-| [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | 3m RGBIC LED Neon Rope Lights | capped | full | full | ✅ 2026-09-22 |
+| [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (3m) | capped | full | full | ✅ 2026-09-22 |
 <!-- /generated -->
 
 ## Capabilities by SKU

@@ -26,6 +26,22 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### 2026-12-06
+
+#### Changed
+
+- A model name that opens on its length now ends with it, as
+  "RGBIC LED Neon Rope Lights (3m)". This covers `devices/H61A0.yaml` and
+  the names of `devices/listed/govee-lan.yaml`.
+- `devices/listed/govee-lan.yaml`: H6870 and H6871 carry their length,
+  "Christmas Sparkle String Lights (20m)" and "(30m)".
+- `devices/listed/govee-lan.yaml`: H1A43, H1A44 and H1A45 carry their
+  length, "LED Strip Light 2 (5m)", "(10m)" and "(20m)".
+- `devices/listed/govee-lan.yaml`: H6840, H6841 and H6842 carry their
+  height, "Cone Tree Lights (1.87m)", "(2.28m)" and "(2.74m)".
+- `devices/listed/govee-lan.yaml`: H6810, H6811 and H8811 put the LED
+  count at the end, "Net Lights (240 LED)" and "Net Lights (480 LED)".
+
 ### 2026-12-05
 
 #### Added

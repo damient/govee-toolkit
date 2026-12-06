@@ -10,8 +10,8 @@ The guide page reads its list from the endpoint below. The script prints the
 models that the list adds, removes or moves to another category.
 
 A model that the file already holds keeps its name and its category: those are
-cleaned by hand. A new model gets its name with the spaces collapsed and the
-full-width brackets replaced. A new category takes the spelling of an existing
+cleaned by hand. A new model gets its name with the spaces collapsed, the
+full-width brackets replaced, and a leading length moved to the end, as "(5m)". A new category takes the spelling of an existing
 one that differs only in case.
 
 The list files a model that is no longer sold under "Discontinued", in place
@@ -67,12 +67,17 @@ def fetch(market: str) -> dict[str, dict[str, str]]:
     return models
 
 
+# A length that opens a name, as "5m" or "2*7.5m".
+LENGTH = re.compile(r"^(Govee )?((?:\d+(?:\.\d+)?\*)?\d+(?:\.\d+)?m) (.+)$")
+
+
 def clean(text: str) -> str:
-    """Collapses the spaces, and replaces the full-width brackets."""
+    """Collapses the spaces, replaces the full-width brackets, and moves a
+    leading length to the end of the name, as "(5m)"."""
     text = text.replace("\uff08", " (").replace("\uff09", ") ")
     text = re.sub(r"\s*\(\s*", " (", text)
     text = re.sub(r"\s*\)", ")", text)
-    return " ".join(text.split())
+    return LENGTH.sub(r"\1\3 (\2)", " ".join(text.split()))
 
 
 def categorize(name: str, category: str) -> str:
