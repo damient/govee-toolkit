@@ -9,6 +9,29 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- On a computer, the rail keeps Stage and the mobile page at every width
+  above the phone. A window that is too narrow for the page shows a card
+  in the middle of the view that asks for more room. A touch tablet leaves
+  the two pages out of the rail.
+- A scene card of the Library has a star at the top left: a click adds the
+  scene to the favorites or takes it out. A favorite shows a solid star, and
+  the other scenes an outline star.
+- In Edit mode, the panel of Live lists four actions first: On and Off
+  for every light, Pause and Stop for the player. A pad holds an action as
+  it holds a scene. As the power button of Home, On and Off skip a light
+  that does not answer. While the player waits, the Pause pad shows Play
+  and resumes it.
+- The + button of Stage opens the form of a new scene, and has the round
+  border of the tools of Live. The Library has no Import button, and its
+  empty page asks for a scene from Home or Stage.
+- A scene card of Stage has the star of the favorites. A favorite scene of
+  Stage shows on Home and in the menu bar panel, after the scenes of Home:
+  a click plays it, and a second click pauses or resumes it. On Home, its
+  card shows the Stage icon, and a note when the scene has music.
+- The menu bar panel of the desktop app lists the favorite scenes under the
+  brightness, two per row: a click plays the scene, and a second click on a
+  scene with music pauses or resumes its track. The player shows at the top
+  while music plays or is paused. The panel takes the height of its content.
 - A scene of Stage has a mode, picked with two buttons when it is created:
   "Commands and scenes" or "Real-time effects". A new scene is named
   "Scene #n" and starts with no music. A scene card shows its mode. In a scene
@@ -175,6 +198,18 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- A stop ends the scene: the player bar hides, and the scene that played
+  loses its active mark on Home, in the Library and in the menu bar panel.
+  This holds for a Stage scene and for a scene of Home with music.
+- The menu of a scene card on the Stage page opens in full. The card cut
+  it at its edge.
+- The player names the scene of Home that plays, with the title of its
+  track under it, as for a scene of Stage. It showed "Audio only".
+- A scene of Home with music keeps its track where it is when the player
+  already plays that track: a scene with no music in between leaves the
+  music going, and the return to the first scene does not start it again.
+- On and Off in the menu bar panel answer as fast as on Home: they go to
+  the lights that answered, as on Home.
 - The form that saves a scene from Home opens at once, also while Home
   reads the status of the lights. The music list fills when the library
   answers. The form read the scenes and the library first, and these reads

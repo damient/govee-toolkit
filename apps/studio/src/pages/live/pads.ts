@@ -4,10 +4,12 @@ import { type Catalog, itemOf } from "./items.ts";
 import type { Grid, Pad, PadKind } from "../../core/live.ts";
 import { MUSIC } from "../library/cards.ts";
 import { BULB, PAUSE, PLUS, STAGE, TRASH, icon } from "../../components/icon/icon.ts";
+import { POWER } from "../home/card.ts";
 import { element } from "../../core/dom.ts";
 import { type Target, carryCell, dropZone } from "./drag.ts";
 import { keyName } from "./keys.ts";
 import { padState } from "./play.ts";
+import { playerState } from "../../shell/player.ts";
 import { t } from "../../core/i18n.ts";
 
 export type Mode = "live" | "edit";
@@ -36,9 +38,16 @@ function shownColumns(columns: number): number {
 }
 
 /** The icon of each kind of pad, as the Library and the navigation show them. */
-const KINDS: Record<PadKind, string> = { basic: BULB, stage: STAGE, track: MUSIC };
+const KINDS: Record<PadKind, string> = { basic: BULB, stage: STAGE, track: MUSIC, action: POWER };
 
 const MISSING = "M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
+
+/** The Pause pad turns to Play while the player waits. */
+function resume(node: HTMLElement, on: boolean): void {
+  node.classList.toggle("resume", on);
+  const name = node.querySelector(".live-pad-name");
+  if (name !== null) name.textContent = t(on ? "player.play" : "player.pause");
+}
 
 /** Paint the state of the player on each pad of `root`. */
 export function paintPads(root: HTMLElement, grid: Grid): void {
@@ -48,6 +57,7 @@ export function paintPads(root: HTMLElement, grid: Grid): void {
     node.classList.toggle("active", state?.active === true);
     node.classList.toggle("playing", state?.playing === true);
     node.classList.toggle("paused", state?.paused === true);
+    if (pad?.action === "pause") resume(node, playerState()?.state === "paused");
   }
 }
 
@@ -129,9 +139,12 @@ function padCell(pad: Pad, catalog: Catalog, grid: Grid, mode: Mode, hooks: Hook
     editable(cell, pad.at, hooks, true);
     return cell;
   }
-  const kind = icon(KINDS[pad.kind]);
-  kind.classList.add("live-pad-kind");
-  row.append(kind);
+  // The picture of an action pad is the icon of the action.
+  if (pad.kind !== "action") {
+    const kind = icon(KINDS[pad.kind]);
+    kind.classList.add("live-pad-kind");
+    row.append(kind);
+  }
   cell.addEventListener("click", () => {
     if (item !== null) hooks.press(pad, name);
   });

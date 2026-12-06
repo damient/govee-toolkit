@@ -1,6 +1,6 @@
 // What a drag carries in Edit mode: a cell of the grid, or an item of the panel.
 
-import type { Pad } from "../../core/live.ts";
+import { type Pad, isTarget } from "../../core/live.ts";
 
 const CELL = "application/x-live-cell";
 const ITEM = "application/x-live-item";
@@ -23,11 +23,6 @@ export function carryItem(event: DragEvent, target: Target): void {
 export function carries(event: DragEvent, items: boolean): boolean {
   const types = event.dataTransfer?.types ?? [];
   return types.includes(CELL) || (items && types.includes(ITEM));
-}
-
-function isTarget(value: unknown): value is Target {
-  if (typeof value !== "object" || value === null || !("kind" in value)) return false;
-  return ["basic", "stage", "track"].includes(String(value.kind));
 }
 
 /** What the drop of `event` carries, or `null` for anything else. */

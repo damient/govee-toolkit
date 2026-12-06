@@ -6,7 +6,7 @@ import {
   effectFile,
   type Player,
 } from "../../core/library.ts";
-import { TRASH, icon, PLAY } from "../../components/icon/icon.ts";
+import { STAR, TRASH, icon, PLAY } from "../../components/icon/icon.ts";
 import { type MenuItem, menu } from "../../components/menu/menu.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
@@ -153,6 +153,27 @@ export function card(mark: string | HTMLElement, name: string, meta: string, mor
   else li.append(playable(art, text, play, name), more);
   longPress(li, more);
   return li;
+}
+
+/**
+ * The star at the top left of a scene card: a click adds the scene to the favorites or takes it out, with no form.
+ * `toggle` writes the change, and the new list draws the card again.
+ */
+export function starButton(on: boolean, toggle: () => Promise<void>): HTMLButtonElement {
+  const button = element("button", on ? "library-star on" : "library-star");
+  button.type = "button";
+  const text = t(on ? "scene.favorite.remove" : "scene.favorite.add");
+  button.setAttribute("aria-label", text);
+  button.setAttribute("aria-pressed", String(on));
+  button.title = text;
+  button.append(icon(STAR));
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    void toggle().finally(() => {
+      button.disabled = false;
+    });
+  });
+  return button;
 }
 
 /** Put `end` at the right of the name of `node`: a music note, a SKU. */

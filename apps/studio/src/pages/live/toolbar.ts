@@ -49,7 +49,7 @@ function tabs(bar: Toolbar): HTMLElement {
 }
 
 function iconButton(path: string, label: string, run: () => void): HTMLButtonElement {
-  const node = element("button", "icon-button live-tool");
+  const node = element("button", "icon-button round");
   node.type = "button";
   node.setAttribute("aria-label", label);
   node.title = label;

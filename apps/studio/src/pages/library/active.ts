@@ -1,5 +1,5 @@
 import { activeScene, basicScenes, clearActiveScene, onActiveScene } from "../../core/basic-scenes.ts";
-import { type Player, pause, play, playTrack, readState } from "../../core/library.ts";
+import { type Player, pause, play, playTrack, readState, running } from "../../core/library.ts";
 import { onPlayerState, playerState } from "../../shell/player.ts";
 import { PAUSE, icon } from "../../components/icon/icon.ts";
 
@@ -8,7 +8,7 @@ const claimed = (track: string): boolean => basicScenes().find((scene) => scene.
 
 /** The player holds `track` alone, for the card of the track. */
 function holds(player: Player | null, track: string): player is Player {
-  return player !== null && player.state !== "empty" && player.track === track && player.scene === null && !claimed(track);
+  return running(player) && player.track === track && player.scene === null && !claimed(track);
 }
 
 function paintTrack(node: HTMLElement): void {
@@ -24,8 +24,7 @@ function paintScene(node: HTMLElement): void {
   const player = playerState();
   const held =
     activeScene() === null &&
-    player !== null &&
-    player.state !== "empty" &&
+    running(player) &&
     (player.track ?? "") === node.dataset["stageTrack"] &&
     player.scene === node.dataset["stageScene"];
   node.classList.toggle("active", held);

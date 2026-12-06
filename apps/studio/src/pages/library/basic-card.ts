@@ -8,8 +8,8 @@ import {
   updateBasicScene,
 } from "../../core/basic-scenes.ts";
 import { EDIT, PAUSE, STAR, icon } from "../../components/icon/icon.ts";
-import { type Context, MUSIC, actions, card, deleteItem, nameEnd } from "./cards.ts";
-import type { Player } from "../../core/library.ts";
+import { type Context, MUSIC, actions, card, deleteItem, nameEnd, starButton } from "./cards.ts";
+import { type Player, running } from "../../core/library.ts";
 import { askScene } from "../home/scene-form.ts";
 import { sceneArt } from "../../components/scene-art/scene-art.ts";
 import { onPlayerState, playerState } from "../../shell/player.ts";
@@ -58,10 +58,11 @@ function musicMark(node: HTMLElement): void {
  * holds its track alone, and a click then pauses or resumes the track.
  */
 function paint(node: HTMLElement): void {
-  const on = node.dataset["basicScene"] === activeScene();
   const player = playerState();
   const track = node.dataset["track"];
-  const held = on && track !== undefined && player !== null && player.track === track && player.scene === null;
+  const held = track !== undefined && running(player) && player.track === track && player.scene === null;
+  // A scene with music stops being active when its track stops.
+  const on = node.dataset["basicScene"] === activeScene() && (track === undefined || held);
   node.classList.toggle("active", on);
   node.classList.toggle("playing", held && player.state === "playing");
   node.classList.toggle("paused", held && player.state === "paused");
@@ -74,7 +75,7 @@ const paintAll = (): void => {
 onActiveScene(paintAll);
 onPlayerState(paintAll);
 
-/** `star` marks a favorite. Home leaves it out: every scene there is a favorite. */
+/** `star` gives the star button. Home leaves it out: every scene there is a favorite. */
 export function basicSceneCard(scene: BasicScene, context: Context, star = true): HTMLLIElement {
   const change: MenuItem = { text: t("scene.edit"), icon: EDIT, run: () => void edit(scene, context) };
   const favorite: MenuItem = {
@@ -95,11 +96,6 @@ export function basicSceneCard(scene: BasicScene, context: Context, star = true)
     node.querySelector(".library-art > svg:last-child")?.before(pause);
   }
   paint(node);
-  if (star && scene.favorite === true) {
-    const mark = icon(STAR);
-    mark.classList.add("library-star");
-    mark.setAttribute("aria-label", t("scene.favorite"));
-    node.append(mark);
-  }
+  if (star) node.append(starButton(scene.favorite === true, () => favor(scene, context)));
   return node;
 }

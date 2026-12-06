@@ -12,6 +12,14 @@
   color: #fff; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .08s;
 }
 .live-pad > .scene-art { position: absolute; inset: 0; z-index: 0; width: auto; height: auto; border-radius: 0; }
+/* An action pad shows the icon of its action. */
+.scene-art.live-action { display: grid; place-items: center; color: var(--text); }
+.scene-art.live-action svg { width: 42%; height: 42%; }
+.scene-art.live-action.on { color: var(--ember); }
+.scene-art.live-action.pause > svg:last-child, .live-pad.resume .live-action.pause > svg:first-child { display: none; }
+.live-pad.resume .live-action.pause > svg:last-child { display: block; }
+.live-pad:has(> .live-action) { color: var(--text); }
+.live-pad:has(> .live-action) .live-pad-text { text-shadow: none; }
 .live-pad:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .live-pad:active { transform: scale(.96); }
 .live-pad-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -136,9 +144,6 @@
 .live-head .page-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live-head .page-end { margin-left: auto; }
 .live-tabs { max-width: 100%; overflow-x: auto; }
-.live-tool { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); }
-.live-tool:hover { border-color: var(--ember); background: none; color: var(--ember); }
-.live-tool.danger:hover { border-color: var(--danger); color: var(--danger); }
 .live-title-input {
   width: min(100%, 360px); padding: 4px 8px; margin-left: -9px; border: 1px dashed var(--line); border-radius: 8px;
   background: none; color: var(--text);

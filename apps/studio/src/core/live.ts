@@ -2,8 +2,13 @@
 
 import { request, send } from "./http.ts";
 
-/** `basic`: a basic scene. `stage`: a Stage scene, of a track or of no track. `track`: a track alone. */
-export type PadKind = "basic" | "stage" | "track";
+/** `basic`: a basic scene. `stage`: a Stage scene, of a track or of no track. `track`: a track alone. `action`: an action. */
+export type PadKind = "basic" | "stage" | "track" | "action";
+
+/** `on` and `off` apply to every light, `pause` and `stop` to the player. */
+export type PadAction = "on" | "off" | "pause" | "stop";
+
+export const ACTIONS: readonly PadAction[] = ["on", "off", "pause", "stop"];
 
 export interface Pad {
   /** The cell, row by row from the top left: `row * columns + column`. */
@@ -13,6 +18,8 @@ export interface Pad {
   scene?: string;
   /** The track ID, for `track`, and for a `stage` scene of a track. */
   track?: string;
+  /** The action, for `action`. */
+  action?: PadAction;
 }
 
 export interface Grid {
@@ -34,9 +41,15 @@ type Body = Record<string, unknown>;
 const isObject = (value: unknown): value is Body => typeof value === "object" && value !== null;
 const optional = (body: Body, key: string): boolean => !(key in body) || typeof body[key] === "string";
 
+/** What a pad plays, with no cell: an item of the panel that a drag carries. */
+export function isTarget(value: unknown): value is Omit<Pad, "at"> {
+  if (!isObject(value)) return false;
+  const action = !("action" in value) || ACTIONS.some((item) => item === value["action"]);
+  return ["basic", "stage", "track", "action"].includes(String(value["kind"])) && optional(value, "scene") && optional(value, "track") && action;
+}
+
 function isPad(value: unknown): value is Pad {
-  if (!isObject(value) || typeof value["at"] !== "number") return false;
-  return ["basic", "stage", "track"].includes(String(value["kind"])) && optional(value, "scene") && optional(value, "track");
+  return isObject(value) && typeof value["at"] === "number" && isTarget(value);
 }
 
 function isGrid(value: unknown): value is Grid {

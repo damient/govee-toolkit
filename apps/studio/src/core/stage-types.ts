@@ -45,6 +45,8 @@ export interface SceneRef {
   name: string;
   room: string;
   mode: SceneMode;
+  /** Home and the menu bar panel show the scene. */
+  favorite: boolean;
 }
 
 /** A scene with no track: it plays in silence for `duration` seconds. */

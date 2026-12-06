@@ -1,11 +1,12 @@
 // Play a pad, and tell the pad that the player holds.
 
 import { activeScene, basicScenes, clearActiveScene, pressBasicScene } from "../../core/basic-scenes.ts";
-import { type Player, pause, play, playTrack, readState } from "../../core/library.ts";
+import { type Player, pause, play, playTrack, readState, running, stop } from "../../core/library.ts";
 import { load, transport } from "../../core/stage.ts";
 import { notifyPlayer, playerState, refreshPlayer } from "../../shell/player.ts";
 import { type Catalog, lightName } from "./items.ts";
-import type { Pad } from "../../core/live.ts";
+import type { Pad, PadAction } from "../../core/live.ts";
+import { apply } from "../../core/control.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { lightFault } from "../../components/fault/fault.ts";
 import { pressTrack } from "../library/active.ts";
@@ -35,6 +36,7 @@ async function pressTrackPad(pad: Pad): Promise<Player> {
 
 /** `active` when the pad is what plays. `playing` or `paused` when the player holds its audio. */
 export function padState(pad: Pad): { active: boolean; playing: boolean; paused: boolean } {
+  if (pad.kind === "action") return { active: false, playing: false, paused: false };
   const player = playerState();
   const scene = basicScenes().find((item) => item.id === pad.scene);
   let active = false;
@@ -64,10 +66,29 @@ async function pressStage(pad: Pad): Promise<void> {
   refreshPlayer();
 }
 
+/** As on Home: On and Off reach the lights that answered when the page loaded. */
+async function switchAll(catalog: Catalog, on: boolean): Promise<void> {
+  const ids = await catalog.reached;
+  if (ids.length > 0) await apply(ids, { power: on });
+}
+
+async function runAction(action: PadAction, catalog: Catalog): Promise<void> {
+  if (action === "on" || action === "off") {
+    await switchAll(catalog, action === "on");
+    return;
+  }
+  const now = await readState();
+  if (action === "pause" && now.state === "playing") notifyPlayer(await pause());
+  else if (action === "pause" && now.state === "paused") notifyPlayer(await play());
+  if (action === "stop" && running(now)) notifyPlayer(await stop());
+}
+
 /** Play `pad`. A failure shows in a toast named `name`. */
 export async function pressPad(pad: Pad, catalog: Catalog, name: string): Promise<void> {
   try {
-    if (pad.kind === "track") {
+    if (pad.kind === "action") {
+      if (pad.action !== undefined) await runAction(pad.action, catalog);
+    } else if (pad.kind === "track") {
       notifyPlayer(await pressTrackPad(pad));
     } else if (pad.kind === "stage") {
       await pressStage(pad);

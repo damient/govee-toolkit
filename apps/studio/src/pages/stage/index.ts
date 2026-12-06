@@ -7,7 +7,8 @@ import { type Library, type SceneRef, type Stage, createScene, deleteScene } fro
 import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
 import { liveHref, stageHref } from "./paths.ts";
 import type { Room } from "../../core/api.ts";
-import { actions, deleteItem, linkCard } from "../library/cards.ts";
+import { actions, deleteItem, linkCard, starButton } from "../library/cards.ts";
+import { setStageFavorite } from "../../core/stage-favorites.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
 import { markStageScene } from "../library/active.ts";
@@ -61,6 +62,15 @@ async function copy(track: string | null, from: string, name: string): Promise<v
   }
 }
 
+async function favor(track: string | null, scene: SceneRef): Promise<void> {
+  try {
+    await setStageFavorite(track, scene.id, !scene.favorite);
+    reload();
+  } catch (error) {
+    faultToast(error, scene.name);
+  }
+}
+
 /** The menu of a scene card: Rename, Duplicate and Delete. */
 function sceneMenu(track: string | null, scene: string, name: string): HTMLElement {
   const context = { light: (id: string) => id, reload };
@@ -83,6 +93,7 @@ function sceneSection(data: IndexData): Section<Segment> {
     const more = sceneMenu(track, scene.id, scene.name);
     const node = linkCard(seededArt((track ?? "") + scene.id), scene.name, `${meta} · ${name(scene.room)} · ${t(`stage.mode.${scene.mode}.short`)}`, href, SCENE, more);
     markStageScene(node, track, scene.id);
+    node.append(starButton(scene.favorite, () => favor(track, scene)));
     return node;
   };
   const cards = [

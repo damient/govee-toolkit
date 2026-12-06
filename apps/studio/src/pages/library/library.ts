@@ -8,7 +8,6 @@ import { type Library, library } from "../../core/library.ts";
 import { type Preset, loadPresets, presets } from "../../core/presets.ts";
 import { type Found, devices, labelOf } from "../../core/api.ts";
 import { alert } from "../../components/alert/alert.ts";
-import { importButton } from "./import.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
@@ -33,13 +32,12 @@ function content(data: Data, context: Context): Section<Segment>[] {
   ];
 }
 
-function empty(reload: () => void): HTMLElement {
+function empty(): HTMLElement {
   return notice({
     icon: MUSIC,
     title: t("library.empty.title"),
     body: t("library.empty.body"),
     tone: "ember",
-    actions: [importButton(reload)],
   });
 }
 
@@ -65,12 +63,12 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
     load();
   });
   const { group, body, draw: show } = shelf({ ...SPEC, label: t("nav.library") }, signal);
-  const end = [group, importButton(context.reload)];
+  const end = [group];
   const draw = (): void => {
     if (data === null) return;
     const blank = [data.tracks, data.presets, data.scenes].every((list) => list.length === 0);
     for (const node of end) node.hidden = blank;
-    if (blank) body.replaceChildren(empty(context.reload));
+    if (blank) body.replaceChildren(empty());
     else show(content(data, context));
   };
   view.append(title({ text: t("nav.library"), end }), body);

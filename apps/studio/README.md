@@ -162,7 +162,8 @@ page: move the shared code to `components/`, `shell/` or `core/`.
     the user turns a light on from its card or its panel. With no light on
     and no such list, it turns on every light shown that answers.
 - Live (`pages/live/`) shows a grid of pads. A pad plays a basic scene, a
-  Stage scene or a track. The server keeps the grids (`/api/live`), so
+  Stage scene or a track, or runs an action: On or Off for every light,
+  Pause or Stop for the player. The server keeps the grids (`/api/live`), so
   every client shows the same ones.
   - With no grid, an intro shows a small preview of a grid, a title and
     an Add button (`intro.ts`). Add makes a grid of 4 × 3 cells

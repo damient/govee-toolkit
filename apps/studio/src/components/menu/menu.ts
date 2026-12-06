@@ -63,6 +63,19 @@ function entry(item: MenuItem, close: () => void): HTMLButtonElement {
   return node;
 }
 
+/** A popover in the top layer: a card with `overflow: hidden` clips a fixed list in WebKit. */
+function popup(): HTMLElement {
+  const list = element("div", "menu-list");
+  list.setAttribute("role", "menu");
+  list.popover = "manual";
+  return list;
+}
+
+function toggle(list: HTMLElement, open: boolean): void {
+  if (open) list.showPopover();
+  else if (list.matches(":popover-open")) list.hidePopover();
+}
+
 /** Arrow keys move in the list. Esc, a click elsewhere and a scroll close it. */
 export function menu(spec: Menu): HTMLElement {
   const wrap = element("span", "menu");
@@ -72,9 +85,7 @@ export function menu(spec: Menu): HTMLElement {
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
   button.append(icon(DOTS));
-  const list = element("div", "menu-list");
-  list.setAttribute("role", "menu");
-  list.hidden = true;
+  const list = popup();
   const items = (): HTMLElement[] => [...list.querySelectorAll<HTMLElement>(".menu-item")];
   const outside = (event: Event): void => {
     if (event.target instanceof Node && wrap.contains(event.target)) return;
@@ -83,7 +94,7 @@ export function menu(spec: Menu): HTMLElement {
   let opened = false;
   function show(open: boolean): void {
     opened = open;
-    list.hidden = !open;
+    toggle(list, open);
     button.setAttribute("aria-expanded", String(open));
     const listen = open ? document.addEventListener.bind(document) : document.removeEventListener.bind(document);
     listen("pointerdown", outside, true);

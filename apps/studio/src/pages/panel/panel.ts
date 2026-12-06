@@ -1,5 +1,5 @@
 import "./panel.css";
-import { type Found, devices } from "../../core/api.ts";
+import { type Found, devices, labelOf } from "../../core/api.ts";
 import { type Status, apply, byLevel, meanLevel, status } from "../../core/control.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
@@ -9,6 +9,8 @@ import { clamp } from "../../core/math.ts";
 import { element } from "../../core/dom.ts";
 import { fill, range as rangeInput } from "../../components/range/range.ts";
 import { latest } from "../../core/latest.ts";
+import { panelScenes } from "./scenes.ts";
+import { playerBar } from "../../shell/player.ts";
 
 /** The desktop app sends it each time that it shows the panel. */
 export const SHOWN = "studio:panel";
@@ -29,6 +31,15 @@ async function dim(lights: Light[], percent: number): Promise<void> {
     return range === null || range === undefined ? null : clamp(percent, range);
   });
   await Promise.all([...groups].map(([level, members]) => apply(members.map((light) => light.found.id), { brightness: level })));
+}
+
+/** As on Home, a light that did not answer stays out: a light that the server does not know costs a scan. */
+async function switchAll(lights: Light[], on: boolean): Promise<void> {
+  const reached = lights.filter((light) => light.state !== null);
+  const answers = await apply(reached.map((light) => light.found.id), { power: on });
+  for (const light of reached) {
+    if (answers.find((answer) => answer.id === light.found.id)?.ok === true && light.state) light.state.on = on;
+  }
 }
 
 function powerButtons(run: (on: boolean) => void): HTMLElement {
@@ -85,7 +96,35 @@ async function read(): Promise<Light[]> {
   return list.map((found, index) => ({ found, state: states[index] ?? null }));
 }
 
-/** The view of the menu bar panel of the desktop app: power and brightness for every light. */
+function nameOf(lights: Light[], id: string): string {
+  const found = lights.find((light) => light.found.id === id)?.found;
+  return found === undefined ? id : labelOf(found);
+}
+
+/**
+ * The desktop app reads the height of the content from the title of the page and sizes the window to it.
+ * The root fills the window, so the height is the sum of its children.
+ */
+function reportHeight(root: HTMLElement): void {
+  const report = (): void => {
+    let height = 0;
+    // A hidden child measures 0.
+    for (const child of root.children) if (child instanceof HTMLElement) height += child.offsetHeight;
+    document.title = String(Math.ceil(height));
+  };
+  const observer = new ResizeObserver(report);
+  for (const child of root.children) observer.observe(child);
+}
+
+/** The player goes first. */
+function build(root: HTMLElement, nodes: HTMLElement[]): void {
+  root.replaceChildren();
+  playerBar(root);
+  root.append(...nodes);
+  reportHeight(root);
+}
+
+/** The view of the menu bar panel of the desktop app: power and brightness for every light, the favorite scenes and the player. */
 export function panel(root: HTMLElement): void {
   root.className = "panel";
   const count = element("p", "panel-count");
@@ -98,17 +137,14 @@ export function panel(root: HTMLElement): void {
   };
   const power = (on: boolean): void => {
     dismiss?.();
-    apply(lights.map((light) => light.found.id), { power: on }).then((answers) => {
-      for (const light of lights) {
-        if (answers.find((answer) => answer.id === light.found.id)?.ok === true && light.state) light.state.on = on;
-      }
-    }, fail);
+    switchAll(lights, on).catch(fail);
   };
   const slider = levelSlider(() => lights, fail);
   const controls = element("div", "panel-controls");
   controls.append(powerButtons(power), slider.node);
   const again = element("button", "icon-button panel-refresh");
-  root.replaceChildren(controls, empty, footer(again, count));
+  const scenes = panelScenes((id) => nameOf(lights, id));
+  build(root, [controls, scenes.node, empty, footer(again, count)]);
   const show = (list: Light[] | null): void => {
     controls.hidden = list === null || list.length === 0;
     empty.hidden = list === null || list.length > 0;
@@ -118,6 +154,7 @@ export function panel(root: HTMLElement): void {
   const refresh = (): void => {
     dismiss?.();
     again.disabled = true;
+    scenes.load();
     read()
       .then((list) => {
         lights = list;

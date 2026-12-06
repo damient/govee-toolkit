@@ -1,14 +1,15 @@
 import "./player.css";
 import { PAUSE, icon, PLAY } from "../components/icon/icon.ts";
-import { type Library, type Player, library, pause, play, readState, seek, stop, timeOf } from "../core/library.ts";
+import { type Library, type Player, library, pause, play, readState, running, seek, stop, timeOf } from "../core/library.ts";
 import { fill, range } from "../components/range/range.ts";
 import { clock } from "../core/time.ts";
 import { element, typing } from "../core/dom.ts";
 import { faultToast } from "../components/toast/toast.ts";
 import { listen } from "../core/events.ts";
 import { t } from "../core/i18n.ts";
+import { type BasicScene, activeScene, basicScenes, loadBasicScenes, onActiveScene, onBasicScenes } from "../core/basic-scenes.ts";
 
-const STOP = "M5 5h14v14H5z";
+export const STOP = "M5 5h14v14H5z";
 /** How often the time moves while the player plays. */
 const TICK_MS = 250;
 
@@ -27,6 +28,13 @@ function label(node: HTMLElement, text: string): void {
 /** The player holds a track, a scene, or both. */
 function loaded(state: Player | null): state is Player {
   return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
+}
+
+/** The active scene of Home when the player holds its track alone. */
+function homeScene(state: Player): BasicScene | undefined {
+  if (state.track === null || state.scene !== null) return undefined;
+  const id = activeScene();
+  return basicScenes().find((scene) => scene.id === id && scene.track === state.track);
 }
 
 class Bar {
@@ -76,6 +84,12 @@ class Bar {
     });
     this.halt.addEventListener("click", () => {
       this.run(stop);
+    });
+    onBasicScenes(() => {
+      this.paint();
+    });
+    onActiveScene(() => {
+      this.paint();
     });
   }
 
@@ -128,10 +142,10 @@ class Bar {
     return this.names !== null;
   }
 
-  /** Play or pause. Answer false when the player holds no track. */
+  /** Play or pause. Answer false when the bar is hidden. */
   toggleState(): boolean {
     const state = this.state;
-    if (!loaded(state)) return false;
+    if (!running(state)) return false;
     this.run(state.state === "playing" ? pause : play);
     return true;
   }
@@ -170,18 +184,23 @@ class Bar {
   private paint(): void {
     const state = this.state;
     clearInterval(this.timer);
-    this.root.hidden = !loaded(state);
-    if (!loaded(state)) return;
+    // A stop ends the scene: the bar shows while the player plays or pauses.
+    this.root.hidden = !running(state) || !loaded(state);
+    if (!running(state) || !loaded(state)) return;
+    // The menu bar panel shows the bar only while music plays or waits.
+    this.root.toggleAttribute("data-music", state.track !== null || state.under !== null);
     this.root.setAttribute("aria-label", t("player.label"));
     const owner = this.names?.tracks.find((item) => item.id === state.track);
     const title = owner?.title ?? state.track ?? "";
-    // A track that plays alone shows its title, and no scene. A scene with no track shows its name.
+    // A track that plays alone shows its title. A scene with no track shows its name.
     if (state.track === null && state.scene !== null) {
       this.name.textContent = this.names?.stageScenes.find((item) => item.id === state.scene)?.name ?? state.scene;
       this.meta.textContent = t("stage.nomusic");
     } else if (state.scene === null) {
-      this.name.textContent = title;
-      this.meta.textContent = t("player.alone");
+      // A scene of Home plays its track alone: the bar names the scene, as for a scene of Stage.
+      const scene = homeScene(state);
+      this.name.textContent = scene?.name ?? title;
+      this.meta.textContent = scene === undefined ? t("player.alone") : title;
     } else {
       this.name.textContent = owner?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
       this.meta.textContent = title;
@@ -191,8 +210,6 @@ class Bar {
     label(this.toggle, t(playing ? "player.pause" : "player.play"));
     label(this.halt, t("player.stop"));
     this.seeker.setAttribute("aria-label", t("player.seek"));
-    // A seek leaves a stopped player away from 0: Stop takes it back.
-    this.halt.disabled = state.state === "stopped" && state.t <= 0;
     this.tick();
     if (playing) {
       this.timer = window.setInterval(() => {
@@ -238,6 +255,7 @@ export function playerBar(app: HTMLElement): void {
     // A `player` event carries the whole state: no read follows it.
     if (event.kind === "player") mine.show(event.state);
     if (event.kind !== "changed") return;
+    if (event.what === "basic-scenes" || event.what === "all") loadBasicScenes().catch(() => null);
     if (event.what === "all") mine.read();
     if ((event.what === "library" || event.what === "all") && mine.named) mine.readNames();
   });
@@ -256,4 +274,5 @@ export function playerBar(app: HTMLElement): void {
     if (event.key === " " && !typing(event)) event.preventDefault();
   });
   mine.read();
+  loadBasicScenes().catch(() => null);
 }

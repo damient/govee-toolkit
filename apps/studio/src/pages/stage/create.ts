@@ -1,4 +1,4 @@
-// The + button of Stage: import files, or create a scene for a room, with a track or with no music.
+// The + button of Stage: create a scene for a room, with a track or with no music.
 
 import "../home/scene-form.css";
 import { type Library, type SceneMode, type Track, createScene, library } from "../../core/stage.ts";
@@ -12,11 +12,8 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
 import { importTrack } from "../../core/library.ts";
 import { liveHref } from "./paths.ts";
-import { menu } from "../../components/menu/menu.ts";
-import { startImport } from "../library/import.ts";
 import { t } from "../../core/i18n.ts";
 
-const IMPORT = "M12 4v12M7 9l5-5 5 5M5 20h14";
 /** The value of the option that imports an audio file. */
 const ADD = "+add";
 /** The value of the option of a scene with no music. */
@@ -148,15 +145,13 @@ async function createDialog(rooms: Room[]): Promise<void> {
   }
 }
 
-/** The + menu: Import, and Create a scene. `imported` runs after an import. */
-export function addMenu(rooms: Room[], imported: () => void): HTMLElement {
-  const add = menu({
-    label: t("stage.add"),
-    items: [
-      { text: t("stage.create"), icon: PLUS, run: () => void createDialog(rooms) },
-      { text: t("library.import"), icon: IMPORT, run: () => void startImport(imported) },
-    ],
-  });
-  add.querySelector(".menu-button svg")?.replaceWith(icon(PLUS));
+/** The + button: it opens the form of a new scene. */
+export function addButton(rooms: Room[]): HTMLButtonElement {
+  const add = element("button", "icon-button round");
+  add.type = "button";
+  add.setAttribute("aria-label", t("stage.create"));
+  add.title = t("stage.create");
+  add.append(icon(PLUS));
+  add.addEventListener("click", () => void createDialog(rooms));
   return add;
 }

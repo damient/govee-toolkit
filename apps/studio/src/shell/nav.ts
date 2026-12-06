@@ -1,5 +1,6 @@
 import "./shell.css";
-import { icon } from "../components/icon/icon.ts";
+import { MAXIMIZE, icon } from "../components/icon/icon.ts";
+import { notice } from "../components/notice/notice.ts";
 import { type Key, t } from "../core/i18n.ts";
 import { currentId, go, listen, pathOf } from "../core/router.ts";
 
@@ -78,9 +79,8 @@ function more(pages: Page[]): { button: HTMLButtonElement; menu: HTMLDivElement 
 
 /** The note that replaces a view on a screen smaller than `min`. CSS shows it. */
 function tooSmall(min: NonNullable<Route["min"]>): HTMLElement {
-  const note = document.createElement("p");
-  note.className = "too-small";
-  note.textContent = t(min === "tablet" ? "small.tablet" : "small.desktop");
+  const note = notice({ icon: MAXIMIZE, title: t("small.title"), body: t(min === "tablet" ? "small.tablet" : "small.desktop") });
+  note.classList.add("too-small");
   return note;
 }
 

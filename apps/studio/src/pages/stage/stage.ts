@@ -2,7 +2,7 @@ import "./stage.css";
 import { type Data, boot, devicesOf, stageOf } from "./data.ts";
 import { faultButton } from "./scene/faults.ts";
 import { go } from "../../core/router.ts";
-import { addMenu } from "./create.ts";
+import { addButton } from "./create.ts";
 import { layout } from "./layout/layout.ts";
 import { player } from "../../core/stage.ts";
 import { roomOfPath } from "./paths.ts";
@@ -41,6 +41,6 @@ export function stagePage(view: HTMLElement, signal: AbortSignal): void {
       return;
     }
     const { group, body } = stageIndex(data, signal);
-    root.replaceChildren(title({ text: t("nav.stage"), end: [group, addMenu(data.rooms, () => { go("/stage", true); })] }), body);
+    root.replaceChildren(title({ text: t("nav.stage"), end: [group, addButton(data.rooms)] }), body);
   });
 }

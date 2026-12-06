@@ -8,6 +8,8 @@ export interface SceneEntry {
   room: string;
   /** Why the server cannot read the file, or `null`. */
   error: string | null;
+  /** Home and the menu bar panel show the scene. */
+  favorite: boolean;
 }
 
 export interface Track {
@@ -44,6 +46,9 @@ export interface Library {
 
 /** `empty`: nothing is loaded. `stopped`: a scene is loaded and at rest. */
 export type PlayState = "empty" | "stopped" | "playing" | "paused";
+
+/** The player plays or pauses. A stop leaves the scene loaded, and the scene is over. */
+export const running = (player: Player | null): player is Player => player?.state === "playing" || player?.state === "paused";
 
 export interface Fault {
   /** The device ID, or `null` for a fault of the player. */
@@ -83,7 +88,8 @@ function need<T>(value: T | null): T {
 function readScene(value: unknown): SceneEntry {
   if (!isObject(value)) throw new Failure("unreadable");
   const id = need(text(value, "id"));
-  return { id, name: text(value, "name") ?? id, room: text(value, "room") ?? "", error: text(value, "error") };
+  const favorite = value["favorite"] === true;
+  return { id, name: text(value, "name") ?? id, room: text(value, "room") ?? "", error: text(value, "error"), favorite };
 }
 
 function readTrack(value: unknown): Track {

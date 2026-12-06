@@ -91,7 +91,8 @@ function module(value: unknown): Module | null {
 function sceneRef(value: unknown): SceneRef | null {
   if (!isBag(value) || !isString(value.id)) return null;
   const room = isString(value.room) ? value.room : "";
-  return { id: value.id, name: isString(value.name) ? value.name : value.id, room, mode: value.mode === "cues" ? "cues" : "stream" };
+  const name = isString(value.name) ? value.name : value.id;
+  return { id: value.id, name, room, mode: value.mode === "cues" ? "cues" : "stream", favorite: value.favorite === true };
 }
 
 function freeScene(value: unknown): FreeSceneRef | null {

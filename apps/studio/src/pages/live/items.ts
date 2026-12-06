@@ -1,17 +1,24 @@
-// What a pad can play: the basic scenes, the Stage scenes and the tracks of the Library.
+// What a pad can play: the actions, and the basic scenes, the Stage scenes and the tracks of the Library.
 
 import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { type Found, type Room, devices, labelOf, rooms } from "../../core/api.ts";
 import { type Library, library } from "../../core/library.ts";
-import type { Pad, PadKind } from "../../core/live.ts";
+import { status } from "../../core/control.ts";
+import { ACTIONS, type Pad, type PadAction, type PadKind } from "../../core/live.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
-import { t } from "../../core/i18n.ts";
+import { element } from "../../core/dom.ts";
+import { type Key, t } from "../../core/i18n.ts";
+import { PAUSE, PLAY, icon } from "../../components/icon/icon.ts";
+import { POWER } from "../home/card.ts";
+import { STOP } from "../../shell/player.ts";
 
 export interface Catalog {
   basic: readonly BasicScene[];
   library: Library;
   rooms: Room[];
   lights: Found[];
+  /** The IDs of the lights that answer a status read. The read runs in the background, as Home reads its cards. */
+  reached: Promise<string[]>;
 }
 
 /** What a pad plays, with its name and its picture. */
@@ -27,6 +34,12 @@ const time = (seconds: number): string => {
   return `${String(Math.floor(whole / 60))}:${String(whole % 60).padStart(2, "0")}`;
 };
 
+/** A light that does not answer stays out: the server spends a scan on a light that it does not know. */
+async function reach(lights: Found[]): Promise<string[]> {
+  const states = await Promise.all(lights.map((light) => status(light.id).catch(() => null)));
+  return lights.filter((_, index) => states[index] !== null && states[index] !== undefined).map((light) => light.id);
+}
+
 /** The Library, the basic scenes and the names of the rooms and the lights. A list that does not load stays empty. */
 export async function loadCatalog(): Promise<Catalog> {
   const [shelf, basic, list, lights] = await Promise.all([
@@ -35,7 +48,7 @@ export async function loadCatalog(): Promise<Catalog> {
     rooms().catch(() => []),
     devices().catch(() => []),
   ]);
-  return { basic, library: shelf, rooms: list, lights };
+  return { basic, library: shelf, rooms: list, lights, reached: reach(lights) };
 }
 
 export function lightName(catalog: Catalog, id: string): string {
@@ -76,6 +89,31 @@ function stageItems(catalog: Catalog): Item[] {
   return [...ofTracks, ...alone];
 }
 
+/** The name, the line under it and the icon of each action. */
+const ACTION: Record<PadAction, [Key, Key, string]> = {
+  on: ["panel.on", "live.action.lights", POWER],
+  off: ["panel.off", "live.action.lights", POWER],
+  pause: ["player.pause", "live.action.player", PAUSE],
+  stop: ["player.stop", "live.action.player", STOP],
+};
+
+function actionArt(action: PadAction): HTMLElement {
+  const node = element("span", `scene-art live-action ${action}`);
+  node.append(icon(ACTION[action][2]));
+  // The Pause pad resumes a paused player: it shows Play then.
+  if (action === "pause") node.append(icon(PLAY));
+  return node;
+}
+
+function actionItems(): Item[] {
+  return ACTIONS.map((action) => ({
+    target: { kind: "action", action },
+    name: t(ACTION[action][0]),
+    meta: t(ACTION[action][1]),
+    art: () => actionArt(action),
+  }));
+}
+
 function trackItems(catalog: Catalog): Item[] {
   return catalog.library.tracks
     .filter((track) => track.error === null)
@@ -89,12 +127,13 @@ function trackItems(catalog: Catalog): Item[] {
 
 /** Every item of one kind, in the order of the Library. */
 export function itemsOf(catalog: Catalog, kind: PadKind): Item[] {
+  if (kind === "action") return actionItems();
   if (kind === "basic") return basicItems(catalog);
   return kind === "stage" ? stageItems(catalog) : trackItems(catalog);
 }
 
 export const sameTarget = (a: Omit<Pad, "at">, b: Omit<Pad, "at">): boolean =>
-  a.kind === b.kind && (a.scene ?? null) === (b.scene ?? null) && (a.track ?? null) === (b.track ?? null);
+  a.kind === b.kind && (a.scene ?? null) === (b.scene ?? null) && (a.track ?? null) === (b.track ?? null) && (a.action ?? null) === (b.action ?? null);
 
 /** The item of `pad`, or `null` when the Library holds it no more. */
 export function itemOf(catalog: Catalog, pad: Pad): Item | null {

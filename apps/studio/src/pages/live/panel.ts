@@ -1,4 +1,4 @@
-// The panel of Edit mode, on the right of the grid: the items that no other pad of the grid plays.
+// The panel of Edit mode, on the right of the grid: the actions and the items that no other pad of the grid plays.
 
 import { type Catalog, type Item, itemsOf, sameTarget } from "./items.ts";
 import { type Target, carryItem, dropZone } from "./drag.ts";
@@ -14,6 +14,7 @@ export interface PanelHooks {
 }
 
 const SECTIONS: readonly [PadKind, Key][] = [
+  ["action", "live.section.actions"],
   ["basic", "library.scenes"],
   ["stage", "live.section.stage"],
   ["track", "library.tracks"],
