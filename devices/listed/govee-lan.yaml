@@ -216,8 +216,8 @@ models:
   - { sku: "H6850", name: "Ball Lights", category: "Holiday Lights" }
   - { sku: "H6860", name: "C9 String Lights", category: "Holiday Lights" }
   - { sku: "H6861", name: "C9 String Lights", category: "Holiday Lights" }
-  - { sku: "H6870", name: "Christmas Sparkle String Lights", category: "Holiday Lights" }
-  - { sku: "H6871", name: "Christmas Sparkle String Lights", category: "Holiday Lights" }
+  - { sku: "H6870", name: "Christmas Sparkle String Lights (20m)", category: "Holiday Lights" }
+  - { sku: "H6871", name: "Christmas Sparkle String Lights (30m)", category: "Holiday Lights" }
   - { sku: "H7021", name: "LED Bulb String Lights", category: "String Lights" }
   - { sku: "H7025", name: "LED Bulb String Lights", category: "String Lights" }
   - { sku: "H7026", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }

@@ -222,8 +222,8 @@ model in.
 | `H6850` | Govee Ball Lights | Holiday Lights | listed, not verified |
 | `H6860` | C9 String Lights | Holiday Lights | listed, not verified |
 | `H6861` | C9 String Lights | Holiday Lights | listed, not verified |
-| `H6870` | Govee Christmas Sparkle String Lights | Holiday Lights | listed, not verified |
-| `H6871` | Govee Christmas Sparkle String Lights | Holiday Lights | listed, not verified |
+| `H6870` | Govee Christmas Sparkle String Lights (20m) | Holiday Lights | listed, not verified |
+| `H6871` | Govee Christmas Sparkle String Lights (30m) | Holiday Lights | listed, not verified |
 | `H7012` | LED Bulb String Lights | String Lights | listed, not verified |
 | `H7013` | LED Bulb String Lights | String Lights | listed, not verified |
 | `H7021` | LED Bulb String Lights | String Lights | listed, not verified |
