@@ -134,7 +134,8 @@ export function sections({ html, headings }: Doc): Section[] {
   });
 }
 
-function plainText(html: string): string {
+/** The text of an HTML fragment, without tags or entities. */
+export function plainText(html: string): string {
   return html
     .replaceAll(/<[^>]+>/gu, " ")
     .replaceAll("&amp;", "&").replaceAll("&lt;", "<").replaceAll("&gt;", ">")

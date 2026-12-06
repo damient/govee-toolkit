@@ -13,7 +13,7 @@
 /* A model page sets the text and the code side by side where its column is
    wide enough. The reference page keeps them one over the other. */
 @container (min-width: 820px) {
-  .usage .ref-entry { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; align-items: start; }
+  .usage .ref-entry { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; align-items: start; }
 }
 .ref-text { min-width: 0; }
 .ref-entry h3 { margin: 0 0 .5em; font-size: 1.05rem; }

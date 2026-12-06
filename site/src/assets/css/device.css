@@ -1,0 +1,162 @@
+/* The page of one model, at devices/<SKU>/. */
+
+.device { padding-block: 28px 64px; }
+.device .shell { max-width: 1180px; }
+.device h2 { margin: 0 0 20px; font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem); letter-spacing: -.022em; }
+.device-block { padding-block: 24px 64px; }
+
+.device-hero .crumbs { margin: 0 0 40px; }
+
+.device-hero { padding-bottom: 64px; }
+.device-head { margin-bottom: 40px; }
+.device-hero-grid { display: flex; flex-wrap: wrap; gap: clamp(32px, 5vw, 56px); align-items: center; }
+.device-visual { flex: 0 1 400px; min-width: 0; }
+.device-intro { flex: 1 1 400px; min-width: 0; }
+.device-photo { margin: 0; aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: var(--panel); }
+.device-photo picture { display: contents; }
+.device-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.device-head h1 { margin: 0 0 20px; font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.4rem); font-weight: 600; letter-spacing: -.022em; line-height: 1.05; }
+.device-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.device-lede { margin: 0 0 28px; font-size: 1.2rem; color: var(--prose); max-width: 60ch; }
+.device-points { margin: 0 0 32px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.device-points li { display: flex; gap: 12px; align-items: center; }
+.device-tick { color: var(--cyan); }
+.device-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.device-ctas .btn { padding: 16px 24px; border-radius: 12px; font-size: 16px; }
+
+.device-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+@media (max-width: 1023px) {
+  .device-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .device-cards { grid-template-columns: minmax(0, 1fr); }
+}
+.device-card { border-radius: 20px; overflow: hidden; background: var(--panel); }
+.device-card-text { padding: 18px 20px; }
+.device-card h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.device-card p { margin: 0; font-size: 15px; color: var(--muted); }
+.device-card-art { height: 140px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--panel-2); }
+
+/* On / off: a bulb that lights and goes dark. */
+.device-fx-bulb { width: 76px; height: 76px; border-radius: 50%; background: #ffd9a8; animation: device-power 6s steps(1, end) infinite; }
+
+.device-fx-bulb-dim { animation: device-dim 9s ease-in-out infinite; }
+
+/* Off, on, dim, bright, then off again. The light eases between the steps. */
+@keyframes device-dim {
+  0%, 8%, 92%, 100% { box-shadow: none; opacity: .15; }
+  18%, 30% { box-shadow: 0 0 56px 24px rgb(255 180 100 / 55%); opacity: 1; }
+  45%, 57% { box-shadow: 0 0 18px 6px rgb(255 180 100 / 25%); opacity: .45; }
+  72%, 82% { box-shadow: 0 0 64px 28px rgb(255 180 100 / 60%); opacity: 1; }
+}
+
+@keyframes device-power {
+  0%, 100% { box-shadow: 0 0 56px 24px rgb(255 180 100 / 55%); opacity: 1; }
+  50% { box-shadow: none; opacity: .15; }
+}
+
+/* Colors: a small hue wheel that turns, and beside it a white disc that moves
+   from warm to cool and back. */
+.device-art-colors { gap: 28px; }
+.device-fx-wheel, .device-fx-white { flex: none; width: 76px; height: 76px; border-radius: 50%; }
+.device-fx-wheel {
+  background: conic-gradient(#ff3d00, #ffb300, #b8ff3d, #3dffa0, #3dd8ff, #5b5bff, #c13dff, #ff3d9a, #ff3d00);
+  box-shadow: 0 0 44px 10px rgb(141 107 255 / 30%);
+  animation: device-turn 20s linear infinite;
+}
+
+@keyframes device-turn { to { transform: rotate(1turn); } }
+
+.device-fx-white { background: #fff4e8; animation: device-wave 10s ease-in-out infinite alternate; }
+
+@keyframes device-wave {
+  from { background: #ffb46b; box-shadow: 0 0 44px 14px rgb(255 160 70 / 45%); }
+  to { background: #e4ecff; box-shadow: 0 0 44px 14px rgb(200 220 255 / 35%); }
+}
+
+/* Brightness: one white in steps. */
+.device-fx-steps { display: flex; gap: 6px; align-items: flex-end; height: 70%; }
+.device-fx-step { width: 20px; height: calc(30% + var(--i) * 11%); border-radius: 4px; background: #ffe2bd; opacity: calc(.12 + var(--i) * .14); }
+
+/* Music: bars that follow a beat. */
+.device-fx-eq { display: flex; gap: 8px; align-items: flex-end; height: 70%; }
+.device-fx-bar {
+  width: 12px; height: 100%; border-radius: 4px; transform-origin: bottom;
+  background: linear-gradient(var(--accent-cyan), var(--accent-violet));
+  animation: device-beat 6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -2.1s);
+}
+
+@keyframes device-beat {
+  from { transform: scaleY(.15); }
+  to { transform: scaleY(1); }
+}
+
+/* Segments: the grid or the strip of the model, its colors turning slowly. */
+.device-fx-cells {
+  display: grid; grid-template-columns: repeat(var(--cols), 16px); gap: 4px;
+  animation: device-hues 16s linear infinite;
+}
+
+@keyframes device-hues { to { filter: hue-rotate(1turn); } }
+.device-fx-cells span { width: 16px; height: 16px; border-radius: 3px; }
+.device-art-segments .device-fx-cells span { background: hsl(var(--h) 95% 58%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .device-fx-bulb, .device-fx-wheel, .device-fx-white, .device-fx-bar, .device-fx-cells { animation: none; }
+}
+
+.device-pair { padding-block: 24px 64px; display: flex; flex-wrap: wrap; gap: 48px; }
+.device-col { flex: 1 1 420px; min-width: 0; }
+.device-facts { margin: 0; }
+.device-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.device-facts div:last-child { border-bottom: 1px solid var(--line); }
+.device-facts dt { color: var(--muted); }
+.device-facts dd { margin: 0; text-align: right; }
+.device-setup h2 { margin: 0 0 20px; font-size: 1.4rem; }
+.device-stepcards { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.device-stepcard { display: flex; flex-direction: column; gap: 14px; background: var(--panel); border-radius: 16px; padding: 22px; }
+.device-stepcard p { margin: 0; color: var(--prose); }
+.device-stephead { display: flex; align-items: center; justify-content: space-between; }
+.device-stephead svg { width: 28px; height: 28px; color: var(--muted); }
+.device-step {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-ember); color: var(--ink);
+  font-weight: 600; display: flex; align-items: center; justify-content: center;
+}
+.device-steplink { margin-top: auto; font-weight: 500; }
+
+@media (max-width: 760px) {
+  .device-stepcards { grid-template-columns: minmax(0, 1fr); }
+}
+
+.device-faq { border-top: 1px solid var(--line); }
+.device-q { border-bottom: 1px solid var(--line); }
+.device-q summary { padding: 18px 0; display: flex; justify-content: space-between; gap: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+.device-q summary::-webkit-details-marker { display: none; }
+.device-plus { font: 400 22px/1 var(--mono); color: var(--muted); transition: transform .2s; }
+.device-q[open] .device-plus { transform: rotate(45deg); }
+.device-a { padding-bottom: 18px; color: var(--prose); }
+.device-a p { margin: 0; }
+
+.device-audience .choice > .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; border: 0; }
+.device-audience .choice > .tabs button {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--prose); font: 500 15px/1 var(--sans);
+}
+.device-audience .choice > .tabs button[aria-selected="true"] { background: var(--text); color: var(--ink); }
+.device-pane { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+.device-pane-text { flex: 1 1 300px; min-width: 0; }
+.device-pane-text h2 { margin: 0 0 8px; font-size: 1.4rem; }
+.device-pane-text p { margin: 0; color: var(--muted); }
+.device-commands, .device-dmx { flex: 1 1 100%; min-width: 0; }
+.device-pane:has(.device-dmx, .device-commands) { row-gap: 16px; }
+.device-dmx .tabs-dmx { margin-top: 0; }
+
+/* The nearest models follow the similar ones: the two read as one group. */
+.device-similar { padding-bottom: 8px; }
+.device-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.device-link-card { min-width: 0; color: var(--text); }
+.device-link-name { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.device-link-sku { display: block; margin-top: 4px; font: 400 13px/1 var(--mono); color: var(--muted); }

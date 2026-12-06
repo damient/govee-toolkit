@@ -9,6 +9,7 @@
 .matrix-list th:first-child, .matrix-list .shape { width: 104px; }
 .matrix-list .shape { line-height: 0; text-align: center; }
 .matrix-list .shape .family-icon { width: 40px; height: 40px; }
+.matrix-list .thumb { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--panel-2); }
 .matrix-list th[scope="row"] { font: 400 1rem/1.35 var(--sans); }
 .matrix-list .model-name { color: var(--text); text-decoration: none; }
 .matrix-list .sku {
@@ -28,6 +29,7 @@
   .matrix-list tbody th, .matrix-list tbody td { border-bottom: 0; padding: 0; }
   .matrix-list .shape { grid-row: span 2; width: auto; padding: 16px 0 16px 8px; }
   .matrix-list .shape .family-icon { width: 34px; height: 34px; }
+  .matrix-list .thumb { width: 44px; height: 44px; border-radius: 10px; }
   .matrix-list tbody th[scope="row"] { padding: 14px 14px 12px 0; }
   .matrix-list tbody td:last-child { padding: 0 14px 14px 0; }
 }

@@ -83,11 +83,22 @@ export function hasDmx(d: Device): boolean {
   return (d.dmx?.personalities?.length ?? 0) > 0;
 }
 
+// The photo where the model has one, else the icon of its shape. The name
+// beside it says what it shows, so the photo carries an empty alt. The
+// smallest file serves: the cell is a thumbnail.
+function thumb(d: Device): string {
+  const image = d.image;
+  if (image === undefined) return shapeIcon(d.shape ?? d.family);
+  const small = [...(image.webp ?? [])].toSorted((a, b) => a.width - b.width)[0];
+  const source = small === undefined ? "" : `<source type="image/webp" srcset="${escapeAttr(small.src)}">`;
+  return `<picture>${source}<img class="thumb" src="${escapeAttr(image.src)}" alt="" width="56" height="56" loading="lazy" decoding="async"></picture>`;
+}
+
 function row(d: Device, t: T): string {
   const names = [d.sku, d.name, ...(d.aliases ?? [])].join(" ").toLowerCase();
   const mark = d.listing === undefined ? "" : ` ${infoBadge(t)}`;
   return `          <tr class="has-page" data-search="${escapeAttr(names)}">
-            <td class="shape">${shapeIcon(d.shape ?? d.family)}</td>
+            <td class="shape">${thumb(d)}</td>
             <th scope="row"><a class="model-name" href="{{base}}devices/${escapeAttr(d.sku)}/">${escapeHtml(d.name)}</a>${mark}
               <button type="button" class="sku" data-sku="${escapeAttr(d.sku)}">${escapeHtml(d.sku)}</button></th>
             <td>${capsCell(d, t)}</td>

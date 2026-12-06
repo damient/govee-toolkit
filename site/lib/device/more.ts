@@ -1,0 +1,109 @@
+// The end of the model page: the setup, developer and DMX tabs, and the
+// other models of the same kind.
+
+import { categoryUrl } from "../categories.ts";
+import { similarSkus } from "./facts.ts";
+import { dmx } from "../device-dmx.ts";
+import { usage } from "../device-usage.ts";
+import { setupPane } from "./sections.ts";
+import { hasDmx } from "../devices.ts";
+import { escapeAttr, escapeHtml, filled } from "../html.ts";
+import type { T } from "../locales.ts";
+import { tabList } from "../tabs.ts";
+import type { Device, Reference } from "../types.ts";
+
+const noHeading = (html: string): string => html.replace(/<h2[^>]*>.*?<\/h2>/u, "");
+
+function devPane(d: Device, reference: Reference, t: T): string {
+  return `<div class="device-pane">
+          <div class="device-pane-text">
+            <h2>${escapeHtml(t("model.dev_title"))}</h2>
+            <p>${escapeHtml(t("model.dev_text"))}</p>
+          </div>
+          <div class="device-commands prose">${noHeading(usage(d, reference, t))}</div>
+        </div>`;
+}
+
+// The tab is not the first one, so the channel tables show in full.
+function dmxPane(d: Device, t: T): string {
+  return `<div class="device-pane">
+          <div class="device-pane-text">
+            <h2>${escapeHtml(t("model.dmx_title"))}</h2>
+            <p>${escapeHtml(t("model.dmx_text"))}</p>
+          </div>
+          <div class="device-dmx prose">${noHeading(dmx(d, t))}</div>
+        </div>`;
+}
+
+/** The setup, the code, and DMX where the model has a channel table. Empty
+ * where no mode reaches the model. */
+export function audience(d: Device, reference: Reference, t: T): string {
+  const setup = setupPane(d, t);
+  if (setup === "") return "";
+  const panes: [string, string][] = [[t("model.tab_setup"), setup], [t("model.tab_dev"), devPane(d, reference, t)]];
+  if (hasDmx(d)) panes.push([t("model.tab_dmx"), dmxPane(d, t)]);
+  return `<section class="device-block device-audience" id="setup">${tabList("device-audience", t("model.audience"), "device", panes)}</section>`;
+}
+
+const RELATED = 3;
+const SIMILAR = 4;
+
+const linkCard = (name: string, sku: string, href?: string): string => {
+  const body = `<span class="device-link-name" title="${escapeAttr(name)}">${escapeHtml(name)}</span><span class="device-link-sku">${escapeHtml(sku)}</span>`;
+  return href === undefined ? `<span class="card device-link-card">${body}</span>` : `<a class="card device-link-card" href="${escapeAttr(href)}">${body}</a>`;
+};
+
+/** The aliases and candidates of the model, as the first page lists them. A
+ * SKU that the site has no page for shows without a link. */
+export function similar(d: Device, pages: Device[], t: T): string {
+  const skus = similarSkus(d, pages).slice(0, SIMILAR);
+  if (skus.length === 0) return "";
+  const cards = skus.map((sku) => {
+    const page = pages.find((o) => o.sku === sku);
+    return page === undefined
+      ? linkCard(sku, sku)
+      : linkCard(filled(page.name) ? page.name : sku, sku, `{{base}}devices/${sku}/`);
+  });
+  return `<section class="device-block device-similar">
+      <h2>${escapeHtml(t("model.similar"))}</h2>
+      <div class="device-links" data-halo>${cards.join("")}</div>
+    </section>`;
+}
+
+const prefix = (a: string, b: string): number => {
+  let n = 0;
+  while (n < a.length && a[n] === b[n]) n += 1;
+  return n;
+};
+
+// The digits after the shared prefix, so H6020 sits nearer to H6022 than H6051.
+const gap = (a: string, b: string, from: number): number => {
+  const tail = (s: string): number => Number(s.slice(from).replaceAll(/\D/gu, "").padEnd(4, "0").slice(0, 4));
+  return Math.abs(tail(a) - tail(b));
+};
+
+// The models of the same category whose SKU is nearest: the longest shared
+// prefix, then the smallest numeric gap. A similar model is left out: the
+// block above lists it.
+function kin(d: Device, pages: Device[]): Device[] {
+  const same = (o: Device) => (d.category === undefined ? filled(d.family) && o.family === d.family : o.category === d.category);
+  const shown = new Set(similarSkus(d, pages).slice(0, SIMILAR));
+  return pages
+    .filter((o) => o.sku !== d.sku && !shown.has(o.sku) && same(o))
+    .map((o) => ({ o, p: prefix(d.sku, o.sku) }))
+    .toSorted((a, b) => b.p - a.p || gap(d.sku, a.o.sku, a.p) - gap(d.sku, b.o.sku, b.p))
+    .map(({ o }) => o)
+    .slice(0, RELATED);
+}
+
+/** Other models of the same category, and a link to the category page. */
+export function related(d: Device, pages: Device[], t: T): string {
+  const others = kin(d, pages).map((o) => linkCard(filled(o.name) ? o.name : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
+  if (d.category !== undefined) others.push(linkCard(t.category(d.category), t("model.browse"), `{{base}}${categoryUrl(d.category)}`));
+  if (others.length === 0) return "";
+  const heading = d.category === undefined ? t("model.related") : t("model.related_in", { category: t.category(d.category) });
+  return `<section class="device-block">
+      <h2>${escapeHtml(heading)}</h2>
+      <div class="device-links" data-halo>${others.join("")}</div>
+    </section>`;
+}

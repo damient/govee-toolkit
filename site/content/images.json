@@ -1,0 +1,86 @@
+{
+  "images": [
+    {
+      "src": "https://mds.gvetk.com/h6022/govee-h6022-table-lamp-2.jpg",
+      "width": 1200,
+      "height": 1200,
+      "skus": [
+        "H6022"
+      ],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/h6022/govee-h6022-table-lamp-2-800.webp",
+          "width": 800
+        }
+      ],
+      "og": {
+        "src": "https://mds.gvetk.com/h6022/govee-h6022-table-lamp-2-og.jpg",
+        "width": 1200,
+        "height": 630
+      }
+    },
+    {
+      "src": "https://mds.gvetk.com/neon-rope-light/govee-neon-rope-light.jpg",
+      "width": 825,
+      "height": 825,
+      "skus": [
+        "H61A0",
+        "H61A1",
+        "H61A2",
+        "H61A3",
+        "H61A5",
+        "H61D2",
+        "H61D3",
+        "H61D4",
+        "H61D5",
+        "H61D6"
+      ],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/neon-rope-light/govee-neon-rope-light-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/light-bulb/govee-light-bulb.jpg",
+      "width": 1060,
+      "height": 1060,
+      "skus": [
+        "H6008",
+        "H8015",
+        "H1401",
+        "H14A1",
+        "H14B1",
+        "R14B1",
+        "H6003",
+        "H6004",
+        "H6006",
+        "H6009",
+        "H600A",
+        "H6010"
+      ],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/light-bulb/govee-light-bulb-800.webp",
+          "width": 800
+        }
+      ]
+    },
+    {
+      "src": "https://mds.gvetk.com/light-bulb/govee-edison-candle-light-bulb.jpg",
+      "width": 1060,
+      "height": 1060,
+      "skus": [
+        "H14C2",
+        "R14C2"
+      ],
+      "webp": [
+        {
+          "src": "https://mds.gvetk.com/light-bulb/govee-edison-candle-light-bulb-800.webp",
+          "width": 800
+        }
+      ]
+    }
+  ]
+}

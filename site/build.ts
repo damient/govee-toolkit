@@ -10,9 +10,10 @@ import { type Doc, docPage, readDocs } from "./lib/content.ts";
 import { sweepStaging, watchSources } from "./lib/dev.ts";
 import { categoryPages } from "./lib/categories.ts";
 import { crumbs } from "./lib/crumbs.ts";
-import { devicePage } from "./lib/device-page.ts";
+import { devicePage } from "./lib/device/page.ts";
 import { renderIndex } from "./lib/devices.ts";
 import { type Draft, type Frame, type Page, address, emit } from "./lib/emit.ts";
+import { attachImages } from "./lib/images.ts";
 import { everyModel } from "./lib/listed.ts";
 import { faqPage } from "./lib/faq.ts";
 import { fill } from "./lib/html.ts";
@@ -74,7 +75,9 @@ async function main(): Promise<void> {
     readFile(join(root, "src/layout.html"), "utf8"),
     readJson(join(root, "content/reference.json"), isReference),
   ]);
-  const shared: Shared = { layout, devices: everyModel(catalog, categories), reference, api, css };
+  const devices = everyModel(catalog, categories);
+  await attachImages(devices);
+  const shared: Shared = { layout, devices, reference, api, css };
   const built = await Promise.all(LOCALES.map((locale) => localePages(locale, shared)));
   const missing = notFound();
   const all: Page[] = [...built.flatMap((b) => b.pages), missing];
@@ -174,17 +177,14 @@ function sourcePages(list: Source[], devices: Device[], locale: Locale): Promise
 
 // Outside English, a model page is noindex: its text comes from the device file.
 function deviceEntry(device: Device, reference: Reference, devices: Device[], locale: Locale): Draft {
-  const page = devicePage(device, reference, devices, strings(locale));
+  const { breadcrumb: trail, faq, ...page } = devicePage(device, reference, devices, strings(locale));
   return {
-    url: page.url,
+    ...page,
     nav: "devices",
-    title: page.title,
-    description: page.description,
     klass: "is-device",
     sources: deviceSources(device),
     ...(locale.id === ENGLISH.id ? {} : { noindex: true }),
-    jsonld: [breadcrumb(page.breadcrumb, locale), deviceData(device, page, locale)],
-    body: page.body,
+    jsonld: [breadcrumb(trail, locale), deviceData(device, page, locale), faq],
   };
 }
 

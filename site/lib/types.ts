@@ -45,12 +45,27 @@ export interface Device {
   shape?: string;
   /** The category of Govee's LAN list. */
   category?: string;
+  /** Set from `content/images.json`. */
+  image?: Image;
 }
 
-/** The segment counts are the fields a model page shows. */
+/** A photo of a model. The sizes are in pixels. */
+export interface Image {
+  src: string;
+  width: number;
+  height: number;
+  /** The same photo in WebP, at smaller widths. */
+  webp?: { src: string; width: number }[];
+  /** The crop for a link preview. */
+  og?: { src: string; width: number; height: number };
+}
+
+/** The segment counts and the ranges are the fields a model page shows. */
 export interface Capability {
   count?: number;
   native_pixels?: number;
+  range_kelvin?: Range;
+  range?: Range;
 }
 
 export interface ModeEntry {
