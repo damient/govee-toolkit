@@ -4,6 +4,20 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- The window opens at 1280 × 820 points, in the middle of the screen:
+  wide enough for the desktop layout of Studio, with Stage.
+- On macOS, the menu bar panel takes the height of its content, which
+  Studio gives as the title of the page. It stops at 640 points.
+
+### Fixed
+
+- Under `tauri dev`, the player loads a track as fast as `govee-server`
+  does: the decoder and Luau build optimized, as in `packages/rust`.
+
 ## [0.3.0] — 2026-11-29
 
 ### Added

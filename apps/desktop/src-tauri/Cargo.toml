@@ -36,6 +36,54 @@ panic = "warn"
 # backtrace readable and cost a fraction of the disk.
 debug = "line-tables-only"
 
+# The profiles of packages/rust do not apply to this workspace. Keep this list
+# the same as the one there: unoptimized, the player decodes a track of 9 min
+# in about 28 s.
+[profile.dev.package.symphonia]
+opt-level = 3
+
+[profile.dev.package.symphonia-bundle-flac]
+opt-level = 3
+
+[profile.dev.package.symphonia-bundle-mp3]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-aac]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-pcm]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-vorbis]
+opt-level = 3
+
+[profile.dev.package.symphonia-core]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-isomp4]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-ogg]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-riff]
+opt-level = 3
+
+[profile.dev.package.symphonia-metadata]
+opt-level = 3
+
+[profile.dev.package.symphonia-utils-xiph]
+opt-level = 3
+
+[profile.dev.package.rodio]
+opt-level = 3
+
+[profile.dev.package.mlua]
+opt-level = 3
+
+[profile.dev.package.mlua-sys]
+opt-level = 3
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
