@@ -1,5 +1,5 @@
 {
-  "$source": "e2a6e8e468f8abbcccec19ce5ecd5c9a34c44032",
+  "$source": "3a3a2854b131771c2cc18a255c246811099cf915",
   "meta.title": "Govee Toolkit: contrôle total de vos lumières Govee, en local",
   "meta.title_page": "{title} | Govee Toolkit",
   "meta.description": "Prenez le contrôle total de vos lumières Govee depuis votre propre machine : chaque segment, en temps réel, même depuis une console DMX. En ligne de commande, en Rust, en Python ou en Node.js.",
@@ -400,7 +400,7 @@
   "model.dmx_text": "En Art-Net, depuis n'importe quelle console d'éclairage.",
   "model.related": "Autres appareils",
   "model.related_in": "Aussi dans la catégorie {category}",
-  "model.browse": "Parcourir",
+  "model.browse": "Voir plus",
   "dmx.slot.dimmer": "Gradateur",
   "dmx.slot.white_temp": "Blanc",
   "dmx.slot.mode": "Mode",

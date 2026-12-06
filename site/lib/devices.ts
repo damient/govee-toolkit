@@ -86,7 +86,7 @@ export function hasDmx(d: Device): boolean {
 // The photo where the model has one, else the icon of its shape. The name
 // beside it says what it shows, so the photo carries an empty alt. The
 // smallest file serves: the cell is a thumbnail.
-function thumb(d: Device): string {
+export function thumb(d: Device): string {
   const image = d.image;
   if (image === undefined) return shapeIcon(d.shape ?? d.family);
   const small = [...(image.webp ?? [])].toSorted((a, b) => a.width - b.width)[0];

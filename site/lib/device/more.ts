@@ -6,7 +6,8 @@ import { similarSkus } from "./facts.ts";
 import { dmx } from "../device-dmx.ts";
 import { usage } from "../device-usage.ts";
 import { setupPane } from "./sections.ts";
-import { hasDmx } from "../devices.ts";
+import { hasDmx, thumb } from "../devices.ts";
+import { shapeIcon } from "../icons.ts";
 import { escapeAttr, escapeHtml, filled } from "../html.ts";
 import type { T } from "../locales.ts";
 import { tabList } from "../tabs.ts";
@@ -45,11 +46,15 @@ export function audience(d: Device, reference: Reference, t: T): string {
   return `<section class="device-block device-audience" id="setup">${tabList("device-audience", t("model.audience"), "device", panes)}</section>`;
 }
 
-const RELATED = 3;
-const SIMILAR = 4;
+// A block shows 2 rows of 3 cards at most. The link to the category takes
+// one card of the nearest models.
+const SIMILAR = 6;
+const RELATED = 5;
 
-const linkCard = (name: string, sku: string, href?: string): string => {
-  const body = `<span class="device-link-name" title="${escapeAttr(name)}">${escapeHtml(name)}</span><span class="device-link-sku">${escapeHtml(sku)}</span>`;
+// `art` is the photo of the model, or the icon of its shape.
+const linkCard = (art: string, name: string, sku: string, href?: string): string => {
+  const text = `<span class="device-link-text"><span class="device-link-name" title="${escapeAttr(name)}">${escapeHtml(name)}</span><span class="device-link-sku">${escapeHtml(sku)}</span></span>`;
+  const body = `<span class="device-link-art">${art}</span>${text}`;
   return href === undefined ? `<span class="card device-link-card">${body}</span>` : `<a class="card device-link-card" href="${escapeAttr(href)}">${body}</a>`;
 };
 
@@ -60,9 +65,10 @@ export function similar(d: Device, pages: Device[], t: T): string {
   if (skus.length === 0) return "";
   const cards = skus.map((sku) => {
     const page = pages.find((o) => o.sku === sku);
+    // A SKU with no page is a similar product: it takes the shape of the model.
     return page === undefined
-      ? linkCard(sku, sku)
-      : linkCard(filled(page.name) ? page.name : sku, sku, `{{base}}devices/${sku}/`);
+      ? linkCard(shapeIcon(d.shape ?? d.family), sku, sku)
+      : linkCard(thumb(page), filled(page.name) ? page.name : sku, sku, `{{base}}devices/${sku}/`);
   });
   return `<section class="device-block device-similar">
       <h2>${escapeHtml(t("model.similar"))}</h2>
@@ -98,8 +104,10 @@ function kin(d: Device, pages: Device[]): Device[] {
 
 /** Other models of the same category, and a link to the category page. */
 export function related(d: Device, pages: Device[], t: T): string {
-  const others = kin(d, pages).map((o) => linkCard(filled(o.name) ? o.name : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
-  if (d.category !== undefined) others.push(linkCard(t.category(d.category), t("model.browse"), `{{base}}${categoryUrl(d.category)}`));
+  const others = kin(d, pages).map((o) => linkCard(thumb(o), filled(o.name) ? o.name : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
+  if (d.category !== undefined) {
+    others.push(linkCard(shapeIcon(d.shape ?? d.family), t("model.browse"), t.category(d.category), `{{base}}${categoryUrl(d.category)}`));
+  }
   if (others.length === 0) return "";
   const heading = d.category === undefined ? t("model.related") : t("model.related_in", { category: t.category(d.category) });
   return `<section class="device-block">

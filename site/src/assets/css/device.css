@@ -156,7 +156,20 @@
 
 /* The nearest models follow the similar ones: the two read as one group. */
 .device-similar { padding-bottom: 8px; }
-.device-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.device-link-card { min-width: 0; color: var(--text); }
+.device-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+.device-link-card { min-width: 0; display: flex; align-items: center; gap: 14px; color: var(--text); }
+.device-link-art { flex: none; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; line-height: 0; }
+.device-link-art .thumb { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--panel-2); }
+.device-link-art .family-icon { width: 40px; height: 40px; }
+.device-link-text { min-width: 0; }
 .device-link-name { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .device-link-sku { display: block; margin-top: 4px; font: 400 13px/1 var(--mono); color: var(--muted); }
+
+@media (max-width: 1023px) {
+  .device-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .device-links { grid-template-columns: minmax(0, 1fr); }
+}

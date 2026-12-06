@@ -1,5 +1,5 @@
 {
-  "$source": "e2a6e8e468f8abbcccec19ce5ecd5c9a34c44032",
+  "$source": "3a3a2854b131771c2cc18a255c246811099cf915",
   "meta.title": "Govee Toolkit: volle Kontrolle über deine Govee-Leuchten, lokal",
   "meta.title_page": "{title} | Govee Toolkit",
   "meta.description": "Übernimm die volle Kontrolle über deine Govee-Leuchten von deinem eigenen Rechner aus: jedes Segment, in Echtzeit, sogar von einem DMX-Lichtpult. Von der Kommandozeile, aus Rust, Python oder Node.js.",
@@ -152,7 +152,7 @@
   "model.dmx_text": "Über Art-Net, von jedem Lichtpult.",
   "model.related": "Weitere Geräte",
   "model.related_in": "Auch in der Kategorie {category}",
-  "model.browse": "Durchsuchen",
+  "model.browse": "Mehr ansehen",
   "dmx.slot.dimmer": "Dimmer",
   "dmx.slot.white_temp": "Weiß",
   "dmx.slot.mode": "Modus",

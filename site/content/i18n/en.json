@@ -151,7 +151,7 @@
   "model.dmx_text": "Over Art-Net, from any lighting console.",
   "model.related": "Other devices",
   "model.related_in": "Also in {category}",
-  "model.browse": "Browse",
+  "model.browse": "View more",
   "dmx.slot.dimmer": "Dimmer",
   "dmx.slot.white_temp": "White",
   "dmx.slot.mode": "Mode",
