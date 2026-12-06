@@ -210,6 +210,7 @@ that was probed (`devices/H6008.yaml`).
 | `mode` | `stream` or `cues`. A write that changes the mode of a scene that exists fails | `stream` |
 | `duration` | Seconds, 1 to 86400. A scene with no track must give it. A scene of a track must not: the track gives it | |
 | `offset_ms` | Moves the lights later (+) or earlier (-) against the sound | `0` |
+| `favorite` | Home and the menu bar panel of Studio show the scene. A copy is not a favorite | `false` |
 | `master` | `gain`, `gamma`, and the per-pixel low-pass: `attack` and `release`, time constants in seconds. `stream` only | as above |
 | `bulbs` | `lead`: the player sends a bulb its color this many seconds before each beat, 0 to 1. A bulb fades to a new color on its own, so the fade lands on the beat. The best value depends on the model. `stream` only | `{ "lead": 0.25 }` |
 | `palettes` | A timeline: from `from`, the palette crosses to `stops` in `fade` seconds | `["#ff2a6d", "#7b2cff", "#05d9e8"]` |

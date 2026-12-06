@@ -35,6 +35,10 @@ pub struct Scene {
     pub name: String,
     /// The room id.
     pub room: String,
+    /// Home and the menu bar panel of Studio show the scene. A copy is not a
+    /// favorite.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub favorite: bool,
     /// The duration of a scene with no track, in seconds. A scene of a
     /// track takes the duration of the track and gives none.
     #[serde(default, skip_serializing_if = "Option::is_none")]

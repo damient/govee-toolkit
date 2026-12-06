@@ -282,11 +282,9 @@ impl Library {
                 },
             )
             .collect::<Vec<_>>();
-        let scenes = self.scene_entries(&Place::Free, &self.root()?);
-        Ok(
-            json!({ "folder": self.root()?, "tracks": tracks, "scenes": scenes,
-            "effects": effects }),
-        )
+        let root = self.root()?;
+        let scenes = self.scene_entries(&Place::Free, &root);
+        Ok(json!({ "folder": root, "tracks": tracks, "scenes": scenes, "effects": effects }))
     }
 
     pub(crate) fn track_entry(&self, id: &str) -> Value {
@@ -309,9 +307,10 @@ impl Library {
             .into_iter()
             .map(|scene| match self.scene(place, &scene) {
                 Ok(s) if *place == Place::Free => json!({ "id": scene, "name": s.name,
-                    "room": s.room, "mode": s.mode, "duration": s.duration, "error": null }),
+                    "room": s.room, "mode": s.mode, "favorite": s.favorite,
+                    "duration": s.duration, "error": null }),
                 Ok(s) => json!({ "id": scene, "name": s.name, "room": s.room, "mode": s.mode,
-                    "error": null }),
+                    "favorite": s.favorite, "error": null }),
                 Err(error) => json!({ "id": scene, "name": null, "room": null,
                     "error": error.message() }),
             })

@@ -25,7 +25,7 @@ async fn an_import_writes_the_track_its_music_and_its_scenes() {
         json!({ "id": "caliente-live", "title": "Caliente (Live)", "audio": "audio.mp3",
             "duration": 167.523, "error": null,
             "scenes": [{ "id": "caliente", "name": "Caliente", "room": "room-1", "mode": "stream",
-                "error": null }] })
+                "favorite": false, "error": null }] })
     );
     let track = dir.join("Govee Studio/tracks/caliente-live");
     assert!(track.join("scenes/caliente.json").is_file());
@@ -117,11 +117,15 @@ async fn a_scene_is_created_copied_checked_and_moved_to_the_trash() {
 
     let mut scene = copy["scene"].clone();
     scene["offset_ms"] = json!(40);
+    scene["favorite"] = json!(true);
     let uri = format!("{base}/caliente-2");
     let (status, _) = call(&app, "PUT", &uri, &scene.to_string()).await;
     assert_eq!(status, StatusCode::OK);
     let (_, read) = call(&app, "GET", &uri, "").await;
     assert_eq!(read["offset_ms"], 40.0);
+    assert_eq!(read["favorite"], true);
+    let (_, again) = call(&app, "POST", &base, r#"{"from":"caliente-2"}"#).await;
+    assert_eq!(again["scene"].get("favorite"), None);
 
     scene["layers"][0]["effect"] = json!("flame");
     let (status, _) = call(&app, "PUT", &uri, &scene.to_string()).await;
@@ -181,7 +185,7 @@ async fn a_scene_with_no_track_gives_its_duration() {
     assert_eq!(
         listed["scenes"][0],
         json!({ "id": "glow", "name": "Glow", "room": "room-1", "mode": "stream",
-            "duration": 90.0, "error": null })
+            "favorite": false, "duration": 90.0, "error": null })
     );
     assert_eq!(listed["scenes"].as_array().unwrap().len(), 2);
 

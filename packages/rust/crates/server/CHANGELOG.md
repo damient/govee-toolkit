@@ -8,6 +8,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A Stage scene takes `favorite`: Studio shows a favorite scene on Home and
+  in the menu bar panel. `GET /library` gives the `favorite` of each scene,
+  and a copy of a scene is not a favorite.
 - A Stage scene takes `mode`: `stream` (the default) or `cues`. A `cues`
   scene holds `cues` (`{id, row, at, only, label, set}`, with `set` the
   values of `POST /api/apply`) in place of layers, and opens no stream: the

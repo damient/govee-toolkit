@@ -88,6 +88,7 @@ fn scene_of(library: &Library, place: &Place, mut body: Value) -> Result<Scene, 
             .as_str()
             .ok_or_else(|| Failure::Invalid("`from` must be a scene id".to_owned()))?;
         let mut scene = library.scene(place, from)?;
+        scene.favorite = false;
         if let Some(name) = fields
             .remove("name")
             .and_then(|n| n.as_str().map(str::to_owned))
