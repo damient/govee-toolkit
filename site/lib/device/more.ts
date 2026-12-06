@@ -102,13 +102,14 @@ function kin(d: Device, pages: Device[]): Device[] {
     .slice(0, RELATED);
 }
 
-/** Other models of the same category, and a link to the category page. */
+/** Other models of the same category, and a link to the category page.
+ * Empty where no other model shares the category. */
 export function related(d: Device, pages: Device[], t: T): string {
   const others = kin(d, pages).map((o) => linkCard(thumb(o), filled(o.name) ? o.name : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
+  if (others.length === 0) return "";
   if (d.category !== undefined) {
     others.push(linkCard(shapeIcon(d.shape ?? d.family), t("model.browse"), t.category(d.category), `{{base}}${categoryUrl(d.category)}`));
   }
-  if (others.length === 0) return "";
   const heading = d.category === undefined ? t("model.related") : t("model.related_in", { category: t.category(d.category) });
   return `<section class="device-block">
       <h2>${escapeHtml(heading)}</h2>
