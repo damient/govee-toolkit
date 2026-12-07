@@ -3,36 +3,23 @@
 import "./faults.css";
 import { ALERT, icon } from "../../../components/icon/icon.ts";
 import { lightFault, more } from "../../../components/fault/fault.ts";
-import type { Library } from "../../../core/stage.ts";
+import { type Library, effectOf } from "../../../core/stage.ts";
+import type { Fault } from "../../../core/library.ts";
 import { element } from "../../../core/dom.ts";
 import { label } from "../layout/model.ts";
 import { place, tooltip } from "../../../components/tooltip/tooltip.ts";
 import { t } from "../../../core/i18n.ts";
 
-interface Fault {
-  light: string | null;
-  effect: string | null;
-  error: string;
-}
-
-const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
-const isBag = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-
-function read(list: unknown[]): Fault[] {
+/** One fault per light and effect: the last one wins. */
+function unique(list: Fault[]): Fault[] {
   const seen = new Map<string, Fault>();
-  for (const item of list) {
-    if (!isBag(item)) continue;
-    const fault = { light: text(item["light"]), effect: text(item["effect"]), error: text(item["error"]) ?? "" };
-    seen.set(`${fault.light ?? ""}\n${fault.effect ?? ""}`, fault);
-  }
+  for (const fault of list) seen.set(`${fault.light ?? ""}\n${fault.effect ?? ""}`, fault);
   return [...seen.values()];
 }
 
 /** The name of `id` (`<module id>/<effect id>`) in the Library, or the id. */
 function effectName(library: Library | null, id: string): string {
-  const [module, effect] = id.split("/");
-  const found = library?.effects.find((m) => m.id === module)?.effects.find((e) => e.id === effect);
-  return found?.name ?? id;
+  return effectOf(library, id)?.name ?? id;
 }
 
 function sentence(fault: Fault, library: Library | null): string {
@@ -44,7 +31,7 @@ function sentence(fault: Fault, library: Library | null): string {
 export interface FaultButton {
   root: HTMLElement;
   /** Takes the `faults` of a player state. The button stays hidden while the list is empty. */
-  update: (faults: unknown[]) => void;
+  update: (faults: Fault[]) => void;
 }
 
 /** Esc, a click elsewhere and a scroll close the list. */
@@ -80,8 +67,8 @@ export function faultButton(library: Library | null): FaultButton {
     button.focus();
   });
   let shown = "";
-  const update = (raw: unknown[]): void => {
-    const faults = read(raw);
+  const update = (all: Fault[]): void => {
+    const faults = unique(all);
     const key = JSON.stringify(faults);
     if (key === shown) return;
     shown = key;

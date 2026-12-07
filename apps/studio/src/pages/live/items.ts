@@ -6,11 +6,10 @@ import { type Library, library } from "../../core/library.ts";
 import { status } from "../../core/control.ts";
 import { ACTIONS, type Pad, type PadAction, type PadKind } from "../../core/live.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
+import { clock } from "../../core/time.ts";
 import { element } from "../../core/dom.ts";
 import { type Key, t } from "../../core/i18n.ts";
-import { PAUSE, PLAY, icon } from "../../components/icon/icon.ts";
-import { POWER } from "../home/card.ts";
-import { STOP } from "../../shell/player.ts";
+import { PAUSE, PLAY, POWER, STOP, icon } from "../../components/icon/icon.ts";
 
 export interface Catalog {
   basic: readonly BasicScene[];
@@ -29,11 +28,6 @@ export interface Item {
   art: () => HTMLElement;
 }
 
-const time = (seconds: number): string => {
-  const whole = Math.round(seconds);
-  return `${String(Math.floor(whole / 60))}:${String(whole % 60).padStart(2, "0")}`;
-};
-
 /** A light that does not answer stays out: the server spends a scan on a light that it does not know. */
 async function reach(lights: Found[]): Promise<string[]> {
   const states = await Promise.all(lights.map((light) => status(light.id).catch(() => null)));
@@ -49,6 +43,17 @@ export async function loadCatalog(): Promise<Catalog> {
     devices().catch(() => []),
   ]);
   return { basic, library: shelf, rooms: list, lights, reached: reach(lights) };
+}
+
+/** Read again the part of `old` that the change `what` touched. `all` reads the whole catalog. */
+export async function refreshCatalog(old: Catalog, what: string): Promise<Catalog> {
+  if (what === "library") return { ...old, library: await library() };
+  if (what === "rooms") return { ...old, rooms: await rooms() };
+  if (what === "devices") {
+    const lights = await devices();
+    return { ...old, lights, reached: reach(lights) };
+  }
+  return loadCatalog();
 }
 
 export function lightName(catalog: Catalog, id: string): string {
@@ -78,7 +83,7 @@ function stageItems(catalog: Catalog): Item[] {
         art: () => seededArt(track.id + scene.id),
       })),
   );
-  const alone = catalog.library.stageScenes
+  const alone = catalog.library.scenes
     .filter((scene) => scene.error === null)
     .map((scene): Item => ({
       target: { kind: "stage", scene: scene.id },
@@ -120,7 +125,7 @@ function trackItems(catalog: Catalog): Item[] {
     .map((track) => ({
       target: { kind: "track", track: track.id },
       name: track.title,
-      meta: `${t("live.kind.track")} · ${time(track.duration)}`,
+      meta: `${t("live.kind.track")} · ${clock(track.duration)}`,
       art: () => seededArt(track.id),
     }));
 }

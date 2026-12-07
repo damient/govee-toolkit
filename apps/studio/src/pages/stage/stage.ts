@@ -4,7 +4,7 @@ import { faultButton } from "./scene/faults.ts";
 import { go } from "../../core/router.ts";
 import { addButton } from "./create.ts";
 import { layout } from "./layout/layout.ts";
-import { player } from "../../core/stage.ts";
+import { readState } from "../../core/library.ts";
 import { roomOfPath } from "./paths.ts";
 import { element } from "../../core/dom.ts";
 import { stageIndex } from "./index.ts";
@@ -19,7 +19,7 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
     return;
   }
   const faults = faultButton("failure" in data.library ? null : data.library);
-  player()
+  readState()
     .then((state) => {
       faults.update(state.faults);
     })

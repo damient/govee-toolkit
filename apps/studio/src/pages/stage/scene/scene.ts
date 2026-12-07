@@ -1,10 +1,11 @@
 // The live editor: the lit view, the inspector and the timeline of one scene of the room.
 
 import { Clock, prepare, stopOnLeave } from "./clock.ts";
-import { type Fixture, type Library, type PlayerState, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
+import { type Fixture, type Library, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
 import type { Pick } from "../paths.ts";
 import { type Lit, litView } from "./view.ts";
-import { CueLights } from "./cue-lights.ts";
+import { CueLights, lightNames } from "./cue-lights.ts";
+import type { Fault, Player } from "../../../core/library.ts";
 import { Editor } from "./edit.ts";
 import { perLight } from "./cue-ops.ts";
 import { alert } from "../../../components/alert/alert.ts";
@@ -27,7 +28,7 @@ export interface SceneContext {
   /** The scene to edit. */
   pick: Pick;
   /** The `faults` of each player state. */
-  faults: (faults: unknown[]) => void;
+  faults: (faults: Fault[]) => void;
   /** The place of undo, redo and Save, in the title of the page. */
   tools: HTMLElement;
 }
@@ -39,8 +40,15 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
     editor.lights = room;
     perLight(editor, room.room);
     editor.rebase();
+    let pending = 0;
     room.load(signal, () => {
-      editor.emit("light");
+      pending ||= requestAnimationFrame(() => {
+        pending = 0;
+        editor.emit("light");
+      });
+    });
+    signal.addEventListener("abort", () => {
+      cancelAnimationFrame(pending);
     });
   }
   const line = timeline(editor, clock, signal);
@@ -48,12 +56,14 @@ function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bo
   const choices = {
     bands: editor.music.bands.length > 0 ? editor.music.bands : ["rms"],
     events: editor.music.events,
-    lights: devices.map((d): [string, string] => [d.id, d.name ?? d.sku ?? d.id]),
+    lights: lightNames(devices),
   };
   const draw = (): void => {
     inspector(slots.side, editor, choices);
   };
-  const off = editor.on(draw);
+  const off = editor.on((change) => {
+    if (change !== "move") draw();
+  });
   draw();
   signal.addEventListener("abort", off);
   sceneKeys(editor, clock, line, signal);
@@ -96,7 +106,7 @@ function lights(center: HTMLElement, ctx: SceneContext, clock: Clock, signal: Ab
     .catch((error: unknown) => {
       faultToast(error, t("stage.pixels.failed"));
     });
-  const state = (next: PlayerState): void => {
+  const state = (next: Player): void => {
     clock.set(next);
     ctx.faults(next.faults);
   };

@@ -53,21 +53,13 @@ const reload = (): void => {
   go(location.pathname + location.search, true);
 };
 
-async function copy(track: string | null, from: string, name: string): Promise<void> {
+/** Run `change`, then draw the page again. A failure shows a toast titled `name`. */
+async function then(change: () => Promise<unknown>, name: string): Promise<void> {
   try {
-    await createScene(track, { from });
+    await change();
     reload();
   } catch (error) {
     faultToast(error, name);
-  }
-}
-
-async function favor(track: string | null, scene: SceneRef): Promise<void> {
-  try {
-    await setStageFavorite(track, scene.id, !scene.favorite);
-    reload();
-  } catch (error) {
-    faultToast(error, scene.name);
   }
 }
 
@@ -80,7 +72,7 @@ function sceneMenu(track: string | null, scene: string, name: string): HTMLEleme
   return actions(
     name,
     { text: t("stage.rename"), icon: EDIT, run: () => void rename() },
-    { text: t("stage.scene.copy"), icon: COPY, run: () => void copy(track, scene, name) },
+    { text: t("stage.scene.copy"), icon: COPY, run: () => void then(() => createScene(track, { from: scene }), name) },
     deleteItem(name, "stage.scene.delete.body", () => deleteScene(track, scene), context),
   );
 }
@@ -93,7 +85,7 @@ function sceneSection(data: IndexData): Section<Segment> {
     const more = sceneMenu(track, scene.id, scene.name);
     const node = linkCard(seededArt((track ?? "") + scene.id), scene.name, `${meta} · ${name(scene.room)} · ${t(`stage.mode.${scene.mode}.short`)}`, href, SCENE, more);
     markStageScene(node, track, scene.id);
-    node.append(starButton(scene.favorite, () => favor(track, scene)));
+    node.append(starButton(scene.favorite, () => then(() => setStageFavorite(track, scene.id, !scene.favorite), scene.name)));
     return node;
   };
   const cards = [
@@ -108,14 +100,11 @@ export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLE
   const { group, body, draw } = shelf({ ...SPEC, label: t("nav.stage") }, signal);
   const stages: Section<Segment> = { segment: "stages", cards: stageCards(data) };
   const scenes = sceneSection(data);
-  // All leaves the effects out until they load.
-  const show = (effects: Effects | null): void => {
-    const cards = Array.isArray(effects) ? effects : [];
-    const none = typeof effects === "string" ? effects : undefined;
-    draw([stages, scenes, { segment: "effects", cards, optional: effects === null, ...(none === undefined ? {} : { none }) }]);
+  const show = (effects: Effects): void => {
+    const effect: Section<Segment> = typeof effects === "string" ? { segment: "effects", cards: [], none: effects } : { segment: "effects", cards: effects };
+    draw([stages, scenes, effect]);
   };
-  show(null);
-  watchEffects(signal, show);
+  watchEffects(data.library, signal, show);
   body.classList.add("stage-index");
   return { group, body };
 }

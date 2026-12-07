@@ -1,17 +1,16 @@
 // The inspector of the selected cue: its label, its light, its time, and the
 // controls of Home for its values.
 
+import { clamp } from "../../../core/math.ts";
 import { cueText, nameLight } from "./cue-look.ts";
 import { bounds, removeCue } from "./cue-ops.ts";
 import { cueValues } from "./cue-values.ts";
-import { number } from "./params.ts";
+import { field, inspectorHead, number } from "./params.ts";
 import type { Cue } from "../../../core/stage.ts";
 import type { Editor } from "./edit.ts";
-import { TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { help } from "../../../components/help/help.ts";
-import { iconButton } from "../../setup/room.ts";
 import { loading } from "../../../components/loading/loading.ts";
 import { round } from "./fit.ts";
 import { t } from "../../../core/i18n.ts";
@@ -19,12 +18,6 @@ import { t } from "../../../core/i18n.ts";
 /** An edit of the inspector draws nothing again: its controls already show it. */
 let own = false;
 let drawn: string | null = null;
-
-function field(name: string, input: HTMLElement): HTMLElement {
-  const box = element("label", "stage-field wide");
-  box.append(element("span", "stage-field-name", name), input);
-  return box;
-}
 
 function labelInput(cue: Cue, edit: () => void): HTMLInputElement {
   const input = element("input", "stage-input");
@@ -84,20 +77,16 @@ export function cueInspector(side: HTMLElement, editor: Editor, cue: Cue): void 
     }
     title.textContent = cueText(cue, light);
   };
-  const head = element("div", "stage-inspector-head");
-  const trash = iconButton(TRASH, t("stage.cue.delete"));
-  trash.classList.add("stage-danger");
-  trash.addEventListener("click", () => {
+  const head = inspectorHead(title, t("stage.cue.delete"), () => {
     removeCue(editor);
   });
-  head.append(title, trash);
   const [low, high] = bounds(editor, cue);
   const seconds = { min: low, max: high, step: 0.01 };
   side.replaceChildren(
     head,
     field(t("stage.cue.label"), labelInput(cue, edit)),
     lightField(cue, editor),
-    field(t("stage.cue.at"), number(cue.at, (v) => { cue.at = round(Math.max(low, Math.min(high, v))); edit(); }, seconds)),
+    field(t("stage.cue.at"), number(cue.at, (v) => { cue.at = round(clamp(v, [low, high])); edit(); }, seconds)),
     ...values(cue, editor, edit),
   );
 }

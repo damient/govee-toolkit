@@ -1,10 +1,11 @@
 // The + button of Stage: create a scene for a room, with a track or with no music.
 
+import { iconButton } from "../../components/button/button.ts";
 import "../home/scene-form.css";
 import { type Library, type SceneMode, type Track, createScene, library } from "../../core/stage.ts";
 import { field, nameInput, pickAudio } from "../home/scene-form.ts";
 import { DURATION } from "./scene/inspector.ts";
-import { PLUS, icon } from "../../components/icon/icon.ts";
+import { PLUS } from "../../components/icon/icon.ts";
 import type { Room } from "../../core/api.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";
@@ -12,7 +13,7 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
 import { importTrack } from "../../core/library.ts";
 import { liveHref } from "./paths.ts";
-import { t } from "../../core/i18n.ts";
+import { freeName, t } from "../../core/i18n.ts";
 
 /** The value of the option that imports an audio file. */
 const ADD = "+add";
@@ -95,10 +96,8 @@ function modeChoice(): { node: HTMLElement; value: () => SceneMode } {
 
 /** `Scene #n`, with the smallest `n` that no scene of the library uses. */
 function defaultName(read: Library | null): string {
-  const names = new Set([...(read?.scenes ?? []), ...(read?.tracks ?? []).flatMap((track) => track.scenes)].map((scene) => scene.name));
-  let n = 1;
-  while (names.has(t("stage.create.name", { n: String(n) }))) n += 1;
-  return t("stage.create.name", { n: String(n) });
+  const scenes = [...(read?.scenes ?? []), ...(read?.tracks ?? []).flatMap((track) => track.scenes)];
+  return freeName("stage.create.name", scenes.map((scene) => scene.name));
 }
 
 function durationInput(): HTMLInputElement {
@@ -147,11 +146,7 @@ async function createDialog(rooms: Room[]): Promise<void> {
 
 /** The + button: it opens the form of a new scene. */
 export function addButton(rooms: Room[]): HTMLButtonElement {
-  const add = element("button", "icon-button round");
-  add.type = "button";
-  add.setAttribute("aria-label", t("stage.create"));
-  add.title = t("stage.create");
-  add.append(icon(PLUS));
+  const add = iconButton(PLUS, t("stage.create"), { round: true });
   add.addEventListener("click", () => void createDialog(rooms));
   return add;
 }

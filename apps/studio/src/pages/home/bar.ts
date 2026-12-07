@@ -1,9 +1,8 @@
 import type { Room } from "../../core/api.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { POWER } from "./card.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { BOOKMARK_ADD, REFRESH, icon } from "../../components/icon/icon.ts";
+import { BOOKMARK_ADD, POWER, REFRESH, icon } from "../../components/icon/icon.ts";
 import { brightness, search, toolButton } from "./tools.ts";
 import { element } from "../../core/dom.ts";
 import { unpop } from "../../components/popover/popover.ts";

@@ -1,5 +1,6 @@
+import { MUSIC } from "../../components/icon/icon.ts";
 import "./library.css";
-import { type Context, MUSIC, presetCard, trackCard } from "./cards.ts";
+import { type Context, presetCard, trackCard } from "./cards.ts";
 import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { basicSceneCard } from "./basic-card.ts";
 import { type Section, type ShelfSpec, shelf } from "./shelf.ts";
@@ -22,11 +23,11 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
 };
 
 /** What the page shows: the library, the presets and the basic scenes. */
-type Data = Library & { presets: readonly Preset[]; scenes: BasicScene[] };
+type Data = Library & { presets: readonly Preset[]; basic: BasicScene[] };
 
 function content(data: Data, context: Context): Section<Segment>[] {
   return [
-    { segment: "scenes", cards: data.scenes.map((scene) => basicSceneCard(scene, context)) },
+    { segment: "scenes", cards: data.basic.map((scene) => basicSceneCard(scene, context)) },
     { segment: "tracks", cards: data.tracks.map((track) => trackCard(track, context)) },
     { segment: "presets", cards: data.presets.map((preset) => presetCard(preset, context)), optional: true },
   ];
@@ -66,7 +67,7 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   const end = [group];
   const draw = (): void => {
     if (data === null) return;
-    const blank = [data.tracks, data.presets, data.scenes].every((list) => list.length === 0);
+    const blank = [data.tracks, data.presets, data.basic].every((list) => list.length === 0);
     for (const node of end) node.hidden = blank;
     if (blank) body.replaceChildren(empty());
     else show(content(data, context));
@@ -78,12 +79,12 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   function load(): void {
     const mine = ++turn;
     // The library shows without the presets and the scenes when they do not load.
-    const scenes = loadBasicScenes().catch(() => data?.scenes ?? []);
+    const scenes = loadBasicScenes().catch(() => data?.basic ?? []);
     const named = devices().catch(() => names.lights);
     Promise.all([library(), loadPresets().then(presets, presets), scenes, named]).then(
       ([next, kept, basic, found]) => {
         if (mine !== turn || signal.aborted) return;
-        data = { ...next, presets: kept, scenes: basic };
+        data = { ...next, presets: kept, basic };
         names.lights = found;
         draw();
       },

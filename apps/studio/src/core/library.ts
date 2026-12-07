@@ -1,48 +1,8 @@
 import { CLIENT, Failure, request, send } from "./http.ts";
+import type { Library } from "./stage-types.ts";
+import { readLibrary } from "./stage-read.ts";
 
-/** A scene of a track, as `GET /api/library` lists it. */
-export interface SceneEntry {
-  id: string;
-  name: string;
-  /** A room ID of `rooms.json`. Empty when `error` is set. */
-  room: string;
-  /** Why the server cannot read the file, or `null`. */
-  error: string | null;
-  /** Home and the menu bar panel show the scene. */
-  favorite: boolean;
-}
-
-export interface Track {
-  id: string;
-  title: string;
-  /** Seconds. */
-  duration: number;
-  scenes: SceneEntry[];
-  /** Why the server cannot read the track, or `null`. */
-  error: string | null;
-}
-
-export interface EffectInfo {
-  id: string;
-  name: string;
-}
-
-/** An imported `.luau` script and the effects of its manifest. */
-export interface EffectModule {
-  id: string;
-  name: string;
-  version: string;
-  effects: EffectInfo[];
-  /** Why the server cannot read the module, or `null`. */
-  error: string | null;
-}
-
-export interface Library {
-  tracks: Track[];
-  /** The Stage scenes with no track. */
-  stageScenes: SceneEntry[];
-  effects: EffectModule[];
-}
+export type { Library, Module, SceneRef, Track } from "./stage-types.ts";
 
 /** `empty`: nothing is loaded. `stopped`: a scene is loaded and at rest. */
 export type PlayState = "empty" | "stopped" | "playing" | "paused";
@@ -69,6 +29,8 @@ export interface Player {
   /** The track that plays alone under a scene with no track. */
   under: string | null;
   faults: Fault[];
+  /** `output.lights`: off keeps the preview and sends nothing to the lights. */
+  lights: boolean;
   /** `performance.now()` when the client read `t`. */
   at: number;
 }
@@ -85,49 +47,9 @@ function need<T>(value: T | null): T {
   return value;
 }
 
-function readScene(value: unknown): SceneEntry {
-  if (!isObject(value)) throw new Failure("unreadable");
-  const id = need(text(value, "id"));
-  const favorite = value["favorite"] === true;
-  return { id, name: text(value, "name") ?? id, room: text(value, "room") ?? "", error: text(value, "error"), favorite };
-}
-
-function readTrack(value: unknown): Track {
-  if (!isObject(value)) throw new Failure("unreadable");
-  const id = need(text(value, "id"));
-  const duration = typeof value["duration"] === "number" ? value["duration"] : 0;
-  const scenes = (list(value, "scenes") ?? []).map((item) => readScene(item));
-  return { id, title: text(value, "title") ?? id, duration, scenes, error: text(value, "error") };
-}
-
-function readEffect(value: unknown): EffectInfo {
-  if (!isObject(value)) throw new Failure("unreadable");
-  const id = need(text(value, "id"));
-  return { id, name: text(value, "name") ?? id };
-}
-
-function readModule(value: unknown): EffectModule {
-  if (!isObject(value)) throw new Failure("unreadable");
-  const id = need(text(value, "id"));
-  const manifest = isObject(value["manifest"]) ? value["manifest"] : value;
-  return {
-    id,
-    name: text(manifest, "name") ?? id,
-    version: text(manifest, "version") ?? "",
-    effects: (list(manifest, "effects") ?? []).map((item) => readEffect(item)),
-    error: text(value, "error"),
-  };
-}
-
 /** `GET /api/library`. */
 export async function library(): Promise<Library> {
-  const body = await request("/api/library");
-  if (!isObject(body)) throw new Failure("unreadable");
-  return {
-    tracks: need(list(body, "tracks")).map((item) => readTrack(item)),
-    stageScenes: (list(body, "scenes") ?? []).map((item) => readScene(item)),
-    effects: (list(body, "effects") ?? []).map((item) => readModule(item)),
-  };
+  return readLibrary(await request("/api/library"));
 }
 
 const STATES: readonly string[] = ["empty", "stopped", "playing", "paused"] satisfies PlayState[];
@@ -149,6 +71,7 @@ export function readPlayer(body: unknown): Player | null {
     scene: text(body, "scene"),
     under: text(body, "under"),
     faults: (list(body, "faults") ?? []).map((item) => readFault(item)),
+    lights: !(isObject(body["output"]) && body["output"]["lights"] === false),
     at: performance.now(),
   };
 }
@@ -177,6 +100,14 @@ export const stop = (): Promise<Player> => command("stop");
 export const lift = (): Promise<Player> => command("lift");
 /** `t` is in seconds, from 0 to the duration. Out of range is an error. */
 export const seek = (t: number): Promise<Player> => command("seek", { t });
+
+/**
+ * `POST /api/player/load`: the player reads the files and opens no stream yet. A `null` track loads a scene with no
+ * track. With `mix`, a scene with no track goes over a track that plays alone.
+ */
+export function loadScene(track: string | null, scene: string, mix = false): Promise<Player> {
+  return command("load", track === null ? { scene, mix } : { track, scene, mix });
+}
 
 /** `POST /api/player/load`, then `play`. */
 export async function playScene(track: string, scene: string): Promise<Player> {
@@ -232,35 +163,6 @@ export async function deleteTrack(track: string): Promise<void> {
   await send(`/api/library/tracks/${part(track)}`, "DELETE", "");
 }
 
-export async function deleteScene(track: string, scene: string): Promise<void> {
-  await send(`/api/library/tracks/${part(track)}/scenes/${part(scene)}`, "DELETE", "");
-}
-
 export async function deleteEffect(module: string): Promise<void> {
   await send(effectFile(module), "DELETE", "");
-}
-
-/**
- * Open `/api/player/ws` and call `change` for each state message. The binary
- * preview frames are dropped. Answer the function that closes the socket.
- */
-export function watchPlayer(change: (state: Player) => void): () => void {
-  const url = new URL("/api/player/ws", location.href);
-  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-  const socket = new WebSocket(url);
-  socket.binaryType = "arraybuffer";
-  socket.addEventListener("message", (message: MessageEvent<unknown>) => {
-    if (typeof message.data !== "string") return;
-    let body: unknown;
-    try {
-      body = JSON.parse(message.data);
-    } catch {
-      return;
-    }
-    const state = readPlayer(body);
-    if (state !== null) change(state);
-  });
-  return () => {
-    socket.close();
-  };
 }

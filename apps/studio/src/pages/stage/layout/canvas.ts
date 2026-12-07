@@ -1,6 +1,6 @@
 import { fit as fitView } from "./iso.ts";
 import { element } from "../../../core/dom.ts";
-import { paint } from "./paint.ts";
+import { type Paint, paint } from "./paint.ts";
 import { type Layers, render } from "./render.ts";
 import { state } from "./model.ts";
 
@@ -19,6 +19,8 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx:
   const context = canvas.getContext("2d");
   let frame = 0;
   let fitted = false;
+  // A probe reads the tokens of the theme: read them again only after a change of theme.
+  let colors: Paint | null = null;
   const paintNow = (): void => {
     frame = 0;
     if (!context || !canvas.isConnected) return;
@@ -34,7 +36,8 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx:
       canvas.height = Math.round(h * dpr);
     }
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    render(context, w, h, paint(host), layers?.(context));
+    colors ??= paint(host);
+    render(context, w, h, colors, layers?.(context));
   };
   const draw = (): void => {
     frame ||= requestAnimationFrame(paintNow);
@@ -49,9 +52,23 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx:
   };
   const observer = new ResizeObserver(draw);
   observer.observe(canvas);
+  onTheme(() => {
+    colors = null;
+    draw();
+  }, signal);
   signal.addEventListener("abort", () => {
     observer.disconnect();
     cancelAnimationFrame(frame);
   });
   return { canvas, draw, fit, rotate };
+}
+
+/** Call `run` after a change of the theme, in Studio or in the system. */
+function onTheme(run: () => void, signal: AbortSignal): void {
+  const themes = new MutationObserver(run);
+  themes.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", run, { signal });
+  signal.addEventListener("abort", () => {
+    themes.disconnect();
+  });
 }

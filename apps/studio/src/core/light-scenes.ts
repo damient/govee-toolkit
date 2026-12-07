@@ -35,18 +35,24 @@ function asScene(value: unknown): LightScene | null {
 
 const listOf = (value: unknown): LightScene[] => (Array.isArray(value) ? value.flatMap((item: unknown) => asScene(item) ?? []) : []);
 
+/** The parsed copy of the browser storage: a timeline reads it for each cue at each draw. */
+const kept = new Map<string, LightScene[] | null>();
+
 /**
  * The list that `lightScenes` last read for the light `id`, kept in the browser, or `null`. A page shows it at once:
  * the first requests after a load can wait seconds behind the reads of the lights that do not answer.
  */
 export function keptScenes(id: string): LightScene[] | null {
+  if (kept.has(id)) return kept.get(id) ?? null;
   const text = readText(`scenes.${id}`);
-  if (text === null) return null;
+  let scenes: LightScene[] | null = null;
   try {
-    return listOf(JSON.parse(text));
+    if (text !== null) scenes = listOf(JSON.parse(text));
   } catch {
-    return null;
+    scenes = null;
   }
+  kept.set(id, scenes);
+  return scenes;
 }
 
 /** `GET /api/devices/{id}/scenes`. The server keeps the library in a cache, and an empty list is an answer. */
@@ -57,6 +63,7 @@ export async function lightScenes(id: string): Promise<LightScene[]> {
   }
   const scenes = listOf(body.scenes);
   writeLocal(`scenes.${id}`, JSON.stringify(scenes));
+  kept.set(id, scenes);
   return scenes;
 }
 

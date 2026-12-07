@@ -1,9 +1,10 @@
 // The edits of the keyboard on clips: copy, cut, paste, duplicate and split.
 
+import { clamp } from "../../../core/math.ts";
 import { type Editor, fades, span } from "./edit.ts";
 import { MIN_S, round } from "./fit.ts";
 import type { Layer } from "../../../core/stage.ts";
-import { copyCue, cutCue, duplicateCue, pasteCue } from "./cue-ops.ts";
+import { copyCue, cutCue, duplicateCue, pasteCue, pasteRow } from "./cue-ops.ts";
 import { remove } from "./clips.ts";
 
 /** The copied clip, while Studio stays open. */
@@ -16,7 +17,7 @@ function put(editor: Editor, source: Layer, row: string, from: number): void {
   const layer = structuredClone(source);
   layer.id = editor.newId();
   layer.row = row;
-  layer.from = round(Math.max(0, Math.min(d - len, from)));
+  layer.from = round(clamp(from, [0, d - len]));
   layer.to = round(layer.from + len);
   editor.data.rows ??= editor.rows();
   editor.data.layers.push(layer);
@@ -49,8 +50,7 @@ export function paste(editor: Editor, at: number): void {
     return;
   }
   if (!board) return;
-  const rows = editor.rows();
-  const row = editor.layer()?.row ?? (rows.some((r) => r.id === board?.row) ? board.row : rows[0]?.id);
+  const row = pasteRow(editor, editor.layer()?.row, board.row);
   if (row !== undefined) put(editor, board, row, at);
 }
 

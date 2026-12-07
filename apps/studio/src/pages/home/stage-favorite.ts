@@ -1,6 +1,6 @@
 import { type StageFavorite, loadStageFavorites, pressStageScene, setStageFavorite } from "../../core/stage-favorites.ts";
-import { EDIT, STAGE, STAR, icon } from "../../components/icon/icon.ts";
-import { MUSIC, actions, card, nameEnd } from "../library/cards.ts";
+import { EDIT, MUSIC, STAGE, STAR, icon } from "../../components/icon/icon.ts";
+import { actions, card, nameEnd } from "../library/cards.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
 import { liveHref } from "../stage/paths.ts";

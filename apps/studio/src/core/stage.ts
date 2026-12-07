@@ -1,24 +1,23 @@
 import { Failure, request, send } from "./http.ts";
+import { type Player, readPlayer } from "./library.ts";
+
+export { library } from "./library.ts";
 import {
-  type Library,
   type Music,
   type Pixel,
-  type PlayerState,
   type Scene,
   type SceneMode,
   type Stage,
   type Fixture,
   readFixtures,
-  readLibrary,
   readMusic,
   readPixels,
-  readPlayer,
   readScene,
   readStages,
   wireScene,
 } from "./stage-read.ts";
 
-export { silence } from "./stage-read.ts";
+export { effectOf, silence } from "./stage-read.ts";
 
 export type * from "./stage-read.ts";
 
@@ -47,17 +46,11 @@ export async function pixels(room: string): Promise<Pixel[]> {
   return readPixels(await request(`/api/stages/${enc(room)}/pixels`));
 }
 
-/** `GET /api/library`. */
-export async function library(): Promise<Library> {
-  return readLibrary(await request("/api/library"));
-}
-
 /** `GET /api/library/tracks/{track}/music`. */
 export async function music(trackId: string): Promise<Music> {
   return readMusic(await request(`${track(trackId)}/music`));
 }
 
-export const audioUrl = (trackId: string): string => `${track(trackId)}/audio`;
 
 /**
  * The body of `createScene`: a new scene for `room`, or a copy of `from`. A new scene with no track gives `duration`, in
@@ -87,33 +80,6 @@ export async function createScene(trackId: string | null, body: NewScene): Promi
 /** `DELETE` of a scene: the server moves the file to the trash. */
 export async function deleteScene(trackId: string | null, id: string): Promise<void> {
   await send(`${scenes(trackId)}/${enc(id)}`, "DELETE", "");
-}
-
-/** `GET /api/player`. */
-export async function player(): Promise<PlayerState> {
-  const state = readPlayer(await request("/api/player"));
-  if (state === null) throw new Failure("unreadable");
-  return state;
-}
-
-/**
- * `POST /api/player/load`: the player reads the files and opens no stream yet. A `null` track loads a scene with no
- * track. With `mix`, a scene with no track goes over a track that plays alone. Each command answers the state, or
- * `null` when the answer has another shape.
- */
-export async function load(trackId: string | null, sceneId: string, mix = false): Promise<PlayerState | null> {
-  const body = trackId === null ? { scene: sceneId, mix } : { track: trackId, scene: sceneId, mix };
-  return readPlayer(await send("/api/player/load", "POST", JSON.stringify(body)));
-}
-
-/** `POST /api/player/{play|pause|stop}`. */
-export async function transport(action: "play" | "pause" | "stop"): Promise<PlayerState | null> {
-  return readPlayer(await send(`/api/player/${action}`, "POST", ""));
-}
-
-/** `POST /api/player/seek`. `t` is in seconds. */
-export async function seek(t: number): Promise<PlayerState | null> {
-  return readPlayer(await send("/api/player/seek", "POST", JSON.stringify({ t })));
 }
 
 /** `PUT /api/player/scene`: the player renders `data` from now, and writes no file. The scene must target the loaded room. */
@@ -148,7 +114,7 @@ export function decodeFrame(buffer: ArrayBuffer): Frame | null {
 
 export interface Preview {
   frame: (frame: Frame) => void;
-  state: (state: PlayerState) => void;
+  state: (state: Player) => void;
 }
 
 const RETRY_MS = 1000;

@@ -10,7 +10,7 @@ import { TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
-import { iconButton } from "../../setup/room.ts";
+import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
 
 const SPIN = "M3 12a9 4.5 0 1 0 9-4.5M14.8 5.2L12 7.5l2.8 2.3";

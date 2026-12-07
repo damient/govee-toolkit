@@ -272,7 +272,6 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
     // An open light panel shows the new list through `onPresets`.
     else if (event.what === "presets") loadPresets().catch(() => null);
-    else if (event.what === "basic-scenes") row.load();
     else if (event.what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
     else if (event.what === "devices" || event.what === "all") load();
   });

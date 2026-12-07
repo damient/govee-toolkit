@@ -1,9 +1,8 @@
 // The favorite Stage scenes, for Home and the menu bar panel. The flag lives in the scene file.
 
-import { type Player, library, pause, play, playScene, readState, running } from "./library.ts";
-import { load, saveScene, scene } from "./stage.ts";
-import { clearActiveScene } from "./basic-scenes.ts";
-import { Failure } from "./http.ts";
+import { type Player, library, loadScene, pause, play, playScene, readState, running } from "./library.ts";
+import { saveScene, scene } from "./stage.ts";
+import { type BasicScene, basicScenes, clearActiveScene, loadBasicScenes } from "./basic-scenes.ts";
 
 export interface StageFavorite {
   /** `null` for a scene with no track. */
@@ -36,7 +35,7 @@ export async function loadStageFavorites(): Promise<void> {
     ...names.tracks.flatMap((track) =>
       track.scenes.filter((item) => item.favorite).map((item) => ({ track: track.id, id: item.id, name: item.name, room: item.room })),
     ),
-    ...names.stageScenes.filter((item) => item.favorite).map((item) => ({ track: null, id: item.id, name: item.name, room: item.room })),
+    ...names.scenes.filter((item) => item.favorite).map((item) => ({ track: null, id: item.id, name: item.name, room: item.room })),
   ];
   changes.dispatchEvent(new Event("favorites"));
 }
@@ -61,6 +60,15 @@ export async function pressStageScene(item: StageFavorite): Promise<Player> {
   }
   clearActiveScene();
   if (item.track !== null) return playScene(item.track, item.id);
-  if ((await load(null, item.id)) === null) throw new Failure("unreadable");
+  await loadScene(null, item.id);
   return play();
 }
+
+/** Read the basic scenes and the Stage scenes again. A read that fails keeps the list as it is. */
+export function loadFavorites(): void {
+  loadBasicScenes().catch(() => null);
+  loadStageFavorites().catch(() => null);
+}
+
+/** The basic scenes that the user marked as favorite. */
+export const favoriteScenes = (): BasicScene[] => basicScenes().filter((item) => item.favorite === true);

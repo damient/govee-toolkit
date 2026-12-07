@@ -4,7 +4,7 @@
 import { HELP } from "../../components/icon/icon.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";
-import { iconButton } from "../setup/room.ts";
+import { iconButton } from "../../components/button/button.ts";
 import { t } from "../../core/i18n.ts";
 
 /** One shortcut: the combinations of keys that do it, then what it does. */

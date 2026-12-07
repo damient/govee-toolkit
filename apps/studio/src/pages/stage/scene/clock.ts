@@ -1,15 +1,11 @@
-import { type PlayerState, load, player, seek, transport } from "../../../core/stage.ts";
+import { clamp } from "../../../core/math.ts";
+import { type Player, loadScene, pause, play, readState, seek, stop } from "../../../core/library.ts";
 import type { Editor } from "./edit.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
 import { follow } from "../output.ts";
-import { refreshPlayer } from "../../../shell/player.ts";
+import { notifyPlayer } from "../../../shell/player.ts";
 import { clearActiveScene } from "../../../core/basic-scenes.ts";
-
-export const clockText = (seconds: number): string => {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
 
 /** The position of the player, between two messages of the server. */
 export class Clock {
@@ -23,7 +19,7 @@ export class Clock {
     return this.state === "playing" ? this.base + (performance.now() - this.at) / 1000 : this.base;
   }
 
-  set(state: PlayerState): void {
+  set(state: Player): void {
     Object.assign(this, { state: state.state, track: state.track, scene: state.scene });
     follow(state);
     this.move(state.t);
@@ -40,24 +36,15 @@ export class Clock {
   }
 }
 
-/** Take the state that a command answered, or what the command implies when the answer has another shape. */
-function answer(clock: Clock, state: PlayerState | null, implied: Partial<PlayerState>): void {
-  refreshPlayer();
-  if (state) {
-    clock.set(state);
-    return;
-  }
-  Object.assign(clock, {
-    state: implied.state ?? clock.state,
-    track: implied.track === undefined ? clock.track : implied.track,
-    scene: implied.scene ?? clock.scene,
-  });
-  clock.move(implied.t ?? clock.now());
+/** Take the state that a command answered. The server sends no event to the page that sent the command. */
+function answer(clock: Clock, state: Player): void {
+  notifyPlayer(state);
+  clock.set(state);
 }
 
 /** A load reads the file: the changes that are not saved go to the player again after it. */
 async function loadIn(clock: Clock, editor: Editor): Promise<void> {
-  answer(clock, await load(editor.trackId, editor.id), { state: "stopped", track: editor.trackId, scene: editor.id, t: 0 });
+  answer(clock, await loadScene(editor.trackId, editor.id));
   await editor.resend();
 }
 
@@ -72,7 +59,7 @@ export async function reload(clock: Clock, editor: Editor): Promise<void> {
 
 /** Load the scene of `editor` in the player, unless it plays another one. */
 export async function prepare(clock: Clock, editor: Editor): Promise<void> {
-  clock.set(await player());
+  clock.set(await readState());
   if (clock.holds(editor) || clock.state === "playing") return;
   await loadIn(clock, editor);
 }
@@ -80,23 +67,23 @@ export async function prepare(clock: Clock, editor: Editor): Promise<void> {
 export async function toggle(clock: Clock, editor: Editor): Promise<void> {
   try {
     if (clock.state === "playing" && clock.holds(editor)) {
-      answer(clock, await transport("pause"), { state: "paused" });
+      answer(clock, await pause());
       return;
     }
     if (!clock.holds(editor)) await loadIn(clock, editor);
     // The Stage scene paints the lights from now: the basic scene is not active.
     clearActiveScene();
-    answer(clock, await transport("play"), { state: "playing" });
+    answer(clock, await play());
   } catch (error) {
     faultToast(error, t("stage.play.failed"));
   }
 }
 
 export async function seekTo(clock: Clock, editor: Editor, at: number): Promise<void> {
-  const target = Math.max(0, Math.min(editor.duration, at));
+  const target = clamp(at, [0, editor.duration]);
   try {
     if (!clock.holds(editor)) await loadIn(clock, editor);
-    answer(clock, await seek(target), { t: target });
+    answer(clock, await seek(target));
   } catch (error) {
     faultToast(error, t("stage.play.failed"));
   }
@@ -110,8 +97,8 @@ export function stopOnLeave(clock: Clock, signal: AbortSignal): void {
   }, { signal });
   signal.addEventListener("abort", () => {
     if (!holds()) return;
-    transport("stop")
-      .then(refreshPlayer)
+    stop()
+      .then(notifyPlayer)
       .catch((error: unknown) => {
         faultToast(error, t("stage.play.failed"));
       });

@@ -3,13 +3,11 @@ import { faultToast, toast } from "../../components/toast/toast.ts";
 import { ALL } from "./bar.ts";
 import type { HomeCard } from "./card.ts";
 import { askScene } from "./scene-form.ts";
-import { t } from "../../core/i18n.ts";
+import { freeName, t } from "../../core/i18n.ts";
 
 function defaultName(): string {
-  const taken = new Set(basicScenes().map((scene) => scene.name));
-  let n = basicScenes().length + 1;
-  while (taken.has(t("scene.default", { n: String(n) }))) n += 1;
-  return t("scene.default", { n: String(n) });
+  const all = basicScenes();
+  return freeName("scene.default", all.map((scene) => scene.name), all.length + 1);
 }
 
 /**

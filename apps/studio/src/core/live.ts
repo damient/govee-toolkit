@@ -82,7 +82,7 @@ export async function saveGrid(grid: Grid): Promise<Grid[]> {
 }
 
 export async function deleteGrid(id: string): Promise<Grid[]> {
-  return answer(await request(path(id), { method: "DELETE" }));
+  return answer(await send(path(id), "DELETE", ""));
 }
 
 /** Put `pad` in its cell of `grid`, or empty the cell `at` for `null`. */

@@ -8,7 +8,7 @@ import { familyIcon } from "../../components/family/family.ts";
 import { latest } from "../../core/latest.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { icon } from "../../components/icon/icon.ts";
+import { POWER, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { statusMark } from "../../components/light/mark.ts";
 import { white } from "../../components/light/white.ts";
@@ -16,7 +16,6 @@ import { clamp } from "../../core/math.ts";
 import { range as rangeInput } from "../../components/range/range.ts";
 import { bands, scenePaint } from "./swatch.ts";
 
-export const POWER = "M7 6a7.75 7.75 0 1 0 10 0M12 4v8";
 /** What a click on a card leaves to the element itself. */
 const CONTROLS = "button, input, [tabindex]";
 
@@ -28,7 +27,7 @@ function shown(state: Status): string | null {
 }
 
 
-export interface PowerButton {
+interface PowerButton {
   button: HTMLButtonElement;
   set: (on: boolean) => void;
 }

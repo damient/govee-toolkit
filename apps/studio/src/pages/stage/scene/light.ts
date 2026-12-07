@@ -15,7 +15,7 @@ const EXPOSURE = 3;
 const GAMMA = 0.6;
 const ALBEDO = 0.85;
 /** A pixel below this level throws no light. */
-const DARK = 6;
+export const DARK = 6;
 
 /** The surfaces of the room in the lit view. Each one stays a step above the canvas, so that a dark wall still shows. */
 export const ROOM = { floor: "rgb(22, 24, 31)", wallA: "rgb(26, 28, 36)", wallB: "rgb(31, 33, 42)", object: 0.32 };

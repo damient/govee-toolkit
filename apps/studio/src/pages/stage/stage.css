@@ -10,7 +10,6 @@
 }
 .stage .page-head { margin-bottom: 16px; }
 .stage-body { display: flex; flex: 1; min-height: 0; }
-.stage-room { min-width: 160px; }
 
 /* The room editor takes the height of the player bar. */
 .app:has(.stage-layout) > .player { display: none; }

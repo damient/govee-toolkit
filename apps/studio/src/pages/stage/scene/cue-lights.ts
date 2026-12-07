@@ -34,6 +34,9 @@ function same<T, V>(items: T[], pick: (item: T) => V | null, key: (value: V) => 
   return first;
 }
 
+/** `[id, label]` of each light. */
+export const lightNames = (devices: Fixture[]): [string, string][] => devices.map((d) => [d.id, d.name ?? d.sku ?? d.id]);
+
 export class CueLights {
   /** `[device ID, label]` of the lights of the room. */
   readonly room: [string, string][];
@@ -43,22 +46,18 @@ export class CueLights {
 
   constructor(devices: Fixture[]) {
     this.devices = devices;
-    this.room = devices.map((d): [string, string] => [d.id, d.name ?? d.sku ?? d.id]);
+    this.room = lightNames(devices);
   }
 
   /** Read the status of each light. `done` runs after each answer. */
   load(signal: AbortSignal, done: () => void): void {
     for (const [id] of this.room) {
-      status(id, false, signal).then(
-        (state) => {
+      void status(id, false, signal)
+        .catch(() => null)
+        .then((state) => {
           this.states.set(id, state);
           if (!signal.aborted) done();
-        },
-        () => {
-          this.states.set(id, null);
-          if (!signal.aborted) done();
-        },
-      );
+        });
     }
   }
 

@@ -6,31 +6,25 @@ import { MAGNET, REDO, UNDO } from "../../../components/icon/icon.ts";
 import { magnet, onMagnet, setMagnet } from "./snap.ts";
 import { sceneShortcuts, shortcutsButton } from "../shortcuts.ts";
 import { element, typing } from "../../../core/dom.ts";
-import { button } from "../../../components/button/button.ts";
-import { faultToast, toast } from "../../../components/toast/toast.ts";
 import type { Editor } from "./edit.ts";
-import { confirmLeave } from "../layout/save.ts";
-import { guard } from "../../../core/router.ts";
-import { iconButton } from "../../setup/room.ts";
+import { historyKey, saveButton } from "../save.ts";
+import { iconButton } from "../../../components/button/button.ts";
 import { lightsButton } from "../output.ts";
 import { t } from "../../../core/i18n.ts";
 
-/** Cmd or Ctrl and Z undoes. Shift and Z, or Y, redoes. S saves, also from a field. */
-function keys(editor: Editor, save: HTMLButtonElement, signal: AbortSignal): void {
+/** Cmd or Ctrl and Z undoes. Shift and Z, or Y, redoes. */
+function keys(editor: Editor, signal: AbortSignal): void {
   document.addEventListener("keydown", (event) => {
-    if (!(event.metaKey || event.ctrlKey)) return;
-    const key = event.key.toLowerCase();
-    if (key === "s") {
-      event.preventDefault();
-      if (!save.disabled) save.click();
-      return;
-    }
-    if (typing(event)) return;
-    if (key === "z" && event.shiftKey) editor.redo();
-    else if (key === "z") editor.undo();
-    else if (key === "y") editor.redo();
-    else return;
-    event.preventDefault();
+    if (!(event.metaKey || event.ctrlKey) || typing(event)) return;
+    historyKey(
+      event,
+      () => {
+        editor.undo();
+      },
+      () => {
+        editor.redo();
+      },
+    );
   }, { signal });
 }
 
@@ -53,44 +47,32 @@ const sep = (): HTMLElement => element("span", "stage-toolbar-sep");
 export function sceneTools(host: HTMLElement, editor: Editor, clock: Clock, signal: AbortSignal): void {
   const undo = iconButton(UNDO, t("stage.undo"));
   const redo = iconButton(REDO, t("stage.redo"));
-  const save = button(t("stage.save"), { primary: true, small: true });
-  let busy = false;
-  const update = (): void => {
-    save.disabled = busy || !editor.dirty;
-  };
+  const { button: save, update } = saveButton(
+    {
+      dirty: () => editor.dirty,
+      write: async () => {
+        const before = editor.storedDuration;
+        await editor.write();
+        // The player takes a new duration at a load, from the file.
+        if (editor.track === null && editor.data.duration !== before) void reload(clock, editor);
+      },
+      saved: t("stage.scene.saved"),
+      failed: t("stage.scene.save.failed"),
+      leave: t("stage.scene.leave.body"),
+    },
+    signal,
+  );
   undo.addEventListener("click", () => {
     editor.undo();
   });
   redo.addEventListener("click", () => {
     editor.redo();
   });
-  save.addEventListener("click", () => {
-    const before = editor.storedDuration;
-    busy = true;
-    update();
-    editor
-      .write()
-      .then(() => {
-        toast({ tone: "success", title: t("stage.scene.saved") });
-        // The player takes a new duration at a load, from the file.
-        if (editor.track === null && editor.data.duration !== before) void reload(clock, editor);
-      })
-      .catch((error: unknown) => {
-        faultToast(error, t("stage.scene.save.failed"));
-      })
-      .finally(() => {
-        busy = false;
-        update();
-      });
+  const off = editor.on((change) => {
+    if (change !== "move") update();
   });
-  const off = editor.on(update);
   signal.addEventListener("abort", off);
-  guard(() => (editor.dirty ? confirmLeave(t("stage.scene.leave.body")) : Promise.resolve(true)), signal);
-  addEventListener("beforeunload", (event) => {
-    if (editor.dirty) event.preventDefault();
-  }, { signal });
-  keys(editor, save, signal);
-  update();
+  keys(editor, signal);
   const history = element("div", "stage-toolbar");
   history.append(lightsButton(signal), sep(), magnetButton(signal), sep(), undo, redo, sep(), shortcutsButton(sceneShortcuts, signal));
   host.replaceChildren(history, save);

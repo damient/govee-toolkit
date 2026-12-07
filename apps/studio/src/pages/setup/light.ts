@@ -6,7 +6,7 @@ import { t } from "../../core/i18n.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { CHECK, EDIT, SEARCH, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
-import { iconButton } from "./room.ts";
+import { iconButton } from "../../components/button/button.ts";
 import { statusMark } from "../../components/light/mark.ts";
 
 export const ONLINE = "M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z";
@@ -19,11 +19,14 @@ function rest(): SVGSVGElement[] {
   return [answered, find];
 }
 
-/** A green dot that turns into the identify button on hover. `run` lights the light, `name` titles a failure. */
-export function identifyButton(run: () => Promise<void>, name: string): HTMLButtonElement {
+/**
+ * A green dot that turns into the identify button on hover. `run` lights the light, `name` titles a failure.
+ * `face` gives the content of the button at rest.
+ */
+export function identifyButton(run: () => Promise<void>, name: string, face: () => Node[] = rest): HTMLButtonElement {
   const button = iconButton(SEARCH, t("light.identify"));
   button.classList.add("light-find");
-  button.replaceChildren(...rest());
+  button.replaceChildren(...face());
   button.addEventListener("click", () => {
     button.disabled = true;
     button.replaceChildren(loading({ size: "s" }));
@@ -32,12 +35,12 @@ export function identifyButton(run: () => Promise<void>, name: string): HTMLButt
         button.replaceChildren(icon(CHECK));
         setTimeout(() => {
           button.disabled = false;
-          button.replaceChildren(...rest());
+          button.replaceChildren(...face());
         }, 1500);
       },
       (failure: unknown) => {
         button.disabled = false;
-        button.replaceChildren(...rest());
+        button.replaceChildren(...face());
         faultToast(failure, name);
       },
     );

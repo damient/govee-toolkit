@@ -47,6 +47,8 @@ export interface SceneRef {
   mode: SceneMode;
   /** Home and the menu bar panel show the scene. */
   favorite: boolean;
+  /** Why the server cannot read the file, or `null`. `room` is empty then. */
+  error: string | null;
 }
 
 /** A scene with no track: it plays in silence for `duration` seconds. */
@@ -60,6 +62,8 @@ export interface Track {
   /** Seconds. */
   duration: number;
   scenes: SceneRef[];
+  /** Why the server cannot read the track, or `null`. */
+  error: string | null;
 }
 
 export interface Param {
@@ -80,10 +84,14 @@ export interface Effect {
   params: Param[];
 }
 
+/** An imported `.luau` script and the effects of its manifest. */
 export interface Module {
   id: string;
   name: string;
+  version: string;
   effects: Effect[];
+  /** Why the server cannot read the module, or `null`. */
+  error: string | null;
 }
 
 export interface Library {
@@ -175,16 +183,6 @@ export interface Music {
   events: string[];
   /** 0 to 255, one value per frame. */
   rms: number[];
-}
-
-export interface PlayerState {
-  state: string;
-  t: number;
-  track: string | null;
-  scene: string | null;
-  faults: unknown[];
-  /** `output.lights`: off keeps the preview and sends nothing to the lights. */
-  lights: boolean;
 }
 
 /** A light of the configuration, with what the layout needs to draw it. */

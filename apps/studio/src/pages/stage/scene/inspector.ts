@@ -1,25 +1,18 @@
 // The inspector of the selected layer: its place in time, its blend, and the
 // parameters that the manifest of its effect declares.
 
-import { type Choices, control, number, select } from "./params.ts";
+import { clamp } from "../../../core/math.ts";
+import { type Choices, control, field, inspectorHead, number, select } from "./params.ts";
 import { type Editor, fades, span } from "./edit.ts";
 import type { Layer } from "../../../core/stage.ts";
-import { TRASH } from "../../../components/icon/icon.ts";
 import { alert } from "../../../components/alert/alert.ts";
 import { cueInspector } from "./cue-inspector.ts";
 import { element } from "../../../core/dom.ts";
-import { iconButton } from "../../setup/room.ts";
 import { remove } from "./clips.ts";
 import { round } from "./fit.ts";
 import { t } from "../../../core/i18n.ts";
 
 const BLENDS = ["screen", "add", "max", "over"];
-
-function field(name: string, input: HTMLElement): HTMLElement {
-  const box = element("label", "stage-field wide");
-  box.append(element("span", "stage-field-name", name), input);
-  return box;
-}
 
 
 function row(...nodes: HTMLElement[]): HTMLElement {
@@ -42,7 +35,7 @@ function timing(layer: Layer, editor: Editor, edit: () => void): HTMLElement[] {
       field(t("stage.layer.fade.out"), number(fadeOut, (v) => { layer.fade = [fades(layer)[0], Math.max(0, v)]; edit(); }, { min: 0, step: 0.05 })),
     ),
     row(
-      field(t("stage.layer.opacity"), number(layer.opacity ?? 1, (v) => { layer.opacity = Math.max(0, Math.min(1, v)); edit(); }, { min: 0, max: 1, step: 0.05 })),
+      field(t("stage.layer.opacity"), number(layer.opacity ?? 1, (v) => { layer.opacity = clamp(v, [0, 1]); edit(); }, { min: 0, max: 1, step: 0.05 })),
       field(t("stage.layer.blend"), select(BLENDS.map((b) => [b, b]), layer.blend ?? "screen", (v) => { layer.blend = v; edit(); })),
     ),
   ];
@@ -110,15 +103,10 @@ export function inspector(side: HTMLElement, editor: Editor, choices: Choices): 
   const edit = (): void => {
     editor.changed("layers");
   };
-  const head = element("div", "stage-inspector-head");
   const name = layer.effect === "" ? t("stage.effect.empty") : (editor.effect(layer.effect)?.name ?? layer.effect);
-  const title = element("h2", "stage-section-title", name);
-  const trash = iconButton(TRASH, t("stage.layer.delete"));
-  trash.classList.add("stage-danger");
-  trash.addEventListener("click", () => {
+  const head = inspectorHead(element("h2", "stage-section-title", name), t("stage.layer.delete"), () => {
     remove(editor);
   });
-  head.append(title, trash);
   const effects: [string, string][] = layer.effect === "" ? [["", t("stage.effect.pick")], ...editor.effects()] : editor.effects();
   const rows = editor.rows().map((item): [string, string] => [item.id, item.label]);
   side.replaceChildren(

@@ -3,7 +3,7 @@
 
 import type { Editor } from "./edit.ts";
 import type { Scale } from "./clips.ts";
-import { clockText } from "./clock.ts";
+import { clock } from "../../../core/time.ts";
 import { element } from "../../../core/dom.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
 
@@ -31,7 +31,7 @@ export function ruler(editor: Editor, scale: Scale): HTMLElement {
   const lane = element("div", "tl-lane tl-ruler");
   const step = STEPS.find((s) => s * scale.pps >= TICK_PX) ?? 300;
   for (let s = 0; s <= editor.duration; s += step) {
-    const tick = element("span", "tl-tick", clockText(s));
+    const tick = element("span", "tl-tick", clock(s));
     tick.style.left = `${s * scale.pps}px`;
     lane.append(tick);
   }
@@ -62,7 +62,7 @@ export function audio(editor: Editor, scale: Scale, color: string): HTMLElement 
   for (const section of editor.music.sections) {
     const flag = element("span", "tl-section");
     flag.style.left = `${section.start * scale.pps}px`;
-    tooltip(flag, `${clockText(section.start)} - ${section.label}`);
+    tooltip(flag, `${clock(section.start)} - ${section.label}`);
     lane.append(flag);
   }
   return lane;

@@ -6,7 +6,7 @@ import { slider, switchRow } from "../../home/panel/fields.ts";
 import type { Common } from "./cue-lights.ts";
 import type { CueSet } from "../../../core/stage.ts";
 import { element } from "../../../core/dom.ts";
-import { select } from "./params.ts";
+import { field, select } from "./params.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** What the values change: `edit` takes the new `set`, or answers `false` for a set with no value. */
@@ -21,15 +21,13 @@ const KEEP = "";
 
 /** Keep, On or Off, for `power` and `gradient`. A change that `change` refuses shows the value before it again. */
 function threeWay(name: string, value: boolean | undefined, change: (next: boolean | undefined) => boolean): HTMLElement {
-  const box = element("label", "stage-field wide");
   const options: [string, string][] = [[KEEP, t("stage.cue.keep")], ["on", t("stage.cue.on")], ["off", t("stage.cue.off")]];
   let shown = value === undefined ? KEEP : value ? "on" : "off";
   const list = select(options, shown, (next) => {
     if (change(next === KEEP ? undefined : next === "on")) shown = next;
     else list.value = shown;
   });
-  box.append(element("span", "stage-field-name", name), list);
-  return box;
+  return field(name, list);
 }
 
 const without = (set: CueSet, keys: readonly string[]): CueSet =>

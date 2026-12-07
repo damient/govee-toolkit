@@ -117,7 +117,7 @@ export async function updateBasicScene(id: string, scene: Omit<BasicScene, "id">
 }
 
 export async function deleteBasicScene(id: string): Promise<void> {
-  answer(await request(path(id), { method: "DELETE" }));
+  answer(await send(path(id), "DELETE", ""));
 }
 
 /** The state of a light for a save. `null` when the light does not answer. `drawing` is the drawing on the screen. */
@@ -173,20 +173,18 @@ export function clearActiveScene(): void {
 }
 
 /** Stop a Stage scene, which would paint over the lights. A track that plays alone, or under the scene, goes on. */
-async function halt(): Promise<Player> {
-  const state = await readState();
+function halt(state: Player): Promise<Player> {
   if (state.under !== null) return lift();
-  return running(state) && state.scene !== null ? stop() : state;
+  return running(state) && state.scene !== null ? stop() : Promise.resolve(state);
 }
 
 /**
  * Load `track` and play it from the start. When the player already holds `track` alone, keep its position:
  * a scene with no track left it there. A paused track resumes.
  */
-async function keepTrack(track: string, repeat: boolean): Promise<Player> {
-  const now = await readState();
+function keepTrack(track: string, repeat: boolean, now: Player): Promise<Player> {
   if (now.track !== track || now.scene !== null || now.under !== null) return playTrack(track, repeat);
-  if (now.state === "playing") return now;
+  if (now.state === "playing") return Promise.resolve(now);
   return now.state === "paused" ? play() : playTrack(track, repeat);
 }
 
@@ -201,20 +199,15 @@ export interface Played {
  * Start the track, then send each light its state. The music goes first: a load stops the old
  * session, which puts its bulbs back. Answer the player and the lights that failed.
  */
-export async function playBasicScene(scene: BasicScene): Promise<Played> {
+async function playBasicScene(scene: BasicScene, now: Player): Promise<Played> {
   // The card shows the scene as active at the click: the lights can take seconds.
   activate(scene.id);
-  const player = scene.track === undefined ? await halt() : await keepTrack(scene.track, scene.repeat);
+  const player = scene.track === undefined ? await halt(now) : await keepTrack(scene.track, scene.repeat, now);
   const outcomes = await applyLights(scene);
   const done = new Set(outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.id));
   return { player, failed: outcomes.filter((outcome) => !outcome.ok), lights: scene.lights.filter((light) => done.has(light.device)) };
 }
 
-/**
- * Play `scene`. When it is the active scene and the player holds its track,
- * pause the track that plays or resume the track that waits: the lights keep
- * their state. Answer the player and the lights that failed.
- */
 /** The player plays or pauses the track of `scene` alone. */
 export function holdsTrack(scene: BasicScene, player: Player | null): player is Player {
   return scene.track !== undefined && running(player) && player.track === scene.track && player.scene === null;
@@ -225,15 +218,18 @@ export function showsScene(scene: BasicScene, player: Player | null): boolean {
   return active === scene.id && (scene.track === undefined || holdsTrack(scene, player));
 }
 
+/**
+ * Play `scene`. When it is the active scene and the player holds its track,
+ * pause the track that plays or resume the track that waits: the lights keep
+ * their state. Answer the player and the lights that failed.
+ */
 export async function pressBasicScene(scene: BasicScene): Promise<Played> {
-  if (active === scene.id && scene.track !== undefined) {
-    const now = await readState();
-    if (now.track === scene.track && now.scene === null) {
-      if (now.state === "playing") return { player: await pause(), failed: [], lights: [] };
-      if (now.state === "paused") return { player: await play(), failed: [], lights: [] };
-    }
+  const now = await readState();
+  if (active === scene.id && scene.track !== undefined && now.track === scene.track && now.scene === null) {
+    if (now.state === "playing") return { player: await pause(), failed: [], lights: [] };
+    if (now.state === "paused") return { player: await play(), failed: [], lights: [] };
   }
-  return playBasicScene(scene);
+  return playBasicScene(scene, now);
 }
 
 /** Add `scene` to the favorites of Home, or take it out. */

@@ -3,6 +3,8 @@
 // head of a block takes the pointer: drag it to move the cue between its
 // neighbours. A click on the rest of a row adds a cue.
 
+import { pointerDrag } from "./drag.ts";
+import { clamp } from "../../../core/math.ts";
 import { cueText, nameLight, swatch } from "./cue-look.ts";
 import { magnet, marks } from "./snap.ts";
 import type { Cue } from "../../../core/stage.ts";
@@ -13,7 +15,6 @@ import { element } from "../../../core/dom.ts";
 import { round } from "./fit.ts";
 
 /** A press must move this far before it drags the cue. */
-const DRAG_PX = 3;
 
 /** The end of `cue`: the `at` of the next cue of its row, else the end of the scene. */
 function endOf(cue: Cue, editor: Editor): number {
@@ -48,27 +49,19 @@ function drag(head: HTMLElement, node: HTMLElement, cue: Cue, editor: Editor, sc
     const start = event.clientX;
     const from = cue.at;
     const [low, high] = bounds(editor, cue);
-    let moved = false;
-    head.setPointerCapture(event.pointerId);
-    const move = (next: PointerEvent): void => {
-      if (!moved && Math.abs(next.clientX - start) < DRAG_PX) return;
-      moved = true;
-      const at = from + (next.clientX - start) / scale.pps;
-      const stuck = !magnet.on || next.metaKey || next.ctrlKey ? at : (near(at) ?? at);
-      cue.at = round(Math.max(low, Math.min(high, stuck)));
-      const root = node.closest(".tl-content");
-      if (root) placeAll(root, editor, scale);
-      editor.changed("move");
-    };
-    const end = (): void => {
-      head.removeEventListener("pointermove", move);
-      head.removeEventListener("pointerup", end);
-      head.removeEventListener("pointercancel", end);
-      if (moved) editor.changed("cues");
-    };
-    head.addEventListener("pointermove", move);
-    head.addEventListener("pointerup", end);
-    head.addEventListener("pointercancel", end);
+    const root = node.closest(".tl-content");
+    pointerDrag(head, event, {
+      move: (next) => {
+        const at = from + (next.clientX - start) / scale.pps;
+        const stuck = !magnet.on || next.metaKey || next.ctrlKey ? at : (near(at) ?? at);
+        cue.at = round(clamp(stuck, [low, high]));
+        if (root) placeAll(root, editor, scale);
+        editor.changed("move");
+      },
+      end: (moved) => {
+        if (moved) editor.changed("cues");
+      },
+    });
   });
 }
 

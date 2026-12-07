@@ -1,15 +1,15 @@
 import "./player.css";
-import { PAUSE, icon, PLAY } from "../components/icon/icon.ts";
+import { PAUSE, PLAY, STOP, icon } from "../components/icon/icon.ts";
 import { type Library, type Player, library, pause, play, readState, running, seek, stop, timeOf } from "../core/library.ts";
 import { fill, range } from "../components/range/range.ts";
 import { clock } from "../core/time.ts";
 import { element, typing } from "../core/dom.ts";
 import { faultToast } from "../components/toast/toast.ts";
 import { listen } from "../core/events.ts";
+import { loadStageFavorites } from "../core/stage-favorites.ts";
 import { t } from "../core/i18n.ts";
 import { type BasicScene, activeScene, basicScenes, loadBasicScenes, onActiveScene, onBasicScenes } from "../core/basic-scenes.ts";
 
-export const STOP = "M5 5h14v14H5z";
 /** How often the time moves while the player plays. */
 const TICK_MS = 250;
 
@@ -58,6 +58,9 @@ class Bar {
     text.append(this.name, this.meta);
     this.seeker.step = "any";
     this.root.hidden = true;
+    this.root.setAttribute("aria-label", t("player.label"));
+    label(this.halt, t("player.stop"));
+    this.seeker.setAttribute("aria-label", t("player.seek"));
     this.root.append(text, this.seeker, this.time, this.toggle, this.halt);
     this.seeker.addEventListener("input", () => {
       this.dragging = true;
@@ -124,7 +127,7 @@ class Bar {
     const track = names.tracks.find((item) => item.id === state.track);
     if (state.track !== null && track === undefined) return false;
     if (state.scene === null) return true;
-    const scenes = track?.scenes ?? names.stageScenes;
+    const scenes = track?.scenes ?? names.scenes;
     return scenes.some((item) => item.id === state.scene);
   }
 
@@ -189,12 +192,11 @@ class Bar {
     if (!running(state) || !loaded(state)) return;
     // The menu bar panel shows the bar only while music plays or waits.
     this.root.toggleAttribute("data-music", state.track !== null || state.under !== null);
-    this.root.setAttribute("aria-label", t("player.label"));
     const owner = this.names?.tracks.find((item) => item.id === state.track);
     const title = owner?.title ?? state.track ?? "";
     // A track that plays alone shows its title. A scene with no track shows its name.
     if (state.track === null && state.scene !== null) {
-      this.name.textContent = this.names?.stageScenes.find((item) => item.id === state.scene)?.name ?? state.scene;
+      this.name.textContent = this.names?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
       this.meta.textContent = t("stage.nomusic");
     } else if (state.scene === null) {
       // A scene of Home plays its track alone: the bar names the scene, as for a scene of Stage.
@@ -208,8 +210,6 @@ class Bar {
     const playing = state.state === "playing";
     this.toggle.replaceChildren(icon(playing ? PAUSE : PLAY));
     label(this.toggle, t(playing ? "player.pause" : "player.play"));
-    label(this.halt, t("player.stop"));
-    this.seeker.setAttribute("aria-label", t("player.seek"));
     this.tick();
     if (playing) {
       this.timer = window.setInterval(() => {
@@ -241,11 +241,6 @@ export function notifyPlayer(state: Player): void {
   bar?.show(state);
 }
 
-/** Read the state again after a command of a page whose answer has another shape: the server sends no event to the page that sent it. */
-export function refreshPlayer(): void {
-  bar?.read();
-}
-
 /** The bar at the foot of the shell. It shows while the player holds a track. Space plays or pauses it. */
 export function playerBar(app: HTMLElement): void {
   const mine = new Bar();
@@ -256,6 +251,7 @@ export function playerBar(app: HTMLElement): void {
     if (event.kind === "player") mine.show(event.state);
     if (event.kind !== "changed") return;
     if (event.what === "basic-scenes" || event.what === "all") loadBasicScenes().catch(() => null);
+    if (event.what === "library" || event.what === "all") loadStageFavorites().catch(() => null);
     if (event.what === "all") mine.read();
     if ((event.what === "library" || event.what === "all") && mine.named) mine.readNames();
   });

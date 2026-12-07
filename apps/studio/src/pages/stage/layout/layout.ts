@@ -3,7 +3,7 @@ import { type Tool, close, on, open, redo, state, undo } from "./model.ts";
 import { keys, tool } from "./keys.ts";
 import { REDO, UNDO } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
-import { iconButton } from "../../setup/room.ts";
+import { iconButton } from "../../../components/button/button.ts";
 import { layoutShortcuts, shortcutsButton } from "../shortcuts.ts";
 import { install } from "./input.ts";
 import { isoCanvas } from "./canvas.ts";

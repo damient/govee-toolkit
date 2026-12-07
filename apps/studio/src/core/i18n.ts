@@ -89,3 +89,11 @@ export function detail(error: unknown): string {
   if (error instanceof Failure) return error.kind === "refused" || error.kind === "light" ? error.message : "";
   return error instanceof Error ? error.message : String(error);
 }
+
+/** `key` with the first `n`, from `from` up, that gives a name out of `taken`. The key takes `{n}`. */
+export function freeName(key: Key, taken: Iterable<string>, from = 1): string {
+  const names = new Set(taken);
+  let n = from;
+  while (names.has(t(key, { n: String(n) }))) n += 1;
+  return t(key, { n: String(n) });
+}

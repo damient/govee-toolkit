@@ -1,6 +1,8 @@
 // The bar between the view and the timeline: a drag sets the height of the
 // timeline, and a double click gives back the default height.
 
+import { pointerDrag } from "./drag.ts";
+import { clamp } from "../../../core/math.ts";
 import { readText, writeLocal } from "../../../core/prefs.ts";
 import { element } from "../../../core/dom.ts";
 
@@ -23,23 +25,22 @@ export function split(root: HTMLElement, resized: () => void, signal: AbortSigna
   bar.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     event.preventDefault();
-    bar.setPointerCapture(event.pointerId);
     document.body.classList.add("stage-splitting");
     const box = root.getBoundingClientRect();
     let px = 0;
-    const move = (next: PointerEvent): void => {
-      px = Math.round(Math.max(MIN_PX, Math.min(box.height - MIN_PX, box.bottom - next.clientY)));
-      apply(root, px);
-      resized();
-    };
-    const end = (): void => {
-      bar.removeEventListener("pointermove", move);
-      document.body.classList.remove("stage-splitting");
-      if (px > 0) writeLocal(KEY, String(px));
-    };
-    bar.addEventListener("pointermove", move, { signal });
-    bar.addEventListener("pointerup", end, { once: true, signal });
-    bar.addEventListener("pointercancel", end, { once: true, signal });
+    pointerDrag(bar, event, {
+      threshold: 0,
+      axis: "y",
+      move: (next) => {
+        px = Math.round(clamp(box.bottom - next.clientY, [MIN_PX, box.height - MIN_PX]));
+        apply(root, px);
+        resized();
+      },
+      end: () => {
+        document.body.classList.remove("stage-splitting");
+        if (px > 0) writeLocal(KEY, String(px));
+      },
+    });
   }, { signal });
   bar.addEventListener("dblclick", () => {
     apply(root, null);

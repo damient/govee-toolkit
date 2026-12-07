@@ -2,7 +2,9 @@
 // an edge to resize it, click the empty part of a row to add an empty clip.
 // Alt and a drag moves a copy. Clips can overlap: the row shows them on levels.
 
-import { MIN_S, clamp, round, stack, touching } from "./fit.ts";
+import { pointerDrag } from "./drag.ts";
+import { clamp } from "../../../core/math.ts";
+import { MIN_S, round, stack, touching } from "./fit.ts";
 import { type Near, magnet, marks, snapStart } from "./snap.ts";
 import { type Editor, span } from "./edit.ts";
 import type { Layer } from "../../../core/stage.ts";
@@ -46,16 +48,16 @@ function resize(layer: Layer, pair: Layer | undefined, mode: "in" | "out", at: n
   const d = editor.duration;
   const [from, to] = span(layer, d);
   if (mode === "in") {
-    layer.from = round(clamp(at, pair ? span(pair, d)[0] + MIN_S : 0, to - MIN_S));
+    layer.from = round(clamp(at, [pair ? span(pair, d)[0] + MIN_S : 0, to - MIN_S]));
     if (pair) pair.to = layer.from;
   } else {
-    layer.to = round(clamp(at, from + MIN_S, pair ? span(pair, d)[1] - MIN_S : d));
+    layer.to = round(clamp(at, [from + MIN_S, pair ? span(pair, d)[1] - MIN_S : d]));
     if (pair) pair.from = layer.to;
   }
 }
 
 function slide(layer: Layer, start: number, len: number, editor: Editor): void {
-  layer.from = round(clamp(start, 0, editor.duration - len));
+  layer.from = round(clamp(start, [0, editor.duration - len]));
   layer.to = round(layer.from + len);
 }
 
@@ -92,30 +94,24 @@ function drag(node: HTMLElement, layer: Layer, editor: Editor, scale: Scale): vo
     const near = marks(editor, pair ? [layer, pair] : [layer], scale.now(), scale.pps);
     const copy = mode === "move" && event.altKey;
     const start = event.clientX;
-    let moved = false;
-    node.setPointerCapture(event.pointerId);
-    const move = (next: PointerEvent): void => {
-      const dt = (next.clientX - start) / scale.pps;
-      if (!moved && Math.abs(next.clientX - start) < 3) return;
-      if (!moved && copy) leaveCopy(node, layer, editor);
-      moved = true;
-      if (mode === "move") {
-        slide(layer, stick(near, next, from + dt, to - from), to - from, editor);
-        moveRow(node, layer, next);
-      } else resize(layer, pair, mode, stick(near, next, mode === "in" ? from + dt : to + dt, null), editor);
-      place(node, layer, editor, scale);
-      if (pair && pairNode) place(pairNode, pair, editor, scale);
-      editor.changed("move");
-    };
-    const end = (): void => {
-      node.removeEventListener("pointermove", move);
-      node.removeEventListener("pointerup", end);
-      node.removeEventListener("pointercancel", end);
-      if (moved) editor.changed("layers");
-    };
-    node.addEventListener("pointermove", move);
-    node.addEventListener("pointerup", end);
-    node.addEventListener("pointercancel", end);
+    pointerDrag(node, event, {
+      begin: () => {
+        if (copy) leaveCopy(node, layer, editor);
+      },
+      move: (next) => {
+        const dt = (next.clientX - start) / scale.pps;
+        if (mode === "move") {
+          slide(layer, stick(near, next, from + dt, to - from), to - from, editor);
+          moveRow(node, layer, next);
+        } else resize(layer, pair, mode, stick(near, next, mode === "in" ? from + dt : to + dt, null), editor);
+        place(node, layer, editor, scale);
+        if (pair && pairNode) place(pairNode, pair, editor, scale);
+        editor.changed("move");
+      },
+      end: (moved) => {
+        if (moved) editor.changed("layers");
+      },
+    });
   });
 }
 
@@ -148,7 +144,7 @@ function clip(layer: Layer, editor: Editor, scale: Scale): HTMLElement {
 
 /** A new layer of 4 s at `at` on `row`, with no effect. The inspector shows it, to pick the effect. */
 function add(editor: Editor, row: string, at: number): void {
-  const from = round(Math.max(0, Math.min(editor.duration - MIN_S, at)));
+  const from = round(clamp(at, [0, editor.duration - MIN_S]));
   const layer: Layer = { id: editor.newId(), row, effect: "", from, to: round(Math.min(editor.duration, from + NEW_S)) };
   editor.data.rows ??= editor.rows();
   editor.data.layers.push(layer);

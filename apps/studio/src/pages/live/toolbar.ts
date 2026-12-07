@@ -1,7 +1,8 @@
 // The title row of Live. Live mode: the name of the grid, then the tabs of the grids, Edit and Add.
 // Edit mode: a field for the name, then Size, Delete, Cancel and Save.
 
-import { EDIT, PLUS, TRASH, icon } from "../../components/icon/icon.ts";
+import { iconButton } from "../../components/button/button.ts";
+import { EDIT, PLUS, TRASH } from "../../components/icon/icon.ts";
 import { type Grid, NAME_MAX } from "../../core/live.ts";
 import { button } from "../../components/button/button.ts";
 import { element } from "../../core/dom.ts";
@@ -48,19 +49,15 @@ function tabs(bar: Toolbar): HTMLElement {
   return group;
 }
 
-function iconButton(path: string, label: string, run: () => void): HTMLButtonElement {
-  const node = element("button", "icon-button round");
-  node.type = "button";
-  node.setAttribute("aria-label", label);
-  node.title = label;
-  node.append(icon(path));
+function roundButton(path: string, label: string, run: () => void): HTMLButtonElement {
+  const node = iconButton(path, label, { round: true });
   node.addEventListener("click", run);
   return node;
 }
 
 function editEnd(bar: Toolbar): Node[] {
-  const size = iconButton(SIZE, t("live.grid.size"), bar.resize);
-  const remove = iconButton(TRASH, t("live.grid.delete"), bar.remove);
+  const size = roundButton(SIZE, t("live.grid.size"), bar.resize);
+  const remove = roundButton(TRASH, t("live.grid.delete"), bar.remove);
   remove.classList.add("danger");
   const cancel = button(t("modal.cancel"));
   cancel.addEventListener("click", bar.cancel);
@@ -89,7 +86,7 @@ export function head(bar: Toolbar): HTMLElement {
   const grid = bar.current;
   if (grid === null) return title({ text: t("nav.live") });
   if (!bar.editing) {
-    const end = [tabs(bar), iconButton(EDIT, t("live.grid.edit"), bar.edit), iconButton(PLUS, t("live.grid.new"), bar.create)];
+    const end = [tabs(bar), roundButton(EDIT, t("live.grid.edit"), bar.edit), roundButton(PLUS, t("live.grid.new"), bar.create)];
     const row = title({ text: grid.name, end });
     row.classList.add("live-head");
     return row;

@@ -37,21 +37,18 @@ export interface Layers {
 }
 
 function drawRoom(ctx: CanvasRenderingContext2D, p: Paint, room: Layers["room"]): void {
-  const { view, size } = state;
-  const b = box([0, 0, 0], size, view.rot);
-  const at = (u: number, v: number, z: number): Pt => projectUV(u, v, z, view);
+  const b = inView([0, 0, 0], state.size);
   const face = (pts: Pt[], color: string): void => {
     path(ctx, pts);
     ctx.fillStyle = color;
     ctx.fill();
   };
   const colors = room ?? p;
-  face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v1, 0), at(b.u0, b.v1, 0)], colors.floor);
+  face([uv(b.u0, b.v0, 0), uv(b.u1, b.v0, 0), uv(b.u1, b.v1, 0), uv(b.u0, b.v1, 0)], colors.floor);
   if (!state.lit || room) {
-    face([at(b.u0, b.v0, 0), at(b.u0, b.v1, 0), at(b.u0, b.v1, b.z1), at(b.u0, b.v0, b.z1)], colors.wallA);
-    face([at(b.u0, b.v0, 0), at(b.u1, b.v0, 0), at(b.u1, b.v0, b.z1), at(b.u0, b.v0, b.z1)], colors.wallB);
+    face([uv(b.u0, b.v0, 0), uv(b.u0, b.v1, 0), uv(b.u0, b.v1, b.z1), uv(b.u0, b.v0, b.z1)], colors.wallA);
+    face([uv(b.u0, b.v0, 0), uv(b.u1, b.v0, 0), uv(b.u1, b.v0, b.z1), uv(b.u0, b.v0, b.z1)], colors.wallB);
   }
-  // The live view shows no grid and no axis.
   if (state.lit) return;
   ctx.strokeStyle = p.grid;
   ctx.lineWidth = 1;
@@ -61,16 +58,16 @@ function drawRoom(ctx: CanvasRenderingContext2D, p: Paint, room: Layers["room"])
     ctx.lineTo(...c);
   };
   for (let u = Math.ceil(b.u0 * 2) / 2; u <= b.u1 + EPS; u += 0.5) {
-    line(at(u, b.v0, 0), at(u, b.v1, 0));
-    line(at(u, b.v0, 0), at(u, b.v0, b.z1));
+    line(uv(u, b.v0, 0), uv(u, b.v1, 0));
+    line(uv(u, b.v0, 0), uv(u, b.v0, b.z1));
   }
   for (let v = Math.ceil(b.v0 * 2) / 2; v <= b.v1 + EPS; v += 0.5) {
-    line(at(b.u0, v, 0), at(b.u1, v, 0));
-    line(at(b.u0, v, 0), at(b.u0, v, b.z1));
+    line(uv(b.u0, v, 0), uv(b.u1, v, 0));
+    line(uv(b.u0, v, 0), uv(b.u0, v, b.z1));
   }
   for (let z = 0.5; z <= b.z1 + EPS; z += 0.5) {
-    line(at(b.u0, b.v1, z), at(b.u0, b.v0, z));
-    line(at(b.u0, b.v0, z), at(b.u1, b.v0, z));
+    line(uv(b.u0, b.v1, z), uv(b.u0, b.v0, z));
+    line(uv(b.u0, b.v0, z), uv(b.u1, b.v0, z));
   }
   ctx.stroke();
   drawAxes(ctx);
@@ -104,9 +101,10 @@ interface Item {
   part?: number | undefined;
 }
 
-/** Back to front. `behind` is exact for boxes that do not intersect. A pair that intersects, or a cycle, falls back to the depth of the center. */
-function order(items: Item[]): Item[] {
-  const depth = ({ b }: Item): number => (b.u0 + b.u1 + b.v0 + b.v1) / 2 + (b.z0 + b.z1) / 4;
+/** Back to front, as indices of `items`. `behind` is exact for boxes that do not intersect. A pair that intersects, or a cycle, falls back to the depth of the center. */
+function order(items: Item[]): number[] {
+  const depths = items.map(({ b }) => (b.u0 + b.u1 + b.v0 + b.v1) / 2 + (b.z0 + b.z1) / 4);
+  const depth = (i: number): number => depths[i] ?? 0;
   const after: number[][] = items.map(() => []);
   const count = items.map(() => 0);
   const get = (i: number): Item => items[i] ?? { b: box([0, 0, 0], [0, 0, 0], 0) };
@@ -115,31 +113,49 @@ function order(items: Item[]): Item[] {
       const ij = behind(get(i).b, get(j).b);
       const ji = behind(get(j).b, get(i).b);
       if (ij === ji && ij) continue;
-      const first = ij === ji ? (depth(get(i)) <= depth(get(j)) ? i : j) : ij ? i : j;
+      const first = ij === ji ? (depth(i) <= depth(j) ? i : j) : ij ? i : j;
       const second = first === i ? j : i;
       after[first]?.push(second);
       count[second] = (count[second] ?? 0) + 1;
     }
   }
   const result: number[] = [];
+  const done = new Set<number>();
   const ready = items.map((_, i) => i).filter((i) => count[i] === 0);
   while (result.length < items.length) {
     if (ready.length === 0) {
-      const rest = items.map((_, i) => i).filter((i) => (count[i] ?? 0) > 0 && !result.includes(i));
-      rest.sort((a, c) => depth(get(a)) - depth(get(c)));
+      const rest = items.map((_, i) => i).filter((i) => (count[i] ?? 0) > 0 && !done.has(i));
+      rest.sort((a, c) => depth(a) - depth(c));
       const next = rest[0] ?? 0;
       count[next] = 0;
       ready.push(next);
     }
-    ready.sort((a, c) => depth(get(c)) - depth(get(a)));
+    ready.sort((a, c) => depth(c) - depth(a));
     const i = ready.pop() ?? 0;
     result.push(i);
+    done.add(i);
     for (const k of after[i] ?? []) {
       count[k] = (count[k] ?? 1) - 1;
       if (count[k] === 0) ready.push(k);
     }
   }
-  return result.map((i) => get(i));
+  return result;
+}
+
+const same = (a: Box, b: Box): boolean => a.u0 === b.u0 && a.u1 === b.u1 && a.v0 === b.v0 && a.v1 === b.v1 && a.z0 === b.z0 && a.z1 === b.z1;
+
+/** The last order and the boxes that it sorted: the live view draws the same boxes at each frame, and `order` is quadratic. */
+let sorted: { boxes: Box[]; order: number[] } | null = null;
+
+function cachedOrder(items: Item[]): Item[] {
+  const boxes = items.map((item) => item.b);
+  const kept = sorted;
+  const fresh = kept !== null && kept.boxes.length === boxes.length && boxes.every((b, i) => {
+    const old = kept.boxes[i];
+    return old !== undefined && same(b, old);
+  });
+  if (!fresh) sorted = { boxes, order: order(items) };
+  return (sorted?.order ?? []).flatMap((i) => items[i] ?? []);
 }
 
 function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean, p: Paint, layers: Layers = {}): { id: string; hull: Pt[] } {
@@ -237,7 +253,7 @@ export function render(ctx: CanvasRenderingContext2D, width: number, height: num
   ];
   const objects: { id: string; hull: Pt[] }[] = [];
   const lights = new Map<string, LightHit>();
-  for (const item of order(items)) {
+  for (const item of cachedOrder(items)) {
     if (item.o) objects.push(drawBox(ctx, item.o, item.b, false, p, layers));
     else if (item.l) lights.set(item.l.device, drawLight(ctx, item.l, false, item.part, p));
   }

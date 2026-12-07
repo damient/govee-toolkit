@@ -23,7 +23,7 @@ const UNLIT = "#000000";
 export const LOOK_KEYS = ["color", "color_temp", "segment", "draw", "scene", "hue"] as const;
 
 /** What the look of `set` shows, for the marks of the tabs. */
-export function shownOfSet(set: CueSet): Shown | null {
+function shownOfSet(set: CueSet): Shown | null {
   if (set.draw !== undefined || set.segment !== undefined) return { kind: "draw" };
   if (set.scene !== undefined) return { kind: "scene", code: set.scene, hue: set.hue ?? 0 };
   if (set.color_temp !== undefined) return { kind: "white", kelvin: set.color_temp };

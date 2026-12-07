@@ -2,6 +2,8 @@
 // each section of the music, then one row of clips per row of the scene.
 // A scene with no track has no sections and no audio.
 
+import { pointerDrag } from "./drag.ts";
+import { clamp } from "../../../core/math.ts";
 import { MAX_PX, audio, cell, row, ruler } from "./lanes.ts";
 import { type Scale, addRow, mark, rows } from "./clips.ts";
 import { type Clock, seekTo } from "./clock.ts";
@@ -43,6 +45,8 @@ class Line {
   dragging = false;
   private pending: number | null = null;
   private timer = 0;
+  /** The ruler and the audio lane: they change only with the zoom and the duration. */
+  private fixed: { key: string; rows: HTMLElement[] } | null = null;
 
   constructor(editor: Editor, clock: Clock) {
     this.editor = editor;
@@ -75,10 +79,13 @@ class Line {
     plus.addEventListener("click", () => {
       addRow(editor);
     });
-    const music = editor.track === null ? [] : [row(t("stage.audio"), audio(editor, scale, wave))];
+    const key = `${scale.pps} ${editor.duration} ${editor.track === null} ${wave}`;
+    if (this.fixed?.key !== key) {
+      const music = editor.track === null ? [] : [row(t("stage.audio"), audio(editor, scale, wave))];
+      this.fixed = { key, rows: [row("", ruler(editor, scale), "tl-top"), ...music] };
+    }
     this.content.replaceChildren(
-      row("", ruler(editor, scale), "tl-top"),
-      ...music,
+      ...this.fixed.rows,
       ...rows(editor, scale).map(([label, lane]) => row(label, lane)),
       // The rows of a `cues` scene are the lights of the room.
       ...(editor.cues ? [] : [row(cell(plus), element("div", "tl-lane"))]),
@@ -102,7 +109,7 @@ class Line {
   }
 
   jump(at: number): void {
-    const target = Math.max(0, Math.min(this.editor.duration, at));
+    const target = clamp(at, [0, this.editor.duration]);
     this.pending = target;
     this.dragging = true;
     this.playhead(target, true);
@@ -124,7 +131,7 @@ class Line {
 
   /** Draw at `pps`, with the time `at` at `offset` pixels from the left of the lanes. */
   private zoomTo(pps: number, at: number, offset: number): void {
-    this.scale.pps = Math.max(2, Math.min(this.most, pps));
+    this.scale.pps = clamp(pps, [2, this.most]);
     this.draw();
     this.scroll.scrollLeft = at * this.scale.pps - offset;
   }
@@ -147,7 +154,7 @@ class Line {
   /** The time under the pointer, in the song. */
   private timeAt(clientX: number): number {
     const at = (clientX - this.content.getBoundingClientRect().left - GUTTER) / this.scale.pps;
-    return Math.max(0, Math.min(this.editor.duration, at));
+    return clamp(at, [0, this.editor.duration]);
   }
 
   /**
@@ -161,24 +168,22 @@ class Line {
       if (target === null) return;
       event.preventDefault();
       this.cancel();
-      target.setPointerCapture(event.pointerId);
       this.dragging = true;
       document.body.classList.add("tl-scrubbing");
       this.playhead(this.timeAt(event.clientX), false);
-      const move = (next: PointerEvent): void => {
-        this.playhead(this.timeAt(next.clientX), false);
-      };
-      const end = (last: PointerEvent): void => {
-        target.removeEventListener("pointermove", move);
-        document.body.classList.remove("tl-scrubbing");
-        // The playhead stays at the drop until the player answers: the clock still holds the old time.
-        void seekTo(this.clock, this.editor, this.timeAt(last.clientX)).finally(() => {
-          this.dragging = false;
-        });
-      };
-      target.addEventListener("pointermove", move, { signal });
-      target.addEventListener("pointerup", end, { once: true, signal });
-      target.addEventListener("pointercancel", end, { once: true, signal });
+      pointerDrag(target, event, {
+        threshold: 0,
+        move: (next) => {
+          this.playhead(this.timeAt(next.clientX), false);
+        },
+        end: (_, last) => {
+          document.body.classList.remove("tl-scrubbing");
+          // The playhead stays at the drop until the player answers: the clock still holds the old time.
+          void seekTo(this.clock, this.editor, this.timeAt(last.clientX)).finally(() => {
+            this.dragging = false;
+          });
+        },
+      });
     }, { signal });
   }
 
@@ -222,7 +227,7 @@ export function timeline(editor: Editor, clock: Clock, signal: AbortSignal): Tim
     else if (change === "duration" && line.ready) {
       line.fit();
       line.draw();
-    } else if ((change === "layers" || change === "cues" || change === "rows" || change === "light") && line.ready) line.draw();
+    } else if ((change === "layers" || change === "cues" || change === "rows") && line.ready) line.draw();
   });
   signal.addEventListener("abort", () => {
     off();

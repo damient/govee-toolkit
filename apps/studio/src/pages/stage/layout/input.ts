@@ -20,8 +20,14 @@ import { type Bend, type Resize, bendTo, footprint, resize } from "./edit.ts";
 import { distanceToSegment, inside, unproject, zoom } from "./iso.ts";
 import { place } from "./lamp.ts";
 
-const backward = <T>(list: T[]): T[] => list.map((_, i) => list[list.length - 1 - i]).filter((item) => item !== undefined);
-const lastOf = <T>(list: T[], test: (item: T) => boolean): T | undefined => backward(list).find((item) => test(item));
+/** The last block drawn under `s`: the one in front. */
+function topAt(s: Pt): { id: string } | undefined {
+  for (let n = state.hit.objects.length - 1; n >= 0; n -= 1) {
+    const o = state.hit.objects[n];
+    if (o && inside(s, o.hull)) return o;
+  }
+  return undefined;
+}
 
 type Hit = { kind: "handle"; index: number } | { kind: "light"; id: string; point: number | null } | { kind: "object"; id: string } | null;
 
@@ -29,7 +35,9 @@ function pick(s: Pt): Hit {
   for (const [index, h] of state.hit.handles.entries()) {
     if (Math.hypot(h.screen[0] - s[0], h.screen[1] - s[1]) < 9) return { kind: "handle", index };
   }
-  for (const l of backward(state.hit.lights)) {
+  for (let n = state.hit.lights.length - 1; n >= 0; n -= 1) {
+    const l = state.hit.lights[n];
+    if (!l) continue;
     const b = l.box;
     if (b && s[0] >= b[0] && s[0] <= b[2] && s[1] >= b[1] && s[1] <= b[3]) return { kind: "light", id: l.id, point: null };
     const i = l.screen.findIndex((q) => Math.hypot(q[0] - s[0], q[1] - s[1]) < (l.strip === true ? 7 : 10));
@@ -40,7 +48,7 @@ function pick(s: Pt): Hit {
       if (a && c && distanceToSegment(s, a, c) < 6) return { kind: "light", id: l.id, point: null };
     }
   }
-  const block = lastOf(state.hit.objects, (o) => inside(s, o.hull));
+  const block = topAt(s);
   return block ? { kind: "object", id: block.id } : null;
 }
 
@@ -49,7 +57,7 @@ const clampY = (y: number): number => Math.max(0, Math.min(state.size[1], y));
 
 /** The top of the block under the pointer, or the floor. A hit on a side face puts the point on the nearest edge of the top. */
 function surface(s: Pt, free: boolean): Vec3 {
-  const hit = lastOf(state.hit.objects, (o) => inside(s, o.hull));
+  const hit = topAt(s);
   const block = hit ? object(hit.id) : undefined;
   if (!block) {
     const [x, y] = unproject(s[0], s[1], 0, state.view);

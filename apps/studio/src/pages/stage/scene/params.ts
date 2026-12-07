@@ -1,7 +1,9 @@
 // One control per parameter type of the effect manifest.
 
 import type { Param } from "../../../core/stage.ts";
+import { TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
+import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** What the choices of a control come from. */
@@ -179,4 +181,21 @@ export function control(param: Param, value: unknown, set: Set, choices: Choices
     default:
       return json(value, set);
   }
+}
+
+/** A control under its name, on the whole width of the inspector. */
+export function field(name: string, input: HTMLElement): HTMLElement {
+  const box = element("label", "stage-field wide");
+  box.append(element("span", "stage-field-name", name), input);
+  return box;
+}
+
+/** The title of an inspector, with the button that deletes what it shows. */
+export function inspectorHead(title: HTMLElement, label: string, remove: () => void): HTMLElement {
+  const head = element("div", "stage-inspector-head");
+  const trash = iconButton(TRASH, label);
+  trash.classList.add("stage-danger");
+  trash.addEventListener("click", remove);
+  head.append(title, trash);
+  return head;
 }

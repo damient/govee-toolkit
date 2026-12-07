@@ -1,4 +1,4 @@
-import { type Cue, type Effect, type Layer, type Library, type Music, type Row, type Scene, type Track, liveScene, saveScene } from "../../../core/stage.ts";
+import { type Cue, type Effect, type Layer, type Library, type Music, type Row, type Scene, type Track, effectOf, liveScene, saveScene } from "../../../core/stage.ts";
 import type { CueLights } from "./cue-lights.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
@@ -107,8 +107,7 @@ export class Editor {
 
   /** The effect of `ref` (`<module id>/<effect id>`), or `undefined` when the library does not hold it. */
   effect(ref: string): Effect | undefined {
-    const [module, id] = ref.split("/");
-    return this.library.effects.find((m) => m.id === module)?.effects.find((e) => e.id === id);
+    return effectOf(this.library, ref);
   }
 
   /** Every effect of the library, as `[ref, name]`. */

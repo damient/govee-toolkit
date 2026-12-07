@@ -15,7 +15,7 @@ const gradient = (colors: string[]): string => {
 };
 
 /** The scene of `set` in the list that the browser keeps for `light`, by code or by name. */
-export function sceneOf(set: CueSet, light: string | undefined): LightScene | undefined {
+function sceneOf(set: CueSet, light: string | undefined): LightScene | undefined {
   if (set.scene === undefined || light === undefined) return undefined;
   return keptScenes(light)?.find((scene) => String(scene.code) === set.scene || scene.name === set.scene);
 }

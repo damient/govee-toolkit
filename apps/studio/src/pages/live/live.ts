@@ -2,7 +2,7 @@
 
 import "../library/library.css";
 import "./live.css";
-import { type Catalog, itemOf, loadCatalog } from "./items.ts";
+import { type Catalog, itemOf, loadCatalog, refreshCatalog } from "./items.ts";
 import { START, askSize, confirmDelete, confirmShrink, lostPads } from "./grid-form.ts";
 import { type Grid, type Pad, addGrid, deleteGrid, loadGrids, movePad, resized, saveGrid, withPad } from "../../core/live.ts";
 import { type Hooks, SCREENS, padGrid, paintPads } from "./pads.ts";
@@ -11,14 +11,14 @@ import { element, typing } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { readText, writeLocal } from "../../core/prefs.ts";
 import { alert } from "../../components/alert/alert.ts";
-import { confirmLeave } from "../stage/layout/save.ts";
+import { confirmLeave } from "../stage/save.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { guard } from "../../core/router.ts";
 import { head } from "./toolbar.ts";
 import { intro } from "./intro.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { onActiveScene } from "../../core/basic-scenes.ts";
+import { basicScenes, onActiveScene, onBasicScenes } from "../../core/basic-scenes.ts";
 import { onPlayerState } from "../../shell/player.ts";
 import { itemPanel } from "./panel.ts";
 import { pressPad } from "./play.ts";
@@ -228,15 +228,26 @@ class LiveView {
     );
   }
 
-  readCatalog(): void {
-    loadCatalog().then(
+  /** Read again the part of the catalog that the change `what` touched. */
+  readCatalog(what: string): void {
+    if (this.catalog === null) return;
+    refreshCatalog(this.catalog, what).then(
       (catalog) => {
-        this.catalog = catalog;
-        // A redraw in Edit mode would take the focus from the name field.
-        if (this.draft === null) this.draw();
+        this.take(catalog);
       },
       () => null,
     );
+  }
+
+  /** The player bar reads the basic scenes again: the catalog takes its list. */
+  takeBasic(): void {
+    if (this.catalog !== null) this.take({ ...this.catalog, basic: basicScenes() });
+  }
+
+  private take(catalog: Catalog): void {
+    this.catalog = catalog;
+    // A redraw in Edit mode would take the focus from the name field.
+    if (this.draft === null) this.draw();
   }
 
   /** Live mode: the key of a pad plays it. */
@@ -266,7 +277,10 @@ export function livePage(view: HTMLElement, signal: AbortSignal): void {
     listen((event) => {
       if (event.kind !== "changed") return;
       if (event.what === "live" || event.what === "all") page.readGrids();
-      if (["basic-scenes", "library", "rooms", "devices", "all"].includes(event.what)) page.readCatalog();
+      if (["library", "rooms", "devices", "all"].includes(event.what)) page.readCatalog(event.what);
+    }),
+    onBasicScenes(() => {
+      page.takeBasic();
     }),
   ];
   signal.addEventListener("abort", () => {

@@ -1,9 +1,8 @@
 // Play a pad, and tell the pad that the player holds.
 
 import { activeScene, basicScenes, clearActiveScene, pressBasicScene } from "../../core/basic-scenes.ts";
-import { type Player, pause, play, playTrack, readState, running, stop } from "../../core/library.ts";
-import { load, transport } from "../../core/stage.ts";
-import { notifyPlayer, playerState, refreshPlayer } from "../../shell/player.ts";
+import { type Player, loadScene, pause, play, playTrack, readState, running, stop } from "../../core/library.ts";
+import { notifyPlayer, playerState } from "../../shell/player.ts";
 import { type Catalog, lightName } from "./items.ts";
 import type { Pad, PadAction } from "../../core/live.ts";
 import { apply } from "../../core/control.ts";
@@ -61,9 +60,8 @@ async function pressStage(pad: Pad): Promise<void> {
   }
   clearActiveScene();
   // A scene with no track goes over a track that plays alone.
-  await load(pad.track ?? null, pad.scene ?? "", true);
-  await transport("play");
-  refreshPlayer();
+  await loadScene(pad.track ?? null, pad.scene ?? "", true);
+  notifyPlayer(await play());
 }
 
 /** As on Home: On and Off reach the lights that answered when the page loaded. */

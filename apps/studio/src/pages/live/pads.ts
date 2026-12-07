@@ -2,9 +2,7 @@
 
 import { type Catalog, itemOf } from "./items.ts";
 import type { Grid, Pad, PadKind } from "../../core/live.ts";
-import { MUSIC } from "../library/cards.ts";
-import { BULB, PAUSE, PLUS, STAGE, TRASH, icon } from "../../components/icon/icon.ts";
-import { POWER } from "../home/card.ts";
+import { BULB, MUSIC, PAUSE, PLUS, POWER, STAGE, TRASH, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { type Target, carryCell, dropZone } from "./drag.ts";
 import { keyName } from "./keys.ts";

@@ -2,8 +2,8 @@ import { type Found, type Room, labelOf } from "../../core/api.ts";
 import { familyIcon } from "../../components/family/family.ts";
 import { menu } from "../../components/menu/menu.ts";
 import { t } from "../../core/i18n.ts";
-import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { CLOSE, EDIT, TRASH, icon } from "../../components/icon/icon.ts";
+import { CLOSE, EDIT, TRASH } from "../../components/icon/icon.ts";
+import { iconButton } from "../../components/button/button.ts";
 import { element } from "../../core/dom.ts";
 
 export interface RoomActions {
@@ -14,15 +14,6 @@ export interface RoomActions {
   take: (id: string) => void;
   /** Make a chip of a light: the step gives it the drag and the pick. */
   chip: (light: Found, room: number) => HTMLElement;
-}
-
-export function iconButton(d: string, label: string): HTMLButtonElement {
-  const button = element("button", "icon-button");
-  button.type = "button";
-  button.setAttribute("aria-label", label);
-  button.append(icon(d));
-  tooltip(button, label);
-  return button;
 }
 
 export function chipFace(light: Found): HTMLElement[] {

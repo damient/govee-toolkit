@@ -1,5 +1,6 @@
 import { element } from "../../core/dom.ts";
 import { icon } from "../icon/icon.ts";
+import { tooltip } from "../tooltip/tooltip.ts";
 
 export interface ButtonSpec {
   /** The filled button of the main action. */
@@ -20,5 +21,15 @@ export function button(label: string, spec: ButtonSpec = {}): HTMLButtonElement 
   if (spec.before !== undefined) node.append(icon(spec.before));
   node.append(label);
   if (spec.after !== undefined) node.append(icon(spec.after));
+  return node;
+}
+
+/** A button that shows an icon, with `label` as its name and its tooltip. `round` gives it a border. */
+export function iconButton(d: string, label: string, spec: { round?: boolean } = {}): HTMLButtonElement {
+  const node = element("button", spec.round === true ? "icon-button round" : "icon-button");
+  node.type = "button";
+  node.setAttribute("aria-label", label);
+  node.append(icon(d));
+  tooltip(node, label);
   return node;
 }

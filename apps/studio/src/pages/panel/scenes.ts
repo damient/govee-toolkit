@@ -1,21 +1,17 @@
 import {
   type BasicScene,
   activeScene,
-  basicScenes,
   holdsTrack,
-  loadBasicScenes,
   onActiveScene,
   onBasicScenes,
   pressBasicScene,
   showsScene,
 } from "../../core/basic-scenes.ts";
-import { type StageFavorite, holdsStage, loadStageFavorites, onStageFavorites, pressStageScene, stageFavorites } from "../../core/stage-favorites.ts";
-import { MUSIC } from "../library/cards.ts";
-import { PAUSE, icon } from "../../components/icon/icon.ts";
+import { type StageFavorite, favoriteScenes, holdsStage, loadFavorites, onStageFavorites, pressStageScene, stageFavorites } from "../../core/stage-favorites.ts";
+import { MUSIC, PAUSE, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { lightFault } from "../../components/fault/fault.ts";
-import { listen } from "../../core/events.ts";
 import { notifyPlayer, onPlayerState, playerState } from "../../shell/player.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
@@ -36,11 +32,6 @@ interface Mark {
 interface Row {
   node: HTMLButtonElement;
   mark: () => Mark;
-}
-
-function load(): void {
-  loadBasicScenes().catch(() => null);
-  loadStageFavorites().catch(() => null);
 }
 
 function basicMark(scene: BasicScene): Mark {
@@ -113,7 +104,7 @@ export function panelScenes(light: (id: string) => string): PanelScenes {
     }
   };
   const draw = (): void => {
-    const basic = basicScenes().filter((scene) => scene.favorite === true);
+    const basic = favoriteScenes();
     rows = [...basic.map((scene) => basicRow(scene, light)), ...stageFavorites().map((item) => stageRow(item))];
     node.hidden = rows.length === 0;
     list.replaceChildren(...rows.map((row) => row.node));
@@ -123,9 +114,6 @@ export function panelScenes(light: (id: string) => string): PanelScenes {
   onStageFavorites(draw);
   onActiveScene(paint);
   onPlayerState(paint);
-  listen((event) => {
-    if (event.kind === "changed" && (event.what === "library" || event.what === "all")) loadStageFavorites().catch(() => null);
-  });
   draw();
-  return { node, load };
+  return { node, load: loadFavorites };
 }

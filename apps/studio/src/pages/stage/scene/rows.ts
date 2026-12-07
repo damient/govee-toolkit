@@ -1,6 +1,7 @@
 // The name cell of a row: a double click renames the row, a drag moves it up
 // or down.
 
+import { pointerDrag } from "./drag.ts";
 import type { Editor } from "./edit.ts";
 import type { Row } from "../../../core/stage.ts";
 import { element } from "../../../core/dom.ts";
@@ -59,32 +60,27 @@ function drag(cell: HTMLElement, editor: Editor, row: Row): void {
     const lanes = cell.closest(".tl-content");
     if (!lanes) return;
     const cells = [...lanes.querySelectorAll<HTMLElement>(".tl-label[data-row]")];
-    const start = event.clientY;
-    let moved = false;
     let drop: ReturnType<typeof dropAt> | null = null;
     const clear = (): void => {
       for (const c of cells) c.parentElement?.classList.remove("tl-drop-before", "tl-drop-after");
     };
-    cell.setPointerCapture(event.pointerId);
-    const onMove = (next: PointerEvent): void => {
-      if (!moved && Math.abs(next.clientY - start) < DRAG_PX) return;
-      moved = true;
-      document.body.classList.add("tl-row-dragging");
-      clear();
-      drop = dropAt(cells, next.clientY);
-      drop.mark?.parentElement?.classList.add(drop.after ? "tl-drop-after" : "tl-drop-before");
-    };
-    const end = (): void => {
-      cell.removeEventListener("pointermove", onMove);
-      cell.removeEventListener("pointerup", end);
-      cell.removeEventListener("pointercancel", end);
-      document.body.classList.remove("tl-row-dragging");
-      clear();
-      if (moved && drop) move(editor, row.id, drop.index);
-    };
-    cell.addEventListener("pointermove", onMove);
-    cell.addEventListener("pointerup", end);
-    cell.addEventListener("pointercancel", end);
+    pointerDrag(cell, event, {
+      threshold: DRAG_PX,
+      axis: "y",
+      begin: () => {
+        document.body.classList.add("tl-row-dragging");
+      },
+      move: (next) => {
+        clear();
+        drop = dropAt(cells, next.clientY);
+        drop.mark?.parentElement?.classList.add(drop.after ? "tl-drop-after" : "tl-drop-before");
+      },
+      end: (moved) => {
+        document.body.classList.remove("tl-row-dragging");
+        clear();
+        if (moved && drop) move(editor, row.id, drop.index);
+      },
+    });
   });
 }
 

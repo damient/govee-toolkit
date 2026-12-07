@@ -1,13 +1,14 @@
 // The edits of the cues: add, delete, copy, cut, paste and duplicate. Each
 // row is one light of the room, and two cues of a light never share a time.
 
+import { clamp } from "../../../core/math.ts";
 import type { Cue } from "../../../core/stage.ts";
 import { prune } from "./cue-lights.ts";
 import type { Editor } from "./edit.ts";
 import { round } from "./fit.ts";
 
 /** The shortest time between two cues of one light, in seconds. */
-export const GAP_S = 0.1;
+const GAP_S = 0.1;
 /** A duplicate goes this many seconds after its source. */
 const NEXT_S = 1;
 
@@ -15,7 +16,7 @@ const NEXT_S = 1;
 let board: Cue | null = null;
 
 /** No other cue of `row` is nearer to `at` than `GAP_S`. */
-export function free(editor: Editor, row: string, at: number, skip?: Cue): boolean {
+function free(editor: Editor, row: string, at: number, skip?: Cue): boolean {
   return editor.cueList().every((other) => other === skip || other.row !== row || Math.abs(other.at - at) >= GAP_S - 1e-6);
 }
 
@@ -33,7 +34,7 @@ export function bounds(editor: Editor, cue: Cue): [number, number] {
 
 /** A cue at `at` on the row of a light. A new cue turns the light on, since a cue must set one value at least. */
 export function addCue(editor: Editor, row: string, at: number, source?: Cue): void {
-  const time = round(Math.max(0, Math.min(editor.duration, at)));
+  const time = round(clamp(at, [0, editor.duration]));
   if (!free(editor, row, time)) return;
   const cue: Cue = source ? structuredClone(source) : { id: "", row, at: 0, set: { power: true } };
   Object.assign(cue, { id: editor.newId(), row, at: time, only: [row] });
@@ -84,11 +85,16 @@ export function cutCue(editor: Editor): void {
   removeCue(editor);
 }
 
+/** The row of a paste: the row of the selection, else the row of the copy while it exists, else the first row. */
+export function pasteRow(editor: Editor, selected: string | undefined, copied: string): string | undefined {
+  const rows = editor.rows();
+  return selected ?? (rows.some((r) => r.id === copied) ? copied : rows[0]?.id);
+}
+
 /** Paste at `at`, on the row of the selected cue, else on the row of the copy. */
 export function pasteCue(editor: Editor, at: number): void {
   if (!board) return;
-  const rows = editor.rows();
-  const row = editor.cue()?.row ?? (rows.some((r) => r.id === board?.row) ? board.row : rows[0]?.id);
+  const row = pasteRow(editor, editor.cue()?.row, board.row);
   if (row !== undefined) addCue(editor, row, at, board);
 }
 

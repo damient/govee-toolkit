@@ -9,7 +9,6 @@ export const MIN_S = 0.1;
 /** Two edges closer than this touch: a drag of one moves the other. */
 const TOUCH_S = 0.005;
 
-export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 export const round = (v: number): number => Math.round(v * 100) / 100;
 
 /** The clip of the row of `layer` that ends where `layer` starts (`in`), or that starts where it ends (`out`). */

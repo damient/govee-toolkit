@@ -1,13 +1,11 @@
 import { ask } from "../../../components/modal/modal.ts";
 import { element } from "../../../core/dom.ts";
-import { t } from "../../../core/i18n.ts";
+import { freeName, t } from "../../../core/i18n.ts";
 import { NAME_MAX, presets } from "../../../core/presets.ts";
 
 export function defaultName(): string {
-  const taken = new Set(presets().map((preset) => preset.name));
-  let n = presets().length + 1;
-  while (taken.has(t("panel.preset.default", { n: String(n) }))) n += 1;
-  return t("panel.preset.default", { n: String(n) });
+  const all = presets();
+  return freeName("panel.preset.default", all.map((preset) => preset.name), all.length + 1);
 }
 
 /** Enter calls `enter`. */

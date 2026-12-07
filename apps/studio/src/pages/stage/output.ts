@@ -1,9 +1,10 @@
 // The Lights switch of the player: off keeps the preview and sends nothing to the lights.
 
 import { BULB, BULB_OFF, icon } from "../../components/icon/icon.ts";
-import { type PlayerState, output } from "../../core/stage.ts";
+import type { Player } from "../../core/library.ts";
+import { output } from "../../core/stage.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { iconButton } from "../setup/room.ts";
+import { iconButton } from "../../components/button/button.ts";
 import { t } from "../../core/i18n.ts";
 
 let lights = true;
@@ -14,7 +15,7 @@ const changed = (): void => {
 };
 
 /** Take the switch of a player state. */
-export function follow(state: PlayerState): void {
+export function follow(state: Player): void {
   if (state.lights === lights) return;
   lights = state.lights;
   changed();

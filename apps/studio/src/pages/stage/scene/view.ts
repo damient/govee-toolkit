@@ -1,15 +1,15 @@
 // The iso view of the room, lit by the preview frames of the player.
 
+import { clamp } from "../../../core/math.ts";
 import type { Frame, Pixel } from "../../../core/stage.ts";
 import { install } from "../layout/input.ts";
 import { isoCanvas } from "../layout/canvas.ts";
 import { project, rotate } from "../layout/iso.ts";
 import { drawBulb } from "../layout/lights.ts";
 import { on, state } from "../layout/model.ts";
-import { ROOM, litFace, paintRoomLight, paintTop, setSources } from "./light.ts";
+import { DARK, ROOM, litFace, paintRoomLight, paintTop, setSources } from "./light.ts";
 
 /** A pixel below this level shows as off. */
-const DARK = 6;
 
 export interface Lit {
   frame: (frame: Frame) => void;
@@ -22,7 +22,7 @@ export interface Lit {
 /** The outline of a dark pixel, so that a light that is off still shows. */
 const OUTLINE = "rgba(150, 150, 165, 0.6)";
 
-const radius = (): number => Math.max(3, Math.min(10, state.view.scale * 0.03));
+const radius = (): number => clamp(state.view.scale * 0.03, [3, 10]);
 
 /** The body of a light, as a diffuser that is off. */
 const BODY = "rgba(236, 236, 242, 0.92)";

@@ -7,8 +7,8 @@ import {
   setFavorite,
   updateBasicScene,
 } from "../../core/basic-scenes.ts";
-import { EDIT, PAUSE, STAR, icon } from "../../components/icon/icon.ts";
-import { type Context, MUSIC, actions, card, deleteItem, nameEnd, starButton } from "./cards.ts";
+import { EDIT, MUSIC, PAUSE, STAR, icon } from "../../components/icon/icon.ts";
+import { type Context, actions, card, deleteItem, nameEnd, starButton } from "./cards.ts";
 import { type Player, running } from "../../core/library.ts";
 import { askScene } from "../home/scene-form.ts";
 import { sceneArt } from "../../components/scene-art/scene-art.ts";

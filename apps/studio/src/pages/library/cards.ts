@@ -1,12 +1,12 @@
 import {
-  type EffectModule,
+  type Module,
   type Track,
   deleteEffect,
   deleteTrack,
   effectFile,
   type Player,
 } from "../../core/library.ts";
-import { STAR, TRASH, icon, PLAY } from "../../components/icon/icon.ts";
+import { MUSIC, PLAY, STAR, TRASH, icon } from "../../components/icon/icon.ts";
 import { type MenuItem, menu } from "../../components/menu/menu.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
@@ -19,8 +19,7 @@ import { snapshot } from "../home/panel/presets.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { markTrack, pressTrack } from "./active.ts";
 
-export const MUSIC = "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z";
-export const MODULE = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";
+const MODULE = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";
 const EXPORT = "M12 4v12M7 11l5 5 5-5M5 20h14";
 
 /** What a card needs from the page. */
@@ -225,14 +224,14 @@ export function trackCard(track: Track, context: Context): HTMLLIElement {
   return node;
 }
 
-function download(module: EffectModule): void {
+function download(module: Module): void {
   const link = document.createElement("a");
   link.href = effectFile(module.id);
   link.download = `${module.id}.luau`;
   link.click();
 }
 
-export function effectCard(module: EffectModule, context: Context): HTMLLIElement {
+export function effectCard(module: Module, context: Context): HTMLLIElement {
   const meta = module.error === null ? "" : t("library.broken");
   const save: MenuItem = { text: t("library.export"), icon: EXPORT, run: () => { download(module); } };
   const remove = deleteItem(module.name, "library.delete.effect", () => deleteEffect(module.id), context);

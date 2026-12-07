@@ -1,4 +1,4 @@
-import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Cue, Scene, Section, Music, PlayerState, Fixture } from "./stage-types.ts";
+import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Cue, Scene, Section, Music, Fixture } from "./stage-types.ts";
 import { Failure } from "./http.ts";
 
 export type * from "./stage-types.ts";
@@ -8,7 +8,7 @@ type Bag = Record<string, unknown>;
 const isBag = (value: unknown): value is Bag => typeof value === "object" && value !== null && !Array.isArray(value);
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const isString = (value: unknown): value is string => typeof value === "string";
-export const isVec3 = (value: unknown): value is Vec3 =>
+const isVec3 = (value: unknown): value is Vec3 =>
   Array.isArray(value) && value.length === 3 && value.every((item) => isNumber(item));
 const numbers = (value: unknown): number[] => (Array.isArray(value) ? value.filter((item) => isNumber(item)) : []);
 const list = (value: unknown, key: string): unknown[] => {
@@ -64,6 +64,8 @@ export function readPixels(body: unknown): Pixel[] {
   return out;
 }
 
+const errorOf = (value: Record<string, unknown>): string | null => (isString(value.error) ? value.error : null);
+
 function param(value: unknown): Param | null {
   if (!isBag(value) || !isString(value.key) || !isString(value.type)) return null;
   const out: Param = { key: value.key, type: value.type, default: value.default };
@@ -85,20 +87,28 @@ function module(value: unknown): Module | null {
   if (!isBag(value) || !isString(value.id)) return null;
   const manifest = isBag(value.manifest) ? value.manifest : value;
   const effects = Array.isArray(manifest.effects) ? manifest.effects.map((item) => effect(item)).filter((item) => item !== null) : [];
-  return { id: value.id, name: isString(manifest.name) ? manifest.name : value.id, effects };
+  return {
+    id: value.id,
+    name: isString(manifest.name) ? manifest.name : value.id,
+    version: isString(manifest.version) ? manifest.version : "",
+    effects,
+    error: errorOf(value),
+  };
 }
 
 function sceneRef(value: unknown): SceneRef | null {
   if (!isBag(value) || !isString(value.id)) return null;
   const room = isString(value.room) ? value.room : "";
   const name = isString(value.name) ? value.name : value.id;
-  return { id: value.id, name, room, mode: value.mode === "cues" ? "cues" : "stream", favorite: value.favorite === true };
+  return { id: value.id, name, room, mode: value.mode === "cues" ? "cues" : "stream", favorite: value.favorite === true, error: errorOf(value) };
 }
 
+/** A scene that the server cannot read has no duration: it stays in the list, so that the user can delete it. */
 function freeScene(value: unknown): FreeSceneRef | null {
   const ref = sceneRef(value);
-  if (ref === null || !isBag(value) || !isNumber(value.duration)) return null;
-  return { ...ref, duration: value.duration };
+  if (ref === null || !isBag(value)) return null;
+  if (isNumber(value.duration)) return { ...ref, duration: value.duration };
+  return ref.error === null ? null : { ...ref, duration: 0 };
 }
 
 function trackOf(value: unknown): Track | null {
@@ -109,6 +119,7 @@ function trackOf(value: unknown): Track | null {
     title: isString(value.title) ? value.title : value.id,
     duration: isNumber(value.duration) ? value.duration : 0,
     scenes,
+    error: errorOf(value),
   };
 }
 
@@ -118,6 +129,12 @@ export function readLibrary(body: unknown): Library {
   const scenes = Array.isArray(body.scenes) ? body.scenes.map((item) => freeScene(item)).filter((item) => item !== null) : [];
   const effects = Array.isArray(body.effects) ? body.effects.map((item) => module(item)).filter((item) => item !== null) : [];
   return { tracks, scenes, effects };
+}
+
+/** The effect of `ref` (`<module id>/<effect id>`), or `undefined` when `library` does not hold it. */
+export function effectOf(library: Library | null, ref: string): Effect | undefined {
+  const [from, id] = ref.split("/");
+  return library?.effects.find((m) => m.id === from)?.effects.find((e) => e.id === id);
 }
 
 export function readMusic(body: unknown): Music {
@@ -164,18 +181,6 @@ export function readScene(body: unknown): Scene {
 export function wireScene(scene: Scene): Record<string, unknown> {
   const { layers, cues, ...rest } = scene;
   return scene.mode === "cues" ? { ...rest, cues: cues ?? [] } : { ...rest, layers };
-}
-
-export function readPlayer(value: unknown): PlayerState | null {
-  if (!isBag(value) || !isString(value.state)) return null;
-  return {
-    state: value.state,
-    t: isNumber(value.t) ? value.t : 0,
-    track: isString(value.track) ? value.track : null,
-    scene: isString(value.scene) ? value.scene : null,
-    faults: Array.isArray(value.faults) ? value.faults : [],
-    lights: !(isBag(value.output) && value.output.lights === false),
-  };
 }
 
 export function readFixtures(body: unknown): Fixture[] {

@@ -16,8 +16,12 @@ export interface Data extends IndexData {
 }
 
 async function read(): Promise<Data> {
-  const [list, all, saved] = await Promise.all([rooms(), fixtures(), stages()]);
-  const shelf = await library().catch((failure: unknown) => ({ failure }));
+  const [list, all, saved, shelf] = await Promise.all([
+    rooms(),
+    fixtures(),
+    stages(),
+    library().catch((failure: unknown) => ({ failure })),
+  ]);
   return { rooms: list, fixtures: all, stages: new Map(saved.map((s) => [s.room, s])), library: shelf };
 }
 

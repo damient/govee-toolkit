@@ -1,3 +1,4 @@
+import { historyKey } from "../save.ts";
 import { type Tool, changed, checkpoint, newId, object, redo, remove, round, select, state, undo } from "./model.ts";
 
 export function tool(name: Tool, placing: string | null = null): void {
@@ -31,11 +32,8 @@ export interface ViewActions {
 
 /** Undo, redo and duplicate, with Cmd or Ctrl. */
 function command(event: KeyboardEvent, key: string): void {
-  if (key === "z" && event.shiftKey) redo();
-  else if (key === "z") undo();
-  else if (key === "y") redo();
-  else if (key === "d") duplicate();
-  else return;
+  if (historyKey(event, undo, redo) || key !== "d") return;
+  duplicate();
   event.preventDefault();
 }
 

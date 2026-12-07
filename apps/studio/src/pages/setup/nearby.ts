@@ -7,8 +7,8 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { familyIcon } from "../../components/family/family.ts";
 import { help } from "../../components/help/help.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { CHECK, REFRESH, SEARCH, WIFI, icon } from "../../components/icon/icon.ts";
-import { iconButton } from "./room.ts";
+import { REFRESH, SEARCH, WIFI, icon } from "../../components/icon/icon.ts";
+import { identifyButton } from "./light.ts";
 import { element } from "../../core/dom.ts";
 
 type Scan = { kind: "scanning" } | { kind: "found"; list: Light[] } | { kind: "failed"; failure: unknown };
@@ -28,30 +28,6 @@ function outcome(result: Provisioned): { text: string; done: boolean } {
   return { text: t("nearby.unreached"), done: false };
 }
 
-function identifyButton(found: Light): HTMLButtonElement {
-  const node = iconButton(SEARCH, t("light.identify"));
-  node.classList.add("light-find");
-  node.addEventListener("click", () => {
-    node.disabled = true;
-    node.replaceChildren(loading({ size: "s" }));
-    identifyNearby(found.endpoint).then(
-      () => {
-        node.replaceChildren(icon(CHECK));
-        setTimeout(() => {
-          node.disabled = false;
-          node.replaceChildren(icon(SEARCH));
-        }, 1500);
-      },
-      (failure: unknown) => {
-        node.disabled = false;
-        node.replaceChildren(icon(SEARCH));
-        faultToast(failure, found.sku);
-      },
-    );
-  });
-  return node;
-}
-
 function lightCard(found: Light, joined: () => void): HTMLElement {
   const card = element("article", "light-card nearby-card");
   const top = element("div", "light-top");
@@ -60,7 +36,7 @@ function lightCard(found: Light, joined: () => void): HTMLElement {
   const name = element("div", "nearby-name");
   name.append(element("span", "light-sku", found.sku), help(found.advertised, "i"));
   top.append(shape, name);
-  if (found.identify) top.append(identifyButton(found));
+  if (found.identify) top.append(identifyButton(() => identifyNearby(found.endpoint), found.sku, () => [icon(SEARCH)]));
   const state = element("p", "nearby-state");
   const connect = button(t("nearby.connect"), { small: true, before: WIFI });
   let retype = false;
