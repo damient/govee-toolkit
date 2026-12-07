@@ -10,7 +10,15 @@
         <a class="btn ghost" href="{{base}}docs/start/">{{t:pstudio.prepare}}</a>
       </div>
     </div>
-    <video class="shot" src="{{base}}assets/img/studio.webm" poster="{{base}}assets/img/studio-home.jpg" width="1440" height="900" muted playsinline preload="none" data-autoplay aria-hidden="true"></video>
+    <div class="shots" data-gallery>
+      <a class="shot-open" href="{{base}}assets/img/studio-home.jpg" data-shot><img class="shot" src="{{base}}assets/img/studio-home.jpg" width="1440" height="900" alt="{{t:pstudio.shot_home}}"></a>
+      <ul class="shot-thumbs">
+        <li><a href="{{base}}assets/img/studio-panel.jpg" data-shot><img src="{{base}}assets/img/studio-panel-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_panel}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_panel}}</span></a></li>
+        <li><a href="{{base}}assets/img/studio-library.jpg" data-shot><img src="{{base}}assets/img/studio-library-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_library}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_library}}</span></a></li>
+        <li><a href="{{base}}assets/img/studio-live.jpg" data-shot><img src="{{base}}assets/img/studio-live-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_live}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_live}}</span></a></li>
+        <li><a href="{{base}}assets/img/studio-stage.jpg" data-shot><img src="{{base}}assets/img/studio-stage-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_stage}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_stage}}</span></a></li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -19,48 +27,28 @@
     <h2 class="big">{{t:pstudio.today}}</h2>
     <div class="cards three" data-halo>
       <div class="card">
-        <div class="card-head"><span class="card-chip">{{card_icon.find}}</span><h3>{{t:pstudio.find_title}}</h3></div>
-        <p>{{t:pstudio.find_text}}</p>
+        <div class="card-head"><span class="card-chip">{{card_icon.color}}</span><h3>{{t:pstudio.control_title}}</h3></div>
+        <p>{{t:pstudio.control_text}}</p>
       </div>
       <div class="card">
-        <div class="card-head"><span class="card-chip">{{card_icon.rooms}}</span><h3>{{t:pstudio.rooms_title}}</h3></div>
-        <p>{{t:pstudio.rooms_text}}</p>
+        <div class="card-head"><span class="card-chip">{{card_icon.sparkles}}</span><h3>{{t:pstudio.scenes_title}}</h3></div>
+        <p>{{t:pstudio.scenes_text}}</p>
       </div>
       <div class="card">
-        <div class="card-head"><span class="card-chip">{{card_icon.color}}</span><h3>{{t:pstudio.color_title}}</h3></div>
-        <p>{{t:pstudio.color_text}}</p>
+        <div class="card-head"><span class="card-chip">{{card_icon.library}}</span><h3>{{t:pstudio.library_title}}</h3></div>
+        <p>{{t:pstudio.library_text}}</p>
       </div>
       <div class="card">
-        <div class="card-head"><span class="card-chip">{{card_icon.brush}}</span><h3>{{t:pstudio.segments_title}}</h3></div>
-        <p>{{t:pstudio.segments_text}}</p>
+        <div class="card-head"><span class="card-chip">{{card_icon.pads}}</span><h3>{{t:pstudio.live_title}}</h3></div>
+        <p>{{t:pstudio.live_text}}</p>
       </div>
       <div class="card">
-        <div class="card-head"><span class="card-chip">{{card_icon.presets}}</span><h3>{{t:pstudio.presets_title}}</h3></div>
-        <p>{{t:pstudio.presets_text}}</p>
+        <div class="card-head"><span class="card-chip">{{card_icon.timeline}}</span><h3>{{t:pstudio.stage_title}}</h3></div>
+        <p>{{t:pstudio.stage_text}}</p>
       </div>
       <div class="card">
         <div class="card-head"><span class="card-chip">{{card_icon.phone}}</span><h3>{{t:pstudio.phone_title}}</h3></div>
         <p>{{t:pstudio.phone_text}}</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="slab">
-  <div class="shell">
-    <h2 class="big">{{t:pstudio.soon}}</h2>
-    <div class="cards three soon" data-halo>
-      <div class="card">
-        <h3>{{t:pstudio.library_title}}</h3>
-        <p>{{t:pstudio.library_text}}</p>
-      </div>
-      <div class="card">
-        <h3>{{t:pstudio.live_title}}</h3>
-        <p>{{t:pstudio.live_text}}</p>
-      </div>
-      <div class="card">
-        <h3>{{t:pstudio.stage_title}}</h3>
-        <p>{{t:pstudio.stage_text}}</p>
       </div>
     </div>
   </div>

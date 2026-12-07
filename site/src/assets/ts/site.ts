@@ -1,6 +1,5 @@
 // Progressive enhancement only: every page works with this file blocked.
 
-import { autoplay } from "./autoplay.ts";
 import { cardsFilter, skuCopy } from "./cards.ts";
 import { choices } from "./choices.ts";
 import { copy } from "./copy.ts";
@@ -8,6 +7,7 @@ import { desk } from "./desk.ts";
 import { personalities } from "./dmx.ts";
 import { glow, halo } from "./halo.ts";
 import { dots } from "./dots.ts";
+import { gallery } from "./gallery.ts";
 import { platforms } from "./platforms.ts";
 import { docSelect, langMenu, menu } from "./menu.ts";
 import { spy } from "./spy.ts";
@@ -39,6 +39,6 @@ wire("[data-get]", HTMLElement, platforms);
 wire("[data-halo]", HTMLElement, halo);
 wire(".btn", HTMLElement, glow);
 wire("[data-video]", HTMLAnchorElement, video);
-wire("video[data-autoplay]", HTMLVideoElement, autoplay);
+wire("[data-gallery]", HTMLElement, gallery);
 tabs();
 choices();

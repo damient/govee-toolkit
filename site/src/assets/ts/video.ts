@@ -1,10 +1,10 @@
 // The player loads on the first click only. Before that the page shows the
 // thumbnail, and no request goes to the video host.
 
+import { lightbox } from "./lightbox.ts";
 import { say } from "./strings.ts";
 
 const LIGHTBOX = "(min-width: 768px)";
-const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
 function player(id: string): HTMLIFrameElement {
   const frame = document.createElement("iframe");
@@ -14,37 +14,6 @@ function player(id: string): HTMLIFrameElement {
   frame.referrerPolicy = "strict-origin-when-cross-origin";
   frame.allowFullscreen = true;
   return frame;
-}
-
-// The player leaves the page on close, so the video stops.
-function lightbox(id: string): void {
-  const dialog = document.createElement("dialog");
-  dialog.className = "lightbox";
-  dialog.setAttribute("aria-label", say("video"));
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "lightbox-close";
-  close.setAttribute("aria-label", say("video_close"));
-  close.innerHTML = CLOSE_ICON;
-  const box = document.createElement("div");
-  box.className = "lightbox-frame";
-  box.append(player(id));
-  dialog.append(close, box);
-  const shut = () => {
-    dialog.close();
-    dialog.remove();
-  };
-  close.addEventListener("click", shut);
-  // A click on the backdrop lands on the dialog itself.
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) shut();
-  });
-  // Escape closes the dialog without a click.
-  dialog.addEventListener("close", () => {
-    dialog.remove();
-  });
-  document.body.append(dialog);
-  dialog.showModal();
 }
 
 function inline(link: HTMLAnchorElement, id: string): void {
@@ -61,7 +30,7 @@ export function video(link: HTMLAnchorElement): void {
   if (id === undefined || id === "") return;
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    if (matchMedia(LIGHTBOX).matches) lightbox(id);
+    if (matchMedia(LIGHTBOX).matches) lightbox(say("video"), say("video_close"), player(id));
     else inline(link, id);
   });
 }
