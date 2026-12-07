@@ -285,4 +285,9 @@ verified:
     either, with and without `write: true` in `data`. The unit ignores
     `ptReal` over lan, whatever the frame.
 
-    TODO: `scene_rgbic` (type 2) over ble, not exercised.
+    The scene library of the model holds no type 2 scene (63 scenes on
+    2026-12-07: 59 of type 1, 4 of type 0), so `govee scene` never picks
+    `scene_rgbic`. `scene_rgbic` was exercised over ble on one unit, through
+    `govee send` (2026-12-07), with the type 2 scene Work of the H61A0 library
+    (code 2014). The bulb left the red that it showed, judged by eye. Nobody
+    compared the render with the H61A0.
