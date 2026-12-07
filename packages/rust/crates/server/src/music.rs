@@ -1,6 +1,3 @@
-//! `features.music` of a light: the effects that its `music` and
-//! `music_transfer` entries play, and the controls of each.
-
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
@@ -14,20 +11,17 @@ use crate::studio::Hex;
 /// Above this count of identifiers with no table, the light lists no effect.
 const MAX_UNNAMED: i64 = 64;
 
-/// The control of `devices/music/controls.yaml` that labels the `soft` field
-/// of the single frame.
+/// The control of `devices/music/controls.yaml` that labels `soft`.
 const STYLE: &str = "style";
 
 fn library() -> &'static Music {
     static LIBRARY: OnceLock<Music> = OnceLock::new();
-    // `cargo test` reads the embedded files, so the default is never taken.
+    // `cargo test` reads the embedded files: the default never applies.
     LIBRARY.get_or_init(|| Music::embedded().unwrap_or_default())
 }
 
-/// `null` without a `music` entry. Each effect carries its code, the id of
-/// the library or `null`, its names by language, and its `controls`. A model
-/// that no table names gets one effect per identifier of the range, with no
-/// id.
+/// `null` without a `music` entry. A model that no table names gets one
+/// effect per identifier of the range, with no id.
 pub(crate) fn features(supported: &Supported, sku: &str) -> Value {
     let Some(music) = supported.music else {
         return Value::Null;
@@ -73,9 +67,6 @@ fn effects(music: MusicSupport, transfer: Option<MusicTransferSupport>, sku: &st
     }
 }
 
-/// `None` for an effect that the light cannot play: a transfer with no
-/// `music_transfer` entry, no LED count or a code out of range, or a frame
-/// effect out of the range of the `music` entry.
 fn controls(
     music: MusicSupport,
     transfer: Option<MusicTransferSupport>,
@@ -91,8 +82,7 @@ fn controls(
     }
 }
 
-/// What the light takes, where the library does not say what the phone
-/// controller offers: the color where the entry takes one, and no `soft`.
+/// Without `offered`: the color where the entry takes one, and no `soft`.
 fn frame(music: MusicSupport, offered: Option<FrameControls>) -> Value {
     let offered = offered.unwrap_or(FrameControls {
         soft: false,
@@ -131,24 +121,21 @@ fn param_json(param: &Resolved, control: &Control) -> Value {
     })
 }
 
-/// The `music` field of `POST /api/apply`.
+/// `color` and `soft` serve a frame effect, `colors` and `params` a transfer.
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct MusicChange {
     /// A `code` of `features.music.effects`.
     pub(crate) effect: i64,
-    /// In the bounds of `features.music.sensitivity`.
     pub(crate) sensitivity: Option<i64>,
-    /// `None` leaves the colors to the light. A frame effect only.
+    /// `None` leaves the colors to the light.
     pub(crate) color: Option<Hex>,
-    /// In fades rather than on the beat. A frame effect only.
     #[serde(default)]
     pub(crate) soft: Option<bool>,
-    /// The color list of a transfer effect. Missing sends the default list.
+    /// `None` sends the default list.
     #[serde(default)]
     pub(crate) colors: Option<Vec<Hex>>,
-    /// By `control` of the params of a transfer effect. A color is packed as
-    /// `0xRRGGBB`.
+    /// By `control`. A color is packed as `0xRRGGBB`.
     #[serde(default)]
     pub(crate) params: Option<BTreeMap<String, i64>>,
 }

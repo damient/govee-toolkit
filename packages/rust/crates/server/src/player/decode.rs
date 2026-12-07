@@ -1,5 +1,4 @@
-//! Decodes a track to samples with `symphonia`, through `rodio`: mp3, wav,
-//! flac, ogg and m4a.
+//! Decodes a track with `rodio`: mp3, wav, flac, ogg and m4a.
 
 use std::fs::File;
 use std::path::Path;
@@ -13,8 +12,6 @@ fn fail(e: &dyn std::fmt::Display) -> String {
     format!("the audio does not decode: {e}")
 }
 
-/// A format that the extension does not name gets the probe of every
-/// decoder.
 fn decoder(path: &Path) -> Result<Decoder<std::io::BufReader<File>>, String> {
     let file = File::open(path).map_err(|e| fail(&e))?;
     let length = file.metadata().map_err(|e| fail(&e))?.len();
@@ -58,7 +55,6 @@ mod tests {
 
     use super::*;
 
-    /// A WAV file of 16-bit samples.
     fn wav(channels: u16, rate: u32, samples: &[i16]) -> Vec<u8> {
         let data = u32::try_from(samples.len() * 2).unwrap();
         let mut out = Vec::new();

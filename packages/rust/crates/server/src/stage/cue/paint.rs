@@ -5,18 +5,16 @@ use govee_toolkit::codec::white;
 use super::LightState;
 use crate::change::Zones;
 
-/// A look that the preview cannot know: no cue set it yet, or a scene of
-/// the device, which the firmware animates.
+/// No cue set the look yet, or the firmware animates it (a scene of the
+/// device).
 const GREY: [u8; 3] = [96, 96, 96];
 
-/// The zone of pixel `p` among `pixels`, when the light has `zones` zones.
 fn zone(p: usize, pixels: usize, zones: usize) -> usize {
     p * zones / pixels.max(1)
 }
 
-/// The colors of the `pixels` pixels of a light in `state`. `segments` is
-/// the zone count of its `segment` entry, if known: without it, one zone
-/// per pixel.
+/// `segments` is the zone count of the `segment` entry of the light. Without
+/// it, each pixel is one zone.
 #[must_use]
 pub(crate) fn paint(state: &LightState, pixels: usize, segments: Option<usize>) -> Vec<[u8; 3]> {
     if state.power == Some(false) {

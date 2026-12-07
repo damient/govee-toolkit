@@ -6,7 +6,6 @@ import { PAUSE, icon } from "../../components/icon/icon.ts";
 /** The active basic scene plays this track: its card is the active one, not the card of the track. */
 const claimed = (track: string): boolean => basicScenes().find((scene) => scene.id === activeScene())?.track === track;
 
-/** The player holds `track` alone, for the card of the track. */
 function holds(player: Player | null, track: string): player is Player {
   return running(player) && player.track === track && player.scene === null && !claimed(track);
 }
@@ -38,7 +37,6 @@ const paintAll = (): void => {
 onActiveScene(paintAll);
 onPlayerState(paintAll);
 
-/** Mark the card of `track` while the player holds it alone. Its Pause icon goes before the Play icon. */
 export function markTrack(node: HTMLElement, track: string): void {
   node.dataset["libraryTrack"] = track;
   const mark = icon(PAUSE);
@@ -47,14 +45,13 @@ export function markTrack(node: HTMLElement, track: string): void {
   paintTrack(node);
 }
 
-/** Mark the card of a Stage scene while the player holds it. `track` is `null` for a scene with no track. */
 export function markStageScene(node: HTMLElement, track: string | null, scene: string): void {
   node.dataset["stageTrack"] = track ?? "";
   node.dataset["stageScene"] = scene;
   paintScene(node);
 }
 
-/** Play `track` alone. When the player holds it, pause the track that plays or resume the track that waits. */
+/** When the player holds `track`, pause the track that plays or resume the track that waits. */
 export async function pressTrack(track: string): Promise<Player> {
   const now = await readState();
   if (holds(now, track)) {

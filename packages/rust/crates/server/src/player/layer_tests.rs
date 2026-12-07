@@ -1,5 +1,3 @@
-//! A track alone under a scene with no track: `load` with `mix`, and `lift`.
-
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use std::path::Path;
@@ -10,7 +8,6 @@ use serde_json::{Value, json};
 
 use super::tests::{call, count, setup};
 
-/// Writes the scene `glow`, with no track.
 fn glow(dir: &Path) {
     let scenes = dir.join("Govee Studio/scenes");
     std::fs::create_dir_all(&scenes).unwrap();

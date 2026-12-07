@@ -1,5 +1,4 @@
-//! The effect host: the manifest check, the faults, the host imports, and
-//! the life of the effects through a live edit and a seek.
+//! The effect host.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
@@ -145,8 +144,7 @@ fn host_imports_reach_the_music() {
     s.master.get_or_insert_default().attack = 0.0;
     s.lights.clear();
     let mut engine = common::engine_with(s);
-    // 3 kicks: the effect paints red 0.3, the gain 0.9 makes it 0.27, and
-    // round(255 * 0.27^(1 / 1.3)) = 93.
+    // Red 0.3 at the gain 0.9 is 0.27, and round(255 * 0.27^(1 / 1.3)) = 93.
     let out = engine.render(1.0);
     assert_eq!(&out.rgb()[..3], [93, 0, 0]);
 }

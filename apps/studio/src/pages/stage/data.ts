@@ -1,5 +1,3 @@
-// What both pages of one stage read, and the parts of their titles.
-
 import { type Fixture, type Stage, fixtures, library, stages } from "../../core/stage.ts";
 import { type Room, rooms } from "../../core/api.ts";
 import { alert } from "../../components/alert/alert.ts";
@@ -30,14 +28,12 @@ export const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
 
 export const stageOf = (data: Data, room: string): Stage => data.stages.get(room) ?? { room, size: [4, 3.5, 2.5], objects: [], lights: [] };
 
-/** The notice of a Studio with no room. */
 function empty(root: HTMLElement): void {
   const setup = element("a", "button primary", t("stage.rooms.setup"));
   setup.href = "/setup/rooms";
   root.replaceChildren(notice({ icon: ROOMS_ICON, title: t("stage.rooms.none"), body: t("stage.rooms.body"), actions: [setup], level: "h1" }));
 }
 
-/** Read the data, and call `show` unless the server has no room. */
 export function boot(view: HTMLElement, signal: AbortSignal, show: (root: HTMLElement, data: Data) => void): void {
   view.classList.add("stage-view");
   const root = element("div", "stage");

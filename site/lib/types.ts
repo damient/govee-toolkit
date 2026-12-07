@@ -60,7 +60,6 @@ export interface Image {
   og?: { src: string; width: number; height: number };
 }
 
-/** The segment counts and the white range are the fields a model page shows. */
 export interface Capability {
   count?: number;
   native_pixels?: number;

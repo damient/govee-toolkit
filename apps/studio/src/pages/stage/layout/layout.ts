@@ -63,7 +63,6 @@ function bar(rotate: (step: number) => void, fit: () => void): HTMLElement {
 }
 
 export interface Layout {
-  /** The tools and the view buttons, for the title row. */
   toolbar: HTMLElement;
   save: HTMLButtonElement;
 }

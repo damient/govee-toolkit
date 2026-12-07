@@ -1,15 +1,9 @@
-// "What you can do with it": the capabilities of the device file, in four
-// groups. A group shows where the device file declares one of its parts. Each
-// card draws its effect in CSS: the zone card takes the grid or the zone count
-// of the model.
-
 import { MODES } from "../config.ts";
 import { escapeHtml } from "../html.ts";
 import type { T } from "../locales.ts";
 import type { Device } from "../types.ts";
 
-// The effect draws a sample of the zones, not each one: a grid draws at most
-// this many columns and rows, and a strip at most this many cells.
+// The effect draws a sample of the zones, at most this many cells.
 const GRID_COLS = 10;
 const GRID_ROWS = 5;
 const STRIP_MAX = 12;
@@ -48,7 +42,6 @@ function basics(d: Device, t: T): Card | null {
   const dim = "brightness" in caps;
   if (!power && !dim) return null;
   const text = t(power && dim ? "model.cap_basics" : power ? "model.cap_power" : "model.cap_brightness");
-  // With brightness, the bulb also dims and brightens between the off steps.
   const art = power
     ? `<span class="device-fx-bulb${dim ? " device-fx-bulb-dim" : ""}"></span>`
     : `<div class="device-fx-steps">${bars(7, "device-fx-step")}</div>`;
@@ -87,8 +80,7 @@ function segments(d: Device, t: T): Card | null {
   };
 }
 
-/** Four cards at most: basics, colors, music, segments. Empty where the device
- * file declares no capability. */
+/** Empty where the device file declares no capability. */
 export function cards(d: Device, t: T): string {
   const list = [basics(d, t), colors(d, t), music(d, t), segments(d, t)]
     .filter((card): card is Card => card !== null)

@@ -89,8 +89,7 @@ pub struct Options {
     pub welcomed: Welcomed,
 }
 
-/// The `ble` transport of the setup routes. `None` starts one on the adapter
-/// of the system at the first request.
+/// `None` opens the adapter of the system at the first request.
 #[cfg(feature = "ble")]
 type SetupBle = Option<govee_toolkit::ble::Transport>;
 #[cfg(not(feature = "ble"))]
@@ -132,14 +131,12 @@ pub enum Web {
 ///
 /// # Errors
 ///
-/// `InvalidData` when `studio.json`, `rooms.json`, `stages.json`,
-/// `presets.json`, `basic-scenes.json` or `live.json` does not parse, or the
-/// read error.
+/// `InvalidData` when a JSON file of the settings does not parse, or the read
+/// error.
 pub fn router(options: &Options) -> io::Result<Router> {
     Ok(routes(options, None, hardware, None)?.0)
 }
 
-/// The routes of Stage: the layouts, the library and the player.
 fn stage(
     folder: &Arc<work::Folder>,
     sdk: &Arc<devices::Sdk>,
@@ -171,7 +168,6 @@ fn stage(
         .merge(player::routes(sources))
 }
 
-/// The presets, the basic scenes and the grids of Live.
 fn looks(
     presets: Arc<presets::Store>,
     basic: Arc<basic_scenes::Store>,
@@ -213,7 +209,6 @@ fn looks(
         )
 }
 
-/// The engine of the player: the audio output and the lights over `lan`.
 fn hardware(sdk: &Arc<devices::Sdk>) -> Arc<dyn player::Engine> {
     let outputs = Arc::new(player::Hardware {
         sdk: Arc::clone(sdk),
@@ -221,8 +216,7 @@ fn hardware(sdk: &Arc<devices::Sdk>) -> Arc<dyn player::Engine> {
     Arc::new(player::Stage { outputs })
 }
 
-/// [`router`], with the setup routes on `ble` in place of the adapter of the
-/// system: a simulated one, for a test.
+/// [`router`], with a simulated `ble` transport for the setup routes.
 ///
 /// # Errors
 ///
@@ -341,7 +335,6 @@ fn routes(
     Ok((app, share))
 }
 
-/// `/api/settings`: the preferences in `studio.json`, and the work folder.
 fn settings_routes(
     options: &Options,
     folder: &Arc<work::Folder>,
@@ -356,7 +349,6 @@ fn settings_routes(
         .with_state(store)
 }
 
-/// The saved network, and the routes that put a light on it.
 fn wifi_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<server::Store>) -> Router {
     Router::new()
         .route("/wifi", get(wifi::get).put(wifi::put).delete(wifi::delete))

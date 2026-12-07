@@ -80,8 +80,7 @@ jobs:
           grep -qx 'web/index.html' "$RUNNER_TEMP/files.txt"
           grep -qx 'web/app.js' "$RUNNER_TEMP/files.txt"
           grep -qx 'web/locales/en.json' "$RUNNER_TEMP/files.txt"
-      # `ble` reaches BlueZ over D-Bus, `audio` needs ALSA, and `cargo
-      # publish` builds the crate.
+      # `cargo publish` builds the crate: `ble` needs D-Bus and `audio` needs ALSA.
       - name: D-Bus and ALSA headers
         if: steps.crate.outputs.published == 'false'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libasound2-dev

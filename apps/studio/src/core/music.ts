@@ -2,7 +2,6 @@ import { language } from "./i18n.ts";
 
 type Names = Record<string, string>;
 
-/** One value of a `choice` control. */
 export interface MusicChoice {
   value: number;
   names: Names;
@@ -20,7 +19,6 @@ export interface MusicParam {
   default: number;
 }
 
-/** An effect of the single music frame: the fields that the light offers. */
 export interface FrameControls {
   kind: "frame";
   color: boolean;
@@ -35,7 +33,6 @@ export interface TransferControls {
   params: MusicParam[];
 }
 
-/** One effect of `features.music.effects`. */
 export interface MusicEffect {
   /** The value that `Change.music.effect` takes. */
   code: number;
@@ -46,17 +43,14 @@ export interface MusicEffect {
   controls: FrameControls | TransferControls;
 }
 
-/** What the `music` entry of the light takes. */
 export interface MusicFeatures {
   /** In the order of the phone controller. Empty when the light lists none. */
   effects: MusicEffect[];
   /** The bounds of `Change.music.sensitivity`, or `null` without the argument. */
   sensitivity: [number, number] | null;
-  /** `Change.music.color` works. */
   color: boolean;
 }
 
-/** The `music` field of `POST /api/apply`. */
 export interface MusicChange {
   effect: number;
   sensitivity?: number;
@@ -66,7 +60,6 @@ export interface MusicChange {
   soft?: boolean;
   /** The color list of a transfer effect. Missing: the default list. */
   colors?: string[];
-  /** By `control`, for a transfer effect. */
   params?: Record<string, number>;
 }
 
@@ -158,7 +151,7 @@ export function localName(labels: Names): string {
   return labels[language()] ?? labels["en"] ?? "";
 }
 
-/** The name in the language of the page, else in English. `null` for an effect with no name. */
+/** `null` for an effect with no name. */
 export function effectName(effect: MusicEffect): string | null {
   return effect.names === null ? null : localName(effect.names);
 }

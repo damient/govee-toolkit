@@ -22,17 +22,14 @@ import { markTrack, pressTrack } from "./active.ts";
 const MODULE = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";
 const EXPORT = "M12 4v12M7 11l5 5 5-5M5 20h14";
 
-/** What a card needs from the page. */
 export interface Context {
   /** The name of a light, or its ID when the list does not hold it. */
   light: (id: string) => string;
-  /** Read the library again. */
   reload: () => void;
   /** The states that a scene of this page sent and the lights took. The events of the server skip this page. */
   played?: (lights: LightState[]) => void;
 }
 
-/** A card that plays: the whole card is the button. */
 export interface Play {
   label: string;
   run: () => Promise<Player>;
@@ -108,7 +105,6 @@ function longPress(li: HTMLElement, more: HTMLElement): void {
   );
 }
 
-/** A white `glyph` over the picture of a card, which gives way to Play on hover. */
 function glyphOver(node: HTMLElement, glyph: string): void {
   const mark = icon(glyph);
   mark.classList.add("library-glyph");
@@ -144,7 +140,6 @@ export function card(mark: string | HTMLElement, name: string, meta: string, mor
   art.append(typeof mark === "string" ? icon(mark) : mark);
   const text = element("div", "library-text");
   const label = element("span", "library-name", name);
-  // The name can overflow the card.
   label.title = name;
   text.append(label, element("span", "library-meta", meta));
   more.classList.add("library-menu");
@@ -154,10 +149,7 @@ export function card(mark: string | HTMLElement, name: string, meta: string, mor
   return li;
 }
 
-/**
- * The star at the top left of a scene card: a click adds the scene to the favorites or takes it out, with no form.
- * `toggle` writes the change, and the new list draws the card again.
- */
+/** The star of a scene card. `toggle` writes the change, and the new list draws the card again. */
 export function starButton(on: boolean, toggle: () => Promise<void>): HTMLButtonElement {
   const button = element("button", on ? "library-star on" : "library-star");
   button.type = "button";
@@ -175,7 +167,6 @@ export function starButton(on: boolean, toggle: () => Promise<void>): HTMLButton
   return button;
 }
 
-/** Put `end` at the right of the name of `node`: a music note, a SKU. */
 export function nameEnd(node: HTMLElement, end: Element): void {
   const name = node.querySelector(".library-name");
   if (name === null) return;
@@ -185,7 +176,6 @@ export function nameEnd(node: HTMLElement, end: Element): void {
   row.append(name, end);
 }
 
-/** Ask, then run `remove`. A failure shows in a toast named `name`. */
 async function confirmDelete(name: string, body: Key, remove: () => Promise<void>, context: Context): Promise<void> {
   const sure = await ask({
     icon: TRASH,
@@ -239,7 +229,6 @@ export function effectCard(module: Module, context: Context): HTMLLIElement {
 }
 
 export function presetCard(preset: Preset, context: Context): HTMLLIElement {
-  // The colors of the preset fill the art, blurred like the picture of a scene.
   const art = element("span", "scene-art");
   const snap = snapshot(preset, null);
   snap.classList.add("library-snap");

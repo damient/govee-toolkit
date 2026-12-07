@@ -7,8 +7,7 @@ const HISTORY = 200;
 
 /**
  * `move` is a drag in progress: the timeline moves the clip itself, and the history waits for the end.
- * `duration` changes the length of a scene with no track. `saved` follows a write of the file. `cues` is an edit of a
- * cue, and `light` the features of the lights that came in.
+ * `light` is the features of the lights that came in.
  */
 export type Change = "select" | "layers" | "cues" | "rows" | "move" | "duration" | "saved" | "light";
 
@@ -55,7 +54,6 @@ export class Editor {
     return this.track?.id ?? null;
   }
 
-  /** The page holds a change that the file does not. */
   get dirty(): boolean {
     return JSON.stringify(this.data) !== this.stored;
   }
@@ -110,12 +108,10 @@ export class Editor {
     return effectOf(this.library, ref);
   }
 
-  /** Every effect of the library, as `[ref, name]`. */
   effects(): [string, string][] {
     return this.library.effects.flatMap((m) => m.effects.map((e): [string, string] => [`${m.id}/${e.id}`, `${e.name} (${m.name})`]));
   }
 
-  /** A new ID for a layer, or for a cue in a `cues` scene. */
   newId(): string {
     const [prefix, list] = this.cues ? ["c", this.cueList()] : ["l", this.data.layers];
     let n = list.length + 1;
@@ -123,10 +119,7 @@ export class Editor {
     return `${prefix}${n}`;
   }
 
-  /**
-   * Take `data` as the file and the start of the history, after a change that keeps what the scene plays: a scene
-   * that the page writes in another form.
-   */
+  /** Take `data` as the file and the start of the history, for a change that keeps what the scene plays. */
   rebase(): void {
     this.stored = JSON.stringify(this.data);
     this.last = this.stored;
@@ -147,7 +140,6 @@ export class Editor {
     this.step(this.future, this.past);
   }
 
-  /** Write the scene to its file. */
   async write(): Promise<void> {
     const copy = structuredClone(this.data);
     await saveScene(this.trackId, this.id, copy);
@@ -204,7 +196,6 @@ export class Editor {
   }
 }
 
-/** `fade` as `[in, out]`. The default is 1 s each way. */
 export function fades(layer: Layer): [number, number] {
   const fade = layer.fade ?? 1;
   return typeof fade === "number" ? [fade, fade] : fade;

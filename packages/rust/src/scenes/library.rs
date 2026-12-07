@@ -118,9 +118,8 @@ pub fn parse(sku: &str, text: &str, path: &std::path::Path) -> Result<Vec<Scene>
     Ok(scenes)
 }
 
-/// The address of the icon of each code of the library in `text`: the dark
-/// icon, or the normal one when the scene has no dark icon. `None` for a
-/// scene with no icon.
+/// The icon address of each code of the library in `text`, as for
+/// [`super::icon_url`].
 pub(super) fn icons(
     text: &str,
     path: &std::path::Path,

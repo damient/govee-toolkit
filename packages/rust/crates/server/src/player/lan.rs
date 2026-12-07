@@ -1,6 +1,4 @@
-//! The lights of the room over `lan`: one `SegmentStream` per light that
-//! has segments, and a color for a bulb. The stop puts back what each
-//! light showed before.
+//! The lights over `lan`: a stream per light with segments, a color per bulb.
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -15,13 +13,10 @@ use super::lights::{LightPlan, Lights, Pacer, resample};
 use crate::devices::{MODE, Sdk};
 use crate::stage::Output;
 
-/// How long black holds before the streams close.
 const HOLD: Duration = Duration::from_millis(200);
 
 const BLACK: [u8; 3] = [0, 0, 0];
 
-/// What a light showed before `play`: the state of a bulb, the brightness
-/// and the power of a light that streams.
 #[derive(Debug, Clone)]
 struct Saved {
     device: DeviceId,
@@ -43,8 +38,7 @@ pub(crate) struct Lan {
     plans: Vec<LightPlan>,
     shared: Arc<Shared>,
     pacers: Vec<Pacer>,
-    /// The time of the last beat of the music: a bulb follows the beats
-    /// until then.
+    /// A bulb follows the beats until this time.
     last_beat: Option<f64>,
 }
 
@@ -63,9 +57,8 @@ impl Lan {
     }
 }
 
-/// The verbs that put a light back as `status` shows it. The disarm puts
-/// back the color of a light that streams, so it gets its brightness and
-/// its power alone: the lamp drops a third command sent back to back.
+/// A light that streams gets brightness and power only: the disarm puts back
+/// its color, and the lamp drops a third command sent back to back.
 async fn saved(govee: &Govee, device: &DeviceId, stream: bool) -> Option<Saved> {
     let status = govee.device(device, Some(MODE)).ok()?.status().await.ok()?;
     let verbs = if stream {

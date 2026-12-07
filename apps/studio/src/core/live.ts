@@ -2,7 +2,7 @@
 
 import { request, send } from "./http.ts";
 
-/** `basic`: a basic scene. `stage`: a Stage scene, of a track or of no track. `track`: a track alone. `action`: an action. */
+/** `stage`: a Stage scene, of a track or of no track. `track`: a track alone. */
 export type PadKind = "basic" | "stage" | "track" | "action";
 
 /** `on` and `off` apply to every light, `pause` and `stop` to the player. */
@@ -14,16 +14,13 @@ export interface Pad {
   /** The cell, row by row from the top left: `row * columns + column`. */
   at: number;
   kind: PadKind;
-  /** The scene ID, for `basic` and `stage`. */
   scene?: string;
   /** The track ID, for `track`, and for a `stage` scene of a track. */
   track?: string;
-  /** The action, for `action`. */
   action?: PadAction;
 }
 
 export interface Grid {
-  /** Empty until the server gives one. */
   id: string;
   name: string;
   columns: number;
@@ -85,14 +82,12 @@ export async function deleteGrid(id: string): Promise<Grid[]> {
   return answer(await send(path(id), "DELETE", ""));
 }
 
-/** Put `pad` in its cell of `grid`, or empty the cell `at` for `null`. */
 export function withPad(grid: Grid, at: number, pad: Omit<Pad, "at"> | null): Grid {
   const pads = grid.pads.filter((kept) => kept.at !== at);
   if (pad !== null) pads.push({ ...pad, at });
   return { ...grid, pads };
 }
 
-/** Swap the content of the cells `from` and `to`. */
 export function movePad(grid: Grid, from: number, to: number): Grid {
   const pads = grid.pads.map((pad) => {
     if (pad.at === from) return { ...pad, at: to };

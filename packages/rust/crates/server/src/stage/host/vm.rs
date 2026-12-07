@@ -1,5 +1,4 @@
-//! The virtual machine of a script: Luau in a sandbox, with a memory limit
-//! and a time limit per call.
+//! The Luau virtual machine of a script, in a sandbox.
 
 use std::cell::Cell;
 use std::sync::Arc;
@@ -11,11 +10,9 @@ use mlua::{Lua, LuaOptions, StdLib, Table, VmState};
 use super::{Limits, LoadError, globals};
 use crate::stage::music::Music;
 
-/// The text of the error that the interrupt raises.
 pub(super) const OUT_OF_TIME: &str = "the effect ran out of time";
 
-/// The end of the current call. The interrupt of Luau checks it at each
-/// call and at each loop.
+/// The interrupt of Luau checks the deadline at each call and at each loop.
 pub(super) struct Deadline {
     at: Cell<Option<Instant>>,
     hit: Cell<bool>,
@@ -28,9 +25,7 @@ pub(super) fn compile(source: &[u8]) -> Result<Vec<u8>, LoadError> {
         .map_err(|e| LoadError::Compile(e.to_string()))
 }
 
-/// A new machine: the safe libraries, the globals of the host, then the
-/// sandbox, which makes the libraries and the globals read only. No
-/// library reaches a file, the network or the clock.
+/// The sandbox must come after the globals: it makes them read only.
 pub(super) fn new(limits: Limits, music: Option<Arc<Music>>) -> mlua::Result<Lua> {
     let libs = StdLib::MATH
         | StdLib::STRING
@@ -63,8 +58,7 @@ pub(super) fn new(limits: Limits, music: Option<Arc<Music>>) -> mlua::Result<Lua
     Ok(lua)
 }
 
-/// Runs `call` with a time limit. A call that runs out of time answers
-/// `Err(None)`.
+/// A call that runs out of time answers `Err(None)`.
 pub(super) fn within<T>(
     lua: &Lua,
     time: Duration,
@@ -86,7 +80,6 @@ pub(super) fn within<T>(
     }
 }
 
-/// Runs the bytecode, and answers the table that the script returns.
 pub(super) fn run(lua: &Lua, bytecode: &[u8], time: Duration) -> Result<Table, LoadError> {
     within(lua, time, || {
         lua.load(bytecode)

@@ -1,19 +1,8 @@
-//! Renders a scene of Stage offline, with no socket and no audio.
-//!
-//! ```text
-//! cargo run -p govee-toolkit-server --no-default-features --example stage-render -- \
-//!   --scene scene.json --music music.json --pixels pixels.json --effects <folder> \
-//!   --from 30 --to 40 --fps 30 > frames.rgb
-//! ```
-//!
-//! `--pixels` takes the body of `GET /stages/{room}/pixels`, or a bare list of
-//! its records. The consecutive pixels of one device are one light. `--effects`
-//! loads each `.luau` file of the folder.
-//!
-//! The output is raw: for each frame, 3 bytes per pixel, in the order of
-//! `--pixels`. The frames are at `from + i / fps` for each such time before
-//! `to`. The faults of the engine go to the standard error as one JSON
-//! record, `{ "faults": [...] }`, and a failure as an error record.
+//! Renders a scene of Stage offline to the standard output: 3 bytes per pixel
+//! in the order of `--pixels`, one frame at `from + i / fps` before `to`.
+//! `--pixels` takes the body of `GET /stages/{room}/pixels` or a bare list of
+//! its records. The consecutive pixels of one device are one light.
+//! The faults of the engine go to the standard error as `{ "faults": [...] }`.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -54,7 +43,6 @@ struct Args {
     fps: f64,
 }
 
-/// One pixel record of `GET /stages/{room}/pixels`.
 #[derive(Deserialize)]
 struct Record {
     pos: [f64; 3],

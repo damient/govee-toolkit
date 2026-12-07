@@ -15,7 +15,6 @@ export interface Tabs {
   /** A hidden tab that is selected gives the selection to the first tab shown. */
   show(id: string, shown: boolean): void;
   select(id: string): void;
-  /** The id of the selected tab. */
   current(): string;
 }
 

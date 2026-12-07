@@ -17,23 +17,18 @@ export interface Nearby {
   /** The handle of the platform for the peripheral. It is not the device ID. */
   endpoint: string;
   sku: string;
-  /** The name that the light advertises. */
   advertised: string;
   family: string | null;
   /** The device file declares what a walk sends over `ble`: `POST /api/ble/{endpoint}/identify` can light it. */
   identify: boolean;
 }
 
-/** A light of the configuration that a `ble` scan hears. */
 export interface Added {
   id: string;
-  /** The handle of the platform for the peripheral. */
   endpoint: string;
-  /** `POST /api/ble/{endpoint}/identify` can light it. */
   identify: boolean;
 }
 
-/** What `POST /api/provision` did. */
 export interface Provisioned {
   /** The device ID on the network, when a `lan` scan found the light. */
   id: string | null;
@@ -92,12 +87,11 @@ function asWifi(body: unknown): Wifi {
   return body;
 }
 
-/** `GET /api/wifi`. */
 export async function wifi(): Promise<Wifi> {
   return asWifi(await request("/api/wifi"));
 }
 
-/** `PUT /api/wifi`. Only the computer of the server can change it. */
+/** Only the computer of the server can change it. */
 export async function saveWifi(credentials: Credentials): Promise<Wifi> {
   return asWifi(await send("/api/wifi", "PUT", JSON.stringify(credentials)));
 }
@@ -109,7 +103,6 @@ export async function nearby(): Promise<Nearby[]> {
   return list;
 }
 
-/** `GET /api/scan/ble/added`: answers when the `ble` scan window ends. */
 export async function added(): Promise<Added[]> {
   const list = listOf(await request("/api/scan/ble/added"));
   if (!list.every((item) => isAdded(item))) throw new Failure("unreadable");
@@ -123,10 +116,7 @@ export async function reachable(id: string): Promise<boolean> {
   return body.reachable;
 }
 
-/**
- * `POST /api/provision/{endpoint}`. Without `credentials`, the server uses the saved network.
- * Answers after up to a minute. `search: false` answers after the join report, with no search on the network.
- */
+/** Answers within a minute. No `credentials`: the saved network. `search: false` answers at the join report. */
 export async function provision(endpoint: string, credentials?: Credentials & { save: boolean }, search = true): Promise<Provisioned> {
   const body = await send(`/api/provision/${encodeURIComponent(endpoint)}`, "POST", JSON.stringify({ ...credentials, ...(search ? {} : { search: false }) }));
   if (!isProvisioned(body)) throw new Failure("unreadable");

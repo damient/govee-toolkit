@@ -1,5 +1,3 @@
-//! The fixtures that the tests share: `tests/stage/data/`.
-
 #![allow(dead_code, clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -26,7 +24,6 @@ pub(crate) fn modules() -> Modules {
     m
 }
 
-/// `scene` on the fixtures.
 pub(crate) fn engine_with(scene: Scene) -> Engine {
     Engine::new(scene, &room(), music(), &modules())
 }

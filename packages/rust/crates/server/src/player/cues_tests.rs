@@ -1,5 +1,4 @@
-//! The session of a `cues` scene, with the clock and the commands of
-//! `session_tests.rs`.
+//! The `cues` session, with the fakes of `session_tests.rs`.
 
 #![allow(clippy::unwrap_used, clippy::needless_pass_by_value)]
 
@@ -51,8 +50,7 @@ fn load() -> Load {
         scene,
         room,
         modules: crate::stage::Modules::new(),
-        // CC is in the room and has no position: it takes its cues all the
-        // same, and the preview leaves it out.
+        // CC has no position: it takes its cues, and the preview leaves it out.
         devices: ["AA", "BB", "CC"].map(DeviceId::new).to_vec(),
     }
 }
@@ -84,7 +82,6 @@ async fn play_applies_the_state_then_each_tick_sends_the_cues_that_the_clock_pas
             r##"send BB {"power":true,"color":"#ff0000"}"##,
             r##"send CC {"power":true,"color":"#ff0000"}"##,
             "clock play",
-            // The lead of BB sends its scene 0.5 s early.
             r#"send BB {"scene":"Aurora"}"#,
             r#"send AA {"brightness":50}"#,
             r#"send BB {"brightness":50}"#,

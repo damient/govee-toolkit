@@ -99,10 +99,7 @@ export function readStatus(body: object): Status | null {
   };
 }
 
-/**
- * `GET /api/devices/{id}/status`. The first call can take the scan window. `share` sends the record to the other pages.
- * `signal` cancels the read: a read of a light that does not answer holds a connection of the browser for seconds.
- */
+/** The first call can take the scan window. `signal` cancels it: a light that does not answer holds a connection. */
 export async function status(id: string, share = false, signal?: AbortSignal): Promise<Status | null> {
   const headers: Record<string, string> = share ? { "X-Studio-Client": CLIENT, "X-Studio-Share": "1" } : {};
   const body = await request(devicePath(id, "status"), signal === undefined ? { headers } : { headers, signal });
@@ -113,7 +110,6 @@ export async function status(id: string, share = false, signal?: AbortSignal): P
 export interface Outcome {
   id: string;
   ok: boolean;
-  /** The message of the failure, when `ok` is `false`. */
   error: string | null;
 }
 
@@ -128,7 +124,6 @@ function asOutcome(value: unknown): Outcome {
   return { id: value.id, ok, error: ok ? null : (message ?? "?") };
 }
 
-/** What `apply` changes. A key that is missing stays as it is. */
 export interface Change {
   power?: boolean;
   /** In `Status.range`. A level out of it is refused. */
@@ -145,7 +140,6 @@ export interface Change {
   draw?: string[];
   /** The code of a scene of `GET /api/devices/{id}/scenes`, as a string. */
   scene?: string;
-  /** With `scene`, the `hue` of one of its `tones`. */
   hue?: number;
   /** An effect of `Features.music`, which the light plays from its own microphone. */
   music?: MusicChange;
@@ -158,7 +152,6 @@ export async function apply(ids: string[], change: Change): Promise<Outcome[]> {
   return listOf(await send("/api/apply", "POST", body)).map((item) => asOutcome(item));
 }
 
-/** `apply` for one light. Throws `light` with the message of the light when it fails. */
 export async function applyOne(id: string, change: Change): Promise<void> {
   const [answer] = await apply([id], change);
   if (answer?.ok !== true) throw new Failure("light", answer?.error ?? "");

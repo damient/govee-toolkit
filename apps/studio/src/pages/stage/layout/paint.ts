@@ -1,6 +1,5 @@
 import { hue } from "./model.ts";
 
-/** The colors of the canvas, from the tokens of the theme. */
 export interface Paint {
   canvas: string;
   floor: string;
@@ -13,10 +12,7 @@ export interface Paint {
 }
 
 
-/**
- * A canvas cannot read a token that holds `light-dark()`: a probe element
- * resolves each one to an `rgb()` color. The probe must sit under the page.
- */
+/** A canvas cannot read a token that holds `light-dark()`: a probe resolves it. The probe must sit under the page. */
 export function paint(root: HTMLElement): Paint {
   const probe = document.createElement("span");
   probe.hidden = true;

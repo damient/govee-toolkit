@@ -23,12 +23,9 @@ export function startColor(state: Status): string {
   return hex === "#000000" ? WHITE : hex;
 }
 
-/** The white of a light that has a white temperature: the slider shows while it is picked. */
 export interface White {
   row: HTMLElement;
-  /** The light is in white mode when the panel opens. */
   on: boolean;
-  /** A pick of the white swatch. */
   pick(): void;
   kelvin(): number;
   /** Sends nothing. */
@@ -115,10 +112,7 @@ export class ColorPart {
   private extra: HTMLElement | null = null;
   private lead: HTMLElement | null = null;
 
-  /**
-   * `failed` shows a failed save of the favorites. `titled` `false` leaves the title to a tab. `marked` `false` presses
-   * no swatch until a pick.
-   */
+  /** `failed` shows a failed save of the favorites. `titled` `false` leaves the title to a tab. */
   constructor(
     start: string,
     pick: (hex: string) => void,
@@ -181,22 +175,17 @@ export class ColorPart {
     if (this.white) this.white.row.hidden = hex !== WHITE;
   }
 
-  /** Put `button` before the first swatch. `mark` leaves its `aria-pressed` alone. */
   prepend(button: HTMLElement): void {
     this.lead = button;
     this.draw();
   }
 
-  /** The light shows something else than a color: no swatch stays pressed. */
   clear(): void {
     this.marked = false;
     this.mark();
   }
 
-  /**
-   * Press the swatch of the current color while the light shows a color or the white, else none. Sends nothing. It
-   * leaves the wheel where it is: a late answer must not move a drag. `show` moves it.
-   */
+  /** Sends nothing, and leaves the wheel where it is: a late answer must not move a drag. */
   follow(shown: Shown | null): void {
     this.marked = shown?.kind === "color" || shown?.kind === "white";
     this.mark();

@@ -13,19 +13,13 @@ import { t } from "../../core/i18n.ts";
 export type Mode = "live" | "edit";
 
 export interface Hooks {
-  /** Live: play the pad. */
   press: (pad: Pad, name: string) => void;
-  /** Edit: select the cell `at`, or clear the selection when it is selected. */
   select: (at: number) => void;
-  /** Edit: swap the cells `from` and `to`. */
   move: (from: number, to: number) => void;
-  /** Edit: put the item `target` in the cell `at`. */
   place: (at: number, target: Target) => void;
-  /** Edit: empty the cell `at`. */
   clear: (at: number) => void;
 }
 
-/** A phone and a tablet, as the breakpoints of the shell give them. */
 export const SCREENS = [matchMedia("(max-width: 700px)"), matchMedia("(max-width: 1100px)")] as const;
 /** The most columns that a phone and a tablet show. A wider grid wraps its cells onto more rows, in their order. */
 const CAPS = [3, 5] as const;
@@ -35,19 +29,16 @@ function shownColumns(columns: number): number {
   return Math.min(columns, at === -1 ? columns : CAPS[at] ?? columns);
 }
 
-/** The icon of each kind of pad, as the Library and the navigation show them. */
 const KINDS: Record<PadKind, string> = { basic: BULB, stage: STAGE, track: MUSIC, action: POWER };
 
 const MISSING = "M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 
-/** The Pause pad turns to Play while the player waits. */
 function resume(node: HTMLElement, on: boolean): void {
   node.classList.toggle("resume", on);
   const name = node.querySelector(".live-pad-name");
   if (name !== null) name.textContent = t(on ? "player.play" : "player.pause");
 }
 
-/** Paint the state of the player on each pad of `root`. */
 export function paintPads(root: HTMLElement, grid: Grid): void {
   for (const node of root.querySelectorAll<HTMLElement>("[data-at]")) {
     const pad = grid.pads.find((item) => String(item.at) === node.dataset["at"]);
@@ -59,7 +50,6 @@ export function paintPads(root: HTMLElement, grid: Grid): void {
   }
 }
 
-/** A cell of Edit mode: a click selects it, a pad in it can move, and a pad or an item can land on it. */
 function editable(cell: HTMLElement, at: number, hooks: Hooks, filled: boolean): void {
   cell.addEventListener("click", () => {
     hooks.select(at);
@@ -97,7 +87,6 @@ function emptyCell(at: number, mode: Mode, hooks: Hooks): HTMLElement {
   return cell;
 }
 
-/** The trash of a pad in Edit mode, on the right of its text. */
 function trash(at: number, hooks: Hooks): HTMLButtonElement {
   const node = element("button", "live-pad-clear");
   node.type = "button";
@@ -137,7 +126,6 @@ function padCell(pad: Pad, catalog: Catalog, grid: Grid, mode: Mode, hooks: Hook
     editable(cell, pad.at, hooks, true);
     return cell;
   }
-  // The picture of an action pad is the icon of the action.
   if (pad.kind !== "action") {
     const kind = icon(KINDS[pad.kind]);
     kind.classList.add("live-pad-kind");

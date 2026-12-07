@@ -1,6 +1,3 @@
-// The name cell of a row: a double click renames the row, a drag moves it up
-// or down.
-
 import { pointerDrag } from "./drag.ts";
 import type { Editor } from "./edit.ts";
 import type { Row } from "../../../core/stage.ts";

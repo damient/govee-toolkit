@@ -1,5 +1,4 @@
-//! `POST /api/ble/{endpoint}/identify`: light a light that only `ble` reaches,
-//! so that the user can tell it apart before the setup.
+//! `POST /api/ble/{endpoint}/identify`: light a light that only `ble` reaches.
 
 use std::sync::{Arc, Mutex};
 
@@ -14,7 +13,6 @@ use crate::fault::failed;
 use crate::refuse;
 use crate::setup::Setup;
 
-/// What the light answered to each command that it refused.
 #[derive(Default)]
 struct Refusals(Mutex<Vec<String>>);
 
@@ -28,8 +26,7 @@ impl WalkObserver for Refusals {
     }
 }
 
-/// Answers when the walk ends, after some seconds. A light that is in setup
-/// holds the one connection of its radio, so a walk during a setup gets 409.
+/// A light in setup holds the one connection of its radio: a walk gets 409.
 pub(crate) async fn identify(
     State(setup): State<Arc<Setup>>,
     Path(endpoint): Path<String>,

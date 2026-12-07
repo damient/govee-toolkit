@@ -1,5 +1,4 @@
-//! The session that plays the audio of a track alone: no scene, no pixel,
-//! no light.
+//! The session of a track alone: no scene, no light.
 
 use super::audio::Clock;
 use super::engine::{Fault, Frame, Output, Session};
@@ -20,7 +19,6 @@ impl Listening {
 }
 
 impl Session for Listening {
-    /// `output.lights` has no effect: the session has no light.
     fn play(&mut self, output: Output) {
         self.timeline.set_audio(output.audio);
         self.timeline.start(Switch::Keep);

@@ -1,6 +1,3 @@
-//! The expected values follow `source`, `thinner` and `origin` of the
-//! proof of concept (`effects.mjs`) on the same data.
-
 #![allow(clippy::unwrap_used)]
 
 use std::sync::Arc;
@@ -38,7 +35,6 @@ fn lua() -> mlua::Lua {
     lua
 }
 
-/// Runs `code`, which returns a flat list of numbers.
 fn run(lua: &mlua::Lua, code: &str) -> Vec<f64> {
     let v = lua.load(code).eval::<mlua::Value>().unwrap();
     lua.from_value(v).unwrap()

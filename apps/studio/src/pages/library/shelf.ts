@@ -14,9 +14,7 @@ export interface Section<S extends string> {
 }
 
 export interface ShelfSpec<S extends string> {
-  /** The name of the segments, for a screen reader. */
   label: string;
-  /** The segments after All, in their order. */
   order: readonly S[];
   labels: Record<S | "all", Key>;
   /** The segment of the page. It stays while the user moves between pages. */
@@ -24,10 +22,8 @@ export interface ShelfSpec<S extends string> {
 }
 
 export interface Shelf<S extends string> {
-  /** The segments, for the title of the page. */
   group: HTMLElement;
   body: HTMLElement;
-  /** Show `sections`, and again with each change of the segment. */
   draw: (sections: Section<S>[]) => void;
 }
 
@@ -46,12 +42,10 @@ function option<S extends string>(spec: ShelfSpec<S>, value: S | "all", name: st
   return label;
 }
 
-/** Set the scroll of `node`, and of each box that holds it, to the top. */
 function toTop(node: HTMLElement): void {
   for (let box: HTMLElement | null = node; box !== null; box = box.parentElement) box.scrollTop = 0;
 }
 
-/** Keep the place of `heading`, which a single segment hides. */
 function spacer(heading: HTMLElement): HTMLElement {
   heading.classList.add("spacer");
   heading.setAttribute("aria-hidden", "true");

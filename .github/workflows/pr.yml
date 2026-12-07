@@ -1,8 +1,6 @@
 name: Pull request
 
-# A pull request lands as one squashed commit: its title becomes the subject on
-# main and its body becomes the message. This checks both, and runs again when
-# either is edited, which ci.yml does not do.
+# The title and the body become the squashed commit on main. This runs on `edited`, and ci.yml does not.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
@@ -35,8 +33,7 @@ jobs:
             echo "See CONTRIBUTING.md, 'Commit messages'."
             bad=1
           fi
-          # A bot cannot certify the DCO: what it opens is a version bump that
-          # nobody wrote.
+          # A bot cannot certify the DCO: nobody wrote its version bump.
           case $AUTHOR in
           *"[bot]") ;;
           *)

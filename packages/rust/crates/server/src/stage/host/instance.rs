@@ -1,6 +1,5 @@
-//! One instance of an effect: its own virtual machine, for one layer.
-//!
-//! One machine per layer keeps a fault in one layer away from the others.
+//! One instance of an effect, in its own virtual machine: a fault in one
+//! layer stays in that layer.
 
 use std::sync::Arc;
 
@@ -11,14 +10,11 @@ use super::{EffectModule, Limits, resolve, vm};
 use crate::stage::fx::{Band, Context, FrameState, Grid, Palette, Pixel};
 use crate::stage::music::Music;
 
-/// Why an instance stopped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum FxError {
-    /// `create` raised an error, with its text.
     Create(String),
-    /// The call ran out of time.
     Budget,
-    /// The script raised an error, or answered a wrong value.
+    /// Also a wrong answer.
     Error(String),
 }
 
@@ -29,7 +25,7 @@ pub(crate) struct Fx {
     frame: Option<Function>,
     pixel: Function,
     frame_table: Table,
-    /// The tables under `frame_table`, filled again at each frame.
+    /// Filled again at each frame, not created again.
     parts: Parts,
     pixels: Vec<Table>,
     limits: Limits,
@@ -101,7 +97,7 @@ fn grid(t: &Table, g: Grid) -> mlua::Result<()> {
     t.raw_set("total", g.total)
 }
 
-/// Writes `values` at 1 to n, and clears the entries after them.
+/// Clears the entries after `values`: the table holds the previous frame.
 fn sequence(t: &Table, values: &[f32]) -> mlua::Result<()> {
     for (i, v) in values.iter().enumerate() {
         t.raw_set(i + 1, *v)?;
@@ -112,7 +108,6 @@ fn sequence(t: &Table, values: &[f32]) -> mlua::Result<()> {
     Ok(())
 }
 
-/// Reads the answer of `pixel`: nil, a table `{ r, g, b }`, or 3 numbers.
 fn color(ret: &MultiValue) -> Result<Option<[f32; 3]>, String> {
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     let number = |v: Option<Value>| match v {
@@ -132,8 +127,6 @@ fn color(ret: &MultiValue) -> Result<Option<[f32; 3]>, String> {
 }
 
 impl Fx {
-    /// Runs the script in a new machine and creates the effect at index
-    /// `effect` of its manifest for these pixels.
     pub(crate) fn new(
         module: &EffectModule,
         music: Arc<Music>,
@@ -209,8 +202,8 @@ impl Fx {
         f.raw_set("spectrum", &p.spectrum)
     }
 
-    /// Runs one frame. Fills `out` with `r, g, b, w` per pixel, `w` 0 for a
-    /// pixel that the effect leaves, and returns the alpha of the effect.
+    /// Fills `out` with `r, g, b, w` per pixel: `w` is 0 for a pixel that
+    /// the effect leaves. Returns the alpha.
     pub(crate) fn frame(&mut self, state: &FrameState, out: &mut Vec<f32>) -> Result<f32, FxError> {
         if let Some(mut palette) = self.lua.app_data_mut::<Palette>() {
             palette.update(&state.palette);

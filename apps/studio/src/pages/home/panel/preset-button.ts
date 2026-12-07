@@ -12,10 +12,8 @@ export interface PresetButton {
 }
 
 export interface PresetHooks {
-  /** The name and the mode that the bubble opens with. */
   start: () => { name: string; editing: boolean };
   save: (name: string) => void;
-  /** Stops the edit of a preset. */
   cancel: () => void;
 }
 
@@ -30,10 +28,7 @@ function bookmarkButton(): HTMLButtonElement {
   return button;
 }
 
-/**
- * The button of the head that saves the look as a preset. Its bubble asks for the name. A press outside the bubble
- * closes it and keeps the edit: the user can change the look, then save into the preset.
- */
+/** A press outside the bubble keeps the edit: the user can change the look, then save into the preset. */
 export function presetButton(hooks: PresetHooks): PresetButton {
   const button = bookmarkButton();
   const open = (name: string, editing: boolean): void => {

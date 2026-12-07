@@ -14,7 +14,6 @@ const changed = (): void => {
   for (const show of shown) show();
 };
 
-/** Take the switch of a player state. */
 export function follow(state: Player): void {
   if (state.lights === lights) return;
   lights = state.lights;
@@ -32,7 +31,6 @@ function toggleLights(): void {
   });
 }
 
-/** The switch as a button: a lit bulb when the player sends to the lights. */
 export function lightsButton(signal: AbortSignal): HTMLButtonElement {
   const button = iconButton(BULB, t("stage.output.lights"));
   const show = (): void => {

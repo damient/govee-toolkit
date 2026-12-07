@@ -18,14 +18,13 @@ pub struct Layer {
     /// The row id.
     #[serde(default)]
     pub row: String,
-    /// `<module id>/<effect id>`. Empty for a layer that paints nothing and
-    /// has no fault.
+    /// `<module id>/<effect id>`.
     #[serde(default)]
     pub effect: String,
     /// Seconds.
     #[serde(default)]
     pub from: f64,
-    /// Seconds. The end of the track when missing.
+    /// Seconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub to: Option<f64>,
     /// Fade in and out, in seconds.
@@ -40,14 +39,13 @@ pub struct Layer {
     /// Skips the low-pass, and screens onto the smoothed result.
     #[serde(default)]
     pub sharp: bool,
-    /// The pixel kinds that the layer paints. The kinds of the effect when
-    /// missing.
+    /// The pixel kinds that the layer paints.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kinds: Option<Vec<Kind>>,
-    /// The device ids that the layer paints. All when missing.
+    /// The device ids that the layer paints.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub only: Option<Vec<String>>,
-    /// The palette of the layer. The scene palette when missing.
+    /// The palette of the layer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub palette: Option<LayerPalette>,
     /// The opacity follows a band.
@@ -88,7 +86,7 @@ impl Fade {
     }
 }
 
-/// `blend` of a layer. `docs/stage.md`, "Render", gives the formulas.
+/// `blend` of a layer.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Blend {
@@ -142,7 +140,7 @@ fn mod_release() -> f64 {
 /// `duck` of a layer: the layer dims while a word sounds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Duck {
-    /// `|`-separated words, matched whole. Empty matches none.
+    /// Empty matches no word, unlike the `words()` global.
     #[serde(default)]
     pub words: String,
     /// `[t0, end]` of words that the transcription missed.

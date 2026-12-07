@@ -1,5 +1,4 @@
-//! The checks of the mode of a scene: what a `cues` scene and a `stream`
-//! scene must not give, and each cue.
+//! The checks of the mode of a scene, and of each cue.
 
 use std::collections::HashSet;
 

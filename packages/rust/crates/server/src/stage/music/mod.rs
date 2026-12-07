@@ -1,7 +1,5 @@
-//! `music.json`, and the reads of it at any time `t`. `docs/stage.md`,
-//! "`music.json`".
+//! `music.json`: `docs/stage.md`, "`music.json`".
 
-// The interpolation keeps the one-letter names of `features.mjs`.
 #![allow(clippy::many_single_char_names)]
 
 use std::collections::BTreeMap;
@@ -49,7 +47,7 @@ fn finite(path: &str, x: f64, above_zero: bool) -> Result<(), Problem> {
     }
 }
 
-/// `true` when `lower`, a lowercase word, is `word` without case.
+/// `lower` must be lowercase.
 fn same(word: &str, lower: &str) -> bool {
     if word.is_ascii() {
         word.eq_ignore_ascii_case(lower)
@@ -67,9 +65,7 @@ impl Music {
     /// Checks the data and prepares it.
     ///
     /// # Errors
-    ///
-    /// A [`Problem`] for a wrong version, a time that is not a number, or no
-    /// `rms`.
+    /// A wrong version, a time that is not a number, or no `rms`.
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     pub fn new(data: MusicData) -> Result<Self, Problem> {
         if data.version != 1 {
@@ -149,9 +145,7 @@ impl Music {
                 .collect();
             list.sort_by(|a, b| a.0.total_cmp(&b.0));
             if kind == "kick" {
-                // A kick counts only as much as the low end carries at its
-                // time: in a quiet intro the percussive band also catches
-                // clicks.
+                // In a quiet intro, the percussive band also catches clicks.
                 for e in &mut list {
                     e.1 *= (2.2 * music.low(e.0)).min(1.0);
                 }
@@ -174,8 +168,7 @@ impl Music {
         Ok(music)
     }
 
-    /// The music of a scene with no track: no beat, no event, every band
-    /// at 0. The grids run at the nominal tempo [`SILENT_TEMPO`].
+    /// The music of a scene with no track: no beat, no event, every band at 0.
     #[must_use]
     pub fn silent(duration: f64) -> Self {
         Self {
@@ -211,7 +204,6 @@ impl Music {
         self.info.duration
     }
 
-    /// The value of one series at `t`, interpolated between frames.
     #[allow(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -242,7 +234,7 @@ impl Music {
         self.band(Band::Sub, t).max(self.band(Band::Bass, t))
     }
 
-    /// The place of `t` in a grid of marks, `p` seconds apart past the last.
+    /// The marks are `p` seconds apart past the last one.
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     fn grid(xs: &[f64], t: f64, p: f64) -> Grid {
         if xs.is_empty() {
@@ -275,8 +267,7 @@ impl Music {
         }
     }
 
-    /// Fills the music part of a frame state at `t`: the bands, the
-    /// spectrum, the grids, the chroma, the tempo. `t` and `dt` stay.
+    /// Leaves `t` and `dt` as they are.
     #[allow(clippy::cast_possible_truncation)]
     pub fn fill(&self, t: f64, state: &mut FrameState) {
         let t = t.max(0.0);
@@ -296,8 +287,7 @@ impl Music {
         state.tempo = self.info.tempo as f32;
     }
 
-    /// The events of one kind in `(t0, t1]`. `beat` and `bar` come from the
-    /// grids, and the strength of a `kick` is scaled by the low end.
+    /// The events of one kind in `(t0, t1]`.
     pub fn events(&self, kind: &str, t0: f64, t1: f64, out: &mut Vec<Event>) {
         out.clear();
         let Some(xs) = self.events.get(kind) else {
@@ -331,9 +321,7 @@ impl Music {
         );
     }
 
-    /// The words that match `pattern` and sound at some time in `[t0, t1]`,
-    /// by start. `pattern` holds `|`-separated words, each matched whole and
-    /// without case. An empty pattern matches every word.
+    /// An empty pattern matches every word.
     pub fn words(&self, pattern: &str, t0: f64, t1: f64, out: &mut Vec<Word>) {
         out.clear();
         let wanted = || pattern.split('|').map(str::trim).filter(|w| !w.is_empty());
@@ -351,8 +339,7 @@ impl Music {
         );
     }
 
-    /// `[t0, end]` of each word that matches `pattern`, then each entry of
-    /// `add`, by start. An empty pattern matches no word here.
+    /// An empty pattern matches no word, unlike [`Music::words`].
     #[must_use]
     pub fn word_spans(&self, pattern: &str, add: &[[f64; 2]]) -> Vec<(f64, f64)> {
         let mut out = Vec::new();

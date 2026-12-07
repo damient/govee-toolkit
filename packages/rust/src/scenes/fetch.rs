@@ -44,7 +44,6 @@ pub async fn fetch(sku: &str) -> Result<Vec<Scene>, Error> {
     Ok(scenes)
 }
 
-/// An icon larger than this is refused.
 const ICON_MAX_BYTES: usize = 1 << 20;
 
 /// One client for every request, so the requests share its connections.

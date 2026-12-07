@@ -1,5 +1,4 @@
-//! `/api/player` with the engine of the server. A test loads and seeks, and
-//! never plays: playing opens the audio output and the lights.
+//! A test never plays: play opens the audio output and the lights.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
@@ -43,8 +42,7 @@ async fn a_scene_loads_seeks_and_stops_without_playing() {
     let (status, state) = call(&app, "POST", "/api/player/load", load).await;
     assert_eq!(status, StatusCode::OK, "{state}");
     assert_eq!(state["state"], "stopped");
-    // The decoded audio, or `duration` of `track.json` without the audio
-    // output.
+    // The decoded audio, or `duration` of `track.json` with no audio output.
     let duration = state["duration"].as_f64().unwrap();
     assert!(duration >= 1.0, "{state}");
 

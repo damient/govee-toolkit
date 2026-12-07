@@ -3,10 +3,8 @@ import type { BasicScene, LightState } from "../../core/basic-scenes.ts";
 import { element } from "../../core/dom.ts";
 import { white } from "../light/white.ts";
 
-/** The most colors that a picture shows. */
 const MOST = 6;
 
-/** The colors that `light` shows, each with its share of the light. */
 function colorsOf(light: LightState): [string, number][] {
   if (light.on !== true) return [];
   const cells = light.drawing;
@@ -45,7 +43,6 @@ function random(seed: string): () => number {
   };
 }
 
-/** Blurred spots of `colors`, the heaviest first. `seed` fixes their places. */
 function blobArt(colors: string[], seed: string): HTMLElement {
   const art = element("span", "scene-art");
   art.setAttribute("aria-hidden", "true");
@@ -58,7 +55,6 @@ function blobArt(colors: string[], seed: string): HTMLElement {
   const spots = colors.map((color, index) => {
     const x = Math.round(20 + next() * 60);
     const y = Math.round(20 + next() * 60);
-    // The first colors weigh the most, so they get the largest spots.
     const size = Math.round(55 - index * 4 + next() * 15);
     return `radial-gradient(circle at ${String(x)}% ${String(y)}%, ${color} 0, transparent ${String(size)}%)`;
   });

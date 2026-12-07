@@ -13,7 +13,6 @@ pub const JOIN_TIMEOUT: Duration = Duration::from_secs(60);
 
 const MODE: Mode = Mode::Ble;
 
-/// The status a join report carries when the device is on the network.
 const JOINED: i64 = 0;
 
 /// Whether the device reported that it joined the network.
@@ -73,17 +72,16 @@ pub struct WifiSetup {
 }
 
 impl DeviceHandle<'_> {
-    /// Read the Wi-Fi MAC over `ble`. The identity that the device reports
-    /// over `lan` ends with it on some models only, so match the MAC against
-    /// the address table of the host, not against that identity.
+    /// Read the Wi-Fi MAC over `ble`. Match it against the address table of
+    /// the host: the `lan` identity ends with it on some models only.
     ///
     /// Serves [`Role::WifiMac`].
     ///
     /// # Errors
     ///
-    /// As for [`DeviceHandle::provision_wifi`], [`Error::NoRoleCommand`] if
-    /// the device file claims no `wifi_mac` entry, and [`Error::NoRoleArg`]
-    /// if the answer carries no six bytes marked `role: mac`.
+    /// As for [`DeviceHandle::provision_wifi`], [`Error::NoRoleCommand`]
+    /// without a `wifi_mac` entry, and [`Error::NoRoleArg`] without six bytes
+    /// marked `role: mac` in the answer.
     pub async fn wifi_mac(&self) -> Result<[u8; 6]> {
         let (sku, device) = self.over_ble()?;
         let command = command_named(&sku, device, Role::WifiMac)?;
@@ -115,13 +113,10 @@ impl DeviceHandle<'_> {
         }
     }
 
-    /// Put this device on a Wi-Fi network with
-    /// [`DeviceHandle::provision_wifi`], wait for the join report, then turn
-    /// LAN Control on.
-    ///
-    /// Each of the last two steps runs where the device file declares it. The
-    /// wait lasts [`JOIN_TIMEOUT`] at most. A report that does not arrive
-    /// gives [`Joined::Unknown`] and does not stop the setup.
+    /// Run [`DeviceHandle::provision_wifi`], wait for the join report, then
+    /// turn LAN Control on. The last two steps run where the device file
+    /// declares them. A missing report gives [`Joined::Unknown`] and does not
+    /// stop the setup.
     ///
     /// Serves [`Role::WifiJoined`] and [`Role::LanControl`].
     ///
@@ -151,8 +146,7 @@ impl DeviceHandle<'_> {
         let answer = transport
             .read_within(self.id(), &request, JOIN_TIMEOUT)
             .await;
-        // The device can drop the link while it joins, so a failed read says
-        // nothing about the join.
+        // The device can drop the link while it joins.
         let reply = match answer {
             Ok(reply) => reply,
             Err(error) => {
@@ -177,12 +171,8 @@ impl DeviceHandle<'_> {
         Ok(LanControl::On)
     }
 
-    /// The SKU and the device file of a handle that may reach `ble`.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::NoModeAvailable`] if `ble` is not enabled for this device or
-    /// the handle pins another mode, and the errors of the SKU lookup.
+    /// [`Error::NoModeAvailable`] if `ble` is not enabled or the handle pins
+    /// another mode.
     pub(crate) fn over_ble(&self) -> Result<(String, &Device)> {
         let modes = self.modes();
         let pinned_elsewhere = self.pinned().is_some_and(|mode| mode != MODE);

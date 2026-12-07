@@ -11,7 +11,6 @@ export interface Step {
 
 export interface Flow {
   title: Key;
-  /** The name of the list for a screen reader. */
   label: Key;
   steps: Step[];
 }
@@ -37,7 +36,7 @@ function steps(flow: Flow, at: number): HTMLElement[] {
   return [list, short];
 }
 
-/** The title of a page in steps, with the list of steps. `back` is a path. */
+/** `back` is a path. */
 export function stepHead(view: HTMLElement, flow: Flow, at: number, back: string): void {
   view.classList.add("column");
   view.append(title({ text: t(flow.title), back, end: steps(flow, at) }));

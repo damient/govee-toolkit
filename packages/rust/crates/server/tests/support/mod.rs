@@ -19,7 +19,6 @@ pub(crate) fn folder(name: &str) -> PathBuf {
     dir
 }
 
-/// A folder with `config` as its `config.yaml`.
 pub(crate) fn folder_with(name: &str, config: &str) -> PathBuf {
     let dir = folder(name);
     std::fs::write(dir.join("config.yaml"), config).unwrap();
@@ -53,7 +52,6 @@ pub(crate) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (
     (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
 }
 
-/// A write that sets up a test: an answer other than `200 OK` fails it.
 pub(crate) async fn put_ok(app: &Router, uri: &str, body: &str) {
     let (status, answer) = call(app, "PUT", uri, body).await;
     assert_eq!(status, StatusCode::OK, "{uri}: {answer}");
@@ -62,7 +60,6 @@ pub(crate) async fn put_ok(app: &Router, uri: &str, body: &str) {
 /// A part of a form: the name, the file name, the bytes.
 pub(crate) type Part<'a> = (&'a str, Option<&'a str>, &'a [u8]);
 
-/// A `multipart/form-data` body.
 pub(crate) fn multipart(parts: &[Part<'_>]) -> Request<Body> {
     let mut body = Vec::new();
     for (name, file, bytes) in parts {
@@ -98,7 +95,6 @@ pub(crate) fn scene(name: &str) -> Vec<u8> {
     .into_bytes()
 }
 
-/// Imports a track and answers its id.
 pub(crate) async fn import(app: &Router, title: &str) -> String {
     let scene = scene("Caliente");
     let music = music();
@@ -119,7 +115,7 @@ pub(crate) async fn import(app: &Router, title: &str) -> String {
     body["track"]["id"].as_str().unwrap().to_owned()
 }
 
-/// One second of silence: a WAV of 8000 frames, mono, 16 bits.
+/// One second of silence: 8000 Hz, mono, 16 bits.
 pub(crate) fn wav() -> Vec<u8> {
     let data = vec![0_u8; 16000];
     let mut out = Vec::new();

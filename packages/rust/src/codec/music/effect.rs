@@ -174,10 +174,8 @@ impl Transfer {
     ///
     /// # Errors
     ///
-    /// [`Error::MusicParam`] for a value of a control the effect does not
-    /// take, a value out of its bounds or not one of its options, and a
-    /// formula that gives a byte outside `0..=255`. Also as for
-    /// [`Transfer::resolve`].
+    /// As for [`Transfer::resolve`]. [`Error::MusicParam`] for a value that
+    /// the effect refuses, and a formula that gives a byte outside `0..=255`.
     pub fn tail(
         &self,
         effect: &str,
@@ -260,9 +258,6 @@ impl Transfer {
         Ok(colors.to_vec())
     }
 
-    /// What does not hold together, for the load check: an unknown control, a
-    /// formula that reads a name it cannot see, an `rgb` control inside a
-    /// formula, a range on a control that is not an `int`, or a bad color list.
     pub(super) fn problems(&self, controls: &BTreeMap<String, Control>) -> Vec<String> {
         let mut found = Vec::new();
         let [low, high] = self.colors.range;

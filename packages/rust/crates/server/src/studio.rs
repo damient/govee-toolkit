@@ -1,6 +1,5 @@
-//! `studio.json`: the preferences of the interface only. A change to the
-//! shape of the Studio settings raises [`VERSION`] and adds a row to
-//! [`crate::compat::TABLE`].
+//! `studio.json`: the preferences of the interface only. A change to its shape
+//! raises [`VERSION`] and adds a row to [`crate::compat::TABLE`].
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -14,9 +13,7 @@ pub(crate) const VERSION: &str = "0.1.0";
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Studio {
-    /// The settings of the server in a file from server 0.3.0 or earlier.
-    /// [`crate::server::migrate`] moves them to `server.json`. The server
-    /// never writes this part.
+    /// From server 0.3.0 or earlier: [`crate::server::migrate`] moves it out.
     #[serde(skip_serializing)]
     pub(crate) server: Option<Server>,
     pub(crate) studio: StudioPart,

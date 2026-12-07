@@ -58,10 +58,7 @@ export class PresetsUi {
     );
   }
 
-  /**
-   * The button of the head, or `null` with no look. It saves the drawing from the Draw tab, the color from the other
-   * tabs, and the brightness.
-   */
+  /** `null` with no look. It saves the drawing from the Draw tab, the color from the other tabs, and the brightness. */
   button(looks: { color?: () => Look; draw?: () => Look }, tab: () => string | undefined): HTMLElement | null {
     const { color, draw } = looks;
     const fallback = color ?? draw;

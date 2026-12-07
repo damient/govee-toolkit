@@ -186,8 +186,7 @@ pub enum ArgRole {
     HideSsid,
     /// A MAC, six bytes, captured from a reply.
     Mac,
-    /// Whether the device joined the network, captured from a reply. `0`
-    /// says it joined.
+    /// Whether the device joined the network. `0` says it joined.
     JoinStatus,
     /// Which effect to play. The identifiers are the mode's own: the same
     /// number names another effect over another mode.
@@ -210,8 +209,7 @@ pub enum ArgRole {
     SceneParam,
     /// The type of a scene. Its `range:` names the types that the entry plays.
     SceneType,
-    /// The turn of the colors of a scene around the hue circle, in degrees.
-    /// Optional: an entry without it plays the colors of the library.
+    /// The turn of the colors of a scene, in degrees. Optional.
     SceneHue,
     /// How many triples the argument marked [`ArgRole::Colors`] holds.
     ColorCount,

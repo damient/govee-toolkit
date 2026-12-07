@@ -60,7 +60,6 @@
 .stage-light-name { display: flex; align-items: center; gap: 6px; font: 500 12px/1.3 var(--mono); }
 .stage-inspector-head { display: flex; align-items: center; gap: 8px; }
 
-/* The live editor: the view and the inspector, the timeline under them. */
 /* `--tl-height` is the height that the bar between the view and the timeline sets. */
 .stage-scene-mode {
   display: grid; flex: 1; gap: 0 12px; min-height: 0;

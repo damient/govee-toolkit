@@ -23,8 +23,7 @@ fn le16(bytes: &[u8], at: usize) -> Option<usize> {
     ])))
 }
 
-/// A drawing of `docs/protocol/ble.md` 6.3, from the background on: the
-/// background first, then each group in order.
+/// A drawing of `docs/protocol/ble.md` 6.3, from the background on.
 pub(super) fn drawing(bytes: &[u8]) -> Option<Vec<Spot>> {
     let mut spots = vec![spot(0)];
     let layers = *bytes.get(5)?;
@@ -54,9 +53,7 @@ pub(super) fn drawing(bytes: &[u8]) -> Option<Vec<Spot>> {
     (pos == bytes.len()).then_some(spots)
 }
 
-/// Library type 2: an effect count, then each effect behind its length byte.
-/// The colors of an effect follow its brightness entries, and two move
-/// fields of 3 and 4 bytes close it.
+/// Library type 2, `docs/protocol/ble.md` 6.5.
 pub(super) fn rgbic(bytes: &[u8]) -> Option<Vec<Spot>> {
     let effects = *bytes.first()?;
     let mut spots = Vec::new();
@@ -80,9 +77,7 @@ pub(super) fn rgbic(bytes: &[u8]) -> Option<Vec<Spot>> {
     (pos == bytes.len()).then_some(spots)
 }
 
-/// Library type 1. The first byte gives the layout in bits 6 to 4 and the
-/// bytes of one color in bits 2 to 0: 3 for RGB, 4 and 5 add white channels,
-/// which a turn keeps.
+/// Library type 1, `docs/protocol/ble.md` 6.5.
 pub(super) fn rgb(bytes: &[u8]) -> Option<Vec<Spot>> {
     let config = *bytes.first()?;
     let size = usize::from(config & 0x07);
@@ -91,14 +86,12 @@ pub(super) fn rgb(bytes: &[u8]) -> Option<Vec<Spot>> {
     }
     let entries = usize::from(*bytes.get(1)?);
     let (spots, len): (Vec<Spot>, usize) = match (config >> 4) & 0x07 {
-        // The entries, then a color count and the colors.
         0 => {
             let colors = 3 + 5 * entries;
             let count = usize::from(*bytes.get(colors - 1)?);
             let spots = (0..count).map(|k| spot(colors + size * k)).collect();
             (spots, colors + size * count)
         }
-        // Each entry carries its color after 5 bytes.
         1 => {
             let spots = (0..entries).map(|k| spot(2 + (5 + size) * k + 5)).collect();
             (spots, 2 + (5 + size) * entries)

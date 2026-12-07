@@ -1,6 +1,5 @@
-// `up` is the axis of a lamp from its base to its top, and `facing` is the
-// side of the base that the chevron marks. Both are one of AXES, and they
-// stay square to each other.
+// `up` is the axis of a lamp from its base to its top, and `facing` is the side of the base that the chevron marks.
+// Both are one of AXES, and they stay square to each other.
 
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { AXES, count, dot, quarter, same, straight, valid } from "./strip.ts";
@@ -13,7 +12,6 @@ const UP: Vec3 = [0, 0, 1];
 
 const isAxis = (v: Vec3 | undefined): v is Vec3 => v !== undefined && AXES.some((a) => same(a, v));
 
-/** A stored orientation, or the upright default. */
 export function orientation(l: Placed): { up: Vec3; facing: Vec3 } {
   return isAxis(l.up) && isAxis(l.facing) && dot(l.up, l.facing) === 0 ? { up: l.up, facing: l.facing } : { up: UP, facing: [1, 0, 0] };
 }
@@ -24,7 +22,6 @@ export function base(l: Placed, up: Vec3): Vec3 {
   return up[2] === 0 ? [p[0], p[1], p[2] + LAMP.radius] : p;
 }
 
-/** A turn about the axis of the lamp. */
 export function spin(l: Placed): void {
   const o = orientation(l);
   l.up = o.up;
@@ -46,7 +43,6 @@ export function tip(l: Placed): void {
   }
 }
 
-/** A new light at `at`: a strip starts straight from it. */
 export function place(id: string, at: Vec3): Placed {
   const kind = shape(id);
   if (kind === "strip") return { device: id, path: straight(at, count(device(id)?.length ?? 0), state.size) };
@@ -54,7 +50,6 @@ export function place(id: string, at: Vec3): Placed {
   return { device: id, position: at };
 }
 
-/** Fit a stored light to the shape of its device. */
 export function normalize(l: Placed): Placed {
   const first = points(l)[0] ?? [0, 0, 0];
   const kind = shape(l.device);

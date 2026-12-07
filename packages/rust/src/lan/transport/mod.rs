@@ -209,10 +209,9 @@ impl Transport {
     /// Send a discovery request and collect replies for `window`.
     ///
     /// A scan that starts while another scan is out, or less than half a
-    /// window after its end, sends no request. It returns the replies of that
-    /// scan at its end, which can come before `window` runs out. Devices found
-    /// are recorded in the cache, which is written out if anything changed.
-    /// Nothing on the send path calls this.
+    /// window after its end, sends no request and returns the replies of that
+    /// scan. Devices found are recorded in the cache. Nothing on the send path
+    /// calls this.
     ///
     /// # Errors
     ///

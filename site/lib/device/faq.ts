@@ -1,6 +1,4 @@
-// The questions of the model page. Each answer comes from the catalog, and
-// a question shows only where the catalog can answer it. A question names the
-// SKU: a search for the model finds it.
+// A question names the SKU, so a search for the model finds it.
 
 import { MODES } from "../config.ts";
 import { plainText, type Section } from "../content.ts";
@@ -27,7 +25,7 @@ function modeLine(d: Device, mode: Mode, t: T): string {
   return `<p>${t("model.a_mode", { mode: escapeHtml(t(`model.badge_${mode}`)), caps: escapeHtml(what) })}</p>`;
 }
 
-// The tester stays out: the answer gives the date and the firmware.
+// The name of the tester stays out of the page.
 function tested(d: Device, t: T): string {
   if (!filled(d.verified?.date)) return t("model.unverified");
   const firmware = filled(d.verified.firmware)
@@ -39,8 +37,7 @@ function tested(d: Device, t: T): string {
 
 const para = (text: string): string => `<p>${escapeHtml(text)}</p>`;
 
-/** The questions and their answers. Each answer is HTML. The structured data
- * takes its plain text. */
+/** Each answer is HTML. */
 export function faqItems(d: Device, t: T): Section[] {
   const modes = reached(d);
   const sku = { sku: d.sku };
@@ -62,7 +59,6 @@ export function faqItems(d: Device, t: T): Section[] {
   return out;
 }
 
-/** Questions whose answers come from the catalog. */
 export function questions(items: Section[], t: T): string {
   const list = items.map((item) => question(item.title, item.answer));
   return `<section class="device-block">

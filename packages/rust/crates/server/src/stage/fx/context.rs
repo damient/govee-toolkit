@@ -1,6 +1,4 @@
-//! What an effect knows about the room, the layer and the music at creation.
-//!
-//! The host passes it once, as JSON, to `stage_create`.
+//! `ctx` of an effect: `docs/stage.md`, "Script".
 
 use serde::{Deserialize, Serialize};
 
@@ -50,7 +48,7 @@ pub struct LightInfo {
 pub struct Span {
     /// The start.
     pub from: f64,
-    /// The end. The duration of the track when the layer gives none.
+    /// The end.
     pub to: f64,
 }
 

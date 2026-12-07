@@ -1,6 +1,5 @@
-//! The address table of the host: the MAC of each IP on the local network.
-//! It relates a light that `ble` reaches to the same light on `lan`, because
-//! the `lan` identity ends with the Wi-Fi MAC on some models only.
+//! The MAC of each IP in the address table of the host. Only some models end
+//! the `lan` ID with the MAC, so this relates a light on `ble` to it on `lan`.
 
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
@@ -9,14 +8,11 @@ use std::time::Duration;
 use govee_toolkit::DeviceId;
 use govee_toolkit::transport::KnownDevice;
 
-/// The discard port. A datagram to it makes the host resolve the MAC of the
-/// IP, and a light ignores it.
+/// A light ignores the discard port, and the host still resolves the MAC.
 const DISCARD: u16 = 9;
 
-/// How long the host takes to fill the table after [`prime`], at most.
 const RESOLVE: Duration = Duration::from_millis(300);
 
-/// The MAC of each device of `devices` that the table of the host holds.
 pub(crate) async fn macs(devices: Vec<KnownDevice>) -> HashMap<DeviceId, [u8; 6]> {
     if devices.is_empty() {
         return HashMap::new();
@@ -49,8 +45,7 @@ fn ipv4(endpoint: &str) -> Option<Ipv4Addr> {
     }
 }
 
-/// Send one empty datagram to each IP. A light that only multicast reached
-/// has no entry in the table until the host sends to it.
+/// A light that only multicast reached has no entry until the host sends to it.
 fn prime(ips: impl Iterator<Item = Ipv4Addr>) {
     let Ok(socket) = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)) else {
         return;
@@ -76,8 +71,6 @@ fn read() -> String {
         .unwrap_or_default()
 }
 
-/// The table in the output of `arp -an` (macOS, BSD), `arp -a` (Windows) or
-/// `/proc/net/arp` (Linux). Each line carries one IPv4 address and one MAC.
 fn parse(text: &str) -> HashMap<Ipv4Addr, [u8; 6]> {
     text.lines()
         .filter_map(|line| {

@@ -1,5 +1,3 @@
-// The first view of Live, with no grid: a small preview of a grid, the title and the Add button.
-
 import { PLUS } from "../../components/icon/icon.ts";
 import { button } from "../../components/button/button.ts";
 import { element } from "../../core/dom.ts";
@@ -12,7 +10,6 @@ const CELLS: readonly ([string, string] | null)[] = [
   null, ["#2a1260", "#ff3d00"], null, null,
 ];
 const KEYS = ["1", "2", "3", "", "Q", "", "E", "R", "", "S", "", ""];
-/** The pad that the preview shows as playing. */
 const LIT = 6;
 
 function preview(): HTMLElement {
@@ -30,7 +27,6 @@ function preview(): HTMLElement {
   return grid;
 }
 
-/** `add` creates the first grid and opens it in Edit. */
 export function intro(add: () => void): HTMLElement {
   const box = element("section", "live-intro");
   const start = button(t("live.intro.add"), { primary: true, before: PLUS });

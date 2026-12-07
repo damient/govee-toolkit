@@ -12,7 +12,6 @@ import { t } from "../../../core/i18n.ts";
 /** The sensitivity that the core sends when the caller gives none. */
 const SENSITIVITY = 50;
 
-/** `show` presses the effect that the light plays, or none. It sends nothing. */
 export interface MusicTab extends Tab, Marks {}
 
 function effectButton(effect: MusicEffect, place: number, play: (code: number) => void): HTMLButtonElement {
@@ -52,14 +51,11 @@ function sensitivityRow(music: MusicFeatures, level: number | null, set: (value:
 
 interface Pane {
   node: HTMLElement;
-  /** Shows the controls of `effect`, and hides the pane for `undefined`. A second call for the same effect keeps them. */
+  /** A second call for the same effect keeps the controls. */
   draw(effect: MusicEffect | undefined): void;
 }
 
-/**
- * The controls of the effect that plays, under `lead`. A control picked with no effect would send nothing. The pane
- * sticks to the bottom of the panel, so a long list of effects leaves it in view.
- */
+/** A control picked with no effect would send nothing. The pane sticks to the bottom of the panel. */
 function pane(
   lead: HTMLElement | null,
   stateOf: (effect: MusicEffect) => EffectState,
@@ -84,10 +80,7 @@ function pane(
   return { node, draw };
 }
 
-/**
- * `playing` is the code of the effect that the server sent last. `apply` keeps one request in flight. `failed` shows a
- * failed save of the favorite colors.
- */
+/** `playing` is the code of the effect that the server sent last. `apply` keeps one request in flight. */
 export function musicTab(
   music: MusicFeatures,
   playing: number | null,
@@ -106,7 +99,6 @@ export function musicTab(
     states.set(effect.code, kept);
     return kept;
   };
-  // The panel marks the effect that the light took, with `show`.
   const play = (code: number): void => {
     const effect = effectOf(code);
     if (effect) apply({ music: change(effect, stateOf(effect), sensitivity) });

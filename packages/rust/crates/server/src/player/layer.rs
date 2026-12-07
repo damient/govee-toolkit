@@ -1,6 +1,5 @@
-//! A track that plays alone under a scene with no track: the scene drives
-//! the lights, the track drives the speaker. `load` with `mix` puts the two
-//! together.
+//! A track alone under a scene with no track: the scene drives the lights,
+//! the track drives the speaker.
 
 use std::sync::Arc;
 
@@ -17,12 +16,10 @@ pub(super) struct Under {
     playing: bool,
 }
 
-/// A scene with no track.
 fn silent(loaded: Option<&Loaded>) -> bool {
     loaded.is_some_and(|l| l.track.is_none() && l.scene.is_some())
 }
 
-/// A track alone.
 fn alone(loaded: Option<&Loaded>) -> bool {
     loaded.is_some_and(|l| l.scene.is_none() && l.track.is_some())
 }
@@ -82,8 +79,7 @@ impl Inner {
         faults
     }
 
-    /// The track under the scene becomes what the player holds. The scene
-    /// stops. Answers `false` when no track is under the scene.
+    /// The scene stops. Answers `false` when no track is under the scene.
     pub(super) fn promote(&mut self) -> bool {
         let Some(under) = self.under.take() else {
             return false;
@@ -108,9 +104,7 @@ impl Inner {
 }
 
 impl Player {
-    /// `load` with `mix`. A scene with no track goes over a track alone, and
-    /// a track alone goes under a scene with no track. Any other pair
-    /// replaces what is loaded, as `load` does.
+    /// `load` with `mix`. A pair that does not layer replaces what is loaded.
     pub(crate) fn layer(
         self: &Arc<Self>,
         session: Box<dyn Session>,
@@ -153,8 +147,7 @@ impl Player {
         self.publish(&inner, client)
     }
 
-    /// Puts the track `session` under the scene that the player holds. It
-    /// plays at once when the scene plays.
+    /// The track plays at once when the scene plays.
     fn slide_under(
         &self,
         mut inner: std::sync::MutexGuard<'_, Inner>,
@@ -176,8 +169,7 @@ impl Player {
         self.publish(&inner, client)
     }
 
-    /// Stops the scene and keeps the track under it, as it was. With no
-    /// track under the scene, the same as `stop`.
+    /// With no track under the scene, the same as `stop`.
     pub(crate) fn lift(self: &Arc<Self>, client: Option<&str>) -> Result<Value, Refused> {
         let mut inner = self.inner();
         if inner.under.is_none() {

@@ -100,10 +100,7 @@ function nameOf(lights: Light[], id: string): string {
   return found === undefined ? id : labelOf(found);
 }
 
-/**
- * The desktop app reads the height of the content from the title of the page and sizes the window to it.
- * The root fills the window, so the height is the sum of its children.
- */
+/** The desktop app reads the height of the content from the title of the page and sizes the window to it. */
 function reportHeight(root: HTMLElement): void {
   const report = (): void => {
     let height = 0;
@@ -115,7 +112,6 @@ function reportHeight(root: HTMLElement): void {
   for (const child of root.children) observer.observe(child);
 }
 
-/** The player goes first. */
 function build(root: HTMLElement, nodes: HTMLElement[]): void {
   root.replaceChildren();
   playerBar(root);
@@ -123,7 +119,6 @@ function build(root: HTMLElement, nodes: HTMLElement[]): void {
   reportHeight(root);
 }
 
-/** The view of the menu bar panel of the desktop app: power and brightness for every light, the favorite scenes and the player. */
 export function panel(root: HTMLElement): void {
   root.className = "panel";
   const count = element("p", "panel-count");

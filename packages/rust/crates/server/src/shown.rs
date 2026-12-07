@@ -1,6 +1,5 @@
-//! What the server last sent to each light: a drawing, a scene or a music
-//! effect. The light
-//! answers no read of either, so a client that opens later reads it here.
+//! What the server last sent to each light. The light answers no read of a
+//! drawing, a scene or a music effect, so a new client reads it here.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -13,16 +12,12 @@ use crate::studio::Hex;
 #[derive(Debug, Clone)]
 pub(crate) enum Look {
     Drawing(Arc<[Hex]>),
-    /// The name or the code of the request, as the client sent it, and the
-    /// `hue` of the request, 0 when it had none.
+    /// The name or the code as the client sent it, and the `hue`, 0 for none.
     Scene(String, u16),
-    /// The code of the effect.
     Music(i64),
 }
 
 impl Look {
-    /// Sets `drawing`, `scene`, `hue` and `music` of `fields`: `null` for the
-    /// ones that `look` is not.
     pub(crate) fn fields(look: Option<&Self>, fields: &mut Map<String, Value>) {
         fields.insert("drawing".to_owned(), Self::drawing(look));
         fields.insert("scene".to_owned(), Self::scene(look));
@@ -30,7 +25,6 @@ impl Look {
         fields.insert("music".to_owned(), Self::music(look));
     }
 
-    /// `null` when the look is not a drawing.
     fn drawing(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Drawing(colors)) => json!(&colors[..]),
@@ -38,7 +32,6 @@ impl Look {
         }
     }
 
-    /// `null` when the look is not a scene.
     fn scene(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Scene(scene, _)) => json!(scene),
@@ -46,7 +39,6 @@ impl Look {
         }
     }
 
-    /// The `hue` of the scene, `null` when the look is not a scene.
     fn hue(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Scene(_, hue)) => json!(hue),
@@ -54,7 +46,6 @@ impl Look {
         }
     }
 
-    /// `null` when the look is not a music effect.
     fn music(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Music(code)) => json!(code),

@@ -1,6 +1,4 @@
-// A model name ends with its size: a length, as "(5m)" or "(2*7.5m)", a
-// diameter, as "(15cm)", an LED count, as "(400 LED)", or a pack count, as
-// "(2 Pack)". The models of one name in other sizes are one product.
+// A model name ends with its size. The models of one name in other sizes are one product.
 
 const LENGTH = /\s*\((?:(\d+(?:\.\d+)?)\*)?(\d+(?:\.\d+)?)m\)$/u;
 const CENTIMETERS = /\s*\((\d+(?:\.\d+)?)cm\)$/u;
@@ -13,8 +11,7 @@ export const stem = (name: string): string =>
 
 const keys = new Map<string, string>();
 
-/** The key that groups the models of one name. Each model page compares its
- * name with every other one, so the key is computed once per name. */
+/** The key that groups the models of one name, cached: each model page compares every name. */
 export function bare(name: string): string {
   let key = keys.get(name);
   if (key === undefined) {
@@ -24,7 +21,7 @@ export function bare(name: string): string {
   return key;
 }
 
-/** The size as the name writes it, such as "2*7.5m", "15cm", "400 LED" or "2 Pack". Empty where the name gives none. */
+/** The size as the name writes it. Empty where the name gives none. */
 export function sizeText(name: string): string {
   const m = LENGTH.exec(name);
   if (m !== null) return `${m[1] === undefined ? "" : `${m[1]}*`}${m[2]}m`;

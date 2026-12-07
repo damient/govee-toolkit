@@ -1,6 +1,5 @@
-//! What the device files give Stage: the facts that shape the pixels of a
-//! light, and its length. Read from the embedded catalog and the SKUs of
-//! `config.yaml`, so that no socket opens.
+//! The facts that shape the pixels of a light, from the embedded catalog and
+//! the SKUs of `config.yaml`. No socket opens.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -17,12 +16,11 @@ fn catalog() -> Option<&'static Catalog> {
     CATALOG.get_or_init(|| Catalog::embedded().ok()).as_ref()
 }
 
-/// The device file of a SKU.
 pub(crate) fn device(sku: &str) -> Option<&'static govee_toolkit::codec::Device> {
     catalog()?.device(sku).ok()
 }
 
-/// The SKU of each device of `config.yaml`. An unreadable file gives none.
+/// An unreadable `config.yaml` gives none.
 pub(crate) fn skus(storage: Option<&Storage>) -> BTreeMap<DeviceId, String> {
     storage
         .and_then(|storage| storage.sdk_config().ok())
@@ -30,7 +28,6 @@ pub(crate) fn skus(storage: Option<&Storage>) -> BTreeMap<DeviceId, String> {
         .unwrap_or_default()
 }
 
-/// The SKU of each device of `config`.
 pub(crate) fn config_skus(config: &Config) -> BTreeMap<DeviceId, String> {
     config
         .devices
@@ -43,7 +40,7 @@ fn text<'a>(extra: &'a BTreeMap<String, Value>, key: &str) -> Option<&'a str> {
     extra.get(key).and_then(Value::as_str)
 }
 
-/// The facts of a SKU. An unknown SKU gives none: the light is one pixel.
+/// An unknown SKU gives the defaults: the light is one pixel.
 pub(crate) fn facts(sku: Option<&str>) -> DeviceFacts {
     let Some(file) = sku.and_then(device) else {
         return DeviceFacts::default();
@@ -62,7 +59,6 @@ pub(crate) fn facts(sku: Option<&str>) -> DeviceFacts {
     }
 }
 
-/// The length of a strip, in metres, from `geometry.length_m`.
 pub(crate) fn length_m(sku: Option<&str>) -> Option<f64> {
     match sku.and_then(device)?.geometry.as_ref()? {
         Geometry::Line { length_m } => Some(*length_m),
@@ -70,7 +66,6 @@ pub(crate) fn length_m(sku: Option<&str>) -> Option<f64> {
     }
 }
 
-/// The lights of a room, in the order of `rooms.json`, with their facts.
 pub(crate) fn room(devices: &[DeviceId], skus: &BTreeMap<DeviceId, String>) -> Vec<RoomLight> {
     devices
         .iter()

@@ -1,5 +1,3 @@
-// The + button of Stage: create a scene for a room, with a track or with no music.
-
 import { iconButton } from "../../components/button/button.ts";
 import "../home/scene-form.css";
 import { type Library, type SceneMode, type Track, createScene, library } from "../../core/stage.ts";
@@ -15,11 +13,9 @@ import { importTrack } from "../../core/library.ts";
 import { liveHref } from "./paths.ts";
 import { freeName, t } from "../../core/i18n.ts";
 
-/** The value of the option that imports an audio file. */
 const ADD = "+add";
 /** The value of the option of a scene with no music. */
 const NONE = "";
-/** The duration that the dialog offers for a scene with no music, in seconds. */
 const SILENT_SECONDS = 60;
 
 function option(value: string, text: string): HTMLOptionElement {
@@ -94,7 +90,6 @@ function modeChoice(): { node: HTMLElement; value: () => SceneMode } {
   return { node: group, value: () => (radios.find((radio) => radio.checked)?.value === "stream" ? "stream" : "cues") };
 }
 
-/** `Scene #n`, with the smallest `n` that no scene of the library uses. */
 function defaultName(read: Library | null): string {
   const scenes = [...(read?.scenes ?? []), ...(read?.tracks ?? []).flatMap((track) => track.scenes)];
   return freeName("stage.create.name", scenes.map((scene) => scene.name));
@@ -106,7 +101,6 @@ function durationInput(): HTMLInputElement {
   return input;
 }
 
-/** Ask the name, the room, the mode and the music, create the scene, and open it in Stage Live. */
 async function createDialog(rooms: Room[]): Promise<void> {
   const read = await library().catch(() => null);
   const tracks = read?.tracks ?? [];
@@ -144,7 +138,6 @@ async function createDialog(rooms: Room[]): Promise<void> {
   }
 }
 
-/** The + button: it opens the form of a new scene. */
 export function addButton(rooms: Room[]): HTMLButtonElement {
   const add = iconButton(PLUS, t("stage.create"), { round: true });
   add.addEventListener("click", () => void createDialog(rooms));

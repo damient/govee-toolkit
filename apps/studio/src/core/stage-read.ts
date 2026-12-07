@@ -131,7 +131,6 @@ export function readLibrary(body: unknown): Library {
   return { tracks, scenes, effects };
 }
 
-/** The effect of `ref` (`<module id>/<effect id>`), or `undefined` when `library` does not hold it. */
 export function effectOf(library: Library | null, ref: string): Effect | undefined {
   const [from, id] = ref.split("/");
   return library?.effects.find((m) => m.id === from)?.effects.find((e) => e.id === id);

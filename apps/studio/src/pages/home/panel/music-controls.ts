@@ -13,15 +13,11 @@ import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
 
-/** What the controls of one effect send with it. */
 export interface EffectState {
   /** A frame effect. `null`: the light picks the colors. */
   color: string | null;
-  /** A frame effect. */
   soft: boolean;
-  /** A transfer effect. */
   colors: string[];
-  /** A transfer effect, by `control`. */
   params: Record<string, number>;
 }
 
@@ -64,7 +60,6 @@ function choiceRow(text: string, options: MusicChoice[], value: number, change: 
   return labeled(text, group);
 }
 
-/** A color part with no swatch pressed until a pick. */
 function colorPart(start: string, pick: (hex: string) => void, failed: (failure: unknown) => void): ColorPart {
   return new ColorPart(start, pick, failed, null, false, BASE, false);
 }
@@ -160,7 +155,6 @@ function chip(color: string, pressed: boolean, select: () => void): HTMLButtonEl
   return button;
 }
 
-/** A round button with `path` as its icon and `text` as its name and tooltip. */
 function roundButton(path: string, text: string, click: () => void): HTMLButtonElement {
   const button = element("button", "panel-auto");
   button.type = "button";
@@ -171,7 +165,6 @@ function roundButton(path: string, text: string, click: () => void): HTMLButtonE
   return button;
 }
 
-/** `button` with a cross at its corner, as a favorite of the Color tab. */
 function removable(button: HTMLButtonElement, remove: () => void): HTMLElement {
   const wrap = element("span", "panel-favorite");
   const cross = element("button", "panel-remove");
@@ -183,7 +176,6 @@ function removable(button: HTMLButtonElement, remove: () => void): HTMLElement {
   return wrap;
 }
 
-/** The field of the color list: the chips, and under them the bubble that holds `picker`. */
 function framed(picker: HTMLElement): { field: HTMLElement; row: HTMLElement; bubble: HTMLElement } {
   const row = element("div", "panel-swatches");
   const bubble = element("div", "panel-bubble");
@@ -193,7 +185,6 @@ function framed(picker: HTMLElement): { field: HTMLElement; row: HTMLElement; bu
   return { field, row, bubble };
 }
 
-/** Point the arrow of `bubble` at the middle of `anchor`, once the row is laid out. */
 function aim(field: HTMLElement, anchor: Element | undefined, bubble: HTMLElement): void {
   requestAnimationFrame(() => {
     if (!anchor) return;
@@ -202,7 +193,6 @@ function aim(field: HTMLElement, anchor: Element | undefined, bubble: HTMLElemen
   });
 }
 
-/** The color list of a transfer: a chip per color. A press on a chip opens the picker in a bubble under it. */
 function colorList(
   [fewest, most]: [number, number],
   state: EffectState,

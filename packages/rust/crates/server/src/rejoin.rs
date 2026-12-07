@@ -1,6 +1,5 @@
-//! `GET /api/scan/ble/added` and `GET /api/scan/lan/{id}`: give the lights of
-//! `config.yaml` a new Wi-Fi network over `ble`, then wait for each on `lan`.
-//! The search on `lan` after a setup is here too.
+//! `GET /api/scan/ble/added` and `GET /api/scan/lan/{id}`: the lights of
+//! `config.yaml` that `ble` hears, and the search for a light on `lan`.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -17,10 +16,9 @@ use crate::fault::failed;
 use crate::same::{configured, ends_with, known, provisioned, wifi_mac};
 use crate::setup::{Setup, Wanted, identifies};
 
-/// How long the server looks for a light on `lan` after the setup.
+/// How long the server looks for a light on `lan` after a setup.
 const LAN_SEARCH: Duration = Duration::from_secs(60);
 
-/// The pause between two `lan` scans of that search.
 const LAN_RETRY: Duration = Duration::from_secs(2);
 
 pub(crate) async fn added(State(setup): State<Arc<Setup>>) -> Response {
@@ -30,9 +28,7 @@ pub(crate) async fn added(State(setup): State<Arc<Setup>>) -> Response {
     }
 }
 
-/// The lights of the configuration that a `ble` scan hears, in the order of
-/// the scan. A light matches by its endpoint, by its advertised name and SKU,
-/// or by its Wi-Fi MAC.
+/// In the order of the `ble` scan.
 async fn heard(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
     let main = setup.sdk.get().await?;
     let configured = configured(&setup.sdk, &main);
@@ -75,8 +71,6 @@ async fn heard(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
     Ok(devices)
 }
 
-/// Answers `{ "reachable": true }` when the light answers a `lan` scan, or
-/// `false` after [`LAN_SEARCH`].
 pub(crate) async fn wait(State(setup): State<Arc<Setup>>, Path(id): Path<String>) -> Response {
     let govee = match setup.sdk.get().await {
         Ok(govee) => govee,
@@ -101,8 +95,6 @@ pub(crate) async fn lan_ids(setup: &Setup) -> Vec<DeviceId> {
     devices.into_iter().map(|device| device.id).collect()
 }
 
-/// The provisioned light on `lan`, from scans that run for [`LAN_SEARCH`] at
-/// most.
 pub(crate) async fn on_lan(setup: &Setup, wanted: &Wanted) -> Option<DeviceId> {
     let govee = setup.sdk.get().await.ok()?;
     search_lan(&govee, wanted.mac.is_some(), |devices, macs| {
@@ -111,9 +103,6 @@ pub(crate) async fn on_lan(setup: &Setup, wanted: &Wanted) -> Option<DeviceId> {
     .await
 }
 
-/// Scans `lan` every [`LAN_RETRY`] until `found` answers, for [`LAN_SEARCH`]
-/// at most. `found` takes the devices of a scan that did not fail, and the
-/// host table of MACs when `macs` is set.
 async fn search_lan<T>(
     govee: &Govee,
     macs: bool,

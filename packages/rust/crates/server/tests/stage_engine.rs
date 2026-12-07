@@ -1,8 +1,5 @@
-//! The compositing of the engine against `engine.mjs` of the proof of
-//! concept. `tests/stage/data/expected.json` is the output of `engine.mjs` for
-//! `scene.json` and `music.json`, with two fixed-color effects in place of
-//! `test/warm` and `test/cool`: one row per frame, `t` then the RGB bytes of
-//! the strip and of the bulb.
+//! `expected.json` is the output of `engine.mjs` of the proof of concept, with
+//! two fixed-color effects in place of `test/warm` and `test/cool`.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 

@@ -4,36 +4,25 @@ import { BACK, CLOSE, icon } from "../icon/icon.ts";
 
 
 export interface SheetOptions {
-  /** The content of the head. */
   head: Node[];
-  /** The controls on the right of the head. */
   end?: Node[];
-  /** The name of the dialog for a screen reader. */
   label: string;
   /** Runs once, after the panel closes. */
   closed?: () => void;
-  /**
-   * `false` opens a drawer: the page stays in view, a close button sits in the head, a click outside closes it, and a
-   * second drawer replaces the first. Default `true`.
-   */
+  /** `false` opens a drawer: the page stays in view, a click outside closes it, and a second drawer replaces the first. */
   modal?: boolean;
 }
 
 export interface Sheet {
-  /** The content under the head. It scrolls. */
   body: HTMLElement;
-  /** The row at the bottom. It does not scroll. */
   foot: HTMLElement;
   close(): void;
 }
 
-/** A modal dialog shows, on top of any drawer. */
 const over = (): boolean => document.querySelector("dialog:modal") !== null;
 
-/** The drawer that shows, if any. */
 let drawer: (() => void) | null = null;
 
-/** A button of the head that closes a drawer. */
 function closer(close: () => void): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
@@ -50,7 +39,6 @@ interface Frame {
   foot: HTMLElement;
 }
 
-/** The dialog, its head, its body and its foot. Both buttons of the head call `close`. */
 function frame(options: SheetOptions, modal: boolean, close: () => void): Frame {
   const dialog = document.createElement("dialog");
   dialog.className = modal ? "sheet" : "sheet drawer";

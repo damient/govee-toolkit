@@ -126,8 +126,6 @@ fn check_declaration(command: &Command) -> Vec<String> {
                 .to_owned(),
         );
     }
-    // A notification that the device sends unasked: the SDK only listens for
-    // the one role that it waits on.
     let notice = command.role == Some(Role::WifiJoined) && command.frames.is_empty();
     if command.reply.is_some() && command.frame.is_none() && !notice {
         problems.push("declares a `reply:` but no `frame:` to ask for it".to_owned());

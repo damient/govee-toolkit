@@ -1,5 +1,3 @@
-// The edits that a drag makes: draw a block, resize a block, bend a strip.
-
 import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
 import { AXES, LINK, add, bend } from "./strip.ts";
 import { BLOCK, type Handle, type Pt, SNAP, changed, checkpoint, round, snap, state } from "./model.ts";

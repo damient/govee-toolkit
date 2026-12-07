@@ -61,8 +61,8 @@ impl Sdk {
         self.storage.as_ref()
     }
 
-    /// The SKU of each device of `config.yaml`. Reads the file only while
-    /// the SDK is not started, or while a start or a reload holds it.
+    /// Reads `config.yaml` only while the SDK is not started, or while a start
+    /// or a reload holds it.
     pub(crate) fn skus(&self) -> BTreeMap<DeviceId, String> {
         let started = self.govee.try_lock().ok().and_then(|govee| govee.clone());
         match started.as_deref().and_then(|govee| self.config(govee)) {
@@ -111,8 +111,6 @@ impl Sdk {
     }
 }
 
-/// The family of the device file, and the category that a listing gives the
-/// model.
 fn kind(govee: &Govee, sku: Option<&str>) -> (Option<String>, Option<String>) {
     let Some(file) = sku.and_then(|sku| govee.catalog().device(sku).ok()) else {
         return (None, None);

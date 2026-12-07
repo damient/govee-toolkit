@@ -1,6 +1,5 @@
-//! `/api/wifi`: the network that the server puts a light on. Every client can
-//! read the network name. Only a client on this machine can change it. No
-//! route answers the password.
+//! `/api/wifi`: the network that the server puts a light on. Only a client on
+//! this machine can change it. No route answers the password.
 
 use std::sync::Arc;
 
@@ -15,7 +14,6 @@ use crate::server::{Store, Wifi};
 use crate::share::Local;
 use crate::{events, refuse, storage};
 
-/// The bounds of the `ble` provisioning entries, in UTF-8 bytes.
 const NETWORK_MAX: usize = 32;
 const PASSWORD_MAX: usize = 63;
 
@@ -35,7 +33,6 @@ fn answer(wifi: Option<&Wifi>) -> Response {
     .into_response()
 }
 
-/// `None` when the credentials fit the provisioning entries.
 pub(crate) fn invalid(network: &str, password: &str) -> Option<String> {
     if network.is_empty() || network.len() > NETWORK_MAX {
         return Some(format!("the network name takes 1 to {NETWORK_MAX} bytes"));

@@ -4,16 +4,11 @@ import { icon } from "../../components/icon/icon.ts";
 
 const ARROW = "M5 12h14M13 6l6 6-6 6";
 
-/** The number of rows of cards that a section of All shows. */
 const ROWS = 1;
 
-/** Show the cards in a grid. Call the result after the width of the grid changes. */
 export type Fit = () => void;
 
-/**
- * A grid of `cards`. With `more`, the grid shows `ROWS` rows at most, and the
- * last cell gives way to a card that runs `more` when the cards do not fit.
- */
+/** With `more`, the last cell gives way to a card that runs `more` when the cards do not fit in `ROWS`. */
 export function grid(cards: HTMLLIElement[], more?: { label: string; run: () => void }): [HTMLUListElement, Fit] {
   const list = element("ul", "library-grid");
   // A card that an earlier grid of All hid shows again.
@@ -47,7 +42,6 @@ export function grid(cards: HTMLLIElement[], more?: { label: string; run: () => 
   return [list, fit];
 }
 
-/** Run the fits that the result last took, now and after each change of the width of `target`. */
 export function follow(target: HTMLElement, signal: AbortSignal): (fits: Fit[]) => void {
   let current: Fit[] = [];
   const run = (): void => {

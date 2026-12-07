@@ -1,7 +1,5 @@
-// The light that the pixels throw on the floor, the back walls and the objects.
-// Each surface gets a coarse grid of irradiance, which the canvas stretches
-// with bilinear smoothing: the cost depends on the room, not on the screen.
-// The objects cast shadows: see `shadow.ts`.
+// Each surface gets a coarse grid of irradiance, which the canvas stretches with bilinear smoothing.
+// The cost depends on the room, not on the screen. The shadows are in `shadow.ts`.
 
 import type { Pixel } from "../../../core/stage.ts";
 import { type Box, box, projectUV } from "../layout/iso.ts";
@@ -77,10 +75,7 @@ export function litFace(hex: string, k: number, at: Vec, axis: number): string {
 const grid = document.createElement("canvas");
 const gridCtx = grid.getContext("2d");
 
-/**
- * One surface: `point(x, y)` gives the view-space point of cell (x, y) of a
- * `cols` × `rows` grid, `axis` the normal. `id` names it for the cache.
- */
+/** `point(x, y)` gives the view-space point of cell (x, y), `axis` the normal. `id` names the surface for the cache. */
 function surface(
   ctx: CanvasRenderingContext2D,
   id: string,

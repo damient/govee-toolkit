@@ -81,11 +81,6 @@ impl MusicControls {
     }
 }
 
-/// The embedded library, read once.
-///
-/// # Errors
-///
-/// As for [`Library::embedded`].
 fn library() -> Result<&'static Library> {
     static LIBRARY: OnceLock<Library> = OnceLock::new();
     if let Some(library) = LIBRARY.get() {
@@ -98,20 +93,15 @@ fn library() -> Result<&'static Library> {
 impl DeviceHandle<'_> {
     /// Play `music.effect` as the phone controller does. An effect that
     /// `devices/music/` gives a transfer goes out over [`Role::MusicTransfer`]
-    /// with `controls`, and `music.soft` and `music.color` do not apply. Any
-    /// other effect goes out as [`DeviceHandle::music`], and takes no
-    /// controls.
-    ///
-    /// Serves [`Role::MusicTransfer`].
+    /// with `controls`, and ignores `music.soft` and `music.color`. Any other
+    /// effect goes out as [`DeviceHandle::music`].
     ///
     /// # Errors
     ///
-    /// As for [`DeviceHandle::music`]. For a transfer: as for
-    /// [`DeviceHandle::power`] on `role: music_transfer`, and
-    /// [`crate::codec::Error::MusicParam`] for a control the effect does not
-    /// take, a value out of its bounds, a color list out of its bounds, or a
-    /// device file with no `draw` entry to give the LED count. Controls on an
-    /// effect with no transfer fail the same way.
+    /// As for [`DeviceHandle::music`] and for [`DeviceHandle::power`] on
+    /// `role: music_transfer`. [`crate::codec::Error::MusicParam`] for a
+    /// control or a color list that the effect refuses, controls on an effect
+    /// with no transfer, and a device file with no `draw` entry.
     pub async fn music_with(&self, music: &Music, controls: &MusicControls) -> Result<Served> {
         let call = self.resolve()?;
         let library = library()?;

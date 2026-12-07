@@ -46,7 +46,6 @@
 .home-end > .home-power { margin: 0 15px 0 12px; }
 
 .home-card.offline { cursor: default; }
-/* The light of the open panel. */
 .home-card.open, .home-card.open:hover { border-color: color-mix(in oklab, var(--ember) 45%, var(--line)); }
 .home-card.offline:hover { border-color: var(--line); }
 .home-open { min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: inherit; }

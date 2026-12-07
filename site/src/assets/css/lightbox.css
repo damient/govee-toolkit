@@ -21,7 +21,6 @@
 .lightbox-close:focus-visible { background: rgb(255 255 255 / 24%); }
 .lightbox-close svg { width: 22px; height: 22px; }
 
-/* The screenshots are 16 by 10. */
 .lightbox.pictures { width: min(92vw, calc(84vh * 16 / 10)); }
 /* Quick clicks on an arrow are a double click: with no rule, it selects the image. */
 .lightbox.pictures, .lightbox.pictures img { user-select: none; -webkit-user-drag: none; }

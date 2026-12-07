@@ -1,6 +1,4 @@
-//! The reads of the music data. The expected values come from
-//! `features.mjs` of the proof of concept, run on
-//! `tests/stage/data/music.json`.
+//! The expected values come from `features.mjs` of the proof of concept.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
@@ -45,7 +43,6 @@ fn bands_grids_and_chroma_at_a_time() {
 fn grid_before_the_first_beat() {
     let m = common::music();
     let mut s = FrameState::default();
-    // `fill` clamps the time to 0, as `feat.at(Math.max(0, t))`.
     m.fill(-0.3, &mut s);
     grid(s.beat, 0, 0.0, 0.0);
     let mut data: MusicData = serde_json::from_str(common::MUSIC).unwrap();

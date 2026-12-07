@@ -1,5 +1,3 @@
-// Draws the room and records what the input hit-tests against.
-
 import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
 import { type Box, box, project, projectUV } from "./iso.ts";
 import { type Handle, type LightHit, type Pt, object, state } from "./model.ts";
@@ -22,7 +20,6 @@ function path(ctx: CanvasRenderingContext2D, pts: Pt[]): void {
   ctx.closePath();
 }
 
-/** What the lit view adds to the editor's drawing. */
 export interface Layers {
   /** The colors of the room. With them, the lit view also draws the back walls. */
   room?: Pick<Paint, "floor" | "wallA" | "wallB">;

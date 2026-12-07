@@ -1,7 +1,5 @@
-//! The manifest of an effect module, and the checks of a parameter value.
-//!
-//! The guest builds the manifest with these types. The host reads it with the
-//! same types and runs the same checks, so the two sides cannot disagree.
+//! The manifest of an effect module: the table that its script returns, read
+//! into these types.
 
 use std::fmt;
 
@@ -14,11 +12,11 @@ use serde_json::Value;
 pub enum Kind {
     /// One pixel: a bulb, or a light whose device file gives no pixel count.
     Bulb,
-    /// The segment grid of a lamp, in ring order.
+    /// Pixels in ring order.
     Lamp,
-    /// A strip, its pixels spread along its path.
+    /// Pixels spread along the path of the strip.
     Strip,
-    /// Any other light: its pixels all sit at its position.
+    /// Every pixel at the position of the light.
     Point,
 }
 
@@ -138,12 +136,10 @@ pub struct ParamSpec {
     /// The type of the value.
     #[serde(rename = "type")]
     pub ty: ParamType,
-    /// The value when the layer gives none. It must pass [`ParamSpec::check`].
-    /// `null`, or no `default` in a script, is the unset value.
+    /// `null` is the unset value.
     #[serde(default)]
     pub default: Value,
-    /// `true` lets the value be unset: `null` in a layer, `nil` in the
-    /// script.
+    /// `true` lets the value be unset: `null` in a layer, `nil` in the script.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub optional: bool,
     /// The lowest value of a `number` or an `integer`.
@@ -152,13 +148,13 @@ pub struct ParamSpec {
     /// The highest value of a `number` or an `integer`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max: Option<f64>,
-    /// The step of the control in the inspector. The host does not check it.
+    /// For the inspector only: the host does not check it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub step: Option<f64>,
     /// The values of an `enum`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<String>,
-    /// The label of the control. The inspector shows the key without one.
+    /// The label of the control.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
 }
@@ -194,7 +190,7 @@ impl ParamSpec {
         Self::new(key, ParamType::Bool, default)
     }
 
-    /// An `enum` over `options`. The default must be one of them.
+    /// An `enum` over `options`.
     pub fn choice(key: impl Into<String>, default: &str, options: &[&str]) -> Self {
         let mut p = Self::new(key, ParamType::Enum, default);
         p.options = options.iter().map(|s| (*s).to_owned()).collect();
@@ -248,8 +244,7 @@ impl ParamSpec {
     /// Checks a value against the type and the range of the parameter.
     ///
     /// # Errors
-    ///
-    /// A sentence that says what is wrong with the value.
+    /// A sentence for the user.
     pub fn check(&self, v: &Value) -> Result<(), String> {
         super::check::value(self, v)
     }
@@ -258,12 +253,11 @@ impl ParamSpec {
 /// One effect of a module.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EffectManifest {
-    /// The id, unique in the module. A layer names `<module id>/<effect id>`.
+    /// A layer names the effect `<module id>/<effect id>`.
     pub id: String,
     /// The name that the inspector shows.
     pub name: String,
-    /// The pixel kinds that the effect paints when the layer gives none.
-    /// Empty paints every kind.
+    /// The kinds when the layer gives none. Empty paints every kind.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub kinds: Vec<Kind>,
     /// The parameters, in the order of the inspector.
@@ -297,8 +291,7 @@ impl EffectManifest {
     }
 }
 
-/// The manifest of a module: the table that its script returns, without
-/// the functions.
+/// The manifest of a module.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Manifest {
     /// The module id: lowercase ASCII letters, digits and `-`, 1 to 64.
@@ -318,12 +311,10 @@ impl Manifest {
         self.effects.iter().enumerate().find(|(_, e)| e.id == id)
     }
 
-    /// Checks the manifest: the ids, the parameters and their
-    /// defaults.
+    /// Checks the ids, the parameters and their defaults.
     ///
     /// # Errors
-    ///
-    /// The first problem that it finds.
+    /// The first problem only.
     pub fn check(&self) -> Result<(), ManifestError> {
         let fail = |s: String| Err(ManifestError(s));
         if !is_id(&self.id) {
@@ -375,9 +366,7 @@ impl fmt::Display for ManifestError {
 
 impl std::error::Error for ManifestError {}
 
-/// `true` for an id: lowercase ASCII letters, digits and `-`, 1 to 64
-/// characters. Module ids, effect ids and the ids of the work folder share
-/// the rule.
+/// Module ids, effect ids and the ids of the work folder share this rule.
 #[must_use]
 pub fn is_id(s: &str) -> bool {
     (1..=64).contains(&s.len())

@@ -1,6 +1,3 @@
-// The addresses of Stage: `/stage` lists the stages and the scenes, `/stage/<room>` edits the room,
-// and `/stage-live/<room>` edits the scenes of the room on the timeline.
-
 /** `track` is `null` for a scene with no track. */
 export interface Pick {
   track: string | null;
@@ -9,7 +6,6 @@ export interface Pick {
 
 export const stageHref = (room: string): string => `/stage/${encodeURIComponent(room)}`;
 
-/** The live editor of `room`, with the scene `pick` open. */
 export function liveHref(room: string, pick: Pick | null = null): string {
   const path = `/stage-live/${encodeURIComponent(room)}`;
   if (!pick) return path;

@@ -20,7 +20,6 @@ export interface Applied {
   music?: number | null;
 }
 
-/** A write that changed the data of `what`. `all` asks for a full read. */
 export interface Changed {
   kind: "changed";
   what: "devices" | "rooms" | "presets" | "basic-scenes" | "live" | "stages" | "library" | "all";
@@ -114,7 +113,6 @@ function open(): void {
   });
 }
 
-/** Call `listener` for each change that another page sent. Answer the function that stops it. */
 export function listen(listener: (event: ServerEvent) => void): () => void {
   listeners.add(listener);
   if (source === null) open();

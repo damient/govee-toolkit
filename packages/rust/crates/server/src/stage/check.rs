@@ -1,4 +1,5 @@
-//! The checks of the files of Stage, before a write and at a load.
+//! The checks of the files of Stage, before a write and at a load. Each
+//! check answers the first problem only.
 
 use std::collections::HashSet;
 use std::fmt;
@@ -10,7 +11,7 @@ use crate::stage::scene::{LayerPalette, LightSettings, PaletteEntry, Scene, Zone
 /// A problem in a file, at a path in it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
-    /// Where the problem is, for example `layers[3].fade`.
+    /// For example `layers[3].fade`.
     pub path: String,
     /// What is wrong.
     pub message: String,
@@ -113,12 +114,10 @@ fn timeline(path: &str, list: &[PaletteEntry]) -> Result<(), Problem> {
 }
 
 impl Scene {
-    /// Checks the structure of the scene. The parameters of each layer are
-    /// checked against the manifest of its effect when the engine creates it.
+    /// Leaves the parameters of the layers to the engine.
     ///
     /// # Errors
-    ///
-    /// The first [`Problem`] that it finds.
+    /// The first [`Problem`] only.
     pub fn check(&self) -> Result<(), Problem> {
         if self.version != 1 {
             return fail("version", "must be 1");
@@ -203,8 +202,7 @@ impl Track {
     /// Checks the track file.
     ///
     /// # Errors
-    ///
-    /// The first [`Problem`] that it finds.
+    /// The first [`Problem`] only.
     pub fn check(&self) -> Result<(), Problem> {
         if self.version != 1 {
             return fail("version", "must be 1");
@@ -227,8 +225,7 @@ impl Stage {
     /// Checks the layout of one room.
     ///
     /// # Errors
-    ///
-    /// The first [`Problem`] that it finds.
+    /// The first [`Problem`] only.
     pub fn check(&self) -> Result<(), Problem> {
         if self.room.trim().is_empty() {
             return fail("room", "must name a room");
@@ -276,8 +273,7 @@ impl StagesFile {
     /// Checks every layout, and that a room has one layout at most.
     ///
     /// # Errors
-    ///
-    /// The first [`Problem`] that it finds.
+    /// The first [`Problem`] only.
     pub fn check(&self) -> Result<(), Problem> {
         let mut rooms = HashSet::new();
         for (i, s) in self.stages.iter().enumerate() {

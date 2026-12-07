@@ -9,18 +9,15 @@ import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 
-/** What the user sets on a basic scene. */
 export interface SceneFields {
   name: string;
   /** No track: the scene sets the lights alone. */
   track?: string;
   repeat: boolean;
-  /** Home shows the scene. */
   favorite?: boolean;
 }
 
 const NONE = "";
-/** The value of the option that imports an audio file. */
 const ADD = "+add";
 const AUDIO = ".mp3,.wav,.flac,.ogg,.m4a";
 
@@ -30,7 +27,6 @@ export function field(label: string, control: HTMLElement): HTMLLabelElement {
   return wrap;
 }
 
-/** The name field of a scene modal: it takes the focus, and Enter answers the primary action. */
 export function nameInput(value: string): HTMLInputElement {
   const input = element("input", "scene-name");
   input.value = value;
@@ -99,10 +95,7 @@ function repeatChoice(repeat: boolean): { node: HTMLElement; value: () => boolea
   return { node: group, value: () => radios[1]?.checked === true };
 }
 
-/**
- * The option `ADD` imports an audio file and picks the new track. `loop` shows while a track is picked.
- * The select keeps `start` and stays disabled until `tracks` answers: the modal opens before the library.
- */
+/** The select keeps `start` and stays disabled until `tracks` answers: the modal opens before the library. */
 function musicSelect(tracks: Promise<Track[]>, start: string, loop: HTMLElement): { node: HTMLSelectElement; importing: () => boolean } {
   const music = element("select", "scene-music");
   let importing = false;

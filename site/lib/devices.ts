@@ -52,9 +52,7 @@ export function hasDmx(d: Device): boolean {
   return (d.dmx?.personalities?.length ?? 0) > 0;
 }
 
-// The photo where the model has one, else the icon of its shape. The name
-// beside it says what it shows, so the photo carries an empty alt. The
-// smallest file serves: the image is a thumbnail.
+// The name beside the thumbnail says what it shows, so the photo carries an empty alt.
 export function thumb(d: Device): string {
   const image = d.image;
   if (image === undefined) return shapeIcon(d.shape ?? d.family);

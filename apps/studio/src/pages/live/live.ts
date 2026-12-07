@@ -1,5 +1,3 @@
-// Live, at `/live`: grids of pads that play the scenes and the tracks of the Library.
-
 import "../library/library.css";
 import "./live.css";
 import { type Catalog, itemOf, loadCatalog, refreshCatalog } from "./items.ts";
@@ -31,11 +29,9 @@ class LiveView {
   private shown = readText("live.grid");
   /** The grid in Edit mode. Save writes it, Cancel drops it. `null` in Live mode. */
   private draft: Grid | null = null;
-  /** The grid as Edit mode found it, to tell a change. */
   private base = "";
   /** The name that Save keeps when the user empties the field. */
   private baseName = "";
-  /** The cell that a click on an item of the panel fills, in Edit mode. */
   private selected: number | null = null;
   private readonly body = element("div", "live-body");
   /** A newer read replaces an older one that answers late. */
@@ -115,7 +111,6 @@ class LiveView {
     );
   }
 
-  /** Add a grid with a default name and size, and open it in Edit mode. */
   private async create(): Promise<void> {
     const name = t("live.grid.default", { n: String((this.grids?.length ?? 0) + 1) });
     try {
@@ -146,7 +141,6 @@ class LiveView {
     );
   }
 
-  /** The first empty cell of the draft after `from`, in order and round. `null` when every cell has a pad. */
   private nextEmpty(from: number): number | null {
     const grid = this.draft;
     if (grid === null) return null;
@@ -158,7 +152,6 @@ class LiveView {
     return null;
   }
 
-  /** Put `target` in the cell `at`, or in the selected cell, or in the first empty cell. The selection moves to the next empty cell. */
   private place(target: Omit<Pad, "at">, at?: number): void {
     if (this.draft === null) return;
     const cell = at ?? this.selected ?? this.nextEmpty(-1);
@@ -173,7 +166,6 @@ class LiveView {
     if (this.draft !== null) this.change(withPad(this.draft, at, null));
   }
 
-  /** The grid and, in Edit mode, the panel on its right. The panel keeps its scroll. */
   private content(grid: Grid, catalog: Catalog): HTMLElement[] {
     if (this.draft === null) return [padGrid(grid, catalog, "live", this.hooks)];
     const scroll = this.body.querySelector(".live-panel-body")?.scrollTop ?? 0;
@@ -205,7 +197,6 @@ class LiveView {
     this.body.replaceChildren(...(grid === null ? [intro(() => void this.create())] : this.content(grid, this.catalog)));
   }
 
-  /** Mark the pad that the player holds. */
   paint(): void {
     const grid = this.current();
     const root = this.body.querySelector<HTMLElement>(".live-pads");
@@ -228,7 +219,6 @@ class LiveView {
     );
   }
 
-  /** Read again the part of the catalog that the change `what` touched. */
   readCatalog(what: string): void {
     if (this.catalog === null) return;
     refreshCatalog(this.catalog, what).then(
@@ -250,7 +240,6 @@ class LiveView {
     if (this.draft === null) this.draw();
   }
 
-  /** Live mode: the key of a pad plays it. */
   key(event: KeyboardEvent): void {
     if (this.draft !== null || event.repeat || event.metaKey || event.ctrlKey || event.altKey || typing(event)) return;
     const grid = this.current();

@@ -8,7 +8,6 @@ export function defaultName(): string {
   return freeName("panel.preset.default", all.map((preset) => preset.name), all.length + 1);
 }
 
-/** Enter calls `enter`. */
 export function nameField(enter: () => void): HTMLInputElement {
   const input = element("input", "panel-preset-name");
   input.maxLength = NAME_MAX;

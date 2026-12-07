@@ -34,7 +34,6 @@ class LightPanel {
   private readonly levels: Slider[] = [];
   private readonly presets: PresetsUi | null;
   private bar: Tabs | null = null;
-  /** What the preset button saves, by tab. */
   private readonly looks: { color?: () => Look; draw?: () => Look } = {};
   /** `true`: the zones are the LEDs of `Change.draw`, else the zones of `Change.segment`. */
   private readonly leds: boolean;

@@ -1,5 +1,4 @@
-//! The cues of a `cues` scene, and the state that they give each light at a
-//! time. `docs/stage.md`, "Cue".
+//! The cues of a `cues` scene: `docs/stage.md`, "Cue".
 
 use serde::{Deserialize, Serialize};
 
@@ -24,15 +23,12 @@ pub struct Cue {
     pub row: String,
     /// Seconds.
     pub at: f64,
-    /// The device ids that the cue sets. Every light of the room when
-    /// missing.
+    /// The device ids that the cue sets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub only: Option<Vec<String>>,
     /// The name that the timeline shows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
-    /// The keys and the values of `POST /api/apply`, without `ids` and
-    /// `music`.
     pub(crate) set: Set,
 }
 
@@ -46,9 +42,7 @@ impl Cue {
     }
 }
 
-/// The state of one light: for each group (power, brightness, look,
-/// gradient), the value of the last cue that set it. `None` keeps the value of
-/// the light before `play`.
+/// `None` keeps the value of the light before `play`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct LightState {
     pub(crate) power: Option<bool>,
@@ -74,8 +68,7 @@ impl LightState {
         }
     }
 
-    /// The values to send so that the light shows the state. Empty when no
-    /// cue set the light yet.
+    /// Empty when no cue set the light yet.
     pub(crate) fn set(&self) -> Set {
         let mut set = self.look.clone().unwrap_or_default();
         set.power = self.power;
@@ -85,8 +78,7 @@ impl LightState {
     }
 }
 
-/// The cues of a scene in the order in which they apply: by `at`, then by
-/// their place in the list. Build it once per scene.
+/// By `at`, then by the place in the list. Build it once per scene.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Cues(Vec<Cue>);
 
@@ -97,8 +89,6 @@ impl Cues {
         Self(sorted)
     }
 
-    /// The state of `light` at `t`, in seconds: for each group, the value of
-    /// the last cue at or before `t` that sets it on `light`.
     #[must_use]
     pub(crate) fn state_at(&self, light: &str, t: f64) -> LightState {
         let end = self.0.partition_point(|c| c.at <= t);
@@ -109,9 +99,7 @@ impl Cues {
         state
     }
 
-    /// The cues that `light` takes once the clock passed from `from` to
-    /// `to`: each cue whose `at - lead` is in `(from, to]`, in the order of
-    /// `at`.
+    /// Each cue whose `at - lead` is in `(from, to]`.
     pub(crate) fn due<'a>(
         &'a self,
         light: &'a str,

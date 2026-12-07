@@ -1,5 +1,4 @@
-//! The pixels of a room. The expected values come from `room.mjs` of the
-//! proof of concept, run on the same layout and the same device facts.
+//! The expected values are the output of `room.mjs` of the proof of concept.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
@@ -83,7 +82,6 @@ fn room() -> RoomPixels {
     RoomPixels::build(&stage, &lights)
 }
 
-/// `[pos, u, h, angle, ring, col]` of `room.mjs`.
 type Expected = ([f64; 3], f64, f64, f64, u32, u32);
 
 fn assert_pixel(room: &RoomPixels, light: usize, zone: usize, want: Expected) {

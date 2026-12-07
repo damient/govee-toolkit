@@ -1,12 +1,9 @@
-// The Save button and the history keys that the layout and the scene editor share.
-
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { button } from "../../components/button/button.ts";
 import { guard } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
 
-/** Ask before the page goes with changes that are not saved. */
 export function confirmLeave(body = t("stage.leave.body")): Promise<boolean> {
   return ask({
     title: t("stage.leave.title"),

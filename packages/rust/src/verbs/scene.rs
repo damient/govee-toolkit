@@ -14,14 +14,12 @@ pub struct Tone {
     /// The turn around the hue circle, in degrees, that
     /// [`DeviceHandle::scene_hue`] takes.
     pub hue: u16,
-    /// The palette of the scene after the turn. At most five colors.
+    /// The palette of the scene after the turn.
     pub colors: Vec<[u8; 3]>,
 }
 
-/// The color choices of `scene` on `mode`: one [`Tone`] per step of
-/// [`TONE_STEPS`], the first one with the colors of the library. Empty where
-/// the entry that plays `scene` does not turn its colors, and for a scene
-/// with no color to turn.
+/// One [`Tone`] per step of [`TONE_STEPS`]. Empty where the entry that plays
+/// `scene` does not turn its colors, and for a scene with no color to turn.
 #[must_use]
 pub fn scene_tones(device: &Device, mode: Mode, scene: &Scene) -> Vec<Tone> {
     let palette = device
@@ -58,9 +56,8 @@ impl DeviceHandle<'_> {
         self.scene_hue(scene, 0).await
     }
 
-    /// Play `scene` with its colors turned by `hue` degrees around the hue
-    /// circle, as a step of [`scene_tones`] gives it. A turn of 0 plays the
-    /// colors of the library.
+    /// Play `scene` with its colors turned by `hue` degrees, as a step of
+    /// [`scene_tones`] gives it.
     ///
     /// # Errors
     ///

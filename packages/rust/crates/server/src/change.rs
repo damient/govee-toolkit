@@ -1,5 +1,4 @@
-//! The values that `POST /api/apply` and a cue of Stage set on a light, and
-//! the send of them over [`MODE`].
+//! The values that `POST /api/apply` and a cue of Stage set on a light.
 
 use govee_toolkit::{
     Applied, Args, DeviceId, Devices, Drawing, Filter, Govee, Outcome, Painting, Resolution,
@@ -28,7 +27,6 @@ pub(crate) struct Listed {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Every {
-    /// As many as `features.segments`.
     pub(crate) colors: Vec<Hex>,
 }
 
@@ -61,7 +59,6 @@ impl Zones {
     }
 }
 
-/// The values of a change. Every key is optional.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Set {
@@ -82,8 +79,7 @@ pub(crate) struct Set {
     /// A name or a code of the cached scene library of each model.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) scene: Option<String>,
-    /// With `scene`, the turn of its colors in degrees: a `hue` of its
-    /// `tones`.
+    /// With `scene`, the turn of its colors in degrees.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) hue: Option<u16>,
     /// One color per LED of the `draw` entry, sent after the other changes.
@@ -106,8 +102,6 @@ impl Set {
         None
     }
 
-    /// How many of `color`, `color_temp`, `segment`, `scene` and `draw` it
-    /// gives.
     pub(crate) fn looks(&self) -> usize {
         [
             self.color.is_some(),
@@ -121,7 +115,6 @@ impl Set {
         .count()
     }
 
-    /// The look keys alone: the keys of [`Set::looks`], and `hue`.
     pub(crate) fn look(&self) -> Self {
         Self {
             color: self.color.clone(),
@@ -134,19 +127,16 @@ impl Set {
         }
     }
 
-    /// `true` when it gives no value.
     pub(crate) fn is_empty(&self) -> bool {
         *self == Self::default()
     }
 
-    /// `true` for a scene of the device or a drawing: the device keeps
-    /// playing it after the sender stops.
+    /// `true` when the device keeps playing the value after the sender stops.
     pub(crate) fn stored(&self) -> bool {
         self.scene.is_some() || self.draw.is_some()
     }
 
-    /// The first key that a light with `supported` does not take, with the
-    /// reason.
+    /// The first key that the light does not take, and the reason.
     pub(crate) fn unsupported(&self, s: &Supported) -> Option<(&'static str, String)> {
         let within =
             |range: Option<[i64; 2]>, x: i64| range.is_some_and(|[lo, hi]| (lo..=hi).contains(&x));
@@ -197,8 +187,7 @@ impl Set {
         None
     }
 
-    /// The verbs, in the order that `POST /api/apply` sends them. `draw` is
-    /// not a verb: [`send`] draws it after them.
+    /// `draw` is not a verb: [`send`] draws it after the verbs.
     pub(crate) fn verbs(&self) -> Vec<Verb> {
         let mut verbs = Vec::new();
         verbs.extend(self.power.map(Verb::Power));
@@ -232,13 +221,8 @@ fn range(range: Option<[i64; 2]>) -> String {
     }
 }
 
-/// Applies `verbs` to `ids` over [`MODE`], then draws `colors`. A device
-/// that fails a verb gets no drawing. When a device fails, the others go
-/// ahead.
-///
-/// # Errors
-///
-/// The SDK did not start or did not resolve `ids`: nothing was sent.
+/// Draws `colors` after the verbs. A device that fails a verb gets no drawing.
+/// `Err`: the SDK did not start or did not resolve `ids`, and sent nothing.
 pub(crate) async fn send(
     govee: &Govee,
     ids: Vec<DeviceId>,
@@ -256,8 +240,7 @@ pub(crate) async fn send(
 }
 
 /// A member that failed a verb gets `Ok`: `applied` holds its failure.
-/// `behind`: the drawing follows the verbs of `applied`, so it waits the
-/// command gap of each device.
+/// With `behind`, each device waits its command gap after the verbs.
 async fn draw_each(
     devices: &Devices<'_>,
     applied: &Applied,

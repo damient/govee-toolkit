@@ -1,16 +1,11 @@
-//! The one `scan` request that is out at a time.
+//! The one `scan` request that is out at a time. A scan that starts while
+//! another one runs, or within half a window after its end, sends nothing and
+//! shares its replies.
 //!
-//! Every device answers every `scan` request. A burst of requests, one per
-//! unknown device, delays the `devStatus` answers of other devices past the
-//! status timeout: on two units, about half of the status requests failed
-//! during 14 scans that started together, and none during one scan. A scan that
-//! starts while another one runs sends nothing, and it shares the replies and
-//! the end of that scan.
-//!
-//! A scan that starts within half a window after the end of the last one takes
-//! the replies of that scan and sends nothing. A browser sends at most 6
-//! requests to one host at a time, so a page that reads many unknown devices
-//! starts its scans in waves, each one directly after the last.
+//! Every device answers every `scan` request. On two units, about half of the
+//! status requests failed during 14 scans that started together, and none
+//! during one scan. The half window catches a browser, which sends at most 6
+//! requests to one host at a time and so starts its scans in waves.
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -40,9 +35,7 @@ pub(super) struct Flight(Mutex<Option<Running>>);
 
 impl Flight {
     /// Join the running scan, or start one that ends after `window`. A caller
-    /// that joins gets the end of the running scan, which can come before
-    /// `window` runs out, or is already past for a scan that ended less than
-    /// half a window ago.
+    /// that joins gets the deadline of the running scan, which can be past.
     pub(super) fn join(&self, window: Duration) -> Joined {
         let now = Instant::now();
         let Ok(mut running) = self.0.lock() else {

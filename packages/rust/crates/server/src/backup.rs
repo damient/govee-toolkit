@@ -47,7 +47,7 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// The content of `presets.json`. A backup without it holds no preset.
     #[serde(default)]
     presets: Option<Presets>,
-    /// The content of `stages.json`. A backup without it holds no layout.
+    /// A backup without it holds no layout.
     #[serde(default)]
     stages: Option<Layouts>,
 }

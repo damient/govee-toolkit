@@ -18,7 +18,6 @@ use crate::library::{Failure, Library, Place, SCENE_MAX, blocking};
 use crate::stage::{Music, RoomPixels, Scene};
 use crate::{facts, refuse, rooms, stages};
 
-/// What `load` reads.
 #[derive(Debug, Clone)]
 pub(crate) struct Sources {
     pub(crate) player: Arc<Player>,
@@ -42,15 +41,13 @@ async fn state(State(sources): State<Sources>) -> Response {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LoadBody {
-    /// Without a track, the scene is one of `scenes/` and plays on a
-    /// silent clock.
+    /// Without a track, the scene is one of `scenes/` on a silent clock.
     #[serde(default)]
     track: Option<String>,
     /// Without a scene, the track plays alone.
     #[serde(default)]
     scene: Option<String>,
-    /// The track starts again at its end. A track alone only: a scene
-    /// plays once.
+    /// A track alone only: a scene plays once.
     #[serde(default)]
     repeat: bool,
     /// A scene with no track goes over a track alone, and a track alone
@@ -59,7 +56,6 @@ struct LoadBody {
     mix: bool,
 }
 
-/// The audio of track `id`, and the folder of the track.
 fn track_audio(library: &Library, id: &str) -> Result<(Audio, std::path::PathBuf), Failure> {
     let (dir, track) = library.track(id)?;
     let audio = Audio {
@@ -69,8 +65,6 @@ fn track_audio(library: &Library, id: &str) -> Result<(Audio, std::path::PathBuf
     Ok((audio, dir))
 }
 
-/// The audio and the music of the track, or the silence of a scene with no
-/// track.
 fn sound(library: &Library, track: Option<&str>, scene: &Scene) -> Result<(Audio, Music), Failure> {
     let Some(id) = track else {
         let duration = scene.duration.ok_or_else(|| {
@@ -117,10 +111,8 @@ fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Fai
     })
 }
 
-/// The session that `load` created, or why the engine refused it.
 type Opened = Result<Box<dyn Session>, Refusal>;
 
-/// Creates the session of `body`, and answers what it loaded.
 fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> {
     let engine = sources.player.engine();
     let Some(scene) = body.scene else {
@@ -152,8 +144,7 @@ fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> 
     Ok((engine.load(load), loaded))
 }
 
-/// Reads the track, and the music data and the scene when the body names
-/// one, and creates the session. Opens no output.
+/// Opens no output.
 async fn load(
     State(sources): State<Sources>,
     headers: HeaderMap,
@@ -205,7 +196,6 @@ async fn seek(
     answer(sources.player.seek(body.t, client(&headers)))
 }
 
-/// A `cues` scene fits the lights of the room and the loaded track first.
 async fn scene(State(sources): State<Sources>, Json(scene): Json<Scene>) -> Response {
     let place = sources.player.track().map_or(Place::Free, Place::Track);
     let library = Arc::clone(&sources.library);

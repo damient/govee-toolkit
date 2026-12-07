@@ -1,5 +1,3 @@
-// The records of the Stage API, as Studio reads them.
-
 /** Metres. `x` along the width, `y` along the depth, `z` up. */
 export type Vec3 = [number, number, number];
 
@@ -31,7 +29,6 @@ export interface Stage {
 export interface Pixel {
   pos: Vec3;
   kind: string;
-  /** The device ID. */
   light: string;
   /** The ring of a lamp that holds the pixel: the pixels of one ring circle the axis of the lamp. */
   ring?: number;
@@ -45,7 +42,6 @@ export interface SceneRef {
   name: string;
   room: string;
   mode: SceneMode;
-  /** Home and the menu bar panel show the scene. */
   favorite: boolean;
   /** Why the server cannot read the file, or `null`. `room` is empty then. */
   error: string | null;
@@ -96,7 +92,6 @@ export interface Module {
 
 export interface Library {
   tracks: Track[];
-  /** The scenes with no track. */
   scenes: FreeSceneRef[];
   effects: Module[];
 }
@@ -127,9 +122,7 @@ export interface CueSet {
   gradient?: boolean;
   /** A name or a code, as text, of the scenes of the model. */
   scene?: string;
-  /** With `scene`: the `hue` of one of its tones. */
   hue?: number;
-  /** One `#rrggbb` per LED. */
   draw?: string[];
 }
 
@@ -162,7 +155,6 @@ export interface Scene {
   rows?: Row[];
   /** Empty in a `cues` scene. */
   layers: Layer[];
-  /** `cues` mode only. */
   cues?: Cue[];
 }
 
@@ -185,7 +177,6 @@ export interface Music {
   rms: number[];
 }
 
-/** A light of the configuration, with what the layout needs to draw it. */
 export interface Fixture {
   id: string;
   name: string | null;

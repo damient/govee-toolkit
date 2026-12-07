@@ -19,7 +19,6 @@ function show(cards: Card[], needle: string): number {
 }
 
 // The category select ships `hidden`: without this script it navigates nowhere.
-// Each category is a page of its own.
 export function cardsFilter(input: HTMLInputElement): void {
   const cards = [...document.querySelectorAll<HTMLElement>("[data-cards] > li")].map(
     (node): Card => ({ node, models: (node.dataset.search ?? "").split("|") }),
@@ -58,8 +57,7 @@ export function cardsFilter(input: HTMLInputElement): void {
 
 const HOLD_MS = 500;
 
-// A SKU badge opens the page of its model on a click and copies the SKU on a
-// long press.
+// A click opens the page of the model, and a long press copies the SKU.
 export function skuCopy(list: HTMLElement): void {
   let timer: number | undefined;
   let held = false;

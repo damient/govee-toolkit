@@ -44,8 +44,6 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 
-# --all runs the script once per cargo workspace of the repository. Each
-# workspace keeps its own target directory and its own profiles.
 for flag in "$@"; do
   [ "$flag" = --all ] || continue
   rest=()
@@ -254,22 +252,11 @@ prune_stray_objects() {
   done
 }
 
-# Cargo 1.100 and later keep each unit in `target/<profile>/build/<package>/<hash>/`
-# and leave `deps/` empty. cargo-sweep 0.8 reads `deps/` alone and removes
-# nothing there. A unit is one build configuration of one target of a package,
-# and the name of its `fingerprint/*.json` says which target. The `path` hash
-# in that file covers the source path, which carries the version of a registry
-# package: two versions of one package are two keys, not two copies. The run of
-# a build script has a `path` of 0, and its first `deps` entry names the
-# package of the script instead. The newest
-# access time of the files in a unit orders the units by last use. It does not
-# prove that the last build used a unit: macOS does not refresh the access time
-# on each read, and an up-to-date build left some units of its own untouched.
-# So the stamp does not apply to units: the copy limit and the size cap remove
-# the oldest.
-#
-# Prints one line per unit, oldest first: the last use in epoch seconds, the
-# size in KiB, the key `<package>/<target>/<path hash>`, and the path.
+# The `path` hash of `fingerprint/*.json` carries the version of a registry
+# package, so two versions are two keys. A build script run has a `path` of 0:
+# its first `deps` entry stands in. The access time orders the units but does
+# not prove use (macOS does not refresh it on each read), so the stamp does not
+# apply to units. Prints, oldest first: last use (epoch s), size (KiB), key, path.
 list_units() {
   perl -MFile::Find -e '
     for my $unit (glob("$ARGV[0]/target/*/build/*/*")) {
@@ -305,8 +292,6 @@ remove_unit() {
   fi
 }
 
-# Keeps the $keep_copies most recent units of each key. A build with another
-# feature set writes a new unit and cargo removes none.
 prune_unit_copies() {
   list_units | sort -t "$(printf '\t')" -k1,1nr | awk -F'\t' -v keep="$keep_copies" '
     ++seen[$3] > keep { print $4 }
@@ -377,8 +362,7 @@ if [ "$mode" = force ]; then
   full_clean
 fi
 
-# A target that fits the cap keeps every artifact, so a run of one check can
-# cap the size without removing what the other checks need.
+# Under the cap, keep everything: a run of one check must not remove what the other checks need.
 if [ "$mode" = maxsize ] && [ -n "$maxsize" ] && [ "$before" -le "$(to_mib "$maxsize")" ]; then
   printf 'at or below %s, keeping the cache\n' "$maxsize"
   exit 0

@@ -1,5 +1,4 @@
-//! The checks of a `cues` scene that read the room and the device files:
-//! each light of `only` is in the room and takes the values of the cue.
+//! The checks of a `cues` scene that read the room and the device files.
 
 use std::collections::BTreeMap;
 
@@ -11,7 +10,6 @@ use crate::facts;
 use crate::stage::{Mode, Scene};
 
 impl Library {
-    /// [`Library::fit_in`] with the duration of the track of `place`.
     pub(crate) fn fit_cues(&self, place: &Place, scene: &Scene) -> Result<(), Failure> {
         if scene.mode != Mode::Cues {
             return Ok(());
@@ -23,8 +21,6 @@ impl Library {
         self.fit_in(scene, track)
     }
 
-    /// [`fit`] against the room of `scene` and `track`, the duration of its
-    /// track. A scene with no track gives its own duration.
     pub(crate) fn fit_in(&self, scene: &Scene, track: Option<f64>) -> Result<(), Failure> {
         if scene.mode != Mode::Cues {
             return Ok(());
@@ -35,13 +31,8 @@ impl Library {
     }
 }
 
-/// `devices` are the lights of the room, `skus` the SKUs of
-/// `config.yaml`, `duration` the duration of the track. A light with no
-/// known SKU passes: the player reports what it refuses.
-///
-/// # Errors
-///
-/// The first problem, as `<path>: <message>`.
+/// A light with no known SKU passes: the player reports what it refuses.
+/// The error gives the first problem as `<path>: <message>`.
 pub(crate) fn fit(
     scene: &Scene,
     devices: &[DeviceId],

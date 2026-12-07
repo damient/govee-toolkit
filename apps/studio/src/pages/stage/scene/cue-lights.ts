@@ -1,5 +1,4 @@
-// The lights of a `cues` scene, and what every light of a cue can take. The
-// features come from the status of each light, as on Home.
+// The features of a light come from its status, as on Home.
 
 import { type Draw, type Status, status } from "../../../core/control.ts";
 import type { Cue, CueSet, Fixture } from "../../../core/stage.ts";
@@ -34,7 +33,6 @@ function same<T, V>(items: T[], pick: (item: T) => V | null, key: (value: V) => 
   return first;
 }
 
-/** `[id, label]` of each light. */
 export const lightNames = (devices: Fixture[]): [string, string][] => devices.map((d) => [d.id, d.name ?? d.sku ?? d.id]);
 
 export class CueLights {
@@ -70,7 +68,6 @@ export class CueLights {
     return cue.only ?? this.ids();
   }
 
-  /** Every light of `ids` answered. */
   ready(ids: string[]): boolean {
     return ids.every((id) => this.states.has(id));
   }

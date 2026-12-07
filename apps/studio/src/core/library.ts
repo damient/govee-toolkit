@@ -41,13 +41,11 @@ const isObject = (value: unknown): value is Body => typeof value === "object" &&
 const text = (body: Body, key: string): string | null => (typeof body[key] === "string" ? body[key] : null);
 const list = (body: Body, key: string): unknown[] | null => (Array.isArray(body[key]) ? body[key] : null);
 
-/** Throws `unreadable` when `value` is `null`. */
 function need<T>(value: T | null): T {
   if (value === null) throw new Failure("unreadable");
   return value;
 }
 
-/** `GET /api/library`. */
 export async function library(): Promise<Library> {
   return readLibrary(await request("/api/library"));
 }
@@ -60,7 +58,6 @@ function readFault(value: unknown): Fault {
   return { light: text(value, "light"), effect: text(value, "effect"), error: text(value, "error") ?? "" };
 }
 
-/** `null` when `body` is not a state of the player. */
 export function readPlayer(body: unknown): Player | null {
   if (!isObject(body) || !isState(body["state"])) return null;
   return {
@@ -76,19 +73,16 @@ export function readPlayer(body: unknown): Player | null {
   };
 }
 
-/** The time of `player` now, in seconds: it advances while the player plays. */
 export function timeOf(player: Player): number {
   return player.state === "playing" ? player.t + (performance.now() - player.at) / 1000 : player.t;
 }
 
-/** `GET /api/player`. */
 export async function readState(): Promise<Player> {
   const state = readPlayer(await request("/api/player"));
   if (state === null) throw new Failure("unreadable");
   return state;
 }
 
-/** A command of the player. The answer is the new state, or a read of it. */
 async function command(action: string, body: object = {}): Promise<Player> {
   return readPlayer(await send(`/api/player/${action}`, "POST", JSON.stringify(body))) ?? readState();
 }
@@ -101,24 +95,17 @@ export const lift = (): Promise<Player> => command("lift");
 /** `t` is in seconds, from 0 to the duration. Out of range is an error. */
 export const seek = (t: number): Promise<Player> => command("seek", { t });
 
-/**
- * `POST /api/player/load`: the player reads the files and opens no stream yet. A `null` track loads a scene with no
- * track. With `mix`, a scene with no track goes over a track that plays alone.
- */
+/** The player reads the files and opens no stream yet. `mix` puts a scene with no track over a track that plays alone. */
 export function loadScene(track: string | null, scene: string, mix = false): Promise<Player> {
   return command("load", track === null ? { scene, mix } : { track, scene, mix });
 }
 
-/** `POST /api/player/load`, then `play`. */
 export async function playScene(track: string, scene: string): Promise<Player> {
   await command("load", { track, scene });
   return play();
 }
 
-/**
- * `POST /api/player/load` with no scene, then `play`: the audio of the track alone, with no light. `repeat` starts it
- * again at its end. With `mix`, the track goes under a scene with no track that the player holds.
- */
+/** The track alone, with no light. `repeat` starts it again at its end. `mix` puts it under the scene that plays. */
 export async function playTrack(track: string, repeat = false, mix = false): Promise<Player> {
   await command("load", { track, repeat, mix });
   return play();
@@ -134,7 +121,6 @@ export interface TrackFiles {
   scenes: File[];
 }
 
-/** `POST /api/library/tracks`. Answer the ID of the new track. */
 export async function importTrack(files: TrackFiles): Promise<string> {
   const form = new FormData();
   form.append("audio", files.audio, files.audio.name);
@@ -146,7 +132,6 @@ export async function importTrack(files: TrackFiles): Promise<string> {
   return need(track);
 }
 
-/** `POST /api/library/effects`. The server checks the manifest. */
 export async function importEffect(file: File): Promise<void> {
   await request("/api/library/effects", {
     method: "POST",
@@ -155,7 +140,6 @@ export async function importEffect(file: File): Promise<void> {
   });
 }
 
-/** The address of the `.luau` script of a module, to export it. */
 export const effectFile = (module: string): string => `/api/library/effects/${part(module)}`;
 
 /** Each delete moves the files to the trash of the system. */

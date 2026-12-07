@@ -1,6 +1,3 @@
-// The magnet of the timeline: a dragged edge stops on a beat, the start of a
-// section, the edge of another clip, another cue, the playhead, or an end of the scene.
-
 import { type Editor, span } from "./edit.ts";
 import { readText, writeLocal } from "../../../core/prefs.ts";
 import type { Cue, Layer } from "../../../core/stage.ts";
@@ -18,7 +15,6 @@ export function setMagnet(on: boolean): void {
   events.dispatchEvent(new Event("change"));
 }
 
-/** Call `listener` after each change of the magnet, until `signal` aborts. */
 export function onMagnet(listener: () => void, signal: AbortSignal): void {
   events.addEventListener("change", listener, { signal });
 }

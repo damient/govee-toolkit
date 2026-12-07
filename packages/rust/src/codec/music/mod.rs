@@ -39,11 +39,10 @@ pub struct Entry {
     pub code: i64,
     /// A key of [`Music::effects`].
     pub effect: String,
-    /// The effect plays from the single music frame. `None` where nobody
-    /// read which fields the phone controller offers.
+    /// The fields of the single music frame. `None` where nobody read them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub frame: Option<FrameControls>,
-    /// The effect needs the chunked transfer before the frame that plays it.
+    /// The chunked transfer that the effect needs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transfer: Option<Transfer>,
 }
@@ -96,10 +95,7 @@ impl Music {
     /// # Errors
     ///
     /// [`Error::DeviceFile`] if a file does not parse, and
-    /// [`Error::MusicTable`] if an effect, a control or an option has no `en`
-    /// name, a choice has no option, or a table has the id of another, names
-    /// an unknown effect, lists a code twice, or carries a transfer that does
-    /// not hold together.
+    /// [`Error::MusicTable`] if the files do not hold together.
     pub fn embedded() -> Result<Self> {
         Self::from_sources(EMBEDDED_MUSIC.iter().copied())
     }

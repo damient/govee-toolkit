@@ -25,7 +25,6 @@ export function carries(event: DragEvent, items: boolean): boolean {
   return types.includes(CELL) || (items && types.includes(ITEM));
 }
 
-/** What the drop of `event` carries, or `null` for anything else. */
 export function dropped(event: DragEvent): Carried | null {
   const data = event.dataTransfer;
   if (!data) return null;
@@ -41,7 +40,6 @@ export function dropped(event: DragEvent): Carried | null {
   }
 }
 
-/** Mark `node` while a drag that it takes is over it, and call `drop` with what the drag carries. */
 export function dropZone(node: HTMLElement, items: boolean, drop: (carried: Carried) => void): void {
   node.addEventListener("dragover", (event) => {
     if (!carries(event, items)) return;

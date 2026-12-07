@@ -154,8 +154,6 @@ pub(crate) async fn apply(
     Json(json!({ "devices": devices })).into_response()
 }
 
-/// `effect` sets `drawing`, `scene`, `hue` and `music`: `null` for the ones
-/// that the light stopped showing.
 fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look>>) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,

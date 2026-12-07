@@ -1,25 +1,7 @@
 //! The scene engine of Stage. `docs/stage.md` is the contract.
 //!
 //! The module does no I/O: the routes give it the bytes of the files and the
-//! times, and the player sends the frames. Its API is not stable.
-//!
-//! - [`Scene`], [`Track`], [`StagesFile`] and [`MusicData`] are the files, with
-//!   their checks.
-//! - [`RoomPixels::build`] turns a layout and the device facts into pixels.
-//! - [`Music`] reads the music data at any time.
-//! - [`EffectHost`] loads an effect script and checks its manifest.
-//! - [`Engine`] renders a scene: one frame per call of [`Engine::render`].
-//!
-//! ```ignore
-//! let host = EffectHost::default();
-//! let mut modules = Modules::new();
-//! modules.insert(host.load(script.as_bytes())?);
-//! let music = Arc::new(Music::new(serde_json::from_slice(&music_json)?)?);
-//! let room = RoomPixels::build(&stage, &room_lights);
-//! let mut engine = Engine::new(scene, &room, music, &modules);
-//! let frame = engine.render(12.5);
-//! for (device, rgb) in frame.lights() { /* send rgb to device */ }
-//! ```
+//! times, and the player sends the frames.
 
 mod check;
 mod cue;

@@ -1,5 +1,3 @@
-// The first view of Stage: the stage of each room, every scene of the Library, and the effect modules.
-
 import "../library/library.css";
 import "./index.css";
 import { type Effects, watchEffects } from "./effects.ts";
@@ -36,7 +34,6 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
   memory: { segment: "all" },
 };
 
-/** The menu of a room card: Rename. */
 function roomMenu(room: Room, all: Room[]): HTMLElement {
   const rename = async (): Promise<void> => {
     if (await renameRoom(room, all)) reload();
@@ -48,7 +45,6 @@ function stageCards(data: IndexData): HTMLLIElement[] {
   return data.rooms.map((room) => linkCard(STAGE, room.name, "", stageHref(room.id), undefined, roomMenu(room, data.rooms)));
 }
 
-/** Draw the page again, with what the server holds now. */
 const reload = (): void => {
   go(location.pathname + location.search, true);
 };
@@ -63,7 +59,6 @@ async function then(change: () => Promise<unknown>, name: string): Promise<void>
   }
 }
 
-/** The menu of a scene card: Rename, Duplicate and Delete. */
 function sceneMenu(track: string | null, scene: string, name: string): HTMLElement {
   const context = { light: (id: string) => id, reload };
   const rename = async (): Promise<void> => {
@@ -95,7 +90,6 @@ function sceneSection(data: IndexData): Section<Segment> {
   return { segment: "scenes", cards, none: t("stage.index.scenes.none") };
 }
 
-/** The segments, for the title of the page, and the cards. */
 export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLElement; body: HTMLElement } {
   const { group, body, draw } = shelf({ ...SPEC, label: t("nav.stage") }, signal);
   const stages: Section<Segment> = { segment: "stages", cards: stageCards(data) };

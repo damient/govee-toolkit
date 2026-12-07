@@ -1,5 +1,3 @@
-// The modals of a grid: its size, and the questions before a delete or a resize.
-
 import { type Grid, SIDE } from "../../core/live.ts";
 import { TRASH } from "../../components/icon/icon.ts";
 import { field } from "../home/scene-form.ts";
@@ -12,7 +10,6 @@ export interface GridSize {
   rows: number;
 }
 
-/** The size of a new grid. */
 export const START: GridSize = { columns: 4, rows: 3 };
 
 function sizeSelect(value: number): HTMLSelectElement {
@@ -26,7 +23,6 @@ function sizeSelect(value: number): HTMLSelectElement {
   return select;
 }
 
-/** Ask the number of columns and of rows. `null` when the user cancels. */
 export async function askSize(start: GridSize): Promise<GridSize | null> {
   const columns = sizeSelect(start.columns);
   const rows = sizeSelect(start.rows);
@@ -43,11 +39,9 @@ export async function askSize(start: GridSize): Promise<GridSize | null> {
   return sure ? { columns: Number(columns.value), rows: Number(rows.value) } : null;
 }
 
-/** The number of pads of `grid` outside `columns` × `rows`. */
 export const lostPads = (grid: Grid, columns: number, rows: number): number =>
   grid.pads.filter((pad) => Math.floor(pad.at / grid.columns) >= rows || pad.at % grid.columns >= columns).length;
 
-/** Ask before a delete of `grid`. */
 export function confirmDelete(grid: Grid): Promise<boolean> {
   return ask({
     icon: TRASH,
@@ -60,7 +54,6 @@ export function confirmDelete(grid: Grid): Promise<boolean> {
   });
 }
 
-/** Ask before a resize that removes `count` pads. */
 export function confirmShrink(count: number): Promise<boolean> {
   return ask({
     title: t("live.grid.lost.title"),

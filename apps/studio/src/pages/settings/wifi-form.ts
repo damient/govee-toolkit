@@ -11,7 +11,6 @@ export interface Asked extends Credentials {
 }
 
 interface Options {
-  /** The network to show in the field. */
   network?: string | null;
   /** Offer to keep the network for the next lights. The main button then says Connect, else Save. */
   remember?: boolean;
@@ -31,7 +30,6 @@ export interface Fields {
   password: HTMLInputElement;
 }
 
-/** The form with the network and the password. */
 export function wifiFields(value: string | null): Fields {
   const form = element("form", "wifi-form");
   const network = element("input", "");

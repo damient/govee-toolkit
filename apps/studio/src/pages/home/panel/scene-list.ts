@@ -58,13 +58,10 @@ function sceneButton(id: string, scene: LightScene, play: (scene: LightScene) =>
   return button;
 }
 
-/** What the sections of the list share. */
 interface View {
   id: string;
   play: (scene: LightScene) => void;
-  /** The code of the scene that the light shows, as text. */
   now: () => string | null;
-  /** The categories that the user opened. */
   opened: Set<string>;
 }
 
@@ -83,10 +80,7 @@ function section(view: View, category: string, members: LightScene[], open: bool
   return fold;
 }
 
-/**
- * One fold per category, by name, with the scenes whose name or category holds `query`. A fold is open while a
- * query is typed, when the user opened it, or when it holds the scene that the light shows.
- */
+/** A fold is open while a query is typed, when the user opened it, or when it holds the scene that the light shows. */
 function sections(view: View, scenes: LightScene[], query: string): HTMLElement[] {
   const sorted = [...groups(scenes)];
   sorted.sort(([a], [b]) => a.localeCompare(b));
@@ -101,7 +95,6 @@ function sections(view: View, scenes: LightScene[], query: string): HTMLElement[
   });
 }
 
-/** Shown while the list of the server is empty or does not load. */
 function noScene(failure?: unknown): HTMLElement {
   const card = { icon: SPARKLES, title: t("panel.scene.none.title"), body: t("panel.scene.none.body"), tone: "dashed" as const };
   return notice(failure === undefined ? card : { ...card, failure });
@@ -110,7 +103,6 @@ function noScene(failure?: unknown): HTMLElement {
 /** `show` presses the scene that the light shows, or none. It sends nothing. */
 export interface ScenesTab extends Tab, Marks {}
 
-/** `playing` is what the light shows when the panel opens. */
 export function scenesTab(id: string, playing: Shown | null, run: (change: Change) => Promise<void>, fail: (failure: unknown) => void): ScenesTab {
   const node = element("div", "panel-pane panel-scenes");
   const list = element("div", "panel-scene-groups");
@@ -124,7 +116,6 @@ export function scenesTab(id: string, playing: Shown | null, run: (change: Chang
       button.setAttribute("aria-pressed", String(button.dataset["code"] === now));
     tones.draw(shownList.find((scene) => String(scene.code) === now));
   };
-  // The panel marks the scene that the light took, with `show`.
   const view: View = { id, play, now: () => now, opened: new Set() };
   const draw = (scenes: LightScene[], query: string): void => {
     list.replaceChildren(...sections(view, scenes, query));

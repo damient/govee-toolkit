@@ -129,16 +129,8 @@ impl Ble {
     }
 }
 
-/// Numbers taken from one physical unit.
-///
-/// The SDK reads [`Measurements::frame_rate`],
-/// [`Measurements::resolution_changepoints`],
-/// [`Measurements::arm_settle_ms`], [`Measurements::status_settle_ms`],
-/// [`Measurements::command_gap_ms`],
-/// [`Ble::write_budget_hz`] and
-/// [`Ble::write_drain_ms`].
-/// Everything else a device file records lands in [`Measurements::extra`],
-/// untouched.
+/// Numbers taken from one physical unit. A field that `devices/schema.yaml`
+/// does not name lands in [`Measurements::extra`].
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct Measurements {

@@ -1,5 +1,3 @@
-// The facts of a model that more than one block of its page states.
-
 import { hasDmx, reached } from "../devices.ts";
 import { filled } from "../html.ts";
 import { bare, bySize } from "../names.ts";
@@ -24,7 +22,6 @@ export function joined(words: string[], t: T): string {
   return words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${t("model.and")} ${words.at(-1)}`;
 }
 
-// The other models of the same name, from the smallest size to the largest.
 function sameName(d: Device, pages: Device[]): string[] {
   if (!filled(d.name)) return [];
   const name = bare(d.name);
@@ -34,8 +31,7 @@ function sameName(d: Device, pages: Device[]): string[] {
     .map((o) => o.sku);
 }
 
-// A link goes both ways: a model also lists the file that names it and its
-// other SKUs. The models of the same name in another size follow.
+// A link goes both ways: a model also lists the file that names it, and the other SKUs of that file.
 export function similarSkus(d: Device, pages: Device[]): string[] {
   const skus = new Set([...(d.aliases ?? []), ...(d.candidate_aliases ?? [])]);
   for (const o of pages) {

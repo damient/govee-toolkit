@@ -14,7 +14,6 @@ import { type Phase } from "./progress.ts";
 import { type State, card, selectable } from "./card.ts";
 import { allSwitch } from "./all.ts";
 
-/** Give one light the saved network, then wait for it on `lan`. */
 async function rejoin(state: State, light: Found, endpoint: string, draw: () => void): Promise<void> {
   const set = (phase: Phase): void => {
     state.phases.set(light.id, phase);
@@ -151,7 +150,6 @@ function wire(state: State, parts: Parts, signal: AbortSignal, draw: () => void)
   });
 }
 
-/** The lights of the configuration, with the ones that a `ble` scan hears selected. */
 export function lightsStep(signal: AbortSignal): HTMLElement {
   const parts: Parts = {
     section: element("section", "scan"),

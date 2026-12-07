@@ -1,5 +1,5 @@
 //! `POST /api/reset`. The API key, the sharing switch and the other keys of
-//! `config.yaml` stay. `wifi` deletes the saved network.
+//! `config.yaml` stay.
 
 use std::sync::Arc;
 
@@ -16,7 +16,6 @@ use crate::share::Local;
 use crate::studio::StudioSettings;
 use crate::{events, refuse, refuse_io, storage};
 
-// The body of the request: one switch per part.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

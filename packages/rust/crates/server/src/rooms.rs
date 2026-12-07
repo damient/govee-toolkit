@@ -63,7 +63,6 @@ impl Rooms {
         self.rooms.iter().map(|room| room.id.clone()).collect()
     }
 
-    /// The devices of the room `id`, or `None` for a room that is not there.
     pub(crate) fn devices(&self, id: &str) -> Option<Vec<DeviceId>> {
         let room = self.rooms.iter().find(|room| room.id == id)?;
         Some(room.devices.clone())

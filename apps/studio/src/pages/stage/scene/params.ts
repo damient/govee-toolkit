@@ -6,7 +6,6 @@ import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
 
-/** What the choices of a control come from. */
 export interface Choices {
   bands: string[];
   events: string[];

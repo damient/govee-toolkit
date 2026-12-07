@@ -1,5 +1,4 @@
-//! What the player sends to the lights of the room, behind [`Lights`] so
-//! that the session is tested without hardware. `lan.rs` is the output.
+//! What the player sends to the lights, behind [`Lights`] for the tests.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -13,16 +12,11 @@ use crate::facts;
 use crate::stage::fx::Kind;
 use crate::stage::{Output, RoomPixels, Scene, Zones};
 
-/// The rate of a stream when the scene gives none, in hertz.
 const RATE_HZ: f64 = 30.0;
 
-/// The lowest rate that a stream keeps when the scene gives no `zones`, in
-/// hertz. At 3 Hz (132 zones of a lamp) the lights lag the music.
+/// The lowest rate of the default zone count. Under it, the lights lag.
 const FLOOR_HZ: f64 = 20.0;
 
-/// The zones of a light when the scene gives none: every pixel, unless the
-/// device file measured a clean rate under [`FLOOR_HZ`] there. Then the
-/// largest measured count that keeps [`FLOOR_HZ`].
 fn default_zones(file: Option<&govee_toolkit::codec::Device>, pixels: usize) -> usize {
     let Some(file) = file else { return pixels };
     let count = u32::try_from(pixels).unwrap_or(u32::MAX);
@@ -44,37 +38,30 @@ fn default_zones(file: Option<&govee_toolkit::codec::Device>, pixels: usize) -> 
         .unwrap_or(pixels)
 }
 
-/// The brightness of a light when the scene gives none, in percent. The
-/// brightness of the light before the scene comes back at the stop: a
-/// brightness kept from another scene can be 0, which renders a stream
-/// almost black.
+/// Percent. A brightness kept from another scene can be 0: a stream at 0 is
+/// almost black. The stop puts the brightness of the light back.
 const BRIGHTNESS: u8 = 100;
 
 /// The shortest gap between two colors that a bulb receives, in seconds.
 pub(crate) const BULB_GAP: f64 = 0.45;
 
-/// How the player drives one light of the room.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct LightPlan {
     pub(crate) device: DeviceId,
     /// `false` for a bulb, which takes a color in place of a stream.
     pub(crate) stream: bool,
-    /// The pixels that the engine renders for the light.
     pub(crate) pixels: usize,
-    /// The zones of the stream.
     pub(crate) zones: usize,
     pub(crate) rate: Rate,
     pub(crate) gradient: bool,
     /// 1 to 100.
     pub(crate) brightness: u8,
-    /// The zone count of the `segment` entry on [`MODE`], for the preview of
-    /// a `cues` scene. `None` when the device file is not known or has none.
+    /// The zones of the `segment` entry on [`MODE`], for the `cues` preview.
     pub(crate) segments: Option<usize>,
 }
 
-/// The plan of each light that has pixels, in room order. The rate of the
-/// scene is capped by the clean rate of the device file for that zone
-/// count. Where the device file measured none, the SDK picks its fallback.
+/// In room order. The clean rate of the device file caps the scene rate.
+/// Where the device file measured none, the SDK picks its fallback.
 pub(crate) fn plans(
     scene: &Scene,
     room: &RoomPixels,
@@ -116,24 +103,19 @@ pub(crate) fn plans(
         .collect()
 }
 
-/// The output of the lights. Every call returns at once: the work that
-/// waits on the network runs in the background, and a light that fails
-/// shows in [`Lights::faults`] while the others go ahead.
+/// Every call returns at once, and the network work runs in the background.
+/// A light that fails shows in [`Lights::faults`]. The others go ahead.
 pub(crate) trait Lights: Send + fmt::Debug {
-    /// Powers each light, sets its brightness, opens the streams and
-    /// paints black.
+    /// Powers each light, sets the brightness, opens the streams, paints black.
     fn open(&mut self);
-    /// Sends the frame at `t`, in seconds of the music. `beat` is the index
-    /// of a beat that comes within `bulbs.lead` of the scene, if any.
+    /// `t` in seconds of music. `beat` is a beat index within `bulbs.lead`.
     fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>);
-    /// Paints black, holds it, closes the streams, and puts each bulb back.
     fn stop(&mut self);
     fn faults(&mut self) -> Vec<Fault>;
 }
 
-/// When a bulb takes a color: ahead of each beat, at most one each
-/// [`BULB_GAP`]. With no beat in the music, and after its last beat, each
-/// [`BULB_GAP`].
+/// A bulb takes a color ahead of each beat, at most once per [`BULB_GAP`].
+/// After the last beat, or with no beat, it takes one each [`BULB_GAP`].
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Pacer {
     last: Option<f64>,
@@ -159,8 +141,6 @@ impl Pacer {
     }
 }
 
-/// The colors of `zones` zones from the pixels of a light: each zone is the
-/// mean of its pixels.
 pub(crate) fn resample(rgb: &[u8], zones: usize) -> Vec<[u8; 3]> {
     let pixels = rgb.as_chunks::<3>().0;
     if pixels.len() == zones || pixels.is_empty() {

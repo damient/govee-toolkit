@@ -1,5 +1,5 @@
-//! The effect host: compiles a Luau script, checks its manifest, and runs one
-//! virtual machine per layer.
+//! The effect host: one Luau virtual machine per layer. `docs/stage.md`,
+//! "Effects".
 
 mod globals;
 mod instance;
@@ -17,14 +17,14 @@ pub use params::resolve_params;
 
 use crate::stage::fx::{Manifest, ParamType};
 
-/// The budgets of an effect.
+/// `docs/stage.md`, "Budgets".
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
     /// The time of the run of the script and of one `create`.
     pub create: Duration,
-    /// The time of one frame of one layer: `frame` and every `pixel`.
+    /// `frame` and every `pixel` of one layer.
     pub frame: Duration,
-    /// The memory of one virtual machine, in bytes.
+    /// Bytes per virtual machine.
     pub memory: usize,
 }
 
@@ -44,7 +44,7 @@ pub enum LoadError {
     /// The text is not valid Luau.
     #[error("the script does not compile: {0}")]
     Compile(String),
-    /// The script failed, or ran out of time, when it ran.
+    /// Also a run out of time.
     #[error("the script failed: {0}")]
     Run(String),
     /// The script returns no valid manifest.
@@ -52,7 +52,7 @@ pub enum LoadError {
     Manifest(String),
 }
 
-/// The host of the effect scripts. It holds the budgets.
+/// The host of the effect scripts.
 #[derive(Debug, Clone, Default)]
 pub struct EffectHost {
     limits: Limits,
@@ -71,12 +71,10 @@ impl EffectHost {
         self.limits
     }
 
-    /// Compiles a script, runs it once, and checks the manifest that it
-    /// returns.
+    /// Runs the script once, with the `create` budget.
     ///
     /// # Errors
-    ///
-    /// A [`LoadError`] that says which step failed.
+    /// The step that failed.
     pub fn load(&self, source: &[u8]) -> Result<EffectModule, LoadError> {
         let bytecode = vm::compile(source)?;
         let lua = vm::new(self.limits, None).map_err(|e| LoadError::Run(e.to_string()))?;
@@ -90,8 +88,6 @@ impl EffectHost {
     }
 }
 
-/// Reads the manifest from the table of a script: every key but the
-/// functions. Each effect must have a `pixel` function.
 fn manifest(lua: &mlua::Lua, module: &Table) -> Result<Manifest, LoadError> {
     let fail = |e: &dyn std::fmt::Display| LoadError::Manifest(e.to_string());
     let options = mlua::serde::de::Options::new().deny_unsupported_types(false);
@@ -113,8 +109,7 @@ fn manifest(lua: &mlua::Lua, module: &Table) -> Result<Manifest, LoadError> {
     Ok(manifest)
 }
 
-/// Luau has one table type, so `default = {}` reads as an empty JSON object.
-/// For a type that takes a list, it is the empty list.
+/// Luau has one table type: `default = {}` reads as an empty JSON object.
 fn empty_lists(manifest: &mut Manifest) {
     let params = manifest.effects.iter_mut().flat_map(|e| &mut e.params);
     for p in params.filter(|p| matches!(p.ty, ParamType::Colors | ParamType::Times)) {
@@ -157,7 +152,7 @@ impl Modules {
         Self::default()
     }
 
-    /// Adds a module, and replaces one with the same id.
+    /// Replaces a module with the same id.
     pub fn insert(&mut self, module: EffectModule) {
         self.0.insert(module.id().to_owned(), Arc::new(module));
     }

@@ -1,6 +1,4 @@
-//! `GET /api/player/ws`: the preview. A binary message per frame (see
-//! [`super::engine::encode`]), a text message with the JSON state per
-//! change. The commands go over HTTP: a message from the client is ignored.
+//! `GET /api/player/ws`: a binary message per frame, the state as JSON text.
 
 use std::sync::Arc;
 
@@ -18,7 +16,7 @@ pub(super) async fn upgrade(State(sources): State<Sources>, socket: WebSocketUpg
     socket.on_upgrade(move |socket| preview(socket, player))
 }
 
-/// `None` when the channel closed. A reader that lags skips what it missed.
+/// A reader that lags skips what it missed.
 async fn next<T: Clone>(receiver: &mut Receiver<T>) -> Option<T> {
     loop {
         match receiver.recv().await {

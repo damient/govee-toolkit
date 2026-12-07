@@ -1,5 +1,3 @@
-//! The track routes of `/api/library`.
-
 use std::fs;
 use std::path::{Path as FsPath, PathBuf};
 use std::sync::Arc;
@@ -21,7 +19,6 @@ use crate::events;
 use crate::stage::{AUDIO_EXTENSIONS, Music, MusicData, Scene, Track};
 use crate::work::{slug, unique};
 
-/// Checks `music.json` and answers its duration.
 pub(crate) fn music_of(bytes: &[u8]) -> Result<Music, String> {
     let data: MusicData =
         serde_json::from_slice(bytes).map_err(|e| format!("`music.json` is not valid: {e}"))?;
@@ -38,7 +35,6 @@ pub(crate) fn read_music(dir: &FsPath) -> Result<Vec<u8>, Failure> {
     })
 }
 
-/// What an import read before it writes the track.
 #[derive(Debug, Default)]
 struct Import {
     audio: Option<String>,
@@ -158,9 +154,8 @@ fn write(library: &Library, dir: &FsPath, import: Import) -> Result<String, Fail
     Ok(id)
 }
 
-/// Multipart: `audio`, an optional `music`, an optional `title`, and any
-/// count of `scene`. A track with no `music` plays alone: a Stage scene
-/// needs the music data.
+/// Multipart: `audio`, an optional `music` and `title`, and any count of
+/// `scene`. A Stage scene needs `music`: a track without it plays alone.
 pub(crate) async fn import(State(library): State<Arc<Library>>, multipart: Multipart) -> Answer {
     let tracks = library.tracks()?;
     let dir = blocking(move || staging(&tracks).map_err(Failure::Io)).await?;
@@ -179,7 +174,6 @@ pub(crate) async fn import(State(library): State<Arc<Library>>, multipart: Multi
     Ok(events::changed(answer.into_response(), vec!["library"]))
 }
 
-/// The audio file, with range requests.
 pub(crate) async fn audio(
     State(library): State<Arc<Library>>,
     Path(track): Path<String>,

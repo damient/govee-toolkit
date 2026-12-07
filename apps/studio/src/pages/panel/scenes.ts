@@ -19,11 +19,9 @@ import { t } from "../../core/i18n.ts";
 /** The favorite scenes of the panel: the scenes of Home, then the scenes of Stage. */
 export interface PanelScenes {
   node: HTMLElement;
-  /** Read the scenes again. A read that fails keeps the list as it is. */
   load: () => void;
 }
 
-/** What a row shows of the player. */
 interface Mark {
   active: boolean;
   playing: boolean;
@@ -89,7 +87,6 @@ function stageRow(item: StageFavorite): Row {
   return { node: button(art, item.name, item.track !== null, run), mark: () => stageMark(item) };
 }
 
-/** `light` gives the name of a device ID. */
 export function panelScenes(light: (id: string) => string): PanelScenes {
   const list = element("div", "tray-scenes-list");
   const node = element("section", "tray-scenes");

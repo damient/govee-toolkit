@@ -6,24 +6,20 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::Instant;
 
-/// The clock of a session, behind a trait so that a session is tested
-/// without a sound card.
 pub(crate) trait Clock: Send + fmt::Debug {
-    /// Starts the time. Answers the fault of the audio output, if any: the
-    /// clock then goes on in silence.
+    /// Answers the fault of the audio output, if any. The clock then goes on.
     fn play(&mut self) -> Option<String>;
     fn pause(&mut self);
-    /// `t` is inside the duration.
     fn seek(&mut self, t: f64);
     /// Seconds.
     fn position(&self) -> f64;
     /// Seconds.
     fn duration(&self) -> f64;
-    /// Mutes or unmutes the audio. The time goes on.
+    /// The time goes on.
     fn set_audio(&mut self, on: bool);
 }
 
-/// The decoded audio: interleaved samples.
+/// Interleaved samples.
 #[cfg(feature = "audio")]
 #[derive(Debug, Clone)]
 pub(crate) struct Pcm {
@@ -42,7 +38,6 @@ impl Pcm {
     }
 }
 
-/// A clock on the system time.
 #[derive(Debug, Clone)]
 pub(crate) struct Silent {
     base: f64,
@@ -90,8 +85,6 @@ impl Clock for Silent {
     fn set_audio(&mut self, _: bool) {}
 }
 
-/// The audio of a track. It opens the output at the first `play`. Until
-/// then, and when the output fails, the silent clock holds the time.
 #[cfg(feature = "audio")]
 #[derive(Debug)]
 pub(crate) struct Track {

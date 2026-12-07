@@ -1,5 +1,4 @@
-//! The scene routes of `/api/library`: `tracks/{track}/scenes` for the
-//! scenes of a track, `scenes` for the scenes with no track.
+//! The scene routes of `/api/library`, under a track or under `scenes`.
 
 use std::fs;
 use std::path::Path as FsPath;
@@ -26,7 +25,6 @@ use crate::work::{slug, unique};
 impl<S: Send + Sync> FromRequestParts<S> for Place {
     type Rejection = RawPathParamsRejection;
 
-    /// The `track` parameter of the path, or [`Place::Free`] without one.
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let params = RawPathParams::from_request_parts(parts, state).await?;
         let track = params.iter().find(|(key, _)| *key == "track");
@@ -34,7 +32,6 @@ impl<S: Send + Sync> FromRequestParts<S> for Place {
     }
 }
 
-/// The `scene` parameter of the path.
 #[derive(Debug, Deserialize)]
 pub(crate) struct SceneId {
     scene: String,
@@ -49,8 +46,6 @@ pub(crate) async fn get(
     Ok(Json(scene).into_response())
 }
 
-/// Replaces a scene that exists. A scene that a check refuses changes
-/// nothing.
 pub(crate) async fn put(
     State(library): State<Arc<Library>>,
     place: Place,
@@ -81,8 +76,7 @@ pub(crate) async fn put(
     ))
 }
 
-/// Refuses a write that changes the mode of the scene at `path`. A scene
-/// that does not load takes any mode.
+/// A scene that does not load takes any mode.
 fn same_mode(path: &FsPath, scene: &Scene) -> Result<(), Failure> {
     match read::<Scene>(path) {
         Ok(old) if old.mode != scene.mode => Err(Failure::Conflict(
@@ -92,9 +86,8 @@ fn same_mode(path: &FsPath, scene: &Scene) -> Result<(), Failure> {
     }
 }
 
-/// The body is a scene, or `{ "name", "room", "mode" }` for an empty scene, or
-/// `{ "from": "<scene id>" }` with an optional `name` for a copy. A scene
-/// with no track also gives `duration`.
+/// The body is a scene, `{ "name", "room", "mode" }` for an empty scene, or
+/// `{ "from": "<scene id>" }` and an optional `name` for a copy.
 fn scene_of(library: &Library, place: &Place, mut body: Value) -> Result<Scene, Failure> {
     let Some(fields) = body.as_object_mut() else {
         return Err(Failure::Invalid("expected an object".to_owned()));
@@ -167,13 +160,12 @@ pub(crate) async fn remove(
     Ok(deleted(&gone))
 }
 
-/// A scene file, parsed. 404 for a file that does not exist.
+/// A file that does not exist gives [`Failure::NotFound`].
 pub(crate) fn read<T: DeserializeOwned>(path: &FsPath) -> Result<T, Failure> {
     let text = fs::read(path).map_err(|e| not_found(e, NO_SCENE))?;
     serde_json::from_slice(&text).map_err(|e| Failure::Invalid(format!("the scene: {e}")))
 }
 
-/// The scenes of `dir/scenes`. A scene with no track gives its duration.
 pub(crate) fn entries(place: &Place, dir: &FsPath) -> Vec<Value> {
     ids(&dir.join("scenes"), Some("json"))
         .unwrap_or_default()

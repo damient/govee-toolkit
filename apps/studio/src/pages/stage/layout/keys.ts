@@ -30,7 +30,6 @@ export interface ViewActions {
   fit: () => void;
 }
 
-/** Undo, redo and duplicate, with Cmd or Ctrl. */
 function command(event: KeyboardEvent, key: string): void {
   if (historyKey(event, undo, redo) || key !== "d") return;
   duplicate();

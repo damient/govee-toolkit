@@ -1,6 +1,4 @@
-//! The color choices of a scene, as the phone controller makes them: the
-//! palette of its parameters, and the parameters with every color turned
-//! around the hue circle. `docs/protocol/ble.md` 6.5 describes them.
+//! The color choices of a scene: `docs/protocol/ble.md` 6.5.
 
 mod spots;
 
@@ -10,19 +8,15 @@ use crate::codec::frame::Token;
 use crate::codec::{ArgRole, Command};
 
 /// The hue turns, in degrees, that the phone controller offers for a scene.
-/// The first one plays the scene as the library gives it.
 pub const TONE_STEPS: [u16; 12] = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
-/// The most colors that a palette holds.
 const PALETTE_LEN: usize = 5;
 
 /// Where a layout of scene parameters keeps its colors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Layout {
-    /// A drawing of `docs/protocol/ble.md` 6.3, from the background on. Its
-    /// palette starts with the background, then gives the color of the most
-    /// cells first.
+    /// A drawing of `docs/protocol/ble.md` 6.3, from the background on.
     Drawing,
     /// The parameters of library type 1.
     Rgb,
@@ -50,10 +44,7 @@ impl Layout {
 }
 
 impl Command {
-    /// The palette of the scene parameters `param`, on a `scene` entry whose
-    /// body turns the argument marked [`ArgRole::SceneParam`] by the argument
-    /// marked [`ArgRole::SceneHue`]. See [`palette`].
-    ///
+    /// The [`palette`] of the scene parameters `param` on this `scene` entry.
     /// `None` for an entry that does not turn its scenes, and for parameters
     /// that break its layout.
     #[must_use]
@@ -89,12 +80,9 @@ fn color(bytes: &[u8], at: usize) -> Option<[u8; 3]> {
     bytes.get(at..at + 3)?.try_into().ok()
 }
 
-/// The palette of `bytes` in `layout`, as the phone controller builds it:
-/// the colors in the order of the layout. Black, grey, near white and dark
-/// colors are left out, and so is a repeated color. At most five colors.
-///
-/// `None` for bytes that break the layout. An empty list for bytes with no
-/// color to turn.
+/// The palette of `bytes` in `layout`, as `docs/protocol/ble.md` 6.5 gives
+/// it. `None` for bytes that break the layout. An empty list for bytes with
+/// no color to turn.
 #[must_use]
 pub fn palette(layout: Layout, bytes: &[u8]) -> Option<Vec<[u8; 3]>> {
     let spots = layout.spots(bytes)?;
@@ -124,7 +112,7 @@ pub fn palette(layout: Layout, bytes: &[u8]) -> Option<Vec<[u8; 3]>> {
 }
 
 /// `bytes` with every color of `layout` turned by `degrees` around the hue
-/// circle. A turn of 0 gives the bytes back as they are.
+/// circle.
 ///
 /// # Errors
 ///
@@ -144,9 +132,8 @@ pub fn turn(layout: Layout, bytes: &[u8], degrees: u16) -> Result<Vec<u8>, &'sta
     Ok(out)
 }
 
-/// `rgb` turned by `degrees` around the hue circle, with the saturation and
-/// the value kept. The rounding is the one of the phone controller, so the
-/// bytes match the bytes that it sends.
+/// `rgb` turned by `degrees` around the hue circle. The rounding matches the
+/// bytes that the phone controller sends.
 #[must_use]
 pub fn turn_color(rgb: [u8; 3], degrees: u16) -> [u8; 3] {
     if degrees.is_multiple_of(360) {

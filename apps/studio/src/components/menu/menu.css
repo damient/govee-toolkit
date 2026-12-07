@@ -1,7 +1,7 @@
 .menu { display: inline-flex; }
 .menu-button[aria-expanded="true"] { background: var(--panel-2); color: var(--text); }
 
-/* A popover in the top layer, so that no box clips the list. `place()` sets `left` and `top`. */
+/* A popover in the top layer, so that no box clips the list. */
 .menu-list {
   position: fixed; inset: auto; display: flex; flex-direction: column; min-width: 160px; margin: 0; padding: 4px;
   overflow: visible; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text);

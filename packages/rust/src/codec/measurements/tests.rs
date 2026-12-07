@@ -123,8 +123,6 @@ fn a_zone_count_is_answered_by_the_smallest_row_that_covers_it() {
 
 #[test]
 fn past_the_last_row_the_slowest_measured_rate_stands() {
-    // Not extrapolated: 20 Hz is a rate this unit was seen to hold, and the
-    // ceiling only falls as frames grow.
     assert_eq!(measured().clean_hz(Mode::Lan, 255), Some(20.0));
 }
 

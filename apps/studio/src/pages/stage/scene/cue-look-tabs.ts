@@ -1,6 +1,4 @@
-// The Look of a cue, with the tabs of the panel of Home: the color and the
-// white, the zones or the drawing, and the scenes of the device with their
-// hue turn. A pick sets the one Look key of the cue.
+// The tabs of the panel of Home. A pick sets the one Look key of the cue.
 
 import "../../home/panel/panel.css";
 import { BASE, ColorPart, DRAW_BASE, WHITE } from "../../home/panel/color.ts";
@@ -22,7 +20,6 @@ const UNLIT = "#000000";
 /** The Look keys of a cue: one of them at most. */
 export const LOOK_KEYS = ["color", "color_temp", "segment", "draw", "scene", "hue"] as const;
 
-/** What the look of `set` shows, for the marks of the tabs. */
 function shownOfSet(set: CueSet): Shown | null {
   if (set.draw !== undefined || set.segment !== undefined) return { kind: "draw" };
   if (set.scene !== undefined) return { kind: "scene", code: set.scene, hue: set.hue ?? 0 };

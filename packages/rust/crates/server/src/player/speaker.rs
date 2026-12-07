@@ -1,5 +1,4 @@
-//! The audio output of this computer: the player and the mixer of rodio,
-//! over an output stream of cpal.
+//! The audio output of this computer: a rodio player over a cpal output stream.
 
 use std::num::NonZero;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -14,20 +13,15 @@ use rodio::{ChannelCount, DeviceTrait, Player, SampleRate, Source};
 
 use super::audio::Pcm;
 
-/// The output stream of cpal cannot move to another thread, so a thread of
-/// its own holds it until the speaker drops.
+/// A cpal stream cannot move to another thread: a thread of its own holds it.
 pub(crate) struct Speaker {
     player: Arc<Player>,
-    /// Nanoseconds from the write of a sample to its playback, as the OS
-    /// reports it in each callback. A Bluetooth output adds about 200 ms.
+    /// Nanoseconds from the write of a sample to its playback.
     delay: Arc<AtomicU64>,
-    /// The bits of the `f64` position at the last `play` or `seek`. The
-    /// samples of that position sound only after `delay`.
+    /// The `f64` bits of the position at the last `play` or `seek`.
     floor: AtomicU64,
-    /// The track at its start. The player drops a source at its end, so a
-    /// seek after the end appends this copy first.
+    /// The player drops a source at its end. A seek appends this copy.
     source: Samples,
-    /// Dropping it ends the thread that holds the output stream.
     _keep: mpsc::Sender<()>,
 }
 
@@ -37,11 +31,8 @@ impl std::fmt::Debug for Speaker {
     }
 }
 
-/// The decoded track, shared with the player without a copy.
-///
-/// `rodio::buffer::SamplesBuffer` is not used: its `try_seek` subtracts the
-/// channel of the next sample from the new position, so a seek to 0 between
-/// the two samples of a stereo frame overflows. A stop seeks to 0.
+/// Not `SamplesBuffer`: its `try_seek` to 0 between the two samples of a
+/// stereo frame overflows, and a stop seeks to 0.
 #[derive(Clone)]
 struct Samples {
     data: Arc<[f32]>,
@@ -92,12 +83,8 @@ impl Source for Samples {
     }
 }
 
-/// Opens the default output with a buffer of about 50 ms, inside the range of
-/// the device. rodio asks 50 ms rounded up to a power of two (2048 frames at
-/// 48 kHz). A Bluetooth output refuses it: its range stops at 960 frames.
-///
-/// The stream is built here and not through rodio: only the callback of cpal
-/// carries the delay to playback. Each callback stores it in `delay`.
+/// A Bluetooth output refuses the buffer of rodio (2048 frames at 48 kHz, range
+/// up to 960). Only a cpal callback carries the delay to playback.
 fn open_output(delay: Arc<AtomicU64>) -> Result<(Stream, Mixer), String> {
     let device = rodio::cpal::default_host()
         .default_output_device()
@@ -140,8 +127,7 @@ fn open_output(delay: Arc<AtomicU64>) -> Result<(Stream, Mixer), String> {
     Ok((stream, mixer))
 }
 
-/// The message of `error` and of each source. rodio puts the cause, the
-/// answer of the OS, in a source.
+/// rodio puts the answer of the OS in a source of `error`.
 fn chain(error: &dyn std::error::Error) -> String {
     let mut text = error.to_string();
     let mut source = error.source();
@@ -183,7 +169,6 @@ impl Speaker {
                 player.pause();
                 player.append(source);
                 let _ = ready.send(Ok(player));
-                // Returns when the speaker drops its sender.
                 let _ = hold.recv();
                 drop(stream);
             })
@@ -223,9 +208,7 @@ impl Speaker {
         self.floor.store(at.to_bits(), Ordering::Relaxed);
     }
 
-    /// The position that sounds now: the position of the player less the
-    /// delay to playback. Paused, the tail of the output plays out, so the
-    /// position of the player sounds.
+    /// The player position less the delay. Paused, the tail plays out.
     pub(crate) fn position(&self) -> f64 {
         let at = self.player.get_pos().as_secs_f64();
         if self.player.is_paused() {

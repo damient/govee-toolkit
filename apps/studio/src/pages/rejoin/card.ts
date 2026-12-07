@@ -15,7 +15,6 @@ export type Scan = { kind: "scanning" } | { kind: "found" } | { kind: "failed"; 
 export interface State {
   lights: Found[];
   scan: Scan;
-  /** What the last `ble` scan heard, by device ID. */
   heard: Map<string, Added>;
   /** The lights that a scan heard once. A later scan does not select them again. */
   seen: Set<string>;
@@ -26,7 +25,6 @@ export interface State {
   finished: boolean;
 }
 
-/** The lights that the user can still select. */
 export const selectable = (state: State): boolean => !state.running && !state.finished;
 
 function status(state: State, light: Found): HTMLElement | null {

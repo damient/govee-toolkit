@@ -9,7 +9,6 @@ export interface StageFavorite {
   track: string | null;
   id: string;
   name: string;
-  /** The room ID. */
   room: string;
 }
 
@@ -28,7 +27,6 @@ export function onStageFavorites(listener: () => void): () => void {
   };
 }
 
-/** Read the library again. A read that fails keeps the list as it is. */
 export async function loadStageFavorites(): Promise<void> {
   const names = await library();
   current = [
@@ -40,13 +38,11 @@ export async function loadStageFavorites(): Promise<void> {
   changes.dispatchEvent(new Event("favorites"));
 }
 
-/** Write `favorite` in the scene file. The rest of the file stays as it is. */
 export async function setStageFavorite(track: string | null, id: string, favorite: boolean): Promise<void> {
   const data = await scene(track, id);
   await saveScene(track, id, { ...data, favorite });
 }
 
-/** The player holds `item`. */
 export function holdsStage(player: Player | null, item: StageFavorite): boolean {
   return running(player) && player.track === item.track && player.scene === item.id;
 }
@@ -70,5 +66,4 @@ export function loadFavorites(): void {
   loadStageFavorites().catch(() => null);
 }
 
-/** The basic scenes that the user marked as favorite. */
 export const favoriteScenes = (): BasicScene[] => basicScenes().filter((item) => item.favorite === true);

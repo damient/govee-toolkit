@@ -104,9 +104,8 @@ jobs:
         run: cargo fmt --all --check
         env:
           RUSTUP_TOOLCHAIN: nightly
-      # btleplug reaches BlueZ over D-Bus, so the `ble` feature needs the dbus
-      # headers to compile here, and the `audio` feature of the server needs
-      # the ALSA headers. macOS and Windows carry both in the platform SDK.
+      # `ble` needs D-Bus and the `audio` feature of the server needs ALSA.
+      # macOS and Windows carry both in the platform SDK.
       - name: D-Bus and ALSA headers
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libasound2-dev
@@ -162,9 +161,6 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: packages/rust
-      # btleplug reaches BlueZ over D-Bus, so `--all-features` needs the dbus
-      # headers to compile, and the `audio` feature of the server the ALSA
-      # headers.
       - name: D-Bus and ALSA headers
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libasound2-dev
       - run: cargo check --workspace --all-features
@@ -276,9 +272,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      # btleplug reaches BlueZ over D-Bus, so `--all-features` needs the dbus
-      # headers to compile, and the `audio` feature of the server the ALSA
-      # headers.
       - name: D-Bus and ALSA headers
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libasound2-dev
       - name: Breaking change declared since the last release
@@ -311,8 +304,7 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: packages/rust/Cargo.toml
-          # The root manifest is a package too: without `--workspace`, only
-          # `govee-toolkit` is checked, and the CLI and the server are not.
+          # The root manifest is a package: without `--workspace`, cargo-deny checks it alone.
           arguments: --workspace
           command: check
 

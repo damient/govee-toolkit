@@ -1,7 +1,5 @@
-// The share of the light of each pixel that reaches a point of a surface, with
-// the objects of the room in the way. The pixels and the objects do not move in
-// the lit view: the shares of a surface are computed once, and a frame only
-// multiplies them by the colors.
+// The pixels and the objects do not move in the lit view: the shares of a surface are computed once,
+// and a frame only multiplies them by the colors.
 
 import type { Pixel } from "../../../core/stage.ts";
 import { type Box, box, rotate } from "../layout/iso.ts";
@@ -43,7 +41,6 @@ export function useGeometry(pixels: Pixel[]): void {
   geometry = { key, pixels, at, boxes, memo: new Map() };
 }
 
-/** True when an object stands between `a` and `b`. */
 function blocked(a: Vec, b: Vec, boxes: Box[]): boolean {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   for (const o of boxes) {
@@ -66,10 +63,7 @@ function blocked(a: Vec, b: Vec, boxes: Box[]): boolean {
   return false;
 }
 
-/**
- * The shares of `points` on a surface whose normal is `+axis`: one row of one
- * value per pixel for each point. `id` names the surface for the cache.
- */
+/** One row of one share per pixel for each point of `points`. `id` names the surface for the cache. */
 export function shares(id: string, points: Vec[], axis: number): Float32Array {
   const known = geometry.memo.get(id);
   if (known) return known;

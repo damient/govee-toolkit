@@ -3,7 +3,6 @@
 use crate::stage::fx::{PaletteState, Rgb, hex};
 use crate::stage::scene::{Blend, Fade, PaletteEntry};
 
-/// The opacity of a layer at `t` from its span, its fades and its opacity.
 /// `to` is `None` for a layer that lasts to the end.
 #[must_use]
 pub(crate) fn envelope(from: f64, to: Option<f64>, fade: Fade, opacity: f64, t: f64) -> f64 {
@@ -37,8 +36,7 @@ pub(crate) fn blend(mode: Blend, a: f32, c: f32, o: f32) -> f32 {
     }
 }
 
-/// The share of the gap that the low-pass closes in `dt`, for a time
-/// constant `tc`: `1 - exp(-dt / tc)`. A constant of 0 closes it at once.
+/// The share of the gap that the low-pass closes in `dt`.
 #[must_use]
 pub(crate) fn step(dt: f64, tc: f64) -> f32 {
     if tc <= 0.0 {
@@ -49,8 +47,7 @@ pub(crate) fn step(dt: f64, tc: f64) -> f32 {
     k
 }
 
-/// The gain and the low-pass of one light. The attack and the release are
-/// time constants in seconds.
+/// `attack` and `release` are time constants in seconds.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Tone {
     pub(crate) gain: f32,
@@ -59,9 +56,8 @@ pub(crate) struct Tone {
 }
 
 impl Tone {
-    /// Moves `shown` toward `target` over `dt`, adds `spark` past the
-    /// low-pass, and writes the bytes. The four slices are the channels of
-    /// one light.
+    /// The four slices are the channels of one light. `spark` skips the
+    /// low-pass.
     pub(crate) fn settle(
         self,
         dt: f64,
@@ -81,8 +77,7 @@ impl Tone {
     }
 }
 
-/// The times at which a `duck` dims: each span from 0.1 s before its start
-/// to `release` after its end, merged, by start. `spans` is by start.
+/// `spans` must be by start. The windows come merged and by start.
 pub(crate) fn duck_windows(spans: &[(f64, f64)], release: f64) -> Vec<(f64, f64)> {
     let mut out: Vec<(f64, f64)> = Vec::new();
     for &(t0, end) in spans {
@@ -98,7 +93,6 @@ pub(crate) fn duck_windows(spans: &[(f64, f64)], release: f64) -> Vec<(f64, f64)
     out
 }
 
-/// `true` when `t` is inside one of `windows`, from [`duck_windows`].
 pub(crate) fn ducked(windows: &[(f64, f64)], t: f64) -> bool {
     let i = windows.partition_point(|w| w.0 <= t);
     i.checked_sub(1)
@@ -106,8 +100,6 @@ pub(crate) fn ducked(windows: &[(f64, f64)], t: f64) -> bool {
         .is_some_and(|w| t <= w.1)
 }
 
-/// Linear 0 to 1 to a device byte: `round(255 * x^(1 / gamma))`, `x`
-/// clamped first.
 #[must_use]
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 pub(crate) fn to_byte(v: f32, gamma: f64) -> u8 {
@@ -115,13 +107,12 @@ pub(crate) fn to_byte(v: f32, gamma: f64) -> u8 {
     (255.0 * x.powf(1.0 / gamma)).round().clamp(0.0, 255.0) as u8
 }
 
-/// A palette timeline, with its stops in linear RGB.
+/// Stops in linear RGB.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Timeline(Vec<(f64, f64, Vec<Rgb>)>);
 
 impl Timeline {
-    /// The timeline of a list of entries, sorted by `from`. A stop that is
-    /// not a color reads as black. `Scene::check` refuses one.
+    /// A stop that is not a color reads as black. `Scene::check` refuses one.
     #[must_use]
     pub(crate) fn new(entries: &[PaletteEntry]) -> Self {
         let mut list: Vec<(f64, f64, Vec<Rgb>)> = entries
@@ -138,7 +129,6 @@ impl Timeline {
         Self(list)
     }
 
-    /// A timeline of one palette.
     #[must_use]
     pub(crate) fn fixed(stops: &[String]) -> Self {
         Self::new(&[PaletteEntry {
@@ -148,8 +138,6 @@ impl Timeline {
         }])
     }
 
-    /// The palette at `t`: the last entry that started, crossing from the
-    /// entry before it over its `fade`.
     #[allow(clippy::cast_possible_truncation)]
     pub(crate) fn state(&self, t: f64, out: &mut PaletteState) {
         let i = self.0.iter().rposition(|e| e.0 <= t).unwrap_or(0);
@@ -213,7 +201,6 @@ mod tests {
         assert_eq!(to_byte(0.0, 1.3), 0);
         assert_eq!(to_byte(-1.0, 1.3), 0);
         assert_eq!(to_byte(2.0, 1.3), 255);
-        // round(255 * 0.5^(1 / 1.3)) = 150, as `toByte` of color.mjs.
         assert_eq!(to_byte(0.5, 1.3), 150);
     }
 

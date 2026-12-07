@@ -1,11 +1,9 @@
-//! The palette of a layer at one time, as the `palette(x)` of a script reads
-//! it.
+//! The palette that `palette(x)` of a script reads.
 
 use super::color::{Gradient, Rgb, mix};
 use super::records::PaletteState;
 
-/// The palette at one time: the current gradient, and the previous one while
-/// it fades out.
+/// Holds the previous gradient while it fades out.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Palette {
     current: Gradient,
@@ -34,8 +32,7 @@ impl Palette {
         }
     }
 
-    /// Follows a new state. A gradient is built again only when its stops
-    /// change.
+    /// Builds a gradient again only when its stops change.
     pub fn update(&mut self, state: &PaletteState) {
         if self.current.stops() != state.current.as_slice() {
             self.current = Gradient::new(&state.current);
@@ -46,7 +43,7 @@ impl Palette {
         self.mix = state.mix;
     }
 
-    /// The color at `x`. The palette repeats each unit.
+    /// The color at `x`.
     #[must_use]
     pub fn sample(&self, x: f32) -> Rgb {
         let c = self.current.sample(x);

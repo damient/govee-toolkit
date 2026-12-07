@@ -1,5 +1,4 @@
-//! What `lan.rs` and `commands.rs` share: send verbs to one light, record
-//! the fault of a light, and the verbs that put a light back.
+//! What `lan.rs` and `commands.rs` share.
 
 use std::fmt;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -21,8 +20,7 @@ pub(super) fn fault(faults: &Mutex<Vec<Fault>>, device: &DeviceId, error: &dyn f
     });
 }
 
-/// Applies `verbs` to `device`, then draws `colors`. The first failure
-/// goes to `faults`.
+/// Applies `verbs`, then draws `colors`. The first failure goes to `faults`.
 pub(super) async fn send(
     govee: &Govee,
     device: &DeviceId,
@@ -48,8 +46,7 @@ pub(super) async fn send(
     }
 }
 
-/// The verbs that put a light back as `status` shows it: the power, and
-/// when it is on, the brightness and the white or the color.
+/// The verbs that put a light back as `status` shows it.
 pub(super) fn restore_verbs(status: &DeviceStatus) -> Vec<Verb> {
     let mut verbs = Vec::new();
     if status.on == Some(true) {

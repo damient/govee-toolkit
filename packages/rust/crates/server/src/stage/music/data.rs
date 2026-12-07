@@ -61,7 +61,7 @@ pub struct WordData {
     pub t0: f64,
     /// The end of the transcribed word, in seconds.
     pub t1: f64,
-    /// The end of the sung word, in seconds. `t1` when missing.
+    /// `t1` when missing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end: Option<f64>,
     /// Lowercase, without punctuation.
@@ -71,7 +71,6 @@ pub struct WordData {
     pub p: f64,
 }
 
-/// The notes of each stem by start, and the longest note of the stem.
 #[allow(clippy::cast_possible_truncation)]
 pub(super) fn notes(data: BTreeMap<String, Vec<[f64; 4]>>) -> BTreeMap<String, (Vec<Note>, f64)> {
     let mut out = BTreeMap::new();
@@ -93,8 +92,7 @@ pub(super) fn notes(data: BTreeMap<String, Vec<[f64; 4]>>) -> BTreeMap<String, (
     out
 }
 
-/// The words by start, with their lowercase text. A word lasts 0.2 s at
-/// least, as `features.mjs`.
+/// A word lasts 0.2 s at least.
 #[allow(clippy::cast_possible_truncation)]
 pub(super) fn words(data: Vec<WordData>) -> Vec<(Word, String)> {
     let mut words: Vec<WordData> = data.into_iter().filter(|w| w.t0.is_finite()).collect();

@@ -1,5 +1,4 @@
-//! The globals that resolve the raw value of an `event` or a `light`
-//! parameter: `events`, `thinner` and `origin`. `docs/stage.md`, "Globals".
+//! `events`, `thinner` and `origin`: `docs/stage.md`, "Globals".
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -9,8 +8,6 @@ use mlua::{Lua, Table, Value};
 use super::globals::{list, music};
 use crate::stage::fx::{Context, Event};
 
-/// The points that `origin` reads: the center of each light, before `zoom`,
-/// the center of the room, and `cycle` of the scene.
 #[derive(Debug, Default)]
 pub(crate) struct Room {
     centers: HashMap<String, [f64; 3]>,
@@ -31,8 +28,6 @@ impl Room {
         }
     }
 
-    /// The point of `name`: a device id or `center`. Any other name is the
-    /// center of the room.
     fn point(&self, name: &str) -> [f64; 3] {
         self.centers.get(name).copied().unwrap_or(self.center)
     }
@@ -40,7 +35,6 @@ impl Room {
 
 type WordKey = (String, Vec<[u64; 2]>);
 
-/// The events of each `{ words, add }` value of this layer, built once.
 #[derive(Debug, Default)]
 struct Words(HashMap<WordKey, Arc<[f64]>>);
 
@@ -60,8 +54,6 @@ fn number(v: &Value) -> Option<f64> {
     }
 }
 
-/// The events of `[[t, strength], ...]` in `(t0, t1]`. A missing strength
-/// is 1, and `index` is the place in the list, from 0.
 fn listed(table: &Table, t0: f64, t1: f64) -> mlua::Result<Vec<Event>> {
     let mut out = Vec::new();
     for (i, entry) in table.sequence_values::<Table>().enumerate() {
@@ -80,8 +72,6 @@ fn listed(table: &Table, t0: f64, t1: f64) -> mlua::Result<Vec<Event>> {
     Ok(out)
 }
 
-/// The starts of the words of `{ words, add }`: each word that matches
-/// `words`, then each `[t0, end]` of `add`, by start.
 fn starts(lua: &Lua, table: &Table) -> mlua::Result<Arc<[f64]>> {
     let pattern: Option<String> = table.get("words")?;
     let pattern = pattern.unwrap_or_default();
@@ -114,7 +104,6 @@ fn starts(lua: &Lua, table: &Table) -> mlua::Result<Arc<[f64]>> {
     Ok(starts)
 }
 
-/// The events of an `event` value in `(t0, t1]`.
 fn events(lua: &Lua, on: &Value, t0: f64, t1: f64) -> mlua::Result<Vec<Event>> {
     match on {
         Value::String(kind) => {
@@ -146,8 +135,6 @@ fn events(lua: &Lua, on: &Value, t0: f64, t1: f64) -> mlua::Result<Vec<Event>> {
     }
 }
 
-/// The time between two kept events: seconds, `beat` (0.9 period) or `bar`
-/// (3.6 period). `nil` keeps every event.
 fn gap(lua: &Lua, gap: &Value) -> mlua::Result<f64> {
     if let Some(s) = number(gap) {
         return Ok(s);
@@ -169,8 +156,6 @@ fn gap(lua: &Lua, gap: &Value) -> mlua::Result<f64> {
     }
 }
 
-/// The point of a `light` value. `cycle` and `nil` walk `cycle` of the scene
-/// with `n`, which counts from 0.
 fn origin(room: &Room, spec: &Value, n: i64) -> mlua::Result<[f64; 3]> {
     let walk = |names: &[String]| {
         let len = i64::try_from(names.len()).unwrap_or(i64::MAX);

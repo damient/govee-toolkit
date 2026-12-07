@@ -2,7 +2,6 @@ import "./popover.css";
 import type { Modal } from "../modal/modal.ts";
 import { element } from "../../core/dom.ts";
 
-/** A `Modal` in a bubble that points at `anchor`. */
 export interface Popover<T> extends Omit<Modal<T>, "icon" | "outside"> {
   anchor: HTMLElement;
   /** The answer to Esc, a press outside the bubble and `unpop`. The value of the first action by default. */
@@ -10,12 +9,10 @@ export interface Popover<T> extends Omit<Modal<T>, "icon" | "outside"> {
 }
 
 const MARGIN = 8;
-/** The gap between the anchor and the bubble, where the arrow shows. */
 const GAP = 10;
 /** From the arrow to the right edge of the bubble, when the screen leaves the room. */
 const INSET = 36;
 
-/** The close of the bubble that each anchor shows. */
 const shown = new WeakMap<HTMLElement, () => void>();
 
 /** Under `anchor` when it fits there, above it when it does not. The arrow points at the middle of `anchor`. */
@@ -54,7 +51,6 @@ export function unpop(anchor: HTMLElement): boolean {
   return close !== undefined;
 }
 
-/** One button per action. The primary actions stay disabled while `spec.ready` answers `false`. */
 function fill<T>(spec: Popover<T>, buttons: HTMLElement, close: (value: T) => void): void {
   for (const action of spec.actions) {
     const button = element("button", action.primary === true ? "button primary" : "button", action.label);
@@ -73,7 +69,6 @@ function fill<T>(spec: Popover<T>, buttons: HTMLElement, close: (value: T) => vo
   check();
 }
 
-/** Add or remove the listeners of an open bubble. */
 function listen(on: boolean, watch: (event: Event) => void, follow: () => void): void {
   const onPage = on ? document.addEventListener.bind(document) : document.removeEventListener.bind(document);
   const onWindow = on ? addEventListener : removeEventListener;
@@ -83,10 +78,7 @@ function listen(on: boolean, watch: (event: Event) => void, follow: () => void):
   onWindow("resize", follow);
 }
 
-/**
- * Show `spec` in a bubble at `anchor`, and answer the value of the action that the user picks. A bubble that `anchor`
- * shows closes first. A press on `anchor` does not close the bubble: its handler calls `unpop`.
- */
+/** A bubble that `anchor` shows closes first. A press on `anchor` does not close the bubble: its handler calls `unpop`. */
 export function pop<T>(spec: Popover<T>): Promise<T> {
   const { anchor } = spec;
   const cancel = spec.dismissed ?? spec.actions[0].value;

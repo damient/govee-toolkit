@@ -66,8 +66,7 @@ pub struct MusicTransferSupport {
     pub effect: Option<[i64; 2]>,
     /// The bounds of the sensitivity. `None` without the argument.
     pub sensitivity: Option<[i64; 2]>,
-    /// The LED count that the formulas of `devices/music/` read:
-    /// [`Supported::draw`]. `None` without a `draw` entry.
+    /// The cell count of [`Supported::draw`]. `None` without a `draw` entry.
     pub leds: Option<usize>,
 }
 
@@ -150,7 +149,6 @@ fn bound(device: &Device, mode: Mode, role: Role, arg: ArgRole) -> Option<ArgBou
     Some(command.args.get(command.arg_for(arg)?)?.bound())
 }
 
-/// The cell count of the `draw` entry: [`Supported::draw`].
 pub(crate) fn draw_cells(device: &Device, mode: Mode) -> Option<usize> {
     match bound(device, mode, Role::Draw, ArgRole::Zones)? {
         ArgBound::Zones(cells) => Some(cells),

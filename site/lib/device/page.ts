@@ -1,5 +1,4 @@
-// The page of one model. Every fact comes from the catalog. The text of the
-// device file stays in English: a name, a family, a note.
+// The text of the device file stays in English: a name, a family, a note.
 
 import { deviceTrail } from "../categories.ts";
 import { crumbs } from "../crumbs.ts";
@@ -15,11 +14,7 @@ import { cards } from "./caps.ts";
 import { glance } from "./sections.ts";
 import { picture } from "../images.ts";
 
-/**
- * Builds the page of one model. The caller emits it: this returns the URL, the
- * title, the description, the body and the breadcrumb, and never touches the
- * file system.
- */
+/** Returns the parts of the page for the caller to emit. Never touches the file system. */
 export function devicePage(d: Device, reference: Reference, pages: Device[], t: T) {
   const trail = deviceTrail(d, t);
   const faq = faqItems(d, t);
@@ -52,16 +47,13 @@ function points(d: Device, t: T): string[] {
   return out;
 }
 
-// Each way to reach the model, in words a buyer reads. The breadcrumb names
-// the category.
 function badges(d: Device, t: T): string {
   const list = [...reached(d).map((m) => modeBadge(m, t(`model.badge_${m}`))), hasDmx(d) ? dmxBadge() : ""]
     .filter((b) => b !== "");
   return list.length === 0 ? "" : `<p class="device-badges">${list.join("")}</p>`;
 }
 
-// What the toolkit does with the model. A tested model opens on its own
-// sentence, `model.intro.<SKU>`, where the strings carry one.
+// A tested model can open on its own sentence, `model.intro.<SKU>`.
 function lede(d: Device, t: T): string {
   const ways = paths(d, t);
   if (ways.length === 0) return describe(d, t);
@@ -74,13 +66,10 @@ function lede(d: Device, t: T): string {
 // The page title, and the alt text of the photo.
 const title = (d: Device): string => (filled(d.name) ? `Govee ${d.sku} ${d.name}` : `Govee ${d.sku}`);
 
-// The photo is the largest element of the first screen, so it loads first.
-// A model with no photo shows none: the text takes the width.
 function photo(d: Device): string {
   const image = d.image;
   if (image === undefined) return "";
-  // The JPG closes the WebP list where it is wider than every WebP file: a
-  // screen that needs more pixels takes it over an enlarged WebP.
+  // A JPG wider than every WebP file ends the srcset, for a screen that needs more pixels.
   const webp = image.webp ?? [];
   const wider = webp.every((w) => w.width < image.width) ? [{ src: image.src, width: image.width }] : [];
   const srcset = webp.length === 0 ? undefined : [...webp, ...wider].map((w) => `${w.src} ${w.width}w`).join(", ");

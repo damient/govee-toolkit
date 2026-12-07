@@ -63,7 +63,6 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx:
   return { canvas, draw, fit, rotate };
 }
 
-/** Call `run` after a change of the theme, in Studio or in the system. */
 function onTheme(run: () => void, signal: AbortSignal): void {
   const themes = new MutationObserver(run);
   themes.observe(document.documentElement, { attributeFilter: ["data-theme"] });

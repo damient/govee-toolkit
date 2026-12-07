@@ -10,19 +10,18 @@ use crate::stage::cue::Cue;
 /// The palette of a scene that gives none.
 pub const DEFAULT_STOPS: [&str; 3] = ["#ff2a6d", "#7b2cff", "#05d9e8"];
 
-/// What the timeline of a scene holds. Fixed at the creation.
+/// What the timeline of a scene holds.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
     /// Layers of effects, streamed.
     #[default]
     Stream,
-    /// Cues of native commands. No stream opens.
+    /// Cues of native commands.
     Cues,
 }
 
-/// A scene: one room, a stack of layers or a list of cues, and one track or
-/// a duration.
+/// `scenes/<scene id>.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Scene {
     /// `1`.
@@ -35,42 +34,37 @@ pub struct Scene {
     pub name: String,
     /// The room id.
     pub room: String,
-    /// Home and the menu bar panel of Studio show the scene. A copy is not a
-    /// favorite.
+    /// Home and the menu bar panel of Studio show the scene.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub favorite: bool,
-    /// The duration of a scene with no track, in seconds. A scene of a
-    /// track takes the duration of the track and gives none.
+    /// The duration of a scene with no track, in seconds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration: Option<f64>,
     /// Moves the lights later (+) or earlier (-) against the sound, in ms.
     #[serde(default)]
     pub offset_ms: f64,
-    /// The gain, the gamma and the low-pass of the whole scene. `None` reads
-    /// as the default: [`Scene::master`]. A `cues` scene gives none.
+    /// The gain, the gamma and the low-pass of the whole scene.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub master: Option<Master>,
-    /// How the player drives the bulbs: [`Scene::bulbs`]. A `cues` scene
-    /// gives none.
+    /// How the player drives the bulbs: [`Scene::bulbs`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bulbs: Option<Bulbs>,
-    /// The palette timeline: [`Scene::palettes`]. A `cues` scene gives none.
+    /// The palette timeline: [`Scene::palettes`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub palettes: Option<Vec<PaletteEntry>>,
-    /// The device ids that an effect walks. Every light of the room when
-    /// missing.
+    /// The device ids that an effect walks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cycle: Option<Vec<String>>,
     /// The settings of each light, by device id.
     #[serde(default)]
     pub lights: BTreeMap<String, LightSettings>,
-    /// The rows of the timeline. A row has no effect on the render.
+    /// The rows of the timeline.
     #[serde(default)]
     pub rows: Vec<Row>,
-    /// The layers, bottom first. A `cues` scene gives none.
+    /// The layers, bottom first.
     #[serde(default)]
     pub layers: Vec<Layer>,
-    /// The cues. A `stream` scene gives none.
+    /// The cues.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cues: Vec<Cue>,
 }
@@ -132,9 +126,7 @@ impl Default for Master {
 /// `bulbs` of a scene.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Bulbs {
-    /// A bulb fades to a new color on its own. The player sends the color
-    /// this long before a beat, so that the fade lands on the beat. Seconds,
-    /// 0 to 1.
+    /// Seconds before a beat, 0 to 1.
     #[serde(default = "lead")]
     pub lead: f64,
 }
@@ -164,8 +156,7 @@ fn two() -> f64 {
     2.0
 }
 
-/// One step of a palette timeline: from `from`, the palette crosses to
-/// `stops` in `fade` seconds.
+/// One step of a palette timeline.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PaletteEntry {
     /// Seconds.
@@ -184,8 +175,7 @@ pub struct LightSettings {
     /// Multiplies the pixels of the light, after `master.gain`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gain: Option<f64>,
-    /// Spreads the pixels about their center for the effects. 5 for a lamp,
-    /// 1 for other kinds, when missing.
+    /// Spreads the pixels about their center for the effects.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoom: Option<f64>,
     /// Overrides `master.attack` for the light.
@@ -197,8 +187,7 @@ pub struct LightSettings {
     /// The brightness that the player sets, 1 to 100.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub brightness: Option<u8>,
-    /// The stream rate, in frames per second. The player uses 30 when
-    /// missing.
+    /// The stream rate, in frames per second.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rate_hz: Option<f64>,
     /// The gradient of the stream.
@@ -207,8 +196,7 @@ pub struct LightSettings {
     /// The zone count of the stream.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zones: Option<Zones>,
-    /// `cues` only: each cue of the light goes this many seconds before its
-    /// `at`, 0 to 1.
+    /// `cues` only: seconds before `at`, 0 to 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lead: Option<f64>,
 }

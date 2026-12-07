@@ -1,15 +1,11 @@
-//! The check of the parameters of a layer against the manifest of its effect.
-
 use serde_json::{Map, Value};
 
 use crate::stage::fx::EffectManifest;
 
-/// Checks the parameters of a layer and fills the defaults of the manifest.
+/// Fills the defaults of the manifest.
 ///
 /// # Errors
-///
-/// A sentence for a key that the manifest does not declare, or for a value
-/// that fails its check.
+/// A sentence for the user.
 pub fn resolve_params(
     effect: &EffectManifest,
     params: &Map<String, Value>,

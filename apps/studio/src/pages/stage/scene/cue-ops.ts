@@ -1,5 +1,4 @@
-// The edits of the cues: add, delete, copy, cut, paste and duplicate. Each
-// row is one light of the room, and two cues of a light never share a time.
+// Each row is one light of the room, and two cues of a light never share a time.
 
 import { clamp } from "../../../core/math.ts";
 import type { Cue } from "../../../core/stage.ts";
@@ -15,7 +14,6 @@ const NEXT_S = 1;
 /** The copied cue, while Studio stays open. */
 let board: Cue | null = null;
 
-/** No other cue of `row` is nearer to `at` than `GAP_S`. */
 function free(editor: Editor, row: string, at: number, skip?: Cue): boolean {
   return editor.cueList().every((other) => other === skip || other.row !== row || Math.abs(other.at - at) >= GAP_S - 1e-6);
 }
@@ -47,8 +45,8 @@ export function addCue(editor: Editor, row: string, at: number, source?: Cue): v
 }
 
 /**
- * One row per light of `room`, and one light per cue: a cue of several lights becomes one cue per light. Of two cues
- * of a light at one time, the later one in the list stays. A light that is not in the room keeps a row.
+ * A cue of several lights becomes one cue per light. Of two cues of a light at one time, the later one stays.
+ * A light that is not in the room keeps a row.
  */
 export function perLight(editor: Editor, room: [string, string][]): void {
   const kept: Cue[] = [];
@@ -91,7 +89,6 @@ export function pasteRow(editor: Editor, selected: string | undefined, copied: s
   return selected ?? (rows.some((r) => r.id === copied) ? copied : rows[0]?.id);
 }
 
-/** Paste at `at`, on the row of the selected cue, else on the row of the copy. */
 export function pasteCue(editor: Editor, at: number): void {
   if (!board) return;
   const row = pasteRow(editor, editor.cue()?.row, board.row);

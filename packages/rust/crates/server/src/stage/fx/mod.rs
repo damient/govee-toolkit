@@ -1,6 +1,4 @@
-//! The values that an effect script sees: its manifest and parameters, the
-//! context of its layer, its pixels, the frame state and the records of the
-//! music. `docs/stage.md`, "Effects", is the contract.
+//! The values that an effect script sees: `docs/stage.md`, "Effects".
 
 mod check;
 mod color;

@@ -1,5 +1,4 @@
-// The values of a cue, in four groups: power, brightness, the look and the
-// gradient. A control shows only when every light of the cue takes it.
+// A control shows only when every light of the cue takes it.
 
 import { LOOK_KEYS, lookTabs } from "./cue-look-tabs.ts";
 import { slider, switchRow } from "../../home/panel/fields.ts";
@@ -70,7 +69,7 @@ function look(values: Values): HTMLElement | null {
   return box;
 }
 
-/** The controls of the values of a cue. `values.set` follows each edit. */
+/** `values.set` follows each edit. */
 export function cueValues(values: Values): HTMLElement[] {
   const error = element("p", "stage-field-error", t("stage.cue.empty"));
   error.hidden = true;

@@ -1,4 +1,4 @@
-//! `/api/library`: tracks and scenes.
+//! `/api/library`.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 

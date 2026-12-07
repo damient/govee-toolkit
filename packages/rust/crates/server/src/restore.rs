@@ -65,8 +65,7 @@ fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
         }
         None => Studio::default(),
     };
-    // A copy from server 0.3.0 or earlier holds the server part in
-    // `studio.json`.
+    // A copy from server 0.3.0 or earlier holds `server` in `studio.json`.
     let old = studio.server.take();
     let server = store::read(&storage::bak(&storage.server()))?
         .or(old)

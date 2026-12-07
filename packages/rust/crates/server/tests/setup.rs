@@ -1,6 +1,4 @@
-//! `GET /api/scan/ble`, `POST /api/provision/{endpoint}` and
-//! `POST /api/ble/{endpoint}/identify`, on a simulated
-//! radio.
+//! The scan, the provisioning and the identify walk on a simulated radio.
 
 #![cfg(feature = "ble")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
@@ -80,7 +78,6 @@ async fn a_listed_light_off_the_lan_is_found() {
     assert!(found["category"].is_string(), "{found}");
     assert!(found["name"].is_string(), "{found}");
     assert_eq!(found["advertised"], json!(device.name()));
-    // The listing declares no `power` or `color` over `ble`.
     assert_eq!(found["identify"], json!(false));
 }
 
@@ -113,8 +110,7 @@ async fn a_provision_reports_each_step() {
     let body = json!({ "network": "Home", "password": "pw", "save": true }).to_string();
     let (status, answer) = call(&app, "POST", &uri, &body).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
-    // The listing declares no join report and no LAN Control, and no light
-    // answers on `lan` here.
+    // The listing has no join report and no LAN Control. No light is on `lan`.
     assert_eq!(
         answer,
         json!({ "id": null, "joined": "unknown", "lan_control": "manual", "reachable": false })
@@ -153,8 +149,7 @@ async fn one_light_at_a_time() {
 #[tokio::test(start_paused = true)]
 async fn an_identify_lights_a_light_that_only_ble_reaches() {
     let dir = folder("identify", "devices: {}\n");
-    // A model whose device file declares `power` and `color` over `ble`, in
-    // plaintext frames.
+    // The device file of this model declares `power` and `color` over `ble`.
     let device = BleDevice::start(SimOptions::new(ENDPOINT, "H61A0"));
     let app = app(&dir, ble(&device));
     call(&app, "GET", "/api/scan/ble", "").await;

@@ -19,10 +19,7 @@ function rest(): SVGSVGElement[] {
   return [answered, find];
 }
 
-/**
- * A green dot that turns into the identify button on hover. `run` lights the light, `name` titles a failure.
- * `face` gives the content of the button at rest.
- */
+/** `face` gives the content of the button at rest. */
 export function identifyButton(run: () => Promise<void>, name: string, face: () => Node[] = rest): HTMLButtonElement {
   const button = iconButton(SEARCH, t("light.identify"));
   button.classList.add("light-find");

@@ -9,7 +9,6 @@ import { element } from "../../core/dom.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
 
-/** The Stage icon at the end of the name, and the note when the scene has music. */
 function marks(item: StageFavorite): HTMLElement {
   const end = element("span", "library-marks");
   const stage = icon(STAGE);
@@ -32,7 +31,7 @@ async function unfavor(item: StageFavorite): Promise<void> {
   }
 }
 
-/** The card of a favorite Stage scene on Home: a click plays it, a second click pauses or resumes it. */
+/** A click plays the scene, a second click pauses or resumes it. */
 export function stageFavoriteCard(item: StageFavorite): HTMLLIElement {
   const open = (): void => {
     go(liveHref(item.room, { track: item.track, scene: item.id }));
@@ -40,7 +39,6 @@ export function stageFavoriteCard(item: StageFavorite): HTMLLIElement {
   const edit = { text: t("scene.edit"), icon: EDIT, run: open };
   const remove = { text: t("scene.favorite.remove"), icon: STAR, run: () => void unfavor(item) };
   const run = { label: t("library.play.name", { name: item.name }), run: () => pressStageScene(item) };
-  // The picture of the card on the Stage page.
   const art = seededArt((item.track ?? "") + item.id);
   const node = card(art, item.name, "", actions(item.name, edit, remove), run);
   nameEnd(node, marks(item));

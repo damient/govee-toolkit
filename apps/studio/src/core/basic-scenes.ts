@@ -8,9 +8,7 @@ import { request, send } from "./http.ts";
 export interface LightState {
   device: string;
   on?: boolean;
-  /** In the range of the light. */
   brightness?: number;
-  /** `#RRGGBB`. */
   color?: string;
   kelvin?: number;
   /** One `#RRGGBB` per LED. */
@@ -27,12 +25,11 @@ export interface BasicScene {
   track?: string;
   /** The track starts again at its end. `false` without a track. */
   repeat: boolean;
-  /** Home shows the scene. */
   favorite?: boolean;
   lights: LightState[];
 }
 
-/** The longest scene name, in characters. The server refuses a longer one. */
+/** In characters. The server refuses a longer name. */
 export const NAME_MAX = 64;
 
 type Body = Record<string, unknown>;
@@ -59,7 +56,6 @@ function isScene(value: unknown): value is BasicScene {
 
 let current: BasicScene[] = [];
 const changes = new EventTarget();
-/** The ID of the scene that a client played last. The server keeps it. */
 let active: string | null = null;
 
 function answer(body: unknown): BasicScene[] {
@@ -111,7 +107,6 @@ export async function addBasicScene(scene: Omit<BasicScene, "id">): Promise<void
   answer(await send("/api/basic-scenes", "POST", JSON.stringify(scene)));
 }
 
-/** `scene` replaces the scene `id` at its position. */
 export async function updateBasicScene(id: string, scene: Omit<BasicScene, "id">): Promise<void> {
   answer(await send(path(id), "PUT", JSON.stringify(scene)));
 }
@@ -131,7 +126,6 @@ export function stateOf(device: string, state: Status | null, drawing: string[] 
   return light;
 }
 
-/** The change that puts `light` back. `null` for a light that did not answer at the save. */
 function changeOf(light: LightState): Change | null {
   if (light.on === undefined) return null;
   if (!light.on) return { power: false };
@@ -143,10 +137,7 @@ function changeOf(light: LightState): Change | null {
   return change;
 }
 
-/**
- * Send each light its state. A light that does not answer now gets nothing. Answer the outcome
- * of each light that got its state.
- */
+/** A light that does not answer now gets nothing. Answer the outcome of each light that got its state. */
 async function applyLights(scene: BasicScene): Promise<Outcome[]> {
   const sent = await Promise.all(
     scene.lights.map(async (light) => {
@@ -159,7 +150,7 @@ async function applyLights(scene: BasicScene): Promise<Outcome[]> {
   return sent.flat();
 }
 
-/** Mark `id` as active at once, then tell the server, which tells the other clients. A failed write keeps the mark of this page. */
+/** Mark `id` at once, then tell the server. A failed write keeps the mark of this page. */
 function activate(id: string): void {
   mark(id);
   send("/api/basic-scenes/active", "PUT", JSON.stringify({ id })).then(answer, () => null);
@@ -178,27 +169,20 @@ function halt(state: Player): Promise<Player> {
   return running(state) && state.scene !== null ? stop() : Promise.resolve(state);
 }
 
-/**
- * Load `track` and play it from the start. When the player already holds `track` alone, keep its position:
- * a scene with no track left it there. A paused track resumes.
- */
+/** When the player already holds `track` alone, keep its position: a scene with no track left it there. */
 function keepTrack(track: string, repeat: boolean, now: Player): Promise<Player> {
   if (now.track !== track || now.scene !== null || now.under !== null) return playTrack(track, repeat);
   if (now.state === "playing") return Promise.resolve(now);
   return now.state === "paused" ? play() : playTrack(track, repeat);
 }
 
-/** What a play of a scene did. `lights` holds the states that the lights took. */
 export interface Played {
   player: Player;
   failed: Outcome[];
   lights: LightState[];
 }
 
-/**
- * Start the track, then send each light its state. The music goes first: a load stops the old
- * session, which puts its bulbs back. Answer the player and the lights that failed.
- */
+/** The music goes first: a load stops the old session, which puts its bulbs back. */
 async function playBasicScene(scene: BasicScene, now: Player): Promise<Played> {
   // The card shows the scene as active at the click: the lights can take seconds.
   activate(scene.id);
@@ -208,7 +192,6 @@ async function playBasicScene(scene: BasicScene, now: Player): Promise<Played> {
   return { player, failed: outcomes.filter((outcome) => !outcome.ok), lights: scene.lights.filter((light) => done.has(light.device)) };
 }
 
-/** The player plays or pauses the track of `scene` alone. */
 export function holdsTrack(scene: BasicScene, player: Player | null): player is Player {
   return scene.track !== undefined && running(player) && player.track === scene.track && player.scene === null;
 }
@@ -218,11 +201,7 @@ export function showsScene(scene: BasicScene, player: Player | null): boolean {
   return active === scene.id && (scene.track === undefined || holdsTrack(scene, player));
 }
 
-/**
- * Play `scene`. When it is the active scene and the player holds its track,
- * pause the track that plays or resume the track that waits: the lights keep
- * their state. Answer the player and the lights that failed.
- */
+/** When `scene` is active and the player holds its track, pause or resume the track: the lights keep their state. */
 export async function pressBasicScene(scene: BasicScene): Promise<Played> {
   const now = await readState();
   if (active === scene.id && scene.track !== undefined && now.track === scene.track && now.scene === null) {
@@ -232,7 +211,6 @@ export async function pressBasicScene(scene: BasicScene): Promise<Played> {
   return playBasicScene(scene, now);
 }
 
-/** Add `scene` to the favorites of Home, or take it out. */
 export async function setFavorite(scene: BasicScene, favorite: boolean): Promise<void> {
   const { id, ...rest } = scene;
   await updateBasicScene(id, { ...rest, favorite });

@@ -1,5 +1,3 @@
-// The live editor: the lit view, the inspector and the timeline of one scene of the room.
-
 import { Clock, prepare, stopOnLeave } from "./clock.ts";
 import { type Fixture, type Library, type Stage, music, pixels, preview, scene, silence } from "../../../core/stage.ts";
 import type { Pick } from "../paths.ts";
@@ -25,7 +23,6 @@ export interface SceneContext {
   stage: Stage;
   devices: Fixture[];
   library: Library;
-  /** The scene to edit. */
   pick: Pick;
   /** The `faults` of each player state. */
   faults: (faults: Fault[]) => void;
@@ -33,7 +30,6 @@ export interface SceneContext {
   tools: HTMLElement;
 }
 
-/** The parts of the open scene. */
 function mountScene(editor: Editor, clock: Clock, slots: { side: HTMLElement; bottom: HTMLElement }, devices: Fixture[], signal: AbortSignal): void {
   if (editor.cues) {
     const room = new CueLights(devices);

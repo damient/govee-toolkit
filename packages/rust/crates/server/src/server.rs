@@ -1,5 +1,4 @@
-//! `server.json`: the settings of the server. Only a client on this machine
-//! can change them. `studio.json` holds the preferences of the interface.
+//! `server.json`. Only a client on this machine can change it.
 
 use std::io;
 use std::path::Path;
@@ -13,7 +12,6 @@ use crate::{compat, studio};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Server {
-    /// The `govee-server` that wrote the file.
     pub(crate) version: String,
     pub(crate) settings: ServerSettings,
 }
@@ -32,11 +30,9 @@ impl Default for Server {
 pub(crate) struct ServerSettings {
     /// The server opens its network listener at start.
     pub(crate) share: bool,
-    /// `None` is the default work folder of the storage.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) work_folder: Option<std::path::PathBuf>,
-    /// The network that the server puts a light on. No route answers the
-    /// password, and a backup holds it.
+    /// No route answers the password, and a backup holds it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) wifi: Option<Wifi>,
 }
@@ -49,8 +45,6 @@ pub(crate) struct Wifi {
 }
 
 impl Server {
-    /// A key that this server does not know is an error. When a newer server
-    /// wrote the file, the error says to update.
     pub(crate) fn from_value(value: Value) -> Result<Self, String> {
         let writer = value
             .get("version")
@@ -86,8 +80,8 @@ impl Checked for Server {
 
 pub(crate) type Store = JsonStore<Server>;
 
-/// Move the `server` part of a `studio.json` from server 0.3.0 or earlier to
-/// `server.json`. A `server.json` that exists wins over that part.
+/// Moves the `server` part of a `studio.json` from server 0.3.0 or earlier.
+/// A `server.json` that exists wins.
 pub(crate) fn migrate(
     studio: &studio::Store,
     server: &Store,

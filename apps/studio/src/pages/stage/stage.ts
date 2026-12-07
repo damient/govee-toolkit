@@ -11,7 +11,6 @@ import { stageIndex } from "./index.ts";
 import { t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
 
-/** The editor of the room: the objects and the place of each light. */
 function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal): void {
   const room = data.rooms.find((item) => item.id === id);
   if (!room) {

@@ -56,8 +56,7 @@ todo = "warn"
 dbg_macro = "warn"
 
 [profile.dev]
-# Full DWARF is three quarters of a debug rlib. The line tables keep a
-# backtrace readable and cost a fraction of the disk.
+# Full DWARF is three quarters of a debug rlib. The line tables keep a backtrace readable.
 debug = "line-tables-only"
 
 [profile.release]

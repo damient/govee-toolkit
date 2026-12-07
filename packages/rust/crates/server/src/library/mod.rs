@@ -1,5 +1,4 @@
-//! `/api/library`: the tracks, the scenes and the effect modules of the work
-//! folder. A deletion moves the item to the trash.
+//! `/api/library`. A deletion moves the item to the trash.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -24,11 +23,9 @@ pub(crate) mod effects;
 pub(crate) mod scenes;
 pub(crate) mod tracks;
 
-/// The largest track import: the audio, the music data and the scenes.
+/// In bytes, for the audio, the music data and the scenes of one import.
 pub(crate) const TRACK_MAX: usize = 1 << 30;
-/// The largest effect module.
 pub(crate) const MODULE_MAX: usize = 64 << 20;
-/// The largest scene.
 pub(crate) const SCENE_MAX: usize = 16 << 20;
 
 #[derive(Debug)]
@@ -36,20 +33,15 @@ pub(crate) struct Library {
     folder: Arc<Folder>,
     /// Held while a write picks an id and creates the item.
     writer: Mutex<()>,
-    /// One per server: it compiles every module.
     host: EffectHost,
-    /// The modules that loaded, by path, with the time and the size of
-    /// their file. A load compiles the module, so a listing reuses it.
     loaded: Mutex<BTreeMap<PathBuf, (SystemTime, u64, EffectModule)>>,
-    /// Called after a write of a scene that exists, so that the player
-    /// renders the new file when it holds that scene.
+    /// Lets the player render the new file of a scene that it holds.
     on_save: OnceLock<OnSave>,
     rooms: Arc<crate::rooms::Store>,
     sdk: Arc<Sdk>,
 }
 
-/// Takes the track (`None` for a scene with no track), the scene id and the
-/// scene.
+/// Takes the track (`None` for [`Place::Free`]), the scene id and the scene.
 pub(crate) type SaveHook = Box<dyn Fn(Option<&str>, &str, &Scene) + Send + Sync>;
 
 pub(crate) struct OnSave(SaveHook);
@@ -60,7 +52,6 @@ impl std::fmt::Debug for OnSave {
     }
 }
 
-/// A refusal of a route of the work folder.
 #[derive(Debug)]
 pub(crate) enum Failure {
     NotFound(&'static str),
@@ -102,8 +93,7 @@ const NO_FILES: &str = "this server keeps no files";
 pub(crate) const NO_TRACK: &str = "there is no track with this id";
 pub(crate) const NO_SCENE: &str = "there is no scene with this id";
 
-/// Where a scene lives: in the folder of a track, or in `scenes/` of the
-/// work folder when it has no track.
+/// The folder of a track, or `scenes/` of the work folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Place {
     Track(String),
@@ -111,8 +101,6 @@ pub(crate) enum Place {
 }
 
 impl Place {
-    /// A scene with no track gives its duration. A scene of a track gives
-    /// none: the track gives it.
     pub(crate) fn fit(&self, scene: &Scene) -> Result<(), Failure> {
         match (self, scene.duration) {
             (Self::Free, None) => Err(Failure::Invalid(
@@ -151,7 +139,7 @@ impl Library {
         }
     }
 
-    /// Sets the hook that a write of a scene calls. A second call is ignored.
+    /// A second call does nothing.
     pub(crate) fn on_save(&self, hook: SaveHook) {
         self.on_save.set(OnSave(hook)).ok();
     }
@@ -174,7 +162,7 @@ impl Library {
         self.host.load(script).map_err(|e| e.to_string())
     }
 
-    /// The module of a file, compiled again when the file changed.
+    /// Compiles the file again only when its time or its size changed.
     fn module(&self, path: &Path) -> Result<EffectModule, String> {
         let meta = fs::metadata(path).map_err(|e| e.to_string())?;
         let stamp = (meta.modified().map_err(|e| e.to_string())?, meta.len());
@@ -189,7 +177,7 @@ impl Library {
         Ok(module)
     }
 
-    /// Every module of the work folder that loads.
+    /// Skips a module that does not load.
     pub(crate) fn modules(&self) -> Result<Modules, Failure> {
         let dir = self.effects()?;
         let mut modules = Modules::new();
@@ -221,12 +209,10 @@ impl Library {
         Ok(self.root()?.join("effects"))
     }
 
-    /// The script of module `id` in `effects`.
     pub(crate) fn module_file(effects: &Path, id: &str) -> PathBuf {
         effects.join(format!("{id}.{EFFECT}"))
     }
 
-    /// The folder and the `track.json` of a track.
     pub(crate) fn track(&self, id: &str) -> Result<(PathBuf, Track), Failure> {
         if !is_id(id) {
             return Err(Failure::NotFound(NO_TRACK));
@@ -245,13 +231,10 @@ impl Library {
         Ok(dir.join("scenes").join(format!("{id}.json")))
     }
 
-    /// The folder that holds `scenes/` for `place`.
     pub(crate) fn scene_dir(&self, place: &Place) -> Result<PathBuf, Failure> {
         Ok(self.home(place)?.0)
     }
 
-    /// [`Library::scene_dir`], and the duration of the track: `None` for
-    /// [`Place::Free`].
     fn home(&self, place: &Place) -> Result<(PathBuf, Option<f64>), Failure> {
         match place {
             Place::Track(track) => {
@@ -303,7 +286,6 @@ impl Library {
     }
 }
 
-/// The answer of a deletion.
 pub(crate) fn deleted(id: &str) -> Response {
     events::changed(
         Json(json!({ "deleted": id })).into_response(),
@@ -311,11 +293,9 @@ pub(crate) fn deleted(id: &str) -> Response {
     )
 }
 
-/// The extension of an effect script in `effects/`.
 pub(crate) const EFFECT: &str = "luau";
 
-/// The ids in `dir`, sorted: the folders, or the files with `extension`.
-/// A folder that does not exist holds none.
+/// Sorted. A folder that does not exist gives none.
 pub(crate) fn ids(dir: &Path, extension: Option<&str>) -> io::Result<Vec<String>> {
     let entries = match fs::read_dir(dir) {
         Ok(entries) => entries,

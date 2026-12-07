@@ -46,17 +46,13 @@ async function edit(scene: BasicScene, context: Context): Promise<void> {
   }
 }
 
-/** A music note after the name of a scene that has a track. */
 function musicMark(node: HTMLElement): void {
   const note = icon(MUSIC);
   note.setAttribute("aria-label", t("scene.music"));
   nameEnd(node, note);
 }
 
-/**
- * Mark the active scene. Its card is `playing` or `paused` while the player
- * holds its track alone, and a click then pauses or resumes the track.
- */
+/** While the player holds the track of the active scene alone, a click pauses or resumes it. */
 function paint(node: HTMLElement): void {
   const player = playerState();
   const track = node.dataset["track"];
@@ -75,7 +71,6 @@ const paintAll = (): void => {
 onActiveScene(paintAll);
 onPlayerState(paintAll);
 
-/** `star` gives the star button. Home leaves it out: every scene there is a favorite. */
 export function basicSceneCard(scene: BasicScene, context: Context, star = true): HTMLLIElement {
   const change: MenuItem = { text: t("scene.edit"), icon: EDIT, run: () => void edit(scene, context) };
   const favorite: MenuItem = {

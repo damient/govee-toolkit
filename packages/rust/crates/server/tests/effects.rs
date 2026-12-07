@@ -10,7 +10,7 @@ use http_body_util::BodyExt;
 use serde_json::Value;
 use support::{app, call, folder, raw};
 
-/// The test script of the `stage` tests. Its module id is `test`.
+/// Its module id is `test`.
 fn module() -> Vec<u8> {
     include_bytes!("stage/data/effects.luau").to_vec()
 }

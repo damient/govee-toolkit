@@ -1,5 +1,4 @@
-//! One layer at run time: the pixels that it paints, its effect instance,
-//! and the state of its `mod` and `duck`.
+//! One layer at run time.
 
 use std::sync::Arc;
 
@@ -12,8 +11,7 @@ use crate::stage::host::{EffectModule, Fx, FxError, Modules, resolve_params};
 use crate::stage::music::Music;
 use crate::stage::scene::{Layer, LayerPalette};
 
-/// What the creation of an effect needs. Two layers with equal requests get
-/// equal effects, so a live edit that keeps the request keeps the instance.
+/// A live edit that keeps the request of a layer keeps its effect instance.
 #[derive(Debug, Clone)]
 pub(super) struct Request {
     module: Arc<EffectModule>,
@@ -33,12 +31,9 @@ impl PartialEq for Request {
     }
 }
 
-/// A layer stops when it runs out of time on `OVERRUNS` of its last
-/// `WINDOW` frames. The budget is wall time: a thread that loses the
-/// processor under load runs out of time on some frames, and each of these
-/// frames paints nothing. Measured on a 10-core computer with 40 busy
-/// processes: a frame of 1 ms took up to 120 ms, 3 frames in a row went
-/// over 20 ms, and 5 of 10 did not.
+/// The budget is wall time. Measured on a 10-core computer with 40 busy
+/// processes: a frame of 1 ms took up to 120 ms, and 3 frames in a row went
+/// over 20 ms, but never 5 of 10.
 const OVERRUNS: u32 = 5;
 const WINDOW: u32 = 10;
 
@@ -51,7 +46,6 @@ pub(super) struct LayerRt {
     pub(super) fx: Option<Fx>,
     pub(super) fault: Option<Fault>,
     pub(super) palette: Option<Timeline>,
-    /// From [`duck_windows`].
     pub(super) duck: Vec<(f64, f64)>,
     /// The follower of `mod`.
     pub(super) env: f32,
@@ -73,8 +67,7 @@ fn fault(layer: &Layer, kind: FaultKind, message: impl Into<String>) -> Fault {
 }
 
 impl LayerRt {
-    /// Prepares a layer: its pixels, its palette, its words, and the request
-    /// of its effect. Creates nothing yet.
+    /// Creates no effect yet.
     pub(super) fn prepare(
         layer: &Layer,
         pixels: &[Pixel],
@@ -166,7 +159,6 @@ impl LayerRt {
         rt
     }
 
-    /// Creates the effect from the request, and drops any instance before.
     pub(super) fn create(&mut self, music: &Arc<Music>) {
         self.fx = None;
         let Some(r) = &self.request else { return };
@@ -190,14 +182,12 @@ impl LayerRt {
         }
     }
 
-    /// Records a frame that ran out of time. Answers `true` when the layer
-    /// skips the frame, `false` when it must stop.
+    /// `false` when the layer must stop.
     pub(super) fn skip_overrun(&mut self) -> bool {
         self.overruns = (self.overruns << 1) | 1;
         (self.overruns & ((1 << WINDOW) - 1)).count_ones() < OVERRUNS
     }
 
-    /// Stops the effect for the rest of the playback, and records why.
     pub(super) fn stop(&mut self, e: &FxError) {
         self.fx = None;
         let (kind, message) = match e {
@@ -208,8 +198,6 @@ impl LayerRt {
         self.fault = Some(fault(&self.layer, kind, message));
     }
 
-    /// Takes the instance and the followers of `old` when the two requests
-    /// are equal.
     pub(super) fn adopt(&mut self, old: &mut Self) -> bool {
         // `hit` follows from the pixels of the request: the seed of a pixel
         // is its room index.

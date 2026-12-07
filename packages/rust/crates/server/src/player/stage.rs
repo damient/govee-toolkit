@@ -1,5 +1,4 @@
-//! The session that plays a scene: the `stage` module renders,
-//! the clock of the audio leads, and the lights follow.
+//! The session of a `stream` scene: `stage` renders, the audio clock leads.
 
 use std::fmt;
 use std::sync::Arc;
@@ -19,22 +18,17 @@ use super::timeline::{Lead, Switch, Timeline, music_time};
 use crate::devices::Sdk;
 use crate::stage::{Engine as Renderer, FaultKind, Mode, Music, Scene};
 
-/// A seek renders this many seconds before the new time, at `SETTLE_STEP`,
-/// so that the per-pixel low-pass reaches the colors of the scene. Without
-/// it, the frame held in a pause after a seek shows a dark room.
+/// A seek renders from this many seconds before the new time. The per-pixel
+/// low-pass needs them, or a pause after a seek shows a dark room.
 const SETTLE: f64 = 1.5;
 const SETTLE_STEP: f64 = 1.0 / 30.0;
 
-/// Where the clock and the lights come from. Tests give fakes.
 pub(crate) trait Outputs: Send + Sync + fmt::Debug {
     fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String>;
-    /// `last_beat` is the time of the last beat of the music, in seconds.
     fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights>;
-    /// The native commands of a `cues` scene to `devices`.
     fn commands(&self, devices: Vec<DeviceId>) -> Box<dyn Commands>;
 }
 
-/// The audio output of this computer and the lights over `lan`.
 #[derive(Debug)]
 pub(crate) struct Hardware {
     pub(crate) sdk: Arc<Sdk>,
@@ -109,7 +103,6 @@ impl Engine for Stage {
 
 #[derive(Debug)]
 struct Playing {
-    /// The pixels of the room.
     pixels: usize,
     renderer: Renderer,
     music: Arc<Music>,

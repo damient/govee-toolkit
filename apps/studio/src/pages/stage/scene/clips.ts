@@ -1,7 +1,3 @@
-// The rows of the timeline: one clip per layer. Drag a clip to move it, drag
-// an edge to resize it, click the empty part of a row to add an empty clip.
-// Alt and a drag moves a copy. Clips can overlap: the row shows them on levels.
-
 import { pointerDrag } from "./drag.ts";
 import { clamp } from "../../../core/math.ts";
 import { MIN_S, round, stack, touching } from "./fit.ts";
@@ -22,7 +18,6 @@ const CLIP_PX = 30;
 const LEVEL_PX = 34;
 const PAD_PX = 5;
 
-/** The geometry that the timeline gives the rows. */
 export interface Scale {
   /** Pixels per second. */
   pps: number;
@@ -142,7 +137,7 @@ function clip(layer: Layer, editor: Editor, scale: Scale): HTMLElement {
   return node;
 }
 
-/** A new layer of 4 s at `at` on `row`, with no effect. The inspector shows it, to pick the effect. */
+/** The inspector shows the new layer, to pick its effect. */
 function add(editor: Editor, row: string, at: number): void {
   const from = round(clamp(at, [0, editor.duration - MIN_S]));
   const layer: Layer = { id: editor.newId(), row, effect: "", from, to: round(Math.min(editor.duration, from + NEW_S)) };
@@ -175,7 +170,6 @@ export function addRow(editor: Editor): void {
   editor.changed("rows");
 }
 
-/** One `[label, lane]` pair per row. */
 export function rows(editor: Editor, scale: Scale): [HTMLElement, HTMLElement][] {
   if (editor.cues) return cueRows(editor, scale);
   return editor.rows().map((row) => {

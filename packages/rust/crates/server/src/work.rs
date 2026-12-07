@@ -7,7 +7,6 @@ use std::{fs, io};
 use crate::server;
 use crate::storage::{Storage, Trash};
 
-/// The longest id, in characters.
 pub(crate) const ID_MAX: usize = 64;
 
 #[derive(Debug)]
@@ -22,7 +21,6 @@ impl Folder {
         Self { storage, store }
     }
 
-    /// The setting `work_folder`, or the default of the storage.
     pub(crate) fn path(&self) -> Option<PathBuf> {
         let storage = self.storage.as_ref()?;
         let set = self.store.get().settings.work_folder.clone();
@@ -38,7 +36,6 @@ impl Folder {
     }
 }
 
-/// Lowercase ASCII letters, digits and `-`, 1 to [`ID_MAX`] characters.
 pub(crate) fn is_id(text: &str) -> bool {
     (1..=ID_MAX).contains(&text.len())
         && text
@@ -46,7 +43,6 @@ pub(crate) fn is_id(text: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
-/// An id made from `name`: `fallback` when nothing of the name is left.
 pub(crate) fn slug(name: &str, fallback: &str) -> String {
     let mut id = String::with_capacity(name.len());
     for c in name.chars() {
@@ -65,7 +61,6 @@ pub(crate) fn slug(name: &str, fallback: &str) -> String {
     }
 }
 
-/// `base`, or `base-2`, `base-3`, ... for the first that `taken` refuses.
 pub(crate) fn unique(base: &str, taken: impl Fn(&str) -> bool) -> String {
     let fit = |suffix: &str| {
         let mut id: String = base.chars().take(ID_MAX - suffix.len()).collect();
@@ -84,7 +79,6 @@ pub(crate) fn unique(base: &str, taken: impl Fn(&str) -> bool) -> String {
         .unwrap_or(first)
 }
 
-/// Moves a file or a folder to the trash.
 pub(crate) fn discard(trash: &Trash, path: &Path) -> io::Result<()> {
     match trash {
         Trash::System => trash::delete(path).map_err(io::Error::other),

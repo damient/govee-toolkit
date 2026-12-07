@@ -80,8 +80,7 @@ export function badgeIcon(name: string): string {
 
 let cards: Record<string, string> | undefined;
 
-/** `{{card_icon.<name>}}` and `{{mode_icon.<mode>}}`, one per file of `src/icons/card/` and `src/icons/mode/`.
- * Every model page reads it, so it is built once. Do not change the result. */
+/** `{{card_icon.<name>}}` and `{{mode_icon.<mode>}}`. Built once and shared: do not change the result. */
 export function cardIcons(): Record<string, string> {
   cards ??= Object.fromEntries([
     ...[...CARDS].map(([name, found]): [string, string] => [`card_icon.${name}`, svg(found, "card-icon")]),

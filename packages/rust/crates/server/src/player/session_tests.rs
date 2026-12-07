@@ -16,7 +16,6 @@ pub(super) use super::tests::Log;
 use crate::change::Set;
 use crate::stage::{EffectHost, Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
 
-/// A clock that a test moves by hand.
 #[derive(Debug)]
 struct Hand {
     t: Arc<Mutex<f64>>,
@@ -186,8 +185,7 @@ async fn the_lights_open_hold_black_for_the_lead_in_then_follow_the_clock() {
             "audio true",
             "lights open",
             "clock play",
-            // The offset moves the lights later: the frame at 2.0 s of audio
-            // renders 1.5 s of music.
+            // The frame at 2.0 s of audio renders 1.5 s of music.
             "lights frame 1.5 false",
             "lights stop",
         ]
@@ -285,7 +283,6 @@ async fn play_closes_the_lights_that_the_switch_turned_off_during_a_pause() {
     );
 }
 
-/// White on every pixel.
 const WHITE: &str = r#"
 local white = { id = "white", name = "White", params = {} }
 function white.pixel() return 1, 1, 1 end
@@ -305,7 +302,6 @@ async fn the_frame_held_after_a_seek_shows_the_settled_colors() {
     let mut session = engine.load(load).unwrap();
     session.seek(5.0);
     let frame = session.frame();
-    // One frame from black reaches about 18. The settle reaches 95 % of the
-    // level: 245.
+    // One frame from black reaches about 18, the settle about 245.
     assert!(frame.rgb.iter().all(|b| *b > 230), "{:?}", frame.rgb);
 }

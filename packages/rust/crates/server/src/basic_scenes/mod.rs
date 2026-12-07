@@ -1,6 +1,5 @@
-//! `basic-scenes.json` and `/api/basic-scenes`. A basic scene holds the state
-//! of some lights and an optional track. Studio applies it: the server keeps
-//! the list, so every client shows the same one.
+//! `/api/basic-scenes`. Studio applies a basic scene: the server keeps the
+//! list, so that every client shows the same one.
 
 use std::sync::Arc;
 
@@ -16,10 +15,8 @@ use crate::work::is_id;
 
 pub(crate) const VERSION: &str = "0.1.0";
 const SCENES: usize = 256;
-/// More than the lights of a home.
 const LIGHTS: usize = 512;
 const DEVICE_MAX: usize = 128;
-/// More than the LED count of a device file.
 const CELLS_MAX: usize = 1024;
 /// Wider than the white range of a device file.
 const KELVIN: std::ops::RangeInclusive<u16> = 1000..=12000;
@@ -53,14 +50,11 @@ pub(crate) struct BasicScene {
     /// The room that Home showed, or `None` for every light.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     room: Option<String>,
-    /// The track id. The track plays alone, and the lights keep their state
-    /// when it ends.
+    /// The track plays alone, and the lights keep their state at its end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     track: Option<String>,
-    /// The track starts again at its end.
     #[serde(default)]
     repeat: bool,
-    /// Home shows the scene.
     #[serde(default)]
     favorite: bool,
     lights: Vec<LightState>,
@@ -74,15 +68,13 @@ pub(crate) struct LightState {
     device: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     on: Option<bool>,
-    /// In the brightness range of the light, which is a percentage on every
-    /// unit seen so far.
+    /// Percent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     brightness: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     color: Option<Hex>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     kelvin: Option<u16>,
-    /// One color per LED: the drawing that Studio showed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     drawing: Option<Vec<Hex>>,
 }
@@ -195,7 +187,6 @@ fn lights(lights: &[LightState], name: &str) -> Result<(), String> {
 pub(crate) type Store = JsonStore<BasicScenes>;
 
 impl Store {
-    /// `None` clears the active scene.
     fn activate(&self, id: Option<String>) -> Result<Option<Arc<BasicScenes>>, Refusal> {
         self.try_update(|scenes| {
             if let Some(id) = &id {
@@ -214,7 +205,6 @@ pub(crate) struct Active {
     id: Option<String>,
 }
 
-/// 404 for an id that names no scene.
 pub(crate) async fn activate(
     State(store): State<Arc<Store>>,
     Json(Active { id }): Json<Active>,

@@ -1,5 +1,4 @@
-// The title row of Live. Live mode: the name of the grid, then the tabs of the grids, Edit and Add.
-// Edit mode: a field for the name, then Size, Delete, Cancel and Save.
+// Live mode: the name of the grid, the tabs, Edit and Add. Edit mode: the name field, Size, Delete, Cancel and Save.
 
 import { iconButton } from "../../components/button/button.ts";
 import { EDIT, PLUS, TRASH } from "../../components/icon/icon.ts";
@@ -66,7 +65,6 @@ function editEnd(bar: Toolbar): Node[] {
   return [size, remove, cancel, save];
 }
 
-/** The name of the grid in Edit mode. Each key changes the draft. */
 function nameField(grid: Grid, rename: (name: string) => void): HTMLInputElement {
   const input = element("input", "page-title live-title-input");
   input.value = grid.name;
@@ -81,7 +79,6 @@ function nameField(grid: Grid, rename: (name: string) => void): HTMLInputElement
   return input;
 }
 
-/** The title row. With no grid, the title of the page alone. */
 export function head(bar: Toolbar): HTMLElement {
   const grid = bar.current;
   if (grid === null) return title({ text: t("nav.live") });

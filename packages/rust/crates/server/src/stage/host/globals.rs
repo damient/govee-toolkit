@@ -1,6 +1,4 @@
-//! The globals that the host gives a script: the colors, the palette of the
-//! layer and the reads of the music. `resolve` adds `events`, `thinner` and
-//! `origin`. A color is a table `{ r, g, b }`, linear RGB 0 to 1.
+//! The globals of a script. `resolve` adds `events`, `thinner` and `origin`.
 
 use std::sync::Arc;
 
@@ -13,7 +11,6 @@ pub(super) fn music(lua: &Lua) -> Option<Arc<Music>> {
     lua.app_data_ref::<Arc<Music>>().map(|m| Arc::clone(&m))
 }
 
-/// A list of records, each made by `row`, in a new table.
 pub(super) fn list<T>(
     lua: &Lua,
     items: &[T],
@@ -30,7 +27,7 @@ pub(super) fn list<T>(
 
 pub(super) fn define(lua: &Lua) -> mlua::Result<()> {
     let g = lua.globals();
-    // `require` of mlua reads files, and `print` writes to the output of the
+    // `require` of mlua reads files. `print` writes to the output of the
     // server.
     g.set("require", mlua::Value::Nil)?;
     g.set("print", mlua::Value::Nil)?;

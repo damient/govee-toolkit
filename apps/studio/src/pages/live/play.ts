@@ -1,5 +1,3 @@
-// Play a pad, and tell the pad that the player holds.
-
 import { activeScene, basicScenes, clearActiveScene, pressBasicScene } from "../../core/basic-scenes.ts";
 import { type Player, loadScene, pause, play, playTrack, readState, running, stop } from "../../core/library.ts";
 import { notifyPlayer, playerState } from "../../shell/player.ts";
@@ -10,7 +8,6 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { lightFault } from "../../components/fault/fault.ts";
 import { pressTrack } from "../library/active.ts";
 
-/** The player holds the Stage scene of `pad`. */
 const holdsStage = (player: Player, pad: Pad): boolean =>
   player.state !== "empty" && player.scene === pad.scene && (player.track ?? null) === (pad.track ?? null);
 
@@ -21,7 +18,6 @@ function holdsTrack(player: Player, pad: Pad): boolean {
   return player.state !== "empty" && (alone || player.under === pad.track) && !claimed;
 }
 
-/** A scene with no track, which a track can play under. */
 const silent = (player: Player): boolean => player.state !== "empty" && player.scene !== null && player.track === null;
 
 /** Play the track of `pad`. Under a scene with no track, the track joins the scene. A second press pauses, or resumes. */
@@ -51,7 +47,6 @@ export function padState(pad: Pad): { active: boolean; playing: boolean; paused:
   return { active, playing: held && player?.state === "playing", paused: held && player?.state === "paused" };
 }
 
-/** Load the Stage scene of `pad` and play it. A second press pauses it, or resumes it. */
 async function pressStage(pad: Pad): Promise<void> {
   const now = await readState();
   if (activeScene() === null && holdsStage(now, pad) && now.state !== "stopped") {
@@ -81,7 +76,6 @@ async function runAction(action: PadAction, catalog: Catalog): Promise<void> {
   if (action === "stop" && running(now)) notifyPlayer(await stop());
 }
 
-/** Play `pad`. A failure shows in a toast named `name`. */
 export async function pressPad(pad: Pad, catalog: Catalog, name: string): Promise<void> {
   try {
     if (pad.kind === "action") {

@@ -1,6 +1,3 @@
-// The middle of the model page: the facts of the model, and how to set it
-// up. A block that the catalog cannot fill is left out.
-
 import { joined, paths } from "./facts.ts";
 import { reached } from "../devices.ts";
 import { escapeHtml } from "../html.ts";
@@ -65,8 +62,7 @@ const step = (at: number, mark: string, text: string, more = ""): string => `<li
             <p>${text}</p>${more}
           </li>`;
 
-/** Three steps, for the first mode that reaches the model. Empty where no
- * mode reaches it. */
+/** Empty where no mode reaches the model. */
 export function setupPane(d: Device, t: T): string {
   const mode = reached(d)[0];
   if (mode === undefined) return "";

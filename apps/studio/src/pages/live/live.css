@@ -12,7 +12,6 @@
   color: #fff; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .08s;
 }
 .live-pad > .scene-art { position: absolute; inset: 0; z-index: 0; width: auto; height: auto; border-radius: 0; }
-/* An action pad shows the icon of its action. */
 .scene-art.live-action { display: grid; place-items: center; color: var(--text); }
 .scene-art.live-action svg { width: 42%; height: 42%; }
 .scene-art.live-action.on { color: var(--ember); }
@@ -72,7 +71,6 @@
   .live-pad-meta, .live-pad-key { display: none; }
 }
 
-/* Edit mode: the grid on the left, the panel of the items on the right. */
 .live-body.editing { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
 .live-body.editing .live-pads { margin-inline: 0; }
 .live-pad.selected { border-color: var(--ember); border-style: solid; box-shadow: 0 0 0 2px var(--ember); }
@@ -113,7 +111,6 @@
 
 .live-form-size { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 22px; }
 
-/* The first view, with no grid. */
 .live-intro {
   display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 440px);
   padding: 32px 28px; text-align: center; border: 1px solid var(--line); border-radius: 18px;
@@ -140,7 +137,6 @@
   .live-intro { padding: 24px 20px; }
 }
 
-/* The title row: the name of the grid on the left, the tabs and the tools on the right. */
 .live-head .page-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live-head .page-end { margin-left: auto; }
 .live-tabs { max-width: 100%; overflow-x: auto; }

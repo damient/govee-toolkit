@@ -7,7 +7,7 @@ const ROWS: readonly (readonly string[])[] = [
   ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma"],
 ];
 
-/** The text of each code on this keyboard. A browser with no layout map keeps the US names. */
+/** A browser with no layout map keeps the US names. */
 const names = new Map<string, string>();
 
 interface LayoutMap {
@@ -18,7 +18,6 @@ function isLayout(value: unknown): value is { getLayoutMap(): Promise<LayoutMap>
   return typeof value === "object" && value !== null && "getLayoutMap" in value && typeof value.getLayoutMap === "function";
 }
 
-/** Read the names of the keys of this keyboard once. `done` runs after the read. */
 export function readLayout(done: () => void): void {
   const keyboard: unknown = Reflect.get(navigator, "keyboard");
   if (!isLayout(keyboard) || names.size > 0) return;
@@ -39,18 +38,15 @@ function usName(code: string): string {
   return code.replace(/^(Digit|Key)/u, "");
 }
 
-/** The code of the key of the cell `at`, or `null` for a cell past the fourth row. */
 function codeOf(at: number, columns: number): string | null {
   return ROWS[Math.floor(at / columns)]?.[at % columns] ?? null;
 }
 
-/** The text of the key of the cell `at`, or `null` for a cell with no key. */
 export function keyName(at: number, columns: number): string | null {
   const code = codeOf(at, columns);
   return code === null ? null : (names.get(code) ?? usName(code));
 }
 
-/** The cell of the key `code`, or `null` when no cell of the grid has it. */
 export function cellOf(code: string, columns: number, rows: number): number | null {
   const row = ROWS.findIndex((keys) => keys.includes(code));
   const column = row === -1 ? -1 : (ROWS[row]?.indexOf(code) ?? -1);

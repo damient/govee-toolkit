@@ -2,18 +2,16 @@
 
 use crate::codec::catalog::{ArgRole, ArgSpec, Command, Role};
 
-/// What a `role: color` entry must mark. The wire carries the triple packed or
-/// spread, and the file marks the three components either way.
+/// The file marks the three components whether the wire packs the triple or
+/// not.
 const COLOR_COMPONENTS: [ArgRole; 3] = [ArgRole::Red, ArgRole::Green, ArgRole::Blue];
 
-/// The RGB rendering of a temperature, on a `role: color_temp` entry. The
-/// frame carries all three or none: a rendering missing one channel is a color
-/// nobody asked for.
+/// All three or none: a rendering that misses one channel is a color nobody
+/// asked for.
 const WHITE_COMPONENTS: [ArgRole; 3] = [ArgRole::WhiteRed, ArgRole::WhiteGreen, ArgRole::WhiteBlue];
 
-/// The color a `role: music` entry imposes, if it imposes one. The four come
-/// together: a triple with no switch is a color the firmware never plays, and
-/// a switch with no triple selects one the frame does not carry.
+/// All four or none: a triple with no switch is a color the firmware never
+/// plays, and a switch with no triple selects one the frame does not carry.
 const IMPOSED_COLOR: [ArgRole; 4] = [
     ArgRole::ColorMode,
     ArgRole::Red,
@@ -21,8 +19,6 @@ const IMPOSED_COLOR: [ArgRole; 4] = [
     ArgRole::Blue,
 ];
 
-/// What a `role: music_transfer` entry must mark. `role: sensitivity` is
-/// optional.
 const MUSIC_TRANSFER: [ArgRole; 4] = [
     ArgRole::Effect,
     ArgRole::Colors,
@@ -30,7 +26,6 @@ const MUSIC_TRANSFER: [ArgRole; 4] = [
     ArgRole::EffectParams,
 ];
 
-/// What every provisioning entry must mark, whatever its frames look like.
 const WIFI_CREDENTIALS: [ArgRole; 6] = [
     ArgRole::Network,
     ArgRole::Password,
@@ -50,9 +45,6 @@ const WIFI_CREDENTIALS_WITH_API: [ArgRole; 7] = [
     ArgRole::ApiUrl,
 ];
 
-/// A role the SDK invokes on its own fills some of its arguments. The SDK knows
-/// no argument name, so the file must mark which ones. See
-/// `devices/schema.yaml`.
 pub(super) fn check_role_args(role: Role, command: &Command) -> Vec<String> {
     let required: &[ArgRole] = match role {
         Role::Power => &[ArgRole::On],
@@ -110,10 +102,8 @@ pub(super) fn check_role_args(role: Role, command: &Command) -> Vec<String> {
     problems
 }
 
-/// The arguments of `group` come together or not at all.
-///
-/// `what` names the group in the message, as the reader of the device file
-/// would name it.
+/// The arguments of `group` come together or not at all. `what` names the
+/// group in the message.
 fn all_or_none(command: &Command, group: &[ArgRole], what: &str) -> Vec<String> {
     let declared = group
         .iter()

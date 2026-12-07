@@ -1,6 +1,5 @@
-//! `live.json` and `/api/live`. A grid of Live holds pads, and each pad
-//! names a basic scene, a Stage scene, a track or an action. Studio plays a
-//! pad: the server keeps the grids, so every client shows the same ones.
+//! `/api/live`. Studio plays a pad: the server keeps the grids, so that every
+//! client shows the same ones.
 
 use axum::Json;
 use axum::response::{IntoResponse, Response};
@@ -12,9 +11,7 @@ use crate::work::is_id;
 
 pub(crate) const VERSION: &str = "0.1.0";
 const GRIDS: usize = 64;
-/// The most columns and the most rows of a grid.
 const SIDE: u8 = 8;
-/// The longest id of a basic scene.
 const SCENE_MAX: usize = 128;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,22 +49,16 @@ pub(crate) enum Kind {
     Basic,
     /// `scene` is the id of a Stage scene, of the track `track` or of no track.
     Stage,
-    /// `track` plays alone.
     Track,
-    /// `action` applies to every light or to the player.
     Action,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Action {
-    /// Turn every light on.
     On,
-    /// Turn every light off.
     Off,
-    /// Pause the player.
     Pause,
-    /// Stop the player.
     Stop,
 }
 

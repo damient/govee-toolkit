@@ -14,7 +14,6 @@ export function bands(colors: string[]): string {
   return `linear-gradient(90deg, ${stops.join(", ")})`;
 }
 
-/** The side of the canvas that reads an icon. */
 const SIDE = 24;
 /** A hue takes a stop when it covers this part of the colored pixels at least. */
 const SHARE = 0.06;
@@ -28,7 +27,6 @@ interface Bin {
   x: number;
 }
 
-/** The bin of the hue of a vivid pixel, or `null` for a gray, a dark or a pale pixel. */
 function hueBin(r: number, g: number, b: number): number | null {
   const high = Math.max(r, g, b);
   const low = Math.min(r, g, b);
@@ -68,7 +66,7 @@ function binsOf(data: Uint8ClampedArray): Bin[] {
 const hex = (value: number): string =>
   Math.round(value).toString(16).padStart(2, "0");
 
-/** A gradient of the vivid colors of the image at `url`, left to right as the image places them. `null` when it has none or does not load. */
+/** The vivid colors of the image at `url`, left to right. `null` when it has none or does not load. */
 function gradientOf(url: string): Promise<string | null> {
   return new Promise((resolve) => {
     const image = new Image();
@@ -111,7 +109,7 @@ function gradientOf(url: string): Promise<string | null> {
 
 const gradients = new Map<string, Promise<string | null>>();
 
-/** `gradientOf`, read once for each icon. A load that fails is tried again on the next call. */
+/** A load that fails is tried again on the next call. */
 function iconGradient(url: string): Promise<string | null> {
   const known = gradients.get(url);
   if (known !== undefined) return known;
@@ -123,10 +121,7 @@ function iconGradient(url: string): Promise<string | null> {
   return made;
 }
 
-/**
- * Gives `paint` the colors of `scene` on the light `id`: the colors of its choice `hue` when the kept list of scenes
- * holds them, else the colors of its icon once they load. A failed load gives nothing.
- */
+/** The colors of the choice `hue` when the kept list of scenes holds them, else the colors of the icon once it loads. */
 export function scenePaint(id: string, scene: string, hue: number, paint: (value: string) => void): void {
   const tone = keptScenes(id)
     ?.find((item) => String(item.code) === scene)

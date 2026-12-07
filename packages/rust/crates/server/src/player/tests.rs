@@ -17,7 +17,6 @@ use super::engine::{Audio, Engine, Fault, Frame, Load, Output, Refusal, Session}
 use crate::stage::Scene;
 use crate::{Options, Storage, Web};
 
-/// The calls that the fake sessions saw.
 pub(super) type Log = Arc<Mutex<Vec<String>>>;
 
 pub(super) fn count(log: &Log, what: &str) -> usize {
@@ -31,7 +30,6 @@ pub(super) fn count(log: &Log, what: &str) -> usize {
 #[derive(Debug, Default)]
 struct Fake {
     log: Log,
-    /// The duration of each session, in seconds.
     duration: f64,
 }
 

@@ -4,17 +4,12 @@ import type { LightScene, SceneTone } from "../../../core/light-scenes.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
 
-/** The color choices of the scene that plays. */
 export interface TonePane {
   node: HTMLElement;
-  /** Shows the choices of `scene`, and hides the pane for a scene with none or for `undefined`. */
   draw(scene: LightScene | undefined): void;
 }
 
-/**
- * How the scene tab plays a scene: `send` with a color choice, `play` with the choice that the scene holds. `hold`
- * keeps the choice of the scene that the light shows, and gives its code, or `null` when the light shows no scene.
- */
+/** `hold` gives the code of the scene that the light shows, or `null`, and keeps its color choice. */
 interface Sender {
   hueOf: (code: number) => number;
   hold: (shown: Shown | null) => string | null;
@@ -70,10 +65,7 @@ function reveal(grid: HTMLElement, button: HTMLElement): void {
   });
 }
 
-/**
- * `hueOf` gives the choice that a scene plays, and `pick` plays a choice of the scene on the pane. The pane sticks to
- * the bottom of the panel, so a long list of scenes leaves it in view.
- */
+/** The pane sticks to the bottom of the panel, so a long list of scenes leaves it in view. */
 export function tonePane(hueOf: (code: number) => number, pick: (scene: LightScene, hue: number) => void): TonePane {
   const node = element("div", "panel-music-controls panel-scene-tones");
   const grid = element("div", "panel-tone-grid");

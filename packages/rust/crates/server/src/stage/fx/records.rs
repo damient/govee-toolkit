@@ -1,5 +1,4 @@
-//! The values that the host gives an effect: the pixels, the frame state and
-//! the records of the music.
+//! `px`, `f` and the records of the globals: `docs/stage.md`, "Script".
 
 use super::color::Rgb;
 use super::manifest::{Band, Kind};
@@ -50,13 +49,12 @@ pub struct Grid {
     pub total: f64,
 }
 
-/// The palette at one time: the stops of the current and of the previous
-/// palette, and the mix from the previous one to the current one.
+/// The palette at one time.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PaletteState {
     /// The stops of the current palette.
     pub current: Vec<Rgb>,
-    /// The stops of the previous palette. Empty when `mix` is 1.
+    /// Empty when `mix` is 1.
     pub previous: Vec<Rgb>,
     /// 0 to 1: 1 shows the current palette alone.
     pub mix: f32,
@@ -90,7 +88,7 @@ pub struct FrameState {
 /// An event of the music.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Event {
-    /// The time, in seconds.
+    /// The time of the music, in seconds.
     pub t: f64,
     /// 0 to 1.
     pub strength: f32,

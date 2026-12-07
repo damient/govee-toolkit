@@ -1,9 +1,6 @@
 import type { Change, Status } from "./control.ts";
 
-/**
- * The one thing that a light shows. A new one replaces the last: each control of the panel marks itself from it, so
- * that one control at a time stays pressed.
- */
+/** A new one replaces the last: each control marks itself from it, so one control at a time stays pressed. */
 export type Shown =
   | { kind: "color"; hex: string }
   | { kind: "white"; kelvin: number }
@@ -18,10 +15,7 @@ export interface Marks {
   show(shown: Shown | null): void;
 }
 
-/**
- * What the light shows after `change`, or `undefined` for a change that keeps it (power, brightness, gradient). The
- * order is the one of the server: a drawing goes last, so it wins.
- */
+/** `undefined` for a change that keeps it. A drawing goes last, as on the server, so it wins. */
 export function shownAfter(change: Change): Shown | undefined {
   if (change.draw !== undefined || change.segment !== undefined) return { kind: "draw" };
   if (change.scene !== undefined) return { kind: "scene", code: change.scene, hue: change.hue ?? 0 };
@@ -50,7 +44,6 @@ export function lookFields(shown: Shown): Pick<Status, "scene" | "hue" | "music"
   };
 }
 
-/** The tab of the panel that holds the control of `shown`. */
 export function tabOf(shown: Shown | null): string {
   const tabs: Record<Shown["kind"], string> = { color: "color", white: "color", draw: "draw", scene: "scenes", music: "music" };
   return shown === null ? "color" : tabs[shown.kind];

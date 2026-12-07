@@ -1,6 +1,5 @@
-//! The native commands of a `cues` scene over `lan`, behind [`Commands`] so
-//! that the session is tested without hardware. Each light has one queue:
-//! its commands go in the order of the calls, and the stop goes after them.
+//! The native commands of a `cues` scene over `lan`. Each light has one
+//! queue: its commands go in the order of the calls, and the stop goes last.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -14,20 +13,15 @@ use super::engine::Fault;
 use crate::change::Set;
 use crate::devices::{MODE, Sdk};
 
-/// The color that a light gets at the stop when it showed a scene or a
-/// drawing and its state before `play` gave no color.
 const WHITE: [u8; 3] = [255, 255, 255];
 
-/// The output of a `cues` scene. Every call returns at once: the work that
-/// waits on the network runs in the background, and a light that fails
-/// shows in [`Commands::faults`] while the others go ahead.
+/// Every call returns at once. A light that fails shows in
+/// [`Commands::faults`], and the others go ahead.
 pub(crate) trait Commands: Send + fmt::Debug {
     /// Reads the state of each light, to put it back at the stop.
     fn open(&mut self);
-    /// Sends `set` to `device`, after what the light received before.
     fn send(&mut self, device: &str, set: Set);
-    /// Puts each light back in its state before [`Commands::open`]. A light
-    /// of `stored` gets a native color command as well.
+    /// A light of `stored` also gets a native color command.
     fn stop(&mut self, stored: &[String]);
     fn faults(&mut self) -> Vec<Fault>;
 }
@@ -58,9 +52,7 @@ impl LanCommands {
     }
 }
 
-/// The state of the light before `play`, as verbs: the power, and when it
-/// is on, the brightness and the color or the white. `color` is the color
-/// that `status` gave, on or off.
+/// `color` is the color that `status` gave, also when the light is off.
 struct Saved {
     verbs: Vec<Verb>,
     color: Option<[u8; 3]>,
@@ -74,8 +66,8 @@ async fn saved(govee: &Govee, device: &DeviceId) -> Option<Saved> {
     })
 }
 
-/// The verbs of the stop. A light that showed a scene or a drawing keeps
-/// playing it until a native look command: it gets one before its power.
+/// A light that showed a scene or a drawing plays it until a native look
+/// command, so the stop sends one before the power.
 fn restore(saved: Option<Saved>, stored: bool) -> Vec<Verb> {
     let (mut verbs, color) = saved.map_or((Vec::new(), None), |s| (s.verbs, s.color));
     let native = verbs
@@ -91,8 +83,6 @@ fn restore(saved: Option<Saved>, stored: bool) -> Vec<Verb> {
     verbs
 }
 
-/// One light: reads its state, sends each job in order, and ends after the
-/// restore.
 async fn worker(sdk: Arc<Sdk>, device: DeviceId, faults: Faults, mut jobs: UnboundedReceiver<Job>) {
     let govee = match sdk.get().await {
         Ok(govee) => govee,

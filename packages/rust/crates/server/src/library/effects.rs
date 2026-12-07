@@ -1,5 +1,4 @@
-//! The effect module routes of `/api/library`. The module id is the `id`
-//! of its manifest, because a layer names `<module id>/<effect id>`.
+//! A module takes the `id` of its manifest: a layer names `<module>/<effect>`.
 
 use std::fs;
 use std::sync::Arc;
@@ -21,7 +20,6 @@ const NO_MODULE: &str = "there is no effect module with this id";
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Replace {
-    /// Replaces a module that has the same id.
     #[serde(default)]
     replace: bool,
 }

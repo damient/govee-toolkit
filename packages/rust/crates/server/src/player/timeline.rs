@@ -1,5 +1,4 @@
-//! The clock and the lead-in that every session shares: the lights open,
-//! black holds for [`LEAD_IN`], then the clock starts.
+//! The clock and the lead-in that every session shares.
 
 use std::time::Duration;
 
@@ -9,12 +8,9 @@ use super::audio::Clock;
 use super::engine::{Fault, Output};
 use crate::stage::Scene;
 
-/// Black holds this long after the lights open, before the audio starts:
-/// the streams arm and the lights power on meanwhile. An estimate: tune it
-/// on the lights.
+/// Black holds this long after the lights open. An estimate.
 pub(super) const LEAD_IN: Duration = Duration::from_millis(1000);
 
-/// What `play` or `output` does with the lights.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Switch {
     Open,
@@ -22,19 +18,15 @@ pub(super) enum Switch {
     Keep,
 }
 
-/// The state of the lead-in at a frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Lead {
-    /// Black holds.
     Holds,
-    /// The lead-in ended at this frame: the clock started.
+    /// The clock started at this frame.
     Ends,
-    /// No lead-in.
     Off,
 }
 
-/// The music time of the frame at the audio position `t`: a positive
-/// `offset_ms` moves the lights later.
+/// A positive `offset_ms` moves the lights later.
 pub(super) fn music_time(scene: &Scene, t: f64) -> f64 {
     t - scene.offset_ms / 1000.0
 }
@@ -42,7 +34,7 @@ pub(super) fn music_time(scene: &Scene, t: f64) -> f64 {
 #[derive(Debug)]
 pub(super) struct Timeline {
     clock: Box<dyn Clock>,
-    /// The end of the lead-in. The clock starts then.
+    /// The end of the lead-in, when the clock starts.
     lead: Option<Instant>,
     pending: Vec<Fault>,
 }
@@ -60,8 +52,7 @@ impl Timeline {
         self.clock.set_audio(on);
     }
 
-    /// Sets the audio of `output` and answers the change of the lights.
-    /// `open` is `true` when the lights are open.
+    /// Sets the audio of `output`. `open` tells if the lights are open now.
     pub(super) fn switch(&mut self, output: Output, open: bool) -> Switch {
         self.clock.set_audio(output.audio);
         match (output.lights, open) {
@@ -71,8 +62,7 @@ impl Timeline {
         }
     }
 
-    /// Call it after the session applied `switch` in `play`: lights that
-    /// opened start the lead-in, else the clock starts at once.
+    /// Call it after the session applied `switch` in `play`.
     pub(super) fn start(&mut self, switch: Switch) {
         if switch == Switch::Open {
             self.lead = Some(Instant::now() + LEAD_IN);
@@ -91,7 +81,6 @@ impl Timeline {
         }
     }
 
-    /// Holds the clock and cancels the lead-in.
     pub(super) fn pause(&mut self) {
         self.lead = None;
         self.clock.pause();
@@ -126,7 +115,6 @@ impl Timeline {
         }
     }
 
-    /// The fault of the audio output since the last call.
     pub(super) fn faults(&mut self) -> Vec<Fault> {
         std::mem::take(&mut self.pending)
     }

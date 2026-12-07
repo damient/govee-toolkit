@@ -68,12 +68,10 @@ fn a_turn_of_type_2_changes_the_colors_and_keeps_white() {
 
 #[test]
 fn type_1_reads_both_layouts_and_keeps_the_white_channel() {
-    // Layout 0: one entry, then two colors.
     let first = [
         0x03, 1, 9, 9, 9, 0, 0, 2, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xFF,
     ];
     assert_eq!(palette(Layout::Rgb, &first), Some(vec![RED, BLUE]));
-    // Layout 1, RGBW: each entry carries its color and a white byte.
     let second = [0x14, 1, 9, 9, 9, 0, 0, 0xFF, 0x00, 0x00, 0x80];
     assert_eq!(
         turn(Layout::Rgb, &second, 120).unwrap_or_default()[7..],

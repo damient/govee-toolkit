@@ -1,7 +1,4 @@
-/**
- * A press outside `field` and Esc call `close` while `open` holds. Esc then leaves the panel open. The listeners go
- * once `field` leaves the page.
- */
+/** Esc and a press outside `field` call `close` while `open` holds. Esc leaves the panel open. */
 export function dismiss(field: HTMLElement, open: () => boolean, close: () => void): void {
   const watch = (event: Event): void => {
     if (!field.isConnected) {

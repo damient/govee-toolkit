@@ -10,7 +10,6 @@ import { loadStageFavorites } from "../core/stage-favorites.ts";
 import { t } from "../core/i18n.ts";
 import { type BasicScene, activeScene, basicScenes, loadBasicScenes, onActiveScene, onBasicScenes } from "../core/basic-scenes.ts";
 
-/** How often the time moves while the player plays. */
 const TICK_MS = 250;
 
 function button(path: string): HTMLButtonElement {
@@ -25,12 +24,10 @@ function label(node: HTMLElement, text: string): void {
   node.title = text;
 }
 
-/** The player holds a track, a scene, or both. */
 function loaded(state: Player | null): state is Player {
   return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
 }
 
-/** The active scene of Home when the player holds its track alone. */
 function homeScene(state: Player): BasicScene | undefined {
   if (state.track === null || state.scene !== null) return undefined;
   const id = activeScene();
@@ -47,7 +44,6 @@ class Bar {
   private readonly halt = button(STOP);
   private state: Player | null = null;
   private names: Library | null = null;
-  /** The track and the scene of the last read of the names. */
   private asked: string | null = null;
   private timer = 0;
   /** True from the first move of the knob to its release: the tick leaves the knob to the user. */
@@ -101,8 +97,7 @@ class Bar {
     latest = state;
     states.dispatchEvent(new Event("state"));
     this.paint();
-    // The names come with the first track or scene: a page with neither reads no library.
-    // A track or a scene that the names do not hold is new: read them again, once for it.
+    // A track or a scene that the names do not hold is new: read the names again, once for it.
     if (!loaded(state)) return;
     const key = `${state.track ?? ""}/${state.scene ?? ""}`;
     if (this.names === null || (this.asked !== key && !this.knows(state))) {
@@ -194,7 +189,6 @@ class Bar {
     this.root.toggleAttribute("data-music", state.track !== null || state.under !== null);
     const owner = this.names?.tracks.find((item) => item.id === state.track);
     const title = owner?.title ?? state.track ?? "";
-    // A track that plays alone shows its title. A scene with no track shows its name.
     if (state.track === null && state.scene !== null) {
       this.name.textContent = this.names?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
       this.meta.textContent = t("stage.nomusic");
@@ -220,7 +214,6 @@ class Bar {
 }
 
 let bar: Bar | null = null;
-/** The last state that the bar showed, `null` before the first read. */
 let latest: Player | null = null;
 const states = new EventTarget();
 

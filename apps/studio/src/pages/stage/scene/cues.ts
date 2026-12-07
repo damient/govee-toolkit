@@ -1,7 +1,4 @@
-// The rows of a `cues` scene: one row per light of the room. A cue is a block
-// from its `at` to the next cue of its row, with a swatch of its look. The
-// head of a block takes the pointer: drag it to move the cue between its
-// neighbours. A click on the rest of a row adds a cue.
+// A cue is a block from its `at` to the next cue of its row. Only the head of a block takes the pointer.
 
 import { pointerDrag } from "./drag.ts";
 import { clamp } from "../../../core/math.ts";
@@ -14,9 +11,6 @@ import { addCue, bounds } from "./cue-ops.ts";
 import { element } from "../../../core/dom.ts";
 import { round } from "./fit.ts";
 
-/** A press must move this far before it drags the cue. */
-
-/** The end of `cue`: the `at` of the next cue of its row, else the end of the scene. */
 function endOf(cue: Cue, editor: Editor): number {
   let end = editor.duration;
   for (const other of editor.cueList()) {
@@ -82,7 +76,6 @@ function block(cue: Cue, editor: Editor, scale: Scale): HTMLElement {
   return node;
 }
 
-/** One `[label, lane]` pair per row. */
 export function cueRows(editor: Editor, scale: Scale): [HTMLElement, HTMLElement][] {
   return editor.rows().map((row) => {
     const lane = element("div", "tl-lane tl-clips tl-cues");

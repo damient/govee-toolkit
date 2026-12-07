@@ -46,7 +46,6 @@ export const state = {
   lights: [] as Placed[],
   /** Lights that left the room. The file keeps them, the view does not show them. */
   away: [] as Placed[],
-  /** The lights of the room. */
   devices: [] as Fixture[],
   view: { rot: 0, scale: 100, ox: 0, oy: 0 },
   selection: null as Selection,
@@ -172,7 +171,7 @@ export function hue(id: string): number {
   return h;
 }
 
-/** Load the layout of a room. `devices` are the lights of the room. Clears the history and turns the view back to its first angle. */
+/** Clears the history and turns the view back to its first angle. */
 export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Placed): void {
   const ids = new Set(devices.map((d) => d.id));
   Object.assign(state, {
@@ -197,7 +196,6 @@ export function current(): Stage {
   return { room: state.room, size: state.size, objects: state.objects, lights: [...state.lights, ...state.away] };
 }
 
-/** Drop every listener: the page that drew the editor is gone. */
 export function close(): void {
   for (const list of Object.values(listeners)) list.length = 0;
 }

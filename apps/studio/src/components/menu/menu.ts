@@ -6,7 +6,6 @@ const DOTS = "M12 5h.01M12 12h.01M12 19h.01";
 
 export interface MenuItem {
   text: string;
-  /** The `d` attribute of the icon. */
   icon: string;
   run: () => void;
   /** `danger` marks an action that deletes. */
@@ -16,7 +15,6 @@ export interface MenuItem {
 }
 
 export interface Menu {
-  /** The name of the button, for a screen reader. */
   label: string;
   items: MenuItem[];
   /** The list opens above the button when it fits there, and below when it does not. */
@@ -35,7 +33,6 @@ function place(button: HTMLElement, list: HTMLElement, above: boolean): void {
   list.style.top = `${top}px`;
 }
 
-/** Draws the state of a check box item. */
 function mark(node: HTMLElement, item: MenuItem): void {
   if (!item.checked) return;
   const on = item.checked();

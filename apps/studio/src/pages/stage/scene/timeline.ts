@@ -1,5 +1,3 @@
-// The timeline: the ruler, the level of the audio with a mark at the start of
-// each section of the music, then one row of clips per row of the scene.
 // A scene with no track has no sections and no audio.
 
 import { pointerDrag } from "./drag.ts";
@@ -60,7 +58,6 @@ class Line {
     return MAX_PX / Math.max(1, this.editor.duration);
   }
 
-  /** The whole song in the width of the view. */
   fit(): void {
     const room = Math.max(200, this.scroll.clientWidth - GUTTER);
     this.scale.pps = Math.min(this.most, Math.max(2, room / Math.max(1, this.editor.duration)));
@@ -151,16 +148,12 @@ class Line {
     this.scroll.scrollLeft = 0;
   }
 
-  /** The time under the pointer, in the song. */
   private timeAt(clientX: number): number {
     const at = (clientX - this.content.getBoundingClientRect().left - GUTTER) / this.scale.pps;
     return clamp(at, [0, this.editor.duration]);
   }
 
-  /**
-   * A press on the playhead, the ruler or the audio drags the playhead.
-   * The player seeks once, on release: a seek per move would flood the server.
-   */
+  /** A press on the playhead, the ruler or the audio drags the playhead. The player seeks once, at the release. */
   dragPlayhead(signal: AbortSignal): void {
     this.content.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || !(event.target instanceof Element)) return;

@@ -1,5 +1,3 @@
-/* The page of one model, at devices/<SKU>/. */
-
 .device { padding-block: 28px 64px; }
 .device h2 { margin: 0 0 20px; font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem); letter-spacing: -.022em; }
 .device-block { padding-block: 24px 64px; }
@@ -39,12 +37,10 @@
 .device-card p { margin: 0; font-size: 15px; color: var(--muted); }
 .device-card-art { height: 140px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--panel-2); }
 
-/* On / off: a bulb that lights and goes dark. */
 .device-fx-bulb { width: 76px; height: 76px; border-radius: 50%; background: #ffd9a8; animation: device-power 6s steps(1, end) infinite; }
 
 .device-fx-bulb-dim { animation: device-dim 9s ease-in-out infinite; }
 
-/* Off, on, dim, bright, then off again. The light eases between the steps. */
 @keyframes device-dim {
   0%, 8%, 92%, 100% { box-shadow: none; opacity: .15; }
   18%, 30% { box-shadow: 0 0 56px 24px rgb(255 180 100 / 55%); opacity: 1; }
@@ -76,11 +72,9 @@
   to { background: #e4ecff; box-shadow: 0 0 44px 14px rgb(200 220 255 / 35%); }
 }
 
-/* Brightness: one white in steps. */
 .device-fx-steps { display: flex; gap: 6px; align-items: flex-end; height: 70%; }
 .device-fx-step { width: 20px; height: calc(30% + var(--i) * 11%); border-radius: 4px; background: #ffe2bd; opacity: calc(.12 + var(--i) * .14); }
 
-/* Music: bars that follow a beat. */
 .device-fx-eq { display: flex; gap: 8px; align-items: flex-end; height: 70%; }
 .device-fx-bar {
   width: 12px; height: 100%; border-radius: 4px; transform-origin: bottom;
@@ -93,7 +87,6 @@
   to { transform: scaleY(1); }
 }
 
-/* Segments: the grid or the strip of the model, its colors turning slowly. */
 .device-fx-cells {
   display: grid; grid-template-columns: repeat(var(--cols), 16px); gap: 4px;
   animation: device-hues 16s linear infinite;

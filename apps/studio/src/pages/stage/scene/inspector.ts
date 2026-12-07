@@ -1,6 +1,3 @@
-// The inspector of the selected layer: its place in time, its blend, and the
-// parameters that the manifest of its effect declares.
-
 import { clamp } from "../../../core/math.ts";
 import { type Choices, control, field, inspectorHead, number, select } from "./params.ts";
 import { type Editor, fades, span } from "./edit.ts";
@@ -85,7 +82,7 @@ function durationField(editor: Editor): HTMLElement {
   return field(t("stage.scene.duration"), input);
 }
 
-/** Draw the inspector of the selected layer or cue. A field that holds the focus keeps the inspector as it is. */
+/** A field that holds the focus keeps the inspector as it is. */
 export function inspector(side: HTMLElement, editor: Editor, choices: Choices): void {
   const focus = document.activeElement;
   if (focus instanceof HTMLElement && side.contains(focus) && focus.matches("input, textarea, select")) return;

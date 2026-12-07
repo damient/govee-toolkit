@@ -1,5 +1,4 @@
-//! The state of the player as the routes, the preview and `/api/events`
-//! see it.
+//! The state of the player for the routes, the preview and `/api/events`.
 
 use axum::body::Bytes;
 use serde_json::{Value, json};
@@ -17,7 +16,6 @@ impl Player {
         self.inner().loaded.as_ref().and_then(|l| l.track.clone())
     }
 
-    /// Sends the state to the preview and to `/api/events`.
     pub(super) fn publish(&self, inner: &Inner, client: Option<&str>) -> Value {
         let state = describe(inner);
         if self.states.receiver_count() > 0 {
@@ -27,7 +25,6 @@ impl Player {
         state
     }
 
-    /// Encodes `frame` for the preview. Does nothing with no preview open.
     pub(super) fn send(&self, frame: &Frame) {
         if self.frames.receiver_count() > 0 {
             self.frames.send(Bytes::from(encode(frame))).ok();
@@ -35,8 +32,7 @@ impl Player {
     }
 }
 
-/// Keeps one fault per light and effect: a light that fails on each frame
-/// shows once, with its last error. Answers `true` when `faults` changed.
+/// Keeps one fault per light and effect, the last. Answers `true` on a change.
 pub(super) fn merge(faults: &mut Vec<Fault>, new: Vec<Fault>) -> bool {
     let mut changed = false;
     for fault in new {

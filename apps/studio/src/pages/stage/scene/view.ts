@@ -1,5 +1,3 @@
-// The iso view of the room, lit by the preview frames of the player.
-
 import { clamp } from "../../../core/math.ts";
 import type { Frame, Pixel } from "../../../core/stage.ts";
 import { install } from "../layout/input.ts";
@@ -9,13 +7,10 @@ import { drawBulb } from "../layout/lights.ts";
 import { on, state } from "../layout/model.ts";
 import { DARK, ROOM, litFace, paintRoomLight, paintTop, setSources } from "./light.ts";
 
-/** A pixel below this level shows as off. */
-
 export interface Lit {
   frame: (frame: Frame) => void;
   /** The pixels of the room, in the order of the frames. */
   pixels: (list: Pixel[]) => void;
-  /** Fit the room to the view again. */
   fit: () => void;
 }
 
@@ -33,9 +28,8 @@ const ringOf = (p: Pixel): number | undefined => (p.kind === "lamp" ? p.ring : u
 const ringKey = (p: Pixel): string => `${p.light} ${ringOf(p) ?? ""}`;
 
 /**
- * The pixels on the far side of a lamp: the diffuser hides them. A pixel is
- * on the far side when it lies behind the center of its ring, as seen along
- * (1, 1, 1) in view space, the direction toward the viewer.
+ * The diffuser hides the pixels on the far side of a lamp: behind the center of their ring,
+ * as seen along (1, 1, 1) in view space.
  */
 function farSide(pixels: Pixel[]): boolean[] {
   const rings = new Map<string, { sum: [number, number, number]; n: number }>();

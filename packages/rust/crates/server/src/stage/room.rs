@@ -1,7 +1,5 @@
-//! The pixels of a room: one per zone that a device streams.
-//! `docs/stage.md`, "Pixels".
+//! The pixels of a room: `docs/stage.md`, "Pixels".
 
-// The geometry keeps the one-letter names of `room.mjs`.
 #![allow(clippy::many_single_char_names)]
 
 use std::f64::consts::TAU;
@@ -11,28 +9,25 @@ use serde::{Deserialize, Serialize};
 use crate::stage::files::{Placement, Stage};
 use crate::stage::fx::{Bounds, Kind, Pixel};
 
-/// The lamp size: an estimate, in no device file. Only the look of a spatial
-/// effect across a lamp depends on it.
 const LAMP_RADIUS: f64 = 0.06;
 const LAMP_HEIGHT: f64 = 0.28;
 
-/// What the device file of a light gives the layout. The server reads it
-/// from the catalog.
+/// What the device file of a light gives the layout.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeviceFacts {
-    /// `true` for a bulb: one pixel, whatever `native_pixels` gives.
+    /// One pixel, whatever `native_pixels` gives.
     #[serde(default)]
     pub bulb: bool,
     /// `capabilities.segments.native_pixels`.
     #[serde(default)]
     pub native_pixels: Option<u32>,
-    /// `measurements.segment_grid`: `[columns, rows]`.
+    /// `[columns, rows]`.
     #[serde(default)]
     pub segment_grid: Option<[u32; 2]>,
-    /// `measurements.segment_chain` is `snake`: each odd ring runs backward.
+    /// `measurements.segment_chain` is `snake`.
     #[serde(default)]
     pub snake: bool,
-    /// `measurements.zone_0_end` is `top`: zone 0 is at the top.
+    /// `measurements.zone_0_end` is `top`.
     #[serde(default)]
     pub zone_0_top: bool,
 }
@@ -42,7 +37,7 @@ pub struct DeviceFacts {
 pub struct RoomLight {
     /// The device id.
     pub device: String,
-    /// The facts of its device file. Empty when the model is unknown.
+    /// Empty when the model is unknown.
     #[serde(default)]
     pub facts: DeviceFacts,
 }
@@ -54,8 +49,7 @@ pub struct LightPixels {
     pub device: String,
     /// The kind of its pixels.
     pub kind: Kind,
-    /// Its pixels, in zone order. `light` is the index of this light in
-    /// [`RoomPixels::lights`], `seed` the index of the pixel in the room.
+    /// Its pixels, in zone order.
     pub pixels: Vec<Pixel>,
 }
 
@@ -68,7 +62,7 @@ pub struct RoomPixels {
     pub bounds: Bounds,
 }
 
-/// One pixel, as `GET /stages/{room}/pixels` sends it.
+/// One pixel of `GET /stages/{room}/pixels`.
 #[derive(Debug, Clone, Serialize)]
 pub struct PixelRecord<'a> {
     /// Metres.
@@ -83,7 +77,7 @@ pub struct PixelRecord<'a> {
     pub ring: u32,
     /// The column of a lamp, or the index along a strip.
     pub col: u32,
-    /// The kind of the fixture.
+    /// The kind of its pixels.
     pub kind: Kind,
     /// The device id.
     pub light: &'a str,
@@ -92,10 +86,7 @@ pub struct PixelRecord<'a> {
 }
 
 impl RoomPixels {
-    /// Builds the pixels of the placed lights of `lights`, in the order of
-    /// the placements in `stage`. A light without a placement in `stage` is
-    /// "to place" and has no pixel. A placement of a device that is not in
-    /// `lights` has no pixel.
+    /// In the order of the placements in `stage`.
     #[must_use]
     pub fn build(stage: &Stage, lights: &[RoomLight]) -> Self {
         let mut out = Vec::new();
@@ -122,8 +113,7 @@ impl RoomPixels {
         Self::from_lights(out)
     }
 
-    /// The room of these lights, with the box around their pixels. The
-    /// `light` and the `seed` of each pixel stay as given.
+    /// Keeps the `light` and the `seed` of each pixel as given.
     #[must_use]
     pub fn from_lights(lights: Vec<LightPixels>) -> Self {
         let bounds = bounds(lights.iter().flat_map(|l| &l.pixels).map(|p| p.pos));
@@ -169,7 +159,7 @@ impl RoomPixels {
     }
 }
 
-/// The kind and the pixels of a placed light, each `light` and `seed` 0.
+/// Each `light` and `seed` is 0.
 fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>)> {
     let first = place
         .position
@@ -259,8 +249,7 @@ fn lamp(
             if facts.zone_0_top {
                 r = rows - 1 - r;
             }
-            // Counter-clockwise about `up`, from `facing`: the turn direction
-            // is an assumption.
+            // Counter-clockwise about `up`: an assumption, not measured.
             let angle = TAU * f64::from(a) / f64::from(cols);
             let h = (f64::from(r) + 0.5) / f64::from(rows);
             let ring = add(

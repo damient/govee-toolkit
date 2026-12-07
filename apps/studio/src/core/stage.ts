@@ -23,20 +23,16 @@ export type * from "./stage-read.ts";
 
 const enc = encodeURIComponent;
 const track = (id: string): string => `/api/library/tracks/${enc(id)}`;
-/** The scenes of a track, or the scenes with no track for `null`. */
 const scenes = (id: string | null): string => (id === null ? "/api/library/scenes" : `${track(id)}/scenes`);
 
-/** `GET /api/devices`, with the length of each strip. */
 export async function fixtures(): Promise<Fixture[]> {
   return readFixtures(await request("/api/devices"));
 }
 
-/** `GET /api/stages`: the layouts of `stages.json`. */
 export async function stages(): Promise<Stage[]> {
   return readStages(await request("/api/stages"));
 }
 
-/** `PUT /api/stages/{room}`. */
 export async function saveStage(stage: Stage): Promise<void> {
   await send(`/api/stages/${enc(stage.room)}`, "PUT", JSON.stringify(stage));
 }
@@ -46,19 +42,14 @@ export async function pixels(room: string): Promise<Pixel[]> {
   return readPixels(await request(`/api/stages/${enc(room)}/pixels`));
 }
 
-/** `GET /api/library/tracks/{track}/music`. */
 export async function music(trackId: string): Promise<Music> {
   return readMusic(await request(`${track(trackId)}/music`));
 }
 
 
-/**
- * The body of `createScene`: a new scene for `room`, or a copy of `from`. A new scene with no track gives `duration`, in
- * seconds. `mode` is fixed at the creation.
- */
+/** A new scene for `room`, or a copy of `from`. `duration` is in seconds, for a scene with no track. */
 export type NewScene = { name: string; room: string; mode: SceneMode; duration?: number } | { from: string };
 
-/** `GET /api/library/tracks/{track}/scenes/{scene}`, or `/api/library/scenes/{scene}` for a `null` track. */
 export async function scene(trackId: string | null, id: string): Promise<Scene> {
   return readScene(await request(`${scenes(trackId)}/${enc(id)}`));
 }
@@ -68,7 +59,6 @@ export async function saveScene(trackId: string | null, id: string, data: Scene)
   await send(`${scenes(trackId)}/${enc(id)}`, "PUT", JSON.stringify(wireScene(data)));
 }
 
-/** `POST` of a scene, for a track or with no track. Answers the new ID. */
 export async function createScene(trackId: string | null, body: NewScene): Promise<string> {
   const answer = await send(scenes(trackId), "POST", JSON.stringify(body));
   if (typeof answer !== "object" || answer === null || !("id" in answer) || typeof answer.id !== "string") {

@@ -20,7 +20,6 @@ function sceneName(library: Library, pick: Pick, room: string): string | null {
   return scene?.room === room ? scene.name : null;
 }
 
-/** Write the open scene in the address, while the page shows `room`. */
 function address(room: string, pick: Pick): void {
   const path = liveHref(room, pick);
   if (roomOfPath("stage-live") === room && location.pathname + location.search !== path) history.replaceState(null, "", path);
@@ -55,7 +54,7 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
   sceneMode(body, { ...ctx, pick, faults: faults.update, tools }, signal);
 }
 
-/** The live editor of one scene of a room, at `/stage-live/<room>`. A query with `track` and `scene` names the scene. With none, the page opens the last scene of the room, or goes back to Stage. */
+/** With no `track` and `scene` in the query, opens the last scene of the room, or goes back to Stage. */
 export function stageLivePage(view: HTMLElement, signal: AbortSignal): void {
   const room = roomOfPath("stage-live");
   if (room === null) {

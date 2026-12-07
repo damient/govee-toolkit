@@ -1,6 +1,3 @@
-//! The player over time: a repeat at the end of a track, the held frame of a
-//! pause.
-
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use std::time::Duration;

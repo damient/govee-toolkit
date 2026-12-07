@@ -1,5 +1,4 @@
-// The view turns in steps of 90° about `z`, so every box stays aligned with
-// the axes of the view space (u, v).
+// The view turns in steps of 90° about `z`, so every box stays aligned with the axes of the view space (u, v).
 
 import type { Pt, View } from "./model.ts";
 import type { Vec3 } from "../../../core/stage.ts";
@@ -42,7 +41,6 @@ export function project([x, y, z]: Vec3, view: View): Pt {
   return projectUV(u, v, z, view);
 }
 
-/** The world point at height `z` under the screen point. */
 export function unproject(sx: number, sy: number, z: number, view: View): Pt {
   const a = (sx - view.ox) / (C * view.scale);
   const b = ((sy - view.oy) / view.scale + z) / S;
@@ -89,7 +87,6 @@ export function distanceToSegment([px, py]: Pt, [ax, ay]: Pt, [bx, by]: Pt): num
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 
-/** Scale the view so that the room fills 80 % of `width` × `height`, centered. */
 export function fit(view: View, size: Vec3, width: number, height: number): void {
   Object.assign(view, { scale: 1, ox: 0, oy: 0 });
   const corners = [0, size[0]].flatMap((x) => [0, size[1]].flatMap((y) => [0, size[2]].map((z) => project([x, y, z], view))));
@@ -102,7 +99,6 @@ export function fit(view: View, size: Vec3, width: number, height: number): void
   view.oy = height / 2 - ((Math.min(...ys) + Math.max(...ys)) / 2) * view.scale;
 }
 
-/** Zoom about the screen point `at`. */
 export function zoom(view: View, at: Pt, deltaY: number): void {
   const scale = Math.max(20, Math.min(600, view.scale * Math.exp(-deltaY * 0.0015)));
   const k = scale / view.scale;

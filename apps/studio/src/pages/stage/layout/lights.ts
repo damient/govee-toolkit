@@ -1,5 +1,3 @@
-// Draws each light in the shape of its family.
-
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { LAMP, base, orientation } from "./lamp.ts";
 import { type LightHit, type Pt, label, points, shape, state } from "./model.ts";
@@ -22,10 +20,7 @@ type Icon = keyof typeof ICONS;
 const drawn = (kind: Icon): number => Math.max(ICONS[kind].min / state.view.scale, ICONS[kind].height);
 const PATHS: Record<Icon, Path2D[]> = { bulb: ICONS.bulb.paths.map((d) => new Path2D(d)), lamp: ICONS.lamp.paths.map((d) => new Path2D(d)) };
 
-/**
- * A bulb `height` pixels high that stands on `at`, filled with `fill`. The
- * answer is the center of its glass.
- */
+/** A bulb `height` pixels high that stands on `at`. Answers the center of its glass. */
 export function drawBulb(ctx: CanvasRenderingContext2D, [x, y]: Pt, height: number, fill: string, line: string): Pt {
   const k = height / 24;
   ctx.save();
@@ -101,10 +96,7 @@ function along(from: Vec3, a: Vec3): Pt {
   return [to[0] - at[0], to[1] - at[1]];
 }
 
-/**
- * An icon stands on its point. A lamp is drawn in a plane through its axis,
- * so its edges follow the iso axes. A bulb faces the screen.
- */
+/** An icon stands on its point. A lamp is drawn in a plane through its axis, so its edges follow the iso axes. */
 function drawIcon(ctx: CanvasRenderingContext2D, l: Placed, kind: Icon, selected: boolean, p: Paint): LightHit {
   const icon = ICONS[kind];
   const position = l.position ?? [0, 0, 0];

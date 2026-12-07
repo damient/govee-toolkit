@@ -1,6 +1,3 @@
-// The inspector of the selected cue: its label, its light, its time, and the
-// controls of Home for its values.
-
 import { clamp } from "../../../core/math.ts";
 import { cueText, nameLight } from "./cue-look.ts";
 import { bounds, removeCue } from "./cue-ops.ts";
@@ -62,7 +59,7 @@ function values(cue: Cue, editor: Editor, edit: () => void): HTMLElement[] {
   });
 }
 
-/** Draw the inspector of the selected cue. A field that holds the focus, or an edit of the inspector, keeps it as it is. */
+/** A field that holds the focus, or an edit of the inspector, keeps the inspector as it is. */
 export function cueInspector(side: HTMLElement, editor: Editor, cue: Cue): void {
   if (own && drawn === cue.id) return;
   drawn = cue.id;

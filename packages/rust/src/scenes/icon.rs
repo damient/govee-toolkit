@@ -24,8 +24,6 @@ pub fn icon_url(sku: &str, code: u16) -> Result<Option<String>, Error> {
         })
 }
 
-/// The file that caches the icon at `url`: the last part of its path, with
-/// each character that a file name cannot carry replaced by `_`.
 pub(super) fn file(url: &str) -> Result<PathBuf, Error> {
     let bad = || Error::Fetch {
         sku: String::new(),

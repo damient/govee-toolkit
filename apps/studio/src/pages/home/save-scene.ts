@@ -10,10 +10,7 @@ function defaultName(): string {
   return freeName("scene.default", all.map((scene) => scene.name), all.length + 1);
 }
 
-/**
- * Ask a name in a bubble at `anchor`, then save the state of `cards`. `room` is the tab of Home. A light that does not
- * answer goes in with no state.
- */
+/** `room` is the tab of Home. A light that does not answer goes in with no state. */
 export async function saveScene(cards: HomeCard[], room: string, anchor: HTMLElement): Promise<void> {
   // The event stream keeps `basicScenes()` current: a read here waits behind the status reads of the cards.
   const fields = await askScene(t("scene.save.title"), { name: defaultName(), repeat: false }, anchor);

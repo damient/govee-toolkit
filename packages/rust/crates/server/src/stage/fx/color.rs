@@ -1,9 +1,8 @@
 //! Colors in linear RGB, 0 to 1 per channel.
 //!
-//! A gradient mixes its stops in `OKLab`, so that a blend of two hues keeps its
-//! lightness and does not go grey.
+//! A gradient mixes its stops in `OKLab`: a blend of two hues keeps its
+//! lightness.
 
-// The formulas keep the one-letter names of their published form.
 #![allow(clippy::many_single_char_names)]
 
 /// A linear RGB color, 0 to 1 per channel.
@@ -15,7 +14,6 @@ pub const WHITE: Rgb = [1.0, 1.0, 1.0];
 /// Black, `[0, 0, 0]`.
 pub const BLACK: Rgb = [0.0, 0.0, 0.0];
 
-/// The entries of the table of a [`Gradient`].
 const LUT: usize = 256;
 
 /// One sRGB channel, 0 to 1, to linear.
@@ -28,7 +26,7 @@ pub fn to_linear(c: f32) -> f32 {
     }
 }
 
-/// `#rrggbb` (the `#` is optional) to linear RGB. `None` for any other text.
+/// The `#` is optional.
 #[must_use]
 pub fn hex(s: &str) -> Option<Rgb> {
     let s = s.strip_prefix('#').unwrap_or(s);
@@ -39,14 +37,13 @@ pub fn hex(s: &str) -> Option<Rgb> {
     Some([r, g, b].map(|c| to_linear(f32::from(c) / 255.0)))
 }
 
-/// `#rrggbb` to linear RGB, with the `#`: the form that a scene and a
-/// parameter take. `None` for any other text.
+/// The `#` is required: the form of a scene and of a parameter.
 #[must_use]
 pub(crate) fn color(s: &str) -> Option<Rgb> {
     if s.starts_with('#') { hex(s) } else { None }
 }
 
-/// A hue, saturation and value, each 0 to 1, to linear RGB. The hue wraps.
+/// The hue wraps.
 #[must_use]
 pub fn hsv(h: f32, s: f32, v: f32) -> Rgb {
     let h = h.rem_euclid(1.0) * 6.0;
@@ -66,7 +63,7 @@ pub fn hsv(h: f32, s: f32, v: f32) -> Rgb {
     c.map(to_linear)
 }
 
-/// `a` to `b` by `k`, per channel. `k` is not clamped.
+/// `k` is not clamped.
 #[must_use]
 pub fn mix(a: Rgb, b: Rgb, k: f32) -> Rgb {
     [
@@ -82,8 +79,7 @@ pub fn scale(c: Rgb, k: f32) -> Rgb {
     c.map(|x| x * k)
 }
 
-/// The hue of a pitch class (0 is C), on the circle of fifths: two notes a
-/// fifth apart are 30 degrees apart.
+/// On the circle of fifths: two notes a fifth apart are 30 degrees apart.
 #[must_use]
 pub fn pitch_hue(pitch_class: u32) -> f32 {
     f32::from(u8::try_from((pitch_class * 7) % 12).unwrap_or(0)) / 12.0
@@ -111,9 +107,7 @@ fn linear([l, a, b]: Rgb) -> Rgb {
     ]
 }
 
-/// A cyclic gradient over a list of stops: `x` and `x + 1` give the same
-/// color. The stops mix in `OKLab` with a smoothstep, into a table of 256
-/// entries.
+/// Cyclic: `x` and `x + 1` give the same color.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Gradient {
     stops: Vec<Rgb>,
@@ -121,7 +115,7 @@ pub struct Gradient {
 }
 
 impl Gradient {
-    /// The gradient over `stops`. No stop gives black.
+    /// No stop gives black.
     #[must_use]
     pub fn new(stops: &[Rgb]) -> Self {
         let labs: Vec<Rgb> = stops.iter().copied().map(oklab).collect();
@@ -152,7 +146,7 @@ impl Gradient {
         &self.stops
     }
 
-    /// The color at `x`. The gradient repeats each unit.
+    /// The color at `x`.
     #[must_use]
     pub fn sample(&self, x: f32) -> Rgb {
         let i = floor_index(x.rem_euclid(1.0) * index_f32(LUT)) & (LUT - 1);
@@ -160,13 +154,13 @@ impl Gradient {
     }
 }
 
-/// The floor of `x` as an index. A value below 0, or `NaN`, gives 0.
+/// A value below 0, or `NaN`, gives 0.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 pub(crate) fn floor_index(x: f32) -> usize {
     x.max(0.0) as usize
 }
 
-/// An index to `f32`. Exact below 2^24, which every table here stays under.
+/// Exact below 2^24, which every table here stays under.
 #[allow(clippy::cast_precision_loss)]
 pub(crate) fn index_f32(i: usize) -> f32 {
     i as f32
@@ -184,7 +178,7 @@ mod tests {
     fn hex_is_linear() {
         assert_eq!(hex("#ffffff"), Some(WHITE));
         assert_eq!(hex("000000"), Some(BLACK));
-        // 0x80 = 128: ((128/255 + 0.055) / 1.055)^2.4, as color.mjs.
+        // ((128/255 + 0.055) / 1.055)^2.4
         let c = hex("#800000").unwrap_or_default();
         assert!((c[0] - 0.215_860_5).abs() < 1e-6);
         assert_eq!(hex("#12345"), None);

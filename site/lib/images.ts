@@ -1,6 +1,4 @@
-// The photos of the models, from `content/images.json`. One entry is one
-// photo and lists the SKUs it shows. The build fails on an entry that names no
-// known model, or on a SKU that two entries name.
+// The photos of the models, from `content/images.json`: one entry is one photo and the SKUs it shows.
 
 import { join } from "node:path";
 import { root } from "./config.ts";
@@ -18,11 +16,7 @@ const path = join(root, "content/images.json");
 export const webpByWidth = (image: Image): { src: string; width: number }[] =>
   (image.webp ?? []).toSorted((a, b) => a.width - b.width);
 
-/**
- * The photo as a `<picture>`: a WebP `<source>` where `srcset` is set, and the
- * original in the `<img>`. `attrs` goes into the `<img>` tag as written, so
- * the caller escapes it.
- */
+/** `attrs` goes into the `<img>` tag as written: the caller escapes it. */
 export function picture(image: Image, srcset: string | undefined, attrs: string, sizes?: string): string {
   const fit = sizes === undefined ? "" : ` sizes="${escapeAttr(sizes)}"`;
   const source = srcset === undefined ? "" : `<source type="image/webp" srcset="${escapeAttr(srcset)}"${fit}>`;
@@ -44,13 +38,8 @@ function isEntry(value: unknown): value is Entry {
 const isFile = (value: unknown): value is { images: Entry[] } =>
   isRecord(value) && Array.isArray(value.images) && value.images.every(isEntry);
 
-/**
- * Sets `image` on each model that an entry names. An alias of a device file
- * takes the photo of its file where no entry names it: an alias is verified
- * to be the same product. A candidate alias takes nothing.
- *
- * Throws on an unknown SKU or a SKU that two entries name.
- */
+/** Sets `image` on each model that an entry names, and on the aliases of its file. A candidate alias
+ * takes nothing. Throws on an unknown SKU or a SKU that two entries name. */
 export async function attachImages(devices: Device[]): Promise<void> {
   const { images } = await readJson(path, isFile);
   const bySku = new Map(devices.map((d) => [d.sku, d]));

@@ -1,5 +1,4 @@
-// The bar between the view and the timeline: a drag sets the height of the
-// timeline, and a double click gives back the default height.
+// A double click on the bar gives back the default height of the timeline.
 
 import { pointerDrag } from "./drag.ts";
 import { clamp } from "../../../core/math.ts";

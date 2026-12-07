@@ -1,5 +1,4 @@
-// The keys of the scene editor. Undo, redo and Save are in `save.ts`, and
-// the list of the keys in `../shortcuts.ts`.
+// Undo, redo and Save are in `save.ts`, and the list of the keys in `../shortcuts.ts`.
 
 import { type Clock, toggle } from "./clock.ts";
 import { copy, cut, duplicate, paste, split } from "./ops.ts";
@@ -37,7 +36,6 @@ function nextEdge(editor: Editor, at: number, forward: boolean): number {
   return before;
 }
 
-/** One frame of the analysis of the music, or 0.1 s for a scene with no music. */
 const frame = (editor: Editor): number => (editor.music.fps > 0 ? 1 / editor.music.fps : 0.1);
 
 function command(key: string, editor: Editor, line: Timeline): boolean {

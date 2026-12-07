@@ -1,6 +1,5 @@
-// A strip is a chain of links of LINK metres. Each link runs along one axis,
-// so a bend is a rotation of 90° or 180° at a joint. `path` holds the
-// joints: link k runs from path[k] to path[k + 1].
+// A strip is a chain of links of LINK metres. Each link runs along one axis, so a bend is a rotation of 90° or 180°.
+// `path` holds the joints: link k runs from path[k] to path[k + 1].
 
 import type { Vec3 } from "../../../core/stage.ts";
 import { round } from "./model.ts";

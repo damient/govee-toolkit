@@ -1,5 +1,4 @@
-//! The formulas of `devices/music/tables.yaml`: whole numbers, names, four
-//! operators, the comparisons and four functions. The header of that file
+//! The formulas of `devices/music/tables.yaml`. The header of that file
 //! gives the grammar.
 
 use std::fmt;
@@ -60,8 +59,7 @@ impl Formula {
     ///
     /// # Errors
     ///
-    /// The reason, for the caller to wrap: an unknown character or function,
-    /// a wrong argument count, or a formula that ends too soon.
+    /// The reason, for the caller to wrap.
     pub fn parse(text: &str) -> Result<Self, String> {
         let tokens = tokens(text)?;
         let mut parser = Parser { tokens, at: 0 };
@@ -168,7 +166,6 @@ fn eval(node: &Node, value: &dyn Fn(&str) -> Option<i64>) -> Result<i64, String>
     })
 }
 
-/// The quotient rounded down, and the remainder that goes with it.
 fn divide(a: i64, b: i64) -> Result<(i64, i64), String> {
     let quotient = a
         .checked_div_euclid(b)

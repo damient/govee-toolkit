@@ -1,6 +1,3 @@
-// The device list as cards: one card per product, the models of one name in
-// other lengths under it. Nothing here names a model or a command.
-
 import { type ListView, categoryOptions, isTested, members } from "./categories.ts";
 import { capChips, hasDmx, pill, reachedCaps, order } from "./devices.ts";
 import { escapeAttr, escapeHtml, fill, filled } from "./html.ts";
@@ -33,8 +30,7 @@ export function products(devices: Device[]): Product[] {
   });
 }
 
-// A tested product leads, then a product with a photo: the photo is what a
-// reader matches against the light in front of them.
+// A tested product leads, then a product with a photo: a reader matches the photo to the light.
 const rank = (p: Product): number =>
   (p.models.some((d) => isTested(d)) ? 0 : 2) + (p.models.some((d) => d.image !== undefined) ? 0 : 1);
 
@@ -52,7 +48,6 @@ export function renderCards(template: string, devices: Device[], view: ListView,
   });
 }
 
-// The cards that the first screen shows: two rows of two.
 const ABOVE_FOLD = 4;
 
 const loading = (at: number): string => {
@@ -60,9 +55,7 @@ const loading = (at: number): string => {
   return at === 0 ? ' fetchpriority="high"' : "";
 };
 
-// The largest WebP that a card of 2x density needs, else the original. A
-// photo of the first screen loads at once, and the first one first: it is the
-// largest image that the page paints.
+// 400 px covers a card at 2x density. The first photo is the largest image that the page paints.
 function photo(p: Product, at: number): string {
   const image = p.models.find((d) => d.image !== undefined)?.image;
   if (image === undefined) return `<span class="product-shape">${shapeIcon(p.models[0]?.shape ?? p.models[0]?.family)}</span>`;
@@ -70,8 +63,7 @@ function photo(p: Product, at: number): string {
   return picture(image, webp?.src, `alt="" width="${image.width}" height="${image.height}"${loading(at)}`);
 }
 
-// One badge per model, a single model included. A size that every model
-// shares tells the models apart from nothing.
+// One badge per model, a single model included.
 function variants(p: Product): string {
   const sizes = p.models.map((d) => sizeText(d.name));
   const same = new Set(sizes).size === 1;

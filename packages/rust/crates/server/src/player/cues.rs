@@ -10,7 +10,6 @@ use super::timeline::{Lead, Switch, Timeline, music_time};
 use crate::change::Set;
 use crate::stage::{Cues, Mode, Scene, paint};
 
-/// A light of the room, as the preview paints it.
 #[derive(Debug)]
 struct Light {
     device: String,
@@ -18,7 +17,6 @@ struct Light {
     segments: Option<usize>,
 }
 
-/// The commands to the lights, and what they keep from the commands.
 #[derive(Debug)]
 struct Out {
     commands: Box<dyn Commands>,
@@ -43,14 +41,12 @@ impl Out {
 pub(crate) struct Cueing {
     scene: Scene,
     cues: Cues,
-    /// The placed lights, in the order of the pixels of the room.
     lights: Vec<Light>,
-    /// Every light of the room, placed or not: each takes its cues.
+    /// Every light of the room, placed or not. `lights` keeps the pixel order.
     devices: Vec<String>,
     timeline: Timeline,
     out: Out,
     open: bool,
-    /// The music time up to which the cues went out.
     sent: f64,
 }
 
@@ -85,14 +81,12 @@ impl Cueing {
         }
     }
 
-    /// The values that `device` takes at `at` with `scene`: the state at
-    /// `at` plus its lead, since the cues of the lead went out already.
+    /// The state at `at` plus the lead: the cues of the lead went out already.
     fn state(scene: &Scene, cues: &Cues, device: &str, at: f64) -> Set {
         cues.state_at(device, at + lead(scene, device)).set()
     }
 
-    /// Sends each light its state at `at`, with no replay of the cues
-    /// before it.
+    /// Sends each light its state at `at`, and replays no cue before it.
     fn apply(&mut self, at: f64) {
         for device in &self.devices {
             let set = Self::state(&self.scene, &self.cues, device, at);
@@ -103,7 +97,6 @@ impl Cueing {
         self.sent = at;
     }
 
-    /// Sends the cues that the clock passed since the last call.
     fn tick(&mut self, at: f64) {
         if at < self.sent {
             self.sent = at;
@@ -188,7 +181,6 @@ impl Session for Cueing {
         self.timeline.ended()
     }
 
-    /// Sends each light whose state at the time changed with `scene`.
     fn scene(&mut self, scene: Scene) -> Result<(), String> {
         if scene.mode != Mode::Cues {
             return Err("the mode of a scene is fixed at its creation".to_owned());

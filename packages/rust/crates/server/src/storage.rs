@@ -11,27 +11,24 @@ use serde::Serialize;
 /// The files that the server reads and writes.
 #[derive(Debug, Clone)]
 pub struct Storage {
-    /// The folder of `studio.json`, `server.json`, `rooms.json`,
-    /// `presets.json`, `basic-scenes.json`, `live.json` and `credentials.env`.
+    /// The folder of the JSON settings and of `credentials.env`.
     pub dir: PathBuf,
     /// The configuration file of the SDK.
     pub config: PathBuf,
     /// `false` reads the `credentials.env` of [`Storage::dir`] alone.
     pub system_env: bool,
-    /// The work folder of the tracks, the scenes and the effects when the
-    /// setting `work_folder` is not set. The server creates it at the first
-    /// write.
+    /// The default work folder. The server creates it at the first write.
     pub work: PathBuf,
     /// Where a deletion in the work folder goes.
     pub trash: Trash,
 }
 
-/// Where a deletion in the work folder goes.
+/// The destination of a deletion.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Trash {
-    /// The trash of the system, which the user can empty or restore from.
+    /// The trash of the system.
     System,
-    /// A folder. A deletion moves the item into it.
+    /// A folder.
     Dir(PathBuf),
 }
 
@@ -52,8 +49,7 @@ impl Storage {
         })
     }
 
-    /// Every file in `dir`, and no variable from the process. The work folder
-    /// is `dir/Govee Studio`, and a deletion goes to `dir/trash`.
+    /// Every file in `dir`, and no variable from the process.
     #[must_use]
     pub fn in_dir(dir: impl Into<PathBuf>) -> Self {
         let dir = dir.into();
@@ -113,8 +109,6 @@ impl Storage {
 
 const WORK_NAME: &str = "Govee Studio";
 
-/// With no documents folder, the home folder. With no home, the
-/// configuration folder.
 fn documents() -> PathBuf {
     dirs::document_dir()
         .or_else(|| dirs::home_dir().map(|home| home.join("Documents")))

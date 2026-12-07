@@ -8,16 +8,14 @@ import { t } from "../../core/i18n.ts";
 import { favoriteScenes, loadFavorites, onStageFavorites, stageFavorites } from "../../core/stage-favorites.ts";
 import { stageFavoriteCard } from "./stage-favorite.ts";
 
-/** The favorite scenes, above the lights. */
 export interface Favorites {
   node: HTMLElement;
   /** Read the scenes again. A read that fails keeps the section as it is. */
   load: () => void;
-  /** Stop the watch of the list. */
   stop: () => void;
 }
 
-/** The cards are the cards of the Library. `names` gives the names of the IDs that a card shows. */
+/** `names` gives the names of the IDs that a card shows. */
 export function favorites(names: Omit<Context, "reload">): Favorites {
   const node = element("section", "home-section");
   const context: Context = { ...names, reload: loadFavorites };

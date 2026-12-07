@@ -8,7 +8,6 @@ import { ARROW } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { type Fields, wifiFields } from "../settings/wifi-form.ts";
 
-/** Fill the fields with the saved network. Only the computer of the server can change it. */
 function load(fields: Fields, done: (state: Wifi, local: boolean) => void): void {
   Promise.all([wifi(), share()]).then(
     ([state, shared]) => {
@@ -24,7 +23,6 @@ function load(fields: Fields, done: (state: Wifi, local: boolean) => void): void
   );
 }
 
-/** The saved network in the fields. Continue saves what changed. */
 export function networkStep(): HTMLElement {
   const section = element("section", "scan");
   const { form, network, password } = wifiFields(null);

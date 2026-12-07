@@ -1,5 +1,4 @@
-// The links of a gallery open their image in a lightbox. Without this file, a
-// link opens the image as a page.
+// Without this script, a gallery link opens its image as a page.
 
 import { lightbox } from "./lightbox.ts";
 import { say } from "./strings.ts";

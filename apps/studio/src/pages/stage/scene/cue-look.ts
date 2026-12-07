@@ -1,5 +1,3 @@
-// What the timeline shows of a cue: a swatch of its look, and a short text.
-
 import type { Cue, CueSet } from "../../../core/stage.ts";
 import { type LightScene, keptScenes } from "../../../core/light-scenes.ts";
 import { t } from "../../../core/i18n.ts";
@@ -20,7 +18,6 @@ function sceneOf(set: CueSet, light: string | undefined): LightScene | undefined
   return keptScenes(light)?.find((scene) => String(scene.code) === set.scene || scene.name === set.scene);
 }
 
-/** The light that names the scenes of `cue`: its first light, else the first light of the room. */
 export const nameLight = (cue: Cue, room: string[]): string | undefined => cue.only?.[0] ?? room[0];
 
 /** The CSS background of the look of `set`, black for power off, or `null` when the cue sets no look. */
@@ -45,7 +42,6 @@ function lookText(set: CueSet, light: string | undefined): string | null {
   return null;
 }
 
-/** The label of the cue, else what it sets. */
 export function cueText(cue: Cue, light: string | undefined): string {
   if (cue.label !== undefined && cue.label !== "") return cue.label;
   const { set } = cue;

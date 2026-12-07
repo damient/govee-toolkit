@@ -89,7 +89,6 @@ function powerButton(click: () => void): { button: HTMLButtonElement; set: (acti
   return { button, set };
 }
 
-/** The button spins until `refresh` settles. */
 function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
   const button = toolButton(REFRESH, t("home.refresh"));
   button.addEventListener("click", () => {

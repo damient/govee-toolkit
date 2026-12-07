@@ -28,8 +28,7 @@ pub struct StagesFile {
     pub stages: Vec<Stage>,
 }
 
-/// The layout of one room. Units are metres, the origin is a floor corner,
-/// `z` is up.
+/// The layout of one room.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Stage {
     /// The room id of `rooms.json`.
@@ -69,13 +68,13 @@ pub struct Placement {
     /// The base of a lamp, or the place of any light without a path.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub position: Option<[f64; 3]>,
-    /// The axis of a lamp. `[0, 0, 1]` when missing.
+    /// The axis of a lamp.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub up: Option<[f64; 3]>,
-    /// Where column 0 of a lamp faces. `[1, 0, 0]` when missing.
+    /// Where column 0 of a lamp faces.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
-    /// The joints of a strip, 25 cm apart. The first joint is segment 1.
+    /// The joints of a strip, 25 cm apart.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path: Option<Vec<[f64; 3]>>,
 }

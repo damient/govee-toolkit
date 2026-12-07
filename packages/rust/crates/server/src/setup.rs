@@ -1,8 +1,5 @@
-//! `GET /api/scan/ble` and `POST /api/provision/{endpoint}`: put a light that
-//! only `ble` reaches on the Wi-Fi network, then find it on `lan`.
-//!
-//! The setup holds an SDK of its own that enables `ble` alone. The SDK of
-//! [`crate::devices`] serves `lan`, and its configuration enables no `ble`.
+//! The setup holds an SDK of its own that enables `ble` alone: the SDK of
+//! [`crate::devices`] enables no `ble`.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -74,16 +71,12 @@ impl Setup {
     }
 }
 
-/// Whether `POST /api/ble/{endpoint}/identify` can light the light: the walk
-/// sends `power` and `color`.
 pub(crate) fn identifies(device: &Device) -> bool {
     [Role::Power, Role::Color]
         .into_iter()
         .all(|role| device.command_for(Mode::Ble, role).is_some())
 }
 
-/// A light that the setup can put on the network, and that `lan` then
-/// reaches.
 pub(crate) fn provisions(device: &Device) -> bool {
     let transfer = [Role::WifiProvision, Role::WifiProvisionWithApi]
         .into_iter()
@@ -242,9 +235,7 @@ async fn run(
     }))
 }
 
-/// What tells the provisioned light apart on `lan`.
 pub(crate) struct Wanted {
-    /// The Wi-Fi MAC, read over `ble`.
     pub(crate) mac: Option<[u8; 6]>,
     sku: String,
     /// The identities that answered `lan` before the transfer.
@@ -252,9 +243,8 @@ pub(crate) struct Wanted {
 }
 
 impl Wanted {
-    /// In order: the device whose IP has the Wi-Fi MAC in the table of the
-    /// host, the device whose identity ends with that MAC, a new identity of
-    /// the SKU.
+    /// In order: the MAC in the table of the host, an identity that ends with
+    /// the MAC, a new identity of the SKU.
     pub(crate) fn find<'a>(
         &self,
         devices: &'a [govee_toolkit::Device],

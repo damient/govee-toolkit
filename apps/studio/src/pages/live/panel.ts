@@ -7,9 +7,7 @@ import { type Key, t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
 
 export interface PanelHooks {
-  /** Put `target` in the selected cell, or in the first empty cell. */
   place: (target: Target) => void;
-  /** Empty the cell `at`. */
   clear: (at: number) => void;
 }
 
@@ -55,7 +53,6 @@ function sections(catalog: Catalog, grid: Grid, selected: number | null, place: 
   });
 }
 
-/** The panel. A pad dropped on it leaves its cell. */
 export function itemPanel(catalog: Catalog, grid: Grid, selected: number | null, hooks: PanelHooks): HTMLElement {
   const panel = element("aside", "live-panel");
   panel.setAttribute("aria-label", t("nav.library"));

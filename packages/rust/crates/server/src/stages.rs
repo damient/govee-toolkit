@@ -18,7 +18,6 @@ use crate::{events, facts, refuse, rooms, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 
-/// The content of `stages.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(transparent)]
 pub(crate) struct Layouts(pub(crate) StagesFile);
@@ -49,7 +48,6 @@ impl Checked for Layouts {
 pub(crate) type Store = JsonStore<Layouts>;
 
 impl Store {
-    /// Removes the layout of each room that `rooms` does not hold.
     pub(crate) fn keep_rooms(&self, rooms: &[String]) -> io::Result<bool> {
         let changed = self.changed(|stages| {
             stages.0.stages.retain(|stage| rooms.contains(&stage.room));
@@ -121,8 +119,7 @@ pub(crate) async fn remove(State(store): State<Arc<Store>>, Path(room): Path<Str
     }
 }
 
-/// The pixels of the room, as the engine sees them: `{ "pixels": [...] }`.
-/// A light with no placement has none.
+/// A light with no placement has no pixel.
 pub(crate) async fn pixels(
     State(store): State<Arc<Store>>,
     Extension(rooms): Extension<Arc<rooms::Store>>,

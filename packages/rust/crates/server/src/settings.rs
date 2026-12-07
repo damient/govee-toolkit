@@ -1,6 +1,6 @@
 //! `/api/settings`. Every client that the server admits can change the
-//! settings, except `work_folder`, which only a client on this machine can
-//! change. `server` is read-only.
+//! settings. `server` is read-only.
+//! Only a client on this machine can change `work_folder`.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -46,7 +46,6 @@ pub(crate) async fn get(
     answer(store.get().studio.settings.clone(), &desktop, &folder)
 }
 
-/// `null` is the default folder. A path must be absolute.
 fn work_folder(value: Value) -> Result<Option<PathBuf>, String> {
     match value {
         Value::Null => Ok(None),

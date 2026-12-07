@@ -1,5 +1,4 @@
-//! The scene library of a light, from the cache of the SDK. A library older
-//! than [`FRESH`] stays in use while a fetch runs in the background.
+//! A library older than [`FRESH`] stays in use while a fetch runs.
 
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -41,14 +40,12 @@ impl Fetches {
     }
 }
 
-/// `true` when the library has no time or is older than [`FRESH`]. A time in
-/// the future counts as fresh.
+/// A time in the future counts as fresh.
 fn stale(fetched: Option<SystemTime>, now: SystemTime) -> bool {
     fetched.is_none_or(|at| now.duration_since(at).is_ok_and(|age| age > FRESH))
 }
 
-/// A failed fetch keeps the cached library: the list is empty only when the
-/// cache holds none.
+/// `None` when the fetch fails or when another fetch of `sku` runs.
 #[cfg(feature = "cloud")]
 async fn fetch(fetches: &Fetches, sku: &str) -> Option<Vec<Scene>> {
     if !fetches.take(sku) {
@@ -74,8 +71,7 @@ async fn cached(sku: &str) -> (Option<Vec<Scene>>, Option<SystemTime>) {
     .unwrap_or((None, None))
 }
 
-/// The library of `sku`. Without a cache, the request waits for the fetch.
-/// With a stale cache, the fetch runs in the background.
+/// Without a cache, the request waits for the fetch.
 async fn library(fetches: &Arc<Fetches>, sku: &str) -> Vec<Scene> {
     let (held, at) = cached(sku).await;
     let Some(held) = held else {
@@ -89,7 +85,6 @@ async fn library(fetches: &Arc<Fetches>, sku: &str) -> Vec<Scene> {
     held
 }
 
-/// `tones` is left out for a scene that has no color choice.
 fn entry(device: &Device, mode: Mode, scene: &Scene) -> Value {
     let mut entry = json!({ "name": scene.name, "category": scene.category, "code": scene.code });
     let tones: Vec<Value> = scene_tones(device, mode, scene)
@@ -102,8 +97,6 @@ fn entry(device: &Device, mode: Mode, scene: &Scene) -> Value {
     entry
 }
 
-/// The model of the light `id`, its device file, and what it supports on
-/// [`MODE`].
 async fn resolve(sdk: &Sdk, id: &str) -> govee_toolkit::Result<(String, Device, Supported)> {
     let govee = sdk.get().await?;
     let handle = govee.device(&DeviceId::new(id), Some(MODE))?;
@@ -113,8 +106,7 @@ async fn resolve(sdk: &Sdk, id: &str) -> govee_toolkit::Result<(String, Device, 
     Ok((call.sku().to_owned(), call.spec().clone(), supported))
 }
 
-/// The scenes of the library that the light plays on [`MODE`], in the order
-/// of the library. A library that cannot load or fetch gives an empty list.
+/// A library that cannot load or fetch gives an empty list.
 pub(crate) async fn list(
     State(sdk): State<Arc<Sdk>>,
     Extension(fetches): Extension<Arc<Fetches>>,
@@ -150,8 +142,7 @@ async fn icon_bytes(url: String) -> Option<Vec<u8>> {
         .flatten()
 }
 
-/// The icon of the scene `code`, from the cache, or else fetched. A scene
-/// with no icon, and an icon that cannot load, get 404.
+/// A scene with no icon, and an icon that cannot load, get 404.
 pub(crate) async fn icon(
     State(sdk): State<Arc<Sdk>>,
     Path((id, code)): Path<(String, u16)>,

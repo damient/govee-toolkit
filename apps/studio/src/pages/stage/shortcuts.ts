@@ -1,6 +1,3 @@
-// The list of the keys of Stage, in a modal. The "?" key and the help button
-// of the title open it.
-
 import { HELP } from "../../components/icon/icon.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";

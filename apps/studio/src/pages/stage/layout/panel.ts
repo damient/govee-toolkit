@@ -1,5 +1,3 @@
-// The side of the layout: the lights to place, the selection, the room.
-
 import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
 import { changed, checkpoint, device, label, round, selected, shape, state } from "./model.ts";
 import { count, links, rotateChain, straight, tilt } from "./strip.ts";

@@ -1,5 +1,3 @@
-// Pointer input on the canvas of the layout.
-
 import type { Vec3 } from "../../../core/stage.ts";
 import {
   BLOCK,

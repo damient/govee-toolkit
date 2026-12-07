@@ -1,5 +1,3 @@
-// The edits of the keyboard on clips: copy, cut, paste, duplicate and split.
-
 import { clamp } from "../../../core/math.ts";
 import { type Editor, fades, span } from "./edit.ts";
 import { MIN_S, round } from "./fit.ts";
@@ -43,7 +41,6 @@ export function cut(editor: Editor): void {
   remove(editor);
 }
 
-/** Paste at `at`, on the row of the selected clip, else on the row of the copy. */
 export function paste(editor: Editor, at: number): void {
   if (editor.cues) {
     pasteCue(editor, at);
@@ -54,7 +51,6 @@ export function paste(editor: Editor, at: number): void {
   if (row !== undefined) put(editor, board, row, at);
 }
 
-/** A copy of the selected clip just after it, on its row. */
 export function duplicate(editor: Editor): void {
   if (editor.cues) {
     duplicateCue(editor);
@@ -64,10 +60,7 @@ export function duplicate(editor: Editor): void {
   if (layer) put(editor, layer, layer.row, span(layer, editor.duration)[1]);
 }
 
-/**
- * Cut at `at` the selected clip, or every clip under `at` when no clip is selected.
- * The cut has no fade: the two parts play as the clip did.
- */
+/** Cut the selected clip, else every clip under `at`. The cut has no fade: the two parts play as the clip did. */
 export function split(editor: Editor, at: number): void {
   const d = editor.duration;
   const under = (layer: Layer): boolean => {

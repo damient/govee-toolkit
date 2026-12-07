@@ -5,7 +5,7 @@ import { button } from "../../components/button/button.ts";
 import { t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
 
-/** The saved network and its button. Only the computer of the server can change it. `changed` runs on each state that it shows. */
+/** Only the computer of the server can change the network. `changed` runs on each state that it shows. */
 export function wifiControl(local: Promise<boolean>, changed: (state: Wifi) => void = () => {}): HTMLElement {
   const box = element("span", "wifi-control");
   const name = element("span", "muted");

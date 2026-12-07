@@ -1,6 +1,3 @@
-// The place of the clips on a row. Clips can overlap: the row stacks them
-// on levels, one level per clip that overlaps another.
-
 import { type Editor, span } from "./edit.ts";
 import type { Layer } from "../../../core/stage.ts";
 

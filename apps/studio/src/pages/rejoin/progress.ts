@@ -21,7 +21,6 @@ function markOf(phase: Phase, index: number): Mark {
   return phase.kind === "running" ? "running" : "failed";
 }
 
-/** The two steps of one light. Each one names its state in a tooltip. */
 export function progress(phase: Phase): HTMLElement {
   const row = element("div", "rejoin-steps");
   for (const [index, step] of STEPS.entries()) {

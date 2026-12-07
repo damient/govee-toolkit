@@ -20,7 +20,6 @@ export interface Catalog {
   reached: Promise<string[]>;
 }
 
-/** What a pad plays, with its name and its picture. */
 export interface Item {
   target: Omit<Pad, "at">;
   name: string;
@@ -34,7 +33,6 @@ async function reach(lights: Found[]): Promise<string[]> {
   return lights.filter((_, index) => states[index] !== null && states[index] !== undefined).map((light) => light.id);
 }
 
-/** The Library, the basic scenes and the names of the rooms and the lights. A list that does not load stays empty. */
 export async function loadCatalog(): Promise<Catalog> {
   const [shelf, basic, list, lights] = await Promise.all([
     library(),
@@ -94,7 +92,6 @@ function stageItems(catalog: Catalog): Item[] {
   return [...ofTracks, ...alone];
 }
 
-/** The name, the line under it and the icon of each action. */
 const ACTION: Record<PadAction, [Key, Key, string]> = {
   on: ["panel.on", "live.action.lights", POWER],
   off: ["panel.off", "live.action.lights", POWER],
@@ -130,7 +127,6 @@ function trackItems(catalog: Catalog): Item[] {
     }));
 }
 
-/** Every item of one kind, in the order of the Library. */
 export function itemsOf(catalog: Catalog, kind: PadKind): Item[] {
   if (kind === "action") return actionItems();
   if (kind === "basic") return basicItems(catalog);
@@ -140,7 +136,6 @@ export function itemsOf(catalog: Catalog, kind: PadKind): Item[] {
 export const sameTarget = (a: Omit<Pad, "at">, b: Omit<Pad, "at">): boolean =>
   a.kind === b.kind && (a.scene ?? null) === (b.scene ?? null) && (a.track ?? null) === (b.track ?? null) && (a.action ?? null) === (b.action ?? null);
 
-/** The item of `pad`, or `null` when the Library holds it no more. */
 export function itemOf(catalog: Catalog, pad: Pad): Item | null {
   return itemsOf(catalog, pad.kind).find((item) => sameTarget(item.target, pad)) ?? null;
 }

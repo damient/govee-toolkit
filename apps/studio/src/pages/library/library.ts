@@ -22,7 +22,6 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
   memory: { segment: "all" },
 };
 
-/** What the page shows: the library, the presets and the basic scenes. */
 type Data = Library & { presets: readonly Preset[]; basic: BasicScene[] };
 
 function content(data: Data, context: Context): Section<Segment>[] {
@@ -42,7 +41,6 @@ function empty(): HTMLElement {
   });
 }
 
-/** The lights of the last read, which name the IDs of a card. */
 interface Names {
   lights: Found[];
 }

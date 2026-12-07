@@ -1,6 +1,4 @@
-//! `/api/player`: one player per server. The state machine lives here, the
-//! routes in `routes.rs`, the preview in `ws.rs`, and the engine behind the
-//! traits of `engine.rs`.
+//! `/api/player`: one player per server, and its state machine.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::Duration;
@@ -52,11 +50,7 @@ pub(crate) use routes::{Sources, routes};
 pub(crate) use stage::{Hardware, Stage};
 use state::{describe, merge};
 
-/// The duration of an audio file, in seconds.
-///
-/// # Errors
-///
-/// The file does not decode, or this build has no audio output.
+/// Seconds. Fails when the file does not decode or the build has no audio.
 pub(crate) fn audio_duration(path: &std::path::Path) -> Result<f64, String> {
     #[cfg(feature = "audio")]
     return decode::duration(path);
@@ -67,13 +61,10 @@ pub(crate) fn audio_duration(path: &std::path::Path) -> Result<f64, String> {
     }
 }
 
-/// 30 frames a second at most.
 const FRAME: Duration = Duration::from_micros(33_334);
 
-/// During a pause, the lights get the held frame again at this interval,
-/// so that each stream stays armed. A device disarms its stream after about
-/// 60 s with no frame, as seen on the lights of the room (not a measurement
-/// of one model).
+/// A pause sends the held frame at this interval to keep each stream armed.
+/// A stream disarms after about 60 s with no frame (seen, not measured).
 const KEEP: Duration = Duration::from_secs(20);
 
 /// A preview reader that falls this many frames behind skips them.
@@ -82,7 +73,6 @@ const FRAMES: usize = 8;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Status {
-    /// Nothing is loaded.
     #[default]
     Empty,
     Stopped,
@@ -97,7 +87,6 @@ pub(crate) struct Loaded {
     /// `None` when the track plays alone.
     pub(crate) scene: Option<String>,
     pub(crate) room: Option<String>,
-    /// The track starts again at its end.
     pub(crate) repeat: bool,
 }
 
@@ -121,7 +110,6 @@ impl Inner {
     }
 }
 
-/// Why a command of the player is refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Refused {
     NotLoaded,
@@ -132,9 +120,7 @@ pub(crate) enum Refused {
 pub(crate) struct Player {
     engine: Arc<dyn Engine>,
     inner: Mutex<Inner>,
-    /// The JSON state, for the preview.
     states: broadcast::Sender<Utf8Bytes>,
-    /// The encoded frames, for the preview.
     frames: broadcast::Sender<Bytes>,
     events: Events,
 }
@@ -208,7 +194,7 @@ impl Player {
         Ok(self.publish(&inner, client))
     }
 
-    /// The preview gets the frame at 0: it held the last frame before.
+    /// Sends the frame at 0 to the preview, which holds the last frame.
     pub(crate) fn stop(&self, client: Option<&str>) -> Result<Value, Refused> {
         let mut inner = self.inner();
         inner.halt();
@@ -221,7 +207,6 @@ impl Player {
         Ok(self.publish(&inner, client))
     }
 
-    /// Out of the duration is an error, not a clamp.
     pub(crate) fn seek(&self, t: f64, client: Option<&str>) -> Result<Value, Refused> {
         let mut inner = self.inner();
         let playing = inner.status == Status::Playing;
@@ -240,7 +225,6 @@ impl Player {
         Ok(self.publish(&inner, client))
     }
 
-    /// A key that `change` leaves out keeps its value.
     pub(crate) fn output(&self, change: OutputChange, client: Option<&str>) -> Value {
         let mut inner = self.inner();
         let output = Output {
@@ -259,12 +243,10 @@ impl Player {
         self.publish(&inner, client)
     }
 
-    /// Calls `step` each `period` until it answers `false`.
     fn ticker(self: &Arc<Self>, period: Duration, step: fn(&Self) -> bool) -> JoinHandle<()> {
         let player: Weak<Self> = Arc::downgrade(self);
         tokio::spawn(async move {
-            // The first tick waits a period: the lights hold the last frame
-            // already.
+            // The first tick waits: the lights already hold the last frame.
             let mut interval =
                 tokio::time::interval_at(tokio::time::Instant::now() + period, period);
             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -278,8 +260,7 @@ impl Player {
         })
     }
 
-    /// Sends the held frame to the lights again. Answers `false` out of a
-    /// pause.
+    /// Sends the held frame again. Answers `false` out of a pause.
     fn keep(&self) -> bool {
         let mut inner = self.inner();
         if inner.status != Status::Paused {
@@ -296,7 +277,7 @@ impl Player {
         true
     }
 
-    /// One frame. Answers `false` when the playback ended.
+    /// Answers `false` when the playback ended.
     fn tick(&self) -> bool {
         let mut inner = self.inner();
         if inner.status != Status::Playing {

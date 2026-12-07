@@ -27,7 +27,6 @@ export function numberField(name: string, value: number, set: (v: number) => voi
   return box;
 }
 
-/** Three number fields in a row, for `x y z` or `w d h`. */
 export function triple(title: string, names: readonly string[], values: number[], set: (i: number, v: number) => void, spec: NumberSpec = {}): HTMLElement {
   const row = element("div", "stage-row");
   row.append(element("span", "stage-row-title", title));

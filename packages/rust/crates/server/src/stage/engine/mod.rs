@@ -1,5 +1,4 @@
-//! The engine: renders a scene over the pixels of a room, at any time `t`.
-//! `docs/stage.md`, "Render".
+//! Renders a scene over the pixels of a room: `docs/stage.md`, "Render".
 
 pub(crate) mod math;
 
@@ -17,7 +16,6 @@ use crate::stage::music::Music;
 use crate::stage::room::RoomPixels;
 use crate::stage::scene::{LightSettings, Master, Scene};
 
-/// The time step of the first frame, and of the first frame after a seek.
 const FIRST_DT: f64 = 1.0 / 60.0;
 
 /// Why a layer renders nothing.
@@ -29,8 +27,7 @@ pub struct Fault {
     pub effect: String,
     /// The kind of fault.
     pub kind: FaultKind,
-    /// A sentence for the user. The text of the effect for
-    /// [`FaultKind::Create`].
+    /// The text of the effect for [`FaultKind::Create`].
     pub message: String,
 }
 
@@ -44,15 +41,13 @@ pub enum FaultKind {
     Params,
     /// The effect refused its creation.
     Create,
-    /// The script raised an error. It stays stopped for the rest of the
-    /// playback.
+    /// The script raised an error.
     Error,
-    /// The effect ran out of time. It stays stopped for the rest of the
-    /// playback.
+    /// The effect ran out of time.
     Budget,
 }
 
-/// The bytes of one frame: RGB, 3 bytes per pixel, in room order.
+/// RGB, 3 bytes per pixel, in room order.
 #[derive(Debug, Clone, Default)]
 pub struct Output {
     /// The time of the frame, in seconds of the music.
@@ -89,10 +84,9 @@ impl Output {
     }
 }
 
-/// What a scene derives from the room.
 #[derive(Debug, Clone)]
 struct Derived {
-    /// Every pixel of the room, after `zoom`.
+    /// After `zoom`.
     pixels: Vec<Pixel>,
     ctx: Context,
     palette: Timeline,
@@ -133,9 +127,8 @@ impl Derived {
             #[allow(clippy::cast_precision_loss)]
             let n = l.pixels.len().max(1) as f64;
             center = center.map(|c| c / n);
-            // A lamp is small against the room: a wave crosses it in one
-            // frame and reads as a flash. `zoom` spreads its pixels about
-            // its center for the effects.
+            // A lamp is small against the room: without `zoom`, a wave
+            // crosses it in one frame.
             let zoom = set
                 .zoom
                 .unwrap_or(if l.kind == Kind::Lamp { 5.0 } else { 1.0 });
@@ -162,8 +155,7 @@ impl Derived {
     }
 }
 
-/// Renders one scene. The engine holds the state of its effects, so each
-/// stream of frames needs its own engine.
+/// Holds the state of its effects: each stream of frames needs its own engine.
 #[derive(Debug)]
 pub struct Engine {
     scene: Scene,
@@ -181,8 +173,7 @@ pub struct Engine {
 }
 
 impl Engine {
-    /// Creates the engine and the effect of each layer. A layer that fails
-    /// renders nothing, and [`Engine::faults`] says why.
+    /// A layer that fails renders nothing, and [`Engine::faults`] says why.
     #[must_use]
     pub fn new(scene: Scene, room: &RoomPixels, music: Arc<Music>, modules: &Modules) -> Self {
         let n = room.len();
@@ -244,8 +235,8 @@ impl Engine {
         self.layers.iter().filter_map(|l| l.fault.as_ref())
     }
 
-    /// Renders a scene from now, and keeps the time, the low-pass and each
-    /// effect whose creation request does not change.
+    /// Keeps the time, the low-pass and each effect whose creation request
+    /// does not change.
     pub fn replace_scene(&mut self, scene: Scene) {
         self.scene = scene;
         self.d = Derived::new(&self.scene, &self.room, &self.music);
@@ -264,8 +255,8 @@ impl Engine {
         self.layers = layers;
     }
 
-    /// Moves to `t`. A move backward creates the effects again, except an
-    /// effect that trapped or ran out of fuel.
+    /// A move backward creates the effects again, except an effect that an
+    /// error or its budget stopped.
     pub fn seek(&mut self, t: f64) {
         if self.last.is_some_and(|last| t < last) {
             self.rewind();
@@ -287,8 +278,7 @@ impl Engine {
         }
     }
 
-    /// Renders the frame at `t`, in seconds of the music. The caller applies
-    /// `offset_ms`. A time before the previous one is a seek.
+    /// The caller applies `offset_ms`. A time before the last one is a seek.
     #[allow(clippy::cast_possible_truncation, clippy::many_single_char_names)]
     pub fn render(&mut self, t: f64) -> &Output {
         if self.last.is_some_and(|last| t < last - 1e-3) {

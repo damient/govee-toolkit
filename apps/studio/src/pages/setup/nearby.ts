@@ -82,7 +82,7 @@ export interface Nearby {
   search: () => void;
 }
 
-/** Lights in Bluetooth range that are not on the network yet. The search starts at once. `joined` runs when a light answers on the network. */
+/** The search starts at once. `joined` runs when a light answers on the network. */
 export function nearbyStep(joined: () => void): Nearby {
   const node = element("section", "light-group");
   let result: Scan = { kind: "scanning" };

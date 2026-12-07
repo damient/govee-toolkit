@@ -1,4 +1,4 @@
-//! The globals and the sandbox that a Luau effect script sees.
+//! The globals and the sandbox of a Luau effect script.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 

@@ -162,7 +162,6 @@ function lightsSection(grid: HTMLElement, none: HTMLElement): HTMLElement {
   return section;
 }
 
-/** The change that a light of a scene took, as the server tells it to the other pages. */
 function appliedOf(light: LightState): Applied {
   const event: Applied = { kind: "applied", ids: [light.device] };
   if (light.on !== undefined) event.power = light.on;
@@ -174,7 +173,6 @@ function appliedOf(light: LightState): Applied {
   return event;
 }
 
-/** The names that a card of a favorite scene shows, and the lights that its play changed. */
 function namesOf(cards: HomeCard[]): Omit<Context, "reload"> {
   return {
     light: (id) => cards.find((card) => card.found.id === id)?.name ?? id,

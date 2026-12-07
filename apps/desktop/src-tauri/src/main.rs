@@ -84,8 +84,7 @@ fn main() {
 
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.clone()))
                 .title("Govee Toolkit Studio")
-                // Wider than 1100 points, the desktop layout of Studio: Stage and Live open.
-                // A screen that is smaller gets a window that macOS fits to it.
+                // Wider than 1100 points, so that Stage and Live open. macOS fits it to a smaller screen.
                 .inner_size(1280.0, 820.0)
                 .center()
                 .min_inner_size(400.0, 480.0)

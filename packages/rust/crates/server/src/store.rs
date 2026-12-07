@@ -23,7 +23,6 @@ pub(crate) fn last_id<'a>(ids: impl Iterator<Item = &'a str>, prefix: &str) -> u
         .unwrap_or(0)
 }
 
-/// The refusal of a file that `found` names a version other than `expected`.
 pub(crate) fn version(found: &str, expected: &str, what: &str) -> Result<(), String> {
     if found == expected {
         return Ok(());
@@ -38,7 +37,7 @@ pub(crate) trait Checked:
 {
     fn checked(self) -> Result<Self, String>;
 
-    /// The file holds a secret, so only its owner can read it.
+    /// `true` for a file with a secret: only its owner can read it.
     fn private(&self) -> bool {
         false
     }
@@ -146,11 +145,9 @@ pub(crate) fn read<T: Checked>(path: &Path) -> io::Result<Option<T>> {
         .map_err(|e| storage::invalid(format!("{}: {e}", path.display())))
 }
 
-/// An entry of a [`Listed`] file: an object with an `id` and a `name`.
 pub(crate) trait Entry: Clone + Send + DeserializeOwned + 'static {
     /// A new entry takes the id `{PREFIX}{n}`.
     const PREFIX: &'static str;
-    /// The most entries of the file.
     const MAX: usize;
     /// The noun of the errors of a name and of an id: "a scene name".
     const NOUN: &'static str;
@@ -162,15 +159,14 @@ pub(crate) trait Entry: Clone + Send + DeserializeOwned + 'static {
     fn id(&self) -> &str;
     fn id_mut(&mut self) -> &mut String;
     fn name_mut(&mut self) -> &mut String;
-    /// The checks of one entry, after the name. `name` is trimmed.
+    /// Runs after the check of the name. `name` comes trimmed.
     fn check(&mut self, name: &str) -> Result<(), String>;
 }
 
-/// A file that holds a list of [`Entry`] and that `/api` edits one entry at
-/// a time, so that a client with an old list loses no entry.
+/// `/api` edits one entry at a time, so that a client with an old list loses
+/// no entry.
 pub(crate) trait Listed: Checked + Send + Sync + 'static {
     type Entry: Entry;
-    /// The area of the event that a change sends.
     const AREA: &'static str;
 
     fn entries(&mut self) -> &mut Vec<Self::Entry>;
@@ -179,7 +175,6 @@ pub(crate) trait Listed: Checked + Send + Sync + 'static {
     fn tidy(&mut self) {}
 }
 
-/// Trims each name and gives each entry with no id the next free id.
 pub(crate) fn valid<E: Entry>(list: Vec<E>) -> Result<Vec<E>, String> {
     if list.len() > E::MAX {
         return Err(format!("there are more than {} {}", E::MAX, E::PLURAL));
@@ -208,7 +203,6 @@ pub(crate) fn valid<E: Entry>(list: Vec<E>) -> Result<Vec<E>, String> {
     Ok(out)
 }
 
-/// [`valid`] for a list read from the file, where each entry has an id.
 pub(crate) fn read_list<E: Entry>(list: Vec<E>) -> Result<Vec<E>, String> {
     if list.iter().any(|entry| entry.id().is_empty()) {
         return Err(format!(
@@ -229,7 +223,6 @@ impl From<io::Error> for Refusal {
     }
 }
 
-/// 404 for an id that names no entry.
 pub(crate) fn slot<'a, E: Entry>(list: &'a mut [E], id: &str) -> Result<&'a mut E, Refusal> {
     list.iter_mut()
         .find(|entry| entry.id() == id)
@@ -242,7 +235,6 @@ pub(crate) fn slot<'a, E: Entry>(list: &'a mut [E], id: &str) -> Result<&'a mut 
 }
 
 impl<T: Listed> JsonStore<T> {
-    /// 400 for a list that [`valid`] refuses.
     pub(crate) fn edit(
         &self,
         edit: impl FnOnce(&mut Vec<T::Entry>) -> Result<(), Refusal>,
@@ -257,8 +249,6 @@ impl<T: Listed> JsonStore<T> {
     }
 }
 
-/// Runs `write` off the async workers and answers the content. A change
-/// sends the event of [`Listed::AREA`].
 pub(crate) async fn written<T: Listed>(
     store: Arc<JsonStore<T>>,
     write: impl FnOnce() -> Result<Option<Arc<T>>, Refusal> + Send + 'static,
@@ -282,7 +272,6 @@ pub(crate) async fn get<T: Listed>(State(store): State<Arc<JsonStore<T>>>) -> Re
     store.get().answer()
 }
 
-/// The entry takes a new id.
 pub(crate) async fn add<T: Listed>(
     State(store): State<Arc<JsonStore<T>>>,
     Json(mut entry): Json<T::Entry>,

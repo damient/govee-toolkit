@@ -10,7 +10,6 @@ use crate::setup::provisions;
 /// A light that `lan` reaches: its identity and its SKU, when known.
 pub(crate) type Known = (DeviceId, Option<String>);
 
-/// The lights of `config.yaml`, from the configuration of `main`.
 pub(crate) fn configured(sdk: &Sdk, main: &Govee) -> Vec<Known> {
     sdk.config(main)
         .map(|config| {
@@ -23,8 +22,6 @@ pub(crate) fn configured(sdk: &Sdk, main: &Govee) -> Vec<Known> {
         .unwrap_or_default()
 }
 
-/// Each light that a `ble` scan heard and that the setup can put on the
-/// network, with its device file.
 pub(crate) fn provisioned(
     catalog: &Catalog,
     heard: Vec<Discovered>,
@@ -35,8 +32,7 @@ pub(crate) fn provisioned(
     })
 }
 
-/// Whether `known` has the SKU `sku` and the identity that the `advertised`
-/// name ends with.
+/// Matches the SKU, and the identity that the `advertised` name ends with.
 pub(crate) fn known(known: &Known, sku: &str, advertised: Option<&str>) -> bool {
     let (id, known_sku) = known;
     known_sku
@@ -45,12 +41,8 @@ pub(crate) fn known(known: &Known, sku: &str, advertised: Option<&str>) -> bool 
         && advertised.is_some_and(|name| name_matches(name, id.as_str()))
 }
 
-/// The Wi-Fi MAC that the light `id` gives over `ble`, or `None` when it does
-/// not answer.
-///
-/// # Errors
-///
-/// When `govee` has no handle for `id`.
+/// `None` when the light does not answer. An `Err` when `govee` has no handle
+/// for `id`.
 pub(crate) async fn wifi_mac(
     govee: &Govee,
     id: &DeviceId,
@@ -59,8 +51,7 @@ pub(crate) async fn wifi_mac(
     Ok(handle.wifi_mac().await.ok())
 }
 
-/// Whether a `lan` identity ends with the Wi-Fi MAC. It does on some models
-/// only.
+/// A `lan` identity ends with the Wi-Fi MAC on some models only.
 pub(crate) fn ends_with(id: &str, mac: [u8; 6]) -> bool {
     let digits: Vec<u8> = id
         .bytes()
@@ -74,8 +65,7 @@ pub(crate) fn ends_with(id: &str, mac: [u8; 6]) -> bool {
     digits.len() >= wanted.len() && digits.ends_with(&wanted)
 }
 
-/// Whether the four hex digits that end an advertised name match the last two
-/// bytes of a `lan` identity. A `GV` name carries the last byte one higher.
+/// Also matches the last byte one higher, as a `GV` name carries it:
 /// `docs/protocol/ble.md` 1.3.
 pub(crate) fn name_matches(name: &str, id: &str) -> bool {
     let digits: String = name
@@ -108,7 +98,6 @@ mod tests {
     fn an_advertised_name_ends_with_the_lan_identity() {
         assert!(name_matches("Govee_H6022_646E", "1C:8B:C4:A2:C0:46:64:6E"));
         assert!(name_matches("GBK_H61A0_6BAF", "D4:AD:D4:AD:FC:7F:6B:AF"));
-        // A `GV` name carries the last byte one higher.
         assert!(name_matches("GVH600812E5", "34:B9:D4:13:68:61:12:E4"));
         assert!(!name_matches("GVH6008497B", "34:B9:D4:13:68:61:12:E4"));
         assert!(!name_matches("Govee", "34:B9:D4:13:68:61:12:E4"));

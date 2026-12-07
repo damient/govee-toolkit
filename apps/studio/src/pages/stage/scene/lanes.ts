@@ -1,6 +1,3 @@
-// The fixed lanes of the timeline: the ruler, and the level of the audio with
-// a mark at the start of each section of the music.
-
 import type { Editor } from "./edit.ts";
 import type { Scale } from "./clips.ts";
 import { clock } from "../../../core/time.ts";

@@ -1,5 +1,4 @@
-//! The changes to the scene that the player holds: the live edit of Stage,
-//! and a write of the scene file.
+//! The live edit and the file write of the scene that the player holds.
 
 use serde_json::Value;
 
@@ -27,10 +26,7 @@ impl Player {
         Ok(describe(&inner))
     }
 
-    /// A write of the file of scene `id` of `track` (`None` for a scene with
-    /// no track). When the player holds that scene, it renders the new one
-    /// from now. A scene that moved to another room keeps the old one until
-    /// the next load.
+    /// A held scene that moved to another room plays on until the next load.
     pub(crate) fn saved(&self, track: Option<&str>, id: &str, scene: &Scene) {
         let held = self
             .inner()
