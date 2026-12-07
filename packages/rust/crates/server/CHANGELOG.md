@@ -148,6 +148,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   transport that the caller gives.
 ### Changed
 
+- The README gives the install and what Studio does. The routes, the
+  files and the errors of the server move to `docs/server.md`.
 - A Stage scene file writes `master`, `bulbs` and `palettes` only when the
   scene gives them. A scene that leaves them out reads their defaults.
 - The settings of the server move from the `server` part of `studio.json`

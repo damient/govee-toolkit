@@ -1,4 +1,4 @@
-//! `GET /api/events`. The crate README describes each event.
+//! `GET /api/events`. `docs/server.md` describes each event.
 
 use std::convert::Infallible;
 use std::sync::Arc;

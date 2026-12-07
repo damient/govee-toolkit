@@ -1,27 +1,69 @@
-# govee-toolkit-server
+![Govee Toolkit](https://raw.githubusercontent.com/damient/govee-toolkit/main/docs/assets/banner.png)
 
-The local HTTP server of Studio, the app that controls the lights. The `govee-server` binary runs it on
-its own, and the desktop app in `apps/desktop` runs it in its process.
+# Govee Toolkit Server
+
+Studio in your browser. `govee-server` finds the lights on your network, puts
+them in rooms and sets them from your own computer. Open it on a phone or a
+tablet of the same Wi-Fi, too. It is the server that the desktop app of Studio
+runs inside, for Linux, for a Raspberry Pi, or for any machine that stays on.
+
+[![status](https://img.shields.io/badge/status-stable-green)](https://github.com/damient/govee-toolkit/blob/main/docs/features.md)
+[![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/damient/govee-toolkit/blob/main/LICENSE)
+[![ci](https://github.com/damient/govee-toolkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damient/govee-toolkit/actions/workflows/ci.yml?query=branch%3Amain)
+
+[![govee-toolkit on crates.io](https://img.shields.io/crates/v/govee-toolkit?logo=rust&logoColor=white&label=govee-toolkit)](https://crates.io/crates/govee-toolkit)
+[![govee-toolkit-cli on crates.io](https://img.shields.io/crates/v/govee-toolkit-cli?logo=rust&logoColor=white&label=govee-toolkit-cli)](https://crates.io/crates/govee-toolkit-cli)
+[![govee-toolkit-dmx on crates.io](https://img.shields.io/crates/v/govee-toolkit-dmx?logo=rust&logoColor=white&label=govee-toolkit-dmx)](https://crates.io/crates/govee-toolkit-dmx)
+[![govee-toolkit-server on crates.io](https://img.shields.io/crates/v/govee-toolkit-server?logo=rust&logoColor=white&label=govee-toolkit-server)](https://crates.io/crates/govee-toolkit-server)
+[![govee-toolkit on PyPI](https://img.shields.io/pypi/v/govee-toolkit?logo=python&logoColor=white&label=govee-toolkit)](https://pypi.org/project/govee-toolkit/)
+[![govee-toolkit on npm](https://img.shields.io/npm/v/govee-toolkit?logo=npm&logoColor=white&label=govee-toolkit)](https://www.npmjs.com/package/govee-toolkit)
+
+## What it does
+
+- Switch your lights on and off, pick a color, set the brightness: one light,
+  a room or the whole home.
+- Play the scenes built into each light, let it move with the music, or paint
+  it LED by LED.
+- Keep your scenes, music tracks and saved colors in one library.
+- Fire scenes and actions from a grid of pads, for a party or a show.
+- Build light shows on a timeline, in time with the music, and watch the room
+  light up in 3D.
+- Put a new light on your Wi-Fi over Bluetooth.
+
+Studio drives the lights over your Wi-Fi (`lan`), from your own machine.
+
+<br>
+
+<p align="center">
+  <a href="https://gvetk.com/studio/"><img alt="Studio" src="https://img.shields.io/badge/Studio-0b7285?style=for-the-badge"></a>
+  <a href="https://gvetk.com/docs/start/"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-3b444b?style=for-the-badge"></a>
+  <a href="https://gvetk.com/devices/"><img alt="Devices" src="https://img.shields.io/badge/Devices-3b444b?style=for-the-badge"></a>
+  <a href="https://github.com/damient/govee-toolkit/blob/main/docs/server.md"><img alt="Server reference" src="https://img.shields.io/badge/Server%20reference-3b444b?style=for-the-badge"></a>
+</p>
 
 ## Install
+
+On Windows and macOS, the desktop app is the simple way: download it from
+[gvetk.com/studio](https://gvetk.com/studio/). On any platform, install the
+server with cargo:
 
 ```sh
 cargo install govee-toolkit-server
 govee-server
 ```
 
-Open <http://127.0.0.1:4080>. The binary carries the web UI. On Linux the
-`ble` mode needs `libdbus-1-dev` to build.
+Then open <http://127.0.0.1:4080>. On Linux, the `ble` mode needs
+`libdbus-1-dev` to build.
+
+To use Studio on a phone or a tablet, open the Mobile page of Studio on this
+computer and switch sharing on. Studio then shows a code to scan.
 
 ## Linux
 
-The desktop app targets Windows and macOS. On Linux, `govee-server` serves
-Studio to a browser on this machine, or to a phone or a tablet on the
-network.
-
-[`systemd/govee-server.service`](systemd/govee-server.service) runs the
-server as a systemd user service, so it starts at boot and restarts after a
-failure:
+On Linux, `govee-server` serves Studio to a browser on this machine, or to a
+phone or a tablet on the network.
+[`systemd/govee-server.service`](https://github.com/damient/govee-toolkit/blob/main/packages/rust/crates/server/systemd/govee-server.service)
+starts the server at boot and restarts it after a failure:
 
 ```sh
 cargo install govee-toolkit-server
@@ -30,215 +72,38 @@ systemctl --user enable --now govee-server
 sudo loginctl enable-linger "$USER"
 ```
 
-`enable-linger` starts the service at boot, before a login. Read the output
-with `journalctl --user -u govee-server`.
+Read the output with `journalctl --user -u govee-server`.
 
-On a machine with no screen, such as a Raspberry Pi, no browser on that
-machine can switch sharing on. In the file, put a `#` before the first
-`ExecStart` line and remove the `#` before the second. The second line
-opens the server to the network with `--listen 0.0.0.0:4080`. Then
-open `http://<address of the machine>:4080` on a phone or a computer of the
-network. The API has no authentication: any device on the network can
-control the lights.
+On a machine with no screen, such as a Raspberry Pi, switch sharing on in the
+file: put a `#` before the first `ExecStart` line, and remove the `#` before
+the second. Then open `http://<address of the machine>:4080` on a phone or a
+computer of the network.
 
-## Run from the repository
+**The server has no password.** When sharing is on, any device on your
+network can control the lights.
 
-`build.rs` compiles `apps/studio/dist` into the binary. Build the UI
-first, or the binary serves the API alone:
+## Contributing
 
-```sh
-npm --prefix apps/studio install
-npm --prefix apps/studio run build
-cargo run -p govee-toolkit-server
-```
+The protocol is implemented once, in Rust. The server holds no protocol logic:
+it calls the same core as the CLI and the bindings.
+[`docs/server.md`](https://github.com/damient/govee-toolkit/blob/main/docs/server.md)
+gives the routes of the API, the files that the server keeps and how to run it
+from the repository.
+[`docs/stage.md`](https://github.com/damient/govee-toolkit/blob/main/docs/stage.md)
+describes the scenes and the effects of Stage.
 
-`--web <directory>` serves the UI from a directory and not from the binary.
-`npm --prefix apps/studio run serve` uses it on `dist/`, so a rebuild of
-the UI shows on a reload.
+Confirming whether your model works needs no code:
+[`devices/README.md`](https://github.com/damient/govee-toolkit/blob/main/devices/README.md) walks through it.
 
-`--listen` sets the address. The default is `127.0.0.1:4080`, the loopback
-alone. The API has no authentication, so a device that reaches the server
-can control the lights. Two ways open Studio to a phone or a tablet:
+## Legal notice
 
-- The Mobile page of Studio, or `POST /api/share`, adds a listener on the
-  network address of this machine, on the same port when it is free.
-  Sharing is off by default, and only a client on this machine can switch
-  it. The server keeps the switch and shares again at its next start. When
-  the network is not up yet, as at boot, it tries again every 5 s. When
-  sharing stops, the server refuses the network again.
-- `--listen 0.0.0.0:4080` opens the server to the network for as long as it
-  runs.
+The "Govee" trademark is used descriptively only, to identify compatible
+devices. This project is not affiliated with, sponsored by, or endorsed by
+Govee.
 
-### Render a scene offline
+## License
 
-The example `stage-render` renders a scene of Stage to raw frames, with no
-socket and no audio. Use it to test effect scripts against a reference.
+[MIT](https://github.com/damient/govee-toolkit/blob/main/LICENSE)
 
-```sh
-cargo run -p govee-toolkit-server --no-default-features --features lan \
-  --example stage-render -- --scene scene.json --music music.json \
-  --pixels pixels.json --effects <folder> --from 30 --to 40 --fps 30 > frames.rgb
-```
-
-`--pixels` takes the answer of `GET /api/stages/{room}/pixels`. Each frame
-is 3 bytes per pixel, in the order of that list. The faults of the layers go
-to stderr as one JSON record.
-
-## Files
-
-The server keeps its files in the configuration folder of the system, which
-[`docs/modes.md`](../../../../docs/modes.md#where-the-files-are) gives.
-
-- `studio.json`: the preferences of the interface, in a `studio` part
-  with a `version` and `settings`: the theme, the language, the `advanced`
-  switch and the favorite colors. Each write goes to a temporary file, then
-  a rename replaces the file. A file that does not parse stops the start.
-- `server.json`: the settings of the server, with a `version` and
-  `settings`: the share switch, `work_folder` and `wifi`, the network that
-  the server puts a light on. Only a client on this machine can change
-  them. With a network saved, the server writes the file with the
-  permissions `0600`. At start, the server moves the `server` part of a
-  `studio.json` from server 0.3.0 or earlier to `server.json`, unless
-  `server.json` exists. A file that does not parse stops the start.
-- `rooms.json`: the rooms of the lights, with its own `version`. A room
-  has an `id`, a `name` and the IDs of its `devices`. A room can be empty,
-  and a device can be in more than one room. A file that does not parse
-  stops the start.
-- `presets.json`: the presets of Studio, with its own `version`. A preset
-  has an `id`, a `name`, the `sku` that it was saved on, one of `color`,
-  `kelvin` and `cells`, and an optional `brightness` in percent. A file that
-  does not parse stops the start.
-- `basic-scenes.json`: the basic scenes of Studio, with its own `version`.
-  A basic scene has an `id`, a `name`, an optional `room`, an optional
-  `track` with `repeat`, `favorite`, and the state of each light. A file that does not
-  parse stops the start.
-- `live.json`: the grids of Live, with its own `version`. A grid has an
-  `id`, a `name`, a size in `columns` and `rows`, and its `pads`. A file
-  that does not parse stops the start.
-- `stages.json`: the 3D layout of each room, with its own `version`, as
-  [`docs/stage.md`](../../../../docs/stage.md) gives it. A file that does
-  not parse stops the start.
-- `config.yaml`: the configuration of the SDK, which `GOVEE_CONFIG` can
-  name. The server reads it, and writes its device entries on
-  `PUT /api/devices`, a reset and an import.
-- `credentials.env`: the API key, written on an import with the
-  permissions `0600`.
-
-A backup from `GET /api/backup` holds all of them except `basic-scenes.json`
-and `live.json`. It holds the API key when one is set. Keep the file private.
-
-The tracks, the scenes and the effect modules of Stage are in the work
-folder, `Govee Studio` in the documents folder by default. The setting
-`work_folder` changes it. A backup does not carry the work folder. A
-deletion there moves the item to the trash of the system.
-
-## Compatibility
-
-`studio.json`, `server.json` and a backup carry two versions:
-
-- `studio.version`: the Studio release that gave the Studio settings their
-  shape, such as `0.1.0`.
-- `server.version`, or `version` in `server.json`: the `govee-server` that
-  wrote the file.
-
-An import accepts a Studio version that this table holds, and `src/compat.rs`
-holds the same table. A file from a newer Studio or a newer server gets an
-answer that says to update `govee-server`. A Studio release that changes the
-shape of the settings adds a row.
-
-| Studio settings | Read by `govee-server` |
-| --------------- | ---------------------- |
-| 0.1.0           | 0.1.0 and later        |
-
-## Routes
-
-| Route | Answer |
-| ----- | ------ |
-| `GET /api/devices` | `{ "devices": [{ "id", "sku", "name", "family", "length_m" }] }`: the devices of `config.yaml` that enable `lan`, at once, with no scan. An entry that enables `ble` or `cloud` alone, which the CLI can write, stays out. `sku` and `family` are `null` when the entry gives no SKU. `length_m` is `geometry.length_m` of the device file, the length of a strip in metres, or `null`. An error answers as [Errors](#errors) says |
-| `GET /api/scan` | `{ "devices": [...] }`: the devices that answer a `lan` scan, in the record of `govee list --json`. Each record adds `family`, `name` (from `config.yaml`) and `configured` (`config.yaml` has an entry). The call takes one scan window, 2 s by default. An error answers as [Errors](#errors) says |
-| `GET /api/scan/ble` | `{ "devices": [{ "endpoint", "sku", "name", "family", "category", "advertised", "identify" }] }`: the lights that a `ble` scan hears, that the setup can put on Wi-Fi, and that are neither in `config.yaml` nor on `lan`. The server reads the Wi-Fi MAC of each light over `ble`. It drops a light whose MAC the address table of the host gives to the IP of a `lan` device, or that ends a `lan` identity. `endpoint` is the handle of the platform for the light, `category` the category of Govee's LAN list or `null`, `advertised` the name that the light advertises, `identify` whether the device file gives power and color over `ble`. An error answers as [Errors](#errors) says |
-| `GET /api/scan/ble/added` | `{ "devices": [{ "id", "endpoint", "identify" }] }`: the lights of `config.yaml` that a `ble` scan hears and that the setup can put on Wi-Fi, to give them a new network. A light matches by its endpoint, by its advertised name and SKU, or by its Wi-Fi MAC. `identify` says whether `POST /api/ble/{endpoint}/identify` can light it. An error answers as [Errors](#errors) says |
-| `GET /api/scan/lan/{id}` | `{ "reachable" }`: `true` when the light answers a `lan` scan, `false` after 60 s. The server scans every 2 s |
-| `POST /api/provision/{endpoint}` | `{ "network", "password", "save", "search" }`, each key optional. Puts the light on the network of the body, or on the saved one: with neither, 409 and `"code": "wifi_missing"`. `save` keeps the network of the body. The server waits for the join report and turns LAN Control on where the device file declares them, then looks for the light on `lan` for 60 s, unless `search` is `false`: the device whose IP has the Wi-Fi MAC in the address table of the host, else an identity that ends with that MAC, else an identity of the same SKU that did not answer `lan` before the setup. The answer is `{ "id", "joined", "lan_control", "reachable" }`: `id` the `lan` identity or `null`, `joined` `yes`, `no` or `unknown`, `lan_control` `on` or `manual`, `reachable` when `lan` found the light. A second request during a setup gets 409 and `"code": "busy"`. Another error answers as [Errors](#errors) says |
-| `POST /api/ble/{endpoint}/identify` | runs the walk of `govee identify` over `ble` on a light of `GET /api/scan/ble`: off, the color, then off. The answer comes at the end of the walk, `{}`. During a setup, 409. A light that refused a step gives 503. Another error answers as [Errors](#errors) says |
-| `PUT /api/devices` | `{ "keep": [{ "id", "sku", "name" }], "remove": ["id"] }`, written to `config.yaml` in one go. An entry with no `sku` gets the one of the request, and a new entry also gets `modes: [lan]`. A blank `name` removes the name. A name is 64 characters at most, or 400. A removed device leaves its rooms. A request that changes no entry writes nothing. The SDK takes the new entries and keeps the devices that it knows. The other keys stay, without their comments |
-| `POST /api/devices/{id}/identify` | the walk of `govee identify` over `lan` for one device: off, green, then off. The answer comes when the walk ends: `{}`, or 503 and `{ "error" }` when the device does not answer |
-| `GET /api/devices/{id}/scenes` | `{ "scenes": [{ "name", "category", "code", "tones" }] }`: the scenes of the library of the model that the device plays over `lan` (`Supported::plays`), in the order of the library. `POST /api/apply` takes `code` as `scene`, as a string. `tones` is the list of the color choices of the scene (`scene_tones`), each `{ "hue", "colors" }` with up to 5 `"#rrggbb"`. The first one keeps the colors of the library. `tones` is left out for a scene that has no color choice. The server reads the cache of `govee scenes fetch`. Without a cache, the request waits for the fetch. A cache older than 7 days answers at once, and a fetch runs in the background. A fetch that fails keeps the cache: the list is empty only when no library was ever fetched |
-| `GET /api/devices/{id}/scenes/{code}/icon` | the icon of the scene `code` of the model, as a PNG, JPEG or WebP image: the dark icon of the library, or the normal one when the scene has no dark icon. The server reads the cache of `scenes::fetch_icon`, and fetches an icon that the cache does not hold. The answer carries `Cache-Control: max-age=604800`. A scene with no icon, and an icon that cannot load, get 404 |
-| `GET /api/devices/{id}/status` | `{ "id", "on", "brightness", "color", "color_temp_kelvin", "raw", "brightness_range", "features", "drawing", "scene", "hue" }`: the record of `govee status --json`, asked over `lan`. `brightness_range` is `[min, max]` from the device file for the mode that answered, or `null`. `features` is `{ "color", "color_temp", "segments", "gradient", "draw", "scene", "music" }` for that mode: `color` when it has an entry `role: color`, `color_temp` the bounds in kelvin of its entry `role: color_temp` or `null`, `segments` the zone count of its entry `role: segment_color_masked` or `null`, `gradient` when it also has an entry `role: segment_gradient`, `draw` `{ "cells", "grid" }` for an entry `role: draw` with a `count:` on its cells or `null`. `cells` is the LED count, and `grid` is `[columns, rows]` from `Supported::grid`: `measurements.segment_grid` of the device file when it holds that many cells, or `null` for a strip. `scene` when it has an entry `role: scene` or `role: scene_builtin`. `music` is `null` without an entry `role: music`, else `{ "effects", "sensitivity", "color" }`: `sensitivity` the bounds of that entry or `null`, `color` when it takes a color. Each effect is `{ "code", "effect", "names", "controls" }`, in the order of the table of `devices/music/tables.yaml` for the model. `controls` is `{ "kind": "frame", "color", "soft" }` for an effect of the single frame (`soft` the labels of the choice, or `null`), or `{ "kind": "transfer", "colors": { "range", "default" }, "params" }` for an effect that needs the chunked transfer. Each param is `{ "control", "kind", "names", "options", "min", "max", "default" }`, with the bounds worked out for the LED count of the entry `role: draw`. An effect that needs the transfer is listed only on a mode with an entry `role: music_transfer` and that LED count. `drawing` is the last `draw` that this server sent to the device, one `"#rrggbb"` per LED, or `null`. `scene` is the last `scene` that this server sent to the device, as the request gave it, or `null`. `hue` is the `hue` of that request, 0 when it had none, and `null` with no `scene`. A `draw` sets `scene` back to `null`, and a `scene` sets `drawing` back to `null`. A `color`, a `color_temp`, a `segment` or a `music` that the device takes sets both back to `null`. The server keeps them in memory, and another controller can change the light without the server knowing. The first call for a device that the SDK does not know scans until the device answers. The record adds `"online": true`. A device that does not answer gets 200 and `{ "online": false, "reason", "code" }`: `code` is the one of [Errors](#errors). Another error answers as [Errors](#errors) says |
-| `POST /api/apply` | `{ "ids": ["id"], "power", "brightness", "color", "color_temp", "segment", "gradient", "scene", "hue", "draw", "music" }`: each key but `ids` is optional, and one at least must be there. `power` is `true` or `false`, `brightness` a level in the bounds of `brightness_range`, `color` `"#rrggbb"` over the whole device, `color_temp` a white temperature in kelvin in the bounds of `features.color_temp`, `segment` `{ "zones": [0, 1], "color": "#rrggbb" }` over the zero-based zones of the list (the other zones keep their color), or `{ "colors": ["#rrggbb"] }` with one color for each of the `features.segments` zones, `gradient` `true` or `false`, `scene` a name or a code (as text) of the scene library that `govee scenes fetch <SKU>` caches for each model, `hue` with `scene` the `hue` of one of its `tones` (a `hue` with no `scene` gets 400), `draw` one `"#rrggbb"` per LED of `features.draw`, sent after the other changes. `music` is `{ "effect", "sensitivity", "color", "soft", "colors", "params" }` with a `code` of `features.music.effects` as `effect`, and the other keys optional: `color` `"#rrggbb"` and `soft` for an effect of the single frame, `colors` a list of `"#rrggbb"` and `params` an object of `control` to value (a color packed as `0xRRGGBB`) for an effect that needs the transfer. A control that is left out takes its default. The device keeps the drawing after the request. Every change goes over `lan`. A `segment` carries `gradient`, and a `segment` with no `gradient` sets it off. Power on goes first and power off last. A device that fails takes no later step. The answer is `{ "devices": [{ "id", "ok", "error" }] }` in the order of `ids`, with the first error of each device. When a device fails, the others go ahead. `error` is `{ "code", "message" }` or `null`. An empty `ids`, an empty `zones` or `colors`, an empty `draw` and a request with no change get 400 |
-| `GET /api/events` | server-sent events. Each `data:` line is one JSON object with `"v": 1`, `kind` and `client`, the `X-Studio-Client` header of the request that caused it, or `null`. `applied` comes after `POST /api/apply`: `ids`, the lights that took the change, and the keys of the request. It adds `drawing`, `scene` and `hue` when the change replaces what the light shows: the colors of a `draw` or the `scene` and the `hue` of the request, and `null` for the others, or both `null` for a solid change. `changed` comes after a write that changes a file, once for each `what`: `devices`, `rooms`, `presets`, `basic-scenes`, `live`, `stages`, `wifi` or `library` (the work folder, or the setting `work_folder`). `player` comes after each change of state of the player: the record of `GET /api/player`. A reset sends one for each part that it clears, and a backup import or a restore sends `all`. A write that changes nothing sends no event. `status` comes after a `GET /api/devices/{id}/status` with the `X-Studio-Share` header, for a device that answers: the record of the route, with `id`. A reader that falls 64 events behind gets `changed` with `all`. The server sends the state that a request asked for: a `lan` device does not confirm a change |
-| `GET /api/rooms` | `{ "rooms": [{ "id", "name", "devices" }] }`, in the order of `rooms.json` |
-| `PUT /api/rooms` | `{ "rooms": [{ "id", "name", "devices" }] }` replaces every room, and answers as `GET`. A room with no `id` gets `room-<n>`. A device ID is kept in upper case, as the SDK gives it. A blank name, a name longer than 64 characters, a name or an `id` that two rooms share, and a device that a room lists twice get 400 and change nothing |
-| `GET /api/presets` | `{ "presets": [{ "id", "name", "sku", "color", "kelvin", "cells", "brightness" }] }`, in the order of `presets.json`. A preset holds one of `color` (`"#rrggbb"`), `kelvin` (1000 to 12000) and `cells` (1 to 1024 `"#rrggbb"`, one per zone or LED). `brightness` is a percent, or is missing |
-| `POST /api/presets` | one preset with no `id`, which the server adds to the end of its list. The preset gets `preset-<n>`, and the answer is the one of `GET`. A blank name, a name longer than 64 characters, a `sku` that is not a model name, a preset with no look or more than one, and a 257th preset get 400 and change nothing |
-| `PUT /api/presets/{id}` | one preset, which replaces the preset `id` in its place and keeps its `id`. The answer is the one of `GET`. An unknown `id` gets 404, and a preset that `POST` refuses gets 400 |
-| `DELETE /api/presets/{id}` | deletes the preset `id`, and answers as `GET`. An unknown `id` gets 404 |
-| `GET /api/basic-scenes` | `{ "scenes": [{ "id", "name", "room", "track", "repeat", "favorite", "lights" }], "active" }`, in the order of `basic-scenes.json`. `active` is the ID of the scene that a client played last, or `null`. `room` is the room that Home showed, or missing for every light. `track` is a track ID, or missing. `repeat` starts the track again at its end. Home shows a scene with `favorite`. Each light is `{ "device", "on", "brightness", "color", "kelvin", "drawing" }`: a light with no `on` did not answer at the save. Studio applies a scene: the server keeps the list |
-| `POST /api/basic-scenes` | one scene with no `id`, which the server adds to the end of its list. The scene gets `scene-<n>`, and the answer is the one of `GET`. A blank name, a name longer than 64 characters, no light or more than 512, a light twice, a `brightness` above 100, a `kelvin` outside 1000 to 12000, a `drawing` of no cell or more than 1024, `repeat` with no `track`, and a 257th scene get 400 and change nothing |
-| `PUT /api/basic-scenes/active` | `{ "id" }` marks the scene `id` as active, and `{ "id": null }` clears the mark. The answer is the one of `GET`. An unknown `id` gets 404. A delete of the active scene clears the mark |
-| `PUT /api/basic-scenes/{id}` | one scene, which replaces the scene `id` in its place and keeps its `id`. The answer is the one of `GET`. An unknown `id` gets 404, and a scene that `POST` refuses gets 400 |
-| `DELETE /api/basic-scenes/{id}` | deletes the scene `id`, and answers as `GET`. An unknown `id` gets 404 |
-| `GET /api/live` | `{ "grids": [{ "id", "name", "columns", "rows", "pads" }] }`, in the order of `live.json`. Each pad is `{ "at", "kind", "scene", "track", "action" }`. `at` is the cell, row by row from the top left. `kind` is `basic` (`scene` is a basic scene ID), `stage` (`scene` is a Stage scene ID, and `track` its track, or missing for a scene with no track), `track` (`track` plays alone) or `action` (`action` is `on` or `off` for every light, or `pause` or `stop` for the player). The server does not check that the scene or the track exists. Studio plays a pad: the server keeps the grids |
-| `POST /api/live/grids` | one grid with no `id`, which the server adds to the end of its list. The grid gets `grid-<n>`, and the answer is the one of `GET`. A blank name, a name longer than 64 characters, `columns` or `rows` outside 1 to 8, a pad outside the grid, two pads in one cell, a pad with the wrong keys for its `kind`, and a 65th grid get 400 and change nothing |
-| `PUT /api/live/grids/{id}` | one grid, which replaces the grid `id` in its place and keeps its `id`. The answer is the one of `GET`. An unknown `id` gets 404, and a grid that `POST` refuses gets 400 |
-| `DELETE /api/live/grids/{id}` | deletes the grid `id`, and answers as `GET`. An unknown `id` gets 404 |
-| `GET /api/share` | `{ "fixed", "shared", "url", "control", "local" }`: `fixed` when `--listen` opens the network already, `url` while sharing is on, `control` when the caller can switch sharing, `local` when the caller is on this machine |
-| `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `server.json`, and answers as `GET`. A client from the network gets 403, a server started with a network `--listen` 409 |
-| `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "server" }`: `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), and the operating system (`macos`, `windows`, `linux`). A client can read it only |
-| `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in `server.json` and creates the folder at the first write. A client from the network that sends it gets 403 |
-| `POST /api/welcomed` | `{ "welcomed": true }`. Studio sends it when it is past its welcome. The desktop app waits for it before it shows the menu bar icon. The server keeps it until it stops |
-| `GET /api/stages/{room}/pixels` | `{ "pixels": [{ "pos", "u", "h", "angle", "ring", "col", "kind", "light", "seed" }] }`: the pixels of the room as the engine renders them, in the order of a preview frame. A light of the room with no placement has none. The SKU of each light comes from `config.yaml`. A room that is not there, or that has no layout, gets 404 |
-| `GET /api/stages` | `{ "stages": [{ "room", "size", "objects", "lights" }] }`: the layouts of `stages.json`, as `docs/stage.md` gives them |
-| `PUT /api/stages/{room}` | one layout `{ "size", "objects", "lights" }`, which replaces the layout of the room, and the answer of `GET`. A `room` key must match the path. A room that `rooms.json` does not hold gets 404. A light with no `position` and no `path`, a path of fewer than 2 joints, a device placed twice, an object id that two objects share and a size that is not above 0 get 400 and change nothing. A room that leaves `rooms.json` takes its layout with it |
-| `DELETE /api/stages/{room}` | removes the layout of the room, and answers as `GET`. A room with no layout gets 404 |
-| `GET /api/library` | `{ "folder", "tracks", "scenes", "effects" }`. `tracks` is `[{ "id", "title", "audio", "duration", "scenes": [{ "id", "name", "room", "mode", "error" }], "error" }]`, `scenes` the scenes with no track, `[{ "id", "name", "room", "mode", "duration", "error" }]`. `mode` is `stream` or `cues`, and `effects` is `[{ "id", "manifest", "error" }]`, sorted by id. An item that does not read gives `null` values and `error`. A server that keeps no files gets 404, and so do the other routes of the library |
-| `POST /api/library/tracks` | multipart: `audio` (a file `.mp3`, `.wav`, `.flac`, `.ogg` or `.m4a`), an optional `music` (`music.json`), an optional `title` (the name of the audio file by default) and any count of `scene` files. Without `music`, the server reads the duration from the audio, and the track plays alone: a Stage scene of it gets 409. The answer is 201 and `{ "track" }`, the record of `GET /api/library`. A missing `audio`, a format that the player does not read, a `music.json` without its required keys and a scene that the check refuses get 400 and leave nothing. 1 GiB at most |
-| `GET /api/library/tracks/{track}/audio` | the audio file. It answers range requests |
-| `GET /api/library/tracks/{track}/music` | `music.json`. A track with no music data gets 409 |
-| `DELETE /api/library/tracks/{track}` | moves the folder of the track to the trash of the system, and answers `{ "deleted" }` |
-| `GET /api/library/tracks/{track}/scenes/{scene}` | the scene |
-| `PUT /api/library/tracks/{track}/scenes/{scene}` | a scene, which replaces the scene after a check, and the scene back. A scene that is not there gets 404, a scene that the check refuses 400, and a scene with another `mode` than the file 409. The check of a `cues` scene also refuses a light of `only` that is not in the room, a value that a light of the cue does not take on `lan` (from its device file, as `POST /api/apply` reads it), and an `at` after the end of the track. When the player holds that scene, it renders the new one from now |
-| `POST /api/library/tracks/{track}/scenes` | a scene, or `{ "name", "room", "mode" }` for an empty scene (`mode` is `stream` or `cues`, `stream` when left out), or `{ "from": "<scene id>", "name" }` for a copy (`name` optional). The answer is 201 and `{ "id", "scene" }`. The id comes from the name |
-| `DELETE /api/library/tracks/{track}/scenes/{scene}` | moves the scene to the trash, and answers `{ "deleted" }` |
-| `GET`, `PUT`, `DELETE /api/library/scenes/{scene}`, `POST /api/library/scenes` | the same routes for a scene with no track, in `scenes/` of the work folder. Such a scene must give `duration`, in seconds, and a new one is `{ "name", "room", "duration", "mode" }`. A scene of a track must give no `duration`. Either fault gets 400 |
-| `POST /api/library/effects` | the text of the `.luau` script. The module id is the `id` of its manifest. The answer is 201 and `{ "id", "manifest" }`. A script that does not compile, fails when it runs, or returns no valid manifest gets 400. A module id that exists gets 409, and `?replace=true` replaces the module. 64 MiB at most |
-| `GET /api/library/effects/{module}` | the `.luau` script, as an attachment |
-| `DELETE /api/library/effects/{module}` | moves the module to the trash, and answers `{ "deleted" }` |
-| `GET /api/player` | `{ "state", "t", "duration", "track", "scene", "room", "repeat", "output", "faults", "under" }`: `under` is the track that plays alone under a scene with no track, or `null`. `state` is `empty` (nothing loaded), `stopped`, `playing` or `paused`, `t` the position of the audio in seconds, `output` `{ "lights", "audio" }`, `faults` `[{ "light", "effect", "error" }]` |
-| `POST /api/player/load` | `{ "track", "scene" }`: decodes the audio, builds the pixels of the room, creates the effects, opens no output, and answers as `GET`. An unknown track or scene gets 404, a room with no layout 409, and audio that does not decode 400. A layer whose effect fails shows in `faults` and renders nothing. Without `scene`, the track plays alone: the session decodes the audio, opens no light, sends frames of no pixel, and `scene` and `room` are `null`. `PUT /api/player/scene` then gets 400. `"repeat": true` starts the track again at its end, until a stop or another load. It takes a track alone: with `scene`, 400. Without `track`, `scene` is a scene with no track: the session plays no audio, its clock runs for the `duration` of the scene, and `track` is `null`. A body with neither gets 400. `"mix": true` keeps a track that plays alone. A scene with no track goes over a track alone that plays or is paused, and a track alone goes under a scene with no track. The track goes on under the scene, and `under` names it. Play, pause and stop act on both, and seek on the scene. At the end of the scene, the track becomes what the player holds. With any other pair, `mix` changes nothing |
-| `POST /api/player/lift` | stops the scene and keeps the track under it, as it was: the player then holds the track alone. With no track under the scene, the same as `stop` |
-| `POST /api/player/play`, `/pause`, `/stop` | starts, holds, or stops and closes the streams. The answer is the one of `GET`. With nothing loaded, 409. With `output.lights`, `play` powers each light of the room over `lan`, sets the `brightness` of the scene, opens one stream per light with segments (the zones and `rate_hz` of the scene, capped by the clean rate of the device file, and `gradient`. Without `zones`, the count that `docs/stage.md` gives), paints black, and holds black 1 s before the audio starts. A bulb takes a color `bulbs.lead` of the scene (0.25 s by default) before each beat, one each 0.45 s at most. `stop` paints black, closes the streams and puts each bulb back as it was. A light that fails shows in `faults`, and the others go ahead. The audio plays on this computer. Its position, less the output delay that the system reports, is the clock, and a frame renders the music at that position minus `offset_ms`. A `cues` scene opens no stream: `play` reads the state of each light of the room, placed in the layout or not, sends it its state at `t`, and holds 1 s before the audio starts. Each frame then sends each cue that the clock passed, `lights.<id>.lead` early, one command per light, in the order of `at`. The preview paints the state at `t` on the placed lights, grey for a scene of the device or a look that no cue set. `stop` puts each light back as it was, with a native color for a light that showed a scene of the device or a drawing |
-| `POST /api/player/seek` | `{ "t" }`, in seconds, from 0 to the duration, or 400. The engine renders the 1.5 s before `t` first, so that a frame held in a pause shows the colors of the scene. With the lights on, a `cues` scene sends each light its state at `t`, with no replay of the cues before it |
-| `PUT /api/player/scene` | a scene of the room that is loaded, to render from now. It writes nothing. A scene of another room, of another `mode`, or that the check refuses, gets 400. With the lights on, a `cues` scene sends each light whose state at the time changes |
-| `PUT /api/player/output` | `{ "lights", "audio" }`, each optional. Both are on at start |
-| `GET /api/player/ws` | a WebSocket: the state as a JSON text message at the start and at each change, and a binary message per preview frame, 30 a second at most: `GSF1`, `t` (f64), the pixel count (u32), then 3 bytes per pixel, little endian. A message from the client is ignored |
-| `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
-| `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
-| `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. A client from the network gets 403 |
-| `GET /api/backup` | one JSON file to download: `{ "format": "govee-toolkit-backup", "server", "studio", "config", "credentials", "rooms", "presets", "stages" }`. `server` is the content of `server.json` and `studio` the `studio` part of `studio.json`, each with its `version` (see [Compatibility](#compatibility)). The answer names no file: Studio names it `govee-toolkit-studio-<date>-<time>.json`. `config` is the text of `config.yaml` or `null`, `credentials` holds `GOVEE_API_KEY` or is `null`, `rooms` is the content of `rooms.json`, `presets` the content of `presets.json`, `stages` the content of `stages.json`. A client from the network gets 403 |
-| `POST /api/backup` | that file. The server checks all of it, keeps a `.import.bak` copy of each file, replaces the files and gives them to the SDK. A file that is not valid gets 400 and changes nothing. A client from the network gets 403 |
-| `GET /api/backup/restore` | `{ "restorable": bool }`: `true` while a `.import.bak` copy exists, so that `POST` can undo the last import. A client from the network gets 403 |
-| `POST /api/backup/restore` | puts back the files from the `.import.bak` copies of the last import, then deletes the copies. With no copy, 409. A client from the network gets 403 |
-| `POST /api/reset` | `{ "prefs": true, "devices": true, "presets": true, "wifi": true }`, one key or more. `prefs` puts the settings of `GET /api/settings` back to the defaults. `devices` removes the `devices:` key of `config.yaml` and every room, and gives the change to the SDK. `presets` removes every preset. `devices` also removes every layout of `stages.json`. `wifi` deletes the saved network. The other keys stay, without their comments. The API key and the sharing switch stay. With no key, 400. A client from the network gets 403 |
-| any other path | a file of the web UI: the copy in the binary, or the directory that `--web` names. A file of the binary carries an `ETag` and `Cache-Control: no-cache`, and a request with a matching `If-None-Match` gets 304 |
-
-## Errors
-
-A route that fails on the SDK answers `{ "error", "code" }`. `code` is the
-stable code of the SDK error, and the HTTP status follows it:
-
-| `code` | Status |
-| ------ | ------ |
-| `no_mode_available`, `mode_unavailable`, `unreachable`, `unknown_device`: the device does not answer now | 503 |
-| `shut_down`, `stream_closed` | 503 |
-| `no_such_target` | 404 |
-| `target_not_understood`, `ambiguous_target` | 400 |
-| `out_of_range`, and the other codes of the `codec` category: the command cannot be built | 422 |
-| `rate_limited` | 429 |
-| `api`, `provision_refused`: the device or the API answered with a refusal | 502 |
-| `config`, `env`, `local_devices`: a file cannot be read | 500 |
-| the other codes of the `config` category: the configuration does not allow the request | 409 |
-| any other code | 500 |
-
-Not affiliated with Govee.
+<!-- Absolute: this file is the package description on the registry, where a
+     relative link out of the package directory is dead. -->

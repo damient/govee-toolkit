@@ -9,7 +9,7 @@ Studio in a window, on Windows and macOS, built with Tauri 2. On Linux, run
   the loopback port 4090, or on a free port when another program holds 4090,
   and serves the web UI. The window opens the address of the server.
 - The server reads and writes the files of the configuration folder, as
-  `govee-server` does: see its [README](../../packages/rust/crates/server/README.md#files).
+  `govee-server` does: see [`docs/server.md`](../../docs/server.md#files).
 - Export in Settings saves the backup in the Downloads folder. A name that
   exists gets a number.
 - A release build serves the UI that the server crate compiles in. A debug
