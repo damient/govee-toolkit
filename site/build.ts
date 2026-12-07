@@ -63,7 +63,7 @@ function sources(t: T, devices: Device[], locale: Locale): Source[] {
       trail: [[t("page.devices"), "devices/"], [t("page.add"), "devices/add/"]],
       description: t("page.add_description"),
     },
-    ...productSources(t),
+    ...productSources(t, locale),
   ];
 }
 
