@@ -5,6 +5,19 @@ crates.io from `packages/rust/crates/cli`. It versions apart from
 `govee-toolkit` and releases under `cli-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [1.14.1] — 2026-12-07
+
+### Changed
+
+- **Breaking:** `govee send` takes `scene_rgb` or `scene_rgbic` in place of
+  `scene` on the H6008, H61A0 and H6022. `govee scene` is unchanged.
+- `govee` builds on `govee-toolkit` 1.20.
+
+### Fixed
+
+- Over `lan`, two commands to one device wait 50 ms between them, and
+  `govee status` asks twice before it fails.
+
 ## [1.14.0] — 2026-11-28
 
 ### Added

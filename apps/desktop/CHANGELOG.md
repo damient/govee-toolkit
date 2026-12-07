@@ -4,10 +4,11 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
-## [Unreleased]
+## [0.4.0] — 2026-12-07
 
 ### Added
 
+- Carries Studio 0.4.0: see [`../studio/CHANGELOG.md`](../studio/CHANGELOG.md).
 - The window opens at 1280 by 820 points, in the middle of the screen.
 - On macOS, the menu bar panel takes the height of its content, up to 640
   points.

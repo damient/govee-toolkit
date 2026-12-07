@@ -1689,7 +1689,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit"
-version = "1.19.1"
+version = "1.20.0"
 dependencies = [
  "aes",
  "async-trait",
@@ -1710,7 +1710,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-desktop"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "govee-toolkit-server",
  "tauri",
@@ -1719,7 +1719,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-server"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "axum",
  "clap",

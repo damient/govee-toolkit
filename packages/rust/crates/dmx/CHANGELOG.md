@@ -6,7 +6,7 @@ releases under `dmx-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md). The design
 is [`../../../../docs/dmx.md`](../../../../docs/dmx.md).
 
-## [Unreleased]
+## [1.5.1] — 2026-12-07
 
 ### Changed
 

@@ -7,7 +7,7 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
-## [Unreleased]
+## [1.20.0] — 2026-12-07
 
 ### Added
 
@@ -32,6 +32,8 @@ workspace crates with `publish = false`, and the same entries cover them.
   listing gives a model, for example `LED Bulbs`.
 - `DeviceHandle::command_gap()` and `Measurements::command_gap_ms`: the wait
   between two commands, per device file and mode.
+- `Command::notice()` and `Encoded::notice`: a report that the device sends
+  unasked. A read of such a command waits for it and writes nothing.
 - Device files take new roles, hue frame fields, `${name:tail}`, and several
   `role: scene` entries. See `devices/schema.yaml`.
 

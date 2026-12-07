@@ -4,10 +4,12 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
-## [Unreleased]
+## [0.4.0] — 2026-12-07
 
 ### Added
 
+- Carries Studio 0.4.0: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
 - `stage`: the scene engine of Stage. It runs Luau effects in a sandbox
   ([`docs/stage.md`](../../../../docs/stage.md)). Its API is not stable.
 - `/api/player` and `/api/player/ws`: the player of Stage. It plays the audio

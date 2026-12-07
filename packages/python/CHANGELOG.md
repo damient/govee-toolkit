@@ -4,6 +4,19 @@ Changes to `govee-toolkit` (Python), the binding over the Rust core in
 [`../rust`](../rust). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.11.1] — 2026-12-07
+
+### Changed
+
+- **Breaking:** `DeviceHandle.send()` takes `scene_rgb` or `scene_rgbic` in
+  place of `scene` on the H6008, H61A0 and H6022. `scene()` is unchanged.
+- The binding builds on `govee-toolkit` 1.20.0.
+
+### Fixed
+
+- Over `lan`, `Devices.apply()` waits 50 ms between two commands to one device,
+  and `DeviceHandle.status()` asks twice before it fails.
+
 ## [1.11.0] — 2026-11-28
 
 ### Added
