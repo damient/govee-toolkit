@@ -13,8 +13,8 @@ A model that the file already holds keeps its name and its category: those are
 cleaned by hand. A new model gets its name with the spaces collapsed, the
 full-width brackets replaced, a leading length moved to the end, as "(5m)",
 a leading size in inches moved to the end in centimeters, as "(15cm)", and a
-leading pack count moved to the end, as "(2 Pack)". A new category takes the spelling of an existing
-one that differs only in case.
+leading pack count moved to the end, as "(2 Pack)". A new category takes the
+spelling of an existing one that differs only in case.
 
 The list files a model that is no longer sold under "Discontinued", in place
 of its category. The script gives such a model the category that its name
@@ -72,12 +72,8 @@ def fetch(market: str) -> dict[str, dict[str, str]]:
     return models
 
 
-# A length that opens a name, as "5m" or "2*7.5m".
 LENGTH = re.compile(r"^(Govee )?((?:\d+(?:\.\d+)?\*)?\d+(?:\.\d+)?m) (.+)$")
-# A size in inches that opens a name, as "6inch". It ends the name in
-# centimeters, rounded to the centimeter.
 INCHES = re.compile(r"^(Govee )?(\d+(?:\.\d+)?) ?inch (.+)$", re.IGNORECASE)
-# A pack count that opens a name, as "2 Pack".
 PACK = re.compile(r"^(Govee )?(\d+) ?Pack (.+)$", re.IGNORECASE)
 
 
@@ -89,12 +85,12 @@ def clean(text: str) -> str:
     text = re.sub(r"\s*\(\s*", " (", text)
     text = re.sub(r"\s*\)", ")", text)
     text = LENGTH.sub(r"\1\3 (\2)", " ".join(text.split()))
-    text = INCHES.sub(lambda m: f"{m[1] or ''}{m[3]} ({round(float(m[2]) * 2.54)}cm)", text)
+    text = INCHES.sub(
+        lambda m: f"{m[1] or ''}{m[3]} ({round(float(m[2]) * 2.54)}cm)", text
+    )
     return PACK.sub(r"\1\3 (\2 Pack)", text)
 
 
-# A category that the repository gives a model by its name, in place of the
-# category of the list.
 OWN_CATEGORIES: list[tuple[str, str]] = [
     (r"\bcurtain\b", "Curtain Lights"),
 ]
