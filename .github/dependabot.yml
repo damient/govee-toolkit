@@ -39,6 +39,15 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
 
+  - package-ecosystem: cargo
+    directory: /apps/desktop/src-tauri
+    patterns: ["*"]
+    multi-ecosystem-group: dependencies
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
   - package-ecosystem: pip
     directory: /packages/python
     patterns: ["*"]
