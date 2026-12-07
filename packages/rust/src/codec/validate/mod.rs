@@ -70,13 +70,7 @@ pub fn device(device: &Device) -> Vec<Problem> {
         // The SDK picks these commands by role, so two claimants leave it with
         // nothing to pick.
         for role in Role::CLAIMABLE {
-            let claimants: Vec<(&str, &Command)> = device
-                .commands
-                .get(mode)
-                .iter()
-                .filter(|(_, command)| command.role == Some(role))
-                .map(|(name, command)| (name.as_str(), command))
-                .collect();
+            let claimants: Vec<(&str, &Command)> = device.entries_for(mode, role).collect();
             if claimants.len() > 1 && !selectable(role, &claimants) {
                 problems.push(at(
                     &mode.to_string(),

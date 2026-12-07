@@ -92,17 +92,17 @@ fn check_defaults(command: &Command) -> Vec<String> {
         .collect()
 }
 
-/// The layout of a report that the device sends unasked: a `reply:` with no
-/// `frame:`, on the one role that the SDK listens for.
+/// The layout of a [`Command::notice`] on the one role that the SDK listens
+/// for.
 fn notice(
     name: &str,
     command: &Command,
     problems: &mut Vec<String>,
 ) -> Option<crate::codec::reply::Layout> {
-    if command.role != Some(Role::WifiJoined) || command.frame.is_some() {
+    if command.role != Some(Role::WifiJoined) {
         return None;
     }
-    match crate::codec::reply::Layout::parse(name, command.reply.as_deref()?) {
+    match crate::codec::reply::Layout::parse(name, command.notice()?) {
         Ok(layout) => Some(layout),
         Err(e) => {
             problems.push(e.to_string());

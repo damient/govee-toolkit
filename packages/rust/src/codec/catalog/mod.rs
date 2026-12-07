@@ -376,11 +376,7 @@ impl Device {
     /// the name up once. See [`Device::command_for`].
     #[must_use]
     pub fn entry_for(&self, mode: Mode, role: Role) -> Option<(&str, &Command)> {
-        self.commands
-            .get(mode)
-            .iter()
-            .find(|(_, command)| command.role == Some(role))
-            .map(|(name, command)| (name.as_str(), command))
+        self.entries_for(mode, role).next()
     }
 
     /// The entry in `commands.<mode>` that reports state. See

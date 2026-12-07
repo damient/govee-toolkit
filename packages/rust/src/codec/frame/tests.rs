@@ -142,3 +142,27 @@ fn a_tail_drops_the_first_byte() {
     let err = frame.build("x", &empty).expect_err("no first byte");
     assert_eq!(err.code(), "arg_syntax");
 }
+
+#[test]
+fn a_turned_field_names_its_layout() {
+    for kind in ["drawing", "rgb", "rgbic"] {
+        let text = format!("${{param,hue:{kind}}}");
+        assert!(Frame::parse("x", &text).is_ok(), "{text}");
+    }
+    for text in [
+        "${param,hue:scene}",
+        "${param,hue,scene_type:rgb}",
+        "${param:rgb}",
+    ] {
+        assert!(Frame::parse("x", text).is_err(), "{text}");
+    }
+}
+
+#[test]
+fn a_turn_of_0_sends_the_parameters_as_they_are() {
+    let frame = Frame::parse("x", "${param,hue:rgb}").expect("should parse");
+    let args = crate::codec::Args::new()
+        .bytes("param", [1, 2, 3])
+        .int("hue", 0);
+    assert_eq!(frame.build("x", &args).expect("should build"), [1, 2, 3]);
+}

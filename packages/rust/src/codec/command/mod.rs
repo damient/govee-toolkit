@@ -44,6 +44,10 @@ pub struct Encoded {
     /// What a `cloud` command needs beyond the body. `None` on every other
     /// mode.
     pub request: Option<Request>,
+    /// The layout of a report that the device sends unasked. A read of such
+    /// a command waits for the report and writes nothing. See
+    /// [`Command::notice`].
+    pub notice: Option<ReplyLayout>,
 }
 
 impl Encoded {
@@ -139,12 +143,10 @@ pub fn encode(device: &Device, mode: Mode, command: &str, args: &Args) -> Result
         .unwrap_or_default();
     captured.extend(chunked.iter().flat_map(|layout| layout.capture_names()));
     captured.extend(spec.reads.iter().map(|read| read.arg.as_str()));
-    // A `reply:` with no `frame:` is a report that the device sends unasked:
-    // it captures its arguments, and the entry sends nothing.
-    let notice = match (&spec.frame, &spec.reply) {
-        (None, Some(reply)) if spec.frames.is_empty() => Some(ReplyLayout::parse(command, reply)?),
-        _ => None,
-    };
+    let notice = spec
+        .notice()
+        .map(|reply| ReplyLayout::parse(command, reply))
+        .transpose()?;
     captured.extend(notice.iter().flat_map(ReplyLayout::capture_names));
     let resolved = resolve(command, spec, &sends, &captured, args)?;
 
@@ -180,6 +182,7 @@ pub fn encode(device: &Device, mode: Mode, command: &str, args: &Args) -> Result
         replies,
         roles,
         request: None,
+        notice,
     })
 }
 
@@ -206,6 +209,7 @@ fn cloud(spec: &Command, value: &serde_json::Value, roles: BTreeMap<String, ArgR
                 .map(|read| (read.instance.clone(), read.arg.clone()))
                 .collect(),
         }),
+        notice: None,
     }
 }
 

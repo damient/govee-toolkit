@@ -1,3 +1,4 @@
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use super::{Error, Scene, cache, icon};
@@ -46,11 +47,17 @@ pub async fn fetch(sku: &str) -> Result<Vec<Scene>, Error> {
 /// An icon larger than this is refused.
 const ICON_MAX_BYTES: usize = 1 << 20;
 
+/// One client for every request, so the requests share its connections.
 fn client() -> reqwest::Result<reqwest::Client> {
-    reqwest::Client::builder()
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    if let Some(client) = CLIENT.get() {
+        return Ok(client.clone());
+    }
+    let built = reqwest::Client::builder()
         .timeout(Duration::from_secs(30))
         .user_agent(concat!("govee-toolkit/", env!("CARGO_PKG_VERSION")))
-        .build()
+        .build()?;
+    Ok(CLIENT.get_or_init(|| built).clone())
 }
 
 /// The icon at `url`, from the cache, or else fetched and stored in the
@@ -62,10 +69,10 @@ fn client() -> reqwest::Result<reqwest::Client> {
 /// the request fails, or if the answer is not a PNG, JPEG or WebP image of 1
 /// MiB at most. [`Error::Unreadable`] if the cache does not read or write.
 pub async fn fetch_icon(url: &str) -> Result<Vec<u8>, Error> {
-    if let Some(bytes) = icon::cached_icon(url)? {
+    let path = icon::file(url)?;
+    if let Some(bytes) = icon::read(path.clone())? {
         return Ok(bytes);
     }
-    let path = icon::file(url)?;
     let failed = |reason: String| Error::Fetch {
         sku: String::new(),
         reason: format!("icon `{url}`: {reason}"),

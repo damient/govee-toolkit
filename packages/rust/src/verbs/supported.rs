@@ -87,10 +87,7 @@ impl Supported {
     #[must_use]
     pub fn of(device: &Device, mode: Mode) -> Self {
         let has = |role| device.entry_for(mode, role).is_some();
-        let draw = match bound(device, mode, Role::Draw, ArgRole::Zones) {
-            Some(ArgBound::Zones(cells)) => Some(cells),
-            _ => None,
-        };
+        let draw = draw_cells(device, mode);
         Self {
             power: has(Role::Power),
             brightness: range(device, mode, Role::Brightness, ArgRole::Brightness),
@@ -153,11 +150,16 @@ fn bound(device: &Device, mode: Mode, role: Role, arg: ArgRole) -> Option<ArgBou
     Some(command.args.get(command.arg_for(arg)?)?.bound())
 }
 
-fn range(device: &Device, mode: Mode, role: Role, arg: ArgRole) -> Option<[i64; 2]> {
-    match bound(device, mode, role, arg)? {
-        ArgBound::Range(pair) => Some(pair),
-        ArgBound::Zones(_) | ArgBound::MaxLen(_) | ArgBound::None => None,
+/// The cell count of the `draw` entry: [`Supported::draw`].
+pub(crate) fn draw_cells(device: &Device, mode: Mode) -> Option<usize> {
+    match bound(device, mode, Role::Draw, ArgRole::Zones)? {
+        ArgBound::Zones(cells) => Some(cells),
+        _ => None,
     }
+}
+
+fn range(device: &Device, mode: Mode, role: Role, arg: ArgRole) -> Option<[i64; 2]> {
+    device.entry_for(mode, role)?.1.range_of(arg)
 }
 
 #[cfg(test)]

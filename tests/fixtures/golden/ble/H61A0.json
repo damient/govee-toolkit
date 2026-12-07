@@ -345,7 +345,7 @@
     },
     {
       "name": "a scene of 40 bytes, code 16182, low byte first",
-      "command": "scene",
+      "command": "scene_rgbic",
       "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 2 },
       "frames_hex": [
         "a3000103020102030405060708090a0b0c0d0eac",
@@ -366,7 +366,7 @@
     },
     {
       "name": "a type 1 scene of 20 bytes, code 107",
-      "command": "scene",
+      "command": "scene_rgb",
       "args": { "code": 107, "param": [65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84], "scene_type": 1 },
       "frames_hex": [
         "a3000102014142434445464748494a4b4c4d4eae",
@@ -479,7 +479,7 @@
     },
     {
       "name": "a scene type that the transfer does not carry",
-      "command": "scene",
+      "command": "scene_rgbic",
       "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 3 },
       "code": "out_of_range"
     },

@@ -15,12 +15,12 @@ workspace crates with `publish = false`, and the same entries cover them.
   play a scene with its colors turned around the hue circle.
   `scene_tones()` and `Tone` give the 12 color choices of the phone
   controller for a scene, each with its palette of up to 5 colors.
-- `ArgRole::SceneHue`, the frame fields `${param,hue:drawing}` and
-  `${param,hue,scene_type:scene}`, and `codec::tone`: the palette of scene
-  parameters in each `Layout` (a drawing of `docs/protocol/ble.md` 6.3, and
-  library types 1 and 2), and the parameters with their colors turned.
-  `Command::scene_palette(param, scene_type)` gives the palette of a scene on
-  an entry that turns it.
+- `ArgRole::SceneHue`, the frame fields `${param,hue:drawing}`,
+  `${param,hue:rgb}` and `${param,hue:rgbic}`, and `codec::tone`: the palette
+  of scene parameters in each `Layout` (a drawing of `docs/protocol/ble.md`
+  6.3, and library types 1 and 2), and the parameters with their colors
+  turned. `Command::scene_palette(param)` gives the palette of a scene on an
+  entry that turns it.
 - `codec::music::Music` reads `devices/music/`: the names of each music
   effect by language, and the effect list of each group of models.
   `Music::table` gives the one table that names a model.
@@ -39,7 +39,8 @@ workspace crates with `publish = false`, and the same entries cover them.
   and `Entry::frame` and `Entry::transfer`, per table. `Transfer::resolve`
   works out the bounds of each control for a LED count, and
   `Transfer::tail` the bytes. `Music::entry` gives the entry of a code for a
-  model. `Formula` is the formula language of `devices/music/tables.yaml`.
+  model, `Music::transfer` its transfer, and `Transfer::colors` the color
+  list to send. `Formula` is the formula language of `devices/music/tables.yaml`.
 - `codec::Error::MusicParam`, code `music_param`, for a control the effect
   does not take, a value out of its bounds and a formula that gives no byte.
 - `codec::Error::MusicTable`, code `music_table`, for a table of
@@ -69,10 +70,14 @@ workspace crates with `publish = false`, and the same entries cover them.
   with the endpoint that last reached it.
 - `ble::Transport::advertised()`: the name that a device last advertised.
 - `Catalog::category()`: the category that a listing gives a model.
-- `Transport::listen()`: waits for a notification that the device sends
-  unasked, and sends nothing. `ble` implements it.
+- `Encoded::notice`: the layout of a report that the device sends unasked.
+  A `ble` read of such a command waits for the report and writes nothing.
 - An entry with `role: wifi_joined` can declare a `reply:` with no `frame:`:
-  `join_wifi()` listens for that report.
+  `join_wifi()` waits for that report.
+- `Measurements::command_gap_ms` and `Measurements::command_gap()`: the gap
+  between two commands that a device file records per mode.
+  `DeviceHandle::command_gap()` returns it, and the gap of the transport
+  where the file records none.
 - `govee-toolkit-sim`: `BleDevice::report()` notifies a frame unasked.
 
 ### Fixed
@@ -84,7 +89,8 @@ workspace crates with `publish = false`, and the same entries cover them.
   with no wait, and the light kept its old color with no error.
 - `lan::COMMAND_GAP` is 50 ms, up from 5 ms. An H6022 lost the third
   command in 3 attempts of 6 at 5 ms, and none in 10 at 50 ms. An `apply`
-  of three verbs takes about 100 ms more.
+  of three verbs takes about 100 ms more. The H6022 device file records
+  that measurement as `command_gap_ms`.
 - `ble`: a chunked transfer that reads an acknowledgement waits the chunk gap
   (300 ms) between two frames, as a transfer that reads nothing does. The
   frames went out back to back.

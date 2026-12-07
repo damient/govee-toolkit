@@ -119,9 +119,12 @@ pub fn parse(sku: &str, text: &str, path: &std::path::Path) -> Result<Vec<Scene>
 }
 
 /// The address of the icon of each code of the library in `text`: the dark
-/// icon, or the normal one when the scene has no dark icon. A scene with no
-/// icon is left out.
-pub(super) fn icons(text: &str, path: &std::path::Path) -> Result<Vec<(u16, String)>, Error> {
+/// icon, or the normal one when the scene has no dark icon. `None` for a
+/// scene with no icon.
+pub(super) fn icons(
+    text: &str,
+    path: &std::path::Path,
+) -> Result<Vec<(u16, Option<String>)>, Error> {
     let answer: Answer = serde_json::from_str(text).map_err(|e| Error::Unreadable {
         path: path.to_owned(),
         reason: e.to_string(),
@@ -132,13 +135,11 @@ pub(super) fn icons(text: &str, path: &std::path::Path) -> Result<Vec<(u16, Stri
             .into_iter()
             .flatten()
             .find(|url| !url.is_empty());
-        if let Some(url) = pick {
-            icons.extend(
-                raw.light_effects
-                    .iter()
-                    .map(|e| (e.scene_code, url.clone())),
-            );
-        }
+        icons.extend(
+            raw.light_effects
+                .iter()
+                .map(|e| (e.scene_code, pick.cloned())),
+        );
     }
     Ok(icons)
 }

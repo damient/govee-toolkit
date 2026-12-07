@@ -18,8 +18,9 @@ pub use effect::{
 pub use formula::Formula;
 use serde::{Deserialize, Serialize};
 
+use super::EMBEDDED_MUSIC;
 use super::error::{Error, Result};
-use super::{EMBEDDED_MUSIC, SCHEMA_VERSION};
+use super::load::{check_version, device_file};
 
 /// One effect of the library.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -111,18 +112,8 @@ impl Music {
     pub fn from_sources<'a>(sources: impl IntoIterator<Item = (&'a str, &'a str)>) -> Result<Self> {
         let mut music = Self::default();
         for (file, yaml) in sources {
-            let parsed: File =
-                serde_norway::from_str(yaml).map_err(|source| Error::DeviceFile {
-                    file: file.to_owned(),
-                    source: Box::new(source),
-                })?;
-            if parsed.schema_version != SCHEMA_VERSION {
-                return Err(Error::SchemaVersion {
-                    file: file.to_owned(),
-                    found: parsed.schema_version,
-                    supported: SCHEMA_VERSION,
-                });
-            }
+            let parsed: File = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
+            check_version(file, parsed.schema_version)?;
             music.effects.extend(parsed.effects);
             music.controls.extend(parsed.controls);
             music.tables.extend(parsed.tables);
@@ -200,6 +191,34 @@ impl Music {
         });
         let first = naming.next()?;
         naming.next().is_none().then_some(first)
+    }
+
+    /// The transfer of effect `code` on `sku`, with the key of its effect.
+    /// `None` for an effect that plays from the music frame alone.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::MusicParam`] if `controlled` is `true` and the effect has no
+    /// transfer: the music frame takes no controls.
+    pub fn transfer(
+        &self,
+        sku: &str,
+        code: i64,
+        controlled: bool,
+    ) -> Result<Option<(&str, &Transfer)>> {
+        let found = self.entry(sku, code);
+        if let Some(entry) = found
+            && let Some(transfer) = &entry.transfer
+        {
+            return Ok(Some((entry.effect.as_str(), transfer)));
+        }
+        if !controlled {
+            return Ok(None);
+        }
+        Err(Error::MusicParam {
+            effect: found.map_or_else(|| code.to_string(), |entry| entry.effect.clone()),
+            reason: "the effect takes no controls".to_owned(),
+        })
     }
 
     /// The entry of `code` in the table of `sku`. `None` where

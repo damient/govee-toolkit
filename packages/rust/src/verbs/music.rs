@@ -11,9 +11,8 @@ use std::sync::OnceLock;
 use crate::codec::music::Music as Library;
 use crate::codec::{ArgRole, Args, Role};
 use crate::device::DeviceHandle;
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::event::Served;
-use crate::verbs::Supported;
 
 /// What to play, in the terms the device file declares.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -116,35 +115,16 @@ impl DeviceHandle<'_> {
     pub async fn music_with(&self, music: &Music, controls: &MusicControls) -> Result<Served> {
         let call = self.resolve()?;
         let library = library()?;
-        let found = library.entry(call.sku(), music.effect);
-        let Some((key, transfer)) = found.and_then(|entry| {
-            let transfer = entry.transfer.as_ref()?;
-            Some((entry.effect.as_str(), transfer))
-        }) else {
-            if !controls.is_empty() {
-                let effect =
-                    found.map_or_else(|| music.effect.to_string(), |entry| entry.effect.clone());
-                return Err(param(&effect, "the effect takes no controls".to_owned()));
-            }
+        let Some((key, transfer)) =
+            library.transfer(call.sku(), music.effect, !controls.is_empty())?
+        else {
             return self.music(music).await;
         };
         let entry = self.role_entry(Role::MusicTransfer)?;
-        let leds = Supported::of(entry.device(), entry.mode())
-            .draw
+        let leds = super::supported::draw_cells(entry.device(), entry.mode())
             .and_then(|cells| i64::try_from(cells).ok());
         let tail = transfer.tail(key, &library.controls, leds, &controls.values)?;
-        let colors = if controls.colors.is_empty() {
-            transfer.colors.default.clone()
-        } else {
-            controls.colors.clone()
-        };
-        let [fewest, most] = transfer.colors.range;
-        if !(fewest..=most).contains(&colors.len()) {
-            return Err(param(
-                key,
-                format!("{} colors, outside {fewest}..={most}", colors.len()),
-            ));
-        }
+        let colors = transfer.colors(key, &controls.colors)?;
         let count = i64::try_from(colors.len()).unwrap_or(i64::MAX);
         let mut args = Args::new()
             .int(entry.arg(ArgRole::Effect)?, music.effect)
@@ -191,11 +171,4 @@ impl DeviceHandle<'_> {
 
         entry.send(&args).await
     }
-}
-
-fn param(effect: &str, reason: String) -> Error {
-    Error::Codec(crate::codec::Error::MusicParam {
-        effect: effect.to_owned(),
-        reason,
-    })
 }

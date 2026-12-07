@@ -11,8 +11,6 @@ mod fields;
 mod groups;
 mod turned;
 
-pub use turned::Turned;
-
 /// One element of a parsed frame layout.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Token {
@@ -92,7 +90,7 @@ pub enum Token {
         /// The integer argument that holds the turn, in degrees.
         hue: String,
         /// Where the colors sit.
-        layout: Turned,
+        layout: crate::codec::tone::Layout,
     },
     /// The XOR checksum of every preceding byte.
     Xor,
@@ -337,7 +335,7 @@ fn parse_arg_ref(inner: &str) -> Option<Token> {
             colors: colors.to_owned(),
         });
     }
-    if kind == "drawing" || kind == "scene" {
+    if matches!(kind, "drawing" | "rgb" | "rgbic") {
         return turned::parse(name, kind);
     }
     let name = name.to_owned();

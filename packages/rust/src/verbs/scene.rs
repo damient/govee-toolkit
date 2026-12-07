@@ -25,8 +25,13 @@ pub struct Tone {
 #[must_use]
 pub fn scene_tones(device: &Device, mode: Mode, scene: &Scene) -> Vec<Tone> {
     let palette = device
-        .entry_by(mode, Role::Scene, scene.scene_type)
-        .and_then(|(_, command)| command.scene_palette(&scene.param, scene.scene_type))
+        .entries_for(mode, Role::Scene)
+        .find(|(_, command)| {
+            command
+                .range_of(ArgRole::SceneType)
+                .is_some_and(|[low, high]| (low..=high).contains(&scene.scene_type))
+        })
+        .and_then(|(_, command)| command.scene_palette(&scene.param))
         .unwrap_or_default();
     if palette.is_empty() {
         return Vec::new();

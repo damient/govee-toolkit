@@ -22,6 +22,16 @@ impl Command {
             ArgBound::Zones(_) | ArgBound::MaxLen(_) | ArgBound::None => None,
         }
     }
+
+    /// The `reply:` of a report that the device sends unasked: an entry with
+    /// a `reply:` and no `frame:` or `frames:`. Such an entry sends nothing.
+    #[must_use]
+    pub fn notice(&self) -> Option<&str> {
+        if self.frame.is_some() || !self.frames.is_empty() {
+            return None;
+        }
+        self.reply.as_deref()
+    }
 }
 
 impl Device {

@@ -6,8 +6,8 @@ mod spots;
 
 use spots::Spot;
 
-use crate::codec::frame::{Token, Turned};
-use crate::codec::{ArgRole, Command, Frame};
+use crate::codec::frame::Token;
+use crate::codec::{ArgRole, Command};
 
 /// The hue turns, in degrees, that the phone controller offers for a scene.
 /// The first one plays the scene as the library gives it.
@@ -31,14 +31,12 @@ pub enum Layout {
 }
 
 impl Layout {
-    /// The layout of the parameters of library type `scene_type`, and `None`
-    /// for a type with no known layout.
-    #[must_use]
-    pub const fn of_scene_type(scene_type: i64) -> Option<Self> {
-        match scene_type {
-            1 => Some(Self::Rgb),
-            2 => Some(Self::Rgbic),
-            _ => None,
+    /// The bytes of the scene parameters `bytes` that hold the colors: a
+    /// drawing after its marker byte. `None` for a drawing with no marker.
+    pub(crate) fn colors(self, bytes: &[u8]) -> Option<&[u8]> {
+        match self {
+            Self::Drawing => bytes.get(1..),
+            Self::Rgb | Self::Rgbic => Some(bytes),
         }
     }
 
@@ -52,29 +50,38 @@ impl Layout {
 }
 
 impl Command {
-    /// The palette of the scene `param` of type `scene_type`, on a `scene`
-    /// entry whose body turns the argument marked [`ArgRole::SceneParam`] by
-    /// the argument marked [`ArgRole::SceneHue`]. See [`palette`].
+    /// The palette of the scene parameters `param`, on a `scene` entry whose
+    /// body turns the argument marked [`ArgRole::SceneParam`] by the argument
+    /// marked [`ArgRole::SceneHue`]. See [`palette`].
     ///
     /// `None` for an entry that does not turn its scenes, and for parameters
-    /// that break their layout.
+    /// that break its layout.
     #[must_use]
-    pub fn scene_palette(&self, param: &[u8], scene_type: i64) -> Option<Vec<[u8; 3]>> {
+    pub fn scene_palette(&self, param: &[u8]) -> Option<Vec<[u8; 3]>> {
         let wanted = (
             self.arg_for(ArgRole::SceneParam)?,
             self.arg_for(ArgRole::SceneHue)?,
         );
-        let body = Frame::parse("scene", self.body.as_deref()?).ok()?;
-        let layout = body.tokens().iter().find_map(|token| match token {
-            Token::Turned { param, hue, layout } if (param.as_str(), hue.as_str()) == wanted => {
-                Some(layout)
-            }
-            _ => None,
-        })?;
-        match layout {
-            Turned::Drawing => palette(Layout::Drawing, param.get(1..)?),
-            Turned::Scene { .. } => palette(Layout::of_scene_type(scene_type)?, param),
-        }
+        let chunked = crate::codec::chunk::layout(
+            "scene",
+            self.body.as_deref()?,
+            self.chunk.as_ref()?,
+            &self.parsed_chunk,
+        )
+        .ok()?;
+        let layout = chunked
+            .body()
+            .tokens()
+            .iter()
+            .find_map(|token| match token {
+                Token::Turned { param, hue, layout }
+                    if (param.as_str(), hue.as_str()) == wanted =>
+                {
+                    Some(*layout)
+                }
+                _ => None,
+            })?;
+        palette(layout, layout.colors(param)?)
     }
 }
 

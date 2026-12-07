@@ -81,5 +81,14 @@ fn takes_the_dark_icon_or_else_the_normal_one() {
     let icons = icons(LIBRARY, Path::new("test")).expect("should parse");
     let dark = "https://x.test/dawn_dark.png".to_owned();
     let tide = "https://x.test/tide.png".to_owned();
-    assert_eq!(icons, [(3, dark), (300, tide.clone()), (301, tide)]);
+    assert_eq!(
+        icons,
+        [
+            (3, Some(dark)),
+            (300, Some(tide.clone())),
+            (301, Some(tide)),
+            (400, None),
+            (401, None)
+        ]
+    );
 }

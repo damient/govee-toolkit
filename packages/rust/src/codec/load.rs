@@ -31,10 +31,6 @@ pub struct ListedModel {
     pub category: Option<String>,
 }
 
-/// A listing, its models as devices, and the uppercased SKU and category of
-/// each model that has one.
-type ParsedListing = (Listing, Vec<Device>, Vec<(String, String)>);
-
 #[derive(Deserialize)]
 struct ListingFile {
     schema_version: u32,
@@ -44,6 +40,8 @@ struct ListingFile {
     device: serde_norway::Mapping,
 }
 
+/// A [`ListedModel`] as the file states it. A listing file refuses an unknown
+/// field, and the public type accepts one, as the 1.x promise requires.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ModelRow {
@@ -51,6 +49,16 @@ struct ModelRow {
     name: String,
     #[serde(default)]
     category: Option<String>,
+}
+
+impl From<ModelRow> for ListedModel {
+    fn from(row: ModelRow) -> Self {
+        Self {
+            sku: row.sku,
+            name: row.name,
+            category: row.category,
+        }
+    }
 }
 
 impl Catalog {
@@ -75,15 +83,17 @@ impl Catalog {
     #[must_use]
     pub fn category(&self, sku: &str) -> Option<&str> {
         self.0
-            .categories
-            .get(&sku.to_uppercase())
-            .map(String::as_str)
+            .listings
+            .iter()
+            .flat_map(|listing| &listing.models)
+            .find(|model| model.sku.eq_ignore_ascii_case(sku))
+            .and_then(|model| model.category.as_deref())
     }
 }
 
 impl Inner {
     /// Call after every device file: a SKU that one claims is skipped.
-    pub(super) fn parse_listing(&self, file: &str, yaml: &str) -> Result<ParsedListing> {
+    pub(super) fn parse_listing(&self, file: &str, yaml: &str) -> Result<(Listing, Vec<Device>)> {
         let parsed: ListingFile = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
         check_version(file, parsed.schema_version)?;
 
@@ -113,26 +123,13 @@ impl Inner {
                 device
             })
             .collect();
-        let categories = parsed
-            .models
-            .iter()
-            .filter_map(|model| Some((model.sku.to_uppercase(), model.category.clone()?)))
-            .collect();
         let listing = Listing {
             listing: parsed.listing,
             source: parsed.source,
-            models: parsed
-                .models
-                .into_iter()
-                .map(|model| ListedModel {
-                    sku: model.sku,
-                    name: model.name,
-                    category: model.category,
-                })
-                .collect(),
+            models: parsed.models.into_iter().map(ListedModel::from).collect(),
             device: template,
         };
-        Ok((listing, devices, categories))
+        Ok((listing, devices))
     }
 }
 
@@ -148,14 +145,14 @@ pub(super) fn parse_family(file: &str, yaml: &str) -> Result<Family> {
     Ok(family)
 }
 
-fn device_file(file: &str, source: serde_norway::Error) -> Error {
+pub(super) fn device_file(file: &str, source: serde_norway::Error) -> Error {
     Error::DeviceFile {
         file: file.to_owned(),
         source: Box::new(source),
     }
 }
 
-fn check_version(file: &str, found: u32) -> Result<()> {
+pub(super) fn check_version(file: &str, found: u32) -> Result<()> {
     if found == SCHEMA_VERSION {
         return Ok(());
     }

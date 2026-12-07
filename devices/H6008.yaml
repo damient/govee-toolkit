@@ -126,7 +126,9 @@ overrides:
         docs/protocol/lan.md 1, "Documented commands".
 
     # The unit ignores `ptReal`. See `verified:`.
-    scene:
+    scene_rgb:
+      drop: true
+    scene_rgbic:
       drop: true
     scene_builtin:
       drop: true
@@ -275,10 +277,12 @@ verified:
     state 21 times of 21, over color, brightness and white temperature. The
     answers came 50 to 148 ms after the command. The file records 0.
 
-    `scene` and `scene_builtin` were exercised over ble on one unit, through
-    the CLI (2026-11-25), and judged by eye. The stored scene Night Light
+    `scene_rgb` and `scene_builtin` were exercised over ble on one unit,
+    through the CLI (2026-11-25), and judged by eye. The stored scene Night Light
     (code 2) played from the code frame alone. Rainbow, type 1 with 29 bytes
     of parameters (code 1175), played. Over lan in `ptReal`, the same two
     scenes changed nothing. One `ble` color frame in `ptReal` changed nothing
     either, with and without `write: true` in `data`. The unit ignores
     `ptReal` over lan, whatever the frame.
+
+    TODO: `scene_rgbic` (type 2) over ble, not exercised.

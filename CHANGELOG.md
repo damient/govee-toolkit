@@ -26,6 +26,21 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### 2026-12-07
+
+#### Changed
+
+- **Breaking:** the `scene-rgbic` family splits `scene` into `scene_rgb`
+  (library type 1, `${param,hue:rgb}`) and `scene_rgbic` (type 2,
+  `${param,hue:rgbic}`). The device file chooses the layout of the colors.
+  `govee send scene` becomes `govee send scene_rgb` or `scene_rgbic`. This
+  covers `H6008`, `H61A0` and `H6022`. `H6008` exercised type 1 only, and
+  its `verified:` says so.
+- `devices/schema.yaml`: `measurements.command_gap_ms` records, per mode,
+  the shortest gap between two commands with which the unit lost none.
+- `H6022`: `command_gap_ms: { lan: 50 }`, from 3 losses in 6 at 5 ms, 1 in
+  10 at 30 ms and none in 10 at 50 ms.
+
 ### 2026-12-06
 
 #### Changed

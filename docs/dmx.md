@@ -279,10 +279,11 @@ rate falls as the frame grows. Three rules protect the fast path:
 
 A fourth rule protects the device rather than the fast path: **two commands to
 one device never go out back to back.** A device drops a command that arrives
-directly behind two others, and nothing says so — see
-[`protocol/lan.md`](protocol/lan.md) 1, "Consecutive commands". One look can
-carry a power, a brightness and a color, so the bridge waits `COMMAND_GAP`
-(50 ms over lan) between them. A look that changes one slot writes once and waits not at all, so
+directly behind two others, and nothing says so (see
+[`protocol/lan.md`](protocol/lan.md) 1, "Consecutive commands"). One look can
+carry a power, a brightness and a color, so the bridge waits the command gap
+of the device between them: `measurements.command_gap_ms`, or `COMMAND_GAP`
+(50 ms over lan) where the device file records none. A look that changes one slot writes once and waits not at all, so
 a color chase pays nothing.
 
 One task drives one fixture, so a slow device holds up no other one and no

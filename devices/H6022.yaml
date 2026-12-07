@@ -272,6 +272,9 @@ measurements:
   segment_chain: "snake"    # the chain folds back at each ring: zone 12 is the
                             # LED above zone 11, not the one above zone 0
   status_settle_ms: { lan: 400 }
+  command_gap_ms: { lan: 50 } # power, brightness and white temperature sent
+                              # in a row lost the third: 3 times of 6 at 5 ms,
+                              # 1 of 10 at 30 ms, 0 of 10 at 50 ms
   frame_rate:
     # Watched on the unit, on the razer segment channel. The round trip cannot
     # answer here, because the lamp answers no `devStatus` while the channel is
@@ -550,7 +553,8 @@ verified:
 
     `scene_drawing` was exercised over lan, in `ptReal`, through the CLI
     (2026-12-04), and judged by eye. Aurora (code 8481) played over a solid
-    blue. The type 1 and 2 layout of `scene` with type 5 changed nothing.
+    blue. The layouts of `scene_rgb` and `scene_rgbic` with type 5 changed
+    nothing.
     TODO: `scene_drawing` over ble is the lan frames, not exercised.
 
     `music` was exercised over lan, in `ptReal`, through the CLI

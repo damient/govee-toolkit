@@ -127,6 +127,7 @@ impl Shared {
         request: &Encoded,
         timeout: Duration,
     ) -> Result<DeviceStatus> {
+        let bytes = datagram(request)?;
         let now = Instant::now();
         let (addr, _) = self.route_and_claim(id, now, false)?;
 
@@ -147,12 +148,9 @@ impl Shared {
         // second request.
         let mut outcome = Ok(Ok(()));
         for _ in 0..STATUS_ATTEMPTS {
-            if send_it {
-                let bytes = datagram(request)?;
-                if let Err(e) = self.socket.send_to(&bytes, addr).await {
-                    self.clear_probe(id);
-                    return Err(e);
-                }
+            if send_it && let Err(e) = self.socket.send_to(&bytes, addr).await {
+                self.clear_probe(id);
+                return Err(e);
             }
             outcome = tokio::time::timeout(timeout, watcher.changed()).await;
             if outcome.is_ok() {

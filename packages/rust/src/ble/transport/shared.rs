@@ -372,6 +372,7 @@ mod tests {
             replies: Vec::new(),
             roles: std::collections::BTreeMap::new(),
             request: None,
+            notice: None,
         };
         let error = check_frames(&command).expect_err("nothing to write");
         assert_eq!(error.code(), "serialize");

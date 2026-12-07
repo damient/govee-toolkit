@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::codec::{ArgRole, ArgValue, Args, Device, Mode, Role};
 use crate::device::DeviceHandle;
 use crate::error::{Error, Result};
-use crate::provision::{Provisioned, WifiCredentials};
+use crate::provision::{Provisioned, WifiCredentials, command_named, no_role_arg};
 
 /// How long a device takes to report the join, at most.
 pub const JOIN_TIMEOUT: Duration = Duration::from_secs(60);
@@ -86,14 +86,9 @@ impl DeviceHandle<'_> {
     /// if the answer carries no six bytes marked `role: mac`.
     pub async fn wifi_mac(&self) -> Result<[u8; 6]> {
         let (sku, device) = self.over_ble()?;
-        let command = role_command(&sku, device, Role::WifiMac)?;
+        let command = command_named(&sku, device, Role::WifiMac)?;
         let field = crate::verbs::arg_for(&sku, device, MODE, command, ArgRole::Mac)?;
-        let request = self.govee.encode(&sku, MODE, command, &Args::new())?;
-        let reply = self
-            .govee
-            .transport(self.id(), MODE)?
-            .read(self.id(), &request)
-            .await?;
+        let reply = self.read_role(&sku, command).await?;
         match reply.fields.get(field) {
             Some(ArgValue::Bytes(bytes)) => <[u8; 6]>::try_from(bytes.as_slice()).ok(),
             _ => None,
@@ -111,14 +106,9 @@ impl DeviceHandle<'_> {
     /// and its field marked `role: enable`.
     pub async fn lan_control_on(&self) -> Result<bool> {
         let (sku, device) = self.over_ble()?;
-        let command = role_command(&sku, device, Role::LanControlState)?;
+        let command = command_named(&sku, device, Role::LanControlState)?;
         let field = crate::verbs::arg_for(&sku, device, MODE, command, ArgRole::Enable)?;
-        let request = self.govee.encode(&sku, MODE, command, &Args::new())?;
-        let reply = self
-            .govee
-            .transport(self.id(), MODE)?
-            .read(self.id(), &request)
-            .await?;
+        let reply = self.read_role(&sku, command).await?;
         match reply.fields.get(field) {
             Some(ArgValue::Int(on)) => Ok(*on != 0),
             _ => Err(no_role_arg(&sku, command, ArgRole::Enable)),
@@ -157,21 +147,10 @@ impl DeviceHandle<'_> {
         };
         let field = crate::verbs::arg_for(sku, device, MODE, command, ArgRole::JoinStatus)?;
         let transport = self.govee.transport(self.id(), MODE)?;
-        let spec = device.commands.get(MODE).get(command);
-        // An entry with a `reply:` and no `frame:` is a report that the device
-        // sends unasked.
-        let notice = spec
-            .filter(|spec| spec.frame.is_none())
-            .and_then(|spec| spec.reply.as_deref());
-        let answer = if let Some(reply) = notice {
-            let layout = crate::codec::reply::Layout::parse(command, reply)?;
-            transport.listen(self.id(), &layout, JOIN_TIMEOUT).await
-        } else {
-            let request = self.govee.encode(sku, MODE, command, &Args::new())?;
-            transport
-                .read_within(self.id(), &request, JOIN_TIMEOUT)
-                .await
-        };
+        let request = self.govee.encode(sku, MODE, command, &Args::new())?;
+        let answer = transport
+            .read_within(self.id(), &request, JOIN_TIMEOUT)
+            .await;
         // The device can drop the link while it joins, so a failed read says
         // nothing about the join.
         let reply = match answer {
@@ -193,12 +172,7 @@ impl DeviceHandle<'_> {
             return Ok(LanControl::NotDeclared);
         };
         let arg = crate::verbs::arg_for(sku, device, MODE, command, ArgRole::Enable)?;
-        let encoded = self
-            .govee
-            .encode(sku, MODE, command, &Args::new().int(arg, 1))?;
-        self.govee
-            .transport(self.id(), MODE)?
-            .send(self.id(), &encoded, crate::transport::Verify::None)
+        self.send_role(sku, command, &Args::new().int(arg, 1))
             .await?;
         Ok(LanControl::On)
     }
@@ -223,24 +197,5 @@ impl DeviceHandle<'_> {
         let sku = self.govee.sku(self.id())?;
         let device = self.govee.catalog().device(&sku)?;
         Ok((sku, device))
-    }
-}
-
-fn role_command<'a>(sku: &str, device: &'a Device, role: Role) -> Result<&'a str> {
-    device
-        .command_for(MODE, role)
-        .ok_or_else(|| Error::NoRoleCommand {
-            sku: sku.to_owned(),
-            mode: MODE,
-            role,
-        })
-}
-
-fn no_role_arg(sku: &str, command: &str, arg_role: ArgRole) -> Error {
-    Error::NoRoleArg {
-        sku: sku.to_owned(),
-        mode: MODE,
-        command: command.to_owned(),
-        arg_role,
     }
 }

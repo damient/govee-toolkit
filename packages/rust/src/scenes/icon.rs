@@ -14,20 +14,14 @@ use super::{Error, cache};
 /// As for [`super::load`], and [`Error::Unknown`] if no scene has `code`.
 pub fn icon_url(sku: &str, code: u16) -> Result<Option<String>, Error> {
     let (text, path) = cache::text(sku)?;
-    let icons = super::library::icons(&text, &path)?;
-    if let Some((_, url)) = icons.into_iter().find(|(c, _)| *c == code) {
-        return Ok(Some(url));
-    }
-    let known = super::parse(sku, &text, &path)?
-        .iter()
-        .any(|s| s.code == code);
-    if known {
-        return Ok(None);
-    }
-    Err(Error::Unknown {
-        sku: sku.to_owned(),
-        query: code.to_string(),
-    })
+    super::library::icons(&text, &path)?
+        .into_iter()
+        .find(|(c, _)| *c == code)
+        .map(|(_, url)| url)
+        .ok_or_else(|| Error::Unknown {
+            sku: sku.to_owned(),
+            query: code.to_string(),
+        })
 }
 
 /// The file that caches the icon at `url`: the last part of its path, with
@@ -67,7 +61,10 @@ pub(super) fn file(url: &str) -> Result<PathBuf, Error> {
 /// [`Error::Fetch`] if `url` is not an `https` address with a file name, and
 /// [`Error::Unreadable`] if the file does not read.
 pub fn cached_icon(url: &str) -> Result<Option<Vec<u8>>, Error> {
-    let path = file(url)?;
+    read(file(url)?)
+}
+
+pub(super) fn read(path: PathBuf) -> Result<Option<Vec<u8>>, Error> {
     match std::fs::read(&path) {
         Ok(bytes) => Ok(Some(bytes)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),

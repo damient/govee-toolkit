@@ -80,15 +80,6 @@ impl Transport for BleTransport {
         self.shared.read(id, request, timeout).await
     }
 
-    async fn listen(
-        &self,
-        id: &DeviceId,
-        layout: &crate::codec::reply::Layout,
-        timeout: Duration,
-    ) -> Result<Reply> {
-        self.shared.listen(id, layout, timeout).await
-    }
-
     async fn close(&self) -> Result<()> {
         Self::close(self).await
     }

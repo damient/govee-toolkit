@@ -10,6 +10,7 @@ use std::time::Duration;
 use crate::codec::{ArgRole, ArgValue, Args, Device, Encoded, Mode, Role};
 use crate::device::DeviceHandle;
 use crate::error::{Error, Result};
+use crate::transport::Reply;
 
 /// How long the Wi-Fi module takes to come up. `docs/protocol/ble.md` 4.
 const WAKE_DELAY: Duration = Duration::from_secs(3);
@@ -137,12 +138,7 @@ impl DeviceHandle<'_> {
             return Ok(None);
         };
         let field = crate::verbs::arg_for(sku, device, MODE, command, ArgRole::ApiType)?.to_owned();
-        let request = self.govee.encode(sku, MODE, command, &Args::new())?;
-        let reply = self
-            .govee
-            .transport(self.id(), MODE)?
-            .read(self.id(), &request)
-            .await?;
+        let reply = self.read_role(sku, command).await?;
         let Some(ArgValue::Int(api_type)) = reply.fields.get(&field) else {
             return Ok(None);
         };
@@ -156,7 +152,17 @@ impl DeviceHandle<'_> {
         self.send_role(sku, command, &args).await
     }
 
-    async fn send_role(&self, sku: &str, command: &str, args: &Args) -> Result<()> {
+    /// Send a `ble` entry that takes no argument and wait for its answer.
+    pub(crate) async fn read_role(&self, sku: &str, command: &str) -> Result<Reply> {
+        let request = self.govee.encode(sku, MODE, command, &Args::new())?;
+        Ok(self
+            .govee
+            .transport(self.id(), MODE)?
+            .read(self.id(), &request)
+            .await?)
+    }
+
+    pub(crate) async fn send_role(&self, sku: &str, command: &str, args: &Args) -> Result<()> {
         let encoded = self.govee.encode(sku, MODE, command, args)?;
         self.govee
             .transport(self.id(), MODE)?
@@ -215,7 +221,7 @@ fn captured_status(sku: &str, command: &str, encoded: &Encoded) -> Result<String
         .ok_or_else(|| no_role_arg(sku, command, ArgRole::AckStatus))
 }
 
-fn no_role_arg(sku: &str, command: &str, arg_role: ArgRole) -> Error {
+pub(crate) fn no_role_arg(sku: &str, command: &str, arg_role: ArgRole) -> Error {
     Error::NoRoleArg {
         sku: sku.to_owned(),
         mode: MODE,
@@ -224,7 +230,7 @@ fn no_role_arg(sku: &str, command: &str, arg_role: ArgRole) -> Error {
     }
 }
 
-fn command_named<'a>(sku: &str, device: &'a Device, role: Role) -> Result<&'a str> {
+pub(crate) fn command_named<'a>(sku: &str, device: &'a Device, role: Role) -> Result<&'a str> {
     device
         .command_for(MODE, role)
         .ok_or_else(|| Error::NoRoleCommand {

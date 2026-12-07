@@ -87,7 +87,7 @@ impl Frame {
                     out.extend_from_slice(kept);
                 }
                 Token::Turned { param, hue, layout } => {
-                    out.extend(turned(command, args, (param, hue), layout)?);
+                    out.extend(turned(command, args, (param, hue), *layout)?);
                 }
                 Token::Pad(size) => pad(&mut out, command, *size, checksum.is_some())?,
                 Token::Span { width, little } => {

@@ -167,6 +167,7 @@ impl<'a> RoleEntry<'a> {
 }
 
 /// [`Error::NoRoleArg`] where the entry marks none.
+#[cfg(feature = "ble")]
 pub(crate) fn arg_for<'a>(
     sku: &str,
     device: &'a Device,
@@ -174,20 +175,17 @@ pub(crate) fn arg_for<'a>(
     command: &str,
     arg_role: ArgRole,
 ) -> Result<&'a str> {
-    marked(device, mode, command, arg_role).ok_or_else(|| Error::NoRoleArg {
-        sku: sku.to_owned(),
-        mode,
-        command: command.to_owned(),
-        arg_role,
-    })
-}
-
-fn marked<'a>(device: &'a Device, mode: Mode, command: &str, arg_role: ArgRole) -> Option<&'a str> {
     device
         .commands
         .get(mode)
         .get(command)
         .and_then(|spec| spec.arg_for(arg_role))
+        .ok_or_else(|| Error::NoRoleArg {
+            sku: sku.to_owned(),
+            mode,
+            command: command.to_owned(),
+            arg_role,
+        })
 }
 
 /// A list must state every cell: the firmware reads the count off the frame

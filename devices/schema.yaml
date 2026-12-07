@@ -152,15 +152,12 @@ commands:
   #                          by that many degrees around the hue circle. A
   #                          turn of 0 sends the bytes as they are. Another
   #                          turn fails on bytes that break the layout
-  #   ${param,hue,scene_type:scene}
-  #                          the bytes of `param`, read in the layout of the
-  #                          library type that the integer `scene_type` gives
-  #                          (1 or 2, ../docs/protocol/ble.md 6.5). The
-  #                          integer `hue` turns each color by that many
-  #                          degrees. A turn of 0 sends the bytes as they
-  #                          are, for any type. Another turn fails on a type
-  #                          with no known layout, and on bytes that break
-  #                          the layout
+  #   ${param,hue:rgb}       the bytes of `param`, read in the layout of
+  #   ${param,hue:rgbic}     library type 1 (`rgb`) or 2 (`rgbic`) of
+  #                          ../docs/protocol/ble.md 6.5. The integer `hue`
+  #                          turns each color by that many degrees. A turn of
+  #                          0 sends the bytes as they are. Another turn fails
+  #                          on bytes that break the layout
   #
   # Three errors, because the field would carry something other than what the
   # caller asked for:
@@ -582,11 +579,11 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # Always record the unit's length with them. These are
                         # properties of a unit, not only of a SKU.
                         #
-                        # Free-form except for seven entries an SDK reads:
+                        # Free-form except for eight entries an SDK reads:
                         # `frame_rate`, `resolution_changepoints`,
                         # `arm_settle_ms`, `status_settle_ms`,
-                        # `segment_grid`, `ble.write_budget_hz` and
-                        # `ble.write_drain_ms`.
+                        # `command_gap_ms`, `segment_grid`,
+                        # `ble.write_budget_hz` and `ble.write_drain_ms`.
                         #
                         # `resolution_changepoints` is every zone count at
                         # which this unit refines, as a list:
@@ -616,6 +613,12 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # a command from which every `devStatus` read reports
                         # the new state. A status request waits that long. A
                         # mode with no value gets no wait.
+                        #
+                        # `command_gap_ms` is, per mode, the shortest wait
+                        # between two commands to the unit with which no
+                        # command was lost. A caller that sends several
+                        # commands in a row waits that long. A mode with no
+                        # value gets the wait of its transport.
                         #
                         # `segment_grid` is `[columns, rows]` of the cells of
                         # the `role: draw` entry. The SDK ignores a grid whose

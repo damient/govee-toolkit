@@ -237,6 +237,29 @@ impl Transfer {
         Ok(bytes)
     }
 
+    /// The color list to send: `colors`, or the list of the library when
+    /// `colors` is empty.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::MusicParam`] for a list whose length is outside
+    /// [`ColorList::range`].
+    pub fn colors(&self, effect: &str, colors: &[[u8; 3]]) -> Result<Vec<[u8; 3]>> {
+        let colors = if colors.is_empty() {
+            &self.colors.default
+        } else {
+            colors
+        };
+        let [fewest, most] = self.colors.range;
+        if !(fewest..=most).contains(&colors.len()) {
+            return Err(Error::MusicParam {
+                effect: effect.to_owned(),
+                reason: format!("{} colors, outside {fewest}..={most}", colors.len()),
+            });
+        }
+        Ok(colors.to_vec())
+    }
+
     /// What does not hold together, for the load check: an unknown control, a
     /// formula that reads a name it cannot see, an `rgb` control inside a
     /// formula, a range on a control that is not an `int`, or a bad color list.

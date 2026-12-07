@@ -20,6 +20,7 @@ use crate::transport::{DeviceId, Reply};
 
 impl Shared {
     /// Run every exchange the command declares and merge what they captured.
+    /// For an [`Encoded::notice`], wait for the report and write nothing.
     ///
     /// # Errors
     ///
@@ -33,6 +34,9 @@ impl Shared {
         request: &Encoded,
         timeout: Duration,
     ) -> Result<Reply> {
+        if let Some(layout) = &request.notice {
+            return self.listen(id, layout, timeout).await;
+        }
         if !request.answers() {
             return Err(Error::NoReplyLayout {
                 mode: Mode::Ble,
@@ -81,17 +85,7 @@ impl Shared {
         })
     }
 
-    /// Wait for a notification that `layout` reads, and write nothing.
-    ///
-    /// # Errors
-    ///
-    /// As for [`Shared::read`].
-    pub(super) async fn listen(
-        &self,
-        id: &DeviceId,
-        layout: &Layout,
-        timeout: Duration,
-    ) -> Result<Reply> {
+    async fn listen(&self, id: &DeviceId, layout: &Layout, timeout: Duration) -> Result<Reply> {
         let route = self.route_and_claim(id, Instant::now(), false)?;
         let link = self.connect(id, &route).await?;
         let Some(fields) = await_reply(link.replies(), layout, "", timeout).await else {
