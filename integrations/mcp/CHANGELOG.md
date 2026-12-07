@@ -4,6 +4,19 @@ Changes to `govee-toolkit-mcp`, the MCP server in `integrations/mcp`. It
 versions apart from the binding it wraps and releases under `mcp-vX.Y.Z`. The
 policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.4.1] — 2026-12-07
+
+### Changed
+
+- **Breaking:** `send` takes `scene_rgb` or `scene_rgbic` in place of `scene`
+  on the H6008, H61A0 and H6022. `set` with `scene` is unchanged.
+- The server wraps the Node binding `govee-toolkit` 1.10.1.
+
+### Fixed
+
+- Over `lan`, `set` waits 50 ms between two commands to one device, and
+  `status` asks twice before it fails.
+
 ## [0.4.0] — 2026-11-28
 
 ### Added
