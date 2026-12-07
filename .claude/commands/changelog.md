@@ -240,6 +240,11 @@ not, run it with `gh workflow run pages.yml`.
 Then update the `Version` column of the index table in the root file, and run
 `tools/release-notes.sh <pkg> <pkg>-vX.Y.Z` for every package that moved.
 
+`release-notes.sh` reads the text and runs no code. The code reads the
+version of the manifest (`CARGO_PKG_VERSION`, `compat::SERVER`), so a cut can
+break a test. Run `tools/qa.sh -p <crate>` for every crate that moved, in
+the Terminal panel, and fix a failure before the commit.
+
 A version the manifest declares and no tag shipped is unreleased: `git tag
 --list` is the check. Entries above such a heading belong in its section, not
 under a new one, and a first version breaks nothing: state what the package
