@@ -5,8 +5,10 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::Duration;
 
+use axum::body::Bytes;
+use axum::extract::ws::Utf8Bytes;
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 use tokio::sync::broadcast;
 use tokio::task::JoinHandle;
 
@@ -19,6 +21,7 @@ mod cues;
 mod cues_tests;
 #[cfg(feature = "audio")]
 mod decode;
+mod deliver;
 mod edit;
 #[cfg(test)]
 mod edit_tests;
@@ -35,16 +38,19 @@ mod session_tests;
 #[cfg(feature = "audio")]
 mod speaker;
 mod stage;
+mod state;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod timed_tests;
+mod timeline;
 mod ws;
 
 pub(crate) use engine::Engine;
-use engine::{Fault, Frame, Output, Session, encode};
+use engine::{Fault, Output, Session};
 pub(crate) use routes::{Sources, routes};
 pub(crate) use stage::{Hardware, Stage};
+use state::{describe, merge};
 
 /// The duration of an audio file, in seconds.
 ///
@@ -127,9 +133,9 @@ pub(crate) struct Player {
     engine: Arc<dyn Engine>,
     inner: Mutex<Inner>,
     /// The JSON state, for the preview.
-    states: broadcast::Sender<Arc<str>>,
+    states: broadcast::Sender<Utf8Bytes>,
     /// The encoded frames, for the preview.
-    frames: broadcast::Sender<Arc<[u8]>>,
+    frames: broadcast::Sender<Bytes>,
     events: Events,
 }
 
@@ -150,22 +156,6 @@ impl Player {
 
     pub(crate) fn engine(&self) -> Arc<dyn Engine> {
         Arc::clone(&self.engine)
-    }
-
-    pub(crate) fn state(&self) -> Value {
-        describe(&self.inner())
-    }
-
-    /// Sends the state to the preview and to `/api/events`.
-    fn publish(&self, inner: &Inner, client: Option<&str>) -> Value {
-        let state = describe(inner);
-        self.states.send(Arc::from(state.to_string())).ok();
-        self.events.publish("player", state.clone(), client);
-        state
-    }
-
-    fn send(&self, frame: &Frame) {
-        self.frames.send(Arc::from(encode(frame))).ok();
     }
 
     /// Replaces what is loaded. The old session stops first.
@@ -193,7 +183,8 @@ impl Player {
         if inner.status != Status::Playing {
             let output = inner.output;
             let session = inner.session.as_mut().ok_or(Refused::NotLoaded)?;
-            let mut faults = session.play(output);
+            session.play(output);
+            let mut faults = session.faults();
             faults.extend(inner.play_under());
             merge(&mut inner.faults, faults);
             inner.status = Status::Playing;
@@ -260,7 +251,8 @@ impl Player {
         if inner.status == Status::Playing
             && let Some(session) = inner.session.as_mut()
         {
-            let mut faults = session.output(output);
+            session.output(output);
+            let mut faults = session.faults();
             faults.extend(inner.output_under(output));
             merge(&mut inner.faults, faults);
         }
@@ -317,62 +309,39 @@ impl Player {
         let mut faults = session.faults();
         let ended = session.ended();
         faults.extend(inner.tick_under());
-        if ended && inner.promote() {
-            self.send(&frame);
-            merge(&mut inner.faults, faults);
-            self.publish(&inner, None);
-            return true;
-        }
-        let Some(session) = inner.session.as_mut() else {
-            return false;
-        };
-        if ended {
-            session.stop();
-        }
-        let repeat = inner.loaded.as_ref().is_some_and(|l| l.repeat);
-        if ended && repeat {
-            let output = inner.output;
-            if let Some(session) = inner.session.as_mut() {
-                faults.extend(session.play(output));
-            }
-            self.send(&frame);
+        self.send(&frame);
+        if !ended {
             if merge(&mut inner.faults, faults) {
                 self.publish(&inner, None);
             }
             return true;
         }
-        self.send(&frame);
-        let changed = merge(&mut inner.faults, faults) || ended;
-        if ended {
-            inner.status = Status::Stopped;
-            inner.ticker = None;
-        }
-        if changed {
+        if inner.promote() {
+            merge(&mut inner.faults, faults);
             self.publish(&inner, None);
+            return true;
         }
-        !ended
-    }
-}
-
-/// Keeps one fault per light and effect: a light that fails on each frame
-/// shows once, with its last error. Answers `true` when `faults` changed.
-fn merge(faults: &mut Vec<Fault>, new: Vec<Fault>) -> bool {
-    let mut changed = false;
-    for fault in new {
-        let same = |f: &&mut Fault| f.light == fault.light && f.effect == fault.effect;
-        match faults.iter_mut().find(same) {
-            Some(old) if *old == fault => {}
-            Some(old) => {
-                *old = fault;
-                changed = true;
-            }
-            None => {
-                faults.push(fault);
-                changed = true;
+        let repeat = inner.loaded.as_ref().is_some_and(|l| l.repeat);
+        let output = inner.output;
+        if let Some(session) = inner.session.as_mut() {
+            session.stop();
+            if repeat {
+                session.play(output);
+                faults.extend(session.faults());
             }
         }
+        let changed = merge(&mut inner.faults, faults);
+        if repeat {
+            if changed {
+                self.publish(&inner, None);
+            }
+            return true;
+        }
+        inner.status = Status::Stopped;
+        inner.ticker = None;
+        self.publish(&inner, None);
+        false
     }
-    changed
 }
 
 #[derive(Debug, Clone, Copy, Default, serde::Deserialize)]
@@ -380,21 +349,4 @@ fn merge(faults: &mut Vec<Fault>, new: Vec<Fault>) -> bool {
 pub(crate) struct OutputChange {
     lights: Option<bool>,
     audio: Option<bool>,
-}
-
-fn describe(inner: &Inner) -> Value {
-    let session = inner.session.as_ref();
-    let loaded = inner.loaded.as_ref();
-    json!({
-        "state": inner.status,
-        "t": session.map_or(0.0, |s| s.position()),
-        "duration": session.map(|s| s.duration()),
-        "track": loaded.map(|l| &l.track),
-        "scene": loaded.and_then(|l| l.scene.as_ref()),
-        "room": loaded.and_then(|l| l.room.as_ref()),
-        "repeat": loaded.is_some_and(|l| l.repeat),
-        "output": inner.output,
-        "faults": inner.faults,
-        "under": inner.under.as_ref().map(|u| &u.track),
-    })
 }

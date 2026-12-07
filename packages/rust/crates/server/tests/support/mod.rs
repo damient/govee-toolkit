@@ -19,6 +19,13 @@ pub(crate) fn folder(name: &str) -> PathBuf {
     dir
 }
 
+/// A folder with `config` as its `config.yaml`.
+pub(crate) fn folder_with(name: &str, config: &str) -> PathBuf {
+    let dir = folder(name);
+    std::fs::write(dir.join("config.yaml"), config).unwrap();
+    dir
+}
+
 pub(crate) fn app(dir: &Path) -> Router {
     router(&Options {
         web: Web::None,
@@ -44,6 +51,12 @@ pub(crate) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (
         .unwrap();
     let (status, body) = raw(app, request).await;
     (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
+}
+
+/// A write that sets up a test: an answer other than `200 OK` fails it.
+pub(crate) async fn put_ok(app: &Router, uri: &str, body: &str) {
+    let (status, answer) = call(app, "PUT", uri, body).await;
+    assert_eq!(status, StatusCode::OK, "{uri}: {answer}");
 }
 
 /// A part of a form: the name, the file name, the bytes.

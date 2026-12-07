@@ -167,10 +167,7 @@ fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look
         json!(taken.iter().map(ToString::to_string).collect::<Vec<_>>()),
     );
     if let Some(look) = effect {
-        fields.insert("drawing".to_owned(), Look::drawing(look.as_ref()));
-        fields.insert("scene".to_owned(), Look::scene(look.as_ref()));
-        fields.insert("hue".to_owned(), Look::hue(look.as_ref()));
-        fields.insert("music".to_owned(), Look::music(look.as_ref()));
+        Look::fields(look.as_ref(), &mut fields);
     }
     Value::Object(fields)
 }

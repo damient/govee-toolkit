@@ -3,79 +3,70 @@
 
 use super::audio::Clock;
 use super::engine::{Fault, Frame, Output, Session};
+use super::timeline::{Switch, Timeline};
 use crate::stage::Scene;
 
 #[derive(Debug)]
 pub(crate) struct Listening {
-    clock: Box<dyn Clock>,
-    pending: Vec<Fault>,
+    timeline: Timeline,
 }
 
 impl Listening {
     pub(crate) fn new(clock: Box<dyn Clock>) -> Self {
         Self {
-            clock,
-            pending: Vec::new(),
+            timeline: Timeline::new(clock),
         }
     }
 }
 
 impl Session for Listening {
     /// `output.lights` has no effect: the session has no light.
-    fn play(&mut self, output: Output) -> Vec<Fault> {
-        self.clock.set_audio(output.audio);
-        if let Some(error) = self.clock.play() {
-            self.pending.push(Fault {
-                light: None,
-                effect: None,
-                error,
-            });
-        }
-        Vec::new()
+    fn play(&mut self, output: Output) {
+        self.timeline.set_audio(output.audio);
+        self.timeline.start(Switch::Keep);
     }
 
     fn pause(&mut self) {
-        self.clock.pause();
+        self.timeline.pause();
     }
 
     fn stop(&mut self) {
-        self.clock.pause();
-        self.clock.seek(0.0);
+        self.timeline.pause();
+        self.timeline.seek(0.0);
     }
 
     fn seek(&mut self, t: f64) {
-        self.clock.seek(t);
+        self.timeline.seek(t);
     }
 
     fn position(&self) -> f64 {
-        self.clock.position()
+        self.timeline.position()
     }
 
     fn duration(&self) -> f64 {
-        self.clock.duration()
+        self.timeline.duration()
     }
 
     fn ended(&self) -> bool {
-        self.clock.position() >= self.clock.duration() - 1e-3
+        self.timeline.ended()
     }
 
     fn scene(&mut self, _: Scene) -> Result<(), String> {
         Err("the track plays alone: load a scene first".to_owned())
     }
 
-    fn output(&mut self, output: Output) -> Vec<Fault> {
-        self.clock.set_audio(output.audio);
-        Vec::new()
+    fn output(&mut self, output: Output) {
+        self.timeline.set_audio(output.audio);
     }
 
     fn frame(&mut self) -> Frame {
         Frame {
-            t: self.clock.position(),
+            t: self.timeline.position(),
             rgb: Vec::new(),
         }
     }
 
     fn faults(&mut self) -> Vec<Fault> {
-        std::mem::take(&mut self.pending)
+        self.timeline.faults()
     }
 }

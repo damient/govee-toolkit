@@ -20,6 +20,14 @@ use crate::{Options, Storage, Web};
 /// The calls that the fake sessions saw.
 pub(super) type Log = Arc<Mutex<Vec<String>>>;
 
+pub(super) fn count(log: &Log, what: &str) -> usize {
+    log.lock()
+        .unwrap()
+        .iter()
+        .filter(|l| l.starts_with(what))
+        .count()
+}
+
 #[derive(Debug, Default)]
 struct Fake {
     log: Log,
@@ -72,14 +80,14 @@ impl FakeSession {
 }
 
 impl Session for FakeSession {
-    fn play(&mut self, output: Output) -> Vec<Fault> {
+    fn play(&mut self, output: Output) {
         self.log(&format!("play lights={}", output.lights));
         self.playing = true;
-        vec![Fault {
+        self.faults.push(Fault {
             light: Some("BB".to_owned()),
             effect: None,
             error: "no answer".to_owned(),
-        }]
+        });
     }
 
     fn pause(&mut self) {
@@ -114,9 +122,8 @@ impl Session for FakeSession {
         Ok(())
     }
 
-    fn output(&mut self, output: Output) -> Vec<Fault> {
+    fn output(&mut self, output: Output) {
         self.log(&format!("output lights={}", output.lights));
-        Vec::new()
     }
 
     fn frame(&mut self) -> Frame {

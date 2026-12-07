@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use govee_toolkit::codec::Geometry;
-use govee_toolkit::{Catalog, DeviceId};
+use govee_toolkit::{Catalog, Config, DeviceId};
 use serde_json::Value;
 
 use crate::stage::{DeviceFacts, RoomLight};
@@ -24,18 +24,23 @@ pub(crate) fn device(sku: &str) -> Option<&'static govee_toolkit::codec::Device>
 
 /// The SKU of each device of `config.yaml`. An unreadable file gives none.
 pub(crate) fn skus(storage: Option<&Storage>) -> BTreeMap<DeviceId, String> {
-    let Some(config) = storage.and_then(|storage| storage.sdk_config().ok()) else {
-        return BTreeMap::new();
-    };
+    storage
+        .and_then(|storage| storage.sdk_config().ok())
+        .map(|config| config_skus(&config))
+        .unwrap_or_default()
+}
+
+/// The SKU of each device of `config`.
+pub(crate) fn config_skus(config: &Config) -> BTreeMap<DeviceId, String> {
     config
         .devices
-        .into_iter()
-        .filter_map(|(id, entry)| Some((id, entry.sku?)))
+        .iter()
+        .filter_map(|(id, entry)| Some((id.clone(), entry.sku.clone()?)))
         .collect()
 }
 
-fn text(extra: &BTreeMap<String, Value>, key: &str) -> Option<String> {
-    extra.get(key).and_then(Value::as_str).map(str::to_owned)
+fn text<'a>(extra: &'a BTreeMap<String, Value>, key: &str) -> Option<&'a str> {
+    extra.get(key).and_then(Value::as_str)
 }
 
 /// The facts of a SKU. An unknown SKU gives none: the light is one pixel.
@@ -49,11 +54,11 @@ pub(crate) fn facts(sku: Option<&str>) -> DeviceFacts {
         Some([*pair.first()?, *pair.get(1)?])
     });
     DeviceFacts {
-        family: Some(file.family.clone()),
+        bulb: file.family.contains("bulb"),
         native_pixels: file.capabilities.native_pixels(),
         segment_grid: grid,
-        segment_chain: text(extra, "segment_chain"),
-        zone_0_end: text(extra, "zone_0_end"),
+        snake: text(extra, "segment_chain") == Some("snake"),
+        zone_0_top: text(extra, "zone_0_end") == Some("top"),
     }
 }
 

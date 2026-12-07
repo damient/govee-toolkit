@@ -21,6 +21,7 @@ use tokio::sync::Mutex;
 use crate::devices::Sdk;
 use crate::fault::failed;
 use crate::rejoin::{lan_ids, on_lan};
+use crate::same::{Known, configured, ends_with, known, provisioned, wifi_mac};
 use crate::server::{Store, Wifi};
 use crate::{arp, refuse, wifi};
 
@@ -104,19 +105,12 @@ async fn found(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
     let (heard, on_lan) = tokio::join!(ble.scan(ble.scan_window()), lan_scan);
     let heard = heard?;
     // A `lan` scan that fails leaves the configuration to compare with.
-    let mut known: Vec<(String, Option<String>)> = on_lan
+    let mut lights: Vec<Known> = on_lan
         .unwrap_or_default()
         .into_iter()
-        .map(|device| (device.id.to_string(), Some(device.sku)))
+        .map(|device| (device.id, Some(device.sku)))
         .collect();
-    if let Some(config) = setup.sdk.config(&main) {
-        known.extend(
-            config
-                .devices
-                .iter()
-                .map(|(id, entry)| (id.to_string(), entry.sku.clone())),
-        );
-    }
+    lights.extend(configured(&setup.sdk, &main));
     let on_lan: Vec<[u8; 6]> = arp::macs(main.endpoints(Mode::Lan))
         .await
         .into_values()
@@ -124,28 +118,22 @@ async fn found(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
 
     let catalog = govee.catalog();
     let mut devices = Vec::new();
-    for discovered in heard {
-        let Ok(file) = catalog.device(&discovered.sku) else {
-            continue;
-        };
-        if !provisions(file) || known.iter().any(|(id, _)| *id == discovered.endpoint) {
+    for (discovered, file) in provisioned(catalog, heard) {
+        if lights
+            .iter()
+            .any(|(id, _)| id.as_str() == discovered.endpoint)
+        {
             continue;
         }
         let advertised = ble.advertised(&discovered.id);
-        let named = known.iter().any(|(id, sku)| {
-            sku.as_deref()
-                .is_some_and(|sku| sku.eq_ignore_ascii_case(&file.sku))
-                && advertised
-                    .as_deref()
-                    .is_some_and(|name| crate::same::name_matches(name, id))
-        });
-        if named {
+        if lights
+            .iter()
+            .any(|light| known(light, &file.sku, advertised.as_deref()))
+        {
             continue;
         }
-        let handle = govee.device(discovered.id.as_str(), Some(Mode::Ble))?;
-        if let Ok(mac) = handle.wifi_mac().await
-            && (on_lan.contains(&mac)
-                || known.iter().any(|(id, _)| crate::same::ends_with(id, mac)))
+        if let Some(mac) = wifi_mac(&govee, &discovered.id).await?
+            && (on_lan.contains(&mac) || lights.iter().any(|(id, _)| ends_with(id.as_str(), mac)))
         {
             continue;
         }
@@ -279,7 +267,7 @@ impl Wanted {
             by_table.or_else(|| {
                 devices
                     .iter()
-                    .find(|device| crate::same::ends_with(device.id.as_str(), mac))
+                    .find(|device| ends_with(device.id.as_str(), mac))
             })
         });
         let new = || {

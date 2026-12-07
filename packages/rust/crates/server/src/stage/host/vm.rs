@@ -21,7 +21,6 @@ pub(super) struct Deadline {
     hit: Cell<bool>,
 }
 
-/// Compiles a script to bytecode.
 pub(super) fn compile(source: &[u8]) -> Result<Vec<u8>, LoadError> {
     Compiler::new()
         .set_optimization_level(2)

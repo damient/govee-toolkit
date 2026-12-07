@@ -1,6 +1,6 @@
 //! The routes of `/api/player`.
 
-use std::sync::{Arc, Arc as Shared};
+use std::sync::Arc;
 
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -59,6 +59,16 @@ struct LoadBody {
     mix: bool,
 }
 
+/// The audio of track `id`, and the folder of the track.
+fn track_audio(library: &Library, id: &str) -> Result<(Audio, std::path::PathBuf), Failure> {
+    let (dir, track) = library.track(id)?;
+    let audio = Audio {
+        path: Some(dir.join(&track.audio)),
+        duration: track.duration,
+    };
+    Ok((audio, dir))
+}
+
 /// The audio and the music of the track, or the silence of a scene with no
 /// track.
 fn sound(library: &Library, track: Option<&str>, scene: &Scene) -> Result<(Audio, Music), Failure> {
@@ -72,12 +82,8 @@ fn sound(library: &Library, track: Option<&str>, scene: &Scene) -> Result<(Audio
         };
         return Ok((audio, Music::silent(duration)));
     };
-    let (dir, track) = library.track(id)?;
+    let (audio, dir) = track_audio(library, id)?;
     let music = music_of(&read_music(&dir)?).map_err(Failure::Invalid)?;
-    let audio = Audio {
-        path: Some(dir.join(&track.audio)),
-        duration: track.duration,
-    };
     Ok((audio, music))
 }
 
@@ -102,7 +108,7 @@ fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Fai
     let room = RoomPixels::build(&stage, &facts::room(&devices, &skus));
     Ok(Load {
         audio,
-        music: Shared::new(music),
+        music: Arc::new(music),
         plans: plans(&scene, &room, &skus),
         modules: library.modules()?,
         devices,
@@ -121,11 +127,7 @@ fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> 
         let Some(id) = body.track else {
             return Err(Failure::Invalid("name a track, a scene or both".to_owned()));
         };
-        let (dir, track) = sources.library.track(&id)?;
-        let audio = Audio {
-            path: Some(dir.join(&track.audio)),
-            duration: track.duration,
-        };
+        let (audio, _) = track_audio(&sources.library, &id)?;
         let loaded = Loaded {
             track: Some(id),
             scene: None,
@@ -205,11 +207,7 @@ async fn seek(
 
 /// A `cues` scene fits the lights of the room and the loaded track first.
 async fn scene(State(sources): State<Sources>, Json(scene): Json<Scene>) -> Response {
-    let state = sources.player.state();
-    let place = match state.get("track").and_then(serde_json::Value::as_str) {
-        Some(track) => Place::Track(track.to_owned()),
-        None => Place::Free,
-    };
+    let place = sources.player.track().map_or(Place::Free, Place::Track);
     let library = Arc::clone(&sources.library);
     let fits = scene.clone();
     if let Err(failure) = blocking(move || library.fit_cues(&place, &fits)).await {

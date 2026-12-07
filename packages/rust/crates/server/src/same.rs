@@ -1,5 +1,64 @@
 //! Whether a light that `ble` reaches is a light that `lan` reaches.
 
+use govee_toolkit::codec::Device;
+use govee_toolkit::transport::Discovered;
+use govee_toolkit::{Catalog, DeviceId, Govee, Mode};
+
+use crate::devices::Sdk;
+use crate::setup::provisions;
+
+/// A light that `lan` reaches: its identity and its SKU, when known.
+pub(crate) type Known = (DeviceId, Option<String>);
+
+/// The lights of `config.yaml`, from the configuration of `main`.
+pub(crate) fn configured(sdk: &Sdk, main: &Govee) -> Vec<Known> {
+    sdk.config(main)
+        .map(|config| {
+            config
+                .devices
+                .iter()
+                .map(|(id, entry)| (id.clone(), entry.sku.clone()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Each light that a `ble` scan heard and that the setup can put on the
+/// network, with its device file.
+pub(crate) fn provisioned(
+    catalog: &Catalog,
+    heard: Vec<Discovered>,
+) -> impl Iterator<Item = (Discovered, &Device)> {
+    heard.into_iter().filter_map(|discovered| {
+        let file = catalog.device(&discovered.sku).ok()?;
+        provisions(file).then_some((discovered, file))
+    })
+}
+
+/// Whether `known` has the SKU `sku` and the identity that the `advertised`
+/// name ends with.
+pub(crate) fn known(known: &Known, sku: &str, advertised: Option<&str>) -> bool {
+    let (id, known_sku) = known;
+    known_sku
+        .as_deref()
+        .is_some_and(|known_sku| known_sku.eq_ignore_ascii_case(sku))
+        && advertised.is_some_and(|name| name_matches(name, id.as_str()))
+}
+
+/// The Wi-Fi MAC that the light `id` gives over `ble`, or `None` when it does
+/// not answer.
+///
+/// # Errors
+///
+/// When `govee` has no handle for `id`.
+pub(crate) async fn wifi_mac(
+    govee: &Govee,
+    id: &DeviceId,
+) -> govee_toolkit::Result<Option<[u8; 6]>> {
+    let handle = govee.device(id.as_str(), Some(Mode::Ble))?;
+    Ok(handle.wifi_mac().await.ok())
+}
+
 /// Whether a `lan` identity ends with the Wi-Fi MAC. It does on some models
 /// only.
 pub(crate) fn ends_with(id: &str, mac: [u8; 6]) -> bool {

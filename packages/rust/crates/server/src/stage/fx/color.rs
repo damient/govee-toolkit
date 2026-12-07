@@ -39,6 +39,13 @@ pub fn hex(s: &str) -> Option<Rgb> {
     Some([r, g, b].map(|c| to_linear(f32::from(c) / 255.0)))
 }
 
+/// `#rrggbb` to linear RGB, with the `#`: the form that a scene and a
+/// parameter take. `None` for any other text.
+#[must_use]
+pub(crate) fn color(s: &str) -> Option<Rgb> {
+    if s.starts_with('#') { hex(s) } else { None }
+}
+
 /// A hue, saturation and value, each 0 to 1, to linear RGB. The hue wraps.
 #[must_use]
 pub fn hsv(h: f32, s: f32, v: f32) -> Rgb {
@@ -182,6 +189,9 @@ mod tests {
         assert!((c[0] - 0.215_860_5).abs() < 1e-6);
         assert_eq!(hex("#12345"), None);
         assert_eq!(hex("#gggggg"), None);
+        assert_eq!(color("#ffffff"), Some(WHITE));
+        assert_eq!(color("ffffff"), None);
+        assert_eq!(color("##ffffff"), None);
     }
 
     #[test]

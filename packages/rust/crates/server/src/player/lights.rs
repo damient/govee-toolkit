@@ -162,9 +162,10 @@ impl Pacer {
 /// The colors of `zones` zones from the pixels of a light: each zone is the
 /// mean of its pixels.
 pub(crate) fn resample(rgb: &[u8], zones: usize) -> Vec<[u8; 3]> {
-    let pixels: Vec<[u8; 3]> = rgb.as_chunks::<3>().0.to_vec();
+    let pixels = rgb.as_chunks::<3>().0;
     if pixels.len() == zones || pixels.is_empty() {
-        let mut out = pixels;
+        let mut out = Vec::with_capacity(zones);
+        out.extend_from_slice(pixels);
         out.resize(zones, [0, 0, 0]);
         return out;
     }

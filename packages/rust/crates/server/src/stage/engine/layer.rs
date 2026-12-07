@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use serde_json::{Map, Value};
 
-use super::math::Timeline;
+use super::math::{Timeline, duck_windows};
 use super::{Fault, FaultKind};
 use crate::stage::fx::{Context, Pixel, Span};
 use crate::stage::host::{EffectModule, Fx, FxError, Modules, resolve_params};
@@ -51,6 +51,7 @@ pub(super) struct LayerRt {
     pub(super) fx: Option<Fx>,
     pub(super) fault: Option<Fault>,
     pub(super) palette: Option<Timeline>,
+    /// From [`duck_windows`].
     pub(super) duck: Vec<(f64, f64)>,
     /// The follower of `mod`.
     pub(super) env: f32,
@@ -77,7 +78,6 @@ impl LayerRt {
     pub(super) fn prepare(
         layer: &Layer,
         pixels: &[Pixel],
-        devices: &[String],
         ctx: &Context,
         modules: &Modules,
         music: &Music,
@@ -90,7 +90,7 @@ impl LayerRt {
         let duck = layer
             .duck
             .as_ref()
-            .map(|d| music.word_spans(&d.words, &d.add))
+            .map(|d| duck_windows(&music.word_spans(&d.words, &d.add), d.release))
             .unwrap_or_default();
         let mut rt = Self {
             layer: layer.clone(),
@@ -110,18 +110,15 @@ impl LayerRt {
         }
         let found = layer.effect_ref().and_then(|(m, e)| {
             let module = modules.get(m)?;
-            let index = module.manifest().effects.iter().position(|x| x.id == e)?;
-            Some((module, index))
+            let (index, manifest) = module.manifest().effect(e)?;
+            Some((module, index, manifest))
         });
-        let Some((module, index)) = found else {
+        let Some((module, index, manifest)) = found else {
             rt.fault = Some(fault(
                 layer,
                 FaultKind::MissingEffect,
                 "the effect is not imported",
             ));
-            return rt;
-        };
-        let Some(manifest) = module.manifest().effects.get(index) else {
             return rt;
         };
         let params = match resolve_params(manifest, &layer.params) {
@@ -137,9 +134,10 @@ impl LayerRt {
             .enumerate()
             .filter(|(_, p)| kinds.is_empty() || kinds.contains(&p.kind))
             .filter(|(_, p)| {
-                let device = devices
+                let device = ctx
+                    .lights
                     .get(p.light as usize)
-                    .map(String::as_str)
+                    .map(|l| l.id.as_str())
                     .unwrap_or_default();
                 layer
                     .only
@@ -213,7 +211,9 @@ impl LayerRt {
     /// Takes the instance and the followers of `old` when the two requests
     /// are equal.
     pub(super) fn adopt(&mut self, old: &mut Self) -> bool {
-        if self.request.is_none() || self.request != old.request || self.hit != old.hit {
+        // `hit` follows from the pixels of the request: the seed of a pixel
+        // is its room index.
+        if self.request.is_none() || self.request != old.request {
             return false;
         }
         self.fx = old.fx.take();

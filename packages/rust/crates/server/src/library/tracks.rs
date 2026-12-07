@@ -16,7 +16,7 @@ use tokio::io::AsyncWriteExt;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
 
-use super::{Answer, Failure, Library, blocking, json_file};
+use super::{Answer, Failure, Library, blocking, deleted, json_file};
 use crate::events;
 use crate::stage::{AUDIO_EXTENSIONS, Music, MusicData, Scene, Track};
 use crate::work::{slug, unique};
@@ -174,7 +174,7 @@ pub(crate) async fn import(State(library): State<Arc<Library>>, multipart: Multi
         let _ = tokio::fs::remove_dir_all(&dir).await;
     }
     let id = result?;
-    let entry = blocking(move || Ok(library.track_entry(&id))).await?;
+    let entry = blocking::<_, Failure>(move || Ok(library.track_entry(&id))).await?;
     let answer = (StatusCode::CREATED, Json(json!({ "track": entry })));
     Ok(events::changed(answer.into_response(), vec!["library"]))
 }
@@ -210,12 +210,11 @@ pub(crate) async fn remove(
     State(library): State<Arc<Library>>,
     Path(track): Path<String>,
 ) -> Answer {
-    let deleted = track.clone();
+    let gone = track.clone();
     blocking(move || {
         let (dir, _) = library.track(&track)?;
         library.discard(&dir)
     })
     .await?;
-    let answer = Json(json!({ "deleted": deleted })).into_response();
-    Ok(events::changed(answer, vec!["library"]))
+    Ok(deleted(&gone))
 }

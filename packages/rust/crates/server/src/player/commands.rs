@@ -4,13 +4,14 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex};
 
 use govee_toolkit::{DeviceId, Govee, Verb};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
+use super::deliver::{fault, lock, restore_verbs, send};
 use super::engine::Fault;
-use crate::change::{self, Set};
+use crate::change::Set;
 use crate::devices::{MODE, Sdk};
 
 /// The color that a light gets at the stop when it showed a scene or a
@@ -37,17 +38,6 @@ enum Job {
 }
 
 type Faults = Arc<Mutex<Vec<Fault>>>;
-
-fn fault(faults: &Faults, device: &DeviceId, error: &dyn fmt::Display) {
-    faults
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .push(Fault {
-            light: Some(device.to_string()),
-            effect: None,
-            error: error.to_string(),
-        });
-}
 
 #[derive(Debug)]
 pub(crate) struct LanCommands {
@@ -78,18 +68,8 @@ struct Saved {
 
 async fn saved(govee: &Govee, device: &DeviceId) -> Option<Saved> {
     let status = govee.device(device, Some(MODE)).ok()?.status().await.ok()?;
-    let mut verbs = Vec::new();
-    if status.on == Some(true) {
-        verbs.extend(status.brightness.map(Verb::Brightness));
-        match (status.color, status.color_temp_kelvin) {
-            (_, Some(kelvin)) if kelvin > 0 => verbs.push(Verb::ColorTemp(kelvin)),
-            (Some(color), _) => verbs.push(Verb::Color(color)),
-            _ => {}
-        }
-    }
-    verbs.extend(status.on.map(Verb::Power));
     Some(Saved {
-        verbs,
+        verbs: restore_verbs(&status),
         color: status.color,
     })
 }
@@ -111,31 +91,6 @@ fn restore(saved: Option<Saved>, stored: bool) -> Vec<Verb> {
     verbs
 }
 
-async fn send(
-    govee: &Govee,
-    device: &DeviceId,
-    faults: &Faults,
-    verbs: Vec<Verb>,
-    colors: Option<Vec<[u8; 3]>>,
-) {
-    match change::send(govee, vec![device.clone()], verbs, colors.as_deref()).await {
-        Ok((applied, drawn)) => {
-            let failed = applied
-                .failures()
-                .map(|(_, error)| error.to_string())
-                .chain(
-                    drawn
-                        .iter()
-                        .filter_map(|done| done.result.as_ref().err().map(ToString::to_string)),
-                );
-            if let Some(error) = failed.into_iter().next() {
-                fault(faults, device, &error);
-            }
-        }
-        Err(error) => fault(faults, device, &error),
-    }
-}
-
 /// One light: reads its state, sends each job in order, and ends after the
 /// restore.
 async fn worker(sdk: Arc<Sdk>, device: DeviceId, faults: Faults, mut jobs: UnboundedReceiver<Job>) {
@@ -148,7 +103,7 @@ async fn worker(sdk: Arc<Sdk>, device: DeviceId, faults: Faults, mut jobs: Unbou
         match job {
             Job::Send(set) => {
                 let colors = set.colors();
-                send(&govee, &device, &faults, set.verbs(), colors).await;
+                send(&govee, &device, &faults, set.verbs(), colors.as_deref()).await;
             }
             Job::Restore { stored } => {
                 let verbs = restore(before.take(), stored);
@@ -185,7 +140,7 @@ impl Commands for LanCommands {
     }
 
     fn faults(&mut self) -> Vec<Fault> {
-        std::mem::take(&mut *self.faults.lock().unwrap_or_else(PoisonError::into_inner))
+        std::mem::take(&mut *lock(&self.faults))
     }
 }
 

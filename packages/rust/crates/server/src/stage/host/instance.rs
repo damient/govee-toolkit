@@ -8,7 +8,7 @@ use mlua::{Function, Lua, LuaSerdeExt, MultiValue, Table, Value};
 use serde_json::{Map, Value as Json};
 
 use super::{EffectModule, Limits, resolve, vm};
-use crate::stage::fx::{Band, Context, FrameState, Grid, Kind, Palette, Pixel};
+use crate::stage::fx::{Band, Context, FrameState, Grid, Palette, Pixel};
 use crate::stage::music::Music;
 
 /// Why an instance stopped.
@@ -29,6 +29,8 @@ pub(crate) struct Fx {
     frame: Option<Function>,
     pixel: Function,
     frame_table: Table,
+    /// The tables under `frame_table`, filled again at each frame.
+    parts: Parts,
     pixels: Vec<Table>,
     limits: Limits,
 }
@@ -55,15 +57,6 @@ fn fault(e: Option<mlua::Error>) -> FxError {
     e.map_or(FxError::Budget, |e| FxError::Error(text(&e)))
 }
 
-fn kind(k: Kind) -> &'static str {
-    match k {
-        Kind::Bulb => "bulb",
-        Kind::Lamp => "lamp",
-        Kind::Strip => "strip",
-        Kind::Point => "point",
-    }
-}
-
 fn pixel(lua: &Lua, p: &Pixel) -> mlua::Result<Table> {
     let t = lua.create_table_with_capacity(0, 11)?;
     t.raw_set("x", p.pos[0])?;
@@ -74,19 +67,49 @@ fn pixel(lua: &Lua, p: &Pixel) -> mlua::Result<Table> {
     t.raw_set("angle", p.angle)?;
     t.raw_set("ring", p.ring)?;
     t.raw_set("col", p.col)?;
-    t.raw_set("kind", kind(p.kind))?;
+    t.raw_set("kind", p.kind.name())?;
     t.raw_set("light", p.light + 1)?;
     t.raw_set("seed", p.seed)?;
     t.set_readonly(true);
     Ok(t)
 }
 
-fn grid(lua: &Lua, g: Grid) -> mlua::Result<Table> {
-    let t = lua.create_table_with_capacity(0, 3)?;
+#[derive(Debug)]
+struct Parts {
+    bands: Table,
+    beat: Table,
+    bar: Table,
+    chroma: Table,
+    spectrum: Table,
+}
+
+impl Parts {
+    fn new(lua: &Lua) -> mlua::Result<Self> {
+        Ok(Self {
+            bands: lua.create_table_with_capacity(0, Band::ALL.len())?,
+            beat: lua.create_table_with_capacity(0, 3)?,
+            bar: lua.create_table_with_capacity(0, 3)?,
+            chroma: lua.create_table_with_capacity(12, 0)?,
+            spectrum: lua.create_table()?,
+        })
+    }
+}
+
+fn grid(t: &Table, g: Grid) -> mlua::Result<()> {
     t.raw_set("index", g.index)?;
     t.raw_set("phase", g.phase)?;
-    t.raw_set("total", g.total)?;
-    Ok(t)
+    t.raw_set("total", g.total)
+}
+
+/// Writes `values` at 1 to n, and clears the entries after them.
+fn sequence(t: &Table, values: &[f32]) -> mlua::Result<()> {
+    for (i, v) in values.iter().enumerate() {
+        t.raw_set(i + 1, *v)?;
+    }
+    for i in values.len() + 1..=t.raw_len() {
+        t.raw_set(i, Value::Nil)?;
+    }
+    Ok(())
 }
 
 /// Reads the answer of `pixel`: nil, a table `{ r, g, b }`, or 3 numbers.
@@ -151,6 +174,7 @@ impl Fx {
             None => params,
         };
         let frame_table = lua.create_table().map_err(|e| error(&e))?;
+        let parts = Parts::new(&lua).map_err(|e| error(&e))?;
         Ok(Self {
             lua,
             state,
@@ -158,6 +182,7 @@ impl Fx {
             frame,
             pixel: pixel_fn,
             frame_table,
+            parts,
             pixels: tables,
             limits,
         })
@@ -169,18 +194,19 @@ impl Fx {
         f.raw_set("dt", s.dt)?;
         f.raw_set("period", s.period)?;
         f.raw_set("tempo", s.tempo)?;
-        let bands = self.lua.create_table_with_capacity(0, 8)?;
-        for b in Band::ALL {
-            bands.raw_set(b.name(), s.bands.get(b))?;
+        let p = &self.parts;
+        for (b, v) in Band::ALL.iter().zip(s.bands.0) {
+            p.bands.raw_set(b.name(), v)?;
         }
-        f.raw_set("bands", bands)?;
-        f.raw_set("beat", grid(&self.lua, s.beat)?)?;
-        f.raw_set("bar", grid(&self.lua, s.bar)?)?;
-        f.raw_set("chroma", self.lua.create_sequence_from(s.chroma)?)?;
-        f.raw_set(
-            "spectrum",
-            self.lua.create_sequence_from(s.spectrum.iter().copied())?,
-        )
+        grid(&p.beat, s.beat)?;
+        grid(&p.bar, s.bar)?;
+        sequence(&p.chroma, &s.chroma)?;
+        sequence(&p.spectrum, &s.spectrum)?;
+        f.raw_set("bands", &p.bands)?;
+        f.raw_set("beat", &p.beat)?;
+        f.raw_set("bar", &p.bar)?;
+        f.raw_set("chroma", &p.chroma)?;
+        f.raw_set("spectrum", &p.spectrum)
     }
 
     /// Runs one frame. Fills `out` with `r, g, b, w` per pixel, `w` 0 for a

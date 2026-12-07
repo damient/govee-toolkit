@@ -31,6 +31,8 @@ pub(crate) struct Load {
     pub(crate) scene: Scene,
     pub(crate) room: RoomPixels,
     pub(crate) modules: Modules,
+    /// One per light of `room`, in room order: `lan.rs` takes the bytes of
+    /// a plan by its index.
     pub(crate) plans: Vec<LightPlan>,
     /// The lights of the room in `rooms.json`, placed in the layout or not.
     /// A `cues` scene sends to each of them.
@@ -94,9 +96,9 @@ pub(crate) trait Engine: Send + Sync + fmt::Debug {
 /// A loaded track, with a scene or alone. The position of the audio is the
 /// clock.
 pub(crate) trait Session: Send + fmt::Debug {
-    /// Opens the outputs that `output` turns on, then starts the clock.
-    /// Answers the lights that failed to open.
-    fn play(&mut self, output: Output) -> Vec<Fault>;
+    /// Opens the outputs that `output` turns on, then starts the clock. A
+    /// light that fails to open shows in [`Session::faults`].
+    fn play(&mut self, output: Output);
     /// Holds the clock and the last frame.
     fn pause(&mut self);
     /// Holds black, closes the streams, puts each bulb back, and moves the
@@ -113,7 +115,7 @@ pub(crate) trait Session: Send + fmt::Debug {
     /// Renders from now with `scene`, which targets the same room.
     fn scene(&mut self, scene: Scene) -> Result<(), String>;
     /// Opens or closes an output while the session plays.
-    fn output(&mut self, output: Output) -> Vec<Fault>;
+    fn output(&mut self, output: Output);
     /// Renders the frame at the position, and sends it to the lights when
     /// they are on.
     fn frame(&mut self) -> Frame;

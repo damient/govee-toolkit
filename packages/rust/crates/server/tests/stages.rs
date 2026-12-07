@@ -6,7 +6,7 @@ mod support;
 
 use axum::http::StatusCode;
 use serde_json::json;
-use support::{app, call, folder};
+use support::{app, call, folder, put_ok};
 
 fn layout() -> serde_json::Value {
     json!({
@@ -57,7 +57,7 @@ async fn a_layout_needs_its_room_and_a_valid_shape() {
     let body = layout().to_string();
     let (status, _) = call(&app, "PUT", "/api/stages/room-1", &body).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
-    call(&app, "PUT", "/api/rooms", r#"{"rooms":[{"name":"A"}]}"#).await;
+    put_ok(&app, "/api/rooms", r#"{"rooms":[{"name":"A"}]}"#).await;
 
     let mut neither = layout();
     neither["lights"][1]["path"] = json!(null);
@@ -69,7 +69,7 @@ async fn a_layout_needs_its_room_and_a_valid_shape() {
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert!(!dir.join("stages.json").exists());
 
-    call(&app, "PUT", "/api/stages/room-1", &body).await;
+    put_ok(&app, "/api/stages/room-1", &body).await;
     let (status, read) = call(&app, "DELETE", "/api/stages/room-1", "").await;
     assert_eq!((status, read), (StatusCode::OK, json!({ "stages": [] })));
     let (status, _) = call(&app, "DELETE", "/api/stages/room-1", "").await;
@@ -84,10 +84,10 @@ async fn the_pixels_of_a_room_follow_its_layout() {
     let (status, _) = call(&app, "GET", "/api/stages/room-1/pixels", "").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     let rooms = json!({ "rooms": [{ "name": "A", "devices": ["AA", "BB"] }] }).to_string();
-    call(&app, "PUT", "/api/rooms", &rooms).await;
+    put_ok(&app, "/api/rooms", &rooms).await;
     let layout =
         json!({ "size": [4, 4, 3], "lights": [{ "device": "AA", "position": [1, 1, 1] }] });
-    call(&app, "PUT", "/api/stages/room-1", &layout.to_string()).await;
+    put_ok(&app, "/api/stages/room-1", &layout.to_string()).await;
     let (status, body) = call(&app, "GET", "/api/stages/room-1/pixels", "").await;
     assert_eq!(status, StatusCode::OK, "{body}");
     // AA has no SKU in config.yaml: one pixel. BB has no placement: none.

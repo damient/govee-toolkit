@@ -7,11 +7,13 @@
 
 #[path = "../../../tests/ble_wire/mod.rs"]
 mod ble_wire;
+mod support;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
+use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use govee_toolkit::Catalog;
@@ -23,6 +25,7 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 use self::ble_wire::Radio;
+use self::support::call;
 
 /// A model of Govee's LAN list that no device file describes.
 const SKU: &str = "H1141";
@@ -30,13 +33,8 @@ const ENDPOINT: &str = "11:22:33:44:55:66";
 const MAC: [u8; 6] = [0xc4, 0xa2, 0xc0, 0x46, 0x64, 0x6e];
 
 fn folder(name: &str, config: &str) -> PathBuf {
-    let dir =
-        std::env::temp_dir().join(format!("govee-server-setup-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
     let lan = "lan:\n  scan_window_ms: 20\n  cache_disabled: true\n";
-    std::fs::write(dir.join("config.yaml"), format!("{lan}{config}")).unwrap();
-    dir
+    support::folder_with(&format!("setup-{name}"), &format!("{lan}{config}"))
 }
 
 fn device() -> BleDevice {
@@ -59,36 +57,21 @@ fn ble(device: &BleDevice) -> Transport {
     Transport::with_adapter(options, Arc::new(radio), &Catalog::embedded().unwrap()).unwrap()
 }
 
-async fn call(
-    dir: &Path,
-    ble: &Transport,
-    method: &str,
-    uri: &str,
-    body: &str,
-) -> (StatusCode, Value) {
+fn app(dir: &Path, ble: Transport) -> Router {
     let options = Options {
         web: Web::None,
         storage: Some(Storage::in_dir(dir)),
         ..Options::default()
     };
-    let request = Request::builder()
-        .method(method)
-        .uri(uri)
-        .header("content-type", "application/json")
-        .body(Body::from(body.to_owned()))
-        .unwrap();
-    let app = router_with_ble(&options, ble.clone()).unwrap();
-    let response = app.oneshot(request).await.unwrap();
-    let status = response.status();
-    let body = response.into_body().collect().await.unwrap().to_bytes();
-    (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
+    router_with_ble(&options, ble).unwrap()
 }
 
 #[tokio::test(start_paused = true)]
 async fn a_listed_light_off_the_lan_is_found() {
     let dir = folder("found", "devices: {}\n");
     let device = device();
-    let (status, answer) = call(&dir, &ble(&device), "GET", "/api/scan/ble", "").await;
+    let app = app(&dir, ble(&device));
+    let (status, answer) = call(&app, "GET", "/api/scan/ble", "").await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     let found = &answer["devices"][0];
     assert_eq!(found["endpoint"], json!(ENDPOINT));
@@ -105,7 +88,8 @@ async fn a_listed_light_off_the_lan_is_found() {
 async fn a_light_that_the_configuration_holds_stays_out() {
     let config = "devices:\n  \"1C:8B:C4:A2:C0:46:64:6E\":\n    name: desk\n";
     let dir = folder("configured", config);
-    let (status, answer) = call(&dir, &ble(&device()), "GET", "/api/scan/ble", "").await;
+    let app = app(&dir, ble(&device()));
+    let (status, answer) = call(&app, "GET", "/api/scan/ble", "").await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert_eq!(answer["devices"], json!([]));
 }
@@ -114,7 +98,8 @@ async fn a_light_that_the_configuration_holds_stays_out() {
 async fn no_saved_network_is_refused() {
     let dir = folder("missing", "devices: {}\n");
     let uri = format!("/api/provision/{ENDPOINT}");
-    let (status, answer) = call(&dir, &ble(&device()), "POST", &uri, "{}").await;
+    let app = app(&dir, ble(&device()));
+    let (status, answer) = call(&app, "POST", &uri, "{}").await;
     assert_eq!(status, StatusCode::CONFLICT);
     assert_eq!(answer["code"], json!("wifi_missing"));
 }
@@ -123,10 +108,10 @@ async fn no_saved_network_is_refused() {
 async fn a_provision_reports_each_step() {
     let dir = folder("provision", "devices: {}\n");
     let device = device();
-    let ble = ble(&device);
+    let app = app(&dir, ble(&device));
     let uri = format!("/api/provision/{ENDPOINT}");
     let body = json!({ "network": "Home", "password": "pw", "save": true }).to_string();
-    let (status, answer) = call(&dir, &ble, "POST", &uri, &body).await;
+    let (status, answer) = call(&app, "POST", &uri, &body).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     // The listing declares no join report and no LAN Control, and no light
     // answers on `lan` here.
@@ -141,19 +126,14 @@ async fn a_provision_reports_each_step() {
             .any(|frame| frame.starts_with(&[0xa1, 0x11, 0xff])),
         "the transfer went out"
     );
-    let (_, wifi) = call(&dir, &ble, "GET", "/api/wifi", "").await;
+    let (_, wifi) = call(&app, "GET", "/api/wifi", "").await;
     assert_eq!(wifi, json!({ "network": "Home", "saved": true }));
 }
 
 #[tokio::test(start_paused = true)]
 async fn one_light_at_a_time() {
     let dir = folder("busy", "devices: {}\n");
-    let options = Options {
-        web: Web::None,
-        storage: Some(Storage::in_dir(&dir)),
-        ..Options::default()
-    };
-    let app = router_with_ble(&options, ble(&device())).unwrap();
+    let app = app(&dir, ble(&device()));
     let post = || {
         Request::post(format!("/api/provision/{ENDPOINT}"))
             .header("content-type", "application/json")
@@ -176,10 +156,10 @@ async fn an_identify_lights_a_light_that_only_ble_reaches() {
     // A model whose device file declares `power` and `color` over `ble`, in
     // plaintext frames.
     let device = BleDevice::start(SimOptions::new(ENDPOINT, "H61A0"));
-    let ble = ble(&device);
-    call(&dir, &ble, "GET", "/api/scan/ble", "").await;
+    let app = app(&dir, ble(&device));
+    call(&app, "GET", "/api/scan/ble", "").await;
     let uri = format!("/api/ble/{ENDPOINT}/identify");
-    let (status, answer) = call(&dir, &ble, "POST", &uri, "").await;
+    let (status, answer) = call(&app, "POST", &uri, "").await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert!(
         device

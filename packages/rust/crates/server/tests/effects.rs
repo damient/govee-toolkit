@@ -6,6 +6,7 @@ mod support;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use http_body_util::BodyExt;
 use serde_json::Value;
 use support::{app, call, folder, raw};
 
@@ -55,13 +56,7 @@ async fn a_module_is_imported_listed_exported_and_deleted() {
         response.headers()[header::CONTENT_TYPE],
         "text/plain; charset=utf-8"
     );
-    let (_, bytes) = raw(
-        &app,
-        Request::get("/api/library/effects/test")
-            .body(Body::empty())
-            .unwrap(),
-    )
-    .await;
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
     assert_eq!(bytes, module());
 
     let (status, _) = call(&app, "DELETE", "/api/library/effects/test", "").await;

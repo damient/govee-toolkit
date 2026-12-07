@@ -20,21 +20,21 @@ const LAMP_HEIGHT: f64 = 0.28;
 /// from the catalog.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeviceFacts {
-    /// `family` of the device file.
+    /// `true` for a bulb: one pixel, whatever `native_pixels` gives.
     #[serde(default)]
-    pub family: Option<String>,
+    pub bulb: bool,
     /// `capabilities.segments.native_pixels`.
     #[serde(default)]
     pub native_pixels: Option<u32>,
     /// `measurements.segment_grid`: `[columns, rows]`.
     #[serde(default)]
     pub segment_grid: Option<[u32; 2]>,
-    /// `measurements.segment_chain`: `snake` reverses each odd ring.
+    /// `measurements.segment_chain` is `snake`: each odd ring runs backward.
     #[serde(default)]
-    pub segment_chain: Option<String>,
-    /// `measurements.zone_0_end`: `top` puts zone 0 at the top.
+    pub snake: bool,
+    /// `measurements.zone_0_end` is `top`: zone 0 is at the top.
     #[serde(default)]
-    pub zone_0_end: Option<String>,
+    pub zone_0_top: bool,
 }
 
 /// A light of the room, as `rooms.json` lists it.
@@ -98,32 +98,36 @@ impl RoomPixels {
     /// `lights` has no pixel.
     #[must_use]
     pub fn build(stage: &Stage, lights: &[RoomLight]) -> Self {
-        let mut out = Self::default();
+        let mut out = Vec::new();
         let mut seed = 0u32;
         for place in &stage.lights {
             let Some(light) = lights.iter().find(|l| l.device == place.device) else {
                 continue;
             };
-            let Some((kind, raw)) = pixels_of(place, &light.facts) else {
+            let Some((kind, mut pixels)) = pixels_of(place, &light.facts) else {
                 continue;
             };
-            let index = u32::try_from(out.lights.len()).unwrap_or(u32::MAX);
-            let pixels = raw
-                .into_iter()
-                .map(|r| {
-                    let p = r.into_pixel(kind, index, seed);
-                    seed += 1;
-                    p
-                })
-                .collect();
-            out.lights.push(LightPixels {
+            let index = u32::try_from(out.len()).unwrap_or(u32::MAX);
+            for p in &mut pixels {
+                p.light = index;
+                p.seed = seed;
+                seed += 1;
+            }
+            out.push(LightPixels {
                 device: light.device.clone(),
                 kind,
                 pixels,
             });
         }
-        out.bounds = bounds(out.lights.iter().flat_map(|l| &l.pixels).map(|p| p.pos));
-        out
+        Self::from_lights(out)
+    }
+
+    /// The room of these lights, with the box around their pixels. The
+    /// `light` and the `seed` of each pixel stay as given.
+    #[must_use]
+    pub fn from_lights(lights: Vec<LightPixels>) -> Self {
+        let bounds = bounds(lights.iter().flat_map(|l| &l.pixels).map(|p| p.pos));
+        Self { lights, bounds }
     }
 
     /// Every pixel, in room order.
@@ -165,46 +169,23 @@ impl RoomPixels {
     }
 }
 
-/// A pixel before its light and seed are known.
-struct Raw {
-    pos: [f64; 3],
-    u: f64,
-    h: f64,
-    angle: f64,
-    ring: u32,
-    col: u32,
-}
-
-impl Raw {
-    fn into_pixel(self, kind: Kind, light: u32, seed: u32) -> Pixel {
-        Pixel {
-            pos: self.pos,
-            u: self.u,
-            h: self.h,
-            angle: self.angle,
-            ring: self.ring,
-            col: self.col,
-            kind,
-            light,
-            seed,
-        }
-    }
-}
-
-fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Raw>)> {
+/// The kind and the pixels of a placed light, each `light` and `seed` 0.
+fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>)> {
     let first = place
         .position
         .or_else(|| place.path.as_ref()?.first().copied())?;
     let native = facts.native_pixels.filter(|n| *n > 0);
-    let bulb = facts.family.as_deref().is_some_and(|f| f.contains("bulb"));
-    let Some(native) = native.filter(|_| !bulb) else {
-        let one = Raw {
+    let Some(native) = native.filter(|_| !facts.bulb) else {
+        let one = Pixel {
             pos: first,
             u: 0.5,
             h: 0.5,
             angle: 0.0,
             ring: 0,
             col: 0,
+            kind: Kind::Bulb,
+            light: 0,
+            seed: 0,
         };
         return Some((Kind::Bulb, vec![one]));
     };
@@ -220,13 +201,16 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Raw>)>
         return Some((Kind::Strip, strip(path, native)));
     }
     let point = (0..native)
-        .map(|i| Raw {
+        .map(|i| Pixel {
             pos: first,
             u: (f64::from(i) + 0.5) / f64::from(native),
             h: 0.5,
             angle: 0.0,
             ring: 0,
             col: i,
+            kind: Kind::Point,
+            light: 0,
+            seed: 0,
         })
         .collect();
     Some((Kind::Point, point))
@@ -261,20 +245,18 @@ fn lamp(
     base: [f64; 3],
     [cols, rows]: [u32; 2],
     facts: &DeviceFacts,
-) -> Vec<Raw> {
+) -> Vec<Pixel> {
     let up = unit(place.up.unwrap_or([0.0, 0.0, 1.0]));
     let facing = unit(place.facing.unwrap_or([1.0, 0.0, 0.0]));
     let side = cross(up, facing);
-    let snake = facts.segment_chain.as_deref() == Some("snake");
-    let top = facts.zone_0_end.as_deref() == Some("top");
     (0..cols * rows)
         .map(|z| {
             let mut r = z / cols;
             let mut a = z % cols;
-            if snake && r % 2 == 1 {
+            if facts.snake && r % 2 == 1 {
                 a = cols - 1 - a;
             }
-            if top {
+            if facts.zone_0_top {
                 r = rows - 1 - r;
             }
             // Counter-clockwise about `up`, from `facing`: the turn direction
@@ -287,19 +269,22 @@ fn lamp(
             );
             let pos = add(add(base, mul(up, LAMP_HEIGHT * h)), ring);
             let u = (f64::from(r) + f64::from(a) / f64::from(cols)) / f64::from(rows);
-            Raw {
+            Pixel {
                 pos,
                 u,
                 h,
                 angle,
                 ring: r,
                 col: a,
+                kind: Kind::Lamp,
+                light: 0,
+                seed: 0,
             }
         })
         .collect()
 }
 
-fn strip(points: &[[f64; 3]], n: u32) -> Vec<Raw> {
+fn strip(points: &[[f64; 3]], n: u32) -> Vec<Pixel> {
     let seg: Vec<f64> = points
         .windows(2)
         .map(|w| match w {
@@ -321,13 +306,16 @@ fn strip(points: &[[f64; 3]], n: u32) -> Vec<Raw> {
             let b = points.get(k + 1).copied().unwrap_or(a);
             let l = seg.get(k).copied().filter(|l| *l != 0.0).unwrap_or(1.0);
             let pos = add(a, mul(sub(b, a), s / l));
-            Raw {
+            Pixel {
                 pos,
                 u,
                 h: 0.5,
                 angle: u * TAU,
                 ring: 0,
                 col: i,
+                kind: Kind::Strip,
+                light: 0,
+                seed: 0,
             }
         })
         .collect()

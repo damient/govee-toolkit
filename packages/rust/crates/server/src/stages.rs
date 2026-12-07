@@ -11,9 +11,9 @@ use axum::{Extension, Json};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+use crate::devices::Sdk;
 use crate::stage::{RoomPixels, Stage, StagesFile};
-use crate::store::{Checked, JsonStore};
-use crate::work::Folder;
+use crate::store::{Checked, JsonStore, version};
 use crate::{events, facts, refuse, rooms, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
@@ -40,12 +40,7 @@ impl Layouts {
 
 impl Checked for Layouts {
     fn checked(self) -> Result<Self, String> {
-        if self.0.version != VERSION {
-            return Err(format!(
-                "the layouts have the version {}, which this server does not read: update govee-server",
-                self.0.version
-            ));
-        }
+        version(&self.0.version, VERSION, "layouts")?;
         self.0.check().map_err(|e| e.to_string())?;
         Ok(self)
     }
@@ -56,9 +51,8 @@ pub(crate) type Store = JsonStore<Layouts>;
 impl Store {
     /// Removes the layout of each room that `rooms` does not hold.
     pub(crate) fn keep_rooms(&self, rooms: &[String]) -> io::Result<bool> {
-        let changed = self.try_update(|stages| {
+        let changed = self.changed(|stages| {
             stages.0.stages.retain(|stage| rooms.contains(&stage.room));
-            Ok::<_, io::Error>(())
         })?;
         Ok(changed.is_some())
     }
@@ -98,19 +92,18 @@ pub(crate) async fn put(
     if let Err(error) = stage.check() {
         return refuse(StatusCode::BAD_REQUEST, &error.to_string());
     }
+    let shared = Arc::clone(&store);
     let saved = storage::blocking(move || {
-        let changed = store.try_update(|stages| {
-            match stages.0.stages.iter_mut().find(|s| s.room == room) {
+        shared.changed(
+            |stages| match stages.0.stages.iter_mut().find(|s| s.room == room) {
                 Some(kept) => *kept = stage,
                 None => stages.0.stages.push(stage),
-            }
-            Ok::<_, io::Error>(())
-        })?;
-        Ok((changed.is_some(), store.get()))
+            },
+        )
     });
     match saved.await {
-        Ok((true, stages)) => events::changed(answer(&stages), vec!["stages"]),
-        Ok((false, stages)) => answer(&stages),
+        Ok(Some(stages)) => events::changed(answer(&stages), vec!["stages"]),
+        Ok(None) => answer(&store.get()),
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }
@@ -133,7 +126,7 @@ pub(crate) async fn remove(State(store): State<Arc<Store>>, Path(room): Path<Str
 pub(crate) async fn pixels(
     State(store): State<Arc<Store>>,
     Extension(rooms): Extension<Arc<rooms::Store>>,
-    Extension(folder): Extension<Arc<Folder>>,
+    Extension(sdk): Extension<Arc<Sdk>>,
     Path(room): Path<String>,
 ) -> Response {
     let Some(devices) = rooms.get().devices(&room) else {
@@ -142,8 +135,8 @@ pub(crate) async fn pixels(
     let Some(stage) = store.get().stage(&room).cloned() else {
         return refuse(StatusCode::NOT_FOUND, "this room has no layout");
     };
-    let built = storage::blocking(move || {
-        let lights = facts::room(&devices, &facts::skus(folder.storage()));
+    let built = storage::blocking::<_, io::Error>(move || {
+        let lights = facts::room(&devices, &sdk.skus());
         let room = RoomPixels::build(&stage, &lights);
         Ok(json!({ "pixels": room.records() }))
     });
@@ -153,17 +146,13 @@ pub(crate) async fn pixels(
     }
 }
 
-pub(crate) fn routes(
-    stages: Arc<Store>,
-    rooms: Arc<rooms::Store>,
-    folder: Arc<Folder>,
-) -> axum::Router {
+pub(crate) fn routes(stages: Arc<Store>, rooms: Arc<rooms::Store>, sdk: Arc<Sdk>) -> axum::Router {
     use axum::routing;
     axum::Router::new()
         .route("/stages", routing::get(get))
         .route("/stages/{room}", routing::put(put).delete(remove))
         .route("/stages/{room}/pixels", routing::get(pixels))
         .layer(Extension(rooms))
-        .layer(Extension(folder))
+        .layer(Extension(sdk))
         .with_state(stages)
 }

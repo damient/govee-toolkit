@@ -22,7 +22,7 @@ use std::sync::Arc;
 
 use clap::Parser;
 use govee_toolkit::exit::{Failure, Writer};
-use govee_toolkit_server::stage::fx::{Bounds, Kind, Pixel};
+use govee_toolkit_server::stage::fx::{Kind, Pixel};
 use govee_toolkit_server::stage::{
     EffectHost, Engine, LightPixels, Modules, Music, Problem, RoomPixels, Scene,
 };
@@ -85,23 +85,17 @@ fn json<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T, Failure> {
 }
 
 fn room(records: Vec<Record>) -> RoomPixels {
-    let mut room = RoomPixels::default();
-    let mut lo = [f64::INFINITY; 3];
-    let mut hi = [f64::NEG_INFINITY; 3];
+    let mut lights: Vec<LightPixels> = Vec::new();
     for r in records {
-        for ((l, h), x) in lo.iter_mut().zip(&mut hi).zip(r.pos) {
-            *l = l.min(x);
-            *h = h.max(x);
-        }
-        if room.lights.last().is_none_or(|l| l.device != r.light) {
-            room.lights.push(LightPixels {
+        if lights.last().is_none_or(|l| l.device != r.light) {
+            lights.push(LightPixels {
                 device: r.light.clone(),
                 kind: r.kind,
                 pixels: Vec::new(),
             });
         }
-        let light = u32::try_from(room.lights.len() - 1).unwrap_or(u32::MAX);
-        if let Some(l) = room.lights.last_mut() {
+        let light = u32::try_from(lights.len() - 1).unwrap_or(u32::MAX);
+        if let Some(l) = lights.last_mut() {
             l.pixels.push(Pixel {
                 pos: r.pos,
                 u: r.u,
@@ -115,14 +109,7 @@ fn room(records: Vec<Record>) -> RoomPixels {
             });
         }
     }
-    if !room.lights.is_empty() {
-        let mut center = [0.0; 3];
-        for ((c, l), h) in center.iter_mut().zip(lo).zip(hi) {
-            *c = l.midpoint(h);
-        }
-        room.bounds = Bounds { lo, hi, center };
-    }
-    room
+    RoomPixels::from_lights(lights)
 }
 
 fn modules(folder: &Path) -> Result<Modules, Failure> {

@@ -135,12 +135,12 @@ pub(crate) fn edit_config(path: &Path, edits: &[DeviceEdit]) -> io::Result<bool>
 }
 
 /// A write waits for the disk. The `lan` send path shares the async workers.
-pub(crate) async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> io::Result<T> + Send + 'static,
-) -> io::Result<T> {
+pub(crate) async fn blocking<T: Send + 'static, E: From<io::Error> + Send + 'static>(
+    work: impl FnOnce() -> Result<T, E> + Send + 'static,
+) -> Result<T, E> {
     tokio::task::spawn_blocking(work)
         .await
-        .map_err(io::Error::other)?
+        .map_err(|e| E::from(io::Error::other(e)))?
 }
 
 pub(crate) fn json_text(value: &impl Serialize) -> io::Result<String> {

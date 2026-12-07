@@ -29,6 +29,8 @@ pub struct Music {
     events: BTreeMap<String, Vec<(f64, f32)>>,
     notes: BTreeMap<String, (Vec<Note>, f64)>,
     words: Vec<(Word, String)>,
+    /// The longest `end - t0` of `words`, plus a slack for the rounding.
+    longest_word: f64,
 }
 
 #[allow(clippy::cast_possible_truncation)]
@@ -44,6 +46,15 @@ fn finite(path: &str, x: f64, above_zero: bool) -> Result<(), Problem> {
             path: path.to_owned(),
             message: "must be a number above 0".to_owned(),
         })
+    }
+}
+
+/// `true` when `lower`, a lowercase word, is `word` without case.
+fn same(word: &str, lower: &str) -> bool {
+    if word.is_ascii() {
+        word.eq_ignore_ascii_case(lower)
+    } else {
+        word.to_lowercase() == lower
     }
 }
 
@@ -128,6 +139,7 @@ impl Music {
             events: BTreeMap::new(),
             notes: BTreeMap::new(),
             words: Vec::new(),
+            longest_word: 0.0,
         };
         for (kind, list) in data.events {
             let mut list: Vec<(f64, f32)> = list
@@ -153,6 +165,12 @@ impl Music {
             .insert("bar".to_owned(), mark(&music.downbeats));
         music.notes = data::notes(data.notes);
         music.words = data::words(data.words);
+        music.longest_word = music
+            .words
+            .iter()
+            .map(|(w, _)| w.end - w.t0)
+            .fold(0.0, f64::max)
+            + 1e-6;
         Ok(music)
     }
 
@@ -177,6 +195,7 @@ impl Music {
             events: BTreeMap::new(),
             notes: BTreeMap::new(),
             words: Vec::new(),
+            longest_word: 0.0,
         }
     }
 
@@ -214,8 +233,9 @@ impl Music {
     /// The value of one band at `t`, 0 to 1.
     #[must_use]
     pub fn band(&self, band: Band, t: f64) -> f32 {
-        let i = Band::ALL.iter().position(|b| *b == band).unwrap_or(0);
-        self.bands.get(i).map_or(0.0, |xs| self.interpolate(xs, t))
+        self.bands
+            .get(band.index())
+            .map_or(0.0, |xs| self.interpolate(xs, t))
     }
 
     fn low(&self, t: f64) -> f32 {
@@ -316,16 +336,17 @@ impl Music {
     /// without case. An empty pattern matches every word.
     pub fn words(&self, pattern: &str, t0: f64, t1: f64, out: &mut Vec<Word>) {
         out.clear();
-        let wanted: Vec<String> = pattern
-            .split('|')
-            .map(|w| w.trim().to_lowercase())
-            .filter(|w| !w.is_empty())
-            .collect();
+        let wanted = || pattern.split('|').map(str::trim).filter(|w| !w.is_empty());
+        let every = wanted().next().is_none();
+        let start = self
+            .words
+            .partition_point(|(w, _)| w.t0 + self.longest_word < t0);
         out.extend(
             self.words
                 .iter()
+                .skip(start)
                 .take_while(|(w, _)| w.t0 <= t1)
-                .filter(|(w, text)| w.end >= t0 && (wanted.is_empty() || wanted.contains(text)))
+                .filter(|(w, text)| w.end >= t0 && (every || wanted().any(|p| same(p, text))))
                 .map(|(w, _)| *w),
         );
     }

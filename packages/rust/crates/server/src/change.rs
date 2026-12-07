@@ -121,6 +121,19 @@ impl Set {
         .count()
     }
 
+    /// The look keys alone: the keys of [`Set::looks`], and `hue`.
+    pub(crate) fn look(&self) -> Self {
+        Self {
+            color: self.color.clone(),
+            color_temp: self.color_temp,
+            segment: self.segment.clone(),
+            scene: self.scene.clone(),
+            hue: self.hue,
+            draw: self.draw.clone(),
+            ..Self::default()
+        }
+    }
+
     /// `true` when it gives no value.
     pub(crate) fn is_empty(&self) -> bool {
         *self == Self::default()

@@ -8,7 +8,7 @@ use std::time::Duration;
 use axum::http::StatusCode;
 use serde_json::{Value, json};
 
-use super::tests::{Log, call, setup};
+use super::tests::{call, count, setup};
 
 /// Writes the scene `glow`, with no track.
 fn glow(dir: &Path) {
@@ -17,14 +17,6 @@ fn glow(dir: &Path) {
     let scene = json!({ "version": 1, "name": "Glow", "room": "room-1",
         "duration": 30, "layers": [] });
     std::fs::write(scenes.join("glow.json"), scene.to_string()).unwrap();
-}
-
-fn count(log: &Log, what: &str) -> usize {
-    log.lock()
-        .unwrap()
-        .iter()
-        .filter(|l| l.starts_with(what))
-        .count()
 }
 
 async fn load(app: &axum::Router, body: &str) -> Value {
@@ -88,7 +80,7 @@ async fn a_track_goes_under_a_scene_with_no_track_and_lift_keeps_it() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn the_track_takes_the_player_back_at_the_end_of_the_scene() {
     let (dir, app, _) = setup("end", 0.1);
     glow(&dir);

@@ -7,7 +7,7 @@ mod support;
 
 use axum::http::StatusCode;
 use serde_json::json;
-use support::{app, call, folder, multipart, music, raw, wav};
+use support::{app, call, folder, multipart, music, put_ok, raw, wav};
 
 #[tokio::test]
 async fn a_scene_loads_seeks_and_stops_without_playing() {
@@ -22,7 +22,7 @@ async fn a_scene_loads_seeks_and_stops_without_playing() {
     );
 
     let rooms = json!({ "rooms": [{ "name": "Living", "devices": ["AA:BB"] }] });
-    call(&app, "PUT", "/api/rooms", &rooms.to_string()).await;
+    put_ok(&app, "/api/rooms", &rooms.to_string()).await;
     let scene = json!({ "version": 1, "name": "Calm", "room": "room-1", "layers": [] });
     let (music, scene, audio) = (music(), scene.to_string(), wav());
     let request = multipart(&[
@@ -39,7 +39,7 @@ async fn a_scene_loads_seeks_and_stops_without_playing() {
 
     let layout =
         json!({ "size": [4, 4, 3], "lights": [{ "device": "AA:BB", "position": [1, 1, 1] }] });
-    call(&app, "PUT", "/api/stages/room-1", &layout.to_string()).await;
+    put_ok(&app, "/api/stages/room-1", &layout.to_string()).await;
     let (status, state) = call(&app, "POST", "/api/player/load", load).await;
     assert_eq!(status, StatusCode::OK, "{state}");
     assert_eq!(state["state"], "stopped");
@@ -65,10 +65,10 @@ async fn a_scene_with_no_track_loads_on_a_clock_of_its_duration() {
     let dir = folder("player-free");
     let app = app(&dir);
     let rooms = json!({ "rooms": [{ "name": "Living", "devices": ["AA:BB"] }] });
-    call(&app, "PUT", "/api/rooms", &rooms.to_string()).await;
+    put_ok(&app, "/api/rooms", &rooms.to_string()).await;
     let layout =
         json!({ "size": [4, 4, 3], "lights": [{ "device": "AA:BB", "position": [1, 1, 1] }] });
-    call(&app, "PUT", "/api/stages/room-1", &layout.to_string()).await;
+    put_ok(&app, "/api/stages/room-1", &layout.to_string()).await;
     let scene = r#"{"name":"Glow","room":"room-1","duration":45}"#;
     let (status, _) = call(&app, "POST", "/api/library/scenes", scene).await;
     assert_eq!(status, StatusCode::CREATED);

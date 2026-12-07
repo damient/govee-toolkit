@@ -3,7 +3,6 @@
 
 use std::fmt;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 use govee_toolkit::DeviceId;
 
@@ -16,13 +15,9 @@ use super::engine::{Audio, Engine, Fault, Frame, Load, Output, Refusal, Session}
 use super::lan::Lan;
 use super::lights::{LightPlan, Lights};
 use super::listen::Listening;
+use super::timeline::{Lead, Switch, Timeline, music_time};
 use crate::devices::Sdk;
 use crate::stage::{Engine as Renderer, FaultKind, Mode, Music, Scene};
-
-/// Black holds this long after the lights open, before the audio starts:
-/// the streams arm and the lights power on meanwhile. An estimate: tune it
-/// on the lights.
-pub(crate) const LEAD_IN: Duration = Duration::from_millis(1000);
 
 /// A seek renders this many seconds before the new time, at `SETTLE_STEP`,
 /// so that the per-pixel low-pass reaches the colors of the scene. Without
@@ -98,11 +93,9 @@ impl Engine for Stage {
             pixels: load.room.len(),
             renderer,
             music: load.music,
-            clock,
+            timeline: Timeline::new(clock),
             lights,
             lights_open: false,
-            lead: None,
-            pending: Vec::new(),
             reported: Vec::new(),
             beats: Vec::new(),
         }))
@@ -120,72 +113,54 @@ struct Playing {
     pixels: usize,
     renderer: Renderer,
     music: Arc<Music>,
-    clock: Box<dyn Clock>,
+    timeline: Timeline,
     lights: Box<dyn Lights>,
     lights_open: bool,
-    /// The end of the lead-in. The clock starts then.
-    lead: Option<Instant>,
-    pending: Vec<Fault>,
     /// The layer faults that the state carries already.
     reported: Vec<(String, FaultKind)>,
     beats: Vec<crate::stage::fx::Event>,
 }
 
 impl Playing {
-    /// The music time of the frame at the audio position: a positive
-    /// `offset_ms` moves the lights later.
-    fn music_time(&self, t: f64) -> f64 {
-        t - self.renderer.scene().offset_ms / 1000.0
-    }
-
-    fn start_clock(&mut self) {
-        if let Some(error) = self.clock.play() {
-            self.pending.push(Fault {
-                light: None,
-                effect: None,
-                error,
-            });
+    fn switch(&mut self, switch: Switch) {
+        match switch {
+            Switch::Open => {
+                self.lights.open();
+                self.lights_open = true;
+            }
+            Switch::Close => {
+                self.lights.stop();
+                self.lights_open = false;
+            }
+            Switch::Keep => {}
         }
     }
 }
 
 impl Session for Playing {
-    fn play(&mut self, output: Output) -> Vec<Fault> {
-        self.clock.set_audio(output.audio);
-        if output.lights && !self.lights_open {
-            self.lights.open();
-            self.lights_open = true;
-            self.lead = Some(Instant::now() + LEAD_IN);
-            return Vec::new();
-        }
-        // `output` changes nothing while paused: the switch applies here.
-        if !output.lights && self.lights_open {
-            self.lights.stop();
-            self.lights_open = false;
-        }
-        self.start_clock();
-        Vec::new()
+    /// `output` changes nothing while paused: the switch applies here.
+    fn play(&mut self, output: Output) {
+        let switch = self.timeline.switch(output, self.lights_open);
+        self.switch(switch);
+        self.timeline.start(switch);
     }
 
     fn pause(&mut self) {
-        self.lead = None;
-        self.clock.pause();
+        self.timeline.pause();
     }
 
     fn stop(&mut self) {
-        self.lead = None;
-        self.clock.pause();
+        self.timeline.pause();
         if self.lights_open {
-            self.lights.stop();
-            self.lights_open = false;
+            self.switch(Switch::Close);
         }
         // After the lights close: the frame at 0 goes to the preview alone.
         self.seek(0.0);
     }
 
     fn seek(&mut self, t: f64) {
-        self.clock.seek(t);
-        let at = self.music_time(t);
+        self.timeline.seek(t);
+        let at = music_time(self.renderer.scene(), t);
         let mut x = (at - SETTLE).max(0.0);
         self.renderer.seek(x);
         while x < at - SETTLE_STEP / 2.0 {
@@ -195,15 +170,15 @@ impl Session for Playing {
     }
 
     fn position(&self) -> f64 {
-        self.clock.position()
+        self.timeline.position()
     }
 
     fn duration(&self) -> f64 {
-        self.clock.duration()
+        self.timeline.duration()
     }
 
     fn ended(&self) -> bool {
-        self.lead.is_none() && self.clock.position() >= self.clock.duration() - 1e-3
+        self.timeline.ended()
     }
 
     fn scene(&mut self, scene: Scene) -> Result<(), String> {
@@ -214,31 +189,20 @@ impl Session for Playing {
         Ok(())
     }
 
-    fn output(&mut self, output: Output) -> Vec<Fault> {
-        self.clock.set_audio(output.audio);
-        if output.lights && !self.lights_open {
-            self.lights.open();
-            self.lights_open = true;
-        } else if !output.lights && self.lights_open {
-            self.lights.stop();
-            self.lights_open = false;
-        }
-        Vec::new()
+    fn output(&mut self, output: Output) {
+        let switch = self.timeline.switch(output, self.lights_open);
+        self.switch(switch);
     }
 
     fn frame(&mut self) -> Frame {
-        let t = self.clock.position();
-        if let Some(lead) = self.lead {
-            if Instant::now() < lead {
-                return Frame {
-                    t,
-                    rgb: vec![0; 3 * self.pixels],
-                };
-            }
-            self.lead = None;
-            self.start_clock();
+        let t = self.timeline.position();
+        if self.timeline.lead() == Lead::Holds {
+            return Frame {
+                t,
+                rgb: vec![0; 3 * self.pixels],
+            };
         }
-        let at = self.music_time(t);
+        let at = music_time(self.renderer.scene(), t);
         let lead = self.renderer.scene().bulbs().lead;
         self.music.events("beat", at, at + lead, &mut self.beats);
         let beat = self.beats.first().map(|beat| beat.index);
@@ -253,18 +217,20 @@ impl Session for Playing {
     }
 
     fn faults(&mut self) -> Vec<Fault> {
-        let mut faults = std::mem::take(&mut self.pending);
+        let mut faults = self.timeline.faults();
         faults.extend(self.lights.faults());
-        for fault in self.renderer.faults() {
-            let key = (fault.layer.clone(), fault.kind);
-            if !self.reported.contains(&key) {
-                self.reported.push(key);
-                faults.push(Fault {
-                    light: None,
-                    effect: Some(fault.effect),
-                    error: fault.message,
-                });
+        for fault in self.renderer.faulted() {
+            let known =
+                |(layer, kind): &(String, FaultKind)| *layer == fault.layer && *kind == fault.kind;
+            if self.reported.iter().any(known) {
+                continue;
             }
+            self.reported.push((fault.layer.clone(), fault.kind));
+            faults.push(Fault {
+                light: None,
+                effect: Some(fault.effect.clone()),
+                error: fault.message.clone(),
+            });
         }
         faults
     }

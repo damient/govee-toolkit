@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use govee_toolkit::DeviceId;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::studio::Hex;
 
@@ -21,8 +21,17 @@ pub(crate) enum Look {
 }
 
 impl Look {
+    /// Sets `drawing`, `scene`, `hue` and `music` of `fields`: `null` for the
+    /// ones that `look` is not.
+    pub(crate) fn fields(look: Option<&Self>, fields: &mut Map<String, Value>) {
+        fields.insert("drawing".to_owned(), Self::drawing(look));
+        fields.insert("scene".to_owned(), Self::scene(look));
+        fields.insert("hue".to_owned(), Self::hue(look));
+        fields.insert("music".to_owned(), Self::music(look));
+    }
+
     /// `null` when the look is not a drawing.
-    pub(crate) fn drawing(look: Option<&Self>) -> Value {
+    fn drawing(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Drawing(colors)) => json!(&colors[..]),
             _ => Value::Null,
@@ -30,7 +39,7 @@ impl Look {
     }
 
     /// `null` when the look is not a scene.
-    pub(crate) fn scene(look: Option<&Self>) -> Value {
+    fn scene(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Scene(scene, _)) => json!(scene),
             _ => Value::Null,
@@ -38,7 +47,7 @@ impl Look {
     }
 
     /// The `hue` of the scene, `null` when the look is not a scene.
-    pub(crate) fn hue(look: Option<&Self>) -> Value {
+    fn hue(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Scene(_, hue)) => json!(hue),
             _ => Value::Null,
@@ -46,7 +55,7 @@ impl Look {
     }
 
     /// `null` when the look is not a music effect.
-    pub(crate) fn music(look: Option<&Self>) -> Value {
+    fn music(look: Option<&Self>) -> Value {
         match look {
             Some(Self::Music(code)) => json!(code),
             _ => Value::Null,

@@ -5,16 +5,14 @@
 use std::sync::Arc;
 
 use axum::Json;
-use axum::extract::{Path as AxumPath, State};
-use axum::http::StatusCode;
+use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
+use crate::store::{Checked, Entry, JsonStore, Listed, Refusal, read_list, slot, version, written};
 use crate::studio::Hex;
 use crate::work::is_id;
-use crate::{events, refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 const SCENES: usize = 256;
@@ -90,17 +88,9 @@ pub(crate) struct LightState {
 }
 
 impl Checked for BasicScenes {
-    fn checked(self) -> Result<Self, String> {
-        if self.version != VERSION {
-            return Err(format!(
-                "the basic scenes have the version {}, which this server does not read: update govee-server",
-                self.version
-            ));
-        }
-        if self.scenes.iter().any(|scene| scene.id.is_empty()) {
-            return Err("the basic scenes are not valid: a scene has no id".to_owned());
-        }
-        let scenes = valid(self.scenes)?;
+    fn checked(mut self) -> Result<Self, String> {
+        version(&self.version, VERSION, "basic scenes")?;
+        let scenes = read_list(std::mem::take(&mut self.scenes))?;
         let active = self
             .active
             .filter(|id| scenes.iter().any(|scene| &scene.id == id));
@@ -112,40 +102,57 @@ impl Checked for BasicScenes {
     }
 }
 
-fn valid(scenes: Vec<BasicScene>) -> Result<Vec<BasicScene>, String> {
-    if scenes.len() > SCENES {
-        return Err(format!("there are more than {SCENES} basic scenes"));
+impl Listed for BasicScenes {
+    type Entry = BasicScene;
+    const AREA: &'static str = "basic-scenes";
+
+    fn entries(&mut self) -> &mut Vec<BasicScene> {
+        &mut self.scenes
     }
-    let mut next = last_id(scenes.iter().map(|scene| scene.id.as_str()), "scene-");
-    let mut out: Vec<BasicScene> = Vec::with_capacity(scenes.len());
-    for mut scene in scenes {
-        let name = scene.name.trim().to_owned();
-        if name.is_empty() || name.chars().count() > NAME_MAX || name.chars().any(char::is_control)
-        {
-            return Err(format!("a scene name has 1 to {NAME_MAX} characters"));
-        }
-        if let Some(track) = &scene.track
+
+    fn answer(&self) -> Response {
+        Json(json!({ "scenes": self.scenes, "active": self.active })).into_response()
+    }
+
+    fn tidy(&mut self) {
+        let kept = &self.scenes;
+        self.active = self
+            .active
+            .take()
+            .filter(|id| kept.iter().any(|scene| &scene.id == id));
+    }
+}
+
+impl Entry for BasicScene {
+    const PREFIX: &'static str = "scene-";
+    const MAX: usize = SCENES;
+    const NOUN: &'static str = "scene";
+    const ONE: &'static str = "basic scene";
+    const PLURAL: &'static str = "basic scenes";
+
+    fn id(&self) -> &str {
+        &self.id
+    }
+
+    fn id_mut(&mut self) -> &mut String {
+        &mut self.id
+    }
+
+    fn name_mut(&mut self) -> &mut String {
+        &mut self.name
+    }
+
+    fn check(&mut self, name: &str) -> Result<(), String> {
+        if let Some(track) = &self.track
             && !is_id(track)
         {
             return Err(format!("`{track}` is not a track id"));
         }
-        if scene.repeat && scene.track.is_none() {
+        if self.repeat && self.track.is_none() {
             return Err(format!("`{name}` repeats and has no track"));
         }
-        lights(&scene.lights, &name)?;
-        let mut id = scene.id.trim().to_owned();
-        if id.is_empty() {
-            next += 1;
-            id = format!("scene-{next}");
-        }
-        if out.iter().any(|kept| kept.id == id) {
-            return Err(format!("two basic scenes have the id `{id}`"));
-        }
-        scene.id = id;
-        scene.name = name;
-        out.push(scene);
+        lights(&self.lights, name)
     }
-    Ok(out)
 }
 
 fn lights(lights: &[LightState], name: &str) -> Result<(), String> {
@@ -187,42 +194,7 @@ fn lights(lights: &[LightState], name: &str) -> Result<(), String> {
 
 pub(crate) type Store = JsonStore<BasicScenes>;
 
-#[derive(Debug)]
-struct Refusal(StatusCode, String);
-
-impl From<std::io::Error> for Refusal {
-    fn from(error: std::io::Error) -> Self {
-        Self(StatusCode::INTERNAL_SERVER_ERROR, error.to_string())
-    }
-}
-
-fn slot<'a>(list: &'a mut [BasicScene], id: &str) -> Result<&'a mut BasicScene, Refusal> {
-    list.iter_mut().find(|scene| scene.id == id).ok_or_else(|| {
-        Refusal(
-            StatusCode::NOT_FOUND,
-            format!("there is no basic scene `{id}`"),
-        )
-    })
-}
-
 impl Store {
-    fn edit(
-        &self,
-        edit: impl FnOnce(&mut Vec<BasicScene>) -> Result<(), Refusal>,
-    ) -> Result<Option<Arc<BasicScenes>>, Refusal> {
-        self.try_update(|scenes| {
-            edit(&mut scenes.scenes)?;
-            let list = std::mem::take(&mut scenes.scenes);
-            scenes.scenes = valid(list).map_err(|e| Refusal(StatusCode::BAD_REQUEST, e))?;
-            let kept = &scenes.scenes;
-            scenes.active = scenes
-                .active
-                .take()
-                .filter(|id| kept.iter().any(|scene| &scene.id == id));
-            Ok(())
-        })
-    }
-
     /// `None` clears the active scene.
     fn activate(&self, id: Option<String>) -> Result<Option<Arc<BasicScenes>>, Refusal> {
         self.try_update(|scenes| {
@@ -233,73 +205,6 @@ impl Store {
             Ok(())
         })
     }
-}
-
-fn answer(scenes: &BasicScenes) -> Response {
-    Json(json!({ "scenes": scenes.scenes, "active": scenes.active })).into_response()
-}
-
-pub(crate) async fn get(State(store): State<Arc<Store>>) -> Response {
-    answer(&store.get())
-}
-
-async fn change(
-    store: Arc<Store>,
-    edit: impl FnOnce(&mut Vec<BasicScene>) -> Result<(), Refusal> + Send + 'static,
-) -> Response {
-    let shared = Arc::clone(&store);
-    written(store, move || shared.edit(edit)).await
-}
-
-async fn written(
-    store: Arc<Store>,
-    write: impl FnOnce() -> Result<Option<Arc<BasicScenes>>, Refusal> + Send + 'static,
-) -> Response {
-    let edited = storage::blocking(move || Ok(write())).await;
-    match edited {
-        Ok(Ok(Some(scenes))) => events::changed(answer(&scenes), vec!["basic-scenes"]),
-        Ok(Ok(None)) => answer(&store.get()),
-        Ok(Err(Refusal(status, error))) => refuse(status, &error),
-        Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
-    }
-}
-
-pub(crate) async fn add(
-    State(store): State<Arc<Store>>,
-    Json(mut scene): Json<BasicScene>,
-) -> Response {
-    scene.id = String::new();
-    change(store, move |list| {
-        list.push(scene);
-        Ok(())
-    })
-    .await
-}
-
-pub(crate) async fn replace(
-    State(store): State<Arc<Store>>,
-    AxumPath(id): AxumPath<String>,
-    Json(mut scene): Json<BasicScene>,
-) -> Response {
-    change(store, move |list| {
-        let kept = slot(list, &id)?;
-        scene.id = id;
-        *kept = scene;
-        Ok(())
-    })
-    .await
-}
-
-pub(crate) async fn remove(
-    State(store): State<Arc<Store>>,
-    AxumPath(id): AxumPath<String>,
-) -> Response {
-    change(store, move |list| {
-        slot(list, &id)?;
-        list.retain(|scene| scene.id != id);
-        Ok(())
-    })
-    .await
 }
 
 #[derive(Debug, Deserialize)]

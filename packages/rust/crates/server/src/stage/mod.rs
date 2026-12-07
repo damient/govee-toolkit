@@ -32,11 +32,11 @@ mod room;
 mod scene;
 
 pub use check::{DURATION_MAX, DURATION_MIN, Problem};
-pub use engine::{Engine, Fault, FaultKind, Output, math};
+pub use engine::{Engine, Fault, FaultKind, Output};
 pub use files::{AUDIO_EXTENSIONS, Placement, Stage, StageObject, StagesFile, Track};
 pub mod fx;
 pub use cue::Cue;
-pub(crate) use cue::{due, paint, state_at};
+pub(crate) use cue::{Cues, paint};
 pub use host::{EffectHost, EffectModule, Limits, LoadError, Modules, resolve_params};
 pub use music::{Music, MusicData, SILENT_TEMPO, Series, WordData};
 pub use room::{DeviceFacts, LightPixels, PixelRecord, RoomLight, RoomPixels};

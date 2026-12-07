@@ -142,13 +142,18 @@ pub fn router(options: &Options) -> io::Result<Router> {
 /// The routes of Stage: the layouts, the library and the player.
 fn stage(
     folder: &Arc<work::Folder>,
+    sdk: &Arc<devices::Sdk>,
     rooms: &Arc<rooms::Store>,
     stages: &Arc<stages::Store>,
-    events: events::Events,
+    events: &events::Events,
     engine: Arc<dyn player::Engine>,
 ) -> Router {
-    let library = Arc::new(library::Library::new(Arc::clone(folder), Arc::clone(rooms)));
-    let player = Arc::new(player::Player::new(engine, events));
+    let library = Arc::new(library::Library::new(
+        Arc::clone(folder),
+        Arc::clone(rooms),
+        Arc::clone(sdk),
+    ));
+    let player = Arc::new(player::Player::new(engine, events.clone()));
     let held = Arc::downgrade(&player);
     library.on_save(Box::new(move |track, id, scene| {
         if let Some(player) = held.upgrade() {
@@ -161,7 +166,7 @@ fn stage(
         rooms: Arc::clone(rooms),
         stages: Arc::clone(stages),
     };
-    stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(folder))
+    stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
         .merge(library::routes(library))
         .merge(player::routes(sources))
 }
@@ -172,31 +177,38 @@ fn looks(
     basic: Arc<basic_scenes::Store>,
     live: Arc<live::Store>,
 ) -> Router {
+    use basic_scenes::BasicScenes;
+    use live::Live;
+    use presets::Presets;
+    use store::{add, get as list, remove, replace};
     Router::new()
-        .route("/presets", get(presets::get).post(presets::add))
+        .route("/presets", get(list::<Presets>).post(add::<Presets>))
         .route(
             "/presets/{id}",
-            put(presets::replace).delete(presets::remove),
+            put(replace::<Presets>).delete(remove::<Presets>),
         )
         .with_state(presets)
         .merge(
             Router::new()
                 .route(
                     "/basic-scenes",
-                    get(basic_scenes::get).post(basic_scenes::add),
+                    get(list::<BasicScenes>).post(add::<BasicScenes>),
                 )
                 .route("/basic-scenes/active", put(basic_scenes::activate))
                 .route(
                     "/basic-scenes/{id}",
-                    put(basic_scenes::replace).delete(basic_scenes::remove),
+                    put(replace::<BasicScenes>).delete(remove::<BasicScenes>),
                 )
                 .with_state(basic),
         )
         .merge(
             Router::new()
-                .route("/live", get(live::get))
-                .route("/live/grids", post(live::add))
-                .route("/live/grids/{id}", put(live::replace).delete(live::remove))
+                .route("/live", get(list::<Live>))
+                .route("/live/grids", post(add::<Live>))
+                .route(
+                    "/live/grids/{id}",
+                    put(replace::<Live>).delete(remove::<Live>),
+                )
                 .with_state(live),
         )
 }
@@ -281,7 +293,7 @@ fn routes(
                 .layer(Extension(Arc::clone(&stages)))
                 .with_state(Arc::clone(&rooms)),
         )
-        .merge(stage(&folder, &rooms, &stages, events.clone(), engine))
+        .merge(stage(&folder, &sdk, &rooms, &stages, &events, engine))
         .merge(looks(presets, basic, live))
         .route(
             "/welcomed",

@@ -1,6 +1,7 @@
 //! `GET /api/devices` reads `config.yaml` and answers at once. `GET /api/scan`
 //! answers when the `lan` scan window ends.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::Json;
@@ -58,6 +59,16 @@ impl Sdk {
 
     pub(crate) fn storage(&self) -> Option<&Storage> {
         self.storage.as_ref()
+    }
+
+    /// The SKU of each device of `config.yaml`. Reads the file only while
+    /// the SDK is not started, or while a start or a reload holds it.
+    pub(crate) fn skus(&self) -> BTreeMap<DeviceId, String> {
+        let started = self.govee.try_lock().ok().and_then(|govee| govee.clone());
+        match started.as_deref().and_then(|govee| self.config(govee)) {
+            Some(config) => crate::facts::config_skus(config),
+            None => crate::facts::skus(self.storage()),
+        }
     }
 
     pub(crate) fn shown(&self) -> &Shown {

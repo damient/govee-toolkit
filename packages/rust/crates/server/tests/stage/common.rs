@@ -1,11 +1,11 @@
-//! The fixtures that the tests share: `tests/data/`.
+//! The fixtures that the tests share: `tests/stage/data/`.
 
 #![allow(dead_code, clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
 
 use govee_toolkit_server::stage::{
-    DeviceFacts, EffectHost, Modules, Music, Placement, RoomLight, RoomPixels, Scene, Stage,
+    DeviceFacts, EffectHost, Engine, Modules, Music, Placement, RoomLight, RoomPixels, Scene, Stage,
 };
 
 pub(crate) const SCRIPT: &str = include_str!("data/effects.luau");
@@ -24,6 +24,15 @@ pub(crate) fn modules() -> Modules {
     let mut m = Modules::new();
     m.insert(EffectHost::default().load(SCRIPT.as_bytes()).unwrap());
     m
+}
+
+/// `scene` on the fixtures.
+pub(crate) fn engine_with(scene: Scene) -> Engine {
+    Engine::new(scene, &room(), music(), &modules())
+}
+
+pub(crate) fn engine() -> Engine {
+    engine_with(scene())
 }
 
 /// A strip of 3 pixels, then a bulb.

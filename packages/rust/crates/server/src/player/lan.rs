@@ -2,13 +2,14 @@
 //! has segments, and a color for a bulb. The stop puts back what each
 //! light showed before.
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use futures_util::future::join_all;
 use govee_toolkit::stream::{Resolution, SegmentStream, StreamOptions};
-use govee_toolkit::{DeviceId, Filter, Govee, Verb};
+use govee_toolkit::{DeviceId, Govee, Verb};
 
+use super::deliver::{fault, lock, restore_verbs, send};
 use super::engine::Fault;
 use super::lights::{LightPlan, Lights, Pacer, resample};
 use crate::devices::{MODE, Sdk};
@@ -34,20 +35,6 @@ struct Shared {
     streams: Mutex<Vec<Option<Arc<SegmentStream>>>>,
     saved: Mutex<Vec<Saved>>,
     faults: Mutex<Vec<Fault>>,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
-impl Shared {
-    fn fault(&self, device: &DeviceId, error: &dyn std::fmt::Display) {
-        lock(&self.faults).push(Fault {
-            light: Some(device.to_string()),
-            effect: None,
-            error: error.to_string(),
-        });
-    }
 }
 
 #[derive(Debug)]
@@ -81,43 +68,23 @@ impl Lan {
 /// its power alone: the lamp drops a third command sent back to back.
 async fn saved(govee: &Govee, device: &DeviceId, stream: bool) -> Option<Saved> {
     let status = govee.device(device, Some(MODE)).ok()?.status().await.ok()?;
-    let mut verbs = Vec::new();
-    if stream {
-        verbs.extend(status.brightness.map(Verb::Brightness));
+    let verbs = if stream {
+        let mut verbs: Vec<Verb> = status
+            .brightness
+            .map(Verb::Brightness)
+            .into_iter()
+            .collect();
         if status.on == Some(false) {
             verbs.push(Verb::Power(false));
         }
-        return Some(Saved {
-            device: device.clone(),
-            verbs,
-        });
-    }
-    if status.on == Some(true) {
-        verbs.extend(status.brightness.map(Verb::Brightness));
-        match (status.color, status.color_temp_kelvin) {
-            (_, Some(kelvin)) if kelvin > 0 => verbs.push(Verb::ColorTemp(kelvin)),
-            (Some(color), _) => verbs.push(Verb::Color(color)),
-            _ => {}
-        }
-    }
-    verbs.extend(status.on.map(Verb::Power));
+        verbs
+    } else {
+        restore_verbs(&status)
+    };
     Some(Saved {
         device: device.clone(),
         verbs,
     })
-}
-
-async fn apply(shared: &Shared, govee: &Govee, device: &DeviceId, verbs: Vec<Verb>) {
-    let applied = match govee
-        .devices(Filter::ids([device.clone()]), Some(MODE))
-        .await
-    {
-        Ok(devices) => devices.apply(verbs).await,
-        Err(error) => return shared.fault(device, &error),
-    };
-    if let Some((_, error)) = applied.failures().next() {
-        shared.fault(device, error);
-    }
 }
 
 async fn open_one(shared: Arc<Shared>, govee: Arc<Govee>, index: usize, plan: LightPlan) {
@@ -131,9 +98,9 @@ async fn open_one(shared: Arc<Shared>, govee: Arc<Govee>, index: usize, plan: Li
     ];
     if !plan.stream {
         verbs.push(Verb::Color(BLACK));
-        return apply(&shared, &govee, &plan.device, verbs).await;
+        return send(&govee, &plan.device, &shared.faults, verbs, None).await;
     }
-    apply(&shared, &govee, &plan.device, verbs).await;
+    send(&govee, &plan.device, &shared.faults, verbs, None).await;
     let options = StreamOptions {
         resolution: Resolution::Exact(u16::try_from(plan.zones).unwrap_or(u16::MAX)),
         rate: plan.rate,
@@ -149,7 +116,7 @@ async fn open_one(shared: Arc<Shared>, govee: Arc<Govee>, index: usize, plan: Li
                 *slot = Some(Arc::new(stream));
             }
         }
-        Err(error) => shared.fault(&plan.device, &error),
+        Err(error) => fault(&shared.faults, &plan.device, &error),
     }
 }
 
@@ -165,7 +132,7 @@ impl Lights for Lan {
                 Ok(govee) => govee,
                 Err(error) => {
                     for plan in &plans {
-                        shared.fault(&plan.device, &error);
+                        fault(&shared.faults, &plan.device, &error);
                     }
                     return;
                 }
@@ -182,7 +149,7 @@ impl Lights for Lan {
         let last_beat = self.last_beat;
         let mut streams = lock(&self.shared.streams);
         for (index, plan) in self.plans.iter().enumerate() {
-            let rgb = output.light(plan.device.as_str()).unwrap_or_default();
+            let rgb = || output.light_at(index).unwrap_or_default();
             if plan.stream {
                 let Some(slot) = streams.get_mut(index) else {
                     continue;
@@ -190,13 +157,13 @@ impl Lights for Lan {
                 let Some(stream) = slot.as_ref() else {
                     continue;
                 };
-                let sent = stream.set_all(&resample(rgb, plan.zones));
+                let sent = stream.set_all(&resample(rgb(), plan.zones));
                 let failed = sent
                     .err()
                     .map(|e| e.to_string())
                     .or_else(|| stream.error().map(|e| e.to_string()));
                 if let Some(error) = failed {
-                    self.shared.fault(&plan.device, &error);
+                    fault(&self.shared.faults, &plan.device, &error);
                     if let Some(stream) = slot.take() {
                         tokio::spawn(async move { stream.close().await });
                     }
@@ -207,12 +174,22 @@ impl Lights for Lan {
                 .pacers
                 .get_mut(index)
                 .is_some_and(|pacer| pacer.due(t, beat, last_beat));
+            if !due {
+                continue;
+            }
             let govee = lock(&self.shared.govee).clone();
-            if let (true, Some(govee), Some(color)) = (due, govee, resample(rgb, 1).first()) {
+            if let (Some(govee), Some(color)) = (govee, resample(rgb(), 1).first()) {
                 let (shared, device, color) =
                     (Arc::clone(&self.shared), plan.device.clone(), *color);
                 tokio::spawn(async move {
-                    apply(&shared, &govee, &device, vec![Verb::Color(color)]).await;
+                    send(
+                        &govee,
+                        &device,
+                        &shared.faults,
+                        vec![Verb::Color(color)],
+                        None,
+                    )
+                    .await;
                 });
             }
         }
@@ -235,7 +212,7 @@ impl Lights for Lan {
             if let Some(govee) = govee {
                 let (shared, govee) = (&shared, &govee);
                 let each = saved.into_iter().map(|light| async move {
-                    apply(shared, govee, &light.device, light.verbs).await;
+                    send(govee, &light.device, &shared.faults, light.verbs, None).await;
                 });
                 join_all(each).await;
             }

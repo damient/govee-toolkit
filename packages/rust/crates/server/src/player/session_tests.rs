@@ -12,10 +12,9 @@ use super::commands::Commands;
 use super::engine::{Audio, Engine, Fault, Load, Output};
 use super::lights::{LightPlan, Lights, plans};
 use super::stage::{Outputs, Stage as StageEngine};
+pub(super) use super::tests::Log;
 use crate::change::Set;
 use crate::stage::{EffectHost, Modules, Music, Output as Rendered, RoomPixels, Scene, Stage};
-
-pub(super) type Log = Arc<Mutex<Vec<String>>>;
 
 /// A clock that a test moves by hand.
 #[derive(Debug)]
@@ -166,7 +165,7 @@ pub(super) fn engine() -> (StageEngine, Arc<Mutex<f64>>, Log) {
     (StageEngine { outputs }, t, log)
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn the_lights_open_hold_black_for_the_lead_in_then_follow_the_clock() {
     let (engine, t, log) = engine();
     let mut session = engine.load(load(500.0)).unwrap();
@@ -174,7 +173,7 @@ async fn the_lights_open_hold_black_for_the_lead_in_then_follow_the_clock() {
     let frame = session.frame();
     assert_eq!(frame.rgb, [0, 0, 0]);
     assert!(!log.lock().unwrap().contains(&"clock play".to_owned()));
-    std::thread::sleep(super::stage::LEAD_IN);
+    tokio::time::advance(super::timeline::LEAD_IN).await;
     *t.lock().unwrap() = 2.0;
     let frame = session.frame();
     assert!((frame.t - 2.0).abs() < 1e-9);

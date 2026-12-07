@@ -12,7 +12,7 @@ use axum::response::IntoResponse;
 use serde::Deserialize;
 use serde_json::json;
 
-use super::{Answer, EFFECT, Failure, Library, blocking};
+use super::{Answer, EFFECT, Failure, Library, blocking, deleted};
 use crate::events;
 use crate::work::is_id;
 
@@ -36,7 +36,7 @@ pub(crate) async fn import(
     let module = blocking(move || {
         let module = saved.load(&body).map_err(Failure::Invalid)?;
         let id = module.id().to_owned();
-        let path = saved.effects()?.join(format!("{id}.{EFFECT}"));
+        let path = Library::module_file(&saved.effects()?, &id);
         let _writer = saved.writer();
         if path.exists() && !query.replace {
             return Err(Failure::Conflict(format!(
@@ -58,7 +58,7 @@ fn module_path(library: &Library, id: &str) -> Result<std::path::PathBuf, Failur
     if !is_id(id) {
         return Err(Failure::NotFound(NO_MODULE));
     }
-    let path = library.effects()?.join(format!("{id}.{EFFECT}"));
+    let path = Library::module_file(&library.effects()?, id);
     if path.is_file() {
         Ok(path)
     } else {
@@ -68,7 +68,7 @@ fn module_path(library: &Library, id: &str) -> Result<std::path::PathBuf, Failur
 
 pub(crate) async fn export(State(library): State<Arc<Library>>, Path(id): Path<String>) -> Answer {
     let name = format!("attachment; filename=\"{id}.{EFFECT}\"");
-    let bytes = blocking(move || Ok(fs::read(module_path(&library, &id)?)?)).await?;
+    let bytes = blocking::<_, Failure>(move || Ok(fs::read(module_path(&library, &id)?)?)).await?;
     let headers = [
         (header::CONTENT_TYPE, "text/plain; charset=utf-8".to_owned()),
         (header::CONTENT_DISPOSITION, name),
@@ -77,8 +77,7 @@ pub(crate) async fn export(State(library): State<Arc<Library>>, Path(id): Path<S
 }
 
 pub(crate) async fn remove(State(library): State<Arc<Library>>, Path(id): Path<String>) -> Answer {
-    let deleted = id.clone();
+    let gone = id.clone();
     blocking(move || library.discard(&module_path(&library, &id)?)).await?;
-    let answer = Json(json!({ "deleted": deleted })).into_response();
-    Ok(events::changed(answer, vec!["library"]))
+    Ok(deleted(&gone))
 }

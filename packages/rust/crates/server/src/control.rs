@@ -44,10 +44,7 @@ pub(crate) async fn status(
                 fields.insert("brightness_range".to_owned(), json!(supported.brightness));
                 fields.insert("features".to_owned(), features);
                 let look = sdk.shown().get(&DeviceId::new(&id));
-                fields.insert("drawing".to_owned(), Look::drawing(look.as_ref()));
-                fields.insert("scene".to_owned(), Look::scene(look.as_ref()));
-                fields.insert("hue".to_owned(), Look::hue(look.as_ref()));
-                fields.insert("music".to_owned(), Look::music(look.as_ref()));
+                Look::fields(look.as_ref(), fields);
             }
             if headers.contains_key(events::SHARE) {
                 let mut event = record.clone();

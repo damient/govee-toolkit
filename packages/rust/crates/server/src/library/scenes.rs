@@ -1,35 +1,50 @@
 //! The scene routes of `/api/library`: `tracks/{track}/scenes` for the
 //! scenes of a track, `scenes` for the scenes with no track.
 
+use std::fs;
+use std::path::Path as FsPath;
 use std::sync::Arc;
 
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::rejection::RawPathParamsRejection;
+use axum::extract::{FromRequestParts, Path, RawPathParams, State};
 use axum::http::StatusCode;
+use axum::http::request::Parts;
 use axum::response::IntoResponse;
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-use super::{Answer, Failure, Library, NO_SCENE, Place, blocking, json_file};
+use super::{
+    Answer, Failure, Library, NO_SCENE, Place, blocking, deleted, ids, json_file, not_found,
+};
 use crate::events;
 use crate::stage::Scene;
 use crate::store::NAME_MAX;
 use crate::work::{slug, unique};
 
+impl<S: Send + Sync> FromRequestParts<S> for Place {
+    type Rejection = RawPathParamsRejection;
+
+    /// The `track` parameter of the path, or [`Place::Free`] without one.
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
+        let params = RawPathParams::from_request_parts(parts, state).await?;
+        let track = params.iter().find(|(key, _)| *key == "track");
+        Ok(track.map_or(Self::Free, |(_, track)| Self::Track(track.to_owned())))
+    }
+}
+
+/// The `scene` parameter of the path.
+#[derive(Debug, Deserialize)]
+pub(crate) struct SceneId {
+    scene: String,
+}
+
 pub(crate) async fn get(
     State(library): State<Arc<Library>>,
-    Path((track, scene)): Path<(String, String)>,
+    place: Place,
+    Path(SceneId { scene: id }): Path<SceneId>,
 ) -> Answer {
-    read(library, Place::Track(track), scene).await
-}
-
-pub(crate) async fn get_free(
-    State(library): State<Arc<Library>>,
-    Path(scene): Path<String>,
-) -> Answer {
-    read(library, Place::Free, scene).await
-}
-
-async fn read(library: Arc<Library>, place: Place, id: String) -> Answer {
     let scene = blocking(move || library.scene(&place, &id)).await?;
     Ok(Json(scene).into_response())
 }
@@ -38,32 +53,22 @@ async fn read(library: Arc<Library>, place: Place, id: String) -> Answer {
 /// nothing.
 pub(crate) async fn put(
     State(library): State<Arc<Library>>,
-    Path((track, id)): Path<(String, String)>,
+    place: Place,
+    Path(SceneId { scene: id }): Path<SceneId>,
     Json(scene): Json<Scene>,
 ) -> Answer {
-    save(library, Place::Track(track), id, scene).await
-}
-
-pub(crate) async fn put_free(
-    State(library): State<Arc<Library>>,
-    Path(id): Path<String>,
-    Json(scene): Json<Scene>,
-) -> Answer {
-    save(library, Place::Free, id, scene).await
-}
-
-async fn save(library: Arc<Library>, place: Place, id: String, scene: Scene) -> Answer {
     scene.check().map_err(|e| Failure::Invalid(e.to_string()))?;
     place.fit(&scene)?;
     let saved = blocking(move || {
-        let dir = library.scene_dir(&place)?;
+        let (dir, track) = library.home(&place)?;
         let path = Library::scene_path(&dir, &id)?;
+        let fits = library.fit_in(&scene, track);
         let writer = library.writer();
         if !path.exists() {
             return Err(Failure::NotFound(NO_SCENE));
         }
-        library.same_mode(&place, &id, &scene)?;
-        library.fit_cues(&place, &scene)?;
+        same_mode(&path, &scene)?;
+        fits?;
         json_file(&path, &scene)?;
         drop(writer);
         library.saved(&place, &id, &scene);
@@ -74,6 +79,17 @@ async fn save(library: Arc<Library>, place: Place, id: String, scene: Scene) -> 
         Json(saved).into_response(),
         vec!["library"],
     ))
+}
+
+/// Refuses a write that changes the mode of the scene at `path`. A scene
+/// that does not load takes any mode.
+fn same_mode(path: &FsPath, scene: &Scene) -> Result<(), Failure> {
+    match read::<Scene>(path) {
+        Ok(old) if old.mode != scene.mode => Err(Failure::Conflict(
+            "mode: the mode of a scene is fixed at its creation".to_owned(),
+        )),
+        _ => Ok(()),
+    }
 }
 
 /// The body is a scene, or `{ "name", "room", "mode" }` for an empty scene, or
@@ -108,27 +124,16 @@ fn scene_of(library: &Library, place: &Place, mut body: Value) -> Result<Scene, 
 
 pub(crate) async fn create(
     State(library): State<Arc<Library>>,
-    Path(track): Path<String>,
+    place: Place,
     Json(body): Json<Value>,
 ) -> Answer {
-    add(library, Place::Track(track), body).await
-}
-
-pub(crate) async fn create_free(
-    State(library): State<Arc<Library>>,
-    Json(body): Json<Value>,
-) -> Answer {
-    add(library, Place::Free, body).await
-}
-
-async fn add(library: Arc<Library>, place: Place, body: Value) -> Answer {
-    let (id, scene) = blocking(move || {
+    let (id, scene) = blocking::<_, Failure>(move || {
         let mut scene = scene_of(&library, &place, body)?;
         scene.name = scene.name.trim().chars().take(NAME_MAX).collect();
         scene.check().map_err(|e| Failure::Invalid(e.to_string()))?;
         place.fit(&scene)?;
-        library.fit_cues(&place, &scene)?;
-        let dir = library.scene_dir(&place)?;
+        let (dir, track) = library.home(&place)?;
+        library.fit_in(&scene, track)?;
         let _writer = library.writer();
         let id = unique(&slug(&scene.name, "scene"), |id| {
             Library::scene_path(&dir, id).is_ok_and(|path| path.exists())
@@ -146,20 +151,10 @@ async fn add(library: Arc<Library>, place: Place, body: Value) -> Answer {
 
 pub(crate) async fn remove(
     State(library): State<Arc<Library>>,
-    Path((track, id)): Path<(String, String)>,
+    place: Place,
+    Path(SceneId { scene: id }): Path<SceneId>,
 ) -> Answer {
-    discard(library, Place::Track(track), id).await
-}
-
-pub(crate) async fn remove_free(
-    State(library): State<Arc<Library>>,
-    Path(id): Path<String>,
-) -> Answer {
-    discard(library, Place::Free, id).await
-}
-
-async fn discard(library: Arc<Library>, place: Place, id: String) -> Answer {
-    let deleted = id.clone();
+    let gone = id.clone();
     blocking(move || {
         let dir = library.scene_dir(&place)?;
         let path = Library::scene_path(&dir, &id)?;
@@ -169,6 +164,37 @@ async fn discard(library: Arc<Library>, place: Place, id: String) -> Answer {
         library.discard(&path)
     })
     .await?;
-    let answer = Json(json!({ "deleted": deleted })).into_response();
-    Ok(events::changed(answer, vec!["library"]))
+    Ok(deleted(&gone))
+}
+
+/// A scene file, parsed. 404 for a file that does not exist.
+pub(crate) fn read<T: DeserializeOwned>(path: &FsPath) -> Result<T, Failure> {
+    let text = fs::read(path).map_err(|e| not_found(e, NO_SCENE))?;
+    serde_json::from_slice(&text).map_err(|e| Failure::Invalid(format!("the scene: {e}")))
+}
+
+/// The scenes of `dir/scenes`. A scene with no track gives its duration.
+pub(crate) fn entries(place: &Place, dir: &FsPath) -> Vec<Value> {
+    ids(&dir.join("scenes"), Some("json"))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|id| {
+            // A full parse: a scene that does not load shows its error.
+            let read = Library::scene_path(dir, &id).and_then(|path| read::<Scene>(&path));
+            match read {
+                Ok(scene) => {
+                    let mut entry = json!({ "id": id, "name": scene.name, "room": scene.room,
+                        "mode": scene.mode, "favorite": scene.favorite, "error": null });
+                    if let Some(fields) = entry.as_object_mut()
+                        && *place == Place::Free
+                    {
+                        fields.insert("duration".to_owned(), json!(scene.duration));
+                    }
+                    entry
+                }
+                Err(error) => json!({ "id": id, "name": null, "room": null,
+                    "error": error.message() }),
+            }
+        })
+        .collect()
 }

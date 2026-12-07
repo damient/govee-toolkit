@@ -13,7 +13,7 @@ use govee_toolkit::DeviceId;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
+use crate::store::{Checked, JsonStore, NAME_MAX, last_id, version};
 use crate::{events, refuse, stages, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
@@ -47,12 +47,7 @@ pub(crate) struct Room {
 
 impl Checked for Rooms {
     fn checked(self) -> Result<Self, String> {
-        if self.version != VERSION {
-            return Err(format!(
-                "the rooms have the version {}, which this server does not read: update govee-server",
-                self.version
-            ));
-        }
+        version(&self.version, VERSION, "rooms")?;
         if self.rooms.iter().any(|room| room.id.is_empty()) {
             return Err("the rooms are not valid: a room has no id".to_owned());
         }
@@ -123,11 +118,7 @@ pub(crate) type Store = JsonStore<Rooms>;
 impl Store {
     /// Answers `true` when a room listed one of `ids`.
     pub(crate) fn forget(&self, ids: &[DeviceId]) -> io::Result<bool> {
-        let changed = self.try_update(|rooms| {
-            rooms.forget(ids);
-            Ok::<_, io::Error>(())
-        })?;
-        Ok(changed.is_some())
+        Ok(self.changed(|rooms| rooms.forget(ids))?.is_some())
     }
 }
 

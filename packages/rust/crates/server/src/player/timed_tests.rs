@@ -7,9 +7,9 @@ use std::time::Duration;
 
 use axum::http::StatusCode;
 
-use super::tests::{call, setup};
+use super::tests::{call, count, setup};
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn a_track_that_repeats_plays_again_at_its_end() {
     let (dir, app, log) = setup("repeat", 0.1);
     let load = r#"{"track":"song","repeat":true}"#;
@@ -20,13 +20,7 @@ async fn a_track_that_repeats_plays_again_at_its_end() {
     tokio::time::sleep(Duration::from_millis(400)).await;
     let (_, state) = call(&app, "GET", "/api/player", "").await;
     assert_eq!(state["state"], "playing");
-    let plays = log
-        .lock()
-        .unwrap()
-        .iter()
-        .filter(|l| l.starts_with("play"))
-        .count();
-    assert!(plays >= 2, "{:?}", log.lock().unwrap());
+    assert!(count(&log, "play") >= 2, "{:?}", log.lock().unwrap());
     call(&app, "POST", "/api/player/stop", "").await;
     std::fs::remove_dir_all(&dir).unwrap();
 }

@@ -35,8 +35,7 @@ impl Bands {
     /// The value of one band.
     #[must_use]
     pub fn get(&self, band: Band) -> f32 {
-        let i = Band::ALL.iter().position(|b| *b == band).unwrap_or(0);
-        self.0.get(i).copied().unwrap_or(0.0)
+        self.0.get(band.index()).copied().unwrap_or(0.0)
     }
 }
 

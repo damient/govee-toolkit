@@ -37,7 +37,9 @@ pub(crate) async fn restorable(
         Err((status, error)) => return refuse(status, error),
     };
     let files = copies(storage);
-    let found = storage::blocking(move || Ok(files.iter().any(|path| storage::bak(path).exists())));
+    let found = storage::blocking::<_, io::Error>(move || {
+        Ok(files.iter().any(|path| storage::bak(path).exists()))
+    });
     match found.await {
         Ok(restorable) => axum::Json(json!({ "restorable": restorable })).into_response(),
         Err(error) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
@@ -90,7 +92,7 @@ pub(crate) async fn restore(
         Err((status, error)) => return refuse(status, error),
     };
     let shared = Arc::clone(&backup);
-    let restored = storage::blocking(move || {
+    let restored = storage::blocking::<_, io::Error>(move || {
         let Some(plan) = kept(&storage)? else {
             return Ok(None);
         };

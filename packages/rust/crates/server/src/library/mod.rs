@@ -13,9 +13,11 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::{Value, json};
 
-use crate::refuse;
+use crate::devices::Sdk;
 use crate::stage::{EffectHost, EffectModule, Modules, Scene, Track};
+pub(crate) use crate::storage::blocking;
 use crate::work::{Folder, discard, is_id};
+use crate::{events, refuse};
 
 mod cues;
 pub(crate) mod effects;
@@ -43,6 +45,7 @@ pub(crate) struct Library {
     /// renders the new file when it holds that scene.
     on_save: OnceLock<OnSave>,
     rooms: Arc<crate::rooms::Store>,
+    sdk: Arc<Sdk>,
 }
 
 /// Takes the track (`None` for a scene with no track), the scene id and the
@@ -123,16 +126,6 @@ impl Place {
     }
 }
 
-/// The disk waits outside the async workers, which the `lan` send path
-/// shares.
-pub(crate) async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> Result<T, Failure> + Send + 'static,
-) -> Result<T, Failure> {
-    tokio::task::spawn_blocking(work)
-        .await
-        .map_err(|e| Failure::Io(io::Error::other(e)))?
-}
-
 pub(crate) fn json_file(path: &Path, value: &impl serde::Serialize) -> io::Result<()> {
     crate::storage::write(path, crate::storage::json_text(value)?.as_bytes(), false)
 }
@@ -146,10 +139,11 @@ fn not_found(error: io::Error, what: &'static str) -> Failure {
 }
 
 impl Library {
-    pub(crate) fn new(folder: Arc<Folder>, rooms: Arc<crate::rooms::Store>) -> Self {
+    pub(crate) fn new(folder: Arc<Folder>, rooms: Arc<crate::rooms::Store>, sdk: Arc<Sdk>) -> Self {
         Self {
             folder,
             rooms,
+            sdk,
             writer: Mutex::new(()),
             host: EffectHost::default(),
             loaded: Mutex::new(BTreeMap::new()),
@@ -200,7 +194,7 @@ impl Library {
         let dir = self.effects()?;
         let mut modules = Modules::new();
         for id in ids(&dir, Some(EFFECT))? {
-            if let Ok(module) = self.module(&dir.join(format!("{id}.{EFFECT}"))) {
+            if let Ok(module) = self.module(&Self::module_file(&dir, &id)) {
                 modules.insert(module);
             }
         }
@@ -227,6 +221,11 @@ impl Library {
         Ok(self.root()?.join("effects"))
     }
 
+    /// The script of module `id` in `effects`.
+    pub(crate) fn module_file(effects: &Path, id: &str) -> PathBuf {
+        effects.join(format!("{id}.{EFFECT}"))
+    }
+
     /// The folder and the `track.json` of a track.
     pub(crate) fn track(&self, id: &str) -> Result<(PathBuf, Track), Failure> {
         if !is_id(id) {
@@ -248,16 +247,23 @@ impl Library {
 
     /// The folder that holds `scenes/` for `place`.
     pub(crate) fn scene_dir(&self, place: &Place) -> Result<PathBuf, Failure> {
+        Ok(self.home(place)?.0)
+    }
+
+    /// [`Library::scene_dir`], and the duration of the track: `None` for
+    /// [`Place::Free`].
+    fn home(&self, place: &Place) -> Result<(PathBuf, Option<f64>), Failure> {
         match place {
-            Place::Track(track) => Ok(self.track(track)?.0),
-            Place::Free => self.root(),
+            Place::Track(track) => {
+                let (dir, track) = self.track(track)?;
+                Ok((dir, Some(track.duration)))
+            }
+            Place::Free => Ok((self.root()?, None)),
         }
     }
 
     pub(crate) fn scene(&self, place: &Place, id: &str) -> Result<Scene, Failure> {
-        let dir = self.scene_dir(place)?;
-        let text = fs::read(Self::scene_path(&dir, id)?).map_err(|e| not_found(e, NO_SCENE))?;
-        serde_json::from_slice(&text).map_err(|e| Failure::Invalid(format!("the scene: {e}")))
+        scenes::read(&Self::scene_path(&self.scene_dir(place)?, id)?)
     }
 
     pub(crate) fn discard(&self, path: &Path) -> Result<(), Failure> {
@@ -273,17 +279,13 @@ impl Library {
         let effects = self.effects()?;
         let effects = ids(&effects, Some(EFFECT))?
             .into_iter()
-            .map(
-                |id| match self.module(&effects.join(format!("{id}.{EFFECT}"))) {
-                    Ok(module) => {
-                        json!({ "id": id, "manifest": module.manifest(), "error": null })
-                    }
-                    Err(error) => json!({ "id": id, "manifest": null, "error": error }),
-                },
-            )
+            .map(|id| match self.module(&Self::module_file(&effects, &id)) {
+                Ok(module) => json!({ "id": id, "manifest": module.manifest(), "error": null }),
+                Err(error) => json!({ "id": id, "manifest": null, "error": error }),
+            })
             .collect::<Vec<_>>();
         let root = self.root()?;
-        let scenes = self.scene_entries(&Place::Free, &root);
+        let scenes = scenes::entries(&Place::Free, &root);
         Ok(json!({ "folder": root, "tracks": tracks, "scenes": scenes, "effects": effects }))
     }
 
@@ -295,27 +297,18 @@ impl Library {
                     "scenes": [], "error": error.message() });
             }
         };
-        let scenes = self.scene_entries(&Place::Track(id.to_owned()), &dir);
+        let scenes = scenes::entries(&Place::Track(id.to_owned()), &dir);
         json!({ "id": id, "title": track.title, "audio": track.audio,
             "duration": track.duration, "scenes": scenes, "error": null })
     }
+}
 
-    /// The scenes of `dir/scenes`. A scene with no track gives its duration.
-    fn scene_entries(&self, place: &Place, dir: &Path) -> Vec<Value> {
-        ids(&dir.join("scenes"), Some("json"))
-            .unwrap_or_default()
-            .into_iter()
-            .map(|scene| match self.scene(place, &scene) {
-                Ok(s) if *place == Place::Free => json!({ "id": scene, "name": s.name,
-                    "room": s.room, "mode": s.mode, "favorite": s.favorite,
-                    "duration": s.duration, "error": null }),
-                Ok(s) => json!({ "id": scene, "name": s.name, "room": s.room, "mode": s.mode,
-                    "favorite": s.favorite, "error": null }),
-                Err(error) => json!({ "id": scene, "name": null, "room": null,
-                    "error": error.message() }),
-            })
-            .collect()
-    }
+/// The answer of a deletion.
+pub(crate) fn deleted(id: &str) -> Response {
+    events::changed(
+        Json(json!({ "deleted": id })).into_response(),
+        vec!["library"],
+    )
 }
 
 /// The extension of an effect script in `effects/`.
@@ -353,6 +346,11 @@ pub(crate) async fn list(State(library): State<Arc<Library>>) -> Answer {
 pub(crate) fn routes(library: Arc<Library>) -> axum::Router {
     use axum::extract::DefaultBodyLimit;
     use axum::routing::{get, post};
+    let create = post(scenes::create).layer(DefaultBodyLimit::max(SCENE_MAX));
+    let one = get(scenes::get)
+        .put(scenes::put)
+        .delete(scenes::remove)
+        .layer(DefaultBodyLimit::max(SCENE_MAX));
     axum::Router::new()
         .route("/library", get(list))
         .route(
@@ -365,28 +363,10 @@ pub(crate) fn routes(library: Arc<Library>) -> axum::Router {
         )
         .route("/library/tracks/{track}/audio", get(tracks::audio))
         .route("/library/tracks/{track}/music", get(tracks::music))
-        .route(
-            "/library/tracks/{track}/scenes",
-            post(scenes::create).layer(DefaultBodyLimit::max(SCENE_MAX)),
-        )
-        .route(
-            "/library/tracks/{track}/scenes/{scene}",
-            get(scenes::get)
-                .put(scenes::put)
-                .delete(scenes::remove)
-                .layer(DefaultBodyLimit::max(SCENE_MAX)),
-        )
-        .route(
-            "/library/scenes",
-            post(scenes::create_free).layer(DefaultBodyLimit::max(SCENE_MAX)),
-        )
-        .route(
-            "/library/scenes/{scene}",
-            get(scenes::get_free)
-                .put(scenes::put_free)
-                .delete(scenes::remove_free)
-                .layer(DefaultBodyLimit::max(SCENE_MAX)),
-        )
+        .route("/library/tracks/{track}/scenes", create.clone())
+        .route("/library/tracks/{track}/scenes/{scene}", one.clone())
+        .route("/library/scenes", create)
+        .route("/library/scenes/{scene}", one)
         .route(
             "/library/effects",
             post(effects::import).layer(DefaultBodyLimit::max(MODULE_MAX)),

@@ -11,29 +11,27 @@ use crate::facts;
 use crate::stage::{Mode, Scene};
 
 impl Library {
-    /// [`fit`] against the room of `scene` and the duration of its track.
+    /// [`Library::fit_in`] with the duration of the track of `place`.
     pub(crate) fn fit_cues(&self, place: &Place, scene: &Scene) -> Result<(), Failure> {
         if scene.mode != Mode::Cues {
             return Ok(());
         }
-        let duration = match place {
+        let track = match place {
             Place::Track(id) => Some(self.track(id)?.1.duration),
-            Place::Free => scene.duration,
+            Place::Free => None,
         };
-        let devices = self.rooms.get().devices(&scene.room).unwrap_or_default();
-        let skus = facts::skus(self.folder.storage());
-        fit(scene, &devices, &skus, duration).map_err(Failure::Invalid)
+        self.fit_in(scene, track)
     }
 
-    /// Refuses a write that changes the mode of scene `id`. A scene that
-    /// does not load takes any mode.
-    pub(crate) fn same_mode(&self, place: &Place, id: &str, scene: &Scene) -> Result<(), Failure> {
-        match self.scene(place, id) {
-            Ok(old) if old.mode != scene.mode => Err(Failure::Conflict(
-                "mode: the mode of a scene is fixed at its creation".to_owned(),
-            )),
-            _ => Ok(()),
+    /// [`fit`] against the room of `scene` and `track`, the duration of its
+    /// track. A scene with no track gives its own duration.
+    pub(crate) fn fit_in(&self, scene: &Scene, track: Option<f64>) -> Result<(), Failure> {
+        if scene.mode != Mode::Cues {
+            return Ok(());
         }
+        let devices = self.rooms.get().devices(&scene.room).unwrap_or_default();
+        let skus = self.sdk.skus();
+        fit(scene, &devices, &skus, track.or(scene.duration)).map_err(Failure::Invalid)
     }
 }
 

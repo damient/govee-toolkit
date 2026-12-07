@@ -33,7 +33,8 @@ impl Inner {
         match self.under.as_mut() {
             Some(under) if !under.playing => {
                 under.playing = true;
-                under.session.play(output)
+                under.session.play(output);
+                under.session.faults()
             }
             _ => Vec::new(),
         }
@@ -54,7 +55,10 @@ impl Inner {
 
     pub(super) fn output_under(&mut self, output: Output) -> Vec<Fault> {
         match self.under.as_mut() {
-            Some(under) if under.playing => under.session.output(output),
+            Some(under) if under.playing => {
+                under.session.output(output);
+                under.session.faults()
+            }
             _ => Vec::new(),
         }
     }
@@ -69,7 +73,8 @@ impl Inner {
         if under.session.ended() {
             under.session.stop();
             if under.repeat {
-                faults.extend(under.session.play(output));
+                under.session.play(output);
+                faults.extend(under.session.faults());
             } else {
                 self.under = None;
             }

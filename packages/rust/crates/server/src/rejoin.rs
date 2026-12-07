@@ -9,13 +9,13 @@ use std::time::Duration;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
-use govee_toolkit::{DeviceId, Mode};
+use govee_toolkit::{Device, DeviceId, Govee, Mode};
 use serde_json::{Value, json};
 
 use crate::arp;
 use crate::fault::failed;
-use crate::same::{ends_with, name_matches};
-use crate::setup::{Setup, Wanted, identifies, provisions};
+use crate::same::{configured, ends_with, known, provisioned, wifi_mac};
+use crate::setup::{Setup, Wanted, identifies};
 
 /// How long the server looks for a light on `lan` after the setup.
 const LAN_SEARCH: Duration = Duration::from_secs(60);
@@ -35,53 +35,32 @@ pub(crate) async fn added(State(setup): State<Arc<Setup>>) -> Response {
 /// or by its Wi-Fi MAC.
 async fn heard(setup: &Setup) -> govee_toolkit::Result<Vec<Value>> {
     let main = setup.sdk.get().await?;
-    let configured: Vec<(DeviceId, Option<String>)> = setup
-        .sdk
-        .config(&main)
-        .map(|config| {
-            config
-                .devices
-                .iter()
-                .map(|(id, entry)| (id.clone(), entry.sku.clone()))
-                .collect()
-        })
-        .unwrap_or_default();
+    let configured = configured(&setup.sdk, &main);
     if configured.is_empty() {
         return Ok(Vec::new());
     }
     let (ble, govee) = setup.get().await?;
     let heard = ble.scan(ble.scan_window()).await?;
     let macs = arp::macs(main.endpoints(Mode::Lan)).await;
-    let catalog = govee.catalog();
     let mut devices: Vec<Value> = Vec::new();
-    for discovered in heard {
-        let Ok(file) = catalog.device(&discovered.sku) else {
-            continue;
-        };
-        if !provisions(file) {
-            continue;
-        }
+    for (discovered, file) in provisioned(govee.catalog(), heard) {
         let advertised = ble.advertised(&discovered.id);
-        let by_name = configured.iter().find(|(id, sku)| {
-            id.as_str() == discovered.endpoint
-                || sku
-                    .as_deref()
-                    .is_some_and(|sku| sku.eq_ignore_ascii_case(&file.sku))
-                    && advertised
-                        .as_deref()
-                        .is_some_and(|name| name_matches(name, id.as_str()))
+        let by_name = configured.iter().find(|entry| {
+            entry.0.as_str() == discovered.endpoint
+                || known(entry, &file.sku, advertised.as_deref())
         });
         let id = match by_name {
             Some((id, _)) => Some(id),
-            None => match govee.device(discovered.id.as_str(), Some(Mode::Ble)) {
-                Ok(handle) => handle.wifi_mac().await.ok().and_then(|mac| {
+            None => wifi_mac(&govee, &discovered.id)
+                .await
+                .ok()
+                .flatten()
+                .and_then(|mac| {
                     configured
                         .iter()
                         .find(|(id, _)| macs.get(id) == Some(&mac) || ends_with(id.as_str(), mac))
                         .map(|(id, _)| id)
                 }),
-                Err(_) => None,
-            },
         };
         let Some(id) = id else { continue };
         if devices.iter().any(|device| device["id"] == id.as_str()) {
@@ -103,20 +82,14 @@ pub(crate) async fn wait(State(setup): State<Arc<Setup>>, Path(id): Path<String>
         Ok(govee) => govee,
         Err(error) => return failed(&error),
     };
-    let deadline = tokio::time::Instant::now() + LAN_SEARCH;
-    let reachable = loop {
-        if let Ok(devices) = govee.scan(Some(&[Mode::Lan])).await
-            && devices
-                .iter()
-                .any(|device| device.id.as_str().eq_ignore_ascii_case(&id))
-        {
-            break true;
-        }
-        if tokio::time::Instant::now() + LAN_RETRY >= deadline {
-            break false;
-        }
-        tokio::time::sleep(LAN_RETRY).await;
-    };
+    let reachable = search_lan(&govee, false, |devices, _| {
+        devices
+            .iter()
+            .any(|device| device.id.as_str().eq_ignore_ascii_case(&id))
+            .then_some(())
+    })
+    .await
+    .is_some();
     Json(json!({ "reachable": reachable })).into_response()
 }
 
@@ -132,15 +105,30 @@ pub(crate) async fn lan_ids(setup: &Setup) -> Vec<DeviceId> {
 /// most.
 pub(crate) async fn on_lan(setup: &Setup, wanted: &Wanted) -> Option<DeviceId> {
     let govee = setup.sdk.get().await.ok()?;
+    search_lan(&govee, wanted.mac.is_some(), |devices, macs| {
+        wanted.find(devices, macs).cloned()
+    })
+    .await
+}
+
+/// Scans `lan` every [`LAN_RETRY`] until `found` answers, for [`LAN_SEARCH`]
+/// at most. `found` takes the devices of a scan that did not fail, and the
+/// host table of MACs when `macs` is set.
+async fn search_lan<T>(
+    govee: &Govee,
+    macs: bool,
+    mut found: impl FnMut(&[Device], &HashMap<DeviceId, [u8; 6]>) -> Option<T>,
+) -> Option<T> {
     let deadline = tokio::time::Instant::now() + LAN_SEARCH;
     loop {
         if let Ok(devices) = govee.scan(Some(&[Mode::Lan])).await {
-            let macs = match wanted.mac {
-                Some(_) => arp::macs(govee.endpoints(Mode::Lan)).await,
-                None => HashMap::new(),
+            let table = if macs {
+                arp::macs(govee.endpoints(Mode::Lan)).await
+            } else {
+                HashMap::new()
             };
-            if let Some(id) = wanted.find(&devices, &macs) {
-                return Some(id.clone());
+            if let Some(answer) = found(&devices, &table) {
+                return Some(answer);
             }
         }
         if tokio::time::Instant::now() + LAN_RETRY >= deadline {

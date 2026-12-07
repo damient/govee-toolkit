@@ -22,6 +22,19 @@ pub enum Kind {
     Point,
 }
 
+impl Kind {
+    /// The name of the kind in JSON and in a script.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Bulb => "bulb",
+            Self::Lamp => "lamp",
+            Self::Strip => "strip",
+            Self::Point => "point",
+        }
+    }
+}
+
 /// A band of the `series` of the music data.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -56,6 +69,12 @@ impl Band {
         Self::Centroid,
         Self::Voice,
     ];
+
+    /// The place of the band in [`Band::ALL`] and in [`Bands`](super::Bands).
+    #[must_use]
+    pub fn index(self) -> usize {
+        self as usize
+    }
 
     /// The key of the band in `series`.
     #[must_use]
@@ -293,10 +312,10 @@ pub struct Manifest {
 }
 
 impl Manifest {
-    /// The effect with this id.
+    /// The effect with this id, and its index in `effects`.
     #[must_use]
-    pub fn effect(&self, id: &str) -> Option<&EffectManifest> {
-        self.effects.iter().find(|e| e.id == id)
+    pub fn effect(&self, id: &str) -> Option<(usize, &EffectManifest)> {
+        self.effects.iter().enumerate().find(|(_, e)| e.id == id)
     }
 
     /// Checks the manifest: the ids, the parameters and their
@@ -364,4 +383,16 @@ pub fn is_id(s: &str) -> bool {
     (1..=64).contains(&s.len())
         && s.bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Band;
+
+    #[test]
+    fn a_band_index_is_its_place_in_all() {
+        for b in Band::ALL {
+            assert_eq!(Band::ALL.get(b.index()), Some(&b));
+        }
+    }
 }

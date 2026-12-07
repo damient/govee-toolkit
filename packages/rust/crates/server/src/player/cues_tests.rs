@@ -61,13 +61,13 @@ fn take(log: &Log) -> Vec<String> {
     std::mem::take(&mut *log.lock().unwrap())
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn play_applies_the_state_then_each_tick_sends_the_cues_that_the_clock_passed() {
     let (engine, t, log) = engine();
     let mut session = engine.load(load()).unwrap();
     session.play(Output::default());
     assert_eq!(session.frame().rgb, [255, 0, 0, 255, 0, 0]);
-    std::thread::sleep(super::stage::LEAD_IN);
+    tokio::time::advance(super::timeline::LEAD_IN).await;
     for at in [1.0, 1.6, 4.0] {
         *t.lock().unwrap() = at;
         session.frame();

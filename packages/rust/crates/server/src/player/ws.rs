@@ -4,7 +4,6 @@
 
 use std::sync::Arc;
 
-use axum::body::Bytes;
 use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::response::Response;
@@ -40,11 +39,11 @@ async fn preview(mut socket: WebSocket, player: Arc<Player>) {
     loop {
         let message = tokio::select! {
             state = next(&mut states) => match state {
-                Some(state) => Message::Text((*state).into()),
+                Some(state) => Message::Text(state),
                 None => break,
             },
             frame = next(&mut frames) => match frame {
-                Some(frame) => Message::Binary(Bytes::copy_from_slice(&frame)),
+                Some(frame) => Message::Binary(frame),
                 None => break,
             },
             received = socket.recv() => match received {

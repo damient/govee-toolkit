@@ -1,21 +1,21 @@
 //! The engine: renders a scene over the pixels of a room, at any time `t`.
 //! `docs/stage.md`, "Render".
 
-pub mod math;
+pub(crate) mod math;
 
 mod layer;
 
 use std::sync::Arc;
 
 use layer::LayerRt;
-use math::{Timeline, blend, envelope, step, to_byte};
+use math::{Timeline, Tone, blend, ducked, envelope};
 use serde::Serialize;
 
 use crate::stage::fx::{Context, FrameState, Kind, LightInfo, Pixel};
 use crate::stage::host::{FxError, Modules};
 use crate::stage::music::Music;
 use crate::stage::room::RoomPixels;
-use crate::stage::scene::{Master, Scene};
+use crate::stage::scene::{LightSettings, Master, Scene};
 
 /// The time step of the first frame, and of the first frame after a seek.
 const FIRST_DT: f64 = 1.0 / 60.0;
@@ -80,6 +80,13 @@ impl Output {
     pub fn light(&self, device: &str) -> Option<&[u8]> {
         self.lights().find(|(d, _)| *d == device).map(|(_, b)| b)
     }
+
+    /// The bytes of the light at `index` in room order.
+    #[must_use]
+    pub fn light_at(&self, index: usize) -> Option<&[u8]> {
+        let (_, a, b) = self.lights.get(index)?;
+        self.rgb.get(*a..*b)
+    }
 }
 
 /// What a scene derives from the room.
@@ -87,13 +94,11 @@ impl Output {
 struct Derived {
     /// Every pixel of the room, after `zoom`.
     pixels: Vec<Pixel>,
-    devices: Vec<String>,
     ctx: Context,
     palette: Timeline,
     master: Master,
-    gains: Vec<f32>,
-    /// `(attack, release)` per pixel, in seconds.
-    tc: Vec<(f64, f64)>,
+    /// One per light, in room order.
+    tones: Vec<Tone>,
 }
 
 impl Derived {
@@ -102,7 +107,6 @@ impl Derived {
         let master = scene.master();
         let mut d = Self {
             pixels: Vec::with_capacity(room.len()),
-            devices: room.lights.iter().map(|l| l.device.clone()).collect(),
             ctx: Context {
                 bounds: room.bounds,
                 lights: Vec::new(),
@@ -115,11 +119,11 @@ impl Derived {
             },
             palette: Timeline::new(&scene.palettes()),
             master,
-            gains: Vec::with_capacity(room.len()),
-            tc: Vec::with_capacity(room.len()),
+            tones: Vec::with_capacity(room.lights.len()),
         };
+        let none = LightSettings::default();
         for l in &room.lights {
-            let set = scene.lights.get(&l.device).cloned().unwrap_or_default();
+            let set = scene.lights.get(&l.device).unwrap_or(&none);
             let mut center = [0.0f64; 3];
             for p in &l.pixels {
                 for (c, x) in center.iter_mut().zip(p.pos) {
@@ -135,19 +139,17 @@ impl Derived {
             let zoom = set
                 .zoom
                 .unwrap_or(if l.kind == Kind::Lamp { 5.0 } else { 1.0 });
-            let gain = (set.gain.unwrap_or(1.0) * master.gain) as f32;
-            let tc = (
-                set.attack.unwrap_or(master.attack),
-                set.release.unwrap_or(master.release),
-            );
+            d.tones.push(Tone {
+                gain: (set.gain.unwrap_or(1.0) * master.gain) as f32,
+                attack: set.attack.unwrap_or(master.attack),
+                release: set.release.unwrap_or(master.release),
+            });
             for p in &l.pixels {
                 let mut q = *p;
                 for ((v, c), o) in q.pos.iter_mut().zip(center).zip(p.pos) {
                     *v = c + (o - c) * zoom;
                 }
                 d.pixels.push(q);
-                d.gains.push(gain);
-                d.tc.push(tc);
             }
             d.ctx.lights.push(LightInfo {
                 id: l.device.clone(),
@@ -221,7 +223,7 @@ impl Engine {
         self.scene
             .layers
             .iter()
-            .map(|l| LayerRt::prepare(l, &d.pixels, &d.devices, &d.ctx, &self.modules, &self.music))
+            .map(|l| LayerRt::prepare(l, &d.pixels, &d.ctx, &self.modules, &self.music))
             .collect()
     }
 
@@ -234,7 +236,12 @@ impl Engine {
     /// Why each failed layer renders nothing, in layer order.
     #[must_use]
     pub fn faults(&self) -> Vec<Fault> {
-        self.layers.iter().filter_map(|l| l.fault.clone()).collect()
+        self.faulted().cloned().collect()
+    }
+
+    /// [`Engine::faults`] without a copy.
+    pub fn faulted(&self) -> impl Iterator<Item = &Fault> {
+        self.layers.iter().filter_map(|l| l.fault.as_ref())
     }
 
     /// Renders a scene from now, and keeps the time, the low-pass and each
@@ -310,10 +317,7 @@ impl Engine {
                 o *= (m.floor + m.gain * f64::from(l.env)) as f32;
             }
             if let Some(d) = &l.layer.duck {
-                let on = l
-                    .duck
-                    .iter()
-                    .any(|(t0, end)| t >= t0 - 0.1 && t <= end + d.release);
+                let on = ducked(&l.duck, t);
                 l.duck_env += (f32::from(u8::from(on)) - l.duck_env) * (dt * 6.0).min(1.0) as f32;
                 o *= (1.0 - d.depth * f64::from(l.duck_env)) as f32;
             }
@@ -358,29 +362,14 @@ impl Engine {
 
     fn finish(&mut self, dt: f64, t: f64) -> &Output {
         let gamma = self.d.master.gamma;
-        let pixels = self
-            .buf
-            .as_chunks::<3>()
-            .0
-            .iter()
-            .zip(self.shown.as_chunks_mut::<3>().0);
-        let rest = self
-            .sharp
-            .as_chunks::<3>()
-            .0
-            .iter()
-            .zip(self.out.rgb.as_chunks_mut::<3>().0);
-        for (((buf, shown), (sharp, bytes)), (&(attack, release), &gain)) in
-            pixels.zip(rest).zip(self.d.tc.iter().zip(&self.d.gains))
-        {
-            let (up, down) = (step(dt, attack), step(dt, release));
-            for (((target, smooth), spark), byte) in
-                buf.iter().zip(shown.iter_mut()).zip(sharp).zip(bytes)
-            {
-                let gap = target - *smooth;
-                *smooth += gap * if gap > 0.0 { up } else { down };
-                let lit = 1.0 - (1.0 - smooth.min(1.0)) * (1.0 - spark.min(1.0));
-                *byte = to_byte(lit * gain, gamma);
+        for (tone, &(_, a, b)) in self.d.tones.iter().zip(&self.out.lights) {
+            if let (Some(target), Some(spark), Some(shown), Some(bytes)) = (
+                self.buf.get(a..b),
+                self.sharp.get(a..b),
+                self.shown.get_mut(a..b),
+                self.out.rgb.get_mut(a..b),
+            ) {
+                tone.settle(dt, gamma, target, spark, shown, bytes);
             }
         }
         self.out.t = t;

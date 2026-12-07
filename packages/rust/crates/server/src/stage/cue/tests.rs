@@ -6,11 +6,22 @@
 
 use serde_json::{Value, json};
 
-use super::{LightState, due, paint, state_at};
+use super::{Cue, Cues, LightState, paint};
 use crate::stage::Scene;
 
 const A: &str = "AA";
 const B: &str = "BB";
+
+fn state_at(cues: &[Cue], light: &str, t: f64) -> LightState {
+    Cues::new(cues).state_at(light, t)
+}
+
+fn due(cues: &[Cue], light: &str, lead: f64, from: f64, to: f64) -> Vec<String> {
+    let cues = Cues::new(cues);
+    cues.due(light, lead, from, to)
+        .map(|c| c.id.clone())
+        .collect()
+}
 
 fn scene(extra: Value) -> Result<Scene, String> {
     let mut base = json!({ "version": 1, "name": "s", "room": "r", "mode": "cues",
@@ -66,11 +77,10 @@ fn two_cues_at_one_time_apply_in_the_order_of_the_list() {
 #[test]
 fn a_cue_is_due_once_its_lead_crossed_the_clock() {
     let s = cues();
-    let ids = |list: Vec<&super::Cue>| list.iter().map(|c| c.id.clone()).collect::<Vec<_>>();
-    assert_eq!(ids(due(&s.cues, A, 0.0, 0.0, 19.9)), Vec::<String>::new());
-    assert_eq!(ids(due(&s.cues, A, 0.5, 19.0, 19.5)), ["c3", "c4"]);
-    assert_eq!(ids(due(&s.cues, B, 0.0, 9.0, 20.0)), ["c2", "c4"]);
-    assert_eq!(ids(due(&s.cues, A, 0.0, -1.0, 0.0)), ["c1"]);
+    assert_eq!(due(&s.cues, A, 0.0, 0.0, 19.9), Vec::<String>::new());
+    assert_eq!(due(&s.cues, A, 0.5, 19.0, 19.5), ["c3", "c4"]);
+    assert_eq!(due(&s.cues, B, 0.0, 9.0, 20.0), ["c2", "c4"]);
+    assert_eq!(due(&s.cues, A, 0.0, -1.0, 0.0), ["c1"]);
 }
 
 #[test]

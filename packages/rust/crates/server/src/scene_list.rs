@@ -15,6 +15,7 @@ use serde_json::{Value, json};
 
 use crate::devices::{MODE, Sdk};
 use crate::fault::failed;
+use crate::studio::Hex;
 
 const FRESH: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
@@ -88,16 +89,12 @@ async fn library(fetches: &Arc<Fetches>, sku: &str) -> Vec<Scene> {
     held
 }
 
-fn hex([r, g, b]: [u8; 3]) -> String {
-    format!("#{r:02x}{g:02x}{b:02x}")
-}
-
 /// `tones` is left out for a scene that has no color choice.
 fn entry(device: &Device, mode: Mode, scene: &Scene) -> Value {
     let mut entry = json!({ "name": scene.name, "category": scene.category, "code": scene.code });
     let tones: Vec<Value> = scene_tones(device, mode, scene)
         .iter()
-        .map(|tone| json!({ "hue": tone.hue, "colors": tone.colors.iter().copied().map(hex).collect::<Vec<_>>() }))
+        .map(|tone| json!({ "hue": tone.hue, "colors": tone.colors.iter().copied().map(Hex::from).collect::<Vec<_>>() }))
         .collect();
     if let (false, Some(fields)) = (tones.is_empty(), entry.as_object_mut()) {
         fields.insert("tones".to_owned(), Value::Array(tones));

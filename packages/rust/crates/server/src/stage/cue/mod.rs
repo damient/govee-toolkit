@@ -67,15 +67,7 @@ impl LightState {
             self.brightness = set.brightness;
         }
         if set.looks() > 0 {
-            self.look = Some(Set {
-                color: set.color.clone(),
-                color_temp: set.color_temp,
-                segment: set.segment.clone(),
-                scene: set.scene.clone(),
-                hue: set.hue,
-                draw: set.draw.clone(),
-                ..Set::default()
-            });
+            self.look = Some(set.look());
         }
         if set.gradient.is_some() {
             self.gradient = set.gradient;
@@ -93,39 +85,46 @@ impl LightState {
     }
 }
 
-/// The order in which the cues apply: by `at`, then by their place in the
-/// list.
-fn order(cues: &[Cue]) -> Vec<&Cue> {
-    let mut sorted: Vec<&Cue> = cues.iter().collect();
-    sorted.sort_by(|a, b| a.at.total_cmp(&b.at));
-    sorted
-}
+/// The cues of a scene in the order in which they apply: by `at`, then by
+/// their place in the list. Build it once per scene.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct Cues(Vec<Cue>);
 
-/// The state of `light` at `t`, in seconds: for each group, the value of
-/// the last cue at or before `t` that sets it on `light`.
-#[must_use]
-pub(crate) fn state_at(cues: &[Cue], light: &str, t: f64) -> LightState {
-    let mut state = LightState::default();
-    for cue in order(cues) {
-        if cue.at > t {
-            break;
-        }
-        if cue.sets(light) {
+impl Cues {
+    pub(crate) fn new(cues: &[Cue]) -> Self {
+        let mut sorted = cues.to_vec();
+        sorted.sort_by(|a, b| a.at.total_cmp(&b.at));
+        Self(sorted)
+    }
+
+    /// The state of `light` at `t`, in seconds: for each group, the value of
+    /// the last cue at or before `t` that sets it on `light`.
+    #[must_use]
+    pub(crate) fn state_at(&self, light: &str, t: f64) -> LightState {
+        let end = self.0.partition_point(|c| c.at <= t);
+        let mut state = LightState::default();
+        for cue in self.0.iter().take(end).filter(|c| c.sets(light)) {
             state.take(&cue.set);
         }
+        state
     }
-    state
-}
 
-/// The cues that `light` takes once the clock passed from `from` to `to`:
-/// each cue whose `at - lead` is in `(from, to]`, in the order of `at`.
-#[must_use]
-pub(crate) fn due<'a>(cues: &'a [Cue], light: &str, lead: f64, from: f64, to: f64) -> Vec<&'a Cue> {
-    order(cues)
-        .into_iter()
-        .filter(|cue| {
-            let send = cue.at - lead;
-            from < send && send <= to && cue.sets(light)
-        })
-        .collect()
+    /// The cues that `light` takes once the clock passed from `from` to
+    /// `to`: each cue whose `at - lead` is in `(from, to]`, in the order of
+    /// `at`.
+    pub(crate) fn due<'a>(
+        &'a self,
+        light: &'a str,
+        lead: f64,
+        from: f64,
+        to: f64,
+    ) -> impl Iterator<Item = &'a Cue> {
+        let start = self.0.partition_point(|c| c.at - lead <= from);
+        let end = self.0.partition_point(|c| c.at - lead <= to);
+        self.0
+            .get(start..end)
+            .unwrap_or_default()
+            .iter()
+            .filter(move |c| c.sets(light))
+    }
 }

@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::fmt;
 
 use crate::stage::files::{AUDIO_EXTENSIONS, Stage, StagesFile, Track};
-use crate::stage::fx::{hex, is_id};
+use crate::stage::fx::{color, is_id};
 use crate::stage::scene::{LayerPalette, LightSettings, PaletteEntry, Scene, Zones};
 
 /// A problem in a file, at a path in it.
@@ -57,7 +57,7 @@ fn stops(path: &str, stops: &[String]) -> Result<(), Problem> {
         return fail(path, "needs one stop at least");
     }
     for (i, s) in stops.iter().enumerate() {
-        if !s.starts_with('#') || hex(s).is_none() {
+        if color(s).is_none() {
             return fail(format!("{path}[{i}]"), "must be #rrggbb");
         }
     }

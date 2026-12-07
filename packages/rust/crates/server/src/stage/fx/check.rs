@@ -2,7 +2,6 @@
 
 use serde_json::Value;
 
-use super::color::hex;
 use super::manifest::{Band, ParamSpec, ParamType};
 
 pub(crate) fn value(spec: &ParamSpec, v: &Value) -> Result<(), String> {
@@ -90,7 +89,7 @@ fn list(v: &Value) -> Result<&Vec<Value>, String> {
 
 fn color(v: &Value) -> Result<(), String> {
     match v {
-        Value::String(s) if hex(s).is_some() && s.starts_with('#') => Ok(()),
+        Value::String(s) if super::color(s).is_some() => Ok(()),
         Value::Number(n) if n.as_f64().is_some_and(|x| (0.0..=1.0).contains(&x)) => Ok(()),
         _ => Err("must be #rrggbb or a position 0 to 1 in the palette".to_owned()),
     }

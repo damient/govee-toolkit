@@ -144,7 +144,7 @@ fn host_imports_reach_the_music() {
     let mut s = scene(vec![layer("k", "test/kicks")]);
     s.master.get_or_insert_default().attack = 0.0;
     s.lights.clear();
-    let mut engine = Engine::new(s, &common::room(), common::music(), &common::modules());
+    let mut engine = common::engine_with(s);
     // 3 kicks: the effect paints red 0.3, the gain 0.9 makes it 0.27, and
     // round(255 * 0.27^(1 / 1.3)) = 93.
     let out = engine.render(1.0);
@@ -153,12 +153,7 @@ fn host_imports_reach_the_music() {
 
 #[test]
 fn a_live_edit_keeps_the_time_and_the_effects() {
-    let mut engine = Engine::new(
-        common::scene(),
-        &common::room(),
-        common::music(),
-        &common::modules(),
-    );
+    let mut engine = common::engine();
     for k in 0..=10 {
         engine.render(f64::from(k) / 10.0);
     }
@@ -167,12 +162,7 @@ fn a_live_edit_keeps_the_time_and_the_effects() {
     edited.layers[1].to = Some(3.5);
     engine.replace_scene(edited);
     let after = engine.render(1.2).rgb().to_vec();
-    let mut fresh = Engine::new(
-        common::scene(),
-        &common::room(),
-        common::music(),
-        &common::modules(),
-    );
+    let mut fresh = common::engine();
     let cold = fresh.render(1.2).rgb().to_vec();
     assert_ne!(after, cold, "the low-pass keeps its state through the edit");
     assert!(before.iter().zip(&after).all(|(a, b)| a.abs_diff(*b) < 40));
@@ -184,12 +174,7 @@ fn a_live_edit_keeps_the_time_and_the_effects() {
 
 #[test]
 fn a_backward_time_is_a_seek() {
-    let mut engine = Engine::new(
-        common::scene(),
-        &common::room(),
-        common::music(),
-        &common::modules(),
-    );
+    let mut engine = common::engine();
     let first = engine.render(1.0).rgb().to_vec();
     engine.render(2.0);
     engine.seek(0.0);

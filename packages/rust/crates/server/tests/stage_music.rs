@@ -1,5 +1,6 @@
 //! The reads of the music data. The expected values come from
-//! `features.mjs` of the proof of concept, run on `tests/data/music.json`.
+//! `features.mjs` of the proof of concept, run on
+//! `tests/stage/data/music.json`.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
