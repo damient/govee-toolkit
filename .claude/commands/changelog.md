@@ -105,6 +105,33 @@ them, and everything on the page is something they can use.
   clamp, a value that is measured per unit, an error where a caller expects a
   value. Blunt is fine; state it as behavior.
 
+### Write for the reader of the file
+
+- `apps/studio/CHANGELOG.md` speaks to a user of the app. Name what the user
+  sees and does. Do not list each icon, border, blur, radius or color.
+- A package file speaks to a developer. Name the public item and what it
+  does, not how the code does it.
+- Leave out the mechanism: buffer sizes, float widths, internal thresholds,
+  a third-party crate that overflowed. The commit message keeps it, and the
+  doc of the feature keeps the rules a caller needs.
+- A change that only a developer of this repository sees (`tauri dev`, a
+  test helper, a build speed-up) gets no entry.
+- One feature is one bullet, or a few. Do not give each control, field or
+  shortcut of a feature its own bullet: name the feature and link its doc.
+
+### The unreleased section describes the release, not the branch
+
+The reader compares the last published version with the next one. The steps
+between the two do not exist for them.
+
+- A feature that no published version carries goes under `Added` only. A
+  later change or fix to it edits that `Added` bullet. It never adds a
+  `Changed` or `Fixed` bullet.
+- `Changed` and `Fixed` name behavior that a published version has. Read the
+  published sections of the file to decide.
+- A bullet that a later change made false is rewritten, not followed by a
+  second bullet that corrects it.
+
 ## Gather
 
 Everything the entries are written from, in one pass:
@@ -137,19 +164,23 @@ convention or slipped past CI. Read it and place it by what it changed.
    and drop the filler, the second sentence that repeats the first and the
    framing against a past shape of the code. A bullet already inside the budget
    and already plain stays as it is.
-4. Verify every name you write against the code: the item path, the feature
+4. Fold the unreleased section: merge a `Changed` or `Fixed` bullet about an
+   unpublished feature into its `Added` bullet, or delete it. Then count the
+   bullets. A section much longer than the published ones is a sign of branch
+   history or mechanism left in.
+5. Verify every name you write against the code: the item path, the feature
    flag, the CLI invocation, the config key. A changelog naming an item that
    does not exist is worse than no entry.
-5. A device file change names the SKU, what changed, and whether the new
+6. A device file change names the SKU, what changed, and whether the new
    behavior comes from a capture or from the documented layout. Never state a
    capability or a measurement the file does not carry.
-6. An MSRV raise, a new cargo feature, a changed argument range and a renamed
+7. An MSRV raise, a new cargo feature, a changed argument range and a renamed
    command each get their own entry: see `docs/versioning.md` for which bump
    they force.
-7. `tools/release-notes.sh <pkg> <pkg>-vX.Y.Z` prints the section as the release
+8. `tools/release-notes.sh <pkg> <pkg>-vX.Y.Z` prints the section as the release
    will carry it. Run it when the branch bumps a version: it is what the release
    workflow runs, and it fails on a heading with no entries under it.
-8. A branch that cuts a version also updates the `Version` column of the index
+9. A branch that cuts a version also updates the `Version` column of the index
    table in the root file. The release history itself is the repository's
    releases page, built by the release workflow; no table in the repository
    repeats it.
