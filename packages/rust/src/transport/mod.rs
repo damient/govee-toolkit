@@ -157,6 +157,22 @@ pub trait Transport: Debug + Send + Sync + 'static {
     /// frames at all.
     async fn read(&self, id: &DeviceId, request: &Encoded) -> Result<Reply>;
 
+    /// [`Transport::read`], with `timeout` for each answer in place of the
+    /// mode's own. A mode that does not override this waits its own timeout.
+    ///
+    /// # Errors
+    ///
+    /// As for [`Transport::read`].
+    async fn read_within(
+        &self,
+        id: &DeviceId,
+        request: &Encoded,
+        timeout: Duration,
+    ) -> Result<Reply> {
+        let _ = timeout;
+        self.read(id, request).await
+    }
+
     /// Release what this transport holds, before it is dropped.
     ///
     /// A mode whose wire takes no acknowledgement holds the link open here,

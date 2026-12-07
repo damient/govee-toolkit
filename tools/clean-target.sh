@@ -21,6 +21,10 @@
 #     deleted example.
 #   - the `.rcgu.o` object files that a link step left behind.
 #
+# Cargo 1.100 and later put the artifacts in `target/<profile>/build/`, where
+# cargo-sweep finds nothing. The script applies the copy limit and the size
+# cap to those units itself (see list_units).
+#
 # Usage:
 #   tools/clean-target.sh --stamp      record the time, before a build
 #   tools/clean-target.sh              remove what the stamped build left behind
@@ -30,6 +34,7 @@
 #   tools/clean-target.sh --keep-incremental 0   drop every incremental session
 #   tools/clean-target.sh --keep-copies 3        keep 3 copies of each artifact
 #   tools/clean-target.sh --root packages/python sweep another cargo workspace
+#   tools/clean-target.sh --all --maxsize 20G    cap each of the 4 workspaces
 #
 # Without cargo-sweep the script falls back to a full clean above
 # QA_CLEAN_ABOVE_GIB gibibytes (default 5):
@@ -38,6 +43,21 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+
+for flag in "$@"; do
+  [ "$flag" = --all ] || continue
+  rest=()
+  for arg in "$@"; do
+    [ "$arg" = --all ] || rest+=("$arg")
+  done
+  status=0
+  for dir in packages/rust packages/node packages/python apps/desktop/src-tauri; do
+    echo "== $dir"
+    "$0" ${rest[@]+"${rest[@]}"} --root "$root/$dir" || status=$?
+  done
+  exit "$status"
+done
+
 # The workspace to sweep. One run sweeps one target directory.
 workspace="$root/packages/rust"
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -232,6 +252,61 @@ prune_stray_objects() {
   done
 }
 
+# The `path` hash of `fingerprint/*.json` carries the version of a registry
+# package, so two versions are two keys. A build script run has a `path` of 0:
+# its first `deps` entry stands in. The access time orders the units but does
+# not prove use (macOS does not refresh it on each read), so the stamp does not
+# apply to units. Prints, oldest first: last use (epoch s), size (KiB), key, path.
+list_units() {
+  perl -MFile::Find -e '
+    for my $unit (glob("$ARGV[0]/target/*/build/*/*")) {
+      next unless -d "$unit/fingerprint";
+      my ($used, $size) = (0, 0);
+      my ($json) = glob("$unit/fingerprint/*.json");
+      my ($name, $path) = ("?", "?");
+      if (defined $json && open my $in, "<", $json) {
+        ($name) = $json =~ m{/([^/]+)\.json$};
+        my $text = <$in> // "";
+        ($path) = $text =~ /"path":(\d+)/;
+        ($path) = $text =~ /"deps":\[\[(\d+)/ if ($path // "0") eq "0";
+        $path //= "?";
+      }
+      find(sub {
+        return unless -f $_;
+        my @s = lstat $_;
+        $size += $s[12] * 512;
+        $used = $s[8] if $s[8] > $used;
+      }, $unit);
+      my ($package) = $unit =~ m{/build/([^/]+)/[^/]+$};
+      push @units, [$used, int($size / 1024), "$package/$name/$path", $unit];
+    }
+    print join("\t", @$_), "\n" for sort { $a->[0] <=> $b->[0] } @units;
+  ' "$workspace"
+}
+
+remove_unit() {
+  if [ "$dry_run" = yes ]; then
+    printf '%s\n' "$1"
+  else
+    rm -rf "${1:?}"
+  fi
+}
+
+prune_unit_copies() {
+  list_units | sort -t "$(printf '\t')" -k1,1nr | awk -F'\t' -v keep="$keep_copies" '
+    ++seen[$3] > keep { print $4 }
+  ' | while IFS= read -r unit; do remove_unit "$unit"; done
+}
+
+# Removes the oldest units until `target` holds $1 MiB or less.
+prune_units_to() {
+  local excess=$(($(size) - $1))
+  [ "$excess" -gt 0 ] || return 0
+  list_units | awk -F'\t' -v excess="$((excess * 1024))" '
+    freed < excess { freed += $2; print $4 }
+  ' | while IFS= read -r unit; do remove_unit "$unit"; done
+}
+
 # cargo-sweep takes a whole number of mebibytes. Accept the K, M and G suffixes
 # a person writes, and convert them.
 to_mib() {
@@ -287,11 +362,21 @@ if [ "$mode" = force ]; then
   full_clean
 fi
 
+# Under the cap, keep everything: a run of one check must not remove what the other checks need.
+if [ "$mode" = maxsize ] && [ -n "$maxsize" ] && [ "$before" -le "$(to_mib "$maxsize")" ]; then
+  printf 'at or below %s, keeping the cache\n' "$maxsize"
+  exit 0
+fi
+
 # cargo-sweep keeps these as artifacts of an installed toolchain, so no sweep
 # option reaches them and all three run in every mode.
 prune_copies examples "$(example_names)"
 prune_copies deps -
 prune_stray_objects
+prune_unit_copies
+if [ "$mode" = maxsize ] && [ -n "$maxsize" ]; then
+  prune_units_to "$(to_mib "$maxsize")"
+fi
 
 if ! have_sweep; then
   echo "cargo-sweep is missing, falling back to a full clean above the threshold"

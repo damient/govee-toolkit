@@ -1,0 +1,172 @@
+import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
+import { changed, checkpoint, device, label, round, selected, shape, state } from "./model.ts";
+import { count, links, rotateChain, straight, tilt } from "./strip.ts";
+import { erase, tool } from "./keys.ts";
+import { spin, tip } from "./lamp.ts";
+import { textField, triple } from "./fields.ts";
+import { TRASH } from "../../../components/icon/icon.ts";
+import { element } from "../../../core/dom.ts";
+import { familyIcon } from "../../../components/family/family.ts";
+import { help } from "../../../components/help/help.ts";
+import { iconButton } from "../../../components/button/button.ts";
+import { t } from "../../../core/i18n.ts";
+
+const SPIN = "M3 12a9 4.5 0 1 0 9-4.5M14.8 5.2L12 7.5l2.8 2.3";
+const TIP = "M12 3a4.5 9 0 1 1-4.5 9M5.2 14.8L7.5 12l2.3 2.8";
+const STRAIGHT = "M4 12h16";
+const XYZ = ["x", "y", "z"] as const;
+
+function section(title: string, ...nodes: (Node | null)[]): HTMLElement {
+  const box = element("section", "stage-section");
+  box.append(element("h2", "stage-section-title", title), ...nodes.filter((node) => node !== null));
+  return box;
+}
+
+/** The lights of the room with no position. A click picks one, a click in the view puts it there. */
+function toPlace(): HTMLElement {
+  const placed = new Set(state.lights.map((l) => l.device));
+  const loose = state.devices.filter((d) => !placed.has(d.id));
+  const head = element("h2", "stage-section-title", t("stage.place.title"));
+  head.append(help(t("stage.place.help")));
+  const box = element("section", "stage-section");
+  box.append(head);
+  if (loose.length === 0) {
+    box.append(element("p", "stage-quiet", t("stage.place.done")));
+    return box;
+  }
+  const list = element("div", "stage-chips");
+  for (const d of loose) {
+    const chip = element("button", "chip stage-chip");
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(state.placing === d.id));
+    const mark = element("span", "chip-icon");
+    mark.append(familyIcon(d.family));
+    chip.append(mark, element("span", "chip-label", label(d.id)));
+    chip.addEventListener("click", () => {
+      if (state.placing === d.id) tool("select");
+      else tool("place", d.id);
+    });
+    list.append(chip);
+  }
+  box.append(list);
+  return box;
+}
+
+/** A block turns about its center on the floor, or tips onto its side. */
+function turnBlock(o: Block, vertical: boolean): void {
+  const s: Vec3 = [...o.size];
+  if (vertical) {
+    o.size = [s[0], s[2], s[1]];
+    return;
+  }
+  o.size = [s[1], s[0], s[2]];
+  const shift = (s[0] - s[1]) / 2;
+  o.position = [round(Math.max(0, o.position[0] + shift)), round(Math.max(0, o.position[1] - shift)), o.position[2]];
+}
+
+function turnLight(l: Placed, vertical: boolean): void {
+  if (l.path) {
+    const first = links(l.path)[0] ?? [1, 0, 0];
+    l.path = rotateChain(l.path, vertical ? tilt(first) : [0, 0, 1]);
+  } else if (vertical) tip(l);
+  else spin(l);
+}
+
+function act(d: string, text: string, run: () => void): HTMLButtonElement {
+  const button = iconButton(d, text);
+  button.addEventListener("click", () => {
+    checkpoint();
+    run();
+    changed();
+  });
+  return button;
+}
+
+function actions(item: Block | Placed): HTMLElement {
+  const row = element("div", "stage-actions");
+  const isLight = "device" in item;
+  const turns = !isLight || item.path !== undefined || shape(item.device) === "lamp";
+  if (turns) {
+    const run = (vertical: boolean) => (): void => {
+      if (isLight) turnLight(item, vertical);
+      else turnBlock(item, vertical);
+    };
+    row.append(act(SPIN, t("stage.turn.flat"), run(false)), act(TIP, t("stage.turn.up"), run(true)));
+  }
+  const length = isLight ? device(item.device)?.length : null;
+  if (isLight && item.path && typeof length === "number") {
+    row.append(
+      act(STRAIGHT, t("stage.straighten"), () => {
+        const start = item.path?.[0];
+        if (start) item.path = straight(start, count(length), state.size);
+      }),
+    );
+  }
+  const remove = iconButton(TRASH, t(isLight ? "stage.light.remove" : "stage.block.delete"));
+  remove.classList.add("stage-danger");
+  remove.addEventListener("click", erase);
+  row.append(remove);
+  return row;
+}
+
+function blockFields(o: Block): HTMLElement[] {
+  return [
+    textField(t("stage.block.label"), o.label, "text", (v) => {
+      o.label = v;
+    }),
+    textField(t("stage.block.color"), o.color, "color", (v) => {
+      o.color = v;
+    }),
+    triple(t("stage.position"), XYZ, o.position, (i, v) => {
+      o.position[i] = Math.max(0, v);
+    }),
+    triple(t("stage.size"), XYZ, o.size, (i, v) => {
+      o.size[i] = Math.max(0.01, v);
+    }),
+  ];
+}
+
+function lightFields(l: Placed): HTMLElement {
+  if (l.path) {
+    // A change of the start moves every joint by the same amount.
+    const path = l.path;
+    const first = path[0] ?? [0, 0, 0];
+    return triple(t("stage.start"), XYZ, first, (i, v) => {
+      const delta = v - (first[i] ?? 0);
+      for (const p of path) p[i] = round((p[i] ?? 0) + delta);
+    });
+  }
+  const p = l.position ?? [0, 0, 0];
+  return triple(t("stage.position"), XYZ, p, (i, v) => {
+    p[i] = Math.max(0, v);
+  });
+}
+
+function inspector(): HTMLElement | null {
+  const item = selected();
+  if (!item) return null;
+  const isLight = "device" in item;
+  const fields = isLight ? [lightFields(item)] : blockFields(item);
+  return section(isLight ? label(item.device) : t("stage.block"), ...fields, actions(item));
+}
+
+function room(): HTMLElement {
+  return section(
+    t("stage.room"),
+    triple(
+      t("stage.size"),
+      XYZ,
+      state.size,
+      (i, v) => {
+        state.size[i] = v;
+      },
+      { min: 0.5 },
+    ),
+  );
+}
+
+/** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
+export function refresh(side: HTMLElement): void {
+  if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
+  side.replaceChildren(...[toPlace(), inspector(), state.selection ? null : room()].filter((node) => node !== null));
+}

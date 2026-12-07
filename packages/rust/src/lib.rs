@@ -112,6 +112,8 @@ mod govee;
 #[cfg(feature = "transport")]
 #[cfg_attr(docsrs, doc(cfg(feature = "transport")))]
 pub mod input;
+#[cfg(feature = "ble")]
+mod join;
 #[cfg(feature = "transport")]
 mod owned;
 #[cfg(feature = "ble")]
@@ -142,6 +144,8 @@ pub use error::{Category, Error, Result};
 pub use event::{Device, Event, Served};
 #[cfg(feature = "transport")]
 pub use govee::{Govee, Walk, WalkObserver, WalkReport};
+#[cfg(feature = "ble")]
+pub use join::{JOIN_TIMEOUT, Joined, LanControl, WifiSetup};
 #[cfg(feature = "transport")]
 pub use owned::{OwnedDevice, OwnedDevices};
 #[cfg(feature = "ble")]
@@ -160,6 +164,6 @@ pub use summary::{Style, Summary};
 pub use transport::{DeviceId, DeviceStatus, Health, Reply, State, Transport};
 #[cfg(feature = "transport")]
 pub use verbs::{
-    Drawing, IDENTIFY_COLOR, IDENTIFY_HOLD, IDENTIFY_WAIT, Identify, Music, Paint, Painting,
-    Segments, Supported,
+    Drawing, IDENTIFY_COLOR, IDENTIFY_HOLD, IDENTIFY_WAIT, Identify, Music, MusicControls,
+    MusicSupport, MusicTransferSupport, Paint, Painting, Segments, Supported, Tone, scene_tones,
 };

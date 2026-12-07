@@ -71,6 +71,15 @@ impl Transport for BleTransport {
         Self::read(self, id, request).await
     }
 
+    async fn read_within(
+        &self,
+        id: &DeviceId,
+        request: &Encoded,
+        timeout: Duration,
+    ) -> Result<Reply> {
+        self.shared.read(id, request, timeout).await
+    }
+
     async fn close(&self) -> Result<()> {
         Self::close(self).await
     }

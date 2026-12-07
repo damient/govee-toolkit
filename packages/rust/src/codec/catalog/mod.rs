@@ -20,6 +20,7 @@ mod bounds;
 mod mode;
 mod overrides;
 mod role;
+mod select;
 mod spec;
 
 pub use bounds::{ArgBound, Bounds, CapabilityRef, resolve as resolve_bounds};
@@ -353,6 +354,10 @@ pub struct Device {
     /// The listing of an unverified model; `None` for a device file.
     #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
     pub listing: Option<String>,
+    /// The product category that the listing gives the model. `None` for a
+    /// device file.
+    #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
 }
 
 impl Device {
@@ -371,11 +376,7 @@ impl Device {
     /// the name up once. See [`Device::command_for`].
     #[must_use]
     pub fn entry_for(&self, mode: Mode, role: Role) -> Option<(&str, &Command)> {
-        self.commands
-            .get(mode)
-            .iter()
-            .find(|(_, command)| command.role == Some(role))
-            .map(|(name, command)| (name.as_str(), command))
+        self.entries_for(mode, role).next()
     }
 
     /// The entry in `commands.<mode>` that reports state. See

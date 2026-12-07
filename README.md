@@ -65,8 +65,9 @@ the device catalog and drive the lights. See
 [the MCP guide](https://gvetk.com/docs/mcp/).
 
 Studio controls the lights from a window: the desktop app on Windows and
-macOS, or `govee-server` in a browser. See
-[`apps/studio/README.md`](apps/studio/README.md).
+macOS, or `govee-server` in a browser. Its Stage view plays a light scene on
+the lights of a room, in sync with a music track. See
+[`apps/studio/README.md`](apps/studio/README.md) and [`docs/stage.md`](docs/stage.md).
 
 ## Contributing
 

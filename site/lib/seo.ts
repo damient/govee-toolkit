@@ -2,7 +2,7 @@
 
 import { SITE_URL, base, repoUrl } from "./config.ts";
 import { escapeAttr, escapeHtml, filled } from "./html.ts";
-import { ENGLISH, LOCALES, type Locale, type Sitemap, absolute, hreflangs, prefix, strings } from "./locales.ts";
+import { LOCALES, type Locale, type Sitemap, absolute, hreflangs, prefix, strings } from "./locales.ts";
 import type { Crumb, Device } from "./types.ts";
 import type { Section } from "./content.ts";
 
@@ -42,6 +42,31 @@ export function homeData(locale: Locale): LinkedData[] {
   ];
 }
 
+// The screens of Studio, in the order of the gallery on its page.
+const STUDIO_SCREENS = ["home", "panel", "library", "live", "stage"];
+
+/** The Studio page: the app, its platforms and its screenshots. */
+export function studioData(locale: Locale): LinkedData {
+  const t = strings(locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Govee Toolkit Studio",
+    description: t("pstudio.description"),
+    url: absolute(locale, "studio/"),
+    inLanguage: locale.id,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Windows, macOS, Linux",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    license: "https://opensource.org/licenses/MIT",
+    screenshot: STUDIO_SCREENS.map((screen) => ({
+      "@type": "ImageObject",
+      url: `${SITE_URL}${base}assets/img/govee-toolkit-studio-${screen}.jpg`,
+      caption: t(`pstudio.shot_${screen}`),
+    })),
+  };
+}
+
 /** The trail, as `[name, url]` pairs inside `locale`. Home is added in front of it. */
 export function breadcrumb(trail: Crumb[], locale: Locale): LinkedData {
   const t = strings(locale);
@@ -74,7 +99,7 @@ export function collectionData(name: string, locale: Locale, url: string, items:
         "@type": "ListItem",
         position: index + 1,
         name: item,
-        url: absolute(ENGLISH, at),
+        url: absolute(locale, at),
       })),
     },
   };

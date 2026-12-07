@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { SITE_URL, base, repoUrl } from "./config.ts";
-import { fill } from "./html.ts";
+import { escapeAttr, fill } from "./html.ts";
 import { ENGLISH, type Locale, type Sitemap, type T, alternates, homeRedirect, localizeLinks, prefix, strings, switcher } from "./locales.ts";
 import { jsonLd } from "./seo.ts";
 
@@ -15,6 +15,8 @@ export interface Page {
   klass?: string;
   noindex?: boolean;
   jsonld?: Record<string, unknown>[];
+  /** The link preview. The site image is the default. `alt` is plain text. */
+  image?: { src: string; width: number; height: number; alt: string };
   /** The files the page is built from, for `lastmod`. */
   sources?: string[];
   body: string;
@@ -47,6 +49,7 @@ export async function emit(
 ): Promise<void> {
   const t = strings(page.locale);
   const at = address(page);
+  const og = page.image ?? { src: `${SITE_URL}${base}assets/og.png`, width: 1200, height: 630, alt: t("layout.og_image_alt") };
   const filled = fill(frame.layout, {
     base,
     site: SITE_URL,
@@ -58,6 +61,10 @@ export async function emit(
     bodyclass: page.klass ?? "",
     canonical: `${SITE_URL}${base}${at}`,
     og_type: page.url === "" ? "website" : "article",
+    og_image: escapeAttr(og.src),
+    og_image_width: String(og.width),
+    og_image_height: String(og.height),
+    og_image_alt: escapeAttr(og.alt),
     robots: page.noindex === true
       ? '<meta name="robots" content="noindex, follow">'
       : '<meta name="robots" content="index, follow, max-image-preview:large">',

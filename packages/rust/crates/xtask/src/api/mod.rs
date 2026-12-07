@@ -15,9 +15,21 @@ mod params;
 mod rust;
 mod text;
 
-/// `(surface, role, reason)`: a role that a surface leaves out on purpose.
-const OMITTED: &[(&str, &str, &str)] =
-    &[("cli", "draw", "`send` reaches the drawing entry by name")];
+/// `(surfaces, role, reason)`: a role that each of these surfaces leaves out
+/// on purpose.
+const OMITTED: &[(&[&str], &str, &str)] = &[
+    (&["cli"], "draw", "`send` reaches the drawing entry by name"),
+    (&BINDINGS, "music_transfer", FACADE_MUSIC),
+    (&BINDINGS, "wifi_mac", FACADE_WIFI),
+    (&BINDINGS, "wifi_joined", FACADE_WIFI),
+    (&BINDINGS, "lan_control", FACADE_WIFI),
+    (&BINDINGS, "lan_control_state", FACADE_WIFI),
+];
+
+/// Every surface but the Rust facade.
+const BINDINGS: [&str; 3] = ["cli", "node", "python"];
+const FACADE_MUSIC: &str = "Studio plays the effects of the transfer through the Rust facade";
+const FACADE_WIFI: &str = "Studio sets up Wi-Fi through the Rust facade";
 
 const SURFACES: [&str; 4] = ["cli", "rust", "node", "python"];
 
@@ -119,7 +131,7 @@ fn join(
             ));
         }
     }
-    for (surface, role, _) in OMITTED {
+    for (surfaces, role, _) in OMITTED {
         if !Role::CLAIMABLE
             .iter()
             .any(|known| known.to_string() == *role)
@@ -128,10 +140,12 @@ fn join(
                 "`{role}` is omitted, and the `Role` enum has no such role"
             ));
         }
-        if !SURFACES.contains(surface) {
-            errors.push(format!(
-                "`{role}` is omitted on `{surface}`, which is no surface"
-            ));
+        for surface in *surfaces {
+            if !SURFACES.contains(surface) {
+                errors.push(format!(
+                    "`{role}` is omitted on `{surface}`, which is no surface"
+                ));
+            }
         }
     }
 
@@ -145,7 +159,9 @@ fn join(
             .collect();
         let mut row = serde_json::Map::new();
         for surface in SURFACES {
-            let omitted = OMITTED.iter().any(|(s, r, _)| *s == surface && *r == name);
+            let omitted = OMITTED
+                .iter()
+                .any(|(s, r, _)| s.contains(&surface) && *r == name);
             let found = if omitted {
                 Vec::new()
             } else {

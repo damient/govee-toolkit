@@ -11,13 +11,25 @@ use serde::Serialize;
 /// The files that the server reads and writes.
 #[derive(Debug, Clone)]
 pub struct Storage {
-    /// The folder of `studio.json`, `rooms.json`, `presets.json` and
-    /// `credentials.env`.
+    /// The folder of the JSON settings and of `credentials.env`.
     pub dir: PathBuf,
     /// The configuration file of the SDK.
     pub config: PathBuf,
     /// `false` reads the `credentials.env` of [`Storage::dir`] alone.
     pub system_env: bool,
+    /// The default work folder. The server creates it at the first write.
+    pub work: PathBuf,
+    /// Where a deletion in the work folder goes.
+    pub trash: Trash,
+}
+
+/// The destination of a deletion.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Trash {
+    /// The trash of the system.
+    System,
+    /// A folder.
+    Dir(PathBuf),
 }
 
 impl Storage {
@@ -32,6 +44,8 @@ impl Storage {
             dir: paths::config_dir(),
             config: paths::config_file_from(&env),
             system_env: true,
+            work: documents().join(WORK_NAME),
+            trash: Trash::System,
         })
     }
 
@@ -41,6 +55,8 @@ impl Storage {
         let dir = dir.into();
         Self {
             config: dir.join("config.yaml"),
+            work: dir.join(WORK_NAME),
+            trash: Trash::Dir(dir.join("trash")),
             dir,
             system_env: false,
         }
@@ -50,12 +66,28 @@ impl Storage {
         self.dir.join("studio.json")
     }
 
+    pub(crate) fn server(&self) -> PathBuf {
+        self.dir.join("server.json")
+    }
+
     pub(crate) fn rooms(&self) -> PathBuf {
         self.dir.join("rooms.json")
     }
 
+    pub(crate) fn stages(&self) -> PathBuf {
+        self.dir.join("stages.json")
+    }
+
     pub(crate) fn presets(&self) -> PathBuf {
         self.dir.join("presets.json")
+    }
+
+    pub(crate) fn basic_scenes(&self) -> PathBuf {
+        self.dir.join("basic-scenes.json")
+    }
+
+    pub(crate) fn live(&self) -> PathBuf {
+        self.dir.join("live.json")
     }
 
     pub(crate) fn credentials(&self) -> PathBuf {
@@ -75,6 +107,14 @@ impl Storage {
     }
 }
 
+const WORK_NAME: &str = "Govee Studio";
+
+fn documents() -> PathBuf {
+    dirs::document_dir()
+        .or_else(|| dirs::home_dir().map(|home| home.join("Documents")))
+        .unwrap_or_else(paths::config_dir)
+}
+
 pub(crate) fn invalid(error: impl std::fmt::Display) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, error.to_string())
 }
@@ -89,12 +129,12 @@ pub(crate) fn edit_config(path: &Path, edits: &[DeviceEdit]) -> io::Result<bool>
 }
 
 /// A write waits for the disk. The `lan` send path shares the async workers.
-pub(crate) async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> io::Result<T> + Send + 'static,
-) -> io::Result<T> {
+pub(crate) async fn blocking<T: Send + 'static, E: From<io::Error> + Send + 'static>(
+    work: impl FnOnce() -> Result<T, E> + Send + 'static,
+) -> Result<T, E> {
     tokio::task::spawn_blocking(work)
         .await
-        .map_err(io::Error::other)?
+        .map_err(|e| E::from(io::Error::other(e)))?
 }
 
 pub(crate) fn json_text(value: &impl Serialize) -> io::Result<String> {

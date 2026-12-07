@@ -1,0 +1,64 @@
+/* The whole card links to its first model. A size link and a badge sit above
+   that link, so each one keeps its own target and tooltip. */
+/* The top space and the breadcrumb margin of a model page: the breadcrumb stays in place. */
+.is-cards .pagehead { padding-top: 28px; }
+.is-cards .pagehead .crumbs { margin-bottom: 40px; }
+
+.products { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+
+@media (min-width: 820px) { .products { grid-template-columns: repeat(2, 1fr); } }
+/* Above phone width every card takes one height, so a row reads as a grid. */
+@media (min-width: 521px) { .product { height: 230px; } }
+
+.product {
+  position: relative; display: grid; grid-template-columns: 176px 1fr;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; transition: border-color .15s ease;
+}
+.product:hover { border-color: color-mix(in oklab, var(--ember) 55%, var(--line)); }
+.product[hidden] { display: none; }
+
+.product-photo {
+  position: relative; display: grid; place-items: center; min-height: 176px;
+  background: var(--panel-2); border-right: 1px solid var(--line); overflow: hidden;
+}
+.product-photo picture { display: contents; }
+.product-photo img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .3s ease;
+}
+.product:hover .product-photo img { transform: scale(1.04); }
+.product-shape .family-icon { width: 56px; height: 56px; color: var(--muted); opacity: .7; }
+
+.product-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; min-width: 0; }
+.product-eyebrow {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+.product-tested { padding: 3px 7px; }
+.product h2 { margin: 0; font-size: 1.08rem; line-height: 1.3; }
+.product h2 a { color: var(--text); text-decoration: none; }
+.product h2 a::after { content: ""; position: absolute; inset: 0; }
+.product:hover h2 a { color: var(--ember); }
+
+.variants { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.variant {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 8px; border-radius: 6px; text-decoration: none;
+  background: var(--panel-2); border: 1px solid var(--line);
+  font: 500 12px/1 var(--mono); color: var(--text);
+  /* A long press copies the SKU: it must select no text and open no touch menu. */
+  user-select: none; -webkit-touch-callout: none;
+}
+.variant span { color: var(--muted); font-weight: 400; }
+.variant:hover { border-color: var(--ember); color: var(--ember); }
+
+.product-caps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; }
+.product-caps .caps-row, .product-caps .mbadge { position: relative; z-index: 1; }
+
+@media (max-width: 520px) {
+  .product { grid-template-columns: 1fr; }
+  .product-photo { min-height: 0; aspect-ratio: 16 / 9; border-right: 0; border-bottom: 1px solid var(--line); }
+  .product-shape .family-icon { width: 44px; height: 44px; }
+  .product-body { padding: 14px; }
+}

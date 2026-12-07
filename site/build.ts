@@ -8,11 +8,12 @@ import { assets } from "./lib/assets.ts";
 import { base, dist, repo, repoUrl, root } from "./lib/config.ts";
 import { type Doc, docPage, readDocs } from "./lib/content.ts";
 import { sweepStaging, watchSources } from "./lib/dev.ts";
-import { categoryPages } from "./lib/categories.ts";
+import { categoryPages, listData } from "./lib/categories.ts";
 import { crumbs } from "./lib/crumbs.ts";
-import { devicePage } from "./lib/device-page.ts";
-import { renderIndex } from "./lib/devices.ts";
+import { devicePage } from "./lib/device/page.ts";
+import { renderCards } from "./lib/cards.ts";
 import { type Draft, type Frame, type Page, address, emit } from "./lib/emit.ts";
+import { attachImages } from "./lib/images.ts";
 import { everyModel } from "./lib/listed.ts";
 import { faqPage } from "./lib/faq.ts";
 import { fill } from "./lib/html.ts";
@@ -39,17 +40,19 @@ interface Shared {
 // one. The process id keeps a manual build off the staging of `npm run dev`.
 const out = join(root, `.dist-build-${process.pid}`);
 
-function sources(t: T): Source[] {
+function sources(t: T, devices: Device[], locale: Locale): Source[] {
   return [
     {
       src: "devices.html",
       url: "devices/",
       nav: "devices",
+      klass: "is-cards",
       title: t("page.devices_title"),
-      render: (template, devices) => renderIndex(template, devices, { kind: "all" }, t),
+      render: (template, all) => renderCards(template, all, { kind: "all" }, t),
       sources: [DEVICES_DIR],
       trail: [[t("page.devices"), "devices/"]],
       description: t("page.devices_description"),
+      jsonld: [listData(devices, { kind: "all" }, t("page.devices_title"), locale, "devices/")],
     },
     {
       src: "add-device.html",
@@ -60,7 +63,7 @@ function sources(t: T): Source[] {
       trail: [[t("page.devices"), "devices/"], [t("page.add"), "devices/add/"]],
       description: t("page.add_description"),
     },
-    ...productSources(t),
+    ...productSources(t, locale),
   ];
 }
 
@@ -74,7 +77,9 @@ async function main(): Promise<void> {
     readFile(join(root, "src/layout.html"), "utf8"),
     readJson(join(root, "content/reference.json"), isReference),
   ]);
-  const shared: Shared = { layout, devices: everyModel(catalog, categories), reference, api, css };
+  const devices = everyModel(catalog, categories);
+  await attachImages(devices);
+  const shared: Shared = { layout, devices, reference, api, css };
   const built = await Promise.all(LOCALES.map((locale) => localePages(locale, shared)));
   const missing = notFound();
   const all: Page[] = [...built.flatMap((b) => b.pages), missing];
@@ -116,7 +121,7 @@ async function localePages(locale: Locale, { layout, devices, reference, api, cs
   const docsHome = nav[0]?.url ?? REFERENCE_URL;
   const frame: Frame = { layout: translate(layout, t), css, vars: { base, repo: repoUrl, badge_dmx: dmxBadge(), ...modeBadges() } };
   const pages: Draft[] = [
-    ...(await sourcePages([...sources(t), ...categoryPages(devices, renderIndex, locale)], devices, locale)),
+    ...(await sourcePages([...sources(t, devices, locale), ...categoryPages(devices, renderCards, locale)], devices, locale)),
     ...docPages(docs, nav, docsHome, locale),
     ...(ref === null ? [] : [refPage(ref, api, nav, docsHome, locale)]),
     ...(faq === null ? [] : [faq]),
@@ -172,19 +177,14 @@ function sourcePages(list: Source[], devices: Device[], locale: Locale): Promise
   }));
 }
 
-// Outside English, a model page is noindex: its text comes from the device file.
 function deviceEntry(device: Device, reference: Reference, devices: Device[], locale: Locale): Draft {
-  const page = devicePage(device, reference, devices, strings(locale));
+  const { breadcrumb: trail, faq, ...page } = devicePage(device, reference, devices, strings(locale));
   return {
-    url: page.url,
+    ...page,
     nav: "devices",
-    title: page.title,
-    description: page.description,
     klass: "is-device",
     sources: deviceSources(device),
-    ...(locale.id === ENGLISH.id ? {} : { noindex: true }),
-    jsonld: [breadcrumb(page.breadcrumb, locale), deviceData(device, page, locale)],
-    body: page.body,
+    jsonld: [breadcrumb(trail, locale), deviceData(device, page, locale), faq],
   };
 }
 

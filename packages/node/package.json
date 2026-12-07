@@ -1,6 +1,6 @@
 {
   "name": "govee-toolkit",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "Take full control of your Govee lights from Node.js and TypeScript.",
   "license": "MIT",
   "author": "damient",
@@ -38,7 +38,7 @@
     "test": "node --test --test-concurrency=1"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^3.11.1",
+    "@napi-rs/cli": "^3.12.0",
     "typescript": "^7.0.2"
   }
 }

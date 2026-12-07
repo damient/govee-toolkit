@@ -19,6 +19,10 @@ import { element } from "../../core/dom.ts";
 import { latest } from "../../core/latest.ts";
 import { AVAILABLE, available } from "../../core/update.ts";
 import { updateAlert } from "../../shell/update.ts";
+import { saveScene } from "./save-scene.ts";
+import { type Favorites, favorites } from "./favorites.ts";
+import type { Context } from "../library/cards.ts";
+import type { LightState } from "../../core/basic-scenes.ts";
 
 const WAND =
   "M6 21L21 6l-3-3L3 18zM15 6l3 3M9 3a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2M19 13a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2";
@@ -62,7 +66,8 @@ async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
   );
 }
 
-function together(cards: HomeCard[], shown: () => HomeCard[]): Pick<BarOptions, "refresh" | "level" | "dim"> {
+/** `room` gives the tab of the bar. */
+function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string): Pick<BarOptions, "refresh" | "level" | "dim" | "save"> {
   const send = latest(
     (percent: number) => dimAll(shown(), percent),
     (failure) => {
@@ -75,6 +80,7 @@ function together(cards: HomeCard[], shown: () => HomeCard[]): Pick<BarOptions, 
     },
     level: () => meanLevel(shown().map((card) => card.snapshot())),
     dim: send,
+    save: (anchor) => void saveScene(shown(), room(), anchor),
   };
 }
 
@@ -138,6 +144,9 @@ function follow(cards: HomeCard[], event: Applied): void {
     if (event.brightness !== undefined) change.brightness = event.brightness;
     if (event.color !== undefined) Object.assign(change, { color: event.color, kelvin: 0 });
     if (event.colorTemp !== undefined) change.kelvin = event.colorTemp;
+    if (event.scene !== undefined) change.scene = event.scene;
+    if (event.hue !== undefined) change.hue = event.hue;
+    if (event.music !== undefined) change.music = event.music;
     if (Object.keys(change).length > 0) card.update(change);
     if (event.drawing !== undefined) card.drawn(event.drawing);
   }
@@ -147,8 +156,34 @@ function picked(list: Room[]): string {
   return readLocal("home.room", [ALL, ...list.map((item) => item.id)], ALL);
 }
 
+function lightsSection(grid: HTMLElement, none: HTMLElement): HTMLElement {
+  const section = element("section", "home-section");
+  section.append(element("h2", "home-heading", t("home.lights")), grid, none);
+  return section;
+}
+
+function appliedOf(light: LightState): Applied {
+  const event: Applied = { kind: "applied", ids: [light.device] };
+  if (light.on !== undefined) event.power = light.on;
+  if (light.on !== true) return event;
+  if (light.brightness !== undefined) event.brightness = light.brightness;
+  if (light.drawing !== undefined) Object.assign(event, { drawing: light.drawing, scene: null });
+  else if (light.kelvin !== undefined) Object.assign(event, { colorTemp: light.kelvin, drawing: null, scene: null });
+  else if (light.color !== undefined) Object.assign(event, { color: light.color, drawing: null, scene: null });
+  return event;
+}
+
+function namesOf(cards: HomeCard[]): Omit<Context, "reload"> {
+  return {
+    light: (id) => cards.find((card) => card.found.id === id)?.name ?? id,
+    played: (lights) => {
+      for (const light of lights) follow(cards, appliedOf(light));
+    },
+  };
+}
+
 /** Fill `cards`, which `follow` reads. Answer the function that shows a new list of rooms. */
-function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal): (next: Room[]) => void {
+function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal, row: HTMLElement): (next: Room[]) => void {
   let list = start;
   const grid = element("div", "light-grid");
   const none = element("p", "home-none", t("home.none"));
@@ -178,17 +213,17 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
         refresh();
       });
     },
-    ...together(cards, shown),
+    ...together(cards, shown, () => picked(list)),
   });
   let top = bar(options());
   const turnedOn = (): void => {
     turnedOff = [];
     refresh();
   };
-  for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn }));
+  for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn, signal }));
   grid.append(...cards.map((card) => card.node), addCard());
-  box.append(top.node, grid, none);
-  newer(grid, signal);
+  box.append(top.node, row, lightsSection(grid, none));
+  newer(grid.parentElement ?? grid, signal);
   filter(picked(list), "");
   return (next) => {
     list = next;
@@ -206,15 +241,18 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
   view.append(box);
   const cards: HomeCard[] = [];
   let setRooms: ((next: Room[]) => void) | null = null;
+  const row: Favorites = favorites(namesOf(cards));
+  signal.addEventListener("abort", row.stop);
   const load = (): void => {
     box.replaceChildren(loading({ block: true }));
+    row.load();
     Promise.all([devices(), rooms()]).then(
       ([lights, list]) => {
         if (!box.isConnected) return;
         box.replaceChildren();
         cards.length = 0;
         setRooms = null;
-        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal);
+        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal, row.node);
         else {
           stop();
           box.remove();
@@ -227,12 +265,13 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
     );
   };
   const stop = listen((event) => {
+    if (event.kind === "player") return;
     if (event.kind === "applied") follow(cards, event);
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
     // An open light panel shows the new list through `onPresets`.
     else if (event.what === "presets") loadPresets().catch(() => null);
     else if (event.what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
-    else load();
+    else if (event.what === "devices" || event.what === "all") load();
   });
   signal.addEventListener("abort", stop);
   load();

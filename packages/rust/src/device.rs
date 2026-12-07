@@ -103,13 +103,20 @@ impl<'a> DeviceHandle<'a> {
 
     /// How long a command to this device waits behind the one before it, on
     /// the mode a send goes over now. A caller that sends several commands in
-    /// a row waits this long between two of them.
+    /// a row waits this long between two of them. The device file can record
+    /// the gap as `measurements.command_gap_ms`. Else the mode gives it.
     ///
     /// # Errors
     ///
     /// As for [`DeviceHandle::serving_mode`].
     pub fn command_gap(&self) -> Result<Duration> {
         let mode = self.mode()?;
+        if let Ok(sku) = self.govee.sku(&self.id)
+            && let Ok(device) = self.govee.catalog().device(&sku)
+            && let Some(gap) = device.measurements.command_gap(mode)
+        {
+            return Ok(gap);
+        }
         Ok(self.govee.transport(&self.id, mode)?.command_gap())
     }
 

@@ -84,7 +84,9 @@ fn main() {
 
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.clone()))
                 .title("Govee Toolkit Studio")
-                .inner_size(960.0, 720.0)
+                // Wider than 1100 points, so that Stage and Live open. macOS fits it to a smaller screen.
+                .inner_size(1280.0, 820.0)
+                .center()
                 .min_inner_size(400.0, 480.0)
                 // The backup export of Settings, saved in the Downloads folder.
                 .on_download(move |_, event| match event {

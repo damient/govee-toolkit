@@ -2,11 +2,12 @@ import { codeBlock, highlight } from "./code.ts";
 import { deskHtml } from "./desk.ts";
 import { fill } from "./html.ts";
 import { cardIcons } from "./icons.ts";
-import type { T } from "./locales.ts";
+import type { Locale, T } from "./locales.ts";
+import { studioData } from "./seo.ts";
 import { tabList } from "./tabs.ts";
 import type { Source } from "./types.ts";
 
-export function productSources(t: T): Source[] {
+export function productSources(t: T, locale: Locale): Source[] {
   const parts = (template: string) =>
     fill(template, { ...cardIcons(), sdk_tabs: sdkTabs(t("docs.copy"), t("ref.language")), dmx_desk: deskHtml(t) });
   return [
@@ -19,6 +20,7 @@ export function productSources(t: T): Source[] {
       render: parts,
       trail: [["Studio", "studio/"]],
       description: t("pstudio.description"),
+      jsonld: [studioData(locale)],
     },
     {
       src: "dmx.html",

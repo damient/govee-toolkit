@@ -1,5 +1,6 @@
 import "./shell.css";
-import { icon } from "../components/icon/icon.ts";
+import { MAXIMIZE, icon } from "../components/icon/icon.ts";
+import { notice } from "../components/notice/notice.ts";
 import { type Key, t } from "../core/i18n.ts";
 import { currentId, go, listen, pathOf } from "../core/router.ts";
 
@@ -14,6 +15,10 @@ export interface Route {
   min?: "tablet" | "desktop";
   /** `narrow` centers the content at one width. A view is full width otherwise. */
   width?: "narrow";
+  /** The view also shows the paths under `/<id>/`, and reads the rest of the path itself. */
+  nested?: boolean;
+  /** The page of the navigation that the view belongs to, for a view with no entry of its own. */
+  under?: string;
   /** `signal` aborts when the view goes. */
   render(view: HTMLElement, signal: AbortSignal): void;
 }
@@ -21,6 +26,8 @@ export interface Route {
 export interface Page extends Route {
   /** The `d` attribute of a 24 × 24 stroked path. */
   icon: string;
+  /** A path of the icon that is filled too. */
+  solid?: string;
 }
 
 /** The phone tab bar holds this many pages. The rest go to "More". */
@@ -43,7 +50,7 @@ function link(page: Page): HTMLAnchorElement {
   if (page.min) a.dataset["min"] = page.min;
   // The name of the link when the rail hides the labels.
   a.title = t(page.label);
-  a.append(icon(page.icon), label(t(page.label)));
+  a.append(icon(page.icon, page.solid), label(t(page.label)));
   return a;
 }
 
@@ -72,9 +79,8 @@ function more(pages: Page[]): { button: HTMLButtonElement; menu: HTMLDivElement 
 
 /** The note that replaces a view on a screen smaller than `min`. CSS shows it. */
 function tooSmall(min: NonNullable<Route["min"]>): HTMLElement {
-  const note = document.createElement("p");
-  note.className = "too-small";
-  note.textContent = t(min === "tablet" ? "small.tablet" : "small.desktop");
+  const note = notice({ icon: MAXIMIZE, title: t("small.title"), body: t(min === "tablet" ? "small.tablet" : "small.desktop") });
+  note.classList.add("too-small");
   return note;
 }
 
@@ -116,13 +122,13 @@ export function mount(nav: HTMLElement, view: HTMLElement, top: Page[], bottom: 
   let shown = new AbortController();
   const show = (): void => {
     const id = currentId();
-    const page = routes.find((p) => p.id === id);
+    const page = routes.find((p) => p.id === id) ?? routes.find((p) => p.nested === true && id.startsWith(`${p.id}/`));
     if (!page) {
       go(pathOf("home"), true);
       return;
     }
     for (const a of nav.querySelectorAll<HTMLAnchorElement>("a")) {
-      if (a.dataset["page"] === page.id) a.setAttribute("aria-current", "page");
+      if (a.dataset["page"] === (page.under ?? page.id)) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     }
     const inMore = pages.findIndex((p) => p.id === page.id) >= TABS && page.min === undefined;

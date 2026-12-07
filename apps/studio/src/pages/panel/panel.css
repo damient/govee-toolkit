@@ -16,7 +16,7 @@ body:has(> .panel) { background: transparent; }
   border-radius: 12px;
   background: transparent;
 }
-.panel-controls { display: grid; gap: 14px; padding: 16px 16px 14px; }
+.panel .panel-controls { display: grid; gap: 14px; padding: 16px 16px 14px; }
 .panel-power { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .panel-power .button { justify-content: center; text-transform: uppercase; }
 .panel-power .panel-on { border-color: var(--accent-cyan); background: var(--accent-cyan); color: #fff; }
@@ -41,3 +41,31 @@ body:has(> .panel) { background: transparent; }
 .panel-count { grid-column: 2; margin: 0; color: var(--muted); text-align: center; }
 .panel-open { grid-column: 3; justify-self: end; color: var(--text); text-decoration: none; }
 .panel-open:hover { color: var(--ember); }
+.tray-scenes { padding: 8px; border-top: 1px solid var(--line); }
+/* Past four rows, the list shows half of the fifth row and scrolls. */
+.tray-scenes-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px;
+  max-height: calc(4.5 * 34px + 4 * 2px); overflow-y: auto;
+}
+.tray-scene {
+  display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 0 8px; border: 0; border-radius: 6px;
+  background: none; color: var(--text); font: inherit; font-size: 13px; text-align: start; cursor: pointer;
+}
+.tray-scene:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.tray-scene.active { background: color-mix(in srgb, var(--accent-ember) 22%, transparent); }
+.tray-scene-art { position: relative; flex: none; width: 22px; height: 22px; }
+.tray-scene-art .scene-art { border-radius: 5px; }
+.tray-scene-art > svg { position: absolute; inset: 4px; width: 14px; height: 14px; color: #fff; opacity: 0; }
+.tray-scene.playing .tray-scene-art > svg { opacity: 1; }
+.tray-scene-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray-scene-music { flex: none; width: 14px; height: 14px; color: var(--muted); }
+/* The panel is narrower than 700px: these rules undo the phone layout of `player.css`. */
+.panel .player {
+  position: static; z-index: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 10px;
+  padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); background: none;
+}
+.panel .player:not([data-music]) { display: none; }
+.panel .player-text { grid-column: 1; grid-row: 1; }
+.panel .player .icon-button { grid-row: 1; width: 28px; height: 28px; }
+.panel .player-seek { display: block; grid-column: 1; grid-row: 2; }
+.panel .player-time { display: block; grid-column: 2 / 4; grid-row: 2; text-align: end; }

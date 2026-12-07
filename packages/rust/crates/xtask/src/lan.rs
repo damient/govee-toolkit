@@ -54,9 +54,10 @@ pub(crate) fn listing(
         .filter(|model| !elsewhere.contains(&text(model, "sku").to_uppercase()))
     {
         updated.push_str(&format!(
-            "  - {{ sku: {}, name: {} }}\n",
+            "  - {{ sku: {}, name: {}, category: {} }}\n",
             quoted(text(model, "sku")),
             quoted(&model_name(text(model, "name"))),
+            quoted(text(model, "category")),
         ));
     }
     updated

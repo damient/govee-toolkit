@@ -1,0 +1,9 @@
+# H6008: the Wi-Fi function list of docs/protocol/ble.md 10, over the encoded
+# link. Captured 2026-12-04 on two units, ble soft version 1.01.25. Both
+# answered the same bytes. The frames are the plaintext.
+> ab 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 a8
+< ab 00 02 00 01 03 02 01 07 01 02 03 04 05 09 0a 02 01 00 ae
+< ab ff 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 55
+# First answer: 2 frames in all, 1 byte in the last one, command type 03.
+# The list: 02 entries. Entry 01, 7 functions: 1 2 3 4 5 9 10. Entry 02,
+# 3 bytes: 01 00 01, which reads as pactType 1 and pactCode 1.

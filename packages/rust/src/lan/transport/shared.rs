@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::{broadcast, watch};
 
+use super::flight::Flight;
 use crate::codec::{Encoded, Mode};
 use crate::lan::cache::Cache;
 use crate::lan::discovery::{DiscoveredDevice, Endpoints};
@@ -21,6 +22,11 @@ use crate::transport::events::Event;
 use crate::transport::registry::Devices;
 use crate::transport::status::DeviceStatus;
 use crate::transport::{DeviceId, millis};
+
+/// Requests for one status read. A `devStatus` request can go unanswered
+/// (`docs/protocol/lan.md` 1, "Read after a command"), and a lost request is
+/// not a device that is gone.
+const STATUS_ATTEMPTS: u32 = 2;
 
 /// One device, as the transport tracks it.
 pub(super) struct Tracked {
@@ -81,6 +87,7 @@ pub(super) struct Shared {
     pub(super) cache: Mutex<Cache>,
     pub(super) events: broadcast::Sender<Event>,
     pub(super) replies: broadcast::Sender<DiscoveredDevice>,
+    pub(super) flight: Flight,
 }
 
 impl Shared {
@@ -120,6 +127,7 @@ impl Shared {
         request: &Encoded,
         timeout: Duration,
     ) -> Result<DeviceStatus> {
+        let bytes = datagram(request)?;
         let now = Instant::now();
         let (addr, _) = self.route_and_claim(id, now, false)?;
 
@@ -136,21 +144,25 @@ impl Shared {
         };
         watcher.mark_unchanged();
 
-        if send_it {
-            let bytes = datagram(request)?;
-            if let Err(e) = self.socket.send_to(&bytes, addr).await {
+        // A waiter that did not send waits as long as the sender and its
+        // second request.
+        let mut outcome = Ok(Ok(()));
+        for _ in 0..STATUS_ATTEMPTS {
+            if send_it && let Err(e) = self.socket.send_to(&bytes, addr).await {
                 self.clear_probe(id);
                 return Err(e);
             }
+            outcome = tokio::time::timeout(timeout, watcher.changed()).await;
+            if outcome.is_ok() {
+                break;
+            }
         }
-
-        let outcome = tokio::time::timeout(timeout, watcher.changed()).await;
         self.clear_probe(id);
 
         let unreachable = || Error::Unreachable {
             id: id.clone(),
             endpoint: addr.to_string(),
-            timeout_ms: millis(timeout),
+            timeout_ms: millis(timeout) * u64::from(STATUS_ATTEMPTS),
         };
         match outcome {
             Ok(Ok(())) => {

@@ -7,9 +7,9 @@ use super::*;
 /// A library answer written for these tests. The parameters are ours.
 const LIBRARY: &str = r#"{"message":"success","status":200,"data":{"categories":[
   {"categoryName":"Natural","scenes":[
-    {"sceneName":"Dawn","lightEffects":[
+    {"sceneName":"Dawn","iconUrls":["https://x.test/dawn.png","https://x.test/dawn_press.png","https://x.test/dawn_dark.png"],"lightEffects":[
       {"scenceName":"","sceneCode":3,"sceneType":0,"scenceParam":"","specialEffect":[]}]},
-    {"sceneName":"Tide","lightEffects":[
+    {"sceneName":"Tide","iconUrls":["https://x.test/tide.png"],"lightEffects":[
       {"scenceName":"A","sceneCode":300,"sceneType":2,"scenceParam":"AQID","specialEffect":[
         {"scenceParam":"CQkJ","supportSku":["H0001"]}]},
       {"scenceName":"B","sceneCode":301,"sceneType":2,"scenceParam":"BAUG","specialEffect":[]}]}]},
@@ -74,4 +74,21 @@ fn refuses_parameters_that_are_not_base64() {
     let text = LIBRARY.replace("AQID", "@@");
     let err = parse("H0000", &text, Path::new("test")).expect_err("bad base64");
     assert_eq!(err.code(), "scene_list_unreadable");
+}
+
+#[test]
+fn takes_the_dark_icon_or_else_the_normal_one() {
+    let icons = icons(LIBRARY, Path::new("test")).expect("should parse");
+    let dark = "https://x.test/dawn_dark.png".to_owned();
+    let tide = "https://x.test/tide.png".to_owned();
+    assert_eq!(
+        icons,
+        [
+            (3, Some(dark)),
+            (300, Some(tide.clone())),
+            (301, Some(tide)),
+            (400, None),
+            (401, None)
+        ]
+    );
 }

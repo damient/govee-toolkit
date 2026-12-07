@@ -1,0 +1,19 @@
+# H61A0: LAN Control over ble, probed and NOT found. docs/protocol/ble.md 7.
+# Captured 2026-12-04, ble soft version 2.07.01, wifi soft version 2.06.02,
+# over a plaintext link that answered `aa 14` in the same session.
+#
+# The frames of tests/fixtures/ble-captures/H6022/lan_control.txt.
+# Reads. No answer to any within 1 s.
+> ea 01 eb
+> ea 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 eb
+> aa ea 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 40
+> aa ea 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41
+# Writes that switch it off, with LAN Control on. No answer within 1 s, and
+# a lan status request answered 5 s after each write.
+> e3 01 00 e2
+> e3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 e2
+> 33 e3 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 d0
+> 33 e3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 d1
+#
+# The Wi-Fi function list of ble.md 10 got no answer within 1 s either.
+> ab 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 a8

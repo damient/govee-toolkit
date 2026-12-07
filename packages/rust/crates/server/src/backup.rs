@@ -19,11 +19,13 @@ use serde_json::json;
 use crate::devices::Sdk;
 use crate::presets::{self, Presets};
 use crate::rooms::{self, Rooms};
+use crate::server::{self, Server};
 use crate::share::{Local, Share};
+use crate::stages::Layouts;
 use crate::storage::{self, Storage};
-use crate::store::{self, Checked};
+use crate::store::Checked;
 use crate::studio::{Store, Studio};
-use crate::{compat, events, refuse};
+use crate::{compat, events, refuse, stages};
 
 const FORMAT: &str = "govee-toolkit-backup";
 /// The parse error names fields that a user does not know.
@@ -45,15 +47,20 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// The content of `presets.json`. A backup without it holds no preset.
     #[serde(default)]
     presets: Option<Presets>,
+    /// A backup without it holds no layout.
+    #[serde(default)]
+    stages: Option<Layouts>,
 }
 
 #[derive(Debug)]
 pub(crate) struct Backup {
     pub(crate) storage: Option<Storage>,
     pub(crate) store: Arc<Store>,
+    pub(crate) server: Arc<server::Store>,
     pub(crate) share: Arc<Share>,
     pub(crate) sdk: Arc<Sdk>,
     pub(crate) rooms: Arc<rooms::Store>,
+    pub(crate) stages: Arc<stages::Store>,
     pub(crate) presets: Arc<presets::Store>,
 }
 
@@ -71,7 +78,7 @@ impl Backup {
     }
 }
 
-fn parse_config(text: &str) -> Result<Config, String> {
+pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
     serde_norway::from_str(text).map_err(|e| format!("the configuration file is not valid: {e}"))
 }
 
@@ -101,12 +108,13 @@ pub(crate) async fn export(
         let settings = backup.store.get();
         let document = Document {
             format: FORMAT.to_owned(),
-            server: settings.server.clone(),
+            server: Server::clone(&backup.server.get()),
             studio: settings.studio.clone(),
             config,
             credentials: key.map(|key| BTreeMap::from([(KEY_ENV.to_owned(), key)])),
             rooms: Some(Rooms::clone(&backup.rooms.get())),
             presets: Some(Presets::clone(&backup.presets.get())),
+            stages: Some(Layouts::clone(&backup.stages.get())),
         };
         serde_json::to_string_pretty(&document).map_err(storage::invalid)
     })
@@ -127,12 +135,14 @@ pub(crate) async fn export(
 }
 
 #[derive(Debug)]
-struct Plan {
-    config: Option<String>,
-    studio: Studio,
-    credentials: Option<String>,
-    rooms: Option<Rooms>,
-    presets: Option<Presets>,
+pub(crate) struct Plan {
+    pub(crate) config: Option<String>,
+    pub(crate) studio: Studio,
+    pub(crate) server: Server,
+    pub(crate) credentials: Option<String>,
+    pub(crate) rooms: Option<Rooms>,
+    pub(crate) presets: Option<Presets>,
+    pub(crate) stages: Option<Layouts>,
 }
 
 fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
@@ -149,14 +159,15 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
             parts.insert(key.to_owned(), part.clone());
         }
     }
-    let studio = Studio::from_value(serde_json::Value::Object(parts))?;
-    let server = value
+    let mut studio = Studio::from_value(serde_json::Value::Object(parts))?;
+    let server = studio.server.take().unwrap_or_default();
+    let newer = value
         .pointer("/server/version")
         .and_then(serde_json::Value::as_str)
         .filter(|server| compat::newer_server(server))
         .map(str::to_owned);
-    let document: Document = serde_json::from_value(value).map_err(|_| match server {
-        Some(server) => compat::refusal(crate::studio::VERSION, Some(&server)),
+    let document: Document = serde_json::from_value(value).map_err(|_| match newer {
+        Some(newer) => compat::refusal(crate::studio::VERSION, Some(&newer)),
         None => NOT_A_BACKUP.to_owned(),
     })?;
     if let Some(text) = &document.config {
@@ -173,16 +184,19 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
     };
     let rooms = document.rooms.map(Rooms::checked).transpose()?;
     let presets = document.presets.map(Presets::checked).transpose()?;
+    let stages = document.stages.map(Layouts::checked).transpose()?;
     Ok(Plan {
         config: document.config,
         studio,
+        server,
         credentials,
         rooms,
         presets,
+        stages,
     })
 }
 
-fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) -> io::Result<()> {
+pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) -> io::Result<()> {
     storage::put(
         &storage.credentials(),
         plan.credentials.as_deref(),
@@ -192,10 +206,13 @@ fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) -> io::Resu
     storage::put(&storage.config, plan.config.as_deref(), false, keep)?;
     backup.rooms.set(plan.rooms, keep)?;
     backup.presets.set(plan.presets, keep)?;
+    backup.stages.set(plan.stages, keep)?;
+    backup.stages.keep_rooms(&backup.rooms.get().ids())?;
+    backup.server.set(Some(plan.server), keep)?;
     backup.store.set(Some(plan.studio), keep)
 }
 
-async fn settle(backup: &Backup, share: bool) {
+pub(crate) async fn settle(backup: &Backup, share: bool) {
     // As at start: a network address that is not available leaves sharing off.
     let _ = backup.share.apply(share);
     backup.sdk.reload().await;
@@ -215,7 +232,7 @@ pub(crate) async fn import(
         Ok(plan) => plan,
         Err(error) => return refuse(StatusCode::BAD_REQUEST, &error),
     };
-    let share = plan.studio.server.settings.share;
+    let share = plan.server.settings.share;
     let (shared, storage) = (Arc::clone(&backup), storage.clone());
     let written = storage::blocking(move || write(&shared, &storage, plan, true)).await;
     if let Err(error) = written {
@@ -226,93 +243,6 @@ pub(crate) async fn import(
         axum::Json(json!({ "imported": true })).into_response(),
         vec!["all"],
     )
-}
-
-fn copies(storage: &Storage) -> [std::path::PathBuf; 5] {
-    [
-        storage.credentials(),
-        storage.config.clone(),
-        storage.studio(),
-        storage.rooms(),
-        storage.presets(),
-    ]
-}
-
-pub(crate) async fn restorable(
-    State(backup): State<Arc<Backup>>,
-    Extension(local): Extension<Local>,
-) -> Response {
-    let storage = match backup.admit(local) {
-        Ok(storage) => storage,
-        Err((status, error)) => return refuse(status, error),
-    };
-    let files = copies(storage);
-    let found = storage::blocking(move || Ok(files.iter().any(|path| storage::bak(path).exists())));
-    match found.await {
-        Ok(restorable) => axum::Json(json!({ "restorable": restorable })).into_response(),
-        Err(error) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
-    }
-}
-
-fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
-    if !copies(storage)
-        .iter()
-        .any(|path| storage::bak(path).exists())
-    {
-        return Ok(None);
-    }
-    let read = |path: &Path| storage::read(&storage::bak(path));
-    let config = read(&storage.config)?;
-    if let Some(text) = &config {
-        parse_config(text).map_err(storage::invalid)?;
-    }
-    let studio = match read(&storage.studio())? {
-        Some(text) => {
-            let value = serde_json::from_str(&text).map_err(storage::invalid)?;
-            Studio::from_value(value).map_err(storage::invalid)?
-        }
-        None => Studio::default(),
-    };
-    Ok(Some(Plan {
-        config,
-        studio,
-        credentials: read(&storage.credentials())?,
-        rooms: store::read(&storage::bak(&storage.rooms()))?,
-        presets: store::read(&storage::bak(&storage.presets()))?,
-    }))
-}
-
-/// A file with no `.import.bak` copy did not exist, and goes.
-pub(crate) async fn restore(
-    State(backup): State<Arc<Backup>>,
-    Extension(local): Extension<Local>,
-) -> Response {
-    let storage = match backup.admit(local) {
-        Ok(storage) => storage.clone(),
-        Err((status, error)) => return refuse(status, error),
-    };
-    let shared = Arc::clone(&backup);
-    let restored = storage::blocking(move || {
-        let Some(plan) = kept(&storage)? else {
-            return Ok(None);
-        };
-        let share = plan.studio.server.settings.share;
-        write(&shared, &storage, plan, false)?;
-        for path in copies(&storage) {
-            storage::remove(&storage::bak(&path))?;
-        }
-        Ok(Some(share))
-    })
-    .await;
-    match restored {
-        Ok(Some(share)) => {
-            settle(&backup, share).await;
-            let answer = axum::Json(json!({ "restored": true })).into_response();
-            events::changed(answer, vec!["all"])
-        }
-        Ok(None) => refuse(StatusCode::CONFLICT, "there is no import to undo"),
-        Err(error) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
-    }
 }
 
 #[cfg(test)]
@@ -339,13 +269,15 @@ mod tests {
 
     #[test]
     fn only_a_client_on_this_machine_can_export_or_import() {
-        let store = Arc::new(Store::default());
+        let server = Arc::new(server::Store::default());
         let backup = Backup {
             storage: Some(Storage::in_dir(std::env::temp_dir())),
-            share: Arc::new(Share::new(None, Arc::clone(&store))),
-            store,
+            share: Arc::new(Share::new(None, Arc::clone(&server))),
+            store: Arc::new(Store::default()),
+            server,
             sdk: Arc::new(Sdk::default()),
             rooms: Arc::new(rooms::Store::default()),
+            stages: Arc::new(stages::Store::default()),
             presets: Arc::new(presets::Store::default()),
         };
         assert_eq!(
@@ -353,6 +285,21 @@ mod tests {
             StatusCode::FORBIDDEN
         );
         assert!(backup.admit(Local(true)).is_ok());
+    }
+
+    #[test]
+    fn the_server_part_of_a_backup_goes_to_server_json() {
+        let body = json!({
+            "format": FORMAT,
+            "server": { "version": "0.3.0", "settings": { "share": true, "wifi": { "network": "home", "password": "secret" } } },
+            "studio": { "version": "0.1.0" },
+            "config": null,
+            "credentials": null,
+        });
+        let plan = validate_doc(body.to_string().as_bytes()).unwrap();
+        assert!(plan.server.settings.share);
+        assert_eq!(plan.server.settings.wifi.unwrap().network, "home");
+        assert!(plan.studio.server.is_none());
     }
 
     #[test]

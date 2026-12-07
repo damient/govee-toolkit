@@ -1,5 +1,5 @@
-# cargo-deny — enforces the repository's licensing rule: MIT, no copyleft
-# dependencies (see ../../CONTRIBUTING.md).
+# cargo-deny enforces the repository's licensing rule: MIT, and no strong
+# copyleft dependency (see ../../CONTRIBUTING.md).
 
 [graph]
 all-features = true
@@ -7,11 +7,15 @@ all-features = true
 [licenses]
 version = 2
 confidence-threshold = 0.93
-# Permissive only. MPL-2.0, LGPL and GPL are deliberately absent: a copyleft
-# dependency would contaminate the redistribution terms of every SDK built on
-# this core, bindings included.
+# Permissive licenses, and MPL-2.0. LGPL, GPL and AGPL are absent on purpose:
+# their terms would reach every SDK built on this core, bindings included.
 allow = [
   "MIT",
+  # A weak copyleft that applies file by file: our code stays MIT. A binary
+  # that ships an MPL-2.0 crate must say where its source is. A change to an
+  # MPL-2.0 file is published under MPL-2.0. `symphonia`, the audio decoders
+  # of the Stage player in `crates/server`, carries it.
+  "MPL-2.0",
   # `webpki-roots`, the root certificates the `cloud` feature verifies TLS
   # against. Permissive and not copyleft: it grants the data, and it puts no
   # condition on the software that reads it.

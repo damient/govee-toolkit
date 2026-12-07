@@ -19,7 +19,7 @@ export type ListView = { kind: "all" } | { kind: "tested" } | { kind: "category"
 const TESTED_URL = "devices/tested/";
 
 /** A model that a device file describes and that somebody verified on a unit. */
-const isTested = (d: Device): boolean => d.listing === undefined && d.verified?.date !== undefined;
+export const isTested = (d: Device): boolean => d.listing === undefined && d.verified?.date !== undefined;
 
 export function members(devices: Device[], view: ListView): Device[] {
   if (view.kind === "tested") return devices.filter((d) => isTested(d));
@@ -46,6 +46,11 @@ export function deviceTrail(d: Device, t: T): Crumb[] {
   return [[t("page.devices"), "devices/"], ...middle, [d.sku, `devices/${d.sku}/`]];
 }
 
+/** The `CollectionPage` block of a list page: every model that the view holds. */
+export function listData(devices: Device[], view: ListView, title: string, locale: Locale, url: string): Record<string, unknown> {
+  return collectionData(title, locale, url, members(devices, view).map((d): Crumb => [`${d.sku} - ${d.name}`, `devices/${d.sku}/`]));
+}
+
 export function categoryPages(
   devices: Device[],
   render: (template: string, devices: Device[], view: ListView, t: T) => string,
@@ -57,11 +62,12 @@ export function categoryPages(
     url,
     sources: [DEVICES_DIR],
     nav: "devices",
+    klass: "is-cards",
     title,
     description,
     render: (template: string, all: Device[]) => render(template, all, view, t),
     trail: [[t("page.devices"), "devices/"], [shown, url]] satisfies Crumb[],
-    jsonld: [collectionData(title, locale, url, members(devices, view).map((d): Crumb => [`${d.sku} - ${d.name}`, `devices/${d.sku}/`]))],
+    jsonld: [listData(devices, view, title, locale, url)],
   });
   const tested = members(devices, { kind: "tested" });
   return [

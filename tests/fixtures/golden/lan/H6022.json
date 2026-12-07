@@ -183,7 +183,7 @@
     },
     {
       "name": "a scene of 40 bytes, code 16182, low byte first",
-      "command": "scene",
+      "command": "scene_rgbic",
       "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 2 },
       "frames_hex": [
         "a3000103020102030405060708090a0b0c0d0eac",
@@ -206,7 +206,7 @@
     },
     {
       "name": "a type 1 scene of 20 bytes, code 107",
-      "command": "scene",
+      "command": "scene_rgb",
       "args": { "code": 107, "param": [65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84], "scene_type": 1 },
       "frames_hex": [
         "a3000102014142434445464748494a4b4c4d4eae",
@@ -215,6 +215,57 @@
       ],
       "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAgFBQkNERUZHSElKS0xNTq4=", "o/9PUFFSU1QAAAAAAAAAAAAAAEc=", "MwUEawAAAAAAAAAAAAAAAAAAAFk="] } } },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
+      "name": "a type 5 scene of 21 bytes: 5A replaces the first byte, code 8481",
+      "command": "scene_drawing",
+      "args": { "code": 8481, "param": [65, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "scene_type": 5 },
+      "frames_hex": [
+        "a3000102585a0102030405060708090a0b0c0da3",
+        "a3ff0e0f10111213140000000000000000000049",
+        "3305042121000000000000000000000000000032"
+      ],
+      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAlhaAQIDBAUGBwgJCgsMDaM=", "o/8ODxAREhMUAAAAAAAAAAAAAEk=", "MwUEISEAAAAAAAAAAAAAAAAAADI="] } } },
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
+      "name": "a type 5 scene turned by 120 degrees: the background and each group change color, code 8481",
+      "command": "scene_drawing",
+      "args": { "code": 8481, "hue": 120, "param": [65, 1, 1, 1, 100, 0, 1, 26, 0, 3, 12, 0, 2, 2, 255, 0, 0, 0, 1, 1, 0, 255, 0, 2, 50, 100, 255, 0, 1, 255, 255, 0, 0, 0, 0], "scene_type": 5 },
+      "frames_hex": [
+        "a3000103585a0101016400011a00030c000202d2",
+        "a30100ff000001010000ff023264ff0001ffff08",
+        "a3ff00000000000000000000000000000000005c",
+        "3305042121000000000000000000000000000032"
+      ],
+      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABA1haAQEBZAABGgADDAACAtI=", "owEA/wAAAQEAAP8CMmT/AAH//wg=", "o/8AAAAAAAAAAAAAAAAAAAAAAFw=", "MwUEISEAAAAAAAAAAAAAAAAAADI="] } } },
+      "source": "docs/protocol/ble.md 6.3 and 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
+      "name": "music effect 57 in ptReal, with the defaults of the phone controller",
+      "command": "music_effect",
+      "args": {
+        "effect": 57,
+        "colors": [
+          [255, 0, 0],
+          [255, 127, 0],
+          [255, 255, 0],
+          [0, 255, 0],
+          [0, 0, 255],
+          [0, 255, 255],
+          [139, 0, 255]
+        ],
+        "colors_count": 7,
+        "params": [1, 0],
+        "sensitivity": 99
+      },
+      "frames_hex": [
+        "a3000102413907ff0000ff7f00ffff0000ff005f",
+        "a3ff0000ff00ffff8b00ff0100000000000000d6",
+        "330513396300000000000000000000000000007f"
+      ],
+      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAkE5B/8AAP9/AP//AAD/AF8=", "o/8AAP8A//+LAP8BAAAAAAAAANY=", "MwUTOWMAAAAAAAAAAAAAAAAAAH8="] } } },
+      "source": "docs/protocol/lan.md 2.9 and ble.md 6.2: derived from the layout, not captured. The frames are the ones of the ble vector"
     }
   ],
   "errors": [
@@ -286,7 +337,7 @@
     },
     {
       "name": "a scene type that the transfer does not carry",
-      "command": "scene",
+      "command": "scene_rgbic",
       "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 3 },
       "code": "out_of_range"
     },

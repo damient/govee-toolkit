@@ -1,8 +1,10 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
+use axum::http::StatusCode;
 use serde_json::{Value, json};
 
 use super::*;
+use crate::store::{slot, valid};
 
 fn list(values: Value) -> Result<Vec<Preset>, String> {
     valid(serde_json::from_value(values).map_err(|e| e.to_string())?)
@@ -41,8 +43,8 @@ fn an_edit_changes_one_preset_of_the_server() {
     assert_eq!(add(" ").unwrap_err().0, StatusCode::BAD_REQUEST);
     let presets = store
         .edit(|list| {
-            let at = place(list, "preset-2")?;
-            list.remove(at);
+            slot(list, "preset-2")?;
+            list.retain(|preset| preset.id != "preset-2");
             Ok(())
         })
         .unwrap()
@@ -50,7 +52,7 @@ fn an_edit_changes_one_preset_of_the_server() {
     let names: Vec<&str> = presets.presets.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["A", "C"]);
     assert_eq!(add("D").unwrap().unwrap().presets[2].id, "preset-4");
-    let missing = store.edit(|list| place(list, "preset-2").map(|_| ()));
+    let missing = store.edit(|list| slot(list, "preset-2").map(|_| ()));
     assert_eq!(missing.unwrap_err().0, StatusCode::NOT_FOUND);
 }
 

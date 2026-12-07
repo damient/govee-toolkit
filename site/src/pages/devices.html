@@ -11,35 +11,19 @@
     <div class="toolbar">
       <label class="search">
         <span class="visually-hidden">{{t:devices.search}}</span>
-        <input type="search" placeholder="{{t:devices.placeholder}}" data-filter autocomplete="off">
+        <input type="search" placeholder="{{t:devices.placeholder}}" data-cards-filter autocomplete="off">
       </label>
       <label class="category">
         <span class="visually-hidden">{{t:devices.category}}</span>
-        <select data-filter-category hidden>
+        <select data-cards-category hidden>
           {{devices_categories}}
         </select>
       </label>
-      <p class="note" data-filter-count data-filter-scope="{{devices_scope}}" aria-live="polite"></p>
+      <p class="note" data-cards-count data-total="{{devices_total}}" data-scope="{{devices_scope}}" aria-live="polite"></p>
     </div>
 
-    <div class="tablewrap">
-      <table class="matrix matrix-list">
-        <caption class="visually-hidden">{{t:devices.caption}}</caption>
-        <thead>
-          <tr>
-            <th scope="col"><span class="visually-hidden">{{t:devices.shape}}</span></th>
-            <th scope="col">{{t:devices.name}}</th>
-            <th scope="col">{{t:devices.capabilities}}</th>
-          </tr>
-        </thead>
-        <tbody data-rows>
-{{devices_rows}}
-        </tbody>
-      </table>
-    </div>
-
-    <ul class="caps legend-caps">
-        {{caps_legend}}
+    <ul class="products" data-cards>
+{{devices_cards}}
     </ul>
   </div>
 </section>

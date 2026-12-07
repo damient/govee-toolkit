@@ -5,6 +5,7 @@ import { readText, server, writeLocal } from "../core/prefs.ts";
 import { element } from "../core/dom.ts";
 import { liveDots } from "../components/dots/dots.ts";
 import { loading } from "../components/loading/loading.ts";
+import { button } from "../components/button/button.ts";
 import { more } from "../components/fault/fault.ts";
 import { pathOf } from "../core/router.ts";
 import { type Searched, finder } from "./finder.ts";
@@ -59,10 +60,8 @@ function text(title: string, body: string): HTMLElement[] {
   return [element("h1", "welcome-title", title), element("p", "welcome-body", body)];
 }
 
-function button(className: string, action: Action, arrow: boolean): HTMLButtonElement {
-  const node = element("button", className, action.label);
-  node.type = "button";
-  if (arrow) node.append(icon(ARROW));
+function actionButton(primary: boolean, action: Action, arrow: boolean): HTMLButtonElement {
+  const node = button(action.label, { primary, ...(arrow ? { after: ARROW } : {}) });
   node.addEventListener("click", () => {
     action.run();
   });
@@ -125,8 +124,8 @@ class Flow {
     content.append(...view.body);
     if (view.next) {
       const actions = element("div", "welcome-actions");
-      if (view.other) actions.append(button("button", view.other, false));
-      actions.append(button("button primary", view.next, true));
+      if (view.other) actions.append(actionButton(false, view.other, false));
+      actions.append(actionButton(true, view.next, true));
       content.append(actions);
     }
     this.skipAction = view.skip;

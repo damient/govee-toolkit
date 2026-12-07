@@ -5,7 +5,7 @@
 //! `lan` command claims the `role:` that drives it.
 
 pub(super) use crate::codec::capabilities::SEGMENTS;
-use crate::codec::{ArgBound, ArgRole, Device, Mode, Role};
+use crate::codec::{ArgRole, Device, Mode, Role};
 
 /// The capability names the channel table reads.
 ///
@@ -40,10 +40,5 @@ pub(super) fn has(device: &Device, capability: &str) -> bool {
 /// argument. `None` where the file declares no command, no such argument or
 /// no bound on it.
 pub(super) fn bounds(device: &Device, role: Role, arg: ArgRole) -> Option<[i64; 2]> {
-    let (_, command) = device.entry_for(Mode::Lan, role)?;
-    let name = command.arg_for(arg)?;
-    match command.args.get(name)?.bound() {
-        ArgBound::Range(pair) => Some(pair),
-        ArgBound::Zones(_) | ArgBound::MaxLen(_) | ArgBound::None => None,
-    }
+    device.entry_for(Mode::Lan, role)?.1.range_of(arg)
 }

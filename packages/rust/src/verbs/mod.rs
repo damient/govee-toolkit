@@ -17,9 +17,10 @@ mod white;
 
 pub use draw::Drawing;
 pub use identify::{IDENTIFY_COLOR, IDENTIFY_HOLD, IDENTIFY_WAIT, Identify};
-pub use music::Music;
+pub use music::{Music, MusicControls};
+pub use scene::{Tone, scene_tones};
 pub use segment::{Paint, Painting};
-pub use supported::{Segments, Supported};
+pub use supported::{MusicSupport, MusicTransferSupport, Segments, Supported};
 
 use crate::codec::catalog::{Command, Device};
 use crate::codec::{ArgBound, ArgRole, ArgValue, Args, Mode, Role};
@@ -59,6 +60,8 @@ impl<'a> DeviceHandle<'a> {
     ///
     /// As for [`DeviceHandle::power`], for `role: color` and the three
     /// components `role: red`, `role: green` and `role: blue`.
+    /// [`Error::ZoneMaskUnbounded`] where the entry paints by zone mask and
+    /// nothing bounds that mask.
     pub async fn color(&self, rgb: [u8; 3]) -> Result<Served> {
         let entry = self.role_entry(Role::Color)?;
 
@@ -71,6 +74,11 @@ impl<'a> DeviceHandle<'a> {
             let name = entry.arg(arg_role)?;
             args.insert(name, ArgValue::Int(i64::from(value)));
         }
+        // An entry that paints by zone mask names the zones, and a color
+        // applies to the whole device.
+        if let Some(name) = entry.marked(ArgRole::Zones) {
+            args = args.zones(name, white::every_zone(&entry)?);
+        }
 
         entry.send(&args).await
     }
@@ -81,15 +89,22 @@ impl<'a> DeviceHandle<'a> {
     ///
     /// As for [`DeviceHandle::send`], plus [`Error::NoRoleCommand`].
     fn role_entry(&self, role: Role) -> Result<RoleEntry<'a>> {
+        self.role_entry_by(role, None)
+    }
+
+    /// As for [`DeviceHandle::role_entry`]. `selected` picks among the entries
+    /// by [`Role::selector`].
+    fn role_entry_by(&self, role: Role, selected: Option<i64>) -> Result<RoleEntry<'a>> {
         let call = self.resolve()?;
-        let (command, spec) =
-            call.spec()
-                .entry_for(call.mode(), role)
-                .ok_or_else(|| Error::NoRoleCommand {
-                    sku: call.sku().to_owned(),
-                    mode: call.mode(),
-                    role,
-                })?;
+        let found = match selected {
+            Some(value) => call.spec().entry_by(call.mode(), role, value),
+            None => call.spec().entry_for(call.mode(), role),
+        };
+        let (command, spec) = found.ok_or_else(|| Error::NoRoleCommand {
+            sku: call.sku().to_owned(),
+            mode: call.mode(),
+            role,
+        })?;
         let command = command.to_owned();
         Ok(RoleEntry {
             call,
@@ -152,6 +167,7 @@ impl<'a> RoleEntry<'a> {
 }
 
 /// [`Error::NoRoleArg`] where the entry marks none.
+#[cfg(feature = "ble")]
 pub(crate) fn arg_for<'a>(
     sku: &str,
     device: &'a Device,
@@ -159,20 +175,17 @@ pub(crate) fn arg_for<'a>(
     command: &str,
     arg_role: ArgRole,
 ) -> Result<&'a str> {
-    marked(device, mode, command, arg_role).ok_or_else(|| Error::NoRoleArg {
-        sku: sku.to_owned(),
-        mode,
-        command: command.to_owned(),
-        arg_role,
-    })
-}
-
-fn marked<'a>(device: &'a Device, mode: Mode, command: &str, arg_role: ArgRole) -> Option<&'a str> {
     device
         .commands
         .get(mode)
         .get(command)
         .and_then(|spec| spec.arg_for(arg_role))
+        .ok_or_else(|| Error::NoRoleArg {
+            sku: sku.to_owned(),
+            mode,
+            command: command.to_owned(),
+            arg_role,
+        })
 }
 
 /// A list must state every cell: the firmware reads the count off the frame

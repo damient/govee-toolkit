@@ -5,50 +5,63 @@ family: "scene-rgbic"
 description: >-
   A scene of the scene library. A chunked transfer carries its parameters, and
   a frame then names its code. The `lan` entries carry the `ble` frames inside
-  `ptReal`. See docs/protocol/ble.md 6.5 and docs/protocol/lan.md 2.9.
+  `ptReal`. `hue` turns the colors of the scene, as the color choices of the
+  phone controller do. The library type picks the entry: `scene_rgb` takes
+  type 1 and `scene_rgbic` type 2. See docs/protocol/ble.md 6.5 and
+  docs/protocol/lan.md 2.9.
 
 commands:
   ble:
-    scene:
+    scene_rgb:
       role: scene
-      body: &body "${param:bytes}"
-      chunk:
+      body: "${param,hue:rgb}"
+      chunk: &chunk
         size: 17
         head_size: 14
-        header: &header "A3 00 01 ${total} ${scene_type} ${chunk:bytes} <pad:20> <xor>"
-        data: &data "A3 ${index} ${chunk:bytes} <pad:20> <xor>"
-        footer: &footer "A3 FF ${chunk:bytes} <pad:20> <xor>"
-        then: &then "33 05 04 ${code:16le} <pad:20> <xor>"
-      args:
+        header: "A3 00 01 ${total} ${scene_type} ${chunk:bytes} <pad:20> <xor>"
+        data: "A3 ${index} ${chunk:bytes} <pad:20> <xor>"
+        footer: "A3 FF ${chunk:bytes} <pad:20> <xor>"
+        then: "33 05 04 ${code:16le} <pad:20> <xor>"
+      args: &rgb_args
         code: &code { type: int, range: [0, 65535], role: scene_code }
         param: &param { type: bytes, max_len: 512, role: scene_param }
-        scene_type: &scene_type { type: int, range: [1, 2], role: scene_type }
+        scene_type: { type: int, range: [1, 1], role: scene_type }
+        hue: &hue { type: int, range: [0, 359], default: 0, role: scene_hue }
       notes: &notes >-
         The library's types 1 and 2 are the command types 1 and 2 of the
         transfer. The other types take other command types. The transfer
         plays the scene: the code frame sets what the device reports back.
+    scene_rgbic:
+      role: scene
+      body: "${param,hue:rgbic}"
+      chunk: *chunk
+      args: &rgbic_args
+        code: *code
+        param: *param
+        scene_type: { type: int, range: [2, 2], role: scene_type }
+        hue: *hue
+      notes: *notes
     scene_builtin:
       role: scene_builtin
       frame: &label "33 05 04 ${code:16le} <pad:20> <xor>"
       args:
         code: *code
   lan:
-    scene:
+    scene_rgb:
       cmd: "ptReal"
       role: scene
-      body: *body
-      chunk:
-        size: 17
-        head_size: 14
-        header: *header
-        data: *data
-        footer: *footer
-        then: *then
+      body: "${param,hue:rgb}"
+      chunk: *chunk
       payload: { command: "${frames}" }
-      args:
-        code: *code
-        param: *param
-        scene_type: *scene_type
+      args: *rgb_args
+      notes: *notes
+    scene_rgbic:
+      cmd: "ptReal"
+      role: scene
+      body: "${param,hue:rgbic}"
+      chunk: *chunk
+      payload: { command: "${frames}" }
+      args: *rgbic_args
       notes: *notes
     scene_builtin:
       cmd: "ptReal"

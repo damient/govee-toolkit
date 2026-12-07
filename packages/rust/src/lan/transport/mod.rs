@@ -9,6 +9,7 @@
 //! correlation. Each device owns a [`tokio::sync::watch`] channel holding its
 //! last status, so one reply wakes every waiter.
 
+mod flight;
 mod impl_transport;
 mod inbound;
 mod options;
@@ -21,6 +22,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::{broadcast, watch};
 use tokio::task::JoinSet;
 
+use self::flight::Flight;
 use self::inbound::{receive_loop, refresh_loop};
 pub use self::options::Options;
 use self::shared::{Shared, datagram};
@@ -35,12 +37,13 @@ use crate::transport::registry::{Devices, publish_sent};
 use crate::transport::status::DeviceStatus;
 use crate::transport::{DeviceId, Event, Health, KnownDevice, Sent, Verify};
 
-/// How long one command waits behind the one before it, to one device.
+/// How long one command waits behind the one before it, to a device whose
+/// file records no `measurements.command_gap_ms`.
 ///
 /// A device can drop a command that arrives directly behind two others, and
-/// nothing acknowledges a command — see `docs/protocol/lan.md` 1,
-/// "Consecutive commands".
-pub const COMMAND_GAP: Duration = Duration::from_millis(5);
+/// nothing acknowledges a command. See `docs/protocol/lan.md` 1, "Consecutive
+/// commands".
+pub const COMMAND_GAP: Duration = Duration::from_millis(50);
 
 #[derive(Clone, Copy)]
 struct Refresh {
@@ -100,6 +103,7 @@ impl Transport {
             cache: Mutex::new(options.cache),
             events,
             replies,
+            flight: Flight::default(),
         });
 
         // A short process selects before the first scan of the refresh loop.
@@ -204,8 +208,10 @@ impl Transport {
 
     /// Send a discovery request and collect replies for `window`.
     ///
-    /// Devices found are recorded in the cache, which is written out if
-    /// anything changed. Nothing on the send path calls this.
+    /// A scan that starts while another scan is out, or less than half a
+    /// window after its end, sends no request and returns the replies of that
+    /// scan. Devices found are recorded in the cache. Nothing on the send path
+    /// calls this.
     ///
     /// # Errors
     ///
@@ -218,8 +224,9 @@ impl Transport {
 
     /// Send a discovery request and stop at the reply from one device.
     ///
-    /// `window` is the longest this waits. Devices that answer before the one
-    /// asked for are recorded too. Nothing on the send path calls this.
+    /// `window` is the longest this waits. A scan that is out is shared as for
+    /// [`Transport::scan`]. Devices that answer before the one asked for are
+    /// recorded too. Nothing on the send path calls this.
     ///
     /// # Errors
     ///
@@ -326,8 +333,8 @@ impl Transport {
     /// # Errors
     ///
     /// [`Error::UnknownDevice`], [`Error::Unavailable`] or [`Error::Io`] as for
-    /// [`Transport::send`], and [`Error::Unreachable`] if nothing answers in
-    /// time.
+    /// [`Transport::send`], and [`Error::Unreachable`] if nothing answers two
+    /// requests in time.
     pub async fn status(&self, id: &DeviceId, request: &Encoded) -> Result<DeviceStatus> {
         self.reopen().await?;
         let answer = self

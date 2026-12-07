@@ -11,7 +11,7 @@ use crate::error::{Error, Result};
 use crate::event::{Device, Served};
 use crate::scenes::{self, Scene};
 use crate::transport::DeviceId;
-use crate::verbs::{Music, Paint};
+use crate::verbs::{Music, MusicControls, Paint};
 
 /// What one member answered.
 #[derive(Debug)]
@@ -201,8 +201,20 @@ impl<'a> Devices<'a> {
             .await
     }
 
+    /// [`DeviceHandle::music_with`] on every member.
+    pub async fn music_with(&self, music: &Music, controls: &MusicControls) -> Vec<Outcome> {
+        self.each(|handle| async move { handle.music_with(music, controls).await })
+            .await
+    }
+
     /// [`DeviceHandle::scene_named`] on every member, in its model's library.
     pub async fn scene(&self, query: &str) -> Vec<Outcome> {
+        self.scene_hue(query, 0).await
+    }
+
+    /// [`DeviceHandle::scene_hue`] on every member, with the scene of its
+    /// model's library that `query` names.
+    pub async fn scene_hue(&self, query: &str, hue: u16) -> Vec<Outcome> {
         let read: Mutex<HashMap<String, Arc<Vec<Scene>>>> = Mutex::default();
         let read = &read;
         self.each(|handle| async move {
@@ -217,7 +229,9 @@ impl<'a> Devices<'a> {
                     library
                 }
             };
-            handle.scene(scenes::find(&sku, &library, query)?).await
+            handle
+                .scene_hue(scenes::find(&sku, &library, query)?, hue)
+                .await
         })
         .await
     }

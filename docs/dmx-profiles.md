@@ -24,7 +24,7 @@ is never truncated to fit.
 | --- | ---- | ------ | --------- | ------- |
 | [H6008](../devices/H6008.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6022](../devices/H6022.yaml) | Table Lamp 2 | 6 | 48 | 399 |
-| [H61A0](../devices/H61A0.yaml) | 3m RGBIC LED Neon Rope Lights | 6 | 48 | 129 |
+| [H61A0](../devices/H61A0.yaml) | RGBIC LED Neon Rope Lights (3m) | 6 | 48 | 129 |
 <!-- /generated -->
 
 Channels 1 to 3 are the same on every personality and every model.

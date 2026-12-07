@@ -12,6 +12,8 @@ extend-exclude = [
   "**/site/content/i18n/es.json",
   "**/site/content/i18n/fr.json",
   "**/site/content/i18n/it.json",
+  "**/devices/music/effects.yaml",
+  "**/devices/music/controls.yaml",
   "**/apps/studio/src/assets/locales/de.json",
   "**/apps/studio/src/assets/locales/es.json",
   "**/apps/studio/src/assets/locales/fr.json",

@@ -4,6 +4,8 @@ import "./styles/base.css";
 import "./styles/brand.css";
 import "./styles/controls.css";
 import { home } from "./pages/home/home.ts";
+import { libraryPage } from "./pages/library/library.ts";
+import { playerBar } from "./shell/player.ts";
 import { watchCamera } from "./core/insets.ts";
 import { type Language, explain, language, load, t, translate } from "./core/i18n.ts";
 import { mobile } from "./pages/mobile/mobile.ts";
@@ -16,8 +18,13 @@ import { load as loadPrefs, save } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
-import { soon } from "./pages/soon/soon.ts";
+import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
+import { livePage } from "./pages/live/live.ts";
+import { stagePage } from "./pages/stage/stage.ts";
+import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
+import { DEV } from "./core/version.ts";
+import { LIVE, LIVE_LIT, STAGE } from "./components/icon/icon.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
@@ -28,8 +35,6 @@ const LANGUAGE_MS = 700;
 const empty = (): void => {};
 
 const LIBRARY = "M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z";
-const LIVE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 8.5v7l6-3.5z";
-const STAGE = "M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 16h4M16 8h4M16 16h4M4 12h16";
 
 const top: Page[] = [
   { id: "home", label: "nav.home", render: home, icon: "M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6" },
@@ -37,26 +42,22 @@ const top: Page[] = [
     id: "library",
     label: "nav.library",
     icon: LIBRARY,
-    render: (view) => {
-      soon(view, { title: "nav.library", body: "soon.library", icon: LIBRARY });
-    },
+    render: libraryPage,
   },
   {
     id: "live",
     label: "nav.live",
     icon: LIVE,
-    render: (view) => {
-      soon(view, { title: "nav.live", body: "soon.live", icon: LIVE });
-    },
+    solid: LIVE_LIT,
+    render: livePage,
   },
   {
     id: "stage",
     label: "nav.stage",
     icon: STAGE,
-    min: "tablet",
-    render: (view) => {
-      soon(view, { title: "nav.stage", body: "soon.stage", icon: STAGE });
-    },
+    min: "desktop",
+    nested: true,
+    render: stagePage,
   },
 ];
 
@@ -82,6 +83,9 @@ const bottom: Page[] = [
 const hidden: Route[] = [
   { id: "setup", label: "nav.setup", render: setup },
   { id: "setup/rooms", label: "nav.setup", render: rooms },
+  { id: "wifi", label: "nav.settings", under: "settings", render: rejoinNetwork },
+  { id: "wifi/lights", label: "nav.settings", under: "settings", render: rejoinLights },
+  { id: "stage-live", label: "nav.stage", min: "desktop", nested: true, under: "stage", render: stageLivePage },
 ];
 
 function byId(id: string): HTMLElement {
@@ -93,6 +97,8 @@ function byId(id: string): HTMLElement {
 paint();
 watchCamera();
 const screen = splash(byId("splash"), byId("splash-note"));
+// In development the splash closes at the end of the boot, with no fade.
+if (DEV) byId("splash").style.transition = "none";
 let refresh = empty;
 let relabelRail = empty;
 
@@ -114,6 +120,7 @@ function start(): void {
   const app = document.querySelector<HTMLElement>(".app");
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
+  if (app) playerBar(app);
   refresh = mount(byId("nav"), byId("view"), top, bottom, hidden);
   watch();
 }
@@ -142,7 +149,8 @@ addEventListener(CHECK, () => {
 const PANEL = currentId() === "panel";
 
 try {
-  await screen.hold(boot, PANEL ? 0 : undefined);
+  // The splash waits for nothing in the panel and in development.
+  await screen.hold(boot, PANEL || DEV ? 0 : undefined);
   if (PANEL) {
     const root = document.createElement("main");
     document.body.replaceChildren(root);

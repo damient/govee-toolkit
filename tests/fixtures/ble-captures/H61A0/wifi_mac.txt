@@ -1,0 +1,8 @@
+# H61A0: the Wi-Fi MAC read of docs/protocol/ble.md 3, over a plaintext link.
+# Captured 2026-12-04, ble soft version 2.07.01, wifi soft version 2.06.02.
+#
+# The six bytes are redacted to the placeholder, and the checksum is
+# recomputed. The real answer was the MAC that the host address table held
+# for the IP of this unit. The lan identity of the unit does not end with it.
+> aa 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 be
+< aa 14 aa bb cc dd ee ff 00 00 00 00 00 00 00 00 00 00 00 af

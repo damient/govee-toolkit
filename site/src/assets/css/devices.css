@@ -1,17 +1,11 @@
 /* The table component. `.tablewrap` is the frame and `.matrix` the grid of
-   cells: the model index and every table of a model page use the two. The
-   classes below add what one table needs and the other does not. */
+   cells: every table of a model page uses the two. */
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
 .matrix { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .matrix th, .matrix td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); }
 .matrix thead th { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .matrix tbody tr:last-child th, .matrix tbody tr:last-child td { border-bottom: 0; }
 .matrix th[scope="row"] { font-family: var(--mono); font-weight: 500; }
-
-/* A row that leads to a model page. */
-.matrix tbody tr.has-page { cursor: pointer; }
-.matrix tbody tr.has-page:hover { background: var(--panel); }
-.matrix tbody tr.has-page:hover th[scope="row"] a { color: var(--ember); }
 
 
 /* A model page holds the same two columns in every table, so they carry one
@@ -21,15 +15,7 @@
 .is-device .matrix th, .is-device .matrix td { overflow-wrap: break-word; }
 .is-device .matrix th:first-child, .is-device .matrix td:first-child { width: 38%; }
 
-/* The mode table pairs one badge with a row of chips, so its first column
-   takes the width of the badge and no more. */
-.is-device .matrix-modes { table-layout: auto; }
-.is-device .matrix-modes th:first-child, .is-device .matrix-modes td:first-child {
-  width: 1%; white-space: nowrap;
-}
-.matrix-modes .caps { margin: 0; }
-/* The answer of a mode that reaches nothing, in the marks the legend of the
-   model index gives them. */
+/* The answer of a mode that reaches nothing. */
 .mode-note { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); }
 
 .family-icon { width: 19px; height: 19px; color: var(--muted); }
@@ -52,19 +38,6 @@
 .crumbs a:hover { color: var(--text); }
 
 .pagehead h1 { font-family: var(--mono); }
-.mode-line { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 0; }
-/* The verification badges close the row, so they carry a wider gap in front. */
-.mode-line .badge:first-of-type { margin-left: clamp(6px, 2vw, 22px); }
-/* The same box as `.mbadge`, so the two sit on one line without a step. */
-.badge {
-  display: inline-flex; align-items: center; font: 500 12px/1 var(--mono);
-  letter-spacing: .04em; padding: 5px 11px 5px 9px; border-radius: 999px;
-  border: 1px solid var(--line-strong); color: var(--muted);
-  /* The height a 14px icon gives `.mbadge`, for a badge that carries none. */
-  min-height: 26px;
-}
-.badge-ok { color: var(--cyan); border-color: color-mix(in oklab, var(--cyan) 45%, transparent); }
-.badge-icon { width: 14px; height: 14px; flex: none; margin-right: 7px; }
 
 /* The mode badge. One component wherever a mode is named: the icon and the
    tint carry the mode, and the word beside the name says what it reaches
@@ -84,24 +57,8 @@
 .mbadge-lan { --tint: var(--accent-ember); }
 .mbadge-ble { --tint: var(--accent-cyan); }
 .mbadge-cloud { --tint: var(--accent-violet); }
-/* The DMX badge names an input and not a mode, so it takes the neutral tint
-   that the family badge takes. */
+/* The DMX badge names an input and not a mode, so it takes a neutral tint. */
 .mbadge-dmx { --tint: var(--muted); }
-/* The family badge opens the row, and it names the product rather than a
-   mode: it takes the neutral tint so that it reads as a label and not as a
-   fourth mode. */
-.mbadge-family { --tint: var(--muted); }
-/* The category badge links to the page of its category. */
-.mbadge-category { --tint: var(--muted); text-decoration: none; }
-.mbadge-category:hover { --tint: var(--text); }
-/* The similar models of a device page. A link keeps the badge box and drops
-   the underline of the prose. */
-.similar { display: flex; flex-wrap: wrap; gap: 10px; }
-.mbadge-device { --tint: var(--muted); text-decoration: none; }
-a.mbadge-device:hover { --tint: var(--text); }
-.mbadge-sku { color: var(--text); }
-.mbadge .family-icon { width: 14px; height: 14px; color: inherit; }
-.badge-unknown { border-style: dashed; }
 
 /* The command column holds identifiers. The head of a column is a label and
    is set in capitals; a command name is not, and `dreamview_enable` reaches
@@ -112,21 +69,15 @@ a.mbadge-device:hover { --tint: var(--text); }
 }
 
 /* A model page holds tables and chip rows, not running text: it fills the
-   shell, like the model index. `--shell` is the one width every page uses. */
+   shell. `--shell` is the one width every page uses. */
 .is-device .prose { max-width: none; }
 .is-device .prose h3 { display: flex; align-items: center; gap: 10px; }
-/* The chip row under a heading. The one inside a table cell carries no margin
-   of its own, so it stays centred against the badge beside it. */
-.is-device .prose .caps-lg { margin-bottom: 1.2em; }
 .muted { color: var(--muted); }
-
 
 /* One badge per capability a mode reaches. The name is in the badge for a
    screen reader and in the tooltip for the eye: the icon alone names nothing. */
 .caps-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-/* The tooltip opens above the badge, so the row below never covers it. The
-   table wrapper scrolls on x, which clips its y as well, and the head above
-   the first row is what keeps the topmost tooltip inside. */
+/* The tooltip opens above the badge, so the row below never covers it. */
 .cap-chip {
   display: inline-flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; border-radius: 7px;
@@ -134,12 +85,6 @@ a.mbadge-device:hover { --tint: var(--text); }
 }
 .cap-chip .cap-icon { width: 15px; height: 15px; }
 
-.caps { list-style: none; margin: 0 0 1.2em; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.caps li {
-  display: inline-flex; align-items: center; gap: 7px;
-  font: 400 12px/1 var(--mono); padding: 6px 9px; border-radius: 6px;
-  background: var(--panel-2); border: 1px solid var(--line); color: var(--prose);
-}
 .cap-icon { width: 14px; height: 14px; flex: none; color: var(--muted); }
 /* One color per capability, so a reader finds the same icon by its color in
    the mode lists below. */
@@ -150,13 +95,6 @@ a.mbadge-device:hover { --tint: var(--text); }
 .cap-icon[data-cap="music"] { color: var(--violet); }
 .cap-icon[data-cap="segments"] { color: var(--cyan); }
 .cap-icon[data-cap="segment_brightness"] { color: var(--amber); }
-/* `.prose ul` indents a list and spaces its items; a chip row is neither. */
-.prose .caps { padding-left: 0; gap: 8px; }
-.prose .caps li { margin-bottom: 0; }
-.caps-lg li { font-size: 14px; padding: 10px 14px; border-radius: 8px; gap: 9px; }
-.caps-lg .cap-icon { width: 17px; height: 17px; }
-
-
 
 /* The action blocks take the two-column layout of the reference page. The
    column that holds them is the container: the viewport says nothing useful,
@@ -181,15 +119,7 @@ a.mbadge-device:hover { --tint: var(--text); }
 .bounds .mbadge-mini { padding: 2px; }
 .bounds li code { background: none; border: 0; padding: 0; color: var(--text); }
 
-/* The two closing blocks stand side by side where the column is wide enough.
-   Each one holds two lines: one under the other they read as a gap. */
-.endgrid { display: grid; gap: 1.6em 40px; margin-top: 2em; }
-
-@media (min-width: 900px) { .endgrid { grid-template-columns: 1fr 1fr; } }
-
-.endgrid h2 { margin-top: 0; }
 .endcta { margin-top: 2.6em; text-align: center; }
-.endgrid p:last-child { margin-bottom: 0; }
 
 /* The icon alone, where the row beside it already carries a word. */
 .mbadge-mini { padding: 4px; }
@@ -253,12 +183,4 @@ a.mbadge-device:hover { --tint: var(--text); }
   display: table; min-width: 6em; margin: 0 auto 8px; text-align: center; padding: 5px 9px;
   border: 1px solid var(--line-strong); border-radius: 999px; color: var(--muted);
   font: 500 11px/1 var(--mono); letter-spacing: .04em; white-space: nowrap;
-}
-
-/* The mark of a listed model: its tooltip says what the model answers. */
-.info-tip {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 16px; height: 16px; margin-left: 6px; vertical-align: 1px;
-  border-radius: 50%; border: 1px solid var(--line-strong); color: var(--muted);
-  font: 500 10px/1 var(--mono); cursor: help;
 }

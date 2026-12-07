@@ -9,7 +9,7 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::window::{Effect, EffectState, EffectsBuilder};
 use tauri::{
-    App, AppHandle, Manager, PhysicalPosition, Rect, Url, WebviewUrl, WebviewWindow,
+    App, AppHandle, LogicalSize, Manager, PhysicalPosition, Rect, Url, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder, WindowEvent,
 };
 
@@ -17,7 +17,10 @@ const PANEL: &str = "panel";
 const OPEN: &str = "tray-open";
 const QUIT: &str = "tray-quit";
 const WIDTH: f64 = 300.0;
+/// The height before the page gives the height of its content.
 const HEIGHT: f64 = 144.0;
+/// The page can ask for more: the panel stops at this height.
+const MAX_HEIGHT: f64 = 640.0;
 /// `.panel` in Studio takes the same radius.
 const RADIUS: f64 = 12.0;
 
@@ -114,6 +117,15 @@ fn panel(app: &AppHandle, url: Url) -> tauri::Result<WebviewWindow> {
         .always_on_top(true)
         .skip_taskbar(true)
         .visible(false)
+        // The page writes the height of its content, in CSS pixels, as its title.
+        .on_document_title_changed(|window, title| {
+            if let Ok(height) = title.parse::<f64>()
+                && height > 0.0
+                && let Err(e) = window.set_size(LogicalSize::new(WIDTH, height.min(MAX_HEIGHT)))
+            {
+                eprintln!("govee-toolkit-desktop: panel size: {e}");
+            }
+        })
         .on_navigation(move |url| {
             if url.path() != "/open" {
                 return true;

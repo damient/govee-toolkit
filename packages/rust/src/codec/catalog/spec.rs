@@ -184,6 +184,10 @@ pub enum ArgRole {
     /// Whether provisioning must carry the hidden-network flag, captured from
     /// the same reply. No command encodes that flag yet.
     HideSsid,
+    /// A MAC, six bytes, captured from a reply.
+    Mac,
+    /// Whether the device joined the network. `0` says it joined.
+    JoinStatus,
     /// Which effect to play. The identifiers are the mode's own: the same
     /// number names another effect over another mode.
     Effect,
@@ -205,10 +209,17 @@ pub enum ArgRole {
     SceneParam,
     /// The type of a scene. Its `range:` names the types that the entry plays.
     SceneType,
+    /// The turn of the colors of a scene, in degrees. Optional.
+    SceneHue,
+    /// How many triples the argument marked [`ArgRole::Colors`] holds.
+    ColorCount,
+    /// The bytes after the colors of a music transfer, which
+    /// `devices/music/` gives per effect.
+    EffectParams,
 }
 
 impl ArgRole {
-    pub(crate) const ALL: [Self; 31] = [
+    pub(crate) const ALL: [Self; 36] = [
         Self::Enable,
         Self::Colors,
         Self::Zones,
@@ -232,6 +243,8 @@ impl ArgRole {
         Self::ApiUrl,
         Self::ApiType,
         Self::HideSsid,
+        Self::Mac,
+        Self::JoinStatus,
         Self::Effect,
         Self::Sensitivity,
         Self::Soft,
@@ -240,6 +253,9 @@ impl ArgRole {
         Self::SceneCode,
         Self::SceneParam,
         Self::SceneType,
+        Self::SceneHue,
+        Self::ColorCount,
+        Self::EffectParams,
     ];
 
     /// The argument type a device file must declare for this role.
@@ -264,14 +280,17 @@ impl ArgRole {
             | Self::IotVersion
             | Self::ApiType
             | Self::HideSsid
+            | Self::JoinStatus
             | Self::Effect
             | Self::Sensitivity
             | Self::Soft
             | Self::ColorMode
             | Self::AckStatus
             | Self::SceneCode
-            | Self::SceneType => crate::codec::args::INT,
-            Self::SceneParam => crate::codec::args::BYTES,
+            | Self::SceneType
+            | Self::SceneHue
+            | Self::ColorCount => crate::codec::args::INT,
+            Self::SceneParam | Self::Mac | Self::EffectParams => crate::codec::args::BYTES,
             Self::Colors => crate::codec::args::RGB_LIST,
             Self::Zones => crate::codec::args::ZONES,
             Self::Network | Self::Password | Self::ApiUrl => crate::codec::args::TEXT,
@@ -305,6 +324,8 @@ impl fmt::Display for ArgRole {
             Self::ApiUrl => "api_url",
             Self::ApiType => "api_type",
             Self::HideSsid => "hide_ssid",
+            Self::Mac => "mac",
+            Self::JoinStatus => "join_status",
             Self::Effect => "effect",
             Self::Sensitivity => "sensitivity",
             Self::Soft => "soft",
@@ -313,6 +334,9 @@ impl fmt::Display for ArgRole {
             Self::SceneCode => "scene_code",
             Self::SceneParam => "scene_param",
             Self::SceneType => "scene_type",
+            Self::SceneHue => "scene_hue",
+            Self::ColorCount => "color_count",
+            Self::EffectParams => "effect_params",
         })
     }
 }

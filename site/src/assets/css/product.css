@@ -39,12 +39,24 @@
   width: 8px; height: 8px; border-radius: 50%; background: var(--ember);
   box-shadow: 0 0 10px 0 var(--ember);
 }
-.cards.soon .card { --accent: var(--muted); }
 .shot {
   display: block; width: 100%; height: auto; aspect-ratio: 16 / 10;
   border-radius: var(--radius); border: 1px solid var(--line-strong); background: #0a0d14;
   box-shadow: 0 24px 60px -20px rgb(0 0 0 / 60%);
 }
+.shots { display: grid; gap: 12px; min-width: 0; }
+.shot-open { display: block; border-radius: var(--radius); }
+.shot-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.shot-thumbs a { display: grid; gap: 6px; color: var(--muted); font-size: .85rem; text-decoration: none; text-align: center; }
+.shot-thumbs img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10;
+  border-radius: 8px; border: 1px solid var(--line-strong); background: #0a0d14;
+  transition: border-color .18s ease, transform .18s ease;
+}
+.shot-thumbs a:hover, .shot-thumbs a:focus-visible { color: var(--text); }
+.shot-thumbs a:hover img, .shot-thumbs a:focus-visible img { border-color: var(--accent-ember); transform: translateY(-2px); }
+
+@media (prefers-reduced-motion: reduce) { .shot-thumbs img { transition: none; } }
 
 .sdk-code .terminal + .terminal { margin-top: 10px; }
 .closer { text-align: center; }

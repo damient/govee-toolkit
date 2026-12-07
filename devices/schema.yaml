@@ -119,6 +119,8 @@ commands:
   #   ${name:mask16}         two bytes of the same
   #   ${name:mask32}         four bytes of the same
   #   ${name:bytes}          the bytes of `name`, as they are
+  #   ${name:tail}           the bytes of `name` after the first one. An empty
+  #                          `name` is an error
   #   <op:B0>                the opcode, one or more literal bytes. Marks where
   #                          the payload begins.
   #   <len:16>               the payload length, big-endian, filled in on
@@ -143,6 +145,19 @@ commands:
   #   ${cells,colors:groups} the zone argument `cells` grouped by the colors of
   #                          `colors`, in the layout of ../docs/protocol/ble.md
   #                          6.3. `colors` holds one color, or one per index.
+  #   ${param,hue:drawing}   the bytes of `param` after the first one, read as
+  #                          a drawing in the layout of
+  #                          ../docs/protocol/ble.md 6.3. The integer `hue`
+  #                          turns the background and the color of each group
+  #                          by that many degrees around the hue circle. A
+  #                          turn of 0 sends the bytes as they are. Another
+  #                          turn fails on bytes that break the layout
+  #   ${param,hue:rgb}       the bytes of `param`, read in the layout of
+  #   ${param,hue:rgbic}     library type 1 (`rgb`) or 2 (`rgbic`) of
+  #                          ../docs/protocol/ble.md 6.5. The integer `hue`
+  #                          turns each color by that many degrees. A turn of
+  #                          0 sends the bytes as they are. Another turn fails
+  #                          on bytes that break the layout
   #
   # Three errors, because the field would carry something other than what the
   # caller asked for:
@@ -301,9 +316,20 @@ commands:
   #   ack_status  int       the status a chunked transfer is acknowledged
   #                         with, captured by the `reply:` in its `chunk:`
   #                         block: 0 accepts the transfer
+  #   mac         bytes     a MAC, captured from a reply
+  #   join_status int       whether the device joined the network, captured
+  #                         from a reply: 0 says it joined
   #   scene_code  int       the code of a scene of the scene library
   #   scene_param bytes     the parameters of that scene
   #   scene_type  int       the type of that scene
+  #   scene_hue   int       the turn of the colors of that scene, in degrees,
+  #                         which a `drawing`, `rgb` or `rgbic` field reads.
+  #                         Optional
+  #   color_count int       how many triples the argument marked `colors`
+  #                         holds
+  #   effect_params
+  #               bytes     the bytes after the colors of a music transfer,
+  #                         which devices/music/tables.yaml gives per effect
   #
   # Quote `role: "on"`: a YAML 1.1 reader takes a bare `on` for true.
   # A captured field with no role reaches the caller under the name this file
@@ -323,8 +349,11 @@ commands:
     #
     # `role:` names an entry an SDK issues on its own initiative, so that no
     # command name lives in SDK code. At most one entry per mode can claim a
-    # given role. A role nobody claims has no command: the SDK does without it
-    # and says so, rather than guessing an entry name.
+    # given role. `scene` is the exception: several entries can claim it when
+    # the `role: scene_type` ranges do not overlap, and the SDK sends the entry
+    # whose range holds the type of the scene. A role nobody claims has no
+    # command: the SDK does without it and says so, rather than guessing an
+    # entry name.
     #
     #   status          reports the device's state. Fire-and-verify sends it
     #                   after a command, and `status()` encodes it. Unclaimed:
@@ -363,6 +392,11 @@ commands:
     #   scene           plays a scene of the scene library from its parameters.
     #   scene_builtin   plays a scene that the device stores, from its code. The
     #                   SDK takes it for a scene with no parameters.
+    #   music_transfer  stores the colors and the parameters of a music effect,
+    #                   then plays it. The SDK takes it for an effect that
+    #                   devices/music/tables.yaml gives a `transfer:`. The
+    #                   formulas there read the LED count from the `count:` of
+    #                   the `draw` entry of the same mode.
     #
     # Four more put a device on a Wi-Fi network. An SDK runs them in one
     # order that no key here expresses: wake, wait, transfer, release. Declare
@@ -378,6 +412,19 @@ commands:
     #                   the same, ending in that URL. This language carries no
     #                   optional field, so the two are separate entries and the
     #                   SDK picks by what `wifi_api_type` answered.
+    #
+    # Four more serve what comes around a transfer. Each one is optional:
+    #
+    #   mac             reads a MAC. It ends the identity that the device
+    #                   reports over `lan` on some models only.
+    #   wifi_joined     reports whether the device joined the network. The SDK
+    #                   waits 60 s for it after the transfer. Only this role
+    #                   can declare a `reply:` with no `frame:`: a report that
+    #                   the device sends unasked, which the SDK listens for.
+    #   lan_control     turns LAN Control on. The SDK sends it after
+    #                   `wifi_joined`.
+    #   lan_control_state
+    #                   reports whether LAN Control is on.
     #
     # An SDK knows no argument name either, so a role it fills arguments for
     # marks them with an argument `role:`:
@@ -419,6 +466,10 @@ commands:
     #   scene           `role: scene_code`, `role: scene_param` and
     #                   `role: scene_type`, whose range bounds the scene types.
     #   scene_builtin   one argument marked `role: scene_code`.
+    #   music_transfer  one each of `role: effect`, `role: colors`,
+    #                   `role: color_count` and `role: effect_params`. The SDK
+    #                   also supplies the one marked `role: sensitivity`, where
+    #                   this file declares it.
     #   wifi_link       one marked `role: enable`.
     #   wifi_api_type   one captured field marked `role: api_type`. A second,
     #                   `role: hide_ssid`, records whether the device wants the
@@ -430,6 +481,12 @@ commands:
     #                   sends 0 for the run mode and the IoT version.
     #   wifi_provision_with_api
     #                   all of those, plus one marked `role: api_url`.
+    #   wifi_mac        one captured field marked `role: mac`, with
+    #                   `max_len: 6`.
+    #   wifi_joined     one captured field marked `role: join_status`.
+    #   lan_control     one marked `role: enable`.
+    #   lan_control_state
+    #                   one captured field marked `role: enable`.
   ble:
     # <command-name>:
     #   role: status                  # same roles as above
@@ -520,11 +577,11 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # Always record the unit's length with them. These are
                         # properties of a unit, not only of a SKU.
                         #
-                        # Free-form except for seven entries an SDK reads:
+                        # Free-form except for eight entries an SDK reads:
                         # `frame_rate`, `resolution_changepoints`,
                         # `arm_settle_ms`, `status_settle_ms`,
-                        # `segment_grid`, `ble.write_budget_hz` and
-                        # `ble.write_drain_ms`.
+                        # `command_gap_ms`, `segment_grid`,
+                        # `ble.write_budget_hz` and `ble.write_drain_ms`.
                         #
                         # `resolution_changepoints` is every zone count at
                         # which this unit refines, as a list:
@@ -554,6 +611,12 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # a command from which every `devStatus` read reports
                         # the new state. A status request waits that long. A
                         # mode with no value gets no wait.
+                        #
+                        # `command_gap_ms` is, per mode, the shortest wait
+                        # between two commands to the unit with which no
+                        # command was lost. A caller that sends several
+                        # commands in a row waits that long. A mode with no
+                        # value gets the wait of its transport.
                         #
                         # `segment_grid` is `[columns, rows]` of the cells of
                         # the `role: draw` entry. The SDK ignores a grid whose
@@ -612,8 +675,9 @@ verified:
 #   source: ""          # required: the repository path of the model list
 #   device: {}          # required: the body of a device file, with no `sku`
 #                       # and no `name`
-#   models:             # required: one entry per SKU
-#     - { sku: "", name: "" }
+#   models:             # required: one entry per SKU. `category` is
+#     - { sku: "", name: "", category: "" }   # optional: the category that
+#                       # the source gives the model
 #
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU
 # that two listings name, or one listing twice, fails to load.

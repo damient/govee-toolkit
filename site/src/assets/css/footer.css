@@ -5,7 +5,7 @@
 .foot-brand { text-align: center; }
 .foot-brand .wordmark { display: inline-flex; margin-bottom: 14px; }
 .sitefoot .muted { font-size: .9rem; max-width: 46ch; margin: 0 auto; }
-.foot-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; margin-top: 24px; }
+.foot-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; }
 
 @media (min-width: 900px) {
   .foot-brand { text-align: left; }
@@ -14,6 +14,17 @@
 }
 .sitefoot .foot-cta .btn { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; }
 .foot-github svg { width: 17px; height: 17px; }
+.foot-social svg { width: 18px; height: 18px; }
+/* An icon alone: the button is square. */
+.sitefoot .foot-cta .foot-social {
+  justify-content: center; width: 43px; height: 43px; padding: 0;
+  border-color: color-mix(in oklab, var(--social) 55%, transparent);
+}
+.sitefoot .foot-cta .foot-social:hover,
+.sitefoot .foot-cta .foot-social:focus-visible { border-color: var(--social); background: color-mix(in oklab, var(--social) 12%, transparent); }
+.foot-social.youtube { --social: #f00; }
+.foot-social.youtube svg { color: #f00; width: 20px; height: 20px; }
+.foot-social.tiktok { --social: #25f4ee; }
 .foot-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; text-align: center; }
 
 @media (min-width: 760px) { .foot-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -1,0 +1,17 @@
+.scene-form { display: flex; flex-direction: column; gap: 16px; margin: 0 0 22px; }
+.scene-field { display: flex; flex-direction: column; gap: 6px; }
+.scene-field[hidden] { display: none; }
+.scene-label { font: 500 12px/1.3 var(--mono); color: var(--muted); }
+.scene-name {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel-2); color: var(--text); font: 500 15px/1.3 var(--sans);
+}
+.scene-name:focus { border-color: var(--ember); outline: none; }
+.scene-music { width: 100%; padding-top: 9px; padding-bottom: 9px; font-size: 14px; }
+.scene-repeat, .scene-mode { align-self: flex-start; }
+.scene-row { display: flex; gap: 8px; align-items: center; }
+.scene-row .scene-music { flex: 1; min-width: 0; }
+.scene-listen { flex: none; width: 36px; height: 36px; border-radius: 50%; }
+.scene-listen:disabled { opacity: .4; cursor: default; }
+.scene-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.popover .scene-name { background: var(--panel); }

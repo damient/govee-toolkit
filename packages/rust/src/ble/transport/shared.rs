@@ -31,6 +31,8 @@ pub(super) struct Tracked {
     /// see [`super::Transport::bind`].
     pub(super) endpoint: String,
     pub(super) sku: String,
+    /// The name of the last advertisement.
+    pub(super) name: String,
     /// Whether the advertisement carried the encoding flag. Read off the
     /// last scan, since a firmware update can raise it.
     pub(super) encoded: bool,
@@ -76,6 +78,7 @@ impl Tracked {
         Self {
             endpoint,
             sku,
+            name: String::new(),
             encoded,
             breaker: Breaker::new(policy),
             status: watch::Sender::new(None),
@@ -369,6 +372,7 @@ mod tests {
             replies: Vec::new(),
             roles: std::collections::BTreeMap::new(),
             request: None,
+            notice: None,
         };
         let error = check_frames(&command).expect_err("nothing to write");
         assert_eq!(error.code(), "serialize");

@@ -108,9 +108,10 @@ unapplied. Nothing acknowledges a command, so the drop is silent: the device
 holds the value that the dropped command meant to replace, and a caller that
 reads `devStatus` back sees the old value with no error.
 
-Put a wait between two commands to one device. A wait of a few milliseconds is
-enough. This applies to a caller that sets several things at once, such as
-power, brightness and color for one look.
+Put a wait between two commands to one device. A wait that is too short can
+lose a command. The device file records the gap measured on a unit as
+`measurements.command_gap_ms`. This applies to a caller that sets several
+things at once, such as power, brightness and color for one look.
 
 ### Read after a command
 
@@ -131,6 +132,9 @@ the device as unreachable.
   send.
 - Do not re-run a multicast scan before each command: scan at startup plus a
   periodic background refresh, with a persistent on-disk cache.
+- Keep one scan request out at a time. Every device answers every scan
+  request, and a burst of requests delays the `devStatus` answers of the
+  devices past a short status timeout.
 - Fire-and-verify: send without waiting for an ACK, verify state asynchronously.
 
 Measuring a device's headroom: see [2.7](#27-throughput).

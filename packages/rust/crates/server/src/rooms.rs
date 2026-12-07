@@ -5,16 +5,16 @@
 use std::io;
 use std::sync::Arc;
 
-use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use axum::{Extension, Json};
 use govee_toolkit::DeviceId;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
-use crate::{events, refuse, storage};
+use crate::store::{Checked, JsonStore, NAME_MAX, last_id, version};
+use crate::{events, refuse, stages, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 
@@ -47,12 +47,7 @@ pub(crate) struct Room {
 
 impl Checked for Rooms {
     fn checked(self) -> Result<Self, String> {
-        if self.version != VERSION {
-            return Err(format!(
-                "the rooms have the version {}, which this server does not read: update govee-server",
-                self.version
-            ));
-        }
+        version(&self.version, VERSION, "rooms")?;
         if self.rooms.iter().any(|room| room.id.is_empty()) {
             return Err("the rooms are not valid: a room has no id".to_owned());
         }
@@ -64,6 +59,15 @@ impl Checked for Rooms {
 }
 
 impl Rooms {
+    pub(crate) fn ids(&self) -> Vec<String> {
+        self.rooms.iter().map(|room| room.id.clone()).collect()
+    }
+
+    pub(crate) fn devices(&self, id: &str) -> Option<Vec<DeviceId>> {
+        let room = self.rooms.iter().find(|room| room.id == id)?;
+        Some(room.devices.clone())
+    }
+
     fn forget(&mut self, ids: &[DeviceId]) {
         for room in &mut self.rooms {
             room.devices.retain(|id| !ids.contains(id));
@@ -113,11 +117,7 @@ pub(crate) type Store = JsonStore<Rooms>;
 impl Store {
     /// Answers `true` when a room listed one of `ids`.
     pub(crate) fn forget(&self, ids: &[DeviceId]) -> io::Result<bool> {
-        let changed = self.try_update(|rooms| {
-            rooms.forget(ids);
-            Ok::<_, io::Error>(())
-        })?;
-        Ok(changed.is_some())
+        Ok(self.changed(|rooms| rooms.forget(ids))?.is_some())
     }
 }
 
@@ -135,7 +135,12 @@ pub(crate) struct Put {
     rooms: Vec<Room>,
 }
 
-pub(crate) async fn put(State(store): State<Arc<Store>>, Json(body): Json<Put>) -> Response {
+/// A room that goes takes its layout of `stages.json` with it.
+pub(crate) async fn put(
+    State(store): State<Arc<Store>>,
+    Extension(layouts): Extension<Arc<stages::Store>>,
+    Json(body): Json<Put>,
+) -> Response {
     let rooms = match valid(body.rooms) {
         Ok(rooms) => Rooms {
             rooms,
@@ -147,8 +152,14 @@ pub(crate) async fn put(State(store): State<Arc<Store>>, Json(body): Json<Put>) 
         return answer(&rooms);
     }
     let kept = rooms.clone();
-    match storage::blocking(move || store.set(Some(kept), false)).await {
-        Ok(()) => events::changed(answer(&rooms), vec!["rooms"]),
+    let saved = storage::blocking(move || {
+        let ids = kept.ids();
+        store.set(Some(kept), false)?;
+        layouts.keep_rooms(&ids)
+    });
+    match saved.await {
+        Ok(false) => events::changed(answer(&rooms), vec!["rooms"]),
+        Ok(true) => events::changed(answer(&rooms), vec!["rooms", "stages"]),
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }

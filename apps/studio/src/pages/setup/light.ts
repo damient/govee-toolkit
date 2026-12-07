@@ -6,10 +6,10 @@ import { t } from "../../core/i18n.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { CHECK, EDIT, SEARCH, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
-import { iconButton } from "./room.ts";
+import { iconButton } from "../../components/button/button.ts";
 import { statusMark } from "../../components/light/mark.ts";
 
-const ONLINE = "M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z";
+export const ONLINE = "M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z";
 
 function rest(): SVGSVGElement[] {
   const answered = icon(ONLINE);
@@ -19,25 +19,26 @@ function rest(): SVGSVGElement[] {
   return [answered, find];
 }
 
-function identifyButton(found: Found): HTMLButtonElement {
+/** `face` gives the content of the button at rest. */
+export function identifyButton(run: () => Promise<void>, name: string, face: () => Node[] = rest): HTMLButtonElement {
   const button = iconButton(SEARCH, t("light.identify"));
   button.classList.add("light-find");
-  button.replaceChildren(...rest());
+  button.replaceChildren(...face());
   button.addEventListener("click", () => {
     button.disabled = true;
     button.replaceChildren(loading({ size: "s" }));
-    identify(found.id).then(
+    run().then(
       () => {
         button.replaceChildren(icon(CHECK));
         setTimeout(() => {
           button.disabled = false;
-          button.replaceChildren(...rest());
+          button.replaceChildren(...face());
         }, 1500);
       },
       (failure: unknown) => {
         button.disabled = false;
-        button.replaceChildren(...rest());
-        faultToast(failure, labelOf(found));
+        button.replaceChildren(...face());
+        faultToast(failure, name);
       },
     );
   });
@@ -45,7 +46,7 @@ function identifyButton(found: Found): HTMLButtonElement {
 }
 
 function status(found: Found, checking: boolean): HTMLElement {
-  if (found.online === true) return identifyButton(found);
+  if (found.online === true) return identifyButton(() => identify(found.id), labelOf(found));
   if (found.online === false) return statusMark(t("light.offline"), icon(ONLINE));
   if (checking) return statusMark(t("light.checking"), loading({ size: "s" }));
   return statusMark(t("light.unknown"), icon(ONLINE));

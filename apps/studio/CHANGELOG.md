@@ -5,29 +5,77 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.4.0] — 2026-12-07
+
+### Added
+
+- Stage (`/stage/<room>`): place the lights of a room in 3D, with furniture,
+  the joints of a strip and the turn of a lamp.
+- Stage Live (`/stage-live/<room>`): edit a scene on a timeline over the
+  music while the room view plays it. See
+  [`docs/stage.md`](../../docs/stage.md).
+- The timeline of Stage Live has the keys of a video editor and a magnet.
+  The "?" key lists the shortcuts.
+- A Stage scene plays with music or with a duration of its own, in one of
+  two modes: "Real-time effects" or "Commands and scenes".
+- A scene of commands has one row per light, with cues that set its power,
+  color, drawing or scene.
+- Stage lists the effect modules. Import takes MP3, WAV, FLAC, OGG, M4A,
+  `music.json` and `.luau` files.
+- Stage shows a warning button while a light does not answer or an effect
+  stops.
+- Live plays the Library from a grid of pads, by click or by keyboard. A pad
+  holds a scene, a track or an action: On, Off, Pause or Stop.
+- The Library lists your scenes, presets and tracks as cards. A click plays
+  the item.
+- Home saves the lights shown as a scene, with a track if you want one.
+- A scene can be a favorite: it shows on Home and in the menu bar panel.
+- The last scene played keeps a border on every device. A second click
+  pauses or resumes its music.
+- A player bar at the foot of every page shows what plays, with a knob to
+  seek. Space plays or pauses.
+- The panel of a light has a Scenes tab: the scenes of its model by
+  category, with icons, a filter and 12 color choices.
+- The panel of a light has a Music tab: the effects of its model by name,
+  with the controls of the effect that plays.
+- Setup finds the lights in Bluetooth range and connects them to Wi-Fi.
+- Settings keeps the Wi-Fi network of the lights, and "Update lights" gives
+  them a new one.
+
+### Changed
+
+- The panel of a light opens as a drawer on the right, and marks one thing
+  at a time: a color, the white, a drawing, a scene or a music effect.
+- The scene form of Home and the preset form of the panel open in a bubble
+  under their button.
+- A card with a picture shows its colors over the whole card.
+
+### Fixed
+
+- A stop ends the scene: the player bar hides and no card stays active.
+- Pages opened after Home show at once, and so does the save form of Home.
+- On and Off in the menu bar panel answer as fast as on Home.
+
 ## [0.3.0] — 2026-11-29
 
 ### Added
 
-- A full-screen welcome shows on the first start. In the desktop app, it runs
-  the first scan and says how to answer the network dialog of the system.
-- Five quick clicks on the version line of Settings show the welcome again.
-  On macOS, a button of the welcome opens the Local Network settings.
-- An error shows a plain sentence with what to do, and the text of the server
-  under More details. A light that refuses a change says so in its own words.
+- A full-screen welcome shows on the first start, and after five quick clicks
+  on the version in Settings. On macOS, it opens the Local Network settings.
+- In the desktop app, the welcome runs the first scan and waits for the answer
+  to the network dialog of the system.
+- An error shows a plain sentence with what to do, and the details under More
+  details. A light that refuses a change says so in its own words.
 - A failed action shows in a toast that names the light. An error toast stays
   until you close it, or until a new action on that light.
 - `/panel` shows power and brightness for every light. The desktop app opens
-  it from the macOS menu bar, with the material of macOS behind the page.
+  it from the macOS menu bar.
 
 ### Changed
 
-- Every slider has the same knob, with the size of the native slider of
-  macOS, on a track of the same height.
-- A scan sends one request. After a scan that fails or finds nothing, the
-  welcome and Setup scan again once when the window gets the focus back.
-- In the desktop app, the welcome waits for the answer to the network dialog
-  of the system before it shows a fault.
+- Every slider has the same knob, with the size of the native slider of macOS.
+- After a scan that fails or finds nothing, the welcome and Setup scan again
+  once when the window gets the focus back.
 
 ## [0.2.0] — 2026-11-28
 
@@ -43,7 +91,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   that opens the setup. On a phone, a dropdown replaces the room tabs.
 - On Home, with no light on, the power button turns on every light shown
   that answers.
-- A zone preset sends one request with a color per zone.
+- A zone preset sets every zone at once.
 - Studio checks once a day for a new release of the server or of the
   desktop app, and shows it on Home. Settings > Updates checks at once.
 - Settings > Reset can reset the presets.
@@ -52,9 +100,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
-- Studio starts two commands to one light 100 ms apart at least, and sends
-  the last value. A fast drag kept the last brightness from applying.
-- The power button of the Home bar aligns with the cards.
+- A fast drag of the brightness slider applies the last value.
 
 ## [0.1.0] — 2026-11-23
 

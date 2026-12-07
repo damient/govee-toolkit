@@ -1,0 +1,201 @@
+import type { Block, Fixture, Placed, Stage, Vec3 } from "../../../core/stage.ts";
+
+export type Pt = [number, number];
+
+export const SNAP = 0.05;
+
+export const BLOCK = { label: "block", size: [0.25, 0.25, 0.25] as Vec3, color: "#8b8f98" };
+
+export interface View {
+  /** Quarter turns about `z`. */
+  rot: number;
+  /** Pixels per metre. */
+  scale: number;
+  ox: number;
+  oy: number;
+}
+
+export type Selection = { kind: "object"; id: string } | { kind: "light"; id: string } | null;
+
+export interface Handle {
+  axis: number;
+  side: number;
+  screen: Pt;
+  direction?: Pt;
+}
+
+export interface LightHit {
+  id: string;
+  screen: Pt[];
+  box?: [number, number, number, number];
+  strip?: boolean;
+}
+
+export interface Hits {
+  objects: { id: string; hull: Pt[] }[];
+  lights: LightHit[];
+  handles: Handle[];
+}
+
+export type Tool = "select" | "block" | "place" | "view";
+
+export const state = {
+  room: "",
+  size: [4, 3.5, 2.5] as Vec3,
+  objects: [] as Block[],
+  lights: [] as Placed[],
+  /** Lights that left the room. The file keeps them, the view does not show them. */
+  away: [] as Placed[],
+  devices: [] as Fixture[],
+  view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+  selection: null as Selection,
+  tool: "select" as Tool,
+  placing: null as string | null,
+  draft: null as Block | null,
+  ghost: null as Placed | null,
+  hit: { objects: [], lights: [], handles: [] } as Hits,
+  /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
+  lit: false,
+};
+
+type Event = "render" | "panel" | "save";
+const listeners: Record<Event, (() => void)[]> = { render: [], panel: [], save: [] };
+
+export function on(event: Event, run: () => void): void {
+  listeners[event].push(run);
+}
+
+function emit(event: Event): void {
+  for (const run of listeners[event]) run();
+}
+
+export function redraw(): void {
+  emit("render");
+}
+
+export function changed({ panel = true, save = true } = {}): void {
+  emit("render");
+  if (panel) emit("panel");
+  if (save) emit("save");
+}
+
+export function select(selection: Selection): void {
+  state.selection = selection;
+  changed({ save: false });
+}
+
+const past: string[] = [];
+const future: string[] = [];
+const snapshot = (): string => JSON.stringify({ size: state.size, objects: state.objects, lights: state.lights });
+
+export const device = (id: string): Fixture | undefined => state.devices.find((d) => d.id === id);
+export const light = (id: string): Placed | undefined => state.lights.find((l) => l.device === id);
+export const object = (id: string): Block | undefined => state.objects.find((o) => o.id === id);
+
+export function points(l: Placed): Vec3[] {
+  if (l.path) return l.path;
+  return l.position ? [l.position] : [];
+}
+
+export function selected(): Block | Placed | undefined {
+  const s = state.selection;
+  if (!s) return undefined;
+  return s.kind === "object" ? object(s.id) : light(s.id);
+}
+
+function restore(text: string): void {
+  const saved: unknown = JSON.parse(text);
+  if (typeof saved !== "object" || saved === null) return;
+  Object.assign(state, saved);
+  if (!selected()) state.selection = null;
+  changed();
+}
+
+export function checkpoint(): void {
+  past.push(snapshot());
+  if (past.length > 200) past.shift();
+  future.length = 0;
+}
+
+export function undo(): void {
+  const last = past.pop();
+  if (last === undefined) return;
+  future.push(snapshot());
+  restore(last);
+}
+
+export function redo(): void {
+  const next = future.pop();
+  if (next === undefined) return;
+  past.push(snapshot());
+  restore(next);
+}
+
+export function remove(selection: NonNullable<Selection>): void {
+  if (selection.kind === "object") state.objects = state.objects.filter((o) => o.id !== selection.id);
+  else state.lights = state.lights.filter((l) => l.device !== selection.id);
+  if (state.selection?.id === selection.id) state.selection = null;
+}
+
+export function newId(name: string): string {
+  const base = name.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-").replaceAll(/^-|-$/gu, "") || "block";
+  let n = 1;
+  while (object(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
+export const round = (v: number): number => Math.round(v * 1000) / 1000;
+export const snap = (v: number, free = false): number => (free ? round(v) : round(Math.round(v / SNAP) * SNAP));
+
+export type Shape = "bulb" | "lamp" | "strip" | "point";
+
+/** The shape that a family is drawn in. A strip needs a length to draw its chain. */
+const SHAPES: Record<string, Shape> = { "rgbww-bulb": "bulb", "rgbic-table-lamp": "lamp", "rgbic-neon-rope": "strip" };
+/** The shape of a listed model, by the category of the LAN list. Its family is the generic one of the listing. */
+const CATEGORIES: Record<string, Shape> = { "LED Bulbs": "bulb" };
+
+export function shape(id: string): Shape {
+  const d = device(id);
+  const kind = SHAPES[d?.family ?? ""] ?? CATEGORIES[d?.category ?? ""] ?? "point";
+  return kind === "strip" && (d?.length ?? null) === null ? "point" : kind;
+}
+
+export function label(id: string): string {
+  const d = device(id);
+  return d?.name ?? d?.sku ?? id;
+}
+
+export function hue(id: string): number {
+  let h = 0;
+  for (const c of id) h = (h * 31 + (c.codePointAt(0) ?? 0)) % 360;
+  return h;
+}
+
+/** Clears the history and turns the view back to its first angle. */
+export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Placed): void {
+  const ids = new Set(devices.map((d) => d.id));
+  Object.assign(state, {
+    room: stage.room,
+    size: [...stage.size],
+    objects: structuredClone(stage.objects),
+    devices,
+    selection: null,
+    tool: "select",
+    placing: null,
+    draft: null,
+    ghost: null,
+    view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+  });
+  state.lights = stage.lights.filter((l) => ids.has(l.device)).map((l) => fit(structuredClone(l)));
+  state.away = stage.lights.filter((l) => !ids.has(l.device));
+  past.length = 0;
+  future.length = 0;
+}
+
+export function current(): Stage {
+  return { room: state.room, size: state.size, objects: state.objects, lights: [...state.lights, ...state.away] };
+}
+
+export function close(): void {
+  for (const list of Object.values(listeners)) list.length = 0;
+}

@@ -1,18 +1,13 @@
 //! `presets.json` and `/api/presets`. Each route changes one preset in the list
 //! that the server holds, so a client with an old list loses no preset.
 
-use std::sync::Arc;
-
 use axum::Json;
-use axum::extract::{Path as AxumPath, State};
-use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::store::{Checked, JsonStore, NAME_MAX, last_id};
+use crate::store::{Checked, Entry, JsonStore, Listed, read_list, version};
 use crate::studio::Hex;
-use crate::{events, refuse, storage};
 
 pub(crate) const VERSION: &str = "0.1.0";
 const PRESETS: usize = 256;
@@ -58,53 +53,55 @@ pub(crate) struct Preset {
 
 impl Checked for Presets {
     fn checked(self) -> Result<Self, String> {
-        if self.version != VERSION {
-            return Err(format!(
-                "the presets have the version {}, which this server does not read: update govee-server",
-                self.version
-            ));
-        }
-        if self.presets.iter().any(|preset| preset.id.is_empty()) {
-            return Err("the presets are not valid: a preset has no id".to_owned());
-        }
+        version(&self.version, VERSION, "presets")?;
         Ok(Self {
-            presets: valid(self.presets)?,
+            presets: read_list(self.presets)?,
             ..Self::default()
         })
     }
 }
 
-fn valid(presets: Vec<Preset>) -> Result<Vec<Preset>, String> {
-    if presets.len() > PRESETS {
-        return Err(format!("there are more than {PRESETS} presets"));
+impl Listed for Presets {
+    type Entry = Preset;
+    const AREA: &'static str = "presets";
+
+    fn entries(&mut self) -> &mut Vec<Preset> {
+        &mut self.presets
     }
-    let mut next = last_id(presets.iter().map(|preset| preset.id.as_str()), "preset-");
-    let mut out: Vec<Preset> = Vec::with_capacity(presets.len());
-    for mut preset in presets {
-        let name = preset.name.trim().to_owned();
-        if name.is_empty() || name.chars().count() > NAME_MAX || name.chars().any(char::is_control)
-        {
-            return Err(format!("a preset name has 1 to {NAME_MAX} characters"));
-        }
-        look(&preset, &name)?;
-        let sku = &preset.sku;
+
+    fn answer(&self) -> Response {
+        Json(json!({ "presets": self.presets })).into_response()
+    }
+}
+
+impl Entry for Preset {
+    const PREFIX: &'static str = "preset-";
+    const MAX: usize = PRESETS;
+    const NOUN: &'static str = "preset";
+    const ONE: &'static str = "preset";
+    const PLURAL: &'static str = "presets";
+
+    fn id(&self) -> &str {
+        &self.id
+    }
+
+    fn id_mut(&mut self) -> &mut String {
+        &mut self.id
+    }
+
+    fn name_mut(&mut self) -> &mut String {
+        &mut self.name
+    }
+
+    fn check(&mut self, name: &str) -> Result<(), String> {
+        look(self, name)?;
+        let sku = &self.sku;
         let plain = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'_';
         if !(1..=SKU_MAX).contains(&sku.len()) || !sku.bytes().all(plain) {
             return Err(format!("`{sku}` is not a model"));
         }
-        let mut id = preset.id.trim().to_owned();
-        if id.is_empty() {
-            next += 1;
-            id = format!("preset-{next}");
-        }
-        if out.iter().any(|kept| kept.id == id) {
-            return Err(format!("two presets have the id `{id}`"));
-        }
-        preset.id = id;
-        preset.name = name;
-        out.push(preset);
+        Ok(())
     }
-    Ok(out)
 }
 
 fn look(preset: &Preset, name: &str) -> Result<(), String> {
@@ -135,102 +132,6 @@ fn look(preset: &Preset, name: &str) -> Result<(), String> {
 }
 
 pub(crate) type Store = JsonStore<Presets>;
-
-#[derive(Debug)]
-struct Refusal(StatusCode, String);
-
-impl From<std::io::Error> for Refusal {
-    fn from(error: std::io::Error) -> Self {
-        Self(StatusCode::INTERNAL_SERVER_ERROR, error.to_string())
-    }
-}
-
-fn missing(id: &str) -> Refusal {
-    Refusal(StatusCode::NOT_FOUND, format!("there is no preset `{id}`"))
-}
-
-fn place(list: &[Preset], id: &str) -> Result<usize, Refusal> {
-    list.iter()
-        .position(|preset| preset.id == id)
-        .ok_or_else(|| missing(id))
-}
-
-impl Store {
-    fn edit(
-        &self,
-        edit: impl FnOnce(&mut Vec<Preset>) -> Result<(), Refusal>,
-    ) -> Result<Option<Arc<Presets>>, Refusal> {
-        self.try_update(|presets| {
-            edit(&mut presets.presets)?;
-            let list = std::mem::take(&mut presets.presets);
-            presets.presets = valid(list).map_err(|e| Refusal(StatusCode::BAD_REQUEST, e))?;
-            Ok(())
-        })
-    }
-}
-
-fn answer(presets: &Presets) -> Response {
-    Json(json!({ "presets": presets.presets })).into_response()
-}
-
-pub(crate) async fn get(State(store): State<Arc<Store>>) -> Response {
-    answer(&store.get())
-}
-
-async fn change(
-    store: Arc<Store>,
-    edit: impl FnOnce(&mut Vec<Preset>) -> Result<(), Refusal> + Send + 'static,
-) -> Response {
-    let shared = Arc::clone(&store);
-    let edited = storage::blocking(move || Ok(shared.edit(edit))).await;
-    match edited {
-        Ok(Ok(Some(presets))) => events::changed(answer(&presets), vec!["presets"]),
-        Ok(Ok(None)) => answer(&store.get()),
-        Ok(Err(Refusal(status, error))) => refuse(status, &error),
-        Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
-    }
-}
-
-pub(crate) async fn add(
-    State(store): State<Arc<Store>>,
-    Json(mut preset): Json<Preset>,
-) -> Response {
-    preset.id = String::new();
-    change(store, move |list| {
-        list.push(preset);
-        Ok(())
-    })
-    .await
-}
-
-pub(crate) async fn replace(
-    State(store): State<Arc<Store>>,
-    AxumPath(id): AxumPath<String>,
-    Json(mut preset): Json<Preset>,
-) -> Response {
-    change(store, move |list| {
-        let slot = list
-            .iter_mut()
-            .find(|kept| kept.id == id)
-            .ok_or_else(|| missing(&id))?;
-        preset.id = id;
-        *slot = preset;
-        Ok(())
-    })
-    .await
-}
-
-pub(crate) async fn remove(
-    State(store): State<Arc<Store>>,
-    AxumPath(id): AxumPath<String>,
-) -> Response {
-    change(store, move |list| {
-        let at = place(list, &id)?;
-        list.remove(at);
-        Ok(())
-    })
-    .await
-}
 
 #[cfg(test)]
 mod tests;

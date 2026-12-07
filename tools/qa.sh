@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Runs every check .github/workflows/ci.yml runs that makes sense locally, in
-# the same order. Sign-off, commit convention and changelog entry are left out:
-# they walk the pull request's commit range, which only exists on the pull
-# request.
+# the same order. The changelog entry, the title and the sign-off are left out:
+# they read the pull request.
 #
 # Kept in step with ci.yml by hand: the workflow is the authority, this is the
 # local mirror of it. The reporter and the skip rule are in lib/qa.sh.
@@ -149,7 +148,7 @@ else
 fi
 
 if have cargo-deny; then
-  check "licenses and advisories" cargo deny check
+  check "licenses and advisories" cargo deny --workspace check
 else
   skip "licenses and advisories" "cargo install cargo-deny"
 fi
@@ -213,14 +212,17 @@ status=$?
 # artifacts as a run that passes, and a person who iterates on one failure
 # fills the disk.
 #
-# A single-check run ($1 given) and a package run (-p given) leave the
-# artifacts alone: each built a fraction of them, so the sweep would remove
-# what the other checks need.
+# A single-check run ($1 given) and a package run (-p given) skip this sweep:
+# each built a fraction of the artifacts.
 if [ -z "$only" ] && [ -z "$crate" ]; then
   echo
   "$root/tools/clean-target.sh"
   "$root/tools/clean-target.sh" --root "$root/packages/python"
   "$root/tools/clean-target.sh" --root "$root/packages/node"
 fi
+
+# The cap covers the builds out of qa.sh (cargo run, cargo test, npm run dev), which never sweep.
+echo
+"$root/tools/clean-target.sh" --all --maxsize "${QA_TARGET_MAX:-10G}"
 
 exit "$status"

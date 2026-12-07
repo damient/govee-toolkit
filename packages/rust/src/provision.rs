@@ -10,6 +10,7 @@ use std::time::Duration;
 use crate::codec::{ArgRole, ArgValue, Args, Device, Encoded, Mode, Role};
 use crate::device::DeviceHandle;
 use crate::error::{Error, Result};
+use crate::transport::Reply;
 
 /// How long the Wi-Fi module takes to come up. `docs/protocol/ble.md` 4.
 const WAKE_DELAY: Duration = Duration::from_secs(3);
@@ -83,21 +84,11 @@ impl DeviceHandle<'_> {
     /// role, [`Error::ModeNotImplemented`] if this build carries no `ble`
     /// transport, [`Error::Codec`] if an argument is outside what the file
     /// declares, [`Error::ProvisionRefused`] if the device refuses the
-    /// transfer, and [`Error::Transport`] if a write fails or the
-    /// acknowledgement does not arrive.
+    /// transfer, and [`Error::Transport`] if a write of the wake or of the
+    /// transfer fails or the acknowledgement does not arrive. A failed
+    /// release is no error.
     pub async fn provision_wifi(&self, credentials: &WifiCredentials) -> Result<Provisioned> {
-        let modes = self.modes();
-        let pinned_elsewhere = self.pinned().is_some_and(|mode| mode != MODE);
-        if pinned_elsewhere || !modes.contains(&MODE) {
-            return Err(Error::NoModeAvailable {
-                id: self.id().clone(),
-                modes: self
-                    .pinned()
-                    .map_or_else(|| modes.to_vec(), |mode| vec![mode]),
-            });
-        }
-        let sku = self.govee.sku(self.id())?;
-        let device = self.govee.catalog().device(&sku)?;
+        let (sku, device) = self.over_ble()?;
 
         let api_url = self.read_api_url(&sku, device).await?;
         let (command, args) = credentials.encode(&sku, device, api_url.as_deref())?;
@@ -109,7 +100,11 @@ impl DeviceHandle<'_> {
         // stay awake.
         let release = self.set_wifi_link(&sku, device, 0).await;
         let outcome = transfer?;
-        release?;
+        // A device that joins drops the link by itself, so a release that
+        // finds no link says nothing about the transfer.
+        if let Err(error) = release {
+            tracing::debug!(id = %self.id(), %error, "the Wi-Fi module release failed");
+        }
         Ok(outcome)
     }
 
@@ -143,12 +138,7 @@ impl DeviceHandle<'_> {
             return Ok(None);
         };
         let field = crate::verbs::arg_for(sku, device, MODE, command, ArgRole::ApiType)?.to_owned();
-        let request = self.govee.encode(sku, MODE, command, &Args::new())?;
-        let reply = self
-            .govee
-            .transport(self.id(), MODE)?
-            .read(self.id(), &request)
-            .await?;
+        let reply = self.read_role(sku, command).await?;
         let Some(ArgValue::Int(api_type)) = reply.fields.get(&field) else {
             return Ok(None);
         };
@@ -162,7 +152,17 @@ impl DeviceHandle<'_> {
         self.send_role(sku, command, &args).await
     }
 
-    async fn send_role(&self, sku: &str, command: &str, args: &Args) -> Result<()> {
+    /// Send a `ble` entry that takes no argument and wait for its answer.
+    pub(crate) async fn read_role(&self, sku: &str, command: &str) -> Result<Reply> {
+        let request = self.govee.encode(sku, MODE, command, &Args::new())?;
+        Ok(self
+            .govee
+            .transport(self.id(), MODE)?
+            .read(self.id(), &request)
+            .await?)
+    }
+
+    pub(crate) async fn send_role(&self, sku: &str, command: &str, args: &Args) -> Result<()> {
         let encoded = self.govee.encode(sku, MODE, command, args)?;
         self.govee
             .transport(self.id(), MODE)?
@@ -221,7 +221,7 @@ fn captured_status(sku: &str, command: &str, encoded: &Encoded) -> Result<String
         .ok_or_else(|| no_role_arg(sku, command, ArgRole::AckStatus))
 }
 
-fn no_role_arg(sku: &str, command: &str, arg_role: ArgRole) -> Error {
+pub(crate) fn no_role_arg(sku: &str, command: &str, arg_role: ArgRole) -> Error {
     Error::NoRoleArg {
         sku: sku.to_owned(),
         mode: MODE,
@@ -230,7 +230,7 @@ fn no_role_arg(sku: &str, command: &str, arg_role: ArgRole) -> Error {
     }
 }
 
-fn command_named<'a>(sku: &str, device: &'a Device, role: Role) -> Result<&'a str> {
+pub(crate) fn command_named<'a>(sku: &str, device: &'a Device, role: Role) -> Result<&'a str> {
     device
         .command_for(MODE, role)
         .ok_or_else(|| Error::NoRoleCommand {

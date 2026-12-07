@@ -1,0 +1,121 @@
+.library-body { display: flex; flex-direction: column; }
+.library-body > .notice { align-self: center; margin-top: 8vh; }
+.library-heading { margin: 28px 0 10px; font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.library-heading:first-child { margin-top: 0; }
+.library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.library-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.library-art { display: grid; place-items: center; height: 64px; color: var(--muted); }
+.library-art > * { grid-area: 1 / 1; transition: opacity .15s, transform .15s; }
+.library-art svg { width: 44px; height: 44px; }
+.library-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.library-name, .library-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-name { font-weight: 600; }
+.library-meta { font: 500 12px/1.3 var(--mono); color: var(--muted); }
+/* At the foot of the card, in the place of the element at the right of the name, which hover hides. */
+.library-menu { position: absolute; right: 6px; bottom: 6px; opacity: 0; transition: opacity .15s; }
+.library-menu .menu-button, .library-menu .menu-button:is(:hover, [aria-expanded="true"]) { background: none; color: var(--text); }
+/* The dots are strokes of 0 length: a wider stroke makes them larger. */
+.library-menu .menu-button svg { stroke-width: 4; }
+.library-card:not(:has(.library-end)) .library-text { padding-right: 20px; }
+.library-card:is(:hover, :focus-within) > .library-menu, .library-menu:has([aria-expanded="true"]) { opacity: 1; }
+/* The open menu paints over the cards after this one. */
+.library-card:has(.menu-button[aria-expanded="true"]) { z-index: 5; }
+.library-card:is(:hover, :focus-within, :has([aria-expanded="true"])) .library-end { visibility: hidden; }
+
+/* A touch screen has no hover: a long press opens the menu, and the button stays hidden. */
+@media (hover: none) {
+  .library-card { -webkit-touch-callout: none; user-select: none; }
+  .library-card:focus-within > .library-menu { opacity: 0; }
+  .library-card:focus-within .library-end { visibility: visible; }
+  .library-card > .library-menu:has([aria-expanded="true"]) { opacity: 1; }
+  .library-card:has([aria-expanded="true"]) .library-end { visibility: hidden; }
+}
+.library-star {
+  position: absolute; top: 12px; left: 12px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px;
+  padding: 0; border: 0; border-radius: 8px; background: none; color: #fff; cursor: pointer; opacity: .75;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%)); transition: opacity .15s, transform .15s;
+}
+.library-star svg { width: 22px; height: 22px; }
+.library-star.on { opacity: 1; }
+.library-star.on svg { fill: currentColor; }
+.library-card:is(:hover, :focus-within) > .library-star { opacity: 1; }
+.library-star:hover { transform: scale(1.12); }
+.library-star:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+.library-star:disabled { cursor: progress; }
+
+
+
+.library-card:has(> :is(.library-play, .library-link)) { padding: 0; transition: background-color .15s, border-color .15s; }
+.library-play, .library-link {
+  display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border: 0; border-radius: inherit;
+  background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+}
+.library-play .library-art > svg:last-child { opacity: 0; transform: scale(.6); color: var(--ember); fill: currentColor; }
+.library-play:is(:hover, :focus-visible) .library-art > :first-child { opacity: 0; transform: scale(.6); }
+.library-play:is(:hover, :focus-visible) .library-art > svg:last-child { opacity: 1; transform: none; }
+.library-play:focus-visible, .library-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.library-play:disabled { cursor: progress; }
+.library-none { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; font: 500 12px/1.5 var(--mono); color: var(--muted); }
+
+.library-more { padding: 0; border-style: dashed; background: none; }
+.library-more-button {
+  display: flex; flex: 1; flex-direction: column; gap: 10px; align-items: center; justify-content: center; padding: 12px;
+  border: 0; border-radius: inherit; background: none; color: var(--text); font: inherit; text-align: center; cursor: pointer;
+}
+.library-more-button:hover .library-art { color: var(--ember); }
+.library-more-button:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .library-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .library-art svg { width: 36px; height: 36px; }
+}
+
+.library-art .library-snap {
+  position: absolute; inset: -20%; z-index: -1; width: auto; height: auto; border-radius: 0; box-shadow: none;
+  filter: blur(12px) saturate(1.2);
+}
+.library-snap.cells { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: 1fr; }
+
+/* After the rules of a card that plays. */
+.library-art > .scene-art { place-self: stretch; width: auto; height: auto; }
+.library-play:is(:hover, :focus-visible) .library-art > .scene-art { opacity: 1; transform: none; }
+.library-card :is(.library-play, .library-link):is(:hover, :focus-visible) .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
+.library-card :is(.library-play, .library-link) .library-art > .scene-art ~ svg { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+/* The scene that a client played last, the track that plays alone, the Stage scene that the player holds. */
+.library-card.active { border-color: var(--ember); }
+.library-meta:empty { display: none; }
+/* The active scene with its track: Pause shows while the track waits, and on hover while it plays. */
+.library-art > .library-pause { opacity: 0; transform: scale(.6); color: #fff; fill: currentColor; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+.library-card.paused .library-art > .library-pause { opacity: 1; transform: none; }
+.library-card.paused .library-play:is(:hover, :focus-visible) .library-art > .library-pause { opacity: 0; transform: scale(.6); }
+.library-card.playing .library-play:is(:hover, :focus-visible) .library-art > svg:last-child { opacity: 0; transform: scale(.6); }
+.library-card.playing .library-play:is(:hover, :focus-visible) .library-art > .library-pause { opacity: 1; transform: none; }
+.library-title { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.library-end { flex: none; margin-left: auto; color: var(--muted); }
+svg.library-end, .library-marks svg { width: 14px; height: 14px; }
+.library-marks { display: flex; gap: 4px; }
+.library-sku { font: 500 12px/1.3 var(--mono); }
+.library-art > .library-glyph { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+.library-play:is(:hover, :focus-visible) .library-art > .library-glyph, .library-card.paused .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
+/* The heading that a single segment hides keeps its height, so the cards stay in place. */
+.library-heading.spacer { visibility: hidden; }
+
+.library-card:has(.library-art > .scene-art) { color: #fff; }
+.library-card .library-art > .scene-art {
+  position: absolute; inset: 0; z-index: 0; border-radius: 13px; box-shadow: none; pointer-events: none;
+}
+.library-card:has(.library-art > .scene-art) :is(.library-art > svg, .library-text) { position: relative; z-index: 1; }
+.library-card:has(.library-art > .scene-art) .library-menu { z-index: 1; }
+.library-card:has(.library-art > .scene-art) :is(.library-play, .library-link) { color: #fff; }
+.library-card:has(.library-art > .scene-art) .library-text { text-shadow: 0 1px 3px rgb(0 0 0 / 50%); }
+.library-card:has(.library-art > .scene-art) :is(.library-meta, .library-end) { color: #fff; opacity: .8; }
+.library-card:has(.library-art > .scene-art) .library-menu .menu-button { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
+.library-card:has(.library-art > .scene-art) .library-play .library-art > svg:last-child { color: #fff; }
+.library-card .scene-art.off { background: linear-gradient(135deg, #2a2f3a, #0a0d14); }
+.library-card .library-art > .scene-art::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 45%), transparent 55%);
+}
+.library-card .library-art .library-snap { filter: blur(28px) saturate(1.2); }

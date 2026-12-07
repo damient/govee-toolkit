@@ -156,8 +156,7 @@ export function usage(device: Device, reference: Reference, t: T): string {
     return entry ? block(item, entry, device, t) : "";
   }).filter(Boolean);
   if (blocks.length === 0) return "";
-  return `<h2 id="send">${escapeHtml(t("model.send"))}</h2>
-      <div class="usage">
+  return `<div class="usage">
           ${blocks.join("\n          ")}
       </div>`;
 }

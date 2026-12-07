@@ -3,10 +3,11 @@ import { type Wheel, wheel } from "./wheel.ts";
 import { t } from "../../../core/i18n.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
 import type { Status } from "../../../core/control.ts";
+import type { Shown } from "../../../core/shown.ts";
 import { CLOSE, STAR, icon } from "../../../components/icon/icon.ts";
 
 export const WHITE = "#ffffff";
-const BASE = ["#ff0000", "#ff7a00", "#ffd400", "#00ff14", "#0050ff", "#8a2bff", "#ff2bd6", WHITE];
+export const BASE = ["#ff0000", "#ff7a00", "#ffd400", "#00ff14", "#0050ff", "#8a2bff", "#ff2bd6", WHITE];
 /** Black leaves a LED unlit. */
 export const DRAW_BASE = [...BASE, "#000000"];
 
@@ -22,12 +23,9 @@ export function startColor(state: Status): string {
   return hex === "#000000" ? WHITE : hex;
 }
 
-/** The white of a light that has a white temperature: the slider shows while it is picked. */
 export interface White {
   row: HTMLElement;
-  /** The light is in white mode when the panel opens. */
   on: boolean;
-  /** A pick of the white swatch. */
   pick(): void;
   kelvin(): number;
   /** Sends nothing. */
@@ -108,8 +106,11 @@ export class ColorPart {
   private readonly failed: (failure: unknown) => void;
   private readonly white: White | null;
   private readonly base: readonly string[];
+  /** `false` while the light shows a scene: no swatch is pressed. A pick sets it back. */
+  private marked: boolean;
   /** The first swatch when it shows a color that no other swatch has. A drag of the wheel recolors it. */
   private extra: HTMLElement | null = null;
+  private lead: HTMLElement | null = null;
 
   /** `failed` shows a failed save of the favorites. `titled` `false` leaves the title to a tab. */
   constructor(
@@ -119,7 +120,9 @@ export class ColorPart {
     white: White | null,
     titled = true,
     base: readonly string[] = BASE,
+    marked = true,
   ) {
+    this.marked = marked;
     this.white = white;
     this.base = base;
     this.current = white?.on === true ? WHITE : start;
@@ -131,6 +134,7 @@ export class ColorPart {
     this.favorites.className = "panel-swatches";
     this.circle = wheel((hex) => {
       this.current = hex;
+      this.marked = true;
       this.mark();
       if (white) white.row.hidden = true;
       pick(hex);
@@ -165,13 +169,31 @@ export class ColorPart {
   /** Sends nothing. */
   show(hex: string): void {
     this.current = hex;
+    this.marked = true;
     this.circle.set(hex);
     this.mark();
     if (this.white) this.white.row.hidden = hex !== WHITE;
   }
 
+  prepend(button: HTMLElement): void {
+    this.lead = button;
+    this.draw();
+  }
+
+  clear(): void {
+    this.marked = false;
+    this.mark();
+  }
+
+  /** Sends nothing, and leaves the wheel where it is: a late answer must not move a drag. */
+  follow(shown: Shown | null): void {
+    this.marked = shown?.kind === "color" || shown?.kind === "white";
+    this.mark();
+  }
+
   private readonly choose = (hex: string): void => {
     this.current = hex;
+    this.marked = true;
     this.circle.set(hex);
     this.mark();
     const white = this.white;
@@ -207,7 +229,8 @@ export class ColorPart {
     const favorites = prefs().favorites;
     const extra = !this.base.includes(this.current) && !favorites.includes(this.current);
     this.extra = extra ? swatch(this.current, this.choose) : null;
-    this.swatches.replaceChildren(...this.base.map((hex) => swatch(hex, this.choose)), this.custom);
+    const lead = this.lead ? [this.lead] : [];
+    this.swatches.replaceChildren(...lead, ...this.base.map((hex) => swatch(hex, this.choose)), this.custom);
     const added = favorites.map((hex) => favorite(hex, this.choose, this.remove));
     this.favorites.replaceChildren(...(this.extra ? [this.extra] : []), ...added);
     this.favorites.hidden = this.favorites.childElementCount === 0;
@@ -224,7 +247,7 @@ export class ColorPart {
       recolor(this.extra, this.current);
     }
     for (const button of listed) {
-      button.setAttribute("aria-pressed", String(button.dataset["color"] === this.current));
+      button.setAttribute("aria-pressed", String(this.marked && button.dataset["color"] === this.current));
     }
     const known = prefs().favorites.includes(this.current) || this.base.includes(this.current);
     this.keep.disabled = prefs().favorites.length >= FAVORITES;

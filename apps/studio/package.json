@@ -1,6 +1,6 @@
 {
   "name": "govee-toolkit-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Govee Toolkit Studio: take full control of your Govee lights from a browser or from the desktop app.",
   "type": "module",
@@ -27,10 +27,10 @@
   "devDependencies": {
     "@types/node": "26.6.11",
     "esbuild": "0.28.2",
-    "html-validate": "11.23.0",
-    "oxlint": "1.95.0",
+    "html-validate": "11.27.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
-    "stylelint": "18.1.0",
+    "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",
     "typescript": "7.0.2",
     "uqr": "0.1.3"

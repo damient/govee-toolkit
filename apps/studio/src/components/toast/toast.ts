@@ -23,7 +23,8 @@ function host(): HTMLElement {
 
 function lift(): void {
   if (region.childElementCount === 0) return;
-  const box = document.querySelector(".rail")?.getBoundingClientRect();
+  // The player bar sits above the tab bar of a phone, and at the foot of the view elsewhere.
+  const box = (document.querySelector(".player:not([hidden])") ?? document.querySelector(".rail"))?.getBoundingClientRect();
   const below = box !== undefined && box.top > innerHeight / 2 ? innerHeight - box.top : 0;
   region.style.setProperty("--below", `${below}px`);
 }

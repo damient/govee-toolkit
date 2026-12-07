@@ -1,7 +1,7 @@
 [package]
 name = "govee-toolkit-desktop"
 description = "Govee Toolkit Studio on Windows and macOS: take full control of your Govee lights from a desktop app."
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT"
@@ -30,6 +30,57 @@ pedantic = { level = "warn", priority = -1 }
 unwrap_used = "warn"
 expect_used = "warn"
 panic = "warn"
+
+[profile.dev]
+# The line tables keep a backtrace readable at a fraction of the disk of full DWARF.
+debug = "line-tables-only"
+
+# The profiles of packages/rust do not apply here: keep this list the same.
+# Unoptimized, the player decodes a track of 9 min in about 28 s.
+[profile.dev.package.symphonia]
+opt-level = 3
+
+[profile.dev.package.symphonia-bundle-flac]
+opt-level = 3
+
+[profile.dev.package.symphonia-bundle-mp3]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-aac]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-pcm]
+opt-level = 3
+
+[profile.dev.package.symphonia-codec-vorbis]
+opt-level = 3
+
+[profile.dev.package.symphonia-core]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-isomp4]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-ogg]
+opt-level = 3
+
+[profile.dev.package.symphonia-format-riff]
+opt-level = 3
+
+[profile.dev.package.symphonia-metadata]
+opt-level = 3
+
+[profile.dev.package.symphonia-utils-xiph]
+opt-level = 3
+
+[profile.dev.package.rodio]
+opt-level = 3
+
+[profile.dev.package.mlua]
+opt-level = 3
+
+[profile.dev.package.mlua-sys]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

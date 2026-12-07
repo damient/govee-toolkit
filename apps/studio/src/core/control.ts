@@ -1,5 +1,6 @@
 import { CLIENT, Failure, request, send } from "./http.ts";
 import { devicePath, listOf } from "./api.ts";
+import { type MusicChange, type MusicFeatures, musicFeatures } from "./music.ts";
 
 /** What the mode that answered can take, beside power and brightness. */
 export interface Features {
@@ -11,6 +12,10 @@ export interface Features {
   /** `Change.gradient` works. */
   gradient: boolean;
   draw: Draw | null;
+  /** `GET /api/devices/{id}/scenes` can list scenes that `Change.scene` plays. */
+  scene: boolean;
+  /** The effects that `Change.music` plays, or `null` without them. */
+  music: MusicFeatures | null;
 }
 
 export interface Draw {
@@ -30,7 +35,7 @@ function draw(value: unknown): Draw | null {
 }
 
 /** A device that `POST /api/apply` can only switch and dim. */
-export const NONE: Features = { color: false, colorTemp: null, segments: null, gradient: false, draw: null };
+export const NONE: Features = { color: false, colorTemp: null, segments: null, gradient: false, draw: null, scene: false, music: null };
 
 function features(value: unknown): Features {
   if (typeof value !== "object" || value === null) return NONE;
@@ -41,6 +46,8 @@ function features(value: unknown): Features {
     segments: segments !== null && segments > 0 ? segments : null,
     gradient: "gradient" in value && value.gradient === true,
     draw: "draw" in value ? draw(value.draw) : null,
+    scene: "scene" in value && value.scene === true,
+    music: "music" in value ? musicFeatures(value.music) : null,
   };
 }
 
@@ -58,6 +65,12 @@ export interface Status {
   features: Features;
   /** The last drawing that the server sent, one `#RRGGBB` per LED. */
   drawing: string[] | null;
+  /** The last `Change.scene` that the server sent. A drawing or a solid change sets it back to `null`. */
+  scene: string | null;
+  /** The `Change.hue` of `scene`: 0 for a scene sent with none, `null` with no `scene`. */
+  hue: number | null;
+  /** The code of the last `Change.music` that the server sent, as `scene`. */
+  music: number | null;
 }
 
 const field = <T>(body: object, key: string, check: (value: unknown) => value is T): T | null => {
@@ -80,13 +93,16 @@ export function readStatus(body: object): Status | null {
     range: field(body, "brightness_range", isPair),
     features: features(Reflect.get(body, "features")),
     drawing: field(body, "drawing", isStrings),
+    scene: field(body, "scene", isString),
+    hue: field(body, "hue", isNumber),
+    music: field(body, "music", isNumber),
   };
 }
 
-/** `GET /api/devices/{id}/status`. The first call can take the scan window. `share` sends the record to the other pages. */
-export async function status(id: string, share = false): Promise<Status | null> {
+/** The first call can take the scan window. `signal` cancels it: a light that does not answer holds a connection. */
+export async function status(id: string, share = false, signal?: AbortSignal): Promise<Status | null> {
   const headers: Record<string, string> = share ? { "X-Studio-Client": CLIENT, "X-Studio-Share": "1" } : {};
-  const body = await request(devicePath(id, "status"), { headers });
+  const body = await request(devicePath(id, "status"), signal === undefined ? { headers } : { headers, signal });
   if (typeof body !== "object" || body === null) throw new Failure("unreadable");
   return readStatus(body);
 }
@@ -94,7 +110,6 @@ export async function status(id: string, share = false): Promise<Status | null> 
 export interface Outcome {
   id: string;
   ok: boolean;
-  /** The message of the failure, when `ok` is `false`. */
   error: string | null;
 }
 
@@ -109,7 +124,6 @@ function asOutcome(value: unknown): Outcome {
   return { id: value.id, ok, error: ok ? null : (message ?? "?") };
 }
 
-/** What `apply` changes. A key that is missing stays as it is. */
 export interface Change {
   power?: boolean;
   /** In `Status.range`. A level out of it is refused. */
@@ -124,6 +138,11 @@ export interface Change {
   gradient?: boolean;
   /** The device keeps the drawing after the request. */
   draw?: string[];
+  /** The code of a scene of `GET /api/devices/{id}/scenes`, as a string. */
+  scene?: string;
+  hue?: number;
+  /** An effect of `Features.music`, which the light plays from its own microphone. */
+  music?: MusicChange;
 }
 
 /** `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others. */
@@ -133,7 +152,6 @@ export async function apply(ids: string[], change: Change): Promise<Outcome[]> {
   return listOf(await send("/api/apply", "POST", body)).map((item) => asOutcome(item));
 }
 
-/** `apply` for one light. Throws `light` with the message of the light when it fails. */
 export async function applyOne(id: string, change: Change): Promise<void> {
   const [answer] = await apply([id], change);
   if (answer?.ok !== true) throw new Failure("light", answer?.error ?? "");

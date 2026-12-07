@@ -1,0 +1,83 @@
+//! A `lan` status read against a simulated device that loses replies. On the
+//! loopback with ephemeral ports: no hardware, no multicast and no privileges.
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+
+use std::time::Duration;
+
+use govee_toolkit::codec::{Args, Catalog, Encoded, Mode};
+use govee_toolkit::lan::{Options, State, Transport};
+use govee_toolkit_sim::{Faults, Simulator};
+
+mod common;
+
+use common::{SKU, id};
+
+async fn start() -> (Transport, Simulator) {
+    let simulator = common::simulator(SKU).await;
+    let transport = Transport::start(Options {
+        endpoints: common::endpoints(&simulator),
+        refresh_interval: None,
+        scan_window: Duration::from_millis(200),
+        status_timeout: Duration::from_millis(150),
+        ..Options::default()
+    })
+    .await
+    .expect("the socket binds");
+    transport
+        .scan(Duration::from_millis(300))
+        .await
+        .expect("the scan goes out");
+    (transport, simulator)
+}
+
+fn status_request() -> Encoded {
+    let catalog = Catalog::embedded().expect("embedded catalog");
+    let device = catalog.device(SKU).expect("the SKU is in the catalog");
+    govee_toolkit::codec::encode(device, Mode::Lan, "status", &Args::new())
+        .expect("the command encodes")
+}
+
+fn status_requests(simulator: &Simulator) -> usize {
+    simulator
+        .received()
+        .iter()
+        .filter(|received| received.cmd != "scan" && received.is_status_request())
+        .count()
+}
+
+#[tokio::test]
+async fn a_status_request_that_goes_unanswered_is_sent_again() {
+    let (transport, simulator) = start().await;
+    // The scan reply is the first answer: the second, to the first status
+    // request, is the one that drops.
+    simulator.set_faults(Faults {
+        drop_one_in: Some(2),
+        ..Faults::default()
+    });
+
+    transport
+        .status(&id(), &status_request())
+        .await
+        .expect("the second request is answered");
+
+    assert_eq!(status_requests(&simulator), 2);
+    let health = transport.health(&id()).expect("the device is known");
+    assert_eq!(health.state, State::Ok);
+}
+
+#[tokio::test]
+async fn a_silent_device_gets_two_requests_and_one_failure() {
+    let (transport, simulator) = start().await;
+    simulator.set_silent(true);
+
+    let error = transport
+        .status(&id(), &status_request())
+        .await
+        .expect_err("a silent device answers nothing");
+
+    assert_eq!(error.code(), "unreachable");
+    assert_eq!(status_requests(&simulator), 2);
+    let health = transport.health(&id()).expect("the device is known");
+    assert_eq!(health.failures, 1);
+}

@@ -26,6 +26,9 @@ pub struct ListedModel {
     pub sku: String,
     /// The model name that the source gives.
     pub name: String,
+    /// The product category that the source gives, for example `LED Bulbs`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -33,8 +36,29 @@ struct ListingFile {
     schema_version: u32,
     listing: String,
     source: String,
-    models: Vec<ListedModel>,
+    models: Vec<ModelRow>,
     device: serde_norway::Mapping,
+}
+
+/// A [`ListedModel`] as the file states it. A listing file refuses an unknown
+/// field, and the public type accepts one, as the 1.x promise requires.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ModelRow {
+    sku: String,
+    name: String,
+    #[serde(default)]
+    category: Option<String>,
+}
+
+impl From<ModelRow> for ListedModel {
+    fn from(row: ModelRow) -> Self {
+        Self {
+            sku: row.sku,
+            name: row.name,
+            category: row.category,
+        }
+    }
 }
 
 impl Catalog {
@@ -52,6 +76,18 @@ impl Catalog {
     #[must_use]
     pub fn listings(&self) -> &[Listing] {
         &self.0.listings
+    }
+
+    /// The category that the source of a listing gives the model, such as
+    /// `Ceiling Light`. `None` for a model that no listing names.
+    #[must_use]
+    pub fn category(&self, sku: &str) -> Option<&str> {
+        self.0
+            .listings
+            .iter()
+            .flat_map(|listing| &listing.models)
+            .find(|model| model.sku.eq_ignore_ascii_case(sku))
+            .and_then(|model| model.category.as_deref())
     }
 }
 
@@ -83,13 +119,14 @@ impl Inner {
                 device.sku.clone_from(&model.sku);
                 device.name.clone_from(&model.name);
                 device.listing = Some(parsed.listing.clone());
+                device.category.clone_from(&model.category);
                 device
             })
             .collect();
         let listing = Listing {
             listing: parsed.listing,
             source: parsed.source,
-            models: parsed.models,
+            models: parsed.models.into_iter().map(ListedModel::from).collect(),
             device: template,
         };
         Ok((listing, devices))
@@ -108,14 +145,14 @@ pub(super) fn parse_family(file: &str, yaml: &str) -> Result<Family> {
     Ok(family)
 }
 
-fn device_file(file: &str, source: serde_norway::Error) -> Error {
+pub(super) fn device_file(file: &str, source: serde_norway::Error) -> Error {
     Error::DeviceFile {
         file: file.to_owned(),
         source: Box::new(source),
     }
 }
 
-fn check_version(file: &str, found: u32) -> Result<()> {
+pub(super) fn check_version(file: &str, found: u32) -> Result<()> {
     if found == SCHEMA_VERSION {
         return Ok(());
     }

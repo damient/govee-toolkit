@@ -16,6 +16,7 @@ use crate::share::Local;
 use crate::studio::StudioSettings;
 use crate::{events, refuse, refuse_io, storage};
 
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Reset {
@@ -25,6 +26,8 @@ pub(crate) struct Reset {
     devices: bool,
     #[serde(default)]
     presets: bool,
+    #[serde(default)]
+    wifi: bool,
 }
 
 /// Only a client on this machine can reset.
@@ -37,28 +40,35 @@ pub(crate) async fn reset(
         Ok(storage) => storage,
         Err((status, error)) => return refuse(status, error),
     };
-    if !body.prefs && !body.devices && !body.presets {
+    if !body.prefs && !body.devices && !body.presets && !body.wifi {
         return refuse(StatusCode::BAD_REQUEST, "choose what to reset");
     }
     let path = storage.config.clone();
     let rooms = Arc::clone(&backup.rooms);
+    let layouts = Arc::clone(&backup.stages);
     let store = Arc::clone(&backup.store);
+    let server = Arc::clone(&backup.server);
     let saved = Arc::clone(&backup.presets);
     let Reset {
         prefs,
         devices,
         presets,
+        wifi,
     } = body;
     let written = storage::blocking(move || {
         if devices {
             storage::edit_config(&path, &[DeviceEdit::RemoveAll])?;
             rooms.set(None, false)?;
+            layouts.set(None, false)?;
         }
         if prefs {
             store.update(|studio| studio.studio.settings = StudioSettings::default())?;
         }
         if presets {
             saved.set(None, false)?;
+        }
+        if wifi {
+            server.update(|server| server.settings.wifi = None)?;
         }
         Ok(())
     })
@@ -69,11 +79,18 @@ pub(crate) async fn reset(
     if devices {
         backup.sdk.reload().await;
     }
-    let answer = Json(json!({ "prefs": prefs, "devices": devices, "presets": presets }));
+    let answer = Json(json!({
+        "prefs": prefs,
+        "devices": devices,
+        "presets": presets,
+        "wifi": wifi,
+    }));
     let changed = [
         (devices, "devices"),
         (devices, "rooms"),
+        (devices, "stages"),
         (presets, "presets"),
+        (wifi, "wifi"),
     ];
     let changed = changed
         .into_iter()
