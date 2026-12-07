@@ -38,7 +38,6 @@
 .crumbs a:hover { color: var(--text); }
 
 .pagehead h1 { font-family: var(--mono); }
-.badge-icon { width: 14px; height: 14px; flex: none; margin-right: 7px; }
 
 /* The mode badge. One component wherever a mode is named: the icon and the
    tint carry the mode, and the word beside the name says what it reaches

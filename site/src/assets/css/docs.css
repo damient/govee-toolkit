@@ -110,8 +110,6 @@
 /* A heading names one thing and can close with a chip, which sits beside the
    name rather than at the end of the line. */
 .prose h2 { margin-top: 2em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-/* A heading that opens an article carries no space over it either. */
-.prose h2#what-the-hardware-does { margin-top: 0; }
 .prose h2 .anchor, .prose .anchor { text-decoration: none; }
 .version {
   flex: none; color: var(--muted);

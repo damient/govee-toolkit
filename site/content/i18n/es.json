@@ -1,5 +1,5 @@
 {
-  "$source": "1bf33aa981ec933fe9fdb9dd648ac51399b4ac36",
+  "$source": "f5b06852e74ba73865ec5df5ad813405ff45822e",
   "meta.title": "Govee Toolkit: toma el control total de tus luces Govee en local",
   "meta.title_page": "{title} | Govee Toolkit",
   "meta.description": "Toma el control total de tus luces Govee desde tu propio ordenador: cada segmento, en tiempo real, incluso desde una mesa de luces DMX. Desde la línea de comandos, Rust, Python o Node.js.",
@@ -339,9 +339,8 @@
   "model.not_available": "No disponible",
   "model.not_probed": "Aún sin sondear",
   "model.similar": "Dispositivos similares",
-  "model.send": "Lo que puedes enviar",
   "model.unverified": "Nadie ha verificado todavía este modelo. Eso es una respuesta distinta de <em>no funciona</em>: un modelo sin probar está sin probar. <a href=\"{{repo}}/issues\">Informa de lo que observas</a> y el archivo del dispositivo lo recoge.",
-  "model.verified_on": "Verificado{by} el {date}{firmware}.",
+  "model.verified_on": "Verificado el {date}{firmware}.",
   "model.on_firmware": " con el firmware {firmware}",
   "model.badge_lan": "Wi-Fi",
   "model.badge_ble": "Bluetooth",

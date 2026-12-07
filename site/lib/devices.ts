@@ -3,6 +3,7 @@
 import { MODES } from "./config.ts";
 import { escapeAttr, escapeHtml } from "./html.ts";
 import { icon, shapeIcon, sharesMark } from "./icons.ts";
+import { picture, webpByWidth } from "./images.ts";
 import type { T } from "./locales.ts";
 import type { Device, Mode, Support } from "./types.ts";
 
@@ -22,9 +23,6 @@ const REACHES = new Set<Support>(["full", "capped", "partial"]);
 export const reached = (d: Device): Mode[] => MODES.filter((m) => REACHES.has(support(d, m))
   || (support(d, m) === "unknown" && (d.modes?.[m]?.capabilities?.length ?? 0) > 0));
 
-export const CHECK = '<svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
-  + ' stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-  + '<path d="M4.5 12.6 9.4 17.5 19.5 7"/></svg>';
 export const pill = (value: Support, t: T): string =>
   `<span class="pill pill-${value}">${value === "unknown" ? "?" : escapeHtml(t.or(`pill.${value}`, value))}</span>`;
 
@@ -60,7 +58,5 @@ export function hasDmx(d: Device): boolean {
 export function thumb(d: Device): string {
   const image = d.image;
   if (image === undefined) return shapeIcon(d.shape ?? d.family);
-  const small = [...(image.webp ?? [])].toSorted((a, b) => a.width - b.width)[0];
-  const source = small === undefined ? "" : `<source type="image/webp" srcset="${escapeAttr(small.src)}">`;
-  return `<picture>${source}<img class="thumb" src="${escapeAttr(image.src)}" alt="" width="56" height="56" loading="lazy" decoding="async"></picture>`;
+  return picture(image, webpByWidth(image)[0]?.src, 'class="thumb" alt="" width="56" height="56" loading="lazy"');
 }

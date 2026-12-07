@@ -149,8 +149,7 @@ function pane(entry: Personality, at: number, t: T): string {
 export function dmx(device: Device, t: T): string {
   const entries = device.dmx?.personalities ?? [];
   if (entries.length === 0) return "";
-  return `<h2 id="dmx">DMX</h2>
-      <div class="dmx" data-dmx>
+  return `<div class="dmx" data-dmx>
         <div class="tabs tabs-dmx" role="tablist" aria-label="${escapeAttr(t("dmx.personality"))}">
           ${entries.map((entry, at) => tab(entry, at, t)).join("\n          ")}
         </div>

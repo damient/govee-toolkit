@@ -1,7 +1,6 @@
 /* The page of one model, at devices/<SKU>/. */
 
 .device { padding-block: 28px 64px; }
-.device .shell { max-width: 1180px; }
 .device h2 { margin: 0 0 20px; font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem); letter-spacing: -.022em; }
 .device-block { padding-block: 24px 64px; }
 

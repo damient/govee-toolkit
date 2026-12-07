@@ -5,8 +5,9 @@ import { type ListView, categoryOptions, isTested, members } from "./categories.
 import { capChips, hasDmx, pill, reachedCaps, order } from "./devices.ts";
 import { escapeAttr, escapeHtml, fill, filled } from "./html.ts";
 import { shapeIcon } from "./icons.ts";
+import { picture, webpByWidth } from "./images.ts";
 import { dmxMark } from "./mode-badge.ts";
-import { bare, size, sizeText, stem } from "./names.ts";
+import { bare, bySize, sizeText, stem } from "./names.ts";
 import type { T } from "./locales.ts";
 import type { Device } from "./types.ts";
 
@@ -21,10 +22,12 @@ export function products(devices: Device[]): Product[] {
   const groups = new Map<string, Device[]>();
   for (const d of devices) {
     const key = d.name ? bare(d.name) : `#${d.sku}`;
-    groups.set(key, [...(groups.get(key) ?? []), d]);
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, [d]);
+    else group.push(d);
   }
   return [...groups.values()].map((models) => {
-    const sorted = models.toSorted((a, b) => size(a.name) - size(b.name) || a.sku.localeCompare(b.sku));
+    const sorted = models.toSorted(bySize);
     const first = sorted[0];
     return { name: filled(first?.name) ? stem(first.name) : (first?.sku ?? ""), models: sorted };
   });
@@ -63,10 +66,8 @@ const loading = (at: number): string => {
 function photo(p: Product, at: number): string {
   const image = p.models.find((d) => d.image !== undefined)?.image;
   if (image === undefined) return `<span class="product-shape">${shapeIcon(p.models[0]?.shape ?? p.models[0]?.family)}</span>`;
-  const webp = [...(image.webp ?? [])].toSorted((a, b) => a.width - b.width).find((w) => w.width >= 400);
-  const source = webp === undefined ? "" : `<source type="image/webp" srcset="${escapeAttr(webp.src)}">`;
-  return `<picture>${source}<img src="${escapeAttr(image.src)}" alt="" width="${image.width}" height="${image.height}"`
-    + `${loading(at)} decoding="async"></picture>`;
+  const webp = webpByWidth(image).find((w) => w.width >= 400);
+  return picture(image, webp?.src, `alt="" width="${image.width}" height="${image.height}"${loading(at)}`);
 }
 
 // One badge per model, a single model included. A size that every model
@@ -95,7 +96,7 @@ function card(p: Product, at: number, t: T): string {
   return `          <li class="product" data-search="${escapeAttr(search)}">
             <div class="product-photo">${photo(p, at)}</div>
             <div class="product-body">
-              <p class="product-eyebrow">${escapeHtml(category ? t.category(category) : "")}${tested ? ` <span class="product-tested">${escapeHtml(t("cards.tested"))}</span>` : ""}</p>
+              <p class="product-eyebrow">${escapeHtml(category ? t.category(category) : "")}${tested ? ` <span class="pill pill-full product-tested">${escapeHtml(t("cards.tested"))}</span>` : ""}</p>
               <h2><a href="{{base}}devices/${escapeAttr(first.sku)}/">${escapeHtml(p.name)}</a></h2>
               ${variants(p)}
               <div class="product-caps">${caps.length > 0 ? capChips(caps, t) : pill("unknown", t)}${dmx}</div>

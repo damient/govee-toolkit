@@ -78,17 +78,20 @@ export function badgeIcon(name: string): string {
   return svg(BADGES.get(name), "mode-icon");
 }
 
-/** `{{card_icon.<name>}}` and `{{mode_icon.<mode>}}`, one per file of `src/icons/card/` and `src/icons/mode/`. */
+let cards: Record<string, string> | undefined;
+
+/** `{{card_icon.<name>}}` and `{{mode_icon.<mode>}}`, one per file of `src/icons/card/` and `src/icons/mode/`.
+ * Every model page reads it, so it is built once. Do not change the result. */
 export function cardIcons(): Record<string, string> {
-  const entries: [string, string][] = [
+  cards ??= Object.fromEntries([
     ...[...CARDS].map(([name, found]): [string, string] => [`card_icon.${name}`, svg(found, "card-icon")]),
     ...[...MODES].map(([name, found]): [string, string] => [`mode_icon.${name}`, svg(found, "card-icon")]),
-  ];
-  return Object.fromEntries(entries);
+  ]);
+  return cards;
 }
 
 /** The icon of one device family, or an empty string when no file draws it. */
-export function familyIcon(family: string | undefined): string {
+function familyIcon(family: string | undefined): string {
   return svg(family === undefined ? undefined : FAMILIES.get(family), "family-icon");
 }
 

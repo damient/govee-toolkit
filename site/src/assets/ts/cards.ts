@@ -1,12 +1,18 @@
 import { say } from "./strings.ts";
 import { toast } from "./toast.ts";
 
-// One `|`-separated entry per model, so the count names the models that match.
-function show(cards: HTMLElement[], needle: string): number {
+interface Card {
+  node: HTMLElement;
+  /** One entry per model, from the `|`-separated `data-search`. */
+  models: string[];
+}
+
+// The count names the models that match, not the cards.
+function show(cards: Card[], needle: string): number {
   let shown = 0;
-  for (const card of cards) {
-    const hits = (card.dataset.search ?? "").split("|").filter((m) => !needle || m.includes(needle)).length;
-    if (card.hidden === hits > 0) card.hidden = hits === 0;
+  for (const { node, models } of cards) {
+    const hits = needle ? models.filter((m) => m.includes(needle)).length : models.length;
+    if (node.hidden === hits > 0) node.hidden = hits === 0;
     shown += hits;
   }
   return shown;
@@ -15,7 +21,9 @@ function show(cards: HTMLElement[], needle: string): number {
 // The category select ships `hidden`: without this script it navigates nowhere.
 // Each category is a page of its own.
 export function cardsFilter(input: HTMLInputElement): void {
-  const cards = [...document.querySelectorAll<HTMLElement>("[data-cards] > li")];
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-cards] > li")].map(
+    (node): Card => ({ node, models: (node.dataset.search ?? "").split("|") }),
+  );
   const count = document.querySelector<HTMLElement>("[data-cards-count]");
   const category = document.querySelector<HTMLSelectElement>("[data-cards-category]");
   const total = Number(count?.dataset.total ?? 0);

@@ -4,6 +4,7 @@
 
 import { join } from "node:path";
 import { root } from "./config.ts";
+import { escapeAttr } from "./html.ts";
 import { isRecord, readJson } from "./json.ts";
 import type { Device, Image } from "./types.ts";
 
@@ -12,6 +13,21 @@ interface Entry extends Image {
 }
 
 const path = join(root, "content/images.json");
+
+/** The WebP files of the photo, from the narrowest to the widest. */
+export const webpByWidth = (image: Image): { src: string; width: number }[] =>
+  (image.webp ?? []).toSorted((a, b) => a.width - b.width);
+
+/**
+ * The photo as a `<picture>`: a WebP `<source>` where `srcset` is set, and the
+ * original in the `<img>`. `attrs` goes into the `<img>` tag as written, so
+ * the caller escapes it.
+ */
+export function picture(image: Image, srcset: string | undefined, attrs: string, sizes?: string): string {
+  const fit = sizes === undefined ? "" : ` sizes="${escapeAttr(sizes)}"`;
+  const source = srcset === undefined ? "" : `<source type="image/webp" srcset="${escapeAttr(srcset)}"${fit}>`;
+  return `<picture>${source}<img src="${escapeAttr(image.src)}" ${attrs} decoding="async"></picture>`;
+}
 
 const isSize = (value: unknown): value is number => Number.isInteger(value) && Number(value) > 0;
 const isUrl = (value: unknown): value is string => typeof value === "string" && value.startsWith("https://");

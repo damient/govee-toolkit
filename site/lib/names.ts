@@ -11,8 +11,18 @@ const PACK = /\s*\((\d+) Pack\)$/u;
 export const stem = (name: string): string =>
   name.replace(LENGTH, "").replace(CENTIMETERS, "").replace(LEDS, "").replace(PACK, "").trim();
 
-/** The key that groups the models of one name. */
-export const bare = (name: string): string => stem(name).toLowerCase();
+const keys = new Map<string, string>();
+
+/** The key that groups the models of one name. Each model page compares its
+ * name with every other one, so the key is computed once per name. */
+export function bare(name: string): string {
+  let key = keys.get(name);
+  if (key === undefined) {
+    key = stem(name).toLowerCase();
+    keys.set(name, key);
+  }
+  return key;
+}
 
 /** The size as the name writes it, such as "2*7.5m", "15cm", "400 LED" or "2 Pack". Empty where the name gives none. */
 export function sizeText(name: string): string {
@@ -34,3 +44,7 @@ export function size(name: string): number {
   if (cm !== null) return Number(cm[1]) / 100;
   return Number(LEDS.exec(name)?.[1] ?? PACK.exec(name)?.[1] ?? 0);
 }
+
+/** Sorts the models of one name from the smallest size to the largest, then by SKU. */
+export const bySize = (a: { sku: string; name: string }, b: { sku: string; name: string }): number =>
+  size(a.name) - size(b.name) || a.sku.localeCompare(b.sku);

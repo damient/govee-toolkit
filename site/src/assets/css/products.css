@@ -38,10 +38,7 @@
   display: flex; align-items: center; gap: 8px; margin: 0;
   font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
 }
-.product-tested {
-  padding: 3px 7px; border-radius: 999px; letter-spacing: .06em;
-  color: var(--green); border: 1px solid color-mix(in oklab, var(--green) 45%, transparent);
-}
+.product-tested { padding: 3px 7px; }
 .product h2 { margin: 0; font-size: 1.08rem; line-height: 1.3; }
 .product h2 a { color: var(--text); text-decoration: none; }
 .product h2 a::after { content: ""; position: absolute; inset: 0; }

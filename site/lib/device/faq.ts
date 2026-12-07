@@ -4,7 +4,7 @@
 
 import { MODES } from "../config.ts";
 import { plainText, type Section } from "../content.ts";
-import { joined } from "./facts.ts";
+import { joined, paths } from "./facts.ts";
 import { hasDmx, label, order, reached, support } from "../devices.ts";
 import { escapeAttr, escapeHtml, filled } from "../html.ts";
 import type { T } from "../locales.ts";
@@ -34,13 +34,14 @@ function tested(d: Device, t: T): string {
     ? t("model.on_firmware", { firmware: `<code>${escapeHtml(d.verified.firmware)}</code>` })
     : "";
   const date = `<time datetime="${escapeAttr(d.verified.date)}">${escapeHtml(d.verified.date)}</time>`;
-  return t("model.verified_on", { by: "", date, firmware });
+  return t("model.verified_on", { date, firmware });
 }
 
 const para = (text: string): string => `<p>${escapeHtml(text)}</p>`;
 
-// Each answer is HTML. The structured data takes its plain text.
-function items(d: Device, t: T): Section[] {
+/** The questions and their answers. Each answer is HTML. The structured data
+ * takes its plain text. */
+export function faqItems(d: Device, t: T): Section[] {
   const modes = reached(d);
   const sku = { sku: d.sku };
   const caps = d.capabilities ?? {};
@@ -49,10 +50,7 @@ function items(d: Device, t: T): Section[] {
   const add = (title: string, answer: string): void => {
     out.push({ title, answer });
   };
-  if (modes.length > 0) {
-    const paths = joined(modes.map((m) => t(`model.path_${m}`)), t);
-    add(t("model.q_computer", sku), para(t("model.a_computer", { ...sku, paths })));
-  }
+  if (modes.length > 0) add(t("model.q_computer", sku), para(t("model.a_computer", { ...sku, paths: joined(paths(d, t), t) })));
   if (modes.includes("lan")) add(t("model.q_offline", sku), para(t("model.a_offline_lan")));
   else if (modes.includes("ble")) add(t("model.q_offline", sku), para(t("model.a_offline_ble")));
   if ("music" in caps) add(t("model.q_music", sku), para(t("model.a_music")));
@@ -65,8 +63,8 @@ function items(d: Device, t: T): Section[] {
 }
 
 /** Questions whose answers come from the catalog. */
-export function questions(d: Device, t: T): string {
-  const list = items(d, t).map((item) => question(item.title, item.answer));
+export function questions(items: Section[], t: T): string {
+  const list = items.map((item) => question(item.title, item.answer));
   return `<section class="device-block">
       <h2>${escapeHtml(t("nav.faq"))}</h2>
       <div class="device-faq">
@@ -76,5 +74,5 @@ export function questions(d: Device, t: T): string {
 }
 
 /** The same questions as `FAQPage` structured data. */
-export const faqLinkedData = (d: Device, t: T): Record<string, unknown> =>
-  faqData(items(d, t).map((item) => ({ title: item.title, answer: plainText(item.answer) })));
+export const faqLinkedData = (items: Section[]): Record<string, unknown> =>
+  faqData(items.map((item) => ({ title: item.title, answer: plainText(item.answer) })));

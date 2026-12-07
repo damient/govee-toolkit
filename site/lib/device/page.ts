@@ -3,16 +3,17 @@
 
 import { deviceTrail } from "../categories.ts";
 import { crumbs } from "../crumbs.ts";
-import { describe, joined } from "./facts.ts";
+import { describe, joined, paths } from "./facts.ts";
 import { hasDmx, reached } from "../devices.ts";
 import { escapeAttr, escapeHtml, filled } from "../html.ts";
 import { dmxBadge, modeBadge } from "../mode-badge.ts";
 import type { T } from "../locales.ts";
 import type { Crumb, Device, Reference } from "../types.ts";
-import { faqLinkedData, questions } from "./faq.ts";
-import { audience, related, similar } from "./more.ts";
+import { faqItems, faqLinkedData, questions } from "./faq.ts";
+import { audience, related, similar, similarShown } from "./more.ts";
 import { cards } from "./caps.ts";
 import { glance } from "./sections.ts";
+import { picture } from "../images.ts";
 
 /**
  * Builds the page of one model. The caller emits it: this returns the URL, the
@@ -21,22 +22,23 @@ import { glance } from "./sections.ts";
  */
 export function devicePage(d: Device, reference: Reference, pages: Device[], t: T) {
   const trail = deviceTrail(d, t);
-  const title = filled(d.name) ? `Govee ${d.sku} ${d.name}` : `Govee ${d.sku}`;
+  const faq = faqItems(d, t);
+  const near = similarShown(d, pages);
   const body = `<div class="device">
-  <div class="shell">
+  <div class="shell list">
     ${hero(d, trail, t)}
     ${cards(d, t)}
     ${audience(d, reference, t)}
     <section class="device-pair">
       ${glance(d, t)}
     </section>
-    ${questions(d, t)}
-    ${similar(d, pages, t)}
-    ${related(d, pages, t)}
+    ${questions(faq, t)}
+    ${similar(d, near, pages, t)}
+    ${related(d, near, pages, t)}
     <p class="endcta"><a class="btn" href="{{base}}devices/">${escapeHtml(t("model.discover"))}</a></p>
   </div>
 </div>`;
-  return { url: `devices/${d.sku}/`, title, description: describe(d, t), body, breadcrumb: trail, faq: faqLinkedData(d, t), ...preview(d) };
+  return { url: `devices/${d.sku}/`, title: title(d), description: describe(d, t), body, breadcrumb: trail, faq: faqLinkedData(faq), ...preview(d) };
 }
 
 function points(d: Device, t: T): string[] {
@@ -61,15 +63,16 @@ function badges(d: Device, t: T): string {
 // What the toolkit does with the model. A tested model opens on its own
 // sentence, `model.intro.<SKU>`, where the strings carry one.
 function lede(d: Device, t: T): string {
-  const paths = reached(d).map((m) => t(`model.path_${m}`));
-  if (paths.length === 0) return describe(d, t);
-  const vars = { paths: joined(paths, t), ways: t(hasDmx(d) ? "model.ways_dmx" : "model.ways") };
+  const ways = paths(d, t);
+  if (ways.length === 0) return describe(d, t);
+  const vars = { paths: joined(ways, t), ways: t(hasDmx(d) ? "model.ways_dmx" : "model.ways") };
   const intro = `model.intro.${d.sku}`;
   const model = filled(d.name) ? `${d.sku} ${d.name}` : d.sku;
   return t.has(intro) ? `${t(intro)} ${t("model.lede_model", vars)}` : t("model.lede_named", { ...vars, model });
 }
 
-const alt = (d: Device): string => (filled(d.name) ? `Govee ${d.sku} ${d.name}` : `Govee ${d.sku}`);
+// The page title, and the alt text of the photo.
+const title = (d: Device): string => (filled(d.name) ? `Govee ${d.sku} ${d.name}` : `Govee ${d.sku}`);
 
 // The photo is the largest element of the first screen, so it loads first.
 // A model with no photo shows none: the text takes the width.
@@ -80,12 +83,9 @@ function photo(d: Device): string {
   // screen that needs more pixels takes it over an enlarged WebP.
   const webp = image.webp ?? [];
   const wider = webp.every((w) => w.width < image.width) ? [{ src: image.src, width: image.width }] : [];
-  const srcset = [...webp, ...wider].map((w) => `${w.src} ${w.width}w`).join(", ");
-  const source = webp.length === 0
-    ? ""
-    : `<source type="image/webp" srcset="${escapeAttr(srcset)}" sizes="(min-width: 960px) 400px, 100vw">`;
-  return `<div class="device-visual"><figure class="device-photo"><picture>${source}<img src="${escapeAttr(image.src)}" alt="${escapeAttr(alt(d))}"`
-    + ` width="${image.width}" height="${image.height}" fetchpriority="high" decoding="async"></picture></figure></div>`;
+  const srcset = webp.length === 0 ? undefined : [...webp, ...wider].map((w) => `${w.src} ${w.width}w`).join(", ");
+  const attrs = `alt="${escapeAttr(title(d))}" width="${image.width}" height="${image.height}" fetchpriority="high"`;
+  return `<div class="device-visual"><figure class="device-photo">${picture(image, srcset, attrs, "(min-width: 960px) 400px, 100vw")}</figure></div>`;
 }
 
 /** The link preview of the page: the crop for it, else the photo. */
@@ -93,7 +93,7 @@ const preview = (d: Device) => {
   const image = d.image;
   if (image === undefined) return {};
   const { src, width, height } = image.og ?? image;
-  return { image: { src, width, height, alt: alt(d) } };
+  return { image: { src, width, height, alt: title(d) } };
 };
 
 function hero(d: Device, trail: Crumb[], t: T): string {

@@ -1,7 +1,7 @@
 // The middle of the model page: the facts of the model, and how to set it
 // up. A block that the catalog cannot fill is left out.
 
-import { joined } from "./facts.ts";
+import { joined, paths } from "./facts.ts";
 import { reached } from "../devices.ts";
 import { escapeHtml } from "../html.ts";
 import { cardIcons } from "../icons.ts";
@@ -40,14 +40,14 @@ function ledValue(d: Device, t: T): string | null {
 
 /** The facts of the catalog, as a list of terms. */
 export function glance(d: Device, t: T): string {
-  const paths = reached(d).map((m) => t(`model.path_${m}`));
+  const ways = paths(d, t);
   const personalities = d.dmx?.personalities?.length ?? 0;
   const rows: [string, string | null][] = [
     ["SKU", d.sku],
     [t("model.type"), d.category === undefined ? null : t.category(d.category)],
     [t("model.light"), lightValue(d, t)],
     [t("model.leds"), ledValue(d, t)],
-    [t("model.connects"), paths.length > 0 ? joined(paths, t) : null],
+    [t("model.connects"), ways.length > 0 ? joined(ways, t) : null],
     ["DMX", personalities > 0 ? t("model.dmx_sizes", { count: personalities }) : null],
   ];
   const items = rows

@@ -13,15 +13,13 @@ import type { T } from "../locales.ts";
 import { tabList } from "../tabs.ts";
 import type { Device, Reference } from "../types.ts";
 
-const noHeading = (html: string): string => html.replace(/<h2[^>]*>.*?<\/h2>/u, "");
-
 function devPane(d: Device, reference: Reference, t: T): string {
   return `<div class="device-pane">
           <div class="device-pane-text">
             <h2>${escapeHtml(t("model.dev_title"))}</h2>
             <p>${escapeHtml(t("model.dev_text"))}</p>
           </div>
-          <div class="device-commands prose">${noHeading(usage(d, reference, t))}</div>
+          <div class="device-commands prose">${usage(d, reference, t)}</div>
         </div>`;
 }
 
@@ -32,7 +30,7 @@ function dmxPane(d: Device, t: T): string {
             <h2>${escapeHtml(t("model.dmx_title"))}</h2>
             <p>${escapeHtml(t("model.dmx_text"))}</p>
           </div>
-          <div class="device-dmx prose">${noHeading(dmx(d, t))}</div>
+          <div class="device-dmx prose">${dmx(d, t)}</div>
         </div>`;
 }
 
@@ -58,10 +56,13 @@ const linkCard = (art: string, name: string, sku: string, href?: string): string
   return href === undefined ? `<span class="card device-link-card">${body}</span>` : `<a class="card device-link-card" href="${escapeAttr(href)}">${body}</a>`;
 };
 
+/** The SKUs of the similar block, from `similarSkus()`. The related block
+ * leaves them out. */
+export const similarShown = (d: Device, pages: Device[]): string[] => similarSkus(d, pages).slice(0, SIMILAR);
+
 /** The aliases and candidates of the model, as the first page lists them. A
  * SKU that the site has no page for shows without a link. */
-export function similar(d: Device, pages: Device[], t: T): string {
-  const skus = similarSkus(d, pages).slice(0, SIMILAR);
+export function similar(d: Device, skus: string[], pages: Device[], t: T): string {
   if (skus.length === 0) return "";
   const cards = skus.map((sku) => {
     const page = pages.find((o) => o.sku === sku);
@@ -83,29 +84,29 @@ const prefix = (a: string, b: string): number => {
 };
 
 // The digits after the shared prefix, so H6020 sits nearer to H6022 than H6051.
-const gap = (a: string, b: string, from: number): number => {
-  const tail = (s: string): number => Number(s.slice(from).replaceAll(/\D/gu, "").padEnd(4, "0").slice(0, 4));
-  return Math.abs(tail(a) - tail(b));
-};
+const tail = (s: string, from: number): number => Number(s.slice(from).replaceAll(/\D/gu, "").padEnd(4, "0").slice(0, 4));
 
 // The models of the same category whose SKU is nearest: the longest shared
 // prefix, then the smallest numeric gap. A similar model is left out: the
 // block above lists it.
-function kin(d: Device, pages: Device[]): Device[] {
+function kin(d: Device, near: string[], pages: Device[]): Device[] {
   const same = (o: Device) => (d.category === undefined ? filled(d.family) && o.family === d.family : o.category === d.category);
-  const shown = new Set(similarSkus(d, pages).slice(0, SIMILAR));
+  const shown = new Set(near);
   return pages
     .filter((o) => o.sku !== d.sku && !shown.has(o.sku) && same(o))
-    .map((o) => ({ o, p: prefix(d.sku, o.sku) }))
-    .toSorted((a, b) => b.p - a.p || gap(d.sku, a.o.sku, a.p) - gap(d.sku, b.o.sku, b.p))
+    .map((o) => {
+      const p = prefix(d.sku, o.sku);
+      return { o, p, gap: Math.abs(tail(d.sku, p) - tail(o.sku, p)) };
+    })
+    .toSorted((a, b) => b.p - a.p || a.gap - b.gap)
     .map(({ o }) => o)
     .slice(0, RELATED);
 }
 
 /** Other models of the same category, and a link to the category page.
  * Empty where no other model shares the category. */
-export function related(d: Device, pages: Device[], t: T): string {
-  const others = kin(d, pages).map((o) => linkCard(thumb(o), filled(o.name) ? o.name : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
+export function related(d: Device, near: string[], pages: Device[], t: T): string {
+  const others = kin(d, near, pages).map((o) => linkCard(thumb(o), filled(o.name) ? o.name : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
   if (others.length === 0) return "";
   if (d.category !== undefined) {
     others.push(linkCard(shapeIcon(d.shape ?? d.family), t("model.browse"), t.category(d.category), `{{base}}${categoryUrl(d.category)}`));

@@ -2,16 +2,19 @@
 
 import { hasDmx, reached } from "../devices.ts";
 import { filled } from "../html.ts";
-import { bare, size } from "../names.ts";
+import { bare, bySize } from "../names.ts";
 import type { T } from "../locales.ts";
 import type { Device, Mode } from "../types.ts";
 
+/** The ways that reach the model, as words of a sentence. */
+export const paths = (d: Device, t: T): string[] => reached(d).map((m: Mode) => t(`model.path_${m}`));
+
 /** The meta description of a model page. */
 export function describe(d: Device, t: T): string {
-  const paths = reached(d).map((m: Mode) => t(`model.path_${m}`));
+  const ways = paths(d, t);
   const names = { sku: d.sku, name: d.name };
-  const what = paths.length > 0
-    ? t("model.description_reach", { ...names, paths: joined(paths, t), dmx: hasDmx(d) ? t("model.description_dmx") : "" })
+  const what = ways.length > 0
+    ? t("model.description_reach", { ...names, paths: joined(ways, t), dmx: hasDmx(d) ? t("model.description_dmx") : "" })
     : t("model.description_probe", names);
   return filled(d.verified?.date) ? `${what} ${t("model.description_verified", { date: d.verified.date })}` : what;
 }
@@ -27,7 +30,7 @@ function sameName(d: Device, pages: Device[]): string[] {
   const name = bare(d.name);
   return pages
     .filter((o) => o.sku !== d.sku && filled(o.name) && bare(o.name) === name)
-    .toSorted((a, b) => size(a.name) - size(b.name) || a.sku.localeCompare(b.sku))
+    .toSorted(bySize)
     .map((o) => o.sku);
 }
 
