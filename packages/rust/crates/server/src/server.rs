@@ -87,9 +87,10 @@ pub(crate) fn migrate(
     server: &Store,
     path: Option<&Path>,
 ) -> io::Result<()> {
-    let Some(old) = studio.get().server.clone() else {
+    let Some(mut old) = studio.get().server.clone() else {
         return Ok(());
     };
+    compat::SERVER.clone_into(&mut old.version);
     if path.is_none_or(|path| !path.exists()) {
         server.set(Some(old), false)?;
     }
