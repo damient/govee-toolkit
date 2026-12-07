@@ -21,6 +21,10 @@
 #     deleted example.
 #   - the `.rcgu.o` object files that a link step left behind.
 #
+# Cargo 1.100 and later put the artifacts in `target/<profile>/build/`, where
+# cargo-sweep finds nothing. The script applies the copy limit and the size
+# cap to those units itself (see list_units).
+#
 # Usage:
 #   tools/clean-target.sh --stamp      record the time, before a build
 #   tools/clean-target.sh              remove what the stamped build left behind
@@ -250,6 +254,74 @@ prune_stray_objects() {
   done
 }
 
+# Cargo 1.100 and later keep each unit in `target/<profile>/build/<package>/<hash>/`
+# and leave `deps/` empty. cargo-sweep 0.8 reads `deps/` alone and removes
+# nothing there. A unit is one build configuration of one target of a package,
+# and the name of its `fingerprint/*.json` says which target. The `path` hash
+# in that file covers the source path, which carries the version of a registry
+# package: two versions of one package are two keys, not two copies. The run of
+# a build script has a `path` of 0, and its first `deps` entry names the
+# package of the script instead. The newest
+# access time of the files in a unit orders the units by last use. It does not
+# prove that the last build used a unit: macOS does not refresh the access time
+# on each read, and an up-to-date build left some units of its own untouched.
+# So the stamp does not apply to units: the copy limit and the size cap remove
+# the oldest.
+#
+# Prints one line per unit, oldest first: the last use in epoch seconds, the
+# size in KiB, the key `<package>/<target>/<path hash>`, and the path.
+list_units() {
+  perl -MFile::Find -e '
+    for my $unit (glob("$ARGV[0]/target/*/build/*/*")) {
+      next unless -d "$unit/fingerprint";
+      my ($used, $size) = (0, 0);
+      my ($json) = glob("$unit/fingerprint/*.json");
+      my ($name, $path) = ("?", "?");
+      if (defined $json && open my $in, "<", $json) {
+        ($name) = $json =~ m{/([^/]+)\.json$};
+        my $text = <$in> // "";
+        ($path) = $text =~ /"path":(\d+)/;
+        ($path) = $text =~ /"deps":\[\[(\d+)/ if ($path // "0") eq "0";
+        $path //= "?";
+      }
+      find(sub {
+        return unless -f $_;
+        my @s = lstat $_;
+        $size += $s[12] * 512;
+        $used = $s[8] if $s[8] > $used;
+      }, $unit);
+      my ($package) = $unit =~ m{/build/([^/]+)/[^/]+$};
+      push @units, [$used, int($size / 1024), "$package/$name/$path", $unit];
+    }
+    print join("\t", @$_), "\n" for sort { $a->[0] <=> $b->[0] } @units;
+  ' "$workspace"
+}
+
+remove_unit() {
+  if [ "$dry_run" = yes ]; then
+    printf '%s\n' "$1"
+  else
+    rm -rf "${1:?}"
+  fi
+}
+
+# Keeps the $keep_copies most recent units of each key. A build with another
+# feature set writes a new unit and cargo removes none.
+prune_unit_copies() {
+  list_units | sort -t "$(printf '\t')" -k1,1nr | awk -F'\t' -v keep="$keep_copies" '
+    ++seen[$3] > keep { print $4 }
+  ' | while IFS= read -r unit; do remove_unit "$unit"; done
+}
+
+# Removes the oldest units until `target` holds $1 MiB or less.
+prune_units_to() {
+  local excess=$(($(size) - $1))
+  [ "$excess" -gt 0 ] || return 0
+  list_units | awk -F'\t' -v excess="$((excess * 1024))" '
+    freed < excess { freed += $2; print $4 }
+  ' | while IFS= read -r unit; do remove_unit "$unit"; done
+}
+
 # cargo-sweep takes a whole number of mebibytes. Accept the K, M and G suffixes
 # a person writes, and convert them.
 to_mib() {
@@ -317,6 +389,10 @@ fi
 prune_copies examples "$(example_names)"
 prune_copies deps -
 prune_stray_objects
+prune_unit_copies
+if [ "$mode" = maxsize ] && [ -n "$maxsize" ]; then
+  prune_units_to "$(to_mib "$maxsize")"
+fi
 
 if ! have_sweep; then
   echo "cargo-sweep is missing, falling back to a full clean above the threshold"
