@@ -59,8 +59,10 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   network. Then Studio sends `POST /api/welcomed`. Five fast clicks on the
   version line of Settings show the welcome again.
 - `/panel` is the menu bar panel of the desktop app, with no shell
-  (`pages/panel/`): power and brightness for every light. A link to `/open`
-  shows the main window. The event `studio:panel` reads the lights again.
+  (`pages/panel/`): the player bar, power and brightness for every light, and
+  the favorite scenes of Home and of Stage (`scenes.ts`). The page writes the
+  height of its content as its title, and the desktop app sizes the panel to
+  it. A link to `/open` shows the main window. The event `studio:panel` reads the lights again.
 - The shell has a rail, with the logo above the navigation, and one view per
   space: Home, Library (scenes), Live (pads), Stage (rooms in
   3D and the scene timeline) and Settings.
@@ -77,7 +79,8 @@ page: move the shared code to `components/`, `shell/` or `core/`.
     When the device file gives a range, the card also shows a brightness
     slider on the color bar, which sends the level while the knob moves. A
     light turned on is read again for its color. The bar of a light that
-    plays a scene takes the vivid colors of the icon of the scene
+    plays a scene takes the colors of its color choice from the kept list
+    of scenes, else the vivid colors of the icon of the scene
     (`pages/home/swatch.ts`).
   - Every change goes through `/api/apply`. A change goes to the light at
     once, with one request in flight at most (`core/latest.ts`). A change to

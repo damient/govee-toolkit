@@ -323,9 +323,8 @@ commands:
   #   scene_param bytes     the parameters of that scene
   #   scene_type  int       the type of that scene
   #   scene_hue   int       the turn of the colors of that scene, in degrees,
-  #                         which a `drawing` or `scene` field reads.
-  #                         Optional. With it, an SDK offers the color
-  #                         choices of the phone controller for the scene
+  #                         which a `drawing`, `rgb` or `rgbic` field reads.
+  #                         Optional
   #   color_count int       how many triples the argument marked `colors`
   #                         holds
   #   effect_params
@@ -352,8 +351,9 @@ commands:
     # command name lives in SDK code. At most one entry per mode can claim a
     # given role. `scene` is the exception: several entries can claim it when
     # the `role: scene_type` ranges do not overlap, and the SDK sends the entry
-    # whose range holds the type of the scene. A role nobody claims has no command: the SDK does without it
-    # and says so, rather than guessing an entry name.
+    # whose range holds the type of the scene. A role nobody claims has no
+    # command: the SDK does without it and says so, rather than guessing an
+    # entry name.
     #
     #   status          reports the device's state. Fire-and-verify sends it
     #                   after a command, and `status()` encodes it. Unclaimed:
@@ -394,10 +394,9 @@ commands:
     #                   SDK takes it for a scene with no parameters.
     #   music_transfer  stores the colors and the parameters of a music effect,
     #                   then plays it. The SDK takes it for an effect that
-    #                   devices/music/tables.yaml gives a `transfer:`, and the
-    #                   `music` entry for the other effects. The formulas there
-    #                   read the LED count from the `count:` on the cells of the
-    #                   `draw` entry of the same mode.
+    #                   devices/music/tables.yaml gives a `transfer:`. The
+    #                   formulas there read the LED count from the `count:` of
+    #                   the `draw` entry of the same mode.
     #
     # Four more put a device on a Wi-Fi network. An SDK runs them in one
     # order that no key here expresses: wake, wait, transfer, release. Declare
@@ -419,10 +418,9 @@ commands:
     #   mac             reads a MAC. It ends the identity that the device
     #                   reports over `lan` on some models only.
     #   wifi_joined     reports whether the device joined the network. The SDK
-    #                   waits 60 s for it after the transfer. An entry with a
-    #                   `reply:` and no `frame:` is a report that the device
-    #                   sends unasked: the SDK listens and sends nothing. This
-    #                   role is the one that may declare a `reply:` alone.
+    #                   waits 60 s for it after the transfer. Only this role
+    #                   can declare a `reply:` with no `frame:`: a report that
+    #                   the device sends unasked, which the SDK listens for.
     #   lan_control     turns LAN Control on. The SDK sends it after
     #                   `wifi_joined`.
     #   lan_control_state

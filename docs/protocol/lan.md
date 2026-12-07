@@ -108,12 +108,10 @@ unapplied. Nothing acknowledges a command, so the drop is silent: the device
 holds the value that the dropped command meant to replace, and a caller that
 reads `devStatus` back sees the old value with no error.
 
-Put a wait of 50 ms between two commands to one device. A shorter wait can
-lose a command. The device file records what was measured as
+Put a wait between two commands to one device. A wait that is too short can
+lose a command. The device file records the gap measured on a unit as
 `measurements.command_gap_ms`. This applies to a caller that sets several
-things at once, such as power, brightness and color for one look. The SDK
-waits that gap between two verbs of one `apply`, and `COMMAND_GAP` where the
-file records none.
+things at once, such as power, brightness and color for one look.
 
 ### Read after a command
 

@@ -27,9 +27,8 @@ commands:
         scene_type: &scene_type { type: int, range: [5, 5], role: scene_type }
         hue: &hue { type: int, range: [0, 359], default: 0, role: scene_hue }
       notes: &notes >-
-        The library's type 5. The library gives the first byte as 41, and the
-        body replaces it with 5A. A turn other than 0 fails on parameters
-        that break the layout.
+        The library gives the first byte of the parameters as 41, and the
+        body replaces it with 5A.
   lan:
     scene_drawing:
       cmd: "ptReal"

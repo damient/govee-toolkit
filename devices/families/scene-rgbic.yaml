@@ -30,9 +30,7 @@ commands:
       notes: &notes >-
         The library's types 1 and 2 are the command types 1 and 2 of the
         transfer. The other types take other command types. The transfer
-        plays the scene: the code frame sets what the device reports back. A
-        turn other than 0 fails on parameters that break the layout of their
-        type.
+        plays the scene: the code frame sets what the device reports back.
     scene_rgbic:
       role: scene
       body: "${param,hue:rgbic}"

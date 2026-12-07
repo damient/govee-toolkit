@@ -452,11 +452,6 @@ comes seconds after the closing frame. A device can then drop the link by
 itself, and a release written after that finds no link. The device file records
 whether the model sends the report.
 
-`join_wifi()` runs the transfer, then two optional steps that the device file
-declares by role: it listens up to 60 s for the join report, and then turns LAN
-Control on. A device file that declares neither leaves both to the phone
-controller.
-
 ## 5. Throughput
 
 A read round trip over this mode is slower than one over `lan`, and a device
@@ -671,8 +666,8 @@ the library carries no data for them:
 - To play a choice, the phone controller turns each color of the parameters
   by the same angle, and sends the transfer as usual. White channels stay as
   they are. Nothing on the device keeps the choice.
-- A device file declares the turn with the `drawing` or `scene` field and an
-  argument of `role: scene_hue`. See `devices/schema.yaml`.
+- A device file declares the turn with the `drawing`, `rgb` or `rgbic` field
+  and an argument of `role: scene_hue`. See `devices/schema.yaml`.
 
 Where the colors sit in the parameters of type 1 and type 2:
 

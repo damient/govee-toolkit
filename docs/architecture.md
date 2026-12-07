@@ -98,10 +98,9 @@ Discovery is two questions, so the trait asks two. `Transport::scan` enumerates
 what is there and spends the whole window. `Transport::scan_for` looks for one
 device and returns at its answer. In `lan`, a scan that starts while another
 scan is out, or less than half a window after its end, sends no request: it
-shares the replies and the end of that scan.
-The facade builds one precondition on the second
-(`DeviceHandle::ensure_known`), so the CLI and every binding get it from the
-crate rather than write it again.
+shares the replies and the end of that scan. The facade builds one
+precondition on the second (`DeviceHandle::ensure_known`), so the CLI and
+every binding get it from the crate rather than write it again.
 
 One resolver turns targets into handles. `Govee::device` gives the handle of
 one device: an identity, or a name that the configuration gives. It reads the
@@ -210,10 +209,10 @@ refuses its requests to `http://127.0.0.1`.
 The server and the desktop app keep their files in the configuration folder
 that `paths::config_dir()` gives, beside `config.yaml`. `studio.json` holds
 the preferences of the interface, so a browser and the desktop app show the
-same ones. `server.json` holds the settings of the server. `rooms.json` holds the rooms of the
-lights, `presets.json` the presets, `basic-scenes.json` the basic
-scenes, and `live.json` the grids of Live. They are data of the server, not
-preferences of Studio. The page keeps no state of its own except a copy of
+same ones. `server.json` holds the settings of the server. `rooms.json` holds
+the rooms of the lights, `presets.json` the presets, `basic-scenes.json` the
+basic scenes, and `live.json` the grids of Live. They are data of the server,
+not preferences of Studio. The page keeps no state of its own except a copy of
 the theme for the first paint. A fixed port keeps the origin of the page, and
 with it that copy.
 

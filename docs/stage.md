@@ -1,8 +1,9 @@
 # Stage
 
 Stage plays a light scene in sync with a music track, or for a duration with
-no music, over the lights of a room. The user places the lights of a room in 3D, imports tracks and effects
-in the Library, and edits a scene on a timeline while it plays.
+no music, over the lights of a room. The user places the lights of a room in
+3D, imports tracks and effects in the Library, and edits a scene on a timeline
+while it plays.
 
 This page is the contract between the parts: the file formats, the effect
 interface, the HTTP API and the player. Each part follows it. A change to a
@@ -30,9 +31,8 @@ crates/server  work folder, /api/stages, /api/library, /api/player
 
 The scene engine is the `stage` module of `crates/server`, and its API is
 not stable. An effect is a Luau script in the work folder, never in the
-repository. The server compiles it in memory when it loads, and needs no
-toolchain. The engine holds no protocol logic. The server sends frames through `SegmentStream` and the facade of
-`govee-toolkit`.
+repository. The engine holds no protocol logic. The server sends frames
+through `SegmentStream` and the facade of `govee-toolkit`.
 
 The server decodes mp3, wav, flac, ogg and m4a with `symphonia`. It carries
 MPL-2.0, and its source is on crates.io.
@@ -51,9 +51,10 @@ Two places hold the files:
 
 The work folder is `~/Documents/Govee Studio` by default, on every platform
 (the documents folder of the system). The setting `work_folder` changes
-it. The server keeps it in `server.json`, beside the sharing switch, so only a client on this machine can change it. A backup
-carries it, and a reset of the settings keeps it. The server creates the
-folder at the first write. A backup does not carry the work folder.
+it. The server keeps it in `server.json`, beside the sharing switch, so only a
+client on this machine can change it. A backup carries the setting, but not
+the files of the folder. A reset of the settings keeps it. The server creates
+the folder at the first write.
 
 ```
 <work folder>/
@@ -76,8 +77,9 @@ that exists fails, unless it asks to replace the module.
 
 The 3D layout of a room. One entry per room of `rooms.json`, keyed by the
 room id. An entry goes when its room leaves `rooms.json`. A backup carries
-`stages.json`, and a reset of the devices clears it. A room without an entry has no layout yet. The layout does not list
-which lights are in the room: `rooms.json` does. A light of the room without
+`stages.json`, and a reset of the devices clears it. A room without an entry
+has no layout yet. The layout does not list which lights are in the room:
+`rooms.json` does. A light of the room without
 a position is "to place". A position of a light that left the room stays in
 the file and does not show. The order of `lights` is the order in which the
 user placed the lights. It is the order of the pixels of the room.
@@ -127,7 +129,9 @@ again after its removal goes last.
 | `point` | Any other | `native_pixels`, all at `position` |
 
 The lamp geometry (radius 0.06 m, height 0.28 m) is an estimate, not in a
-device file. Only the look of a spatial effect on the lamp depends on it.
+device file. The direction of the ring (counter-clockwise about `up`, from
+`facing`) is an assumption. Only the look of a spatial effect on the lamp
+depends on them.
 
 ## `track.json`
 
@@ -242,9 +246,9 @@ scene must not give them.
 | `duck` | `{ words, add, depth, release }`: the layer dims by `depth` (0.6) while a word of `words` (`\|`-separated) or a span `[t0, end]` of `add` sounds, and `release` (0.6 s) after | none |
 | `params` | The parameters of the effect, checked against its manifest | the manifest defaults |
 
-A layer that names a light that is not in the room paints nothing. A layer
-whose effect is not imported is shown in the timeline with a warning, and
-renders nothing.
+A layer that names a light that is not in the room paints nothing. The
+timeline shows a warning on a layer whose effect is not imported, and the
+layer renders nothing.
 
 ### Cue
 
@@ -308,9 +312,8 @@ gives its value.
 
 The preview paints the state at `t`: `power` off is black, `brightness`
 scales the color, `color` fills the light, `color_temp` is the RGB of the
-kelvin, `segment` and `draw` paint their zones, and `scene` paints the
-grey. The preview of
-a scene of the device is an estimate: the firmware plays the animation.
+kelvin, `segment` and `draw` paint their zones, and `scene` paints grey:
+the firmware plays the animation.
 
 ### Render
 
@@ -333,8 +336,8 @@ The engine holds the state of its effects. A seek backward recreates them.
 
 An effect module is a Luau script, `effects/<module id>.luau` in the work
 folder. One module holds one or more effects. The server compiles the script
-with `mlua` when it loads it, and runs it in a sandbox. The server ships no
-effect: the examples at the end of this section are a start.
+with `mlua` when it loads it, and runs it in a sandbox. The examples at the
+end of this section are a start.
 
 ### Manifest
 
@@ -436,7 +439,7 @@ A pixel is read only. The frame state `f` holds:
 | `t`, `dt` | The time of the music and the time since the previous frame, in seconds. `dt` is 0.001 to 0.25 |
 | `period`, `tempo` | Seconds per beat, and beats per minute |
 | `bands` | The bands at `t`, 0 to 1, by name: `sub`, `bass`, `lowmid`, `mid`, `high`, `rms`, `centroid`, `voice` |
-| `beat`, `bar` | The grids at `t`: `index` (-1 before the first mark), `phase` 0 to 1, `total`. With no mark at all, the grid runs at `period` and `index` stays -1 |
+| `beat`, `bar` | The grids at `t`: `index` (-1 before the first mark), `phase` 0 to 1, `total`. With no mark at all, the beat grid runs at `period`, the bar grid at 4 periods, and `index` stays -1 |
 | `chroma` | The chroma of the current beat, 12 values 0 to 1, C first |
 | `spectrum` | The spectrum at `t`, 0 to 1 per band |
 
@@ -445,7 +448,7 @@ A pixel is read only. The frame state `f` holds:
 | Global | Answer |
 | ------ | ------ |
 | `palette(x)` | The color of the palette of the layer at `x`. The palette repeats each unit, and fades from the previous palette |
-| `events(on, t0, t1)` | The events of an `event` value in `(t0, t1]`: `{ t, strength, index }`, by time. For a kind, `index` is the place in the kind. For `[[t, strength], ...]`, the strength is 1 when missing, and `index` is the place in the list. For `{ words, add }`, each word that matches `words` (as `words()`) and each `[t0, end]` of `add` gives one event at its start, with a strength of 1. The host builds this list once per value and per layer |
+| `events(on, t0, t1)` | The events of an `event` value in `(t0, t1]`: `{ t, strength, index }`, by time. For a kind, `index` is the place in the kind. For `[[t, strength], ...]`, the strength is 1 when missing, and `index` is the place in the list. For `{ words, add }`, each word that matches `words` (as `words()`) and each `[t0, end]` of `add` gives one event at its start, with a strength of 1. An empty `words` matches no word. The host builds this list once per value and per layer |
 | `thinner(gap)` | A function `keep(e)` that answers `true` for an event (or a time) at least `gap` seconds after the last event that it kept, and `false` for the others. `gap` is seconds (a number, or a text such as `0.3`), `beat` (0.9 period), `bar` (3.6 period), or `nil` or the empty text (keep all). Make one per layer, in `create` |
 | `origin(light, n)` | The point of a `light` value: `{ x, y, z }`, in metres, before `zoom`. A device id gives the center of the light, `center` the center of the room, `[x, y, z]` itself. `cycle` and `nil` give entry `n % #ctx.cycle + 1` of `cycle`: `n` counts from 0, as the `index` of an event. An unknown device id gives the center of the room |
 | `notes(stem, t0, t1)` | The notes of `stem` that sound at some time in `[t0, t1]`: `{ t0, t1, midi, amplitude }` |
@@ -663,9 +666,9 @@ stream.
    reported none.
 
 Every light of the room in `rooms.json` receives its cues, with or without a
-position in the layout. The preview paints the placed lights only. A light
-that does not enable `lan` shows in the preview and receives nothing. A command that fails shows as a fault for that light, and the other
-lights go ahead.
+position in the layout. The preview paints the placed lights only. A
+command that fails shows as a fault for that light, and the other lights go
+ahead.
 
 Studio, the Library and the Stage page, and the mobile view, send the same
 commands. The audio plays on the computer that runs the server.
@@ -688,8 +691,7 @@ and Play, Pause and Stop.
 imports files, or creates a scene for a room, with a track or with no
 music for a duration. The dialog asks for the mode: commands and scenes
 (`cues`) or real-time effects (`stream`). A scene card shows its mode. The
-menu of a
-scene card renames, duplicates or deletes the scene. The menu of a room
+menu of a scene card renames, duplicates or deletes the scene. The menu of a room
 card renames the room. Each room has two pages:
 
 - **`/stage/<room>`**: the 3D editor. An isometric view of the room, blocks
@@ -707,8 +709,8 @@ card renames the room. Each room has two pages:
   track shows no sections and no audio, and the inspector gives its
   duration. A layer is a clip: drag it, drag its edges, delete it. Clips
   that overlap on a row show on levels. The edge between two clips that
-  touch moves both clips. A click
-  on the empty part of a row adds a clip with no effect and selects it.
+  touch moves both clips. A click on the empty part of a row adds a clip
+  with no effect and selects it.
   Each edit goes to `PUT /player/scene` at once. Undo, redo and the Save
   button are in the title row. Only Save writes the file, and the page
   asks before it goes with changes that are not saved. When the page goes,
