@@ -38,7 +38,10 @@ axum = { version = "0.8", default-features = false, features = [
 clap = { version = "4", features = ["derive"] }
 dirs = "6"
 futures-util = { version = "0.3", default-features = false }
-govee-toolkit = { path = "../..", version = "1.20", default-features = false }
+# `catalog-update` is what the server installs catalog releases with.
+govee-toolkit = { path = "../..", version = "1.20", default-features = false, features = [
+  "catalog-update",
+] }
 mime_guess = "2"
 # The decoders are `symphonia` (MPL-2.0): mp3, wav, flac, ogg and m4a.
 rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "wav", "flac", "vorbis", "mp4"], optional = true }

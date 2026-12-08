@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
+use std::sync::{PoisonError, RwLock};
 
 use govee_toolkit::codec::music::{Control, Entry, FrameControls, Music, Resolved, Transfer};
 use govee_toolkit::{MusicControls, MusicSupport, MusicTransferSupport, Supported, installed};
@@ -14,14 +14,23 @@ const MAX_UNNAMED: i64 = 64;
 /// The control of `devices/music/controls.yaml` that labels `soft`.
 const STYLE: &str = "style";
 
+/// A catalog update leaks the library it replaces, as `facts.rs` does.
+static LIBRARY: RwLock<Option<&'static Music>> = RwLock::new(None);
+
 fn library() -> &'static Music {
-    static LIBRARY: OnceLock<Music> = OnceLock::new();
+    if let Some(library) = *LIBRARY.read().unwrap_or_else(PoisonError::into_inner) {
+        return library;
+    }
     // `cargo test` reads the embedded files: the default never applies.
-    LIBRARY.get_or_init(|| {
-        installed::load()
-            .map(|installed| installed.music)
-            .unwrap_or_default()
-    })
+    let loaded = installed::load()
+        .map(|installed| installed.music)
+        .unwrap_or_default();
+    let mut slot = LIBRARY.write().unwrap_or_else(PoisonError::into_inner);
+    slot.get_or_insert_with(|| Box::leak(Box::new(loaded)))
+}
+
+pub(crate) fn reload(music: Music) {
+    *LIBRARY.write().unwrap_or_else(PoisonError::into_inner) = Some(Box::leak(Box::new(music)));
 }
 
 /// `null` without a `music` entry. A model that no table names gets one

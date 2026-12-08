@@ -50,7 +50,8 @@ The binary is `govee`. It reads the device files through the crate.
 
 New models arrive between releases. `govee catalog update` downloads the latest
 signed device list, and every program on the computer uses it at its next
-start: the command line, Studio, the DMX bridge, Python and Node.js.
+start: the command line, Studio, the DMX bridge, Python and Node.js. Studio
+also checks once a day and switches to a new list as it arrives.
 
 <div class="terminal">
 <pre><code><span class="prompt">$</span> govee catalog update

@@ -2,7 +2,7 @@
 //! SKUs of `config.yaml`. No socket opens.
 
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
+use std::sync::{PoisonError, RwLock};
 
 use govee_toolkit::codec::Geometry;
 use govee_toolkit::{Catalog, Config, DeviceId, installed};
@@ -11,11 +11,20 @@ use serde_json::Value;
 use crate::stage::{DeviceFacts, RoomLight};
 use crate::storage::Storage;
 
+/// A catalog update leaks the catalog it replaces: one update a day at most.
+static CATALOG: RwLock<Option<&'static Catalog>> = RwLock::new(None);
+
 fn catalog() -> Option<&'static Catalog> {
-    static CATALOG: OnceLock<Option<Catalog>> = OnceLock::new();
-    CATALOG
-        .get_or_init(|| installed::load().ok().map(|installed| installed.catalog))
-        .as_ref()
+    if let Some(catalog) = *CATALOG.read().unwrap_or_else(PoisonError::into_inner) {
+        return Some(catalog);
+    }
+    let loaded = installed::load().ok()?.catalog;
+    let mut slot = CATALOG.write().unwrap_or_else(PoisonError::into_inner);
+    Some(*slot.get_or_insert_with(|| Box::leak(Box::new(loaded))))
+}
+
+pub(crate) fn reload(catalog: Catalog) {
+    *CATALOG.write().unwrap_or_else(PoisonError::into_inner) = Some(Box::leak(Box::new(catalog)));
 }
 
 pub(crate) fn device(sku: &str) -> Option<&'static govee_toolkit::codec::Device> {

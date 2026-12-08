@@ -11,6 +11,7 @@ mod apply;
 mod arp;
 mod backup;
 mod basic_scenes;
+mod catalog;
 mod change;
 mod compat;
 mod control;
@@ -294,6 +295,7 @@ fn routes(
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),
         )
         .merge(wifi_routes(ble, &sdk, &server))
+        .merge(catalog::routes(&sdk, &server, listen.is_some()))
         .merge(settings_routes(options, &folder, &server, store))
         .merge(
             Router::new()

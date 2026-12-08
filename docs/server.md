@@ -58,8 +58,9 @@ The server keeps its files in the configuration folder of the system, which
   switch and the favorite colors. Each write goes to a temporary file, then
   a rename replaces the file. A file that does not parse stops the start.
 - `server.json`: the settings of the server, with a `version` and
-  `settings`: the share switch, `work_folder` and `wifi`, the network that
-  the server puts a light on. Only a client on this machine can change
+  `settings`: the share switch, `work_folder`, `wifi`, the network that
+  the server puts a light on, and `catalog_updates`, the daily check of the
+  catalog (on by default). Only a client on this machine can change
   them. With a network saved, the server writes the file with the
   permissions `0600`. At start, the server moves the `server` part of a
   `studio.json` from server 0.3.0 or earlier to `server.json`, unless
@@ -177,6 +178,9 @@ shape of the settings adds a row.
 | `PUT /api/player/scene` | a scene of the room that is loaded, to render from now. It writes nothing. A scene of another room, of another `mode`, or that the check refuses, gets 400. With the lights on, a `cues` scene sends each light whose state at the time changes |
 | `PUT /api/player/output` | `{ "lights", "audio" }`, each optional. Both are on at start |
 | `GET /api/player/ws` | a WebSocket: the state as a JSON text message at the start and at each change, and a binary message per preview frame, 30 a second at most: `GSF1`, `t` (f64), the pixel count (u32), then 3 bytes per pixel, little endian. A message from the client is ignored |
+| `GET /api/catalog` | `{ "version", "source", "embedded", "refused", "held", "auto", "last_check" }`: the record of `govee catalog status --json`, with `auto` the setting `catalog_updates` and `last_check` `{ "at", "version", "error" }` of the last check, or `null`. `at` is in seconds since 1970 |
+| `PUT /api/catalog` | `{ "auto": true \| false }` switches the daily check, and answers as `GET`. A client from another computer gets 403 |
+| `POST /api/catalog/update` | downloads the latest catalog release and applies it if it is newer, as [`catalog-updates.md`](catalog-updates.md#studio-and-the-server) says. The answer is the one of `GET`. A download or a bundle that fails gives 502 and `{ "error" }`, and the catalog in use does not change |
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
 | `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
 | `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. A client from the network gets 403 |

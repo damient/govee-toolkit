@@ -3,7 +3,7 @@ title: Instalar
 slug: install
 order: 2
 description: El crate de Rust, la línea de comandos, el paquete de Python, el paquete de Node.js y el puente DMX.
-source: e58f2da1ffdcd47c6ae64486ed86d4646d239551
+source: d500f8d14911c69e0c4ed1686505ea538f6f5d9d
 ---
 
 # Instalar
@@ -52,7 +52,8 @@ El binario es `govee`. Lee los archivos de dispositivo a través del crate.
 Los modelos nuevos llegan entre dos versiones. `govee catalog update` descarga
 la última lista de dispositivos firmada, y cada programa del ordenador la usa
 en su próximo inicio: la línea de comandos, Studio, el puente DMX, Python y
-Node.js.
+Node.js. Studio además comprueba una vez al día y pasa a una lista nueva en
+cuanto llega.
 
 <div class="terminal">
 <pre><code><span class="prompt">$</span> govee catalog update

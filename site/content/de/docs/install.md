@@ -3,7 +3,7 @@ title: Installation
 slug: install
 order: 2
 description: Das Rust-Crate, die Kommandozeile, das Python-Paket, das Node.js-Paket und die DMX-Bridge.
-source: e58f2da1ffdcd47c6ae64486ed86d4646d239551
+source: d500f8d14911c69e0c4ed1686505ea538f6f5d9d
 ---
 
 # Installation
@@ -52,7 +52,8 @@ Das Binary heißt `govee`. Es liest die Gerätedateien über das Crate.
 Neue Modelle kommen zwischen zwei Releases. `govee catalog update` lädt die
 neueste signierte Geräteliste, und jedes Programm auf dem Computer nutzt sie
 beim nächsten Start: die Kommandozeile, Studio, die DMX-Bridge, Python und
-Node.js.
+Node.js. Studio prüft außerdem einmal am Tag und wechselt zu einer neuen Liste,
+sobald sie da ist.
 
 <div class="terminal">
 <pre><code><span class="prompt">$</span> govee catalog update
