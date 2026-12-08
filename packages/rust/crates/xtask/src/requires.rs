@@ -1,11 +1,8 @@
 //! `xtask requires [--write] [--against <crate dir>]`: the lowest `requires:`
 //! that each file of the catalog needs. `docs/catalog-updates.md`.
 //!
-//! The task loads the bundle of the working tree with each published
-//! `govee-toolkit` that reads a bundle, from the oldest. When a build refuses
-//! the bundle, the file that the error names gets the next version as its
-//! `requires:`, and the load runs again. The task downloads each version from
-//! crates.io.
+//! When a build refuses the bundle, the file that the error names gets the
+//! next version as its `requires:`, and the load runs again.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -21,7 +18,6 @@ const FIRST: Requires = Requires {
     patch: 0,
 };
 
-/// The exit code of the probe when the build refuses the bundle.
 const REFUSED: i32 = 3;
 
 const PROBE_MANIFEST: &str = r#"[package]
@@ -157,8 +153,8 @@ fn with(bundle: &Bundle, needed: &BTreeMap<Key, Requires>) -> Bundle {
     out
 }
 
-/// The file whose name the error carries. The longest name wins, so
-/// `govee-lan-dimmable.yaml` is not taken for `govee-lan.yaml`.
+/// The file whose name the error carries. The longest name wins where one
+/// name ends another.
 fn blame(files: &[Key], message: &str) -> Option<Key> {
     files
         .iter()

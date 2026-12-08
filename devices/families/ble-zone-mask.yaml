@@ -31,16 +31,15 @@ commands:
         white_b: { type: int, range: [0, 255], role: white_blue }
         zones: { type: zones, count: 15, role: zones }
       notes: >-
-        The firmware does not render the temperature: the caller ships the
-        kelvin value and its RGB rendering in the same frame, and one carrying
-        only the kelvin value leaves the zones dark.
+        The firmware does not render the temperature: the caller sends the
+        kelvin value and its RGB rendering in one frame. A frame with only the
+        kelvin value leaves the zones dark.
 
     read_zone_state:
       frame: "AA A5 ${group} <pad:20> <xor>"
       args:
         group: { type: int, range: [1, 5] }
       notes: >-
-        Brightness and color for three zones, groups 1-based. Declares no
-        `reply:` for two reasons: the byte layout of the answer was not
-        established, and what it reports is the stored color sub-mode rather
-        than what is lit, so it is not a way to read back what `color` painted.
+        Brightness and color for three zones, groups 1-based. No `reply:`:
+        nobody established the byte layout of the answer, and the answer gives
+        the stored color sub-mode, not what `color` painted.

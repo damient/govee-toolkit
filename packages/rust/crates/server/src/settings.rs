@@ -21,7 +21,6 @@ pub(crate) struct Desktop(pub(crate) Option<String>);
 
 const WORK_FOLDER: &str = "work_folder";
 
-/// `server.local` is true for a client on this machine.
 fn answer(settings: StudioSettings, desktop: &Desktop, folder: &Folder, local: Local) -> Response {
     let mut value = serde_json::to_value(settings).unwrap_or_default();
     if let Value::Object(fields) = &mut value {

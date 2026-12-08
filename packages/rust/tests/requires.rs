@@ -1,8 +1,4 @@
 //! `requires:` across an `include:` (`docs/catalog-updates.md`).
-//!
-//! A build that holds a family back keeps no copy of a family that it does not
-//! embed. A file that includes that family with a lower `requires:` then fails
-//! the load, and the build refuses the whole bundle.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::collections::BTreeMap;

@@ -249,9 +249,7 @@ fn every_golden_file_names_a_known_device() {
 
 /// The reverse direction: every command of a tested device file must have a
 /// vector. Without one, a port gets it wrong and nothing fails until the bytes
-/// reach hardware. A file with an empty `verified.by` is exempt: nobody
-/// tested it on a unit, so no vector of its own can be evidence. Its commands
-/// come from families that a tested file covers.
+/// reach hardware.
 #[test]
 fn every_catalog_command_has_a_vector() {
     let catalog = Catalog::embedded().expect("embedded catalog");
@@ -284,11 +282,9 @@ fn every_catalog_command_has_a_vector() {
     );
 }
 
-/// A file that nobody tested has no vector of its own, so each of its
-/// commands must have the layout of a command that a tested file declares
-/// under the same name. The vectors of that file then cover the bytes. The
-/// arguments and the notes stay out of the comparison: a bound such as a cell
-/// count is a property of the model.
+/// A file with an empty `verified.by` has no vector that is evidence, so the
+/// vectors of a tested file with the same layout cover its bytes. A bound such
+/// as a cell count is a property of the model, so the arguments stay out.
 #[test]
 fn an_untested_command_has_the_layout_of_a_tested_one() {
     let catalog = Catalog::embedded().expect("embedded catalog");

@@ -1,12 +1,8 @@
 # On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
-#
-# An A21 bulb of 1600 lm on an E26 base. Nobody tested this model: every mode
-# stays `unknown`, and the command table is the one of H14B1. The phone
-# controller gives both models the same mode tabs and the same colour frame,
-# under another device type.
-#
-# The phone controller enables a feature of this model on pactType 3, where
-# H14B1 announces pactType 1, so the firmware can speak another protocol
+# An A21 bulb of 1600 lm on an E26 base. The phone controller gives this model
+# and H14B1 the same mode tabs and the same colour frame, under another device
+# type. The phone controller enables a feature of this model on pactType 3,
+# where H14B1 announces pactType 1, so the firmware can speak another protocol
 # generation. From firmware 1.00.15 it offers 1000 to 10000 K: the range below
 # is the one that every firmware takes.
 
@@ -32,8 +28,7 @@ capabilities:
   power:
   brightness:  { range: [1, 100] }
   color:
-  colortemp:   { range_kelvin: [2700, 6500] }   # the phone controller. Nobody
-                                                # measured it
+  colortemp:   { range_kelvin: [2700, 6500] }   # the phone controller, not measured
 
 modes:
   lan:

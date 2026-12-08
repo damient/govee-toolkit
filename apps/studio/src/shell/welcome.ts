@@ -14,7 +14,7 @@ import { afterAnswer } from "../core/api.ts";
 /** The welcome shows once in each browser, and once in the desktop app. */
 const SEEN = "welcomed";
 
-/** Only the computer can turn on the share, so it passed the welcome before a phone connects to the desktop app. */
+/** Only the computer can turn on the share, so the welcome ran there before a phone connects to the desktop app. */
 const remoteOfDesktop = (): boolean => {
   const facts = server();
   return facts !== undefined && facts.desktop !== null && !facts.local;

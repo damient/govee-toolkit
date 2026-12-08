@@ -33,7 +33,7 @@ capabilities:
   music:
   segment_brightness:
   segments:
-    count: 15             # zones the Govee app exposes, see `verified:`
+    count: 15             # see `verified:`
     native_pixels: 42     # measured on a 3 m unit, see measurements below
     groups: 15            # the width that the `ble` mask reaches
 
@@ -46,8 +46,9 @@ modes:
     notes: >-
       Requires LAN Control enabled in the Govee Home app. Reaches the segment
       channel, one color per LED. It also paints the 15 zones of the ble mask,
-      through `ptReal`, and leaves the other zones alone. Brightness is global here: the segment channel carries
-      color only. See docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
+      through `ptReal`, and leaves the other zones alone. Brightness is global
+      here: the segment channel carries color only. See
+      docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
       through the `ble` frame of sub-mode 19 in `ptReal`. See
       docs/protocol/lan.md 2.4.
   ble:

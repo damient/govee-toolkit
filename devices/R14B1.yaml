@@ -1,8 +1,6 @@
 # On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
-#
-# Nobody tested this model: every mode stays `unknown`, and the command table
-# is the one of H14B1. The phone controller gives both models the same device
-# type and the same mode tabs.
+# The phone controller gives this model and H14B1 the same device type and the
+# same mode tabs.
 
 schema_version: 1
 
@@ -26,8 +24,7 @@ capabilities:
   power:
   brightness:  { range: [1, 100] }
   color:
-  colortemp:   { range_kelvin: [2700, 6500] }   # the phone controller. Nobody
-                                                # measured it
+  colortemp:   { range_kelvin: [2700, 6500] }   # the phone controller, not measured
 
 modes:
   lan:

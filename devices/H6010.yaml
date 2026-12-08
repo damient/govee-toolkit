@@ -1,12 +1,8 @@
 # On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
-#
-# A BR30 bulb of 11.5 W and 1200 lm, on an E26 base. Nobody tested this model:
-# every mode stays `unknown`, and the command table is the one of H6008. The
-# phone controller gives both models the same device type and the same
-# component list.
-#
-# The phone controller turns this model on before it applies a mode to a
-# unit that is off. Nobody checked what the unit does without that.
+# A BR30 bulb of 11.5 W and 1200 lm, on an E26 base. The phone controller gives
+# this model and H6008 the same device type and the same component list. The
+# phone controller turns this model on before it applies a mode to a unit that
+# is off. Nobody checked what the unit does without that.
 
 schema_version: 1
 
@@ -30,8 +26,7 @@ capabilities:
   power:
   brightness:  { range: [1, 100] }
   color:
-  colortemp:   { range_kelvin: [2700, 6500] }   # from the user manual.
-                                                # Nobody measured it
+  colortemp:   { range_kelvin: [2700, 6500] }   # the user manual, not measured
 
 modes:
   lan:

@@ -1,9 +1,7 @@
 # On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
-#
-# The 5 m length of the rope that H61A0.yaml describes at 3 m. Nobody tested
-# this model: every mode stays `unknown`, and the command table is the one of
-# H61A0. The phone controller gives both models the same device type and the
-# same component list.
+# The 5 m length of the rope that H61A0.yaml describes at 3 m. The phone
+# controller gives both models the same device type and the same component
+# list.
 
 schema_version: 1
 
@@ -39,15 +37,10 @@ capabilities:
   music:
   segment_brightness:
   segments:
-    count: 15             # the zones the phone controller shows on H61A0, and
-                          # its fallback for every length of this device type
-    native_pixels: 70    # the per-model configuration of the phone controller,
-                          # not a measurement. It gives 42 for H61A0, which
-                          # matches the unit measured there.
-    groups: 15            # the width of the `ble` mask, as on H61A0. The
-                          # phone controller falls back to 15 zones for every
-                          # length of this device type, and takes no per-length
-                          # value from its own files.
+    count: 15             # the fallback of the phone controller for every length
+    native_pixels: 70     # the per-model configuration of the phone controller,
+                          # not a measurement. It gives 42 for H61A0, as measured.
+    groups: 15            # the width of the `ble` mask, as on H61A0
 
 modes:
   lan:
