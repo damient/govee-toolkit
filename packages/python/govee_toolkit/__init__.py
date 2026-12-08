@@ -38,8 +38,11 @@ from ._govee_toolkit import (
     TransportError,
     WalkReport,
     _legacy_warning,
+    catalog_status,
     fetch_scenes,
     load_scenes,
+    reset_catalog,
+    update_catalog,
 )
 
 # FutureWarning: Python hides a DeprecationWarning from the user,
@@ -105,6 +108,9 @@ __all__ = [
     "TransportError",
     "WalkReport",
     "__version__",
+    "catalog_status",
     "fetch_scenes",
     "load_scenes",
+    "reset_catalog",
+    "update_catalog",
 ]

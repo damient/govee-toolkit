@@ -27,11 +27,23 @@ export interface Row {
   support: Record<string, string>;
 }
 
-const catalog = Catalog.embedded();
-const skus: readonly string[] = catalog.skus();
+let catalog = Catalog.installed();
+let skus: readonly string[] = [];
+let records = new Map<string, Described>();
+let tables = new Map<string, DmxEntry>();
+load(catalog);
 
-const records = new Map(skus.map((sku) => [sku, described.parse(catalog.describe(sku))]));
-const tables = new Map(skus.map((sku) => [sku, dmxEntry.parse(catalog.dmx(sku))]));
+function load(next: Catalog): void {
+  catalog = next;
+  skus = next.skus();
+  records = new Map(skus.map((sku) => [sku, described.parse(next.describe(sku))]));
+  tables = new Map(skus.map((sku) => [sku, dmxEntry.parse(next.dmx(sku))]));
+}
+
+/** Reads the catalog in use again, after `updateCatalog()` installed a bundle. */
+export function reload(): void {
+  load(Catalog.installed());
+}
 
 // A miss calls the binding only for its `unknown_sku` error.
 

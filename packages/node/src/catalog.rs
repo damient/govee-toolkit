@@ -25,6 +25,18 @@ impl Catalog {
         })
     }
 
+    /// The catalog in use: the installed bundle when it is newer than the
+    /// build, else the embedded catalog. `catalogStatus()` tells which.
+    #[napi(factory)]
+    pub fn installed(env: &Env) -> napi::Result<Self> {
+        Ok(Self {
+            inner: map(
+                env,
+                govee_toolkit::installed::load().map(|installed| installed.catalog),
+            )?,
+        })
+    }
+
     /// Every SKU that resolves, verified aliases included.
     #[napi]
     pub fn skus(&self) -> Vec<String> {

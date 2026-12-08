@@ -2,7 +2,7 @@
 
 import pytest
 
-from govee_toolkit import Catalog, CodecError, GoveeError
+from govee_toolkit import Catalog, CodecError, GoveeError, catalog_status
 from helpers import repository_root
 
 
@@ -80,3 +80,15 @@ def test_the_capability_list_holds_what_every_device_declares(catalog):
     for sku in catalog.skus():
         for name in catalog.describe(sku)["capabilities"]:
             assert name in names, (sku, name)
+
+
+def test_the_catalog_in_use_reports_where_it_comes_from():
+    status = catalog_status()
+    assert status["source"] in ("embedded", "bundle")
+    assert isinstance(status["held"], list)
+    if status["source"] == "embedded":
+        assert status["version"] == status["embedded"]
+
+
+def test_the_installed_catalog_carries_devices():
+    assert Catalog.installed().skus()

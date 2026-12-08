@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { repositoryRoot } from "./helpers.mjs";
-import { Catalog } from "../dist/index.js";
+import { Catalog, catalogStatus } from "../dist/index.js";
 
 const catalog = Catalog.embedded();
 
@@ -88,4 +88,17 @@ test("the capability list holds what every device declares, sorted", () => {
       assert.ok(names.includes(name), `${sku}: ${name}`);
     }
   }
+});
+
+test("the catalog in use reports where it comes from", () => {
+  const status = catalogStatus();
+  assert.ok(["embedded", "bundle"].includes(status.source));
+  assert.ok(Array.isArray(status.held));
+  if (status.source === "embedded") {
+    assert.equal(status.version, status.embedded);
+  }
+});
+
+test("the installed catalog carries devices", () => {
+  assert.ok(Catalog.installed().skus().length > 0);
 });

@@ -24,7 +24,7 @@ function listModels(server: McpServer): void {
       title: "List the device models in the catalog",
       description:
         "List every device model the catalog describes, one short row per SKU: name, family and the support of each mode. " +
-        "Call it to find a SKU, then call `describe_model` for the detail. It reads the embedded catalog, not the network: " +
+        "Call it to find a SKU, then call `describe_model` for the detail. It reads the catalog in use, not the network: " +
         "it does not tell which devices are on this network. " +
         "`mode` scopes the two other filters to one mode. `capability` keeps the models that declare it. " +
         `\`support\` keeps the models whose support on \`mode\` has that value, and needs \`mode\`. ${UNVERIFIED}`,

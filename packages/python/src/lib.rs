@@ -14,6 +14,7 @@ mod draw;
 mod errors;
 mod events;
 mod govee;
+mod installed;
 mod scene;
 mod stream;
 mod types;
@@ -39,6 +40,7 @@ fn govee_toolkit_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     errors::register(module)?;
     types::register(module)?;
     catalog::register(module)?;
+    installed::register(module)?;
     config::register(module)?;
     device::register(module)?;
     events::register(module)?;

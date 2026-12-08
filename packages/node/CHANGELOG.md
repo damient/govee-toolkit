@@ -4,6 +4,15 @@ Changes to `govee-toolkit` (Node.js), the binding over the Rust core in
 [`../rust`](../rust). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- `catalogStatus()`, `updateCatalog()` and `resetCatalog()`:
+  the catalog in use, an update from the latest signed catalog release,
+  and a reset to the catalog of the build. See
+  [`docs/catalog-updates.md`](../../docs/catalog-updates.md).
+- `Catalog.installed()`: the catalog in use, the downloaded one when it is
+  newer than the build.
+
 ## [1.10.1] — 2026-12-07
 
 ### Changed

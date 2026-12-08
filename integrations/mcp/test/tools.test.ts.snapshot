@@ -1,6 +1,80 @@
 exports[`the tools and their schemas match the snapshot 1`] = `
 [
   {
+    "name": "catalog_status",
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "embedded",
+            "bundle"
+          ]
+        },
+        "embedded": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "refused": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "held": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "requires": {
+                "type": "string"
+              },
+              "kept_own": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "file",
+              "requires",
+              "kept_own"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "source",
+        "embedded",
+        "refused",
+        "held"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "describe_model",
     "annotations": {
       "readOnlyHint": true,
@@ -1148,6 +1222,41 @@ exports[`the tools and their schemas match the snapshot 1`] = `
       "required": [
         "played_ms",
         "streams"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "update_catalog",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "installed",
+            "current"
+          ]
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome",
+        "version"
       ],
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false

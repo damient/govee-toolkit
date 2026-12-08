@@ -111,6 +111,13 @@ The values that a filter accepts come from the catalog and from `api.json`.
 | `get_api({ role?, language? })` | The methods that serve each role, per language |
 | `read_doc({ topic })` | One page of `docs/`, as Markdown |
 
+Catalog tools. They start no SDK and need no configuration.
+
+| Tool | Does |
+| ---- | ---- |
+| `catalog_status()` | Gives the catalog version in use, where it comes from, and the files of the bundle that need a later build |
+| `update_catalog()` | Downloads the latest signed catalog and installs it when it is newer. The read tools use it at once, the control tools from the next start of the SDK |
+
 Control tools. The SDK starts on the first control call, and closes when stdin
 closes, or on `SIGINT` and `SIGTERM`.
 

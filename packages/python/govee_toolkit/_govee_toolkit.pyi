@@ -38,8 +38,11 @@ __all__ = [
     "WalkReport",
     "__version__",
     "_legacy_warning",
+    "catalog_status",
     "fetch_scenes",
     "load_scenes",
+    "reset_catalog",
+    "update_catalog",
 ]
 
 __version__: str
@@ -58,6 +61,27 @@ async def fetch_scenes(sku: str) -> list[Scene]:
 
 def load_scenes(sku: str) -> list[Scene]:
     """The scene library that `fetch_scenes()` stored. Sends no request."""
+
+def catalog_status() -> dict[str, Any]:
+    """The catalog in use: `version`, `source` (`embedded` or `bundle`), `embedded`,
+    `refused` (why a cached bundle was set aside) and `held` (the files that need a
+    later build). Reads no network.
+    """
+
+async def update_catalog() -> dict[str, Any]:
+    """Download the latest signed catalog, check it and install it when it is newer.
+
+    Returns `outcome` (`installed` or `current`) and `version`. A `Catalog` or a
+    `Govee` made before keeps its catalog: the next one uses the update. Raises
+    `ConfigError` with the code `catalog_bundle` when the download, the signature
+    or the files fail.
+    """
+
+def reset_catalog() -> bool:
+    """Delete the installed bundle, so that the next start uses the embedded catalog.
+
+    Returns whether there was one.
+    """
 
 class GoveeError(Exception):
     """Anything that went wrong between a call and the bytes on the wire."""
@@ -245,6 +269,11 @@ class Catalog:
     @staticmethod
     def embedded() -> Catalog:
         """The catalog compiled into this build."""
+    @staticmethod
+    def installed() -> Catalog:
+        """The catalog in use: the installed bundle when it is newer than the build,
+        else the embedded catalog. `catalog_status()` tells which.
+        """
     def skus(self) -> list[str]:
         """Every SKU that resolves, verified aliases included."""
     def has(self, sku: str) -> bool:

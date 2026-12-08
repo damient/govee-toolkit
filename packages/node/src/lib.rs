@@ -17,12 +17,14 @@ mod devices;
 mod errors;
 mod events;
 mod govee;
+mod installed;
 mod promise;
 mod scenes;
 mod stream;
 mod types;
 mod verbs;
 
+pub use installed::{catalog_status, reset_catalog, update_catalog};
 use napi_derive::napi;
 pub use scenes::{Scene, fetch_scenes, load_scenes};
 

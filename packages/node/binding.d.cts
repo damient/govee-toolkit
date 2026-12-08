@@ -36,6 +36,11 @@ export declare class AppliedStep {
 export declare class Catalog {
   /** The catalog compiled into this build. */
   static embedded(): Catalog
+  /**
+   * The catalog in use: the installed bundle when it is newer than the
+   * build, else the embedded catalog. `catalogStatus()` tells which.
+   */
+  static installed(): Catalog
   /** Every SKU that resolves, verified aliases included. */
   skus(): Array<string>
   /** Whether a SKU resolves. */
@@ -602,6 +607,13 @@ export declare class WalkReport {
   toString(): string
 }
 
+/**
+ * The catalog in use: `version`, `source` (`embedded` or `bundle`),
+ * `embedded`, `refused` (why a cached bundle was set aside) and `held` (the
+ * files that need a later build). Reads no network.
+ */
+export declare function catalogStatus(): { version: string | null; source: "embedded" | "bundle"; embedded: string | null; refused: string | null; held: { file: string; requires: string; kept_own: boolean }[] }
+
 /** The version of the core this binding was built from. */
 export declare const CORE_VERSION: string
 
@@ -629,6 +641,12 @@ export declare function modes(): Array<string>
 /** Every DMX personality the bridge knows. */
 export declare function personalities(): Array<string>
 
+/**
+ * Delete the installed bundle, so that the next start uses the embedded
+ * catalog. Returns whether there was one.
+ */
+export declare function resetCatalog(): boolean
+
 /** One scene that a model plays. */
 export interface Scene {
   /** Each effect of a scene has its own entry: `Aurora A`, `Aurora B`. */
@@ -645,6 +663,14 @@ export interface Scene {
 
 /** Every support level a device file gives a mode. */
 export declare function supportLevels(): Array<string>
+
+/**
+ * Download the latest signed catalog, check it and install it when it is
+ * newer. A `Catalog` or a `Govee` made before keeps its catalog: the next
+ * one uses the update. Rejects with `catalog_bundle` when the download, the
+ * signature or the files fail.
+ */
+export declare function updateCatalog(): Promise<{ outcome: "installed" | "current"; version: string }>
 
 /** The version of this binding. */
 export declare const VERSION: string
