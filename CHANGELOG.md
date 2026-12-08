@@ -26,6 +26,17 @@ build time and ships it, so a release pins the date below. `catalog.json` is
 the generated artifact, and it carries the schema revision that it was built
 at.
 
+### 2026-12-08
+
+#### Added
+
+- `H14B1`: power, brightness, color and white over `lan`, `ble` and `cloud`,
+  plus scenes, Wi-Fi setup and the host colour channel over `ble`.
+- `ble-white` and `ble-host-color` families: the `ble` white entry and the
+  host colour channel, which `H6008` and `H14B1` include.
+- `H6008`: on ble 1.01.25, one host colour frame shows as a flash, and a
+  stream of about 17 frames a second holds the colour. Recorded by eye.
+
 ### 2026-12-07
 
 #### Changed

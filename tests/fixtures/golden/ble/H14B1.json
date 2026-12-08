@@ -1,0 +1,274 @@
+{
+  "description": "Conformance vectors for H14B1 over ble. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bytes for these arguments. The wire carries no envelope here, so a vector states `frames_hex` and no `message`. These are the plaintext frames the codec builds. On this unit the transport encodes them under the session seed of docs/protocol/ble.md 9 before they reach the air, which is a transport step and not part of the bytes below. The `A5` frames of the host colour channel go out in the clear. The `33 05 0D` frames are sub-mode 13, colour and white in one layout. See ../README.md.",
+  "sku": "H14B1",
+  "mode": "ble",
+  "vectors": [
+    {
+      "name": "read the Wi-Fi MAC",
+      "command": "read_wifi_mac",
+      "args": {},
+      "frames_hex": [
+        "aa140000000000000000000000000000000000be"
+      ],
+      "source": "docs/protocol/ble.md 3, exercised on the unit through the CLI: the answer matches the lan identity"
+    },
+    {
+      "name": "power on",
+      "command": "power",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "3301010000000000000000000000000000000033"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 2.1, exercised on the unit through the CLI: read back on over AA 01"
+    },
+    {
+      "name": "power off",
+      "command": "power",
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "3301000000000000000000000000000000000032"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 2.1, exercised on the unit through the CLI: read back off over AA 01"
+    },
+    {
+      "name": "brightness 30",
+      "command": "brightness",
+      "args": {
+        "level": 30
+      },
+      "frames_hex": [
+        "33041e0000000000000000000000000000000029"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 2.2, exercised on the unit through the CLI: read back over AA 04"
+    },
+    {
+      "name": "brightness, full",
+      "command": "brightness",
+      "args": {
+        "level": 100
+      },
+      "frames_hex": [
+        "3304640000000000000000000000000000000053"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 2.2, exercised on the unit through the CLI: read back over AA 04"
+    },
+    {
+      "name": "colour, full red",
+      "command": "color",
+      "args": {
+        "r": 255,
+        "g": 0,
+        "b": 0
+      },
+      "frames_hex": [
+        "33050dff000000000000000000000000000000c4"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 2.3, exercised on the unit through the CLI: read back as sub-mode 13 payload ff 00 00 00 00 ..."
+    },
+    {
+      "name": "white, 4000 K, white triplet left zero",
+      "command": "colortemp",
+      "args": {
+        "kelvin": 4000,
+        "white_r": 0,
+        "white_g": 0,
+        "white_b": 0
+      },
+      "frames_hex": [
+        "33050d0000000fa0000000000000000000000094"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 2.3, exercised on the unit through the CLI: read back as sub-mode 13 payload 00 00 00 0f a0 ..."
+    },
+    {
+      "name": "status, both reads",
+      "command": "status",
+      "args": {},
+      "frames_hex": [
+        "aa010000000000000000000000000000000000ab",
+        "aa040000000000000000000000000000000000ae"
+      ],
+      "source": "docs/protocol/ble.md 3, exercised on the unit through the CLI: read back the state that lan and cloud wrote"
+    },
+    {
+      "name": "read the live sub-mode",
+      "command": "read_mode",
+      "args": {},
+      "frames_hex": [
+        "aa050000000000000000000000000000000000af"
+      ],
+      "source": "docs/protocol/ble.md 3, exercised on the unit through the CLI: answered sub-mode 13"
+    },
+    {
+      "name": "read the soft version",
+      "command": "read_version_06",
+      "args": {},
+      "frames_hex": [
+        "aa060000000000000000000000000000000000ac"
+      ],
+      "source": "docs/protocol/ble.md 3, exercised on the unit through the CLI: answered \"1.02.10\""
+    },
+    {
+      "name": "a stored scene, Night Light, code 2",
+      "command": "scene_builtin",
+      "args": {
+        "code": 2
+      },
+      "frames_hex": [
+        "3305040200000000000000000000000000000030"
+      ],
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout, exercised on the unit through the CLI: read back as sub-mode 4 payload 02 00 ..."
+    },
+    {
+      "name": "a type 1 scene turned by 120 degrees, its colors in the layout of type 1",
+      "command": "scene_rgb",
+      "args": {
+        "code": 108,
+        "param": [
+          3,
+          1,
+          9,
+          9,
+          9,
+          0,
+          0,
+          2,
+          255,
+          0,
+          0,
+          0,
+          0,
+          255
+        ],
+        "scene_type": 1,
+        "hue": 120
+      },
+      "frames_hex": [
+        "a300010201030109090900000200ff00ff0000a8",
+        "a3ff00000000000000000000000000000000005c",
+        "3305046c0000000000000000000000000000005e"
+      ],
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
+      "name": "a type 1 scene of 20 bytes, code 107",
+      "command": "scene_rgb",
+      "args": {
+        "code": 107,
+        "param": [
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84
+        ],
+        "scene_type": 1
+      },
+      "frames_hex": [
+        "a3000102014142434445464748494a4b4c4d4eae",
+        "a3ff4f5051525354000000000000000000000047",
+        "3305046b00000000000000000000000000000059"
+      ],
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
+    },
+    {
+      "name": "host colour, full blue. The clear channel of docs/protocol/ble.md 8",
+      "command": "host_color",
+      "args": {
+        "r": 0,
+        "g": 0,
+        "b": 255
+      },
+      "frames_hex": [
+        "a502830000ff29"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 8, sent in the clear to the unit through the CLI: it rendered, judged by eye"
+    },
+    {
+      "name": "channel probe, the host colour channel of docs/protocol/ble.md 8",
+      "command": "channel_probe",
+      "args": {},
+      "frames_hex": [
+        "a5029037"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 8, sent to the unit in the clear: it draws no notification"
+    },
+    {
+      "name": "which endpoint the device asks for",
+      "command": "read_dynamic_api",
+      "args": {},
+      "frames_hex": [
+        "aaab000000000000000000000000000000000001"
+      ],
+      "source": "docs/protocol/ble.md 4, exercised on the unit through the CLI: answered type 2 and no hidden-network flag"
+    },
+    {
+      "name": "wake the wi-fi module",
+      "command": "wifi_link_start",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "3317010000000000000000000000000000000025"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 4, written before each transfer that the unit accepted"
+    },
+    {
+      "name": "transfer with no endpoint block",
+      "command": "wifi_provision",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "iot_version": 0,
+        "timezone_minutes": 0
+      },
+      "frames_hex": [
+        "a1110001000000000000000000000000000000b1",
+        "a1110104546573740361626300020000000000e2",
+        "a111ff000000000000000000000000000000004f"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 4; this unit asks for an endpoint, so this form was never sent to it"
+    },
+    {
+      "name": "transfer with the endpoint block",
+      "command": "wifi_provision_with_api",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "iot_version": 0,
+        "timezone_minutes": 0,
+        "api_url": "https://device.govee.com"
+      },
+      "frames_hex": [
+        "a1110003000000000000000000000000000000b3",
+        "a111010454657374036162630002000000186892",
+        "a11102747470733a2f2f6465766963652e676fb5",
+        "a111037665652e636f6d0000000000000000008a",
+        "a111ff000000000000000000000000000000004f"
+      ],
+      "source": "worked out from the layout of docs/protocol/ble.md 4; two transfers of this form were accepted by the unit, but their bytes carry the network password, so the credentials here are placeholders"
+    }
+  ]
+}

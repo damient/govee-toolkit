@@ -22,6 +22,7 @@ is never truncated to fit.
 <!-- generated: dmx-personalities -->
 | SKU | Name | `full` | `segment` | `pixel` |
 | --- | ---- | ------ | --------- | ------- |
+| [H14B1](../devices/H14B1.yaml) | Smart Bulb | 6 | - | - |
 | [H6008](../devices/H6008.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6022](../devices/H6022.yaml) | Table Lamp 2 | 6 | 48 | 399 |
 | [H61A0](../devices/H61A0.yaml) | RGBIC LED Neon Rope Lights (3m) | 6 | 48 | 129 |
@@ -50,6 +51,7 @@ know it before the show.
 <!-- generated: dmx-scaled-channels -->
 | SKU | Dimmer | Dimmer steps | White temperature | White steps |
 | --- | ------ | ------------ | ----------------- | ----------- |
+| H14B1 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6008 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6022 | 0 to 100 | 101 | 2700 to 6500 | 255 |
 | H61A0 | 1 to 100 | 100 | 2000 to 9000 | 255 |

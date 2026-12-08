@@ -56,7 +56,7 @@ model in.
 | `H1370` | Govee Bladeless Ceiling Fan | Ceiling Fan Light | listed, not verified |
 | `H1401` | Govee Smart Bulb | LED Bulbs | listed, not verified |
 | `H14A1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
-| `H14B1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
+| `H14B1` | Govee Smart Bulb | LED Bulbs | [`H14B1`](../devices/H14B1.yaml) |
 | `H14C2` | Govee Edison Bulb | LED Bulbs | listed, not verified |
 | `H1630` | Govee Lantern Floor Lamp | Floor Lamps | listed, not verified |
 | `H16B0` | Govee Floor Lamp 3 | Floor Lamps | listed, not verified |

@@ -81,6 +81,7 @@ such in the device file until someone verifies them.
 <!-- generated: support-by-sku -->
 | SKU | Family | Name | `lan` | `ble` | `cloud` | Verified |
 | --- | ------ | ---- | ----- | ----- | ------- | -------- |
+| [H14B1](../devices/H14B1.yaml) | rgbww-bulb | Smart Bulb | full | full | full | ✅ 2026-12-08 |
 | [H6008](../devices/H6008.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | full | full | full | ✅ 2026-09-22 |
 | [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | capped | full | capped | ✅ 2026-09-22 |
 | [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (3m) | capped | full | full | ✅ 2026-09-22 |
@@ -91,6 +92,7 @@ such in the device file until someone verifies them.
 <!-- generated: capabilities-by-sku -->
 | SKU | brightness | color | colortemp | music | power | segment_brightness | segments |
 | --- | ---------- | ----- | --------- | ----- | ----- | ------------------ | -------- |
+| H14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6008 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
