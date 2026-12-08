@@ -14,7 +14,12 @@ import { afterAnswer } from "../core/api.ts";
 /** The welcome shows once in each browser, and once in the desktop app. */
 const SEEN = "welcomed";
 
-export const welcomed = (): boolean => readText(SEEN) !== null;
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/** Only the computer can turn on the share, so it passed the welcome before a phone connects to the desktop app. */
+const remoteOfDesktop = (): boolean => (server()?.desktop ?? null) !== null && !LOOPBACK.has(location.hostname);
+
+export const welcomed = (): boolean => readText(SEEN) !== null || remoteOfDesktop();
 
 interface Action {
   label: string;
@@ -38,7 +43,7 @@ const LOCAL_NETWORK = "x-apple.systempreferences:com.apple.preference.security?P
 /** The text that names the network dialog of the system, or `null` where the system shows none. */
 function system(): System | null {
   const facts = server();
-  if (facts === undefined || facts.desktop === null) return null;
+  if (facts === undefined || facts.desktop === null || remoteOfDesktop()) return null;
   if (facts.os === "macos")
     return {
       ask: "welcome.network.macos",
