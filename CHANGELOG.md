@@ -38,6 +38,12 @@ generated artifact, and it carries the schema revision that it was built at.
 - `H6008`: on ble 1.01.25, one host colour frame shows as a flash, and a
   stream of about 17 frames a second holds the colour. Recorded by eye.
 
+#### Changed
+
+- A device file with an empty `verified.by` needs no conformance vector.
+  Each of its commands must have the layout of a command that a tested file
+  declares under the same name.
+
 #### Removed
 
 - **Breaking:** `H6008`: `scene_rgbic` over `ble`, since the library of the

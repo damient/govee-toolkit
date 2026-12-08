@@ -247,9 +247,11 @@ fn every_golden_file_names_a_known_device() {
     }
 }
 
-/// The reverse direction: every command in the catalog must have a vector.
-/// Without one, a port gets it wrong and nothing fails until the bytes reach
-/// hardware.
+/// The reverse direction: every command of a tested device file must have a
+/// vector. Without one, a port gets it wrong and nothing fails until the bytes
+/// reach hardware. A file with an empty `verified.by` is exempt: nobody
+/// tested it on a unit, so no vector of its own can be evidence. Its commands
+/// come from families that a tested file covers.
 #[test]
 fn every_catalog_command_has_a_vector() {
     let catalog = Catalog::embedded().expect("embedded catalog");
@@ -264,7 +266,7 @@ fn every_catalog_command_has_a_vector() {
     }
 
     let mut missing = Vec::new();
-    for device in catalog.devices() {
+    for device in catalog.devices().filter(|d| !d.verified.by.is_empty()) {
         for mode in [Mode::Lan, Mode::Ble, Mode::Cloud] {
             let vectors = covered.get(&(device.sku.to_uppercase(), mode));
             for command in device.commands.get(mode).keys() {
@@ -278,6 +280,47 @@ fn every_catalog_command_has_a_vector() {
     assert!(
         missing.is_empty(),
         "no conformance vector covers:\n  {}\nAdd one under tests/fixtures/golden/<mode>/<SKU>.json",
+        missing.join("\n  ")
+    );
+}
+
+/// A file that nobody tested has no vector of its own, so each of its
+/// commands must have the layout of a command that a tested file declares
+/// under the same name. The vectors of that file then cover the bytes. The
+/// arguments and the notes stay out of the comparison: a bound such as a cell
+/// count is a property of the model.
+#[test]
+fn an_untested_command_has_the_layout_of_a_tested_one() {
+    let catalog = Catalog::embedded().expect("embedded catalog");
+    let layout = |command: &Command| {
+        let mut value = serde_json::to_value(command).expect("command to JSON");
+        if let Some(fields) = value.as_object_mut() {
+            fields.remove("notes");
+            fields.remove("args");
+        }
+        value
+    };
+
+    let mut missing = Vec::new();
+    for device in catalog.devices().filter(|d| d.verified.by.is_empty()) {
+        for mode in [Mode::Lan, Mode::Ble, Mode::Cloud] {
+            for (name, command) in device.commands.get(mode) {
+                let covered = catalog
+                    .devices()
+                    .filter(|d| !d.verified.by.is_empty())
+                    .filter_map(|d| d.commands.get(mode).get(name))
+                    .any(|tested| layout(tested) == layout(command));
+                if !covered {
+                    missing.push(format!("{} / {mode} / {name}", device.sku));
+                }
+            }
+        }
+    }
+
+    assert!(
+        missing.is_empty(),
+        "no tested device file declares the layout of:\n  {}\nTest the model on a unit \
+         and fill in `verified:`, or take the command from a tested file",
         missing.join("\n  ")
     );
 }

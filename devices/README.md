@@ -38,7 +38,9 @@ in the runtime configuration — see [`../docs/modes.md`](../docs/modes.md).
 6. Add a conformance vector per command, under
    `../tests/fixtures/golden/<mode>/<SKU>.json`. Its `source` says where the
    bytes come from: a capture, or the documented layout. Only a capture is
-   evidence.
+   evidence. A model that nobody tested, with an empty `verified`, needs no
+   vector: each of its commands must have the layout of a command that a
+   tested file declares under the same name. Its modes stay `unknown`.
 7. Fill in `verified`: who tested, the firmware version, the date. Write `?` or
    `TODO` for what you did not test. That is a good answer.
 8. Run `cargo run -p xtask -- compat` from `../packages/rust` to regenerate the

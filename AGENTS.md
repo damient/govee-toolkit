@@ -202,7 +202,9 @@ SKU.
 - Add a conformance vector under `tests/fixtures/golden/` for every new command,
   and say in its `source` whether the bytes come from a capture or were worked
   out from the documented layout. Only the first is evidence. `cargo test` fails
-  on a command that has none.
+  on a command that has none. A device file that nobody tested (empty
+  `verified`, every mode `unknown`) is exempt: each of its commands must have
+  the layout of a command that a tested file declares under the same name.
 - Redact a capture before committing it: the checklist is in
   `tests/fixtures/README.md` and `tools/check-captures.sh` re-checks what it can.
   Git keeps a leaked capture after the fix.
