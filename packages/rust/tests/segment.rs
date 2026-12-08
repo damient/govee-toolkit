@@ -115,7 +115,7 @@ async fn a_paint_of_every_zone_goes_in_one_datagram() {
     );
 }
 
-/// The app count is 10 zones, and the mask has 15 groups.
+/// The app count is 15 zones, and the mask has 15 groups.
 #[tokio::test]
 async fn one_color_paints_every_group_of_the_mask() {
     let rig = rig().await;
@@ -201,7 +201,7 @@ async fn a_list_that_states_another_count_than_the_resolution_is_refused() {
         .one()
         .segment(&paint(&[[255, 0, 0], [0, 255, 0]], Resolution::App))
         .await
-        .expect_err("10 zones, 2 colors");
+        .expect_err("15 zones, 2 colors");
 
     assert_eq!(error.code(), "color_count_mismatch");
     assert!(frames(&rig.simulator).is_empty(), "nothing went out");

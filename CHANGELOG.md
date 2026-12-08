@@ -43,6 +43,9 @@ generated artifact, and it carries the schema revision that it was built at.
 - A device file with an empty `verified.by` needs no conformance vector.
   Each of its commands must have the layout of a command that a tested file
   declares under the same name.
+- `H61A0`: the phone controller exposes 15 zones, not 10. Painted and
+  counted on the unit, and on the color screen of the phone controller.
+  `segments.count` and `segment_count_app` are 15.
 
 #### Removed
 

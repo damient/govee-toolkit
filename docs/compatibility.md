@@ -102,8 +102,7 @@ Capabilities are hardware facts; what is reachable depends on the active mode.
 The columns are the capabilities the device files declare, so one no file
 declares has no column.
 Where the undocumented `razer` channel is implemented, `lan` reaches per-segment
-color beyond the 10 zones the phone controller exposes, but not per-segment
-brightness.
+color at one color per LED, but not per-segment brightness.
 Where it is implemented, `ble` reaches per-segment brightness and a narrower
 per-segment color: fifteen zones by mask, fewer than the LEDs the unit
 addresses individually. The device file carries the counts.

@@ -37,7 +37,7 @@ capabilities:
   music:
   segment_brightness:
   segments:
-    count: 10             # zones the Govee app exposes
+    count: 15             # zones the Govee app exposes, see `verified:`
     native_pixels: 42     # measured on a 3 m unit, see measurements below
     groups: 15            # the width that the `ble` mask reaches
 
@@ -49,9 +49,8 @@ modes:
       segment_brightness: transport
     notes: >-
       Requires LAN Control enabled in the Govee Home app. Reaches the segment
-      channel, including beyond the 10 zones the app exposes. It also paints
-      the 15 zones of the ble mask, through `ptReal`, and leaves the other
-      zones alone. Brightness is global here: the segment channel carries
+      channel, one color per LED. It also paints the 15 zones of the ble mask,
+      through `ptReal`, and leaves the other zones alone. Brightness is global here: the segment channel carries
       color only. See docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
       through the `ble` frame of sub-mode 19 in `ptReal`. See
       docs/protocol/lan.md 2.4.
@@ -214,8 +213,8 @@ overrides:
 
     read_segment_count:
       notes_append: >-
-        Answers 15 on this unit, against the 10 zones the phone controller
-        exposes and the 42 ICs. See docs/protocol/ble.md 3.
+        Answers 15 on this unit, the zones the phone controller exposes,
+        against the 42 ICs. See docs/protocol/ble.md 3.
 
     read_ic_count:
       notes_append: >-
@@ -267,7 +266,7 @@ geometry:
 measurements:
   unit_length_m: 3
   native_pixels: 42         # one addressable LED every ~7 cm
-  segment_count_app: 10
+  segment_count_app: 15
   zone_0_end: "controller"  # zone 0 at the controller and the power cable,
                             # zone 14 at the free end. Established over cloud
                             # on this unit, not over lan or ble.
@@ -454,11 +453,16 @@ verified:
     and the three are visibly different from each other. The state read over
     ble reports neither the color nor the temperature, so the rendering was
     judged by eye and NOT read back. The mask must name every zone the frame
-    can address: a mask stopping at the 10 zones the app exposes left zones 10
+    can address: a mask stopping at 10 zones left zones 10
     to 14 (the last third of the rope) holding the color they had, and the
     15 bits this file declares paint the whole rope. Painting every zone one
     color over ble was exercised the same way, at red, blue and green: all 15
     zones take the color.
+
+    The phone controller exposes 15 zones on this unit (2026-12-08). Over
+    lan, through the zone mask, 15 zones painted red and blue in turn
+    rendered as 15 bands, and the color screen of the phone controller
+    showed 15 zones. Judged by eye.
 
     The `status` reply reports the armed state: the `0xB2` payload of
     docs/protocol/lan.md 2.3 is `01` while the channel is armed and `00` while
