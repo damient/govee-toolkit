@@ -1,6 +1,7 @@
 import "./welcome.css";
 import { type Key, t } from "../core/i18n.ts";
 import { ARROW, BACK, DONE, WIFI, icon } from "../components/icon/icon.ts";
+import { type Action, type Steps, type View, badge, macosSteps, text } from "./permissions.ts";
 import { readText, server, writeLocal } from "../core/prefs.ts";
 import { element } from "../core/dom.ts";
 import { liveDots } from "../components/dots/dots.ts";
@@ -21,21 +22,11 @@ const remoteOfDesktop = (): boolean => (server()?.desktop ?? null) !== null && !
 
 export const welcomed = (): boolean => readText(SEEN) !== null || remoteOfDesktop();
 
-interface Action {
-  label: string;
-  run(): void;
-}
-
-interface View {
-  body: HTMLElement[];
-  next?: Action;
-  /** A second button beside the main one. */
-  other?: Action | undefined;
-  skip?: Action;
-}
-
-/** `answer` shows while the dialog of the system is open. `open` is the settings page that changes the answer. */
-type System = { ask: Key; answer: Key; fix: Key; open?: { label: Key; url: string } };
+/**
+ * `answer` shows while the dialog of the system is open. `open` is the settings page that changes the answer.
+ * `after` are the steps after the network.
+ */
+type System = { ask: Key; answer: Key; fix: Key; open?: { label: Key; url: string }; after: ((flow: Steps) => void)[] };
 
 /** The desktop app opens this page in System Settings: `main.rs` lets the address through. */
 const LOCAL_NETWORK = "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork";
@@ -50,19 +41,10 @@ function system(): System | null {
       answer: "welcome.answer.macos",
       fix: "welcome.fix.macos",
       open: { label: "welcome.open.macos", url: LOCAL_NETWORK },
+      after: macosSteps,
     };
-  if (facts.os === "windows") return { ask: "welcome.network.windows", answer: "welcome.answer.windows", fix: "welcome.fix.windows" };
+  if (facts.os === "windows") return { ask: "welcome.network.windows", answer: "welcome.answer.windows", fix: "welcome.fix.windows", after: [] };
   return null;
-}
-
-function badge(d: string): HTMLElement {
-  const node = element("span", "welcome-badge");
-  node.append(icon(d));
-  return node;
-}
-
-function text(title: string, body: string): HTMLElement[] {
-  return [element("h1", "welcome-title", title), element("p", "welcome-body", body)];
 }
 
 function actionButton(primary: boolean, action: Action, arrow: boolean): HTMLButtonElement {
@@ -73,7 +55,7 @@ function actionButton(primary: boolean, action: Action, arrow: boolean): HTMLBut
   return node;
 }
 
-class Flow {
+class Flow implements Steps {
   private readonly main = element("div", "welcome-step");
   private readonly back = element("button", "button welcome-back");
   private readonly progress = element("ol", "welcome-progress");
@@ -245,6 +227,7 @@ function stepsFor(os: System | null): ((flow: Flow) => void)[] {
         flow.forward();
       });
     },
+    ...os.after,
     (flow) => {
       ready(flow, count);
     },

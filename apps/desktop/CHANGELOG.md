@@ -4,6 +4,13 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- On macOS, the window opens the Files & Folders and Bluetooth pages of
+  System Settings, for the welcome of Studio.
+
 ## [0.4.0] — 2026-12-07
 
 ### Added

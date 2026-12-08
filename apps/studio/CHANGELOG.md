@@ -7,6 +7,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ## [Unreleased]
 
+### Added
+
+- In the desktop app on macOS, the welcome asks for the Documents folder
+  and for Bluetooth in two steps of its own, before the first use. Each
+  step has a button that opens the page of System Settings.
+
 ### Fixed
 
 - A phone that connects to the desktop app opens Home, not the welcome.
