@@ -92,7 +92,7 @@ overrides:
       notes_append: >-
         This unit answers nothing, and it renders `host_color` all the same.
 
-    # The library of the model holds no type 2 scene, and nobody sent one.
+    # The type 2 scene sent left the stored colour on, see `verified:`.
     scene_rgbic:
       drop: true
 
@@ -105,6 +105,13 @@ overrides:
 
 measurements:
   # Taken on the unit whose versions `verified` names.
+  ble:
+    read_round_trip_ms: 60        # `read_mode` on a held encoded link, median
+                                  # of 20, 58 ms at best
+    write_drain_ms: 25            # `color`, then the link closed, then read
+                                  # back. 10 ms lost 2 of 2, 15 ms and more
+                                  # carried 2 of 2. One trial at 15 ms lost
+                                  # the frame on an earlier run
   status_settle_ms: { lan: 0 }
 
 verified:
@@ -150,11 +157,18 @@ verified:
     same two scenes changed nothing: `read_mode` over ble kept reporting the
     colour of sub-mode 13. The unit ignores `ptReal` over lan.
 
+    The type 2 scene Work of the H61A0 library (code 2014) went out over ble
+    without an error, as on the H6008. The bulb stayed on its stored green,
+    judged by eye, and `read_mode` kept reporting sub-mode 13.
+
     Wi-Fi provisioning works on this unit, over the encoded link. `AA AB`
     answers type 2 and no hidden-network flag, as on the H6008. The unit was
-    on a network and bound to an account. It accepted a transfer to a second
-    network of the same router, and then a transfer back: each answered
-    accepted, and lan reached the unit again 15 to 20 s later.
+    on a network and bound to an account. Each transfer answered accepted,
+    and lan went silent 1 s later. After a transfer to a second network of
+    the same router, lan answered again after 21 s, and after the transfer
+    back, after 4 to 8 s. Both networks share one subnet, so lan does not
+    tell which one the unit joined. After a transfer to a network that does
+    not exist, lan answered again after 18 s.
 
     The host colour channel of docs/protocol/ble.md 8 works, in the clear
     beside the encoded dialect, judged by eye. One `A5 02 83 FF 00 00` sent
