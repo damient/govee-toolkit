@@ -39,8 +39,15 @@ export function text(title: string, body: string): HTMLElement[] {
   return [element("h1", "welcome-title", title), element("p", "welcome-body", body)];
 }
 
+/** A spinner over the text, while a dialog of the system is open. */
+export function waiting(flow: Steps, title: string, body: string): void {
+  const box = element("div", "welcome-wait");
+  box.append(loading({ size: "l" }));
+  flow.show({ body: [box, ...text(title, body)] });
+}
+
 /** The desktop app opens these pages in System Settings: `main.rs` lets the addresses through. */
-const PANE = "x-apple.systempreferences:com.apple.preference.security?";
+export const PANE = "x-apple.systempreferences:com.apple.preference.security?";
 
 interface Permission {
   icon: string;
@@ -81,9 +88,7 @@ function permission(flow: Steps, item: Permission): void {
     },
   };
   const ask = (): void => {
-    const box = element("div", "welcome-wait");
-    box.append(loading({ size: "l" }));
-    flow.show({ body: [box, ...text(t(item.title), t("welcome.answer.permission"))] });
+    waiting(flow, t(item.title), t("welcome.answer.permission"));
     const signal = flow.signal;
     item.reach().then(
       () => {
@@ -114,11 +119,6 @@ function permission(flow: Steps, item: Permission): void {
 }
 
 /** The access to Documents (the work folder) and to Bluetooth, asked in the welcome rather than at the first use. */
-export const macosSteps: ((flow: Steps) => void)[] = [
-  (flow) => {
-    permission(flow, FILES);
-  },
-  (flow) => {
-    permission(flow, BLE);
-  },
-];
+export const macosSteps = [FILES, BLE].map((item) => (flow: Steps): void => {
+  permission(flow, item);
+});

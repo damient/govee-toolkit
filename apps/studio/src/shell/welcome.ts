@@ -1,11 +1,10 @@
 import "./welcome.css";
 import { type Key, t } from "../core/i18n.ts";
 import { ARROW, BACK, DONE, WIFI, icon } from "../components/icon/icon.ts";
-import { type Action, type Steps, type View, badge, macosSteps, text } from "./permissions.ts";
+import { type Action, PANE, type Steps, type View, badge, macosSteps, text, waiting } from "./permissions.ts";
 import { readText, server, writeLocal } from "../core/prefs.ts";
 import { element } from "../core/dom.ts";
 import { liveDots } from "../components/dots/dots.ts";
-import { loading } from "../components/loading/loading.ts";
 import { button } from "../components/button/button.ts";
 import { more } from "../components/fault/fault.ts";
 import { pathOf } from "../core/router.ts";
@@ -28,8 +27,7 @@ export const welcomed = (): boolean => readText(SEEN) !== null || remoteOfDeskto
  */
 type System = { ask: Key; answer: Key; fix: Key; open?: { label: Key; url: string }; after: ((flow: Steps) => void)[] };
 
-/** The desktop app opens this page in System Settings: `main.rs` lets the address through. */
-const LOCAL_NETWORK = "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork";
+const LOCAL_NETWORK = `${PANE}Privacy_LocalNetwork`;
 
 /** The text that names the network dialog of the system, or `null` where the system shows none. */
 function system(): System | null {
@@ -140,9 +138,7 @@ function hello(flow: Flow, last: boolean): void {
 }
 
 function scanning(flow: Flow, body: string): void {
-  const box = element("div", "welcome-wait");
-  box.append(loading({ size: "l" }));
-  flow.show({ body: [box, ...text(t("welcome.network.title"), body)] });
+  waiting(flow, t("welcome.network.title"), body);
 }
 
 /** The first scan makes the system ask for the network. */
