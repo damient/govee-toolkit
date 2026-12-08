@@ -1,0 +1,76 @@
+# Publishes the signed catalog bundle. Triggered by a catalog-YYYY-MM-DD tag.
+# docs/catalog-updates.md.
+#
+# The secret CATALOG_SIGNING_KEY lives in the environment `catalog`. Restrict
+# that environment to the tags `catalog-*`, so that no branch can read it.
+name: Catalog release
+
+on:
+  push:
+    tags: ["catalog-*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: catalog
+    permissions:
+      contents: write   # create the releases and move the tag catalog-latest
+      actions: read     # read the CI run of the tagged commit
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: CI passed on this commit
+        run: tools/ci-passed.sh "$GITHUB_SHA"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      # `--tag` fails unless the tag names the first date heading of the
+      # catalog section of CHANGELOG.md.
+      - name: Build and sign the bundle
+        working-directory: packages/rust
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: |
+          cargo run -p xtask -- bundle --tag "$GITHUB_REF_NAME" --sign \
+            "$RUNNER_TEMP/bundle"
+      # The CLI of this commit reads the bundle as a user's build does. It
+      # finds the same version embedded, so it installs nothing.
+      - name: The CLI accepts the bundle
+        working-directory: packages/rust
+        run: |
+          cargo run -p govee-toolkit-cli --no-default-features --features lan,cloud -- \
+            catalog update --from "$RUNNER_TEMP/bundle" --json \
+            | tee "$RUNNER_TEMP/check.json"
+          grep -q '"current"' "$RUNNER_TEMP/check.json"
+      - name: Release notes
+        run: |
+          date=${GITHUB_REF_NAME#catalog-}
+          awk -v want="### $date" '
+            $0 == "## Catalog" { catalog = 1; next }
+            catalog && $0 == want { section = 1; next }
+            section && /^##/ && !/^####/ { exit }
+            section { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
+      - name: GitHub release
+        uses: ./.github/actions/github-release
+        with:
+          notes: ${{ runner.temp }}/notes.md
+      - name: Attach the bundle
+        run: gh release upload "$GITHUB_REF_NAME" --clobber "$RUNNER_TEMP"/bundle/*
+      # `govee catalog update` reads /releases/download/catalog-latest/<file>.
+      - name: Move the tag catalog-latest to this commit
+        run: git push --force origin "$GITHUB_SHA:refs/tags/catalog-latest"
+      - name: Update the release catalog-latest
+        run: |
+          notes="The catalog of $GITHUB_REF_NAME. The file names stay the same from one release to the next."
+          if gh release view catalog-latest >/dev/null 2>&1; then
+            gh release edit catalog-latest --title "Device catalog (latest)" \
+              --notes "$notes" --latest=false
+          else
+            gh release create catalog-latest --verify-tag --latest=false \
+              --title "Device catalog (latest)" --notes "$notes"
+          fi
+          gh release upload catalog-latest --clobber "$RUNNER_TEMP"/bundle/*

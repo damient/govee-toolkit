@@ -86,7 +86,7 @@ fn library() -> Result<&'static Library> {
     if let Some(library) = LIBRARY.get() {
         return Ok(library);
     }
-    let library = Library::embedded()?;
+    let library = crate::installed::load()?.music;
     Ok(LIBRARY.get_or_init(|| library))
 }
 

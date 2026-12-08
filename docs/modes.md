@@ -83,6 +83,9 @@ The cache folder holds:
 - `scenes/`: one scene library per model, which `govee scenes fetch` writes.
   A scene plays from this copy, and sends no request to the cloud.
 - `scenes/icons/`: the icons of the scenes, which `scenes::fetch_icon` writes.
+- `catalog/`: the signed catalog release that `govee catalog update` keeps.
+  Without it, the embedded catalog applies
+  ([`catalog-updates.md`](catalog-updates.md)).
 
 ## Selecting modes per device
 

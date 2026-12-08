@@ -29,7 +29,7 @@ pub const RESERVED: [&str; 4] = [COUNT, TOTAL, INDEX, CHUNK];
 
 /// A command's `chunk:` block.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Chunk {
     /// Bytes of the body one data frame carries.
     pub size: usize,

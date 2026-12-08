@@ -78,6 +78,11 @@ authenticated with an API key, and the trust boundary is the account.
 - **Leave `catalog.local_devices` off** unless you are probing a SKU. It is off
   by default; when on, every file that replaces a shipped one is logged, every
   run.
+- **A catalog release is signed.** `govee catalog update` keeps a bundle only
+  if its signature matches the key that the build embeds, and the SDK checks
+  the signature again at each start. The secret key lives in a GitHub
+  environment that only the tags `catalog-*` reach
+  ([`catalog-updates.md`](catalog-updates.md#the-signing-key)).
 
 ## Credentials
 

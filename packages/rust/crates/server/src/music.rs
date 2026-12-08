@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use govee_toolkit::codec::music::{Control, Entry, FrameControls, Music, Resolved, Transfer};
-use govee_toolkit::{MusicControls, MusicSupport, MusicTransferSupport, Supported};
+use govee_toolkit::{MusicControls, MusicSupport, MusicTransferSupport, Supported, installed};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -17,7 +17,11 @@ const STYLE: &str = "style";
 fn library() -> &'static Music {
     static LIBRARY: OnceLock<Music> = OnceLock::new();
     // `cargo test` reads the embedded files: the default never applies.
-    LIBRARY.get_or_init(|| Music::embedded().unwrap_or_default())
+    LIBRARY.get_or_init(|| {
+        installed::load()
+            .map(|installed| installed.music)
+            .unwrap_or_default()
+    })
 }
 
 /// `null` without a `music` entry. A model that no table names gets one

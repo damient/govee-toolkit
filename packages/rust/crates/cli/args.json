@@ -63,6 +63,19 @@
       "value": "VALUE"
     }
   ],
+  "govee catalog": [],
+  "govee catalog reset": [],
+  "govee catalog status": [],
+  "govee catalog update": [
+    {
+      "choices": null,
+      "default": null,
+      "multiple": false,
+      "name": "--from",
+      "required": false,
+      "value": "DIR"
+    }
+  ],
   "govee color": [
     {
       "choices": null,

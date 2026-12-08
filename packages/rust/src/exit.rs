@@ -127,6 +127,7 @@ impl From<crate::Error> for Failure {
             "config"
             | "configuration"
             | "local_devices"
+            | "catalog_bundle"
             | "env"
             | "mode_not_enabled"
             | "scene_list_missing"

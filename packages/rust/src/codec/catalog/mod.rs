@@ -86,7 +86,7 @@ impl fmt::Display for Support {
 
 /// One entry of a device file's `modes:` table.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct ModeSupport {
     /// Support level.
     pub support: Support,
@@ -103,7 +103,7 @@ pub struct ModeSupport {
 
 /// A device file's `modes:` table.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Modes {
     /// `lan` support.
     pub lan: ModeSupport,
@@ -127,7 +127,7 @@ impl Modes {
 
 /// One command, in one mode.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Command {
     /// The value sent in `msg.cmd`, for `lan` and `cloud`. Empty where the mode
     /// puts the frame on the wire with no envelope around it.
@@ -231,7 +231,7 @@ impl Command {
 
 /// A device file's `commands:` table, one map per mode.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Commands {
     /// `lan` commands.
     #[serde(deserialize_with = "null_as_default")]
@@ -269,7 +269,7 @@ impl Commands {
 
 /// Who tested the device, against which firmware.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Verified {
     /// Who tested it.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -290,6 +290,7 @@ pub struct Verified {
 /// A fragment carries no SKU and no capability: a dialect is a property of a
 /// family, and what one unit answered stays in that unit's file.
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Family {
     /// Schema revision the fragment was written against.
     pub schema_version: u32,
@@ -305,6 +306,7 @@ pub struct Family {
 
 /// One `devices/<SKU>.yaml` file.
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Device {
     /// Schema revision the file was written against.
     pub schema_version: u32,

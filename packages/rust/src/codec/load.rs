@@ -21,6 +21,7 @@ pub struct Listing {
 
 /// One model of a [`Listing`].
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct ListedModel {
     /// The SKU.
     pub sku: String,
@@ -32,6 +33,7 @@ pub struct ListedModel {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct ListingFile {
     schema_version: u32,
     listing: String,

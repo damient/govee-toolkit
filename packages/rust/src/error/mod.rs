@@ -272,6 +272,14 @@ pub enum Error {
         /// What went wrong.
         reason: String,
     },
+
+    /// A catalog bundle was refused: its signature, its version or its files.
+    /// The catalog in use does not change.
+    #[error("catalog bundle: {reason}")]
+    CatalogBundle {
+        /// What went wrong.
+        reason: String,
+    },
 }
 
 /// Result alias for this crate.
@@ -332,6 +340,7 @@ impl Error {
             Self::Env { .. } => "env",
             Self::ProvisionRefused { .. } => "provision_refused",
             Self::LocalDevices { .. } => "local_devices",
+            Self::CatalogBundle { .. } => "catalog_bundle",
         }
     }
 
@@ -373,7 +382,8 @@ impl Error {
             | Self::ModeNotImplemented { .. }
             | Self::MissingCredential { .. }
             | Self::Env { .. }
-            | Self::LocalDevices { .. } => Category::Config,
+            | Self::LocalDevices { .. }
+            | Self::CatalogBundle { .. } => Category::Config,
         }
     }
 }

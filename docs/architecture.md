@@ -240,10 +240,13 @@ holds, so the catalog says what the SDK reads. It is flat: an `include:` and an
 nothing.
 
 The crate **compiles the catalog in**, at build time, which keeps the SDK a
-single artifact: no data file to install, no path to configure. Loading
-an external catalog at runtime is deferred: it ships a device fix without a
-release, and it also lets a file nobody reviewed decide what bytes reach your
-hardware ([`security.md`](security.md)).
+single artifact: no data file to install, no path to configure. A signed
+catalog release can replace it at start, when the release is newer
+([`catalog-updates.md`](catalog-updates.md)). The signature is what keeps a
+file that nobody reviewed from deciding what bytes reach your hardware
+([`security.md`](security.md)). `src/installed/` reads the bundle and holds no
+protocol logic: the bundle goes through the same loader as the embedded
+files.
 
 `schema_version` is validated on the way in: an unknown version is a typed
 error, not a file read as if it were v1.
@@ -284,7 +287,7 @@ Contributors adding a SKU write YAML and never touch Rust. Contributors adding a
 conditional field) do have to touch the core. The language is deliberately
 broader than the one device that exists today so that stays rare.
 
-Adding a SKU still means a release of every package, because the catalog is
-compiled in: a device file merged today reaches users when Rust, Python and
-Node have each shipped. That is the known friction, and the generated
-`catalog.json` is the first step away from it rather than the fix.
+A device file that the frame language of the released packages can express
+reaches users through a catalog release, with no package release
+([`catalog-updates.md`](catalog-updates.md)). A device file that needs a new
+construct ships with a release of each package.

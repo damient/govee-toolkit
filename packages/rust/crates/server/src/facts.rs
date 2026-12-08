@@ -1,11 +1,11 @@
-//! The facts that shape the pixels of a light, from the embedded catalog and
-//! the SKUs of `config.yaml`. No socket opens.
+//! The facts that shape the pixels of a light, from the catalog in use and the
+//! SKUs of `config.yaml`. No socket opens.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use govee_toolkit::codec::Geometry;
-use govee_toolkit::{Catalog, Config, DeviceId};
+use govee_toolkit::{Catalog, Config, DeviceId, installed};
 use serde_json::Value;
 
 use crate::stage::{DeviceFacts, RoomLight};
@@ -13,7 +13,9 @@ use crate::storage::Storage;
 
 fn catalog() -> Option<&'static Catalog> {
     static CATALOG: OnceLock<Option<Catalog>> = OnceLock::new();
-    CATALOG.get_or_init(|| Catalog::embedded().ok()).as_ref()
+    CATALOG
+        .get_or_init(|| installed::load().ok().map(|installed| installed.catalog))
+        .as_ref()
 }
 
 pub(crate) fn device(sku: &str) -> Option<&'static govee_toolkit::codec::Device> {

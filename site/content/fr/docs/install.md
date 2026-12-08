@@ -3,7 +3,7 @@ title: Installation
 slug: install
 order: 2
 description: La crate Rust, la ligne de commande, le paquet Python, le paquet Node.js et le pont DMX.
-source: d2d3c23cd5e0fcc83f9d4544b1089bd06b6d3958
+source: e58f2da1ffdcd47c6ae64486ed86d4646d239551
 ---
 
 # Installation
@@ -48,6 +48,17 @@ Le binaire s'appelle `govee`. Il lit les fichiers d'appareil par la crate.
 </div>
 
 [Chaque commande, avec un exemple dans chaque langage]({{base}}docs/reference/)
+
+Les nouveaux modèles arrivent entre deux releases. `govee catalog update`
+télécharge la dernière liste d'appareils signée, et chaque programme de
+l'ordinateur l'utilise à son prochain démarrage : la ligne de commande, Studio,
+le pont DMX, Python et Node.js.
+
+<div class="terminal">
+<pre><code><span class="prompt">$</span> govee catalog update
+<span class="prompt">$</span> govee catalog status</code></pre>
+<button class="copy" type="button" data-copy="govee catalog update">Copier</button>
+</div>
 
 ## Python {#python} {{version_python}} {{registry_python}}
 

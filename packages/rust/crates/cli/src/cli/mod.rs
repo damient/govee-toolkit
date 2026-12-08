@@ -80,6 +80,11 @@ pub(crate) enum Command {
     #[command(subcommand)]
     Scenes(Scenes),
 
+    /// Report or change the device catalog in use: the embedded one, or a
+    /// signed catalog release.
+    #[command(subcommand)]
+    Catalog(Catalog),
+
     /// Report what a device file declares: modes, capabilities, commands and
     /// arguments. Reads no hardware.
     Describe {
@@ -222,6 +227,22 @@ pub(crate) enum Scenes {
     },
 }
 
+#[derive(Debug, Subcommand)]
+pub(crate) enum Catalog {
+    /// Report the catalog version in use and where it comes from.
+    Status,
+    /// Download the latest signed catalog release, and keep it when it is
+    /// newer than the catalog in use. The next start uses it.
+    Update {
+        /// Read `catalog-bundle.json` and its `.minisig` from this folder
+        /// instead of the network.
+        #[arg(long, value_name = "DIR")]
+        from: Option<PathBuf>,
+    },
+    /// Delete the downloaded catalog. The next start uses the embedded one.
+    Reset,
+}
+
 impl Command {
     /// The target of a command that drives one device.
     pub(crate) fn device(&self) -> Option<&str> {
@@ -238,6 +259,7 @@ impl Command {
             | Self::Doctor
             | Self::Describe { .. }
             | Self::Scenes(_)
+            | Self::Catalog(_)
             | Self::Watch { .. } => None,
         }
     }

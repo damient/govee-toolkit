@@ -3,7 +3,7 @@ title: Fehlerbehebung
 slug: troubleshooting
 order: 9
 description: Nichts antwortet auf den Scan, ein Befehl bewirkt nichts, ein Wert wird abgelehnt: was jeder Fall bedeutet.
-source: 166394c2a693430d21f8eb74828458116f6ce95b
+source: e2a3ae2bf8d1bddf10b15e34204c14011b9bc6f4
 ---
 
 # Fehlerbehebung
@@ -70,6 +70,15 @@ Nutze `govee off`, um das Gerät auszuschalten.
 Der Segmentkanal auf `lan` überträgt nur Farbe. Die Helligkeit ist dort global.
 `ble` überträgt die Helligkeit pro Zone, und `cloud` überträgt sie pro Zone. Das
 ist eine Eigenschaft der Übertragung, keine Lücke im Code.
+
+## Ein Modell ist unbekannt {#a-model-is-unknown}
+
+`unknown_sku` bedeutet, dass die Geräteliste Ihres Builds das Modell nicht
+nennt. Führen Sie `govee catalog update` aus und starten Sie das Programm neu.
+`govee catalog status` zeigt die Version, die gilt. Ist das Modell danach noch
+unbekannt, hat es noch keine Gerätedatei: melden Sie es.
+
+`govee catalog reset` kehrt zur Geräteliste Ihres Builds zurück.
 
 ## Eine Szene wird nicht gefunden {#a-scene-is-not-found}
 

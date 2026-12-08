@@ -30,7 +30,7 @@ pub type Built = (Vec<Vec<u8>>, Vec<Option<Layout>>);
 
 /// One entry of a command's `frames:` list.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Step {
     /// The frame layout to send. See [`crate::codec::frame`].
     #[serde(skip_serializing_if = "String::is_empty")]

@@ -290,6 +290,8 @@ Node and Python wrap the crate (napi-rs, PyO3). Each package versions and
 releases independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`,
 `server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `desktop-vX.Y.Z`) through
 the workflows in `.github/workflows/`. The policy is `docs/versioning.md`.
+A `catalog-YYYY-MM-DD` tag publishes the device catalog alone, as a signed
+bundle that every package installs at run time: `docs/catalog-updates.md`.
 
 `integrations/mcp` is a local MCP server over stdio, released as `mcp-vX.Y.Z`
 under the npm name `govee-toolkit-mcp`. It wraps the Node binding and holds no

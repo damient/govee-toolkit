@@ -5,6 +5,12 @@ crates.io from `packages/rust/crates/cli`. It versions apart from
 `govee-toolkit` and releases under `cli-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Added
+
+- `govee catalog status`, `govee catalog update` and `govee catalog reset`:
+  install a signed catalog release, which adds devices with no package
+  release.
+
 ### Fixed
 
 - `govee` builds with one transport alone. Without `cloud`,

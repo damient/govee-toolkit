@@ -8,6 +8,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 - `govee-server` builds with one transport alone, with no warning.
 
+### Changed
+
+- The device facts and the music effects come from the catalog in use: the
+  catalog release that `govee catalog update` installs, when it is newer than
+  the embedded catalog.
+
 ## [0.4.0] — 2026-12-07
 
 ### Added

@@ -11,6 +11,7 @@ use govee_toolkit::{
 use crate::cli::{self, Cli, Command};
 
 mod args;
+mod catalog;
 mod describe;
 mod devices;
 mod identify;
@@ -55,6 +56,7 @@ async fn route(govee: &Govee, cli: &Cli, writer: Writer) -> Result<(), Failure> 
         }
         Command::Describe { target } => describe::run(govee, writer, target).await,
         Command::Scenes(action) => scenes::run(writer, action).await,
+        Command::Catalog(action) => catalog::run(writer, action).await,
         Command::Identify {
             targets,
             color,

@@ -7,6 +7,26 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- `installed`: the catalog that a program starts with. A signed catalog
+  bundle in the cache folder replaces the embedded catalog when it is newer.
+  `Govee::start` and the music effects read it. See
+  [`docs/catalog-updates.md`](../../docs/catalog-updates.md).
+- `installed::fetch`, behind the new `catalog-update` feature, downloads the
+  latest catalog release.
+- `codec::CATALOG_VERSION`: the catalog version that the build embeds.
+- `Error::CatalogBundle`, with the code `catalog_bundle`.
+- `paths::catalog_dir`.
+- `xtask bundle` and `xtask keygen` build, sign and key the catalog release.
+
+### Changed
+
+- A device file, a family or a listing with a key that the schema does not
+  name fails to load, with the name of the key. A build that does not know a
+  new key refuses the file and keeps its own catalog, in place of reading it
+  without the key. Check the files of `catalog.local_devices` for a stray key.
+
 ### Fixed
 
 - The crate builds with `ble` alone or `cloud` alone, with no warning.

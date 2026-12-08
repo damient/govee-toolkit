@@ -2,8 +2,12 @@
 //! `devices/music/`.
 //!
 //! The catalog is compiled in, so an SDK ships as a single artifact with no
-//! data directory to install. Adding a SKU therefore means rebuilding — the
-//! accepted trade-off; see the crate README.
+//! data directory to install. A signed catalog release can replace it at run
+//! time: `docs/catalog-updates.md`.
+//!
+//! The catalog version is the first date heading of the `## Catalog` section
+//! of the root `CHANGELOG.md`, or `devices/VERSION` where the crate is built
+//! outside the repository.
 //!
 //! A build script fails the build loudly: the no-panic rule of the library
 //! does not apply here.
@@ -36,6 +40,12 @@ fn main() {
     out.push_str(&list("EMBEDDED_FAMILIES", &sub_files(&devices, "families")));
     out.push_str(&list("EMBEDDED_LISTINGS", &sub_files(&devices, "listed")));
     out.push_str(&list("EMBEDDED_MUSIC", &sub_files(&devices, "music")));
+    out.push_str(&format!(
+        "/// The catalog version of this build: the date of its last catalog\n\
+         /// entry, as `YYYY-MM-DD`. `None` where the build found no date.\n\
+         pub const CATALOG_VERSION: Option<&str> = {:?};\n",
+        catalog_version(&devices)
+    ));
 
     let dest = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("devices.rs");
     fs::write(&dest, out).expect("write devices.rs");
@@ -70,6 +80,21 @@ fn list(name: &str, paths: &[PathBuf]) -> String {
     }
     out.push_str("];\n");
     out
+}
+
+fn catalog_version(devices: &Path) -> Option<String> {
+    let vendored = devices.join("VERSION");
+    println!("cargo:rerun-if-changed={}", vendored.display());
+    if let Ok(text) = fs::read_to_string(&vendored) {
+        return Some(text.trim().to_owned());
+    }
+    let changelog = devices.parent()?.join("CHANGELOG.md");
+    println!("cargo:rerun-if-changed={}", changelog.display());
+    let text = fs::read_to_string(changelog).ok()?;
+    text.lines()
+        .skip_while(|line| *line != "## Catalog")
+        .find_map(|line| line.strip_prefix("### "))
+        .map(|date| date.trim().to_owned())
 }
 
 /// `GOVEE_DEVICES_DIR` wins, so a vendored copy can be used when the crate is

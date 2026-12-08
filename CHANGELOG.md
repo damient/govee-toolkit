@@ -21,10 +21,11 @@ shipped.
 
 ## Catalog
 
-The catalog has no version of its own. A package embeds the catalog at
-build time and ships it, so a release pins the date below. `catalog.json` is
-the generated artifact, and it carries the schema revision that it was built
-at.
+The catalog version is the first date below. A package embeds the catalog
+at build time, and a `catalog-YYYY-MM-DD` tag publishes it as a signed
+bundle that `govee catalog update` installs
+([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
+generated artifact, and it carries the schema revision that it was built at.
 
 ### 2026-12-08
 

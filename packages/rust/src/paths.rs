@@ -66,6 +66,13 @@ pub fn local_devices_dir() -> PathBuf {
     config_dir().join("devices")
 }
 
+/// Where `govee catalog update` keeps the signed catalog bundle. Without
+/// it, the embedded catalog applies.
+#[must_use]
+pub fn catalog_dir() -> PathBuf {
+    cache_dir().join("catalog")
+}
+
 /// Where discovery results are written between runs.
 #[must_use]
 pub fn device_cache_file() -> PathBuf {
