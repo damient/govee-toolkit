@@ -8,6 +8,8 @@
 //!   the `models:` list of `devices/listed/govee-lan.yaml`.
 //! - `xtask bundle [--tag <tag>] [--sign] [out]`: the signed catalog release.
 //! - `xtask keygen <secret file>`: the key pair that signs it.
+//! - `xtask requires [--write] [--against <crate dir>]`: the lowest `requires:`
+//!   of each file that the published builds need.
 //! - `xtask dupes` — command layouts two device files declare, and no shared
 //!   table carries.
 //!
@@ -37,6 +39,7 @@ mod catalog;
 mod dmx;
 mod dupes;
 mod lan;
+mod requires;
 
 fn main() {
     let root = repository_root();
@@ -46,6 +49,7 @@ fn main() {
         Some("api") => api::api(&root, check),
         Some("bundle") => bundle::bundle(&root, &args),
         Some("keygen") => bundle::keygen(&root, &args),
+        Some("requires") => requires::requires(&root, &args),
         Some("compat") => compat(&root, check),
         Some("dmx") => dmx(&root, check),
         Some("lan") => lan(&root, check),
@@ -56,7 +60,7 @@ fn main() {
         Some("catalog") | None => catalog::catalog(&root, args.get(1).map(PathBuf::from)),
         Some(other) => {
             eprintln!(
-                "unknown task `{other}`; expected `catalog`, `api`, `bundle`, `keygen`, `compat`, `dmx`, `lan` or `dupes`"
+                "unknown task `{other}`; expected `catalog`, `api`, `bundle`, `keygen`, `requires`, `compat`, `dmx`, `lan` or `dupes`"
             );
             process::exit(2);
         }

@@ -34,15 +34,7 @@ pub(crate) fn bundle(root: &Path, args: &[String]) {
         process::exit(1);
     }
 
-    let document = Bundle {
-        format: BUNDLE_FORMAT,
-        version: version.to_owned(),
-        schema_version: SCHEMA_VERSION,
-        devices: files(&devices),
-        families: files(&devices.join("families")),
-        listed: files(&devices.join("listed")),
-        music: files(&devices.join("music")),
-    };
+    let document = document(&devices, version);
     let out = args
         .iter()
         .skip(1)
@@ -57,6 +49,18 @@ pub(crate) fn bundle(root: &Path, args: &[String]) {
 
     if args.iter().any(|a| a == "--sign") {
         sign(&json, version, &out.join(SIGNATURE_FILE));
+    }
+}
+
+pub(crate) fn document(devices: &Path, version: &str) -> Bundle {
+    Bundle {
+        format: BUNDLE_FORMAT,
+        version: version.to_owned(),
+        schema_version: SCHEMA_VERSION,
+        devices: files(devices),
+        families: files(&devices.join("families")),
+        listed: files(&devices.join("listed")),
+        music: files(&devices.join("music")),
     }
 }
 

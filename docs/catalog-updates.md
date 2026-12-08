@@ -87,6 +87,16 @@ a file without it:
 A file that fails the load makes the build refuse the whole bundle. The build
 then keeps its embedded catalog, and `govee catalog status` gives the reason.
 
+A build that holds a family back keeps its own copy only if it embeds one.
+A file that includes the family then fails the load. Give that file a
+`requires:` at least equal to the one of the family. `cargo test` fails on a
+file that does not (`tests/requires.rs`).
+
+`cargo run -p xtask -- requires` gives the lowest `requires:` of each file.
+It loads the catalog with each published `govee-toolkit` that reads a
+bundle, from crates.io. `--write` applies the values. `--against <crate dir>`
+adds the build of a local checkout.
+
 ## Studio and the server
 
 `govee-server` and the desktop app check for a catalog release 30 s after the
@@ -117,13 +127,19 @@ the next start of the SDK.
 
 ## Releasing a catalog
 
-1. Merge the device files. The catalog section of `CHANGELOG.md` has a heading
-   for the date, such as `### 2026-12-08`.
-2. Push a signed tag that names that date:
+`/changelog catalog` does steps 1 and 2, and `/changelog catalog --tag` does
+step 4.
+
+1. On the branch, set the heading of the catalog section of `CHANGELOG.md`
+   to the date of the day, such as `### 2026-12-08`. The date must be later
+   than the catalog version of each package release.
+2. Run `cargo run -p xtask -- requires` and apply what it prints.
+3. Merge the pull request.
+4. On `main`, push a signed tag that names that date, and no other tag:
    `git tag -s catalog-2026-12-08 -m catalog-2026-12-08`.
-3. `catalog-release.yml` waits for CI on the tagged commit. Then it builds the
+5. `catalog-release.yml` waits for CI on the tagged commit. Then it builds the
    bundle and signs it, and checks it with the CLI of the same commit.
-4. The workflow attaches the bundle to the release of the tag and to the
+6. The workflow attaches the bundle to the release of the tag and to the
    release `catalog-latest`. `govee catalog update` reads `catalog-latest`.
 
 One date gives one catalog release. The next release takes a later date.

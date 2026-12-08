@@ -19,6 +19,8 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `Error::CatalogBundle`, with the code `catalog_bundle`.
 - `paths::catalog_dir`.
 - `xtask bundle` and `xtask keygen` build, sign and key the catalog release.
+- `xtask requires` gives the lowest `requires:` of each file, from the
+  published builds that read a bundle.
 - `requires:` in a device file, a family, a listing or a music file: the
   earliest `govee-toolkit` that reads the file. An earlier build holds the
   file back and keeps its own copy, and the other files of the bundle apply.

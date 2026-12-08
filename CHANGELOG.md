@@ -50,6 +50,8 @@ generated artifact, and it carries the schema revision that it was built at.
 - A device file with an empty `verified.by` needs no conformance vector.
   Each of its commands must have the layout of a command that a tested file
   declares under the same name.
+- A file that includes a family declares at least the `requires:` of that
+  family. `cargo test` checks it.
 - `H61A0`: the four lengths leave `candidate_aliases`, since each has its
   own device file.
 - `H61A0`: the phone controller exposes 15 zones, not 10. Painted and
