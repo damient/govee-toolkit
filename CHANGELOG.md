@@ -37,6 +37,11 @@ at.
 - `H6008`: on ble 1.01.25, one host colour frame shows as a flash, and a
   stream of about 17 frames a second holds the colour. Recorded by eye.
 
+#### Removed
+
+- **Breaking:** `H6008`: `scene_rgbic` over `ble`, since the library of the
+  model holds no type 2 scene. Send `scene_rgb` or `scene_builtin`.
+
 ### 2026-12-07
 
 #### Changed

@@ -96,13 +96,18 @@ overrides:
   ble:
     host_color:
       notes_append: >-
-        Measured on this unit on an earlier firmware, see `verified:`. The
-        colour holds for `measurements.ble.render_hold_ms`, so a caller that
-        wants it to stay must send the frame again. The `ble` reads answer nothing while it
-        plays, and the `lan` status keeps reporting the stored state. The frame
+        How long the colour holds depends on the firmware. On ble 1.01.25 one
+        frame shows as a flash, and a stream of about 17 frames a second holds
+        the colour. On an earlier firmware the colour held for
+        `measurements.ble.render_hold_ms`. The `ble` reads answer nothing
+        while it plays, and the `lan` status keeps reporting the stored state. The frame
         renders on a bulb whose stored state is `off`, and leaves that state
         `off`. The stored brightness scales the render, and `00 00 00` renders
         dark without turning the bulb off.
+
+    # The library of the model holds no type 2 scene. See `verified:`.
+    scene_rgbic:
+      drop: true
 
     channel_probe:
       notes_append: >-
@@ -271,5 +276,8 @@ verified:
     2026-12-07: 59 of type 1, 4 of type 0), so `govee scene` never picks
     `scene_rgbic`. `scene_rgbic` was exercised over ble on one unit, through
     `govee send` (2026-12-07), with the type 2 scene Work of the H61A0 library
-    (code 2014). The bulb left the red that it showed, judged by eye. Nobody
-    compared the render with the H61A0.
+    (code 2014). The bulb left the red that it showed, judged by eye. On
+    2026-12-08 the same scene played on the unit on lan, judged by eye, and
+    `read_mode` then reported sub-mode 4 with code 2014. Nobody compared the
+    render with the H61A0. The file drops `scene_rgbic`, since no scene of
+    the model's own library needs it.
