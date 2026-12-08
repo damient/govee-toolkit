@@ -27,6 +27,18 @@ pub async fn fetch(base: &str) -> Result<(Vec<u8>, String)> {
     Ok((json, signature))
 }
 
+/// [`fetch`], then [`super::install`].
+///
+/// # Errors
+///
+/// As [`fetch`] and [`super::install`].
+pub async fn update(base: &str) -> Result<super::Outcome> {
+    let (json, signature) = fetch(base).await?;
+    tokio::task::spawn_blocking(move || super::install(&json, &signature))
+        .await
+        .map_err(|e| refused(e.to_string()))?
+}
+
 async fn get(client: &reqwest::Client, base: &str, file: &str) -> Result<Vec<u8>> {
     let url = format!("{}/{file}", base.trim_end_matches('/'));
     let response = client

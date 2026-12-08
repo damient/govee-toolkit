@@ -1,6 +1,6 @@
 //! The signed catalog bundle: `src/installed/`, with a key made here.
 #![cfg(feature = "transport")]
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use std::collections::BTreeMap;
 use std::io::Cursor;
@@ -83,8 +83,9 @@ fn a_signed_bundle_of_the_repository_loads() {
     let read = Bundle::verify_with(&json, &signer.sign(&json), &signer.key()).unwrap();
     assert_eq!(read, bundle("2999-01-01"));
     assert!(read.is_newer());
-    let (catalog, _) = read.open().unwrap();
-    assert!(catalog.device("H6008").is_ok());
+    let opened = read.open().unwrap();
+    assert!(opened.catalog.device("H6008").is_ok());
+    assert_eq!(opened.held, []);
 }
 
 #[test]
@@ -162,4 +163,51 @@ fn a_key_this_build_does_not_know_refuses_the_bundle() {
         .push_str("\nfuture_key: 1\n");
     let error = later.open().unwrap_err();
     assert!(error.to_string().contains("future_key"), "{error}");
+}
+
+/// A key that only a later build knows, behind a `requires:` that this build
+/// does not meet.
+fn later(yaml: &str) -> String {
+    yaml.replacen(
+        "schema_version: 1",
+        "schema_version: 1\nrequires: \"99.0\"",
+        1,
+    ) + "\nfuture_key: 1\n"
+}
+
+#[test]
+fn a_file_for_a_later_build_keeps_the_own_copy_and_loads_the_rest() {
+    let mut bundle = bundle("2999-01-01");
+    let own = bundle.devices["H6008.yaml"].clone();
+    bundle.devices.insert("H6008.yaml".to_owned(), later(&own));
+    let added = later(&own.replace("sku: \"H6008\"", "sku: \"H9999\""));
+    bundle.devices.insert("H9999.yaml".to_owned(), added);
+
+    let opened = bundle.open().unwrap();
+    assert!(opened.catalog.device("H6008").is_ok());
+    assert!(opened.catalog.device("H9999").is_err());
+    assert!(opened.catalog.device("H6022").is_ok());
+    let held: Vec<(&str, bool)> = opened
+        .held
+        .iter()
+        .map(|held| (held.file.as_str(), held.kept_own))
+        .collect();
+    assert_eq!(held, [("H6008.yaml", true), ("H9999.yaml", false)]);
+}
+
+#[test]
+fn a_requires_that_this_build_meets_loads_the_file() {
+    let mut bundle = bundle("2999-01-01");
+    let file = bundle.devices["H6008.yaml"].replacen(
+        "schema_version: 1",
+        &format!(
+            "schema_version: 1\nrequires: \"{}\"",
+            govee_toolkit::VERSION
+        ),
+        1,
+    );
+    bundle.devices.insert("H6008.yaml".to_owned(), file);
+    let opened = bundle.open().unwrap();
+    assert_eq!(opened.held, []);
+    assert!(opened.catalog.device("H6008").unwrap().requires.is_some());
 }

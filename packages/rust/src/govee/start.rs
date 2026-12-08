@@ -33,7 +33,9 @@ impl Govee {
         if config.catalog.local_devices {
             overlay_local_devices(&mut catalog, &config)?;
         }
-        Self::start_with(config, catalog).await
+        let govee = Self::start_with(config, catalog).await?;
+        let _ = govee.inner.music.set(Arc::new(installed.music));
+        Ok(govee)
     }
 
     /// [`Govee::start`], with the configuration file for a `None` `config` and
@@ -148,6 +150,7 @@ impl Govee {
             settling: crate::govee::settle::Settling::default(),
             scanned: tokio::sync::Mutex::default(),
             heard: Mutex::default(),
+            music: std::sync::OnceLock::new(),
         });
 
         let forwarder = Forwarder(
@@ -201,6 +204,9 @@ impl Govee {
         }
         let transports = self.inner.transports.values().cloned().collect::<Vec<_>>();
         let govee = Self::attach(config, self.inner.catalog.clone(), transports)?;
+        if let Some(music) = self.inner.music.get() {
+            let _ = govee.inner.music.set(Arc::clone(music));
+        }
         if let (Ok(old), Ok(mut new)) = (self.inner.heard.lock(), govee.inner.heard.lock()) {
             new.clone_from(&old);
         }

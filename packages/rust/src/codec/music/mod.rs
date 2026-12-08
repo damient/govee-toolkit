@@ -81,6 +81,8 @@ pub struct Music {
 #[serde(deny_unknown_fields)]
 struct File {
     schema_version: u32,
+    #[serde(default, rename = "requires")]
+    _requires: Option<crate::codec::Requires>,
     #[serde(default)]
     effects: BTreeMap<String, Effect>,
     #[serde(default)]

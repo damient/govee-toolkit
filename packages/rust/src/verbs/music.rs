@@ -6,7 +6,7 @@
 //! or the power ends it.
 
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
+use std::sync::Arc;
 
 use crate::codec::music::Music as Library;
 use crate::codec::{ArgRole, Args, Role};
@@ -81,13 +81,13 @@ impl MusicControls {
     }
 }
 
-fn library() -> Result<&'static Library> {
-    static LIBRARY: OnceLock<Library> = OnceLock::new();
-    if let Some(library) = LIBRARY.get() {
-        return Ok(library);
+fn library(govee: &crate::Govee) -> Result<Arc<Library>> {
+    let held = &govee.inner.music;
+    if let Some(library) = held.get() {
+        return Ok(Arc::clone(library));
     }
-    let library = crate::installed::load()?.music;
-    Ok(LIBRARY.get_or_init(|| library))
+    let library = Arc::new(crate::installed::load()?.music);
+    Ok(Arc::clone(held.get_or_init(|| library)))
 }
 
 impl DeviceHandle<'_> {
@@ -104,7 +104,7 @@ impl DeviceHandle<'_> {
     /// with no transfer, and a device file with no `draw` entry.
     pub async fn music_with(&self, music: &Music, controls: &MusicControls) -> Result<Served> {
         let call = self.resolve()?;
-        let library = library()?;
+        let library = library(self.govee)?;
         let Some((key, transfer)) =
             library.transfer(call.sku(), music.effect, !controls.is_empty())?
         else {

@@ -2,7 +2,9 @@ use std::path::Path;
 
 use govee_toolkit::codec::CATALOG_VERSION;
 use govee_toolkit::exit::{Failure, Writer};
-use govee_toolkit::installed::{self, BUNDLE_FILE, Installed, Outcome, SIGNATURE_FILE, Source};
+use govee_toolkit::installed::{
+    self, BUNDLE_FILE, Held, Installed, Outcome, SIGNATURE_FILE, Source,
+};
 use serde_json::json;
 
 use crate::cli::Catalog;
@@ -46,21 +48,24 @@ fn status(writer: Writer, installed: &Installed) {
         Source::Bundle(_) => "bundle",
     };
     let embedded = CATALOG_VERSION.unwrap_or("unknown");
-    let text = match &installed.refused {
-        Some(reason) => format!(
-            "catalog {version} ({source}), embedded {embedded}\ncached bundle set aside: {reason}"
-        ),
-        None => format!("catalog {version} ({source}), embedded {embedded}"),
+    let mut lines = vec![format!("catalog {version} ({source}), embedded {embedded}")];
+    if let Some(reason) = &installed.refused {
+        lines.push(format!("cached bundle set aside: {reason}"));
+    }
+    lines.extend(installed.held.iter().map(held));
+    writer.emit(&installed.report(), &lines.join("\n"));
+}
+
+fn held(held: &Held) -> String {
+    let what = if held.kept_own {
+        "this build's own copy applies"
+    } else {
+        "not loaded"
     };
-    writer.emit(
-        &json!({
-            "version": installed.version(),
-            "source": source,
-            "embedded": CATALOG_VERSION,
-            "refused": installed.refused,
-        }),
-        &text,
-    );
+    format!(
+        "{} needs govee-toolkit {}: {what}",
+        held.file, held.requires
+    )
 }
 
 fn read(dir: &Path) -> Result<(Vec<u8>, String), Failure> {

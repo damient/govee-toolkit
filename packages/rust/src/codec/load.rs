@@ -36,6 +36,8 @@ pub struct ListedModel {
 #[serde(deny_unknown_fields)]
 struct ListingFile {
     schema_version: u32,
+    #[serde(default, rename = "requires")]
+    _requires: Option<crate::codec::Requires>,
     listing: String,
     source: String,
     models: Vec<ModelRow>,

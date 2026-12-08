@@ -29,7 +29,7 @@ A program reads the bundle once, at start. Restart the program after an update.
 
 | Command | What it does |
 | ------- | ------------ |
-| `govee catalog status` | Shows the version in use, its source and the embedded version. |
+| `govee catalog status` | Shows the version in use, its source, the embedded version and the files held back. |
 | `govee catalog update` | Downloads the latest release, checks it, and keeps it if it is newer. |
 | `govee catalog update --from <dir>` | Reads `catalog-bundle.json` and its `.minisig` from a folder. |
 | `govee catalog reset` | Deletes the downloaded catalog. |
@@ -60,8 +60,23 @@ language therefore still ships with a package release.
 
 ## A device file that needs a later build
 
-A build reads a bundle completely, or it keeps its own catalog. The check is
-automatic, and no device file declares a minimum version:
+A file that needs a later build declares it with `requires:` at its top
+level, such as `requires: "1.21"`. Each file of `devices/`, `devices/families/`,
+`devices/listed/` and `devices/music/` can carry it. The value is the
+version of `govee-toolkit`, the Rust crate.
+
+A build that is earlier than `requires:` holds the file back:
+
+- If the build embeds a file with the same name, it uses its own copy.
+- Else the build leaves the file out.
+- The other files of the bundle apply.
+
+`govee catalog status` lists each file that is held back. The embedded
+catalog does not read `requires:`.
+
+Set `requires:` when a file uses a key, a value or a construct of the frame
+language that an earlier build does not read. The check of the build catches
+a file without it:
 
 - A key that the schema does not name fails the load. Every type of the
   executable schema refuses an unknown key.
@@ -69,9 +84,36 @@ automatic, and no device file declares a minimum version:
   new role, a new construct of the frame language.
 - A change to what an existing key means changes `schema_version`.
 
-A device file that uses a new key therefore reaches only the builds that know
-the key. An older build keeps its embedded catalog, and `govee catalog status`
-gives the reason. The other files of that bundle also wait for a later build.
+A file that fails the load makes the build refuse the whole bundle. The build
+then keeps its embedded catalog, and `govee catalog status` gives the reason.
+
+## Studio and the server
+
+`govee-server` and the desktop app check for a catalog release 30 s after the
+start, then once a day. When a newer catalog installs, the server applies it
+at once:
+
+- The server reloads the device files and the music effects.
+- The server closes the SDK and starts it again. A scene that plays stops.
+
+`catalog_updates` in `server.json` turns the daily check off. `GET
+/api/catalog`, `PUT /api/catalog` and `POST /api/catalog/update` read the
+state, switch the check and run a check now ([`server.md`](server.md#routes)).
+
+## Node, Python and the MCP server
+
+| Node | Python | What it does |
+| ---- | ------ | ------------ |
+| `catalogStatus()` | `catalog_status()` | The record of `govee catalog status --json`. |
+| `updateCatalog()` | `await update_catalog()` | Downloads the latest release and installs it if it is newer. |
+| `resetCatalog()` | `reset_catalog()` | Deletes the downloaded catalog. |
+| `Catalog.installed()` | `Catalog.installed()` | The catalog in use. `Catalog.embedded()` stays the catalog of the build. |
+
+A `Govee` reads the catalog when it starts. Start a new one after an update.
+
+The MCP server gives the tools `catalog_status` and `update_catalog`. Its
+catalog tools read the new catalog at once. Its control tools read it from
+the next start of the SDK.
 
 ## Releasing a catalog
 

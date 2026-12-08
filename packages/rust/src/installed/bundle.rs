@@ -6,8 +6,12 @@ use std::collections::BTreeMap;
 use minisign_verify::{PublicKey, Signature};
 use serde::{Deserialize, Serialize};
 
+use super::select::{Held, select};
 use crate::codec::music::Music;
-use crate::codec::{CATALOG_VERSION, Catalog, SCHEMA_VERSION};
+use crate::codec::{
+    CATALOG_VERSION, Catalog, EMBEDDED, EMBEDDED_FAMILIES, EMBEDDED_LISTINGS, EMBEDDED_MUSIC,
+    SCHEMA_VERSION,
+};
 use crate::error::{Error, Result};
 
 /// The bundle layout that this build reads. A bundle of another layout is
@@ -80,7 +84,7 @@ impl Bundle {
     /// [`Error::CatalogBundle`] for a layout, a schema or a file that this
     /// build cannot read, which a later build of the SDK can. Also for a
     /// version that is not a date.
-    pub fn open(&self) -> Result<(Catalog, Music)> {
+    pub fn open(&self) -> Result<Opened> {
         if self.format != BUNDLE_FORMAT {
             return Err(refused(format!(
                 "layout {} where this build reads {BUNDLE_FORMAT}: update the package",
@@ -99,21 +103,19 @@ impl Bundle {
                 self.version
             )));
         }
-        Ok((self.catalog()?, self.music()?))
-    }
-
-    fn catalog(&self) -> Result<Catalog> {
-        Catalog::from_parts(
-            pairs(&self.devices),
-            pairs(&self.families),
-            pairs(&self.listed),
-        )
-        .map_err(|e| refused(format!("{} does not load in this build: {e}", self.version)))
-    }
-
-    fn music(&self) -> Result<Music> {
-        Music::from_sources(pairs(&self.music))
-            .map_err(|e| refused(format!("{} does not load in this build: {e}", self.version)))
+        let mut held = Vec::new();
+        let devices = select(&self.devices, EMBEDDED, &mut held);
+        let families = select(&self.families, EMBEDDED_FAMILIES, &mut held);
+        let listed = select(&self.listed, EMBEDDED_LISTINGS, &mut held);
+        let music = select(&self.music, EMBEDDED_MUSIC, &mut held);
+        let unreadable = |e: crate::codec::Error| {
+            refused(format!("{} does not load in this build: {e}", self.version))
+        };
+        Ok(Opened {
+            catalog: Catalog::from_parts(devices, families, listed).map_err(unreadable)?,
+            music: Music::from_sources(music).map_err(unreadable)?,
+            held,
+        })
     }
 
     /// Whether this release is later than the catalog of this build. A build
@@ -130,10 +132,15 @@ impl Bundle {
     }
 }
 
-fn pairs(files: &BTreeMap<String, String>) -> impl Iterator<Item = (&str, &str)> {
-    files
-        .iter()
-        .map(|(name, yaml)| (name.as_str(), yaml.as_str()))
+/// What [`Bundle::open`] loads.
+#[derive(Debug, Clone)]
+pub struct Opened {
+    /// The device catalog.
+    pub catalog: Catalog,
+    /// The music effects.
+    pub music: Music,
+    /// The files that need a later build. See [`Held`].
+    pub held: Vec<Held>,
 }
 
 /// `YYYY-MM-DD`: fixed width, so two versions compare as strings.

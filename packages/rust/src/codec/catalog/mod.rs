@@ -5,16 +5,16 @@
 //! and [`crate::codec::command`] interprets it generically.
 
 use std::collections::BTreeMap;
-use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::codec::capabilities::{Capabilities, ModeCapabilities, Reason};
+use crate::codec::capabilities::Capabilities;
 use crate::codec::chunk::Chunk;
 use crate::codec::cloud::{Capability, Read};
 use crate::codec::exchange::{Exchanges, Step};
 use crate::codec::geometry::Geometry;
 use crate::codec::measurements::Measurements;
+use crate::codec::requires::Requires;
 
 mod bounds;
 mod mode;
@@ -22,106 +22,20 @@ mod overrides;
 mod role;
 mod select;
 mod spec;
+mod support;
 
 pub use bounds::{ArgBound, Bounds, CapabilityRef, resolve as resolve_bounds};
 pub use mode::{Mode, UnknownMode};
 pub use overrides::{ArgOverride, Override, Overrides, apply as apply_overrides};
 pub use role::Role;
 pub use spec::{ArgRole, ArgSpec};
+pub use support::{ModeSupport, Modes, Support};
 
 impl ArgRole {
     /// Whether the role is a secret: [`ArgRole::Password`].
     #[must_use]
     pub fn is_secret(self) -> bool {
         matches!(self, Self::Password)
-    }
-}
-
-/// How much of a device's capability set a mode reaches.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Support {
-    /// Every capability the hardware has.
-    Full,
-    /// Every capability the transport carries, which is less than the hardware
-    /// has. A boundary of the transport, not work left on this device.
-    Capped,
-    /// A subset, listed in [`ModeSupport::capabilities`]. At least one
-    /// capability out of reach is work left.
-    Partial,
-    /// The hardware does not do this mode. A claim, so set it only when
-    /// somebody established it; not probed is [`Support::Unknown`].
-    None,
-    /// Nobody has probed this mode on this device. The default.
-    ///
-    /// A failed probe and an unimplemented feature look identical from
-    /// outside, so the mode can still be enabled: that is how it gets
-    /// probed.
-    #[default]
-    Unknown,
-}
-
-impl Support {
-    /// Every level.
-    pub const ALL: [Self; 5] = [
-        Self::Full,
-        Self::Capped,
-        Self::Partial,
-        Self::None,
-        Self::Unknown,
-    ];
-}
-
-impl fmt::Display for Support {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::Full => "full",
-            Self::Capped => "capped",
-            Self::Partial => "partial",
-            Self::None => "none",
-            Self::Unknown => "unknown",
-        })
-    }
-}
-
-/// One entry of a device file's `modes:` table.
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct ModeSupport {
-    /// Support level.
-    pub support: Support,
-    /// Capabilities reachable in this mode.
-    pub capabilities: ModeCapabilities,
-    /// Capabilities this mode does not reach, each with a reason. With
-    /// `capabilities` it must cover the hardware's whole set.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub unreachable: BTreeMap<String, Reason>,
-    /// Free-form notes.
-    #[serde(skip_serializing_if = "String::is_empty")]
-    pub notes: String,
-}
-
-/// A device file's `modes:` table.
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct Modes {
-    /// `lan` support.
-    pub lan: ModeSupport,
-    /// `ble` support.
-    pub ble: ModeSupport,
-    /// `cloud` support.
-    pub cloud: ModeSupport,
-}
-
-impl Modes {
-    /// The entry for `mode`.
-    #[must_use]
-    pub fn get(&self, mode: Mode) -> &ModeSupport {
-        match mode {
-            Mode::Lan => &self.lan,
-            Mode::Ble => &self.ble,
-            Mode::Cloud => &self.cloud,
-        }
     }
 }
 
@@ -294,6 +208,9 @@ pub struct Verified {
 pub struct Family {
     /// Schema revision the fragment was written against.
     pub schema_version: u32,
+    /// The oldest build that can read the fragment. See [`Requires`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requires: Option<Requires>,
     /// What a device file names in its `include:`.
     pub family: String,
     /// What the fragment covers.
@@ -310,6 +227,9 @@ pub struct Family {
 pub struct Device {
     /// Schema revision the file was written against.
     pub schema_version: u32,
+    /// The oldest build that can read the file. See [`Requires`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requires: Option<Requires>,
     /// The SKU this file describes.
     pub sku: String,
     /// Product family.

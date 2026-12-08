@@ -19,13 +19,23 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `Error::CatalogBundle`, with the code `catalog_bundle`.
 - `paths::catalog_dir`.
 - `xtask bundle` and `xtask keygen` build, sign and key the catalog release.
+- `requires:` in a device file, a family, a listing or a music file: the
+  earliest `govee-toolkit` that reads the file. An earlier build holds the
+  file back and keeps its own copy, and the other files of the bundle apply.
+  `codec::Requires` reads the value, and `Installed::held` lists the files
+  held back.
+- `installed::update` downloads the latest catalog release and installs it.
+  `Installed::report` and `Outcome::report` give the record of
+  `govee catalog status --json`.
 
 ### Changed
 
 - A device file, a family or a listing with a key that the schema does not
   name fails to load, with the name of the key. A build that does not know a
-  new key refuses the file and keeps its own catalog, in place of reading it
-  without the key. Check the files of `catalog.local_devices` for a stray key.
+  new key refuses the bundle and keeps its own catalog, in place of reading
+  it without the key. Check the files of `catalog.local_devices` for a stray
+  key.
+- Each `Govee` keeps the music effects of the catalog that it started with.
 
 ### Fixed
 

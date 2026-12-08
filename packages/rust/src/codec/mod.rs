@@ -42,6 +42,7 @@ mod load;
 pub mod measurements;
 pub mod music;
 pub mod reply;
+pub mod requires;
 pub mod spread;
 pub mod tone;
 pub mod validate;
@@ -66,6 +67,7 @@ pub use geometry::Geometry;
 pub use load::{ListedModel, Listing};
 pub use measurements::{Ble as BleMeasurements, FrameRate, FrameRates, Measurements};
 pub use reply::Captured;
+pub use requires::Requires;
 pub use spread::Spread;
 
 include!(concat!(env!("OUT_DIR"), "/devices.rs"));

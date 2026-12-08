@@ -16,11 +16,14 @@ use crate::paths;
 mod bundle;
 #[cfg(feature = "catalog-update")]
 mod fetch;
+mod report;
+mod select;
 
 use bundle::refused;
-pub use bundle::{BUNDLE_FORMAT, Bundle, PUBLIC_KEY};
+pub use bundle::{BUNDLE_FORMAT, Bundle, Opened, PUBLIC_KEY};
 #[cfg(feature = "catalog-update")]
-pub use fetch::{LATEST, fetch};
+pub use fetch::{LATEST, fetch, update};
+pub use select::Held;
 
 /// The file name of the bundle, in the cache and on a release.
 pub const BUNDLE_FILE: &str = "catalog-bundle.json";
@@ -47,6 +50,8 @@ pub struct Installed {
     pub source: Source,
     /// Why the cached bundle was set aside, if it was.
     pub refused: Option<String>,
+    /// The files of the bundle that need a later build.
+    pub held: Vec<Held>,
 }
 
 impl Installed {
@@ -92,12 +97,13 @@ pub fn load_from(dir: &Path) -> Result<Installed> {
             .map(|bundle| bundle.open().map(|opened| (bundle.version, opened)))
             .transpose()
     }) {
-        Ok(Some((version, (catalog, music)))) => {
+        Ok(Some((version, opened))) => {
             return Ok(Installed {
-                catalog,
-                music,
+                catalog: opened.catalog,
+                music: opened.music,
                 source: Source::Bundle(version),
                 refused: None,
+                held: opened.held,
             });
         }
         Ok(None) => {}
@@ -108,6 +114,7 @@ pub fn load_from(dir: &Path) -> Result<Installed> {
         music: Music::embedded()?,
         source: Source::Embedded,
         refused,
+        held: Vec::new(),
     })
 }
 

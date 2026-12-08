@@ -9,7 +9,7 @@ crates.io from `packages/rust/crates/cli`. It versions apart from
 
 - `govee catalog status`, `govee catalog update` and `govee catalog reset`:
   install a signed catalog release, which adds devices with no package
-  release.
+  release. `status` lists the files that need a later `govee`.
 
 ### Fixed
 
