@@ -3,7 +3,7 @@ name = "govee-toolkit-cli"
 description = "Take full control of your Govee lights from a terminal."
 # Versioned apart from the crate it wraps, and released under `cli-vX.Y.Z` —
 # see docs/versioning.md.
-version = "1.14.1"
+version = "1.15.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -31,7 +31,10 @@ cloud = ["govee-toolkit/cloud"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-govee-toolkit = { path = "../..", version = "1.20", default-features = false }
+# `catalog-update` is what `govee catalog update` downloads with.
+govee-toolkit = { path = "../..", version = "1.21", default-features = false, features = [
+  "catalog-update",
+] }
 serde_json.workspace = true
 tokio = { workspace = true, features = [
   "io-std",

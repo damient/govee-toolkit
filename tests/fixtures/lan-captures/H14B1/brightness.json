@@ -1,0 +1,126 @@
+{
+  "description": "Brightness on the H14B1, walked over its range and past both ends. This firmware stores the byte it receives and reports it back, so it clamps nothing: 200 reads as -56 and 255 as -1, the signed reading of the same byte. Each row records the devStatus the client read back after the write, with the anchor the walk started from.",
+  "sku": "H14B1",
+  "mode": "lan",
+  "captured": "2026-12-08",
+  "host": "192.0.2.2",
+  "exchanges": [
+    {
+      "direction": "client -> device",
+      "to": "192.0.2.10:4003",
+      "payload": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 1
+          }
+        }
+      },
+      "read_back": {
+        "brightness": 1
+      }
+    },
+    {
+      "direction": "client -> device",
+      "to": "192.0.2.10:4003",
+      "payload": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 50
+          }
+        }
+      },
+      "read_back": {
+        "brightness": 50
+      }
+    },
+    {
+      "direction": "client -> device",
+      "to": "192.0.2.10:4003",
+      "payload": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 100
+          }
+        }
+      },
+      "read_back": {
+        "brightness": 100
+      }
+    },
+    {
+      "direction": "client -> device",
+      "to": "192.0.2.10:4003",
+      "anchor": {
+        "brightness": 50
+      },
+      "payload": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 0
+          }
+        }
+      },
+      "read_back": {
+        "brightness": 0
+      }
+    },
+    {
+      "direction": "client -> device",
+      "to": "192.0.2.10:4003",
+      "anchor": {
+        "brightness": 50
+      },
+      "payload": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 101
+          }
+        }
+      },
+      "read_back": {
+        "brightness": 101
+      }
+    },
+    {
+      "direction": "client -> device",
+      "to": "192.0.2.10:4003",
+      "anchor": {
+        "brightness": 50
+      },
+      "payload": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 200
+          }
+        }
+      },
+      "read_back": {
+        "brightness": -56
+      }
+    },
+    {
+      "direction": "client -> device",
+      "to": "192.0.2.10:4003",
+      "anchor": {
+        "brightness": 50
+      },
+      "payload": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 255
+          }
+        }
+      },
+      "read_back": {
+        "brightness": -1
+      }
+    }
+  ]
+}

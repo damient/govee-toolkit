@@ -3,7 +3,7 @@ title: Dépannage
 slug: troubleshooting
 order: 9
 description: Rien ne répond au scan, une commande ne fait rien, une valeur est refusée : ce que chaque cas signifie.
-source: 166394c2a693430d21f8eb74828458116f6ce95b
+source: e2a3ae2bf8d1bddf10b15e34204c14011b9bc6f4
 ---
 
 # Dépannage
@@ -69,6 +69,15 @@ Sur un modèle vérifié, le firmware ramène `brightness: 0` à 1. Utilisez
 Le canal des segments en `lan` ne transmet que la couleur. La luminosité y est
 globale. `ble` transmet la luminosité par zone, et `cloud` aussi. C'est une
 propriété du transport, pas un manque dans le code.
+
+## Un modèle est inconnu {#a-model-is-unknown}
+
+`unknown_sku` signifie que la liste d'appareils de votre build ne nomme pas le
+modèle. Lancez `govee catalog update`, puis redémarrez le programme. `govee
+catalog status` affiche la version en usage. Si le modèle reste inconnu, il n'a
+pas encore de fichier d'appareil : signalez-le.
+
+`govee catalog reset` revient à la liste d'appareils livrée avec votre build.
 
 ## Une scène est introuvable {#a-scene-is-not-found}
 

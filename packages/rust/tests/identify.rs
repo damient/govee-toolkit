@@ -3,6 +3,7 @@
 //! The walk is what a person reads a rig with, so the order the device is
 //! sent matters: the rig goes off, one device lights, the rig goes off again.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use std::sync::Mutex;

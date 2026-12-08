@@ -202,7 +202,9 @@ SKU.
 - Add a conformance vector under `tests/fixtures/golden/` for every new command,
   and say in its `source` whether the bytes come from a capture or were worked
   out from the documented layout. Only the first is evidence. `cargo test` fails
-  on a command that has none.
+  on a command that has none. A device file with an empty `verified.by` is
+  exempt: each of its commands must have the layout of a command that a
+  tested file declares under the same name.
 - Redact a capture before committing it: the checklist is in
   `tests/fixtures/README.md` and `tools/check-captures.sh` re-checks what it can.
   Git keeps a leaked capture after the fix.
@@ -290,6 +292,8 @@ Node and Python wrap the crate (napi-rs, PyO3). Each package versions and
 releases independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`,
 `server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `desktop-vX.Y.Z`) through
 the workflows in `.github/workflows/`. The policy is `docs/versioning.md`.
+A `catalog-YYYY-MM-DD` tag publishes the device catalog alone, as a signed
+bundle that every package installs at run time: `docs/catalog-updates.md`.
 
 `integrations/mcp` is a local MCP server over stdio, released as `mcp-vX.Y.Z`
 under the npm name `govee-toolkit-mcp`. It wraps the Node binding and holds no
@@ -322,6 +326,12 @@ commit.
 `tools/qa.sh` runs the CI checks locally. Use it before pushing rather than
 reading the result off a pull request. `tools/qa-site.sh` does the same for the
 site, and `qa.sh` runs it as one of its checks.
+
+**Ask the person before you run `tools/qa*.sh`.** A run takes minutes and
+rebuilds several targets. Do not start one on your own initiative, also not at
+the end of a change. Propose the narrowest form from the table below, and run
+it when the person agrees. A single `cargo check`, `cargo clippy` or
+`cargo test` that covers the change does not need the question.
 
 **On macOS, run these scripts in a terminal that holds the Bluetooth
 permission.** A test or a command that reaches `ble` opens the Bluetooth

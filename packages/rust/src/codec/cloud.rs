@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 /// The capability a command writes.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Capability {
     /// `type` in the device file and in the request.
     #[serde(rename = "type")]
@@ -19,6 +20,7 @@ pub struct Capability {
 
 /// Which argument one capability answers into, on a status read.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Read {
     /// The capability instance the answer carries.
     pub instance: String,

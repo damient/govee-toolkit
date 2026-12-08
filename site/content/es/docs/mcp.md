@@ -3,7 +3,7 @@ title: Servidor MCP
 slug: mcp
 order: 8
 description: Deja que un asistente de IA lea el catálogo de dispositivos y controle tus luces, a través de un servidor MCP local.
-source: df5029f3b6fc02690a6c6ad1b6111f898d7f09a0
+source: 59dafbd3ef382a280af7fa530887a7dda2ada062
 ---
 
 # Servidor MCP
@@ -155,8 +155,8 @@ de API en `credentials.env`, en la carpeta de configuración.
 
 ## Lo que puede hacer el asistente {#what-the-assistant-can-do}
 
-Las herramientas de lectura responden desde el catálogo que incluye el
-servidor, en tu equipo.
+Las herramientas de lectura responden desde el catálogo de dispositivos en uso,
+en tu equipo.
 
 | Herramienta | Devuelve |
 | ----------- | -------- |
@@ -165,6 +165,15 @@ servidor, en tu equipo.
 | `get_dmx_profile` | Las tablas de canales DMX de un modelo |
 | `get_api` | Los métodos que sirven a cada función, en cada lenguaje |
 | `read_doc` | Una página de la documentación |
+
+Las herramientas del catálogo mantienen al día la lista de dispositivos. Las
+herramientas de lectura usan un catálogo nuevo al momento, las de control desde
+el siguiente arranque del SDK.
+
+| Herramienta | Hace |
+| ----------- | ---- |
+| `catalog_status` | Da la versión del catálogo en uso y su origen |
+| `update_catalog` | Descarga el último catálogo firmado y lo instala si es más reciente |
 
 Las herramientas de control manejan las luces. El SDK arranca en la primera
 llamada y libera el puerto de red 30 segundos después de la última, así el

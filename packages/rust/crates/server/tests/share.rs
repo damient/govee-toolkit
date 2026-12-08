@@ -76,3 +76,26 @@ async fn a_loopback_client_of_serve_controls_the_switch() {
     assert_eq!(state["control"], true);
     assert_eq!(state["shared"], false);
 }
+
+#[tokio::test]
+async fn the_catalog_route_reports_the_catalog_and_its_update_switch() {
+    let (status, state) = call(Request::get("/api/catalog").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(state["auto"], json!(true));
+    assert_eq!(
+        state["embedded"],
+        json!(govee_toolkit::codec::CATALOG_VERSION)
+    );
+    assert!(state["version"].is_string(), "{state}");
+}
+
+#[tokio::test]
+async fn this_computer_switches_catalog_updates_off() {
+    let request = Request::put("/api/catalog")
+        .header("content-type", "application/json")
+        .body(Body::from(json!({ "auto": false }).to_string()))
+        .unwrap();
+    let (status, state) = call(request).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(state["auto"], json!(false));
+}

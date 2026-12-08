@@ -67,6 +67,15 @@ The segment channel on `lan` carries color only. Brightness is global there.
 `ble` carries brightness per zone, and `cloud` carries it per zone. This is a
 property of the transport, not a gap in the code.
 
+## A model is unknown
+
+`unknown_sku` means that the device list of your build does not name the model.
+Run `govee catalog update`, then start the program again. `govee catalog
+status` shows the version in use. When the model is still unknown, it has no
+device file yet: report it.
+
+`govee catalog reset` goes back to the device list that came with your build.
+
 ## A scene is not found
 
 `govee scene` reads the scene library of the model from a cache on your

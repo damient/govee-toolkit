@@ -162,10 +162,13 @@ The catalog is data, and it is versioned as data rather than as code:
 - `devices/*.yaml` declares `schema_version`. An unknown value is a **typed
   error**: a file is never read as if it were the version the build happens to
   understand.
+- The catalog version is a date: the first date heading of the catalog
+  section of `CHANGELOG.md`. A `catalog-YYYY-MM-DD` tag publishes the signed
+  bundle of that version ([`catalog-updates.md`](catalog-updates.md)).
 - The generated [`catalog.json`](architecture.md#the-catalog-as-an-artifact)
   carries its own version, independent of any package version.
-- **Adding a SKU is additive** and never a breaking change. It ships in a patch
-  release.
+- **Adding a SKU is additive** and never a breaking change. It ships in a
+  catalog release, and in the next patch release of each package.
 - **Changing what an existing command means is breaking**: a renamed command, a
   changed argument range, a payload that produces different bytes for the same
   arguments. It is a breaking bump, and it changes the conformance vector, which

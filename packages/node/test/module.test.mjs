@@ -27,6 +27,9 @@ const EXPORTED = [
   "Invoked",
   "Applied",
   "AppliedStep",
+  "catalogStatus",
+  "updateCatalog",
+  "resetCatalog",
 ];
 
 test("the package exports the public API", () => {

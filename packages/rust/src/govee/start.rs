@@ -11,12 +11,12 @@ use crate::config::Config;
 use crate::error::{Error, Result};
 use crate::govee::events::{Forwarder, forward};
 use crate::govee::{Govee, Inner};
-use crate::paths;
 use crate::transport::Transport;
+use crate::{installed, paths};
 
 impl Govee {
-    /// Start with the embedded catalog, plus the user's own device files if the
-    /// configuration opts into them.
+    /// Start with the catalog of [`installed::load`], plus the user's own
+    /// device files if the configuration opts into them.
     ///
     /// # Errors
     ///
@@ -25,11 +25,17 @@ impl Govee {
     /// [`Error::Configuration`] if the configuration cannot be applied, or
     /// [`Error::Transport`] if a transport cannot be started.
     pub async fn start(config: Config) -> Result<Self> {
-        let mut catalog = Catalog::embedded()?;
+        let installed = installed::load()?;
+        if let Some(reason) = &installed.refused {
+            tracing::warn!(%reason, "the cached catalog bundle was set aside");
+        }
+        let mut catalog = installed.catalog;
         if config.catalog.local_devices {
             overlay_local_devices(&mut catalog, &config)?;
         }
-        Self::start_with(config, catalog).await
+        let govee = Self::start_with(config, catalog).await?;
+        let _ = govee.inner.music.set(Arc::new(installed.music));
+        Ok(govee)
     }
 
     /// [`Govee::start`], with the configuration file for a `None` `config` and
@@ -63,6 +69,15 @@ impl Govee {
     /// # Errors
     ///
     /// See [`Govee::start`].
+    #[cfg_attr(
+        not(feature = "lan"),
+        allow(
+            clippy::unused_async,
+            clippy::unused_async_trait_impl,
+            clippy::vec_init_then_push,
+            reason = "`lan` is the one transport that starts with an `await`"
+        )
+    )]
     pub async fn start_with(config: Config, catalog: Catalog) -> Result<Self> {
         let mut transports: Vec<Arc<dyn Transport>> = Vec::new();
 
@@ -135,6 +150,7 @@ impl Govee {
             settling: crate::govee::settle::Settling::default(),
             scanned: tokio::sync::Mutex::default(),
             heard: Mutex::default(),
+            music: std::sync::OnceLock::new(),
         });
 
         let forwarder = Forwarder(
@@ -188,6 +204,9 @@ impl Govee {
         }
         let transports = self.inner.transports.values().cloned().collect::<Vec<_>>();
         let govee = Self::attach(config, self.inner.catalog.clone(), transports)?;
+        if let Some(music) = self.inner.music.get() {
+            let _ = govee.inner.music.set(Arc::clone(music));
+        }
         if let (Ok(old), Ok(mut new)) = (self.inner.heard.lock(), govee.inner.heard.lock()) {
             new.clone_from(&old);
         }

@@ -8,6 +8,7 @@ Everything the toolkit does.
 | ------- |
 | **Device database** (`devices/*.yaml`): schema and per-SKU definitions, the single source of truth every SDK reads |
 | **Protocol documentation** (`docs/protocol/`): `lan`, `ble` and `cloud`, with the undocumented findings |
+| **Catalog updates** (`govee catalog update`): a signed catalog release adds devices to every installed package, with no package release. See [`catalog-updates.md`](catalog-updates.md) |
 | **Official LAN-capable device list** mirrored offline ([`lan-supported-devices.md`](lan-supported-devices.md)) |
 | **Protocol core** (`packages/rust/src/codec`): device files and arguments in, exact bytes out. Raw segment frames included. It does no I/O |
 | **Runtime configuration**: enabled modes per device, in YAML, see [`modes.md`](modes.md) |

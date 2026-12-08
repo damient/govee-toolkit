@@ -13,6 +13,10 @@ async fn the_work_folder_has_a_default_and_a_setting_replaces_it() {
     let dir = folder("work-setting");
     let (_, settings) = call(&app(&dir), "GET", "/api/settings", "").await;
     assert_eq!(settings["work_folder"], json!(dir.join("Govee Studio")));
+    assert_eq!(
+        settings["server"]["local"], true,
+        "a request in process is local"
+    );
 
     let other = dir.join("elsewhere");
     let change = json!({ "work_folder": other, "theme": "light" }).to_string();

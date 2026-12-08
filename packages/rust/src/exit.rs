@@ -124,13 +124,6 @@ impl From<crate::Error> for Failure {
     fn from(error: crate::Error) -> Self {
         let kind = error.code();
         let code = match kind {
-            "config"
-            | "configuration"
-            | "local_devices"
-            | "env"
-            | "mode_not_enabled"
-            | "scene_list_missing"
-            | "scene_list_unreadable" => CONFIG,
             // A target the command line names badly is a usage fault; one
             // that matches nothing is the rig answering.
             "target_not_understood"
@@ -141,26 +134,13 @@ impl From<crate::Error> for Failure {
             "no_such_target" | "scene_fetch_failed" => UNREACHABLE,
             _ if error.is_offline() => UNREACHABLE,
             "mode_not_implemented" | "missing_credential" => UNSUPPORTED,
-            // A device file that declares nothing for what was asked, and a
-            // zone the mode cannot address, refuse the command. Nothing went
-            // out either way.
-            "no_status_command"
-            | "no_verb_command"
-            | "no_segment_command"
-            | "no_provisioning_command"
-            | "no_role_arg"
-            | "zone_count_unknown"
-            | "zone_count_mismatch"
-            | "color_count_mismatch"
-            | "zone_list_color_count"
-            | "resolution_not_distinct"
-            | "zone_out_of_range"
-            | "zone_count_unsupported"
-            | "zone_mask_unbounded"
-            | "native_zones_unreachable"
-            | "stream_rate_out_of_range" => REFUSED,
-            _ if matches!(error, crate::Error::Codec(_)) => REFUSED,
-            _ => INTERNAL,
+            // A `Codec` error refuses the command: nothing went out.
+            _ => match error.category() {
+                crate::Category::Codec => REFUSED,
+                crate::Category::Config => CONFIG,
+                // `Category` is non-exhaustive.
+                _ => INTERNAL,
+            },
         };
         Self::new(kind, error.to_string(), code)
     }
@@ -244,5 +224,20 @@ impl Writer {
             eprintln!("error: {}", failure.message);
         }
         ExitCode::from(failure.code)
+    }
+}
+
+#[cfg(all(test, feature = "transport"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_error_with_no_named_code_takes_the_code_of_its_category() {
+        let bundle = crate::Error::CatalogBundle {
+            reason: String::new(),
+        };
+        assert_eq!(Failure::from(bundle).code(), CONFIG);
+        let zones = crate::Error::ZoneCountUnknown { sku: String::new() };
+        assert_eq!(Failure::from(zones).code(), REFUSED);
     }
 }

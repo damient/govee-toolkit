@@ -28,6 +28,7 @@
 //! ```
 
 pub mod args;
+pub mod bundle;
 pub mod capabilities;
 pub mod catalog;
 pub mod chunk;
@@ -42,6 +43,7 @@ mod load;
 pub mod measurements;
 pub mod music;
 pub mod reply;
+pub mod requires;
 pub mod spread;
 pub mod tone;
 pub mod validate;
@@ -51,6 +53,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 pub use args::{ArgValue, Args};
+pub use bundle::{BUNDLE_FILE, BUNDLE_FORMAT, Bundle, SIGNATURE_FILE};
 pub use capabilities::{Capabilities, CapabilityParams, ModeCapabilities, PAIR_PARAMS, Reason};
 pub use catalog::{
     ArgBound, ArgRole, ArgSpec, Bounds, CapabilityRef, Command, Device, Family, Mode, ModeSupport,
@@ -66,6 +69,7 @@ pub use geometry::Geometry;
 pub use load::{ListedModel, Listing};
 pub use measurements::{Ble as BleMeasurements, FrameRate, FrameRates, Measurements};
 pub use reply::Captured;
+pub use requires::Requires;
 pub use spread::Spread;
 
 include!(concat!(env!("OUT_DIR"), "/devices.rs"));

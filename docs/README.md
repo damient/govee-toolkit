@@ -3,6 +3,8 @@
 - [`features.md`](features.md): everything the toolkit does
 - [`architecture.md`](architecture.md) — one Rust core, bindings around it, and
   the conformance vectors that hold them together
+- [`catalog-updates.md`](catalog-updates.md): the signed catalog release that
+  adds devices without a package release
 - [`compatibility.md`](compatibility.md) — which devices work, in which modes
 - [`lan-supported-devices.md`](lan-supported-devices.md) — Govee's own list of
   models that expose the LAN switch

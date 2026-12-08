@@ -10,6 +10,7 @@ import { registerResources } from "./resources.ts";
 import { closeSdk } from "./sdk.ts";
 import { registerCatalogTools } from "./tools/catalog.ts";
 import { registerControlTools } from "./tools/control.ts";
+import { registerUpdateTools } from "./tools/update.ts";
 
 const { name, version } = z
   .object({ name: z.string(), version: z.string() })
@@ -20,6 +21,7 @@ export function createServer(): McpServer {
   const server = new McpServer({ name, version }, { capabilities: { tools: {}, resources: {} } });
   registerCatalogTools(server);
   registerControlTools(server);
+  registerUpdateTools(server);
   registerResources(server);
   return server;
 }

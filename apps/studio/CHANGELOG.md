@@ -5,6 +5,18 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.5.0] — 2026-12-08
+
+### Added
+
+- In the desktop app on macOS, the welcome asks for the Documents folder
+  and for Bluetooth in two steps of its own, before the first use. Each
+  step has a button that opens the page of System Settings.
+
+### Fixed
+
+- A phone that connects to the desktop app opens Home, not the welcome.
+
 ## [0.4.0] — 2026-12-07
 
 ### Added

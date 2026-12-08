@@ -1,6 +1,7 @@
 //! A `lan` status read against a simulated device that loses replies. On the
 //! loopback with ephemeral ports: no hardware, no multicast and no privileges.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use std::time::Duration;

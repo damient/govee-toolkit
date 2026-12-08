@@ -21,7 +21,7 @@ pub(crate) struct Desktop(pub(crate) Option<String>);
 
 const WORK_FOLDER: &str = "work_folder";
 
-fn answer(settings: StudioSettings, desktop: &Desktop, folder: &Folder) -> Response {
+fn answer(settings: StudioSettings, desktop: &Desktop, folder: &Folder, local: Local) -> Response {
     let mut value = serde_json::to_value(settings).unwrap_or_default();
     if let Value::Object(fields) = &mut value {
         fields.insert(WORK_FOLDER.to_owned(), json!(folder.path()));
@@ -32,6 +32,7 @@ fn answer(settings: StudioSettings, desktop: &Desktop, folder: &Folder) -> Respo
                 "sdk": govee_toolkit::VERSION,
                 "desktop": desktop.0,
                 "os": std::env::consts::OS,
+                "local": local.0,
             }),
         );
     }
@@ -42,8 +43,14 @@ pub(crate) async fn get(
     State(store): State<Arc<Store>>,
     Extension(desktop): Extension<Desktop>,
     Extension(folder): Extension<Arc<Folder>>,
+    Extension(local): Extension<Local>,
 ) -> Response {
-    answer(store.get().studio.settings.clone(), &desktop, &folder)
+    answer(
+        store.get().studio.settings.clone(),
+        &desktop,
+        &folder,
+        local,
+    )
 }
 
 fn work_folder(value: Value) -> Result<Option<PathBuf>, String> {
@@ -96,7 +103,7 @@ pub(crate) async fn put(
     });
     match saved.await {
         Ok(studio) => {
-            let response = answer(studio.studio.settings.clone(), &desktop, &folder);
+            let response = answer(studio.studio.settings.clone(), &desktop, &folder, local);
             let moved = folder.path() != before;
             events::changed(response, if moved { vec!["library"] } else { vec![] })
         }

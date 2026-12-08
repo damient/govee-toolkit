@@ -48,6 +48,17 @@ The binary is `govee`. It reads the device files through the crate.
 
 [Every command, with an example in each language]({{base}}docs/reference/)
 
+New models arrive between releases. `govee catalog update` downloads the latest
+signed device list, and every program on the computer uses it at its next
+start: the command line, Studio, the DMX bridge, Python and Node.js. Studio
+also checks once a day and switches to a new list as it arrives.
+
+<div class="terminal">
+<pre><code><span class="prompt">$</span> govee catalog update
+<span class="prompt">$</span> govee catalog status</code></pre>
+<button class="copy" type="button" data-copy="govee catalog update">Copy</button>
+</div>
+
 ## Python {{version_python}} {{registry_python}}
 
 A PyO3 binding over the Rust core. The API is `asyncio` only, and the wheel

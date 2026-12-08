@@ -1,0 +1,62 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+# An A19 bulb of 9 W and 1000 lm, on an E26 base. The phone controller gives
+# this model and H6008 the same device type and the same component list.
+
+schema_version: 1
+
+sku: "H6006"
+family: "rgbww-bulb"
+name: "Smart LED Bulb RGBWW"
+aliases: []
+include:
+  - lan-documented
+  - scene-rgbic
+  - ble-core
+  - ble-color
+  - ble-white
+  - ble-host-color
+  - ble-version-06
+  - ble-wifi-mac
+  - ble-wifi-provision
+  - cloud-openapi
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }   # the user manual, not measured
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The command table of H6008. Requires LAN Control enabled in the Govee
+      Home app. Nobody probed this model.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The command table of H6008. Nobody probed this model.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API, with the command table of H6008. Nobody
+      probed this model.
+
+overrides:
+  lan:
+    # H6008 ignores `ptReal`.
+    scene_rgb:
+      drop: true
+    scene_rgbic:
+      drop: true
+    scene_builtin:
+      drop: true
+  ble:
+    scene_rgbic:
+      drop: true

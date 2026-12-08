@@ -86,6 +86,7 @@ check "rust clippy" cargo clippy "${scope[@]}" --all-targets --all-features -- -
 check "rust test" cargo test "${scope[@]}" --all-features
 # The codec has to keep building with no transport: no socket, no async runtime.
 check "codec alone" cargo check --no-default-features
+check "transports alone" "$root/tools/check-transports.sh"
 check "rust doc" env RUSTDOCFLAGS="-D warnings" cargo doc "${scope[@]}" --no-deps --all-features
 # What docs.rs runs, from `[package.metadata.docs.rs]`. `doc(cfg(...))` is
 # nightly-only, so a stable pass above says nothing about the published build.

@@ -4,6 +4,7 @@
 //! mode never becomes another, a mode is chosen from state already known, and
 //! a command a mode does not carry fails instead of being approximated.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use std::time::{Duration, Instant};

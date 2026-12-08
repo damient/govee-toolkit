@@ -21,9 +21,6 @@ use crate::transport::events::Change;
 /// discarded rather than guessed at — re-scanning costs one round-trip.
 const FORMAT_VERSION: u32 = 1;
 
-/// Distinguishes the temporary files of two concurrent writes.
-static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
 /// One device as the last scan saw it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CachedDevice {
@@ -233,16 +230,7 @@ impl Cache {
         };
         let bytes = serde_json::to_vec_pretty(&file).map_err(|e| fail(e.to_string()))?;
 
-        // Unique per write: a background save and an explicit one can overlap,
-        // and a shared temporary name means one of them renames a file the
-        // other has already moved.
-        let temporary = path.with_extension(format!(
-            "{}.{}.tmp",
-            std::process::id(),
-            WRITES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        ));
-        std::fs::write(&temporary, &bytes).map_err(|e| fail(e.to_string()))?;
-        std::fs::rename(&temporary, path).map_err(|e| fail(e.to_string()))?;
+        crate::paths::replace(path, &bytes).map_err(|e| fail(e.to_string()))?;
         Ok(())
     }
 }

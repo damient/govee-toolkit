@@ -1,7 +1,5 @@
-use std::sync::OnceLock;
-use std::time::Duration;
-
 use super::{Error, Scene, cache, icon};
+use crate::http::client;
 
 const LIBRARY: &str = "https://app2.govee.com/appsku/v1/light-effect-libraries";
 /// Without this header the endpoint answers an empty list. 5.6.01, 7.0.0 and
@@ -45,19 +43,6 @@ pub async fn fetch(sku: &str) -> Result<Vec<Scene>, Error> {
 }
 
 const ICON_MAX_BYTES: usize = 1 << 20;
-
-/// One client for every request, so the requests share its connections.
-fn client() -> reqwest::Result<reqwest::Client> {
-    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    if let Some(client) = CLIENT.get() {
-        return Ok(client.clone());
-    }
-    let built = reqwest::Client::builder()
-        .timeout(Duration::from_secs(30))
-        .user_agent(concat!("govee-toolkit/", env!("CARGO_PKG_VERSION")))
-        .build()?;
-    Ok(CLIENT.get_or_init(|| built).clone())
-}
 
 /// The icon at `url`, from the cache, or else fetched and stored in the
 /// cache. `url` comes from [`super::icon_url`].

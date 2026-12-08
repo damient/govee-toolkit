@@ -43,6 +43,9 @@ pub(crate) struct Inner {
     /// The devices that a scan reply reached in this process, in any mode. A
     /// device that only a cache holds is not one of them.
     pub(crate) heard: Mutex<BTreeSet<DeviceId>>,
+    /// The music effects of the catalog in use. [`Govee::start`] sets them,
+    /// and the first music call of another start reads [`crate::installed`].
+    pub(crate) music: std::sync::OnceLock<Arc<crate::codec::music::Music>>,
 }
 
 /// The SDK. Cheap to clone; every clone shares one catalog, one configuration

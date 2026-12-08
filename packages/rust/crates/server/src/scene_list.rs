@@ -1,7 +1,10 @@
 //! A library older than [`FRESH`] stays in use while a fetch runs.
 
+#[cfg(feature = "cloud")]
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
+#[cfg(feature = "cloud")]
+use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use axum::extract::{Path, State};
@@ -21,9 +24,11 @@ const FRESH: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// The models whose library a fetch is writing.
 #[derive(Default)]
 pub(crate) struct Fetches {
+    #[cfg(feature = "cloud")]
     busy: Mutex<HashSet<String>>,
 }
 
+#[cfg(feature = "cloud")]
 impl Fetches {
     fn take(&self, sku: &str) -> bool {
         self.busy
@@ -56,7 +61,12 @@ async fn fetch(fetches: &Fetches, sku: &str) -> Option<Vec<Scene>> {
     answer.ok()
 }
 
+/// The library comes from the cloud API alone.
 #[cfg(not(feature = "cloud"))]
+#[expect(
+    clippy::unused_async,
+    reason = "the same signature as the `cloud` build"
+)]
 async fn fetch(_: &Fetches, _: &str) -> Option<Vec<Scene>> {
     None
 }
@@ -188,6 +198,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "cloud")]
     fn one_fetch_at_a_time_per_model() {
         let fetches = Fetches::default();
         assert!(fetches.take("H0000"));

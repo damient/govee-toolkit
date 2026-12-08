@@ -752,9 +752,9 @@ length.
 The answer to the request differs by family. One device answered `a5 02 10 01`.
 Another answered a five-byte constant that carries no `a5` and that two units
 of the same model gave alike, so it is a property of the firmware and not of
-the unit. Nobody established the layout of either answer. What the request
-establishes is that the device carries the channel: a device that carries none
-answers nothing.
+the unit. Nobody established the layout of either answer. An answer
+establishes that the device carries the channel. Silence does not establish the
+opposite: one device renders the channel and answers nothing to the request.
 
 `a5 02 83` renders the triplet it carries. Four properties were measured, and
 each one is a trap for a caller that treats this as a colour command:
@@ -766,7 +766,9 @@ each one is a trap for a caller that treats this as a colour command:
   stored state that is on, and record it as
   `measurements.ble.render_hold_ms` in the device file. Take the reading with
   no other traffic on any mode: a read is a candidate cause, and a write on
-  another mode ends the render on its own.
+  another mode ends the render on its own. The hold depends on the firmware.
+  On some, it is shorter than the gap between two frames, so one frame shows
+  as a flash. Send a stream of about 20 frames a second to hold the colour.
 - **It lights a device whose stored state is off.** The power of §2.1 does not
   gate it.
 - **Nothing reports it.** The state reads of §3 keep reporting the stored

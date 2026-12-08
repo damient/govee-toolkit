@@ -75,6 +75,26 @@ async fn an_encoded_device_gets_the_handshake_and_encoded_frames() {
 }
 
 #[tokio::test]
+async fn a_host_color_frame_goes_out_in_the_clear_on_an_encoded_link() {
+    let device = encoded_device();
+    let govee = rig(&device, options()).await;
+    govee
+        .one()
+        .send(
+            "host_color",
+            &Args::new().int("r", 255).int("g", 0).int("b", 0),
+        )
+        .await
+        .expect("the command goes out");
+    // The device records a frame that it cannot decode as it came, so this is
+    // the clear frame. An encoded one rendered nothing on hardware.
+    assert_eq!(
+        device.received(),
+        vec![vec![0xa5, 0x02, 0x83, 0xff, 0x00, 0x00, 0x29]]
+    );
+}
+
+#[tokio::test]
 async fn an_encoded_device_answers_a_status_request_under_the_session_seed() {
     let device = encoded_device();
     device.set_read_answer(0x01, &[1]);

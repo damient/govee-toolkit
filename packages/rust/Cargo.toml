@@ -1,7 +1,7 @@
 [package]
 name = "govee-toolkit"
 description = "Take full control of your Govee lights from your own machine. The engine under every Govee Toolkit package."
-version = "1.20.0"
+version = "1.21.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -12,7 +12,7 @@ keywords = ["govee", "govee-api", "lan", "lighting", "dmx"]
 categories = ["api-bindings", "hardware-support", "network-programming"]
 # `cargo package` cannot reach above the manifest, so the release workflow
 # copies `devices/` beside it first (see .github/workflows/rust-release.yml).
-include = ["src/**", "build.rs", "README.md", "devices/**"]
+include = ["src/**", "build.rs", "README.md", "catalog.pub", "devices/**"]
 
 # docs.rs builds with the default features, which carry `lan` alone.
 # `all-features` is what puts `ble` and `cloud`, and the crate-root links to
@@ -42,7 +42,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.20.0"
+version = "1.21.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -64,10 +64,13 @@ transport = [
   "dep:futures-util",
   "dep:tokio",
   "dep:tracing",
+  "dep:minisign-verify",
 ]
 lan = ["transport", "dep:socket2"]
 cloud = ["transport", "dep:reqwest"]
 ble = ["transport", "dep:aes", "dep:btleplug", "dep:uuid"]
+# `installed::fetch`: downloads the latest signed catalog bundle.
+catalog-update = ["transport", "dep:reqwest"]
 
 [dependencies]
 base64 = "0.23"
@@ -90,6 +93,8 @@ dotenvy = { version = "0.15", default-features = false, optional = true }
 futures-util = { version = "0.3", default-features = false, features = [
   "alloc",
 ], optional = true }
+# Checks the signature of a catalog bundle. Pure Rust, no dependency.
+minisign-verify = { version = "0.3", optional = true }
 # `rustls` rather than the platform's TLS: no OpenSSL headers to install in CI.
 # The trust anchors come from the platform store, through
 # `rustls-platform-verifier`, so a host that trusts the endpoint decides.
@@ -129,6 +134,8 @@ required-features = ["cloud"]
 async-trait = "0.1"
 # What joins the simulator to `ble::wire`.
 futures-util = { version = "0.3", default-features = false }
+# Signs the catalog bundles of `tests/catalog_bundle.rs` with a key made there.
+minisign = "0.10"
 uuid = "1"
 # Path-only on purpose: `cargo package` drops a dev-dependency that carries no
 # version, which keeps the simulator off crates.io.

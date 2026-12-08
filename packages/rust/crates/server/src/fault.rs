@@ -14,7 +14,7 @@ pub(crate) fn status_of(error: &Error) -> StatusCode {
         "out_of_range" => StatusCode::UNPROCESSABLE_ENTITY,
         "rate_limited" => StatusCode::TOO_MANY_REQUESTS,
         "api" | "provision_refused" => StatusCode::BAD_GATEWAY,
-        "config" | "env" | "local_devices" => StatusCode::INTERNAL_SERVER_ERROR,
+        "config" | "env" | "local_devices" | "catalog_bundle" => StatusCode::INTERNAL_SERVER_ERROR,
         _ => match error.category() {
             Category::Codec => StatusCode::UNPROCESSABLE_ENTITY,
             Category::Config => StatusCode::CONFLICT,

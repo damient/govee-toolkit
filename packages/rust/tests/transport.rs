@@ -3,6 +3,7 @@
 //! On the loopback with ephemeral ports, so it needs no hardware, no
 //! multicast and no privileges.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use std::time::{Duration, Instant};

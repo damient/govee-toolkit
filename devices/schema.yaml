@@ -5,6 +5,11 @@
 
 schema_version: 1
 
+# optional: the oldest `govee-toolkit` that can read this file, as "1.21" or
+# "1.21.0". Also in `families/`, `listed/` and `music/`.
+# docs/catalog-updates.md says when to set it.
+#   requires: "1.21"
+
 sku: ""                 # required, e.g. "H61A0"
 family: ""              # required, e.g. "rgbic-strip"
 name: ""                # required: human-readable model name
@@ -47,8 +52,9 @@ capabilities:
   #
   # `segments.count` is the zones the Govee app exposes.
   # `segments.native_pixels` is the addressable LEDs. It depends on the LENGTH
-  # of the unit, not only on the SKU: record a measured value, or leave it out.
-  # Never extrapolate one.
+  # of the unit, not only on the SKU: record a measured value, the value of the
+  # phone controller's per-model configuration with that source in a comment,
+  # or leave it out. Never extrapolate one.
   # `segments.groups` is a zone count that the host paints over those LEDs.
   # Declare it where a mode reaches a view coarser than one zone per LED, and
   # name that mode in a comment. The host sets the group boundaries: they need

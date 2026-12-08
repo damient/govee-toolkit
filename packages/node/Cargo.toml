@@ -4,7 +4,7 @@ description = "napi-rs binding over govee-toolkit. Not published to crates.io: i
 # `tools/release-notes.sh` reads the number from package.json to check the tag,
 # the manifest and the changelog against each other. Raise it there and here
 # together.
-version = "1.10.1"
+version = "1.11.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -23,7 +23,7 @@ crate-type = ["cdylib"]
 [dependencies]
 # Every transport: a prebuilt binary is installed, not compiled, so the user
 # picks the modes in the configuration and not with a cargo feature.
-govee-toolkit = { path = "../rust", features = ["lan", "ble", "cloud"] }
+govee-toolkit = { path = "../rust", features = ["lan", "ble", "cloud", "catalog-update"] }
 # `async` pulls in the tokio runtime napi drives the futures on. `serde-json`
 # turns a `serde_json::Value` into a JavaScript value.
 napi = { version = "3", default-features = false, features = ["napi6", "async", "serde-json"] }

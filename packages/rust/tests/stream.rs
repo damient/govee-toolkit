@@ -4,6 +4,7 @@
 //! the datagrams it puts on the wire. That is exactly what the simulator
 //! records, and every assertion here reads the frames back out of it.
 
+#![cfg(feature = "lan")]
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

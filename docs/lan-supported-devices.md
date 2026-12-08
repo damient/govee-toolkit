@@ -54,9 +54,9 @@ model in.
 | `H1311` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `H1312` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `H1370` | Govee Bladeless Ceiling Fan | Ceiling Fan Light | listed, not verified |
-| `H1401` | Govee Smart Bulb | LED Bulbs | listed, not verified |
-| `H14A1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
-| `H14B1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
+| `H1401` | Govee Smart Bulb | LED Bulbs | [`H1401`](../devices/H1401.yaml) |
+| `H14A1` | Govee Smart Bulb | LED Bulbs | [`H14A1`](../devices/H14A1.yaml) |
+| `H14B1` | Govee Smart Bulb | LED Bulbs | [`H14B1`](../devices/H14B1.yaml) |
 | `H14C2` | Govee Edison Bulb | LED Bulbs | listed, not verified |
 | `H1630` | Govee Lantern Floor Lamp | Floor Lamps | listed, not verified |
 | `H16B0` | Govee Floor Lamp 3 | Floor Lamps | listed, not verified |
@@ -95,12 +95,12 @@ model in.
 | `H3A52` | Permanent Outdoor Lights 2 Pro (45m) | Landscape Lighting | listed, not verified |
 | `H3A53` | Permanent Outdoor Lights 2 Pro (60m) | Landscape Lighting | listed, not verified |
 | `H6003` | Wi-Fi RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H6004` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H6006` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
+| `H6004` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6004`](../devices/H6004.yaml) |
+| `H6006` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6006`](../devices/H6006.yaml) |
 | `H6008` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6008`](../devices/H6008.yaml) |
-| `H6009` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H600A` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H6010` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
+| `H6009` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6009`](../devices/H6009.yaml) |
+| `H600A` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H600A`](../devices/H600A.yaml) |
+| `H6010` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6010`](../devices/H6010.yaml) |
 | `H601A` | Smart RGBWW LED Downlight (15cm) | Downlight | listed, not verified |
 | `H601B` | Smart RGBWW LED Downlight (10cm) | Downlight | listed, not verified |
 | `H601C` | Recessed Downlight (15cm) | Downlight | listed, not verified |
@@ -179,10 +179,10 @@ model in.
 | `H619E` | RGBIC Pro Strip Lights with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
 | `H619Z` | RGBIC Pro Strip Lights with Alexa (3m) | RGBIC Strip Lights | listed, not verified |
 | `H61A0` | RGBIC LED Neon Rope Lights (3m) | Neon Rope Light | [`H61A0`](../devices/H61A0.yaml) |
-| `H61A1` | RGBIC LED Neon Rope Lights (2m) | Neon Rope Light | listed, not verified |
-| `H61A2` | RGBIC LED Neon Rope Lights (5m) | Neon Rope Light | listed, not verified |
-| `H61A3` | RGBIC LED Neon Rope Lights (4m) | Neon Rope Light | listed, not verified |
-| `H61A5` | RGBIC LED Neon Rope Lights (10m) | Neon Rope Light | listed, not verified |
+| `H61A1` | RGBIC LED Neon Rope Lights (2m) | Neon Rope Light | [`H61A1`](../devices/H61A1.yaml) |
+| `H61A2` | RGBIC LED Neon Rope Lights (5m) | Neon Rope Light | [`H61A2`](../devices/H61A2.yaml) |
+| `H61A3` | RGBIC LED Neon Rope Lights (4m) | Neon Rope Light | [`H61A3`](../devices/H61A3.yaml) |
+| `H61A5` | RGBIC LED Neon Rope Lights (10m) | Neon Rope Light | [`H61A5`](../devices/H61A5.yaml) |
 | `H61A8` | RGBIC Outdoor Neon Rope Light (10m) | Neon Rope Light | listed, not verified |
 | `H61A9` | RGBIC Outdoor Neon Rope Light (20m) | Neon Rope Light | listed, not verified |
 | `H61B1` | RGBICW LED Strip Light with cover (5m) | RGBIC Strip Lights | listed, not verified |
@@ -322,7 +322,7 @@ model in.
 | `R1310` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R1311` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R1312` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
-| `R14B1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
+| `R14B1` | Govee Smart Bulb | LED Bulbs | [`R14B1`](../devices/R14B1.yaml) |
 | `R14C2` | Govee Edison Bulb | LED Bulbs | listed, not verified |
 | `R1501` | Govee Smart Downlight | Downlight | listed, not verified |
 | `R1810` | Govee Star Light Projector (Cosmos) | Projector Light | listed, not verified |

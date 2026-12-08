@@ -1,0 +1,27 @@
+schema_version: 1
+
+family: "ble-host-color"
+
+description: >-
+  The host colour channel: a short frame in the clear, beside the 20-byte
+  dialect, whose last byte is a sum and not a XOR. It is the phone-driven
+  colour path, not a substitute for `color`. See docs/protocol/ble.md 8.
+
+commands:
+  ble:
+    host_color:
+      frame: "A5 02 83 ${r} ${g} ${b} <sum>"
+      args:
+        r: { type: int, range: [0, 255], role: red }
+        g: { type: int, range: [0, 255], role: green }
+        b: { type: int, range: [0, 255], role: blue }
+      notes: >-
+        The firmware does not store the colour, and no read reports it while
+        it plays.
+
+    channel_probe:
+      frame: "A5 02 90 <sum>"
+      args: {}
+      notes: >-
+        Asks whether the unit carries the channel above. Nobody established
+        the layout of the answer, so this entry declares no `reply:`.

@@ -5,8 +5,7 @@ family: "ble-color"
 description: >-
   The one-color entry of sub-mode 13: one color over the whole device. The
   payload carries the triplet, a 16-bit kelvin field and a second triplet, and
-  this command zeroes the last two. What the firmware does with a non-zero
-  kelvin differs per model, so the white entry stays in the device file. See
+  this command zeroes the last two. The white entry is `ble-white`. See
   docs/protocol/ble.md 2.3.
 
 commands:

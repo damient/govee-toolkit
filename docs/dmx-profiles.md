@@ -22,9 +22,22 @@ is never truncated to fit.
 <!-- generated: dmx-personalities -->
 | SKU | Name | `full` | `segment` | `pixel` |
 | --- | ---- | ------ | --------- | ------- |
+| [H1401](../devices/H1401.yaml) | Smart Bulb | 6 | - | - |
+| [H14A1](../devices/H14A1.yaml) | Smart Bulb | 6 | - | - |
+| [H14B1](../devices/H14B1.yaml) | Smart Bulb | 6 | - | - |
+| [H6004](../devices/H6004.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
+| [H6006](../devices/H6006.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6008](../devices/H6008.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
+| [H6009](../devices/H6009.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
+| [H600A](../devices/H600A.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
+| [H6010](../devices/H6010.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6022](../devices/H6022.yaml) | Table Lamp 2 | 6 | 48 | 399 |
 | [H61A0](../devices/H61A0.yaml) | RGBIC LED Neon Rope Lights (3m) | 6 | 48 | 129 |
+| [H61A1](../devices/H61A1.yaml) | RGBIC LED Neon Rope Lights (2m) | 6 | 48 | 87 |
+| [H61A2](../devices/H61A2.yaml) | RGBIC LED Neon Rope Lights (5m) | 6 | 48 | 213 |
+| [H61A3](../devices/H61A3.yaml) | RGBIC LED Neon Rope Lights (4m) | 6 | 48 | 171 |
+| [H61A5](../devices/H61A5.yaml) | RGBIC LED Neon Rope Lights (10m) | 6 | 48 | 423 |
+| [R14B1](../devices/R14B1.yaml) | Smart Bulb | 6 | - | - |
 <!-- /generated -->
 
 Channels 1 to 3 are the same on every personality and every model.
@@ -50,9 +63,22 @@ know it before the show.
 <!-- generated: dmx-scaled-channels -->
 | SKU | Dimmer | Dimmer steps | White temperature | White steps |
 | --- | ------ | ------------ | ----------------- | ----------- |
+| H1401 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H14A1 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H14B1 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H6004 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H6006 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6008 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H6009 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H600A | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H6010 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6022 | 0 to 100 | 101 | 2700 to 6500 | 255 |
 | H61A0 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H61A1 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H61A2 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H61A3 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H61A5 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| R14B1 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 <!-- /generated -->
 
 Red, green and blue scale into the pair the `lan` color command declares for

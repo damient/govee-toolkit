@@ -247,9 +247,9 @@ fn every_golden_file_names_a_known_device() {
     }
 }
 
-/// The reverse direction: every command in the catalog must have a vector.
-/// Without one, a port gets it wrong and nothing fails until the bytes reach
-/// hardware.
+/// The reverse direction: every command of a tested device file must have a
+/// vector. Without one, a port gets it wrong and nothing fails until the bytes
+/// reach hardware.
 #[test]
 fn every_catalog_command_has_a_vector() {
     let catalog = Catalog::embedded().expect("embedded catalog");
@@ -264,7 +264,7 @@ fn every_catalog_command_has_a_vector() {
     }
 
     let mut missing = Vec::new();
-    for device in catalog.devices() {
+    for device in catalog.devices().filter(|d| !d.verified.by.is_empty()) {
         for mode in [Mode::Lan, Mode::Ble, Mode::Cloud] {
             let vectors = covered.get(&(device.sku.to_uppercase(), mode));
             for command in device.commands.get(mode).keys() {
@@ -278,6 +278,55 @@ fn every_catalog_command_has_a_vector() {
     assert!(
         missing.is_empty(),
         "no conformance vector covers:\n  {}\nAdd one under tests/fixtures/golden/<mode>/<SKU>.json",
+        missing.join("\n  ")
+    );
+}
+
+/// A file with an empty `verified.by` has no vector that is evidence, so the
+/// vectors of a tested file with the same layout cover its bytes. A bound such
+/// as a cell count is a property of the model, so the arguments stay out.
+#[test]
+fn an_untested_command_has_the_layout_of_a_tested_one() {
+    let catalog = Catalog::embedded().expect("embedded catalog");
+    let layout = |command: &Command| {
+        let mut value = serde_json::to_value(command).expect("command to JSON");
+        if let Some(fields) = value.as_object_mut() {
+            fields.remove("notes");
+            fields.remove("args");
+        }
+        value
+    };
+
+    let modes = [Mode::Lan, Mode::Ble, Mode::Cloud];
+    let (tested, untested): (Vec<_>, Vec<_>) =
+        catalog.devices().partition(|d| !d.verified.by.is_empty());
+    let mut known: BTreeMap<(Mode, &str), Vec<serde_json::Value>> = BTreeMap::new();
+    for device in &tested {
+        for mode in modes {
+            for (name, command) in device.commands.get(mode) {
+                known.entry((mode, name)).or_default().push(layout(command));
+            }
+        }
+    }
+
+    let mut missing = Vec::new();
+    for device in untested {
+        for mode in modes {
+            for (name, command) in device.commands.get(mode) {
+                let covered = known
+                    .get(&(mode, name.as_str()))
+                    .is_some_and(|layouts| layouts.contains(&layout(command)));
+                if !covered {
+                    missing.push(format!("{} / {mode} / {name}", device.sku));
+                }
+            }
+        }
+    }
+
+    assert!(
+        missing.is_empty(),
+        "no tested device file declares the layout of:\n  {}\nTest the model on a unit \
+         and fill in `verified:`, or take the command from a tested file",
         missing.join("\n  ")
     );
 }

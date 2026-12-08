@@ -7,6 +7,31 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.21.0] — 2026-12-08
+
+### Added
+
+- `installed`: the catalog that a program starts with: a newer signed bundle
+  in the cache folder ([`docs/catalog-updates.md`](../../docs/catalog-updates.md)).
+- `installed::update` and `installed::fetch`, behind the new `catalog-update`
+  feature: download and install the latest catalog release.
+- `requires:` in a catalog file: the earliest `govee-toolkit` that reads it.
+  An earlier build keeps its own copy, listed in `Installed::held`.
+- `codec::CATALOG_VERSION`, `codec::Requires`, `paths::catalog_dir`, and
+  `Error::CatalogBundle` with the code `catalog_bundle`.
+
+### Changed
+
+- A catalog file with a key that the schema does not name fails to load.
+  Check the files of `catalog.local_devices` for a stray key.
+- Each `Govee` keeps the music effects of the catalog that it started with.
+
+### Fixed
+
+- The crate builds with `ble` alone or `cloud` alone, with no warning.
+- `ble`: on an encoded link, a host colour frame goes out in the clear and a
+  short reply is not decoded ([`docs/protocol/ble.md`](../../docs/protocol/ble.md)).
+
 ## [1.20.0] — 2026-12-07
 
 ### Added

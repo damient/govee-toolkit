@@ -4,8 +4,9 @@
 //! matches the answer against its command's `reply:` layout.
 //!
 //! On a link that advertises the encoding flag, [`session`] runs the handshake
-//! and every frame is encoded and decoded here, so the layouts above this
-//! module read plaintext either way.
+//! and every frame of [`FRAME_LEN`] is encoded and decoded here, so the layouts
+//! above this module read plaintext either way. The host colour channel stays
+//! in the clear, both ways (`docs/protocol/ble.md` 9).
 
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -95,8 +96,8 @@ impl Link {
         let listener = Listener(tokio::spawn(async move {
             while let Some(frame) = stream.next().await {
                 let frame = match decoder.get() {
-                    Some(codec) => codec.decode(&frame),
-                    None => frame,
+                    Some(codec) if frame.len() == FRAME_LEN => codec.decode(&frame),
+                    _ => frame,
                 };
                 let _ = publish.send(frame);
             }
@@ -125,8 +126,9 @@ impl Link {
         self.replies.subscribe()
     }
 
-    /// Write one frame, without waiting for a response. On an encoded link the
-    /// frame goes out encoded under the session seed.
+    /// Write one frame, without waiting for a response. On an encoded link a
+    /// frame of [`FRAME_LEN`] goes out encoded under the session seed, and a
+    /// host colour frame goes out as it is.
     ///
     /// # Errors
     ///
@@ -136,17 +138,23 @@ impl Link {
         check_length(cmd, frame)?;
         let out;
         let wire = match self.session.get() {
-            Some(codec) => {
+            Some(codec) if !in_clear(frame) => {
                 out = codec.encode(frame);
                 out.as_slice()
             }
-            None => frame,
+            _ => frame,
         };
         self.peripheral
             .write(WRITE_CHARACTERISTIC, wire)
             .await
             .map_err(|e| adapter(endpoint, "writing a frame", e))
     }
+}
+
+/// The host colour frame: shorter than [`FRAME_LEN`], under
+/// [`HOST_COLOR_PROTYPE`]. An encoded link sends it as it is.
+fn in_clear(frame: &[u8]) -> bool {
+    frame.first() == Some(&HOST_COLOR_PROTYPE) && frame.len() < FRAME_LEN
 }
 
 /// Refuse a frame this wire cannot carry: [`FRAME_LEN`] bytes, or the shorter
@@ -157,10 +165,7 @@ impl Link {
 /// [`Error::Serialize`] for any other length. A short frame padded here would
 /// reach the device as a command nobody wrote.
 pub(crate) fn check_length(cmd: &str, frame: &[u8]) -> Result<()> {
-    if frame.len() == FRAME_LEN {
-        return Ok(());
-    }
-    if frame.first() == Some(&HOST_COLOR_PROTYPE) && frame.len() < FRAME_LEN {
+    if frame.len() == FRAME_LEN || in_clear(frame) {
         return Ok(());
     }
     Err(Error::Serialize {

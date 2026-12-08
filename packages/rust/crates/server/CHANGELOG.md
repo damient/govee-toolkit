@@ -4,6 +4,31 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [0.5.0] — 2026-12-08
+
+### Added
+
+- Carries Studio 0.5.0: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
+- The server checks for a catalog release 30 s after the start, then once a
+  day, and applies a newer catalog at once. It reloads the device facts and
+  the music effects and starts the SDK again: a scene that plays stops.
+  `catalog_updates` in `server.json` turns the check off.
+- `GET /api/catalog`, `PUT /api/catalog` and `POST /api/catalog/update`: the
+  catalog in use, the switch of the daily check and a check now.
+- `GET /api/settings` and `PUT /api/settings` give `server.local`: true when
+  the client runs on the computer of the server.
+
+### Changed
+
+- The device facts and the music effects come from the catalog in use: the
+  catalog release that `govee catalog update` installs, when it is newer than
+  the embedded catalog.
+
+### Fixed
+
+- `govee-server` builds with one transport alone, with no warning.
+
 ## [0.4.0] — 2026-12-07
 
 ### Added

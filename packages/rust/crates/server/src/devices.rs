@@ -92,6 +92,15 @@ impl Sdk {
         .map(Some)
     }
 
+    /// Closes the SDK, so that the next request starts it with the catalog
+    /// in use.
+    pub(crate) async fn restart(&self) {
+        if let Some(current) = self.govee.lock().await.take() {
+            // A failed close leaves nothing to undo.
+            let _ = current.close().await;
+        }
+    }
+
     /// When [`Govee::reconfigure`] fails, the SDK closes and the next request
     /// starts it again.
     pub(crate) async fn reload(&self) {

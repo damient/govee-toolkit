@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use govee_toolkit::codec::music::{Control, Entry, FrameControls, Music, Resolved, Transfer};
 use govee_toolkit::{MusicControls, MusicSupport, MusicTransferSupport, Supported};
@@ -15,9 +15,9 @@ const MAX_UNNAMED: i64 = 64;
 const STYLE: &str = "style";
 
 fn library() -> &'static Music {
-    static LIBRARY: OnceLock<Music> = OnceLock::new();
+    static EMPTY: LazyLock<Music> = LazyLock::new(Music::default);
     // `cargo test` reads the embedded files: the default never applies.
-    LIBRARY.get_or_init(|| Music::embedded().unwrap_or_default())
+    crate::catalog::in_use().map_or(&EMPTY, |installed| &installed.music)
 }
 
 /// `null` without a `music` entry. A model that no table names gets one

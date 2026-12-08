@@ -14,6 +14,7 @@
 | Art-Net capture recorder | [`record-artnet.py`](record-artnet.py) |
 | File length, per language | [`check-file-length.sh`](check-file-length.sh) |
 | Codec layering | [`check-no-io.sh`](check-no-io.sh) |
+| Each transport built alone | [`check-transports.sh`](check-transports.sh) |
 | Release notes from the changelog | [`release-notes.sh`](release-notes.sh) |
 | CI gate of a release | [`ci-passed.sh`](ci-passed.sh) |
 | CI zones of a pull request | [`ci-changes.sh`](ci-changes.sh) |
@@ -224,6 +225,8 @@ cargo run -p xtask -- compat --check  # fails when they have drifted
 cargo run -p xtask -- lan             # the table in docs/lan-supported-devices.md
 cargo run -p xtask -- dupes           # fails on a layout two device files
                                       # declare and no family carries
+cargo run -p xtask -- requires        # the lowest `requires:` of each file,
+                                      # docs/catalog-updates.md
 ```
 
 `xtask api` reads the parameters of the CLI from `crates/cli/args.json` and

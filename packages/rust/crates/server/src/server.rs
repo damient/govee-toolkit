@@ -25,7 +25,7 @@ impl Default for Server {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct ServerSettings {
     /// The server opens its network listener at start.
@@ -35,6 +35,28 @@ pub(crate) struct ServerSettings {
     /// No route answers the password, and a backup holds it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) wifi: Option<Wifi>,
+    /// The server installs each new catalog release: `catalog.rs`.
+    #[serde(skip_serializing_if = "is_on")]
+    pub(crate) catalog_updates: bool,
+}
+
+impl Default for ServerSettings {
+    fn default() -> Self {
+        Self {
+            share: false,
+            work_folder: None,
+            wifi: None,
+            catalog_updates: true,
+        }
+    }
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the signature of `skip_serializing_if`"
+)]
+fn is_on(value: &bool) -> bool {
+    *value
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

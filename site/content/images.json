@@ -33,7 +33,7 @@
       "src": "https://mds.gvetk.com/light-bulb/govee-light-bulb.jpg",
       "width": 1060,
       "height": 1060,
-      "skus": ["H6008", "H8015", "H1401", "H14A1", "H14B1", "R14B1", "H6003", "H6004", "H6006", "H6009", "H600A", "H6010"],
+      "skus": ["H6008", "H1401", "H14A1", "H14B1", "R14B1", "H6004", "H6006", "H6009", "H600A", "H6010"],
       "webp": [
         {
           "src": "https://mds.gvetk.com/light-bulb/govee-light-bulb-800.webp",

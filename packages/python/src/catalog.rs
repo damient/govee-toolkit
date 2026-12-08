@@ -23,6 +23,15 @@ impl Catalog {
         })
     }
 
+    /// The catalog in use: the installed bundle when it is newer than the
+    /// build, else the embedded catalog. `catalog_status()` tells which.
+    #[staticmethod]
+    fn installed() -> PyResult<Self> {
+        Ok(Self {
+            inner: map(govee_toolkit::installed::load().map(|installed| installed.catalog))?,
+        })
+    }
+
     /// Every SKU that resolves, verified aliases included.
     fn skus(&self) -> Vec<String> {
         self.inner.skus().map(ToOwned::to_owned).collect()

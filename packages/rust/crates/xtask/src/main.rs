@@ -6,6 +6,10 @@
 //! - `xtask dmx [--check]` — the tables in `docs/dmx-profiles.md`.
 //! - `xtask lan [--check]` — the tables in `docs/lan-supported-devices.md`, and
 //!   the `models:` list of `devices/listed/govee-lan.yaml`.
+//! - `xtask bundle [--tag <tag>] [--sign] [out]`: the signed catalog release.
+//! - `xtask keygen <secret file>`: the key pair that signs it.
+//! - `xtask requires [--write] [--against <crate dir>]`: the lowest `requires:`
+//!   of each file that the published builds need.
 //! - `xtask dupes` — command layouts two device files declare, and no shared
 //!   table carries.
 //!
@@ -30,10 +34,12 @@ use std::{env, fs, process};
 use govee_toolkit::codec::Catalog;
 
 mod api;
+mod bundle;
 mod catalog;
 mod dmx;
 mod dupes;
 mod lan;
+mod requires;
 
 fn main() {
     let root = repository_root();
@@ -41,6 +47,9 @@ fn main() {
     let check = args.iter().any(|a| a == "--check");
     match args.first().map(String::as_str) {
         Some("api") => api::api(&root, check),
+        Some("bundle") => bundle::bundle(&root, &args),
+        Some("keygen") => bundle::keygen(&root, &args),
+        Some("requires") => requires::requires(&root, &args),
         Some("compat") => compat(&root, check),
         Some("dmx") => dmx(&root, check),
         Some("lan") => lan(&root, check),
@@ -51,7 +60,7 @@ fn main() {
         Some("catalog") | None => catalog::catalog(&root, args.get(1).map(PathBuf::from)),
         Some(other) => {
             eprintln!(
-                "unknown task `{other}`; expected `catalog`, `api`, `compat`, `dmx`, `lan` or `dupes`"
+                "unknown task `{other}`; expected `catalog`, `api`, `bundle`, `keygen`, `requires`, `compat`, `dmx`, `lan` or `dupes`"
             );
             process::exit(2);
         }
@@ -345,6 +354,11 @@ fn repository_root() -> PathBuf {
 
 fn read(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
+}
+
+fn value<'a>(args: &'a [String], flag: &str) -> Option<&'a str> {
+    let at = args.iter().position(|a| a == flag)?;
+    args.get(at + 1).map(String::as_str)
 }
 
 pub(crate) fn write_json(out: &Path, document: &serde_json::Value) {

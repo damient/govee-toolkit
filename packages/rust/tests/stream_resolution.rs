@@ -1,6 +1,7 @@
 //! How many zones a stream carries, and what its frame states, against a
 //! simulated device.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use base64::Engine as _;
@@ -82,7 +83,7 @@ async fn native_resolution_comes_from_the_measured_unit() {
 async fn the_app_zone_count_is_not_the_native_one() {
     let rig = rig().await;
     let stream = open(&rig, options(Resolution::App)).await;
-    assert_eq!(stream.zones(), 10);
+    assert_eq!(stream.zones(), 15);
 }
 
 #[tokio::test]

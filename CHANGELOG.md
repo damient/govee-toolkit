@@ -9,22 +9,68 @@ shipped.
 
 | Package | Changelog | Version |
 | ------- | --------- | ------- |
-| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.20.0 |
-| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.14.1 |
-| `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.5.1 |
-| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.4.0 |
-| `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.11.1 |
-| `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.10.1 |
-| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.4.0 |
-| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.4.0 |
+| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.21.0 |
+| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.15.0 |
+| `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.6.0 |
+| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.5.0 |
+| `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.12.0 |
+| `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.11.0 |
+| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.5.0 |
+| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.5.0 |
 | `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.4.1 |
 
 ## Catalog
 
-The catalog has no version of its own. A package embeds the catalog at
-build time and ships it, so a release pins the date below. `catalog.json` is
-the generated artifact, and it carries the schema revision that it was built
-at.
+The catalog version is the first date below. A package embeds the catalog
+at build time, and a `catalog-YYYY-MM-DD` tag publishes it as a signed
+bundle that `govee catalog update` installs
+([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
+generated artifact, and it carries the schema revision that it was built at.
+
+### 2026-12-08
+
+#### Added
+
+- `H14B1`: power, brightness, color and white over `lan`, `ble` and `cloud`,
+  plus scenes, Wi-Fi setup and the host colour channel over `ble`.
+- `ble-white` and `ble-host-color` families: the `ble` white entry and the
+  host colour channel, which `H6008` and `H14B1` include.
+- `H6008`: on ble 1.01.25, one host colour frame shows as a flash, and a
+  stream of about 17 frames a second holds the colour. Recorded by eye.
+- `H61A1`, `H61A3`, `H61A2` and `H61A5`: the 2 m, 4 m, 5 m and 10 m
+  lengths of the `H61A0` rope, with its command table over `lan`, `ble` and
+  `cloud`. Nobody tested them: every mode stays `unknown`. The LED counts
+  (28, 56, 70 and 140) come from the per-model configuration of the phone
+  controller.
+- `ble-zone-mask` and `cloud-zone-settings` families: the `H61A0` entries
+  that the four lengths share, with the same bytes.
+- `H6004`, `H6006`, `H6009`, `H600A` and `H6010`: bulbs that the phone
+  controller gives the device type and components of `H6008`, with its
+  command table. Nobody tested them: every mode stays `unknown`.
+- `R14B1`, `H1401` and `H14A1`: bulbs with the mode tabs and the colour
+  frame of `H14B1`, and its command table. Nobody tested them.
+
+#### Changed
+
+- A device file with an empty `verified.by` needs no conformance vector.
+  Each of its commands must have the layout of a command that a tested file
+  declares under the same name.
+- A file that includes a family declares at least the `requires:` of that
+  family. `cargo test` checks it.
+- `H61A0`: the four lengths leave `candidate_aliases`, since each has its
+  own device file. `H6008` drops its `candidate_aliases` for the same reason.
+- `H8015` takes the name `LED Bulb` in `govee-lan-dimmable`, the name that
+  the phone controller gives it.
+
+#### Removed
+
+- **Breaking:** `H6008`: `scene_rgbic` over `ble`, since the library of the
+  model holds no type 2 scene. Send `scene_rgb` or `scene_builtin`.
+
+#### Fixed
+
+- `H61A0`: `segments.count` and `segment_count_app` are 15, as painted and
+  counted on the unit. The four lengths take the same count.
 
 ### 2026-12-07
 

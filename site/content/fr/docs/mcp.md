@@ -3,7 +3,7 @@ title: Serveur MCP
 slug: mcp
 order: 8
 description: Laissez un assistant IA lire le catalogue des appareils et piloter vos lumières, par un serveur MCP local.
-source: df5029f3b6fc02690a6c6ad1b6111f898d7f09a0
+source: 59dafbd3ef382a280af7fa530887a7dda2ada062
 ---
 
 # Serveur MCP
@@ -153,7 +153,8 @@ plutôt la clé d'API dans `credentials.env`, dans le dossier de configuration.
 
 ## Ce que l'assistant peut faire {#what-the-assistant-can-do}
 
-Les outils de lecture répondent à partir du catalogue livré avec le serveur, sur votre machine.
+Les outils de lecture répondent à partir du catalogue des appareils en service,
+sur votre machine.
 
 | Outil | Renvoie |
 | ----- | ------- |
@@ -162,6 +163,15 @@ Les outils de lecture répondent à partir du catalogue livré avec le serveur, 
 | `get_dmx_profile` | Les tables de canaux DMX d'un modèle |
 | `get_api` | Les méthodes qui servent chaque rôle, dans chaque langage |
 | `read_doc` | Une page de la documentation |
+
+Les outils du catalogue tiennent la liste des appareils à jour. Les outils de
+lecture utilisent un nouveau catalogue tout de suite, les outils de contrôle au
+prochain démarrage du SDK.
+
+| Outil | Fait |
+| ----- | ---- |
+| `catalog_status` | Donne la version du catalogue en service et sa provenance |
+| `update_catalog` | Télécharge le dernier catalogue signé et l'installe s'il est plus récent |
 
 Les outils de contrôle pilotent les lumières. Le SDK démarre au premier appel et
 libère le port réseau 30 secondes après le dernier : la commande `govee` peut

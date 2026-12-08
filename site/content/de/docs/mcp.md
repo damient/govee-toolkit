@@ -3,7 +3,7 @@ title: MCP-Server
 slug: mcp
 order: 8
 description: Lass einen KI-Assistenten den Gerätekatalog lesen und deine Leuchten steuern, über einen lokalen MCP-Server.
-source: df5029f3b6fc02690a6c6ad1b6111f898d7f09a0
+source: 59dafbd3ef382a280af7fa530887a7dda2ada062
 ---
 
 # MCP-Server
@@ -153,8 +153,7 @@ API-Schlüssel deshalb stattdessen in `credentials.env` im Konfigurationsordner 
 
 ## Was der Assistent kann {#what-the-assistant-can-do}
 
-Lese-Tools antworten aus dem Katalog, der mit dem Server kommt, auf deinem
-Rechner.
+Lese-Tools antworten aus dem Gerätekatalog, der gerade gilt, auf deinem Rechner.
 
 | Tool | Liefert |
 | ---- | ------- |
@@ -163,6 +162,14 @@ Rechner.
 | `get_dmx_profile` | Die DMX-Kanaltabellen eines Modells |
 | `get_api` | Die Methoden für jede Rolle, in jeder Sprache |
 | `read_doc` | Eine Seite der Dokumentation |
+
+Katalog-Tools halten die Geräteliste aktuell. Die Lese-Tools nutzen einen neuen
+Katalog sofort, die Steuer-Tools ab dem nächsten Start des SDK.
+
+| Tool | Macht |
+| ---- | ----- |
+| `catalog_status` | Nennt die Version des Katalogs, der gerade gilt, und seine Herkunft |
+| `update_catalog` | Lädt den neuesten signierten Katalog und installiert ihn, wenn er neuer ist |
 
 Steuer-Tools steuern die Leuchten. Das SDK startet beim ersten Aufruf und gibt
 den Netzwerkport 30 Sekunden nach dem letzten frei. So kann der Befehl `govee`

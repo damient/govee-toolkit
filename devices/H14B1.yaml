@@ -1,0 +1,179 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+# Govee's own list names it "Govee Smart Bulb".
+
+schema_version: 1
+
+sku: "H14B1"
+family: "rgbww-bulb"
+name: "Smart Bulb"
+aliases: []
+include:
+  - lan-documented
+  - scene-rgbic
+  - ble-core
+  - ble-color
+  - ble-white
+  - ble-host-color
+  - ble-version-06
+  - ble-wifi-mac
+  - ble-wifi-provision
+  - cloud-openapi
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }   # measured, see verified below
+  # No music: the bulb carries no microphone, and the account lists no
+  # `music_setting` for this model.
+  # No segments and no segment_brightness: the bulb shows one color.
+
+modes:
+  lan:
+    support: full
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. The four documented
+      commands answer, and the undocumented `status` command of
+      docs/protocol/lan.md 2.2 answers as well.
+  ble:
+    support: full
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      Reaches every capability, over an encoded link. The unit sets the
+      encoding flag of docs/protocol/ble.md 1.5, and the transport runs the
+      handshake of 9. Power, brightness, colour and the white temperature
+      answer, read back over the `status` and `read_mode` frames. A scene of
+      the library plays. Colour and
+      white share sub-mode 13: the frame carries a colour triplet, a kelvin
+      value and a white triplet. Wi-Fi provisioning of docs/protocol/ble.md 4
+      works as well, and the unit accepts it while it is already on a
+      network.
+  cloud:
+    support: full
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      Needs an API key. The account lists this model with four writable
+      capabilities and a white range of 2700 to 6500 K.
+
+overrides:
+  lan:
+    brightness:
+      notes: >-
+        This firmware does not clamp. It stores the byte it receives and
+        reports it back: 0 reads as 0, 101 reads as 101, 200 reads as -56 and
+        255 reads as -1. The range above is the one the phone controller uses,
+        and the codec enforces it.
+
+    colortemp:
+      notes_append: >-
+        It clamps a value outside the range above in silence. See
+        docs/protocol/lan.md 1, "Documented commands".
+
+    # The unit ignores `ptReal`. See `verified:`.
+    scene_rgb:
+      drop: true
+    scene_rgbic:
+      drop: true
+    scene_builtin:
+      drop: true
+
+  ble:
+    brightness:
+      notes_append: "This model takes a percent."
+
+    channel_probe:
+      notes_append: >-
+        This unit answers nothing, and it renders `host_color` all the same.
+
+    # The type 2 scene sent left the stored colour on, see `verified:`.
+    scene_rgbic:
+      drop: true
+
+  cloud:
+    brightness:
+      notes: >-
+        Percent. The API documents 0 as well, and nobody probed it over this
+        mode. This firmware does not clamp over `lan`, so what 0 reaches here
+        is unknown.
+
+measurements:
+  # Taken on the unit whose versions `verified` names.
+  ble:
+    read_round_trip_ms: 60        # `read_mode` on a held encoded link, median
+                                  # of 20, 58 ms at best
+    write_drain_ms: 25            # `color`, then the link closed, then read
+                                  # back. 10 ms lost 2 of 2, 15 ms and more
+                                  # carried 2 of 2. One trial at 15 ms lost
+                                  # the frame on an earlier run
+  status_settle_ms: { lan: 0 }
+
+verified:
+  by: "damient"
+  firmware: "1.02.10"
+  date: "2026-12-08"
+  notes: >-
+    lan mode exercised over UDP on one unit, wifi version 1.02.10, hardware
+    1.07.03. The unit answered the multicast discovery and every command in
+    the table above, read back through devStatus. Brightness was walked over
+    0, 1, 50, 100, 101, 200 and 255: the firmware stores what it receives and
+    clamps nothing. The white bounds were measured by anchoring the bulb at
+    4000 K and then asking for another value. They are 2700 and 6500 K, and a
+    value outside them clamps in silence. See
+    tests/fixtures/lan-captures/H14B1/. The undocumented `status` command
+    answers a `pt` of `bb 01 00 b2 00 08`, the same as the H6008. Three
+    commands sent with no wait between them each applied, 8 times of 8.
+
+    After a command over lan, `devStatus` reports the new state at once. A
+    request sent directly after the command reported the new state 21 times
+    of 21, over color, brightness and white temperature. The answers came 15
+    to 102 ms after the command. The file records 0.
+
+    cloud mode exercised against a live account on the same unit. Power,
+    brightness, color and white were written and read back through the state
+    endpoint. The account declares a white range of 2700 to 6500 K, the range
+    that lan measured. The account lists no `music_setting` capability.
+
+    ble mode exercised on the same unit through the Rust CLI. Power,
+    brightness, colour and white each answered and read back over `AA 01`,
+    `AA 04` and `AA 05`. `AA 06` answered 1.02.10. `AA 14` answered the Wi-Fi
+    MAC, and the lan identity of the unit ends with it.
+
+    The unit advertises as `GVH14B12B65`: `GVH14B1` plus four hex digits.
+    Its advertisement field reads `43 88 ec 00 01 01`: the encoding flag set,
+    layout version 3, pactType 1, pactCode 1. These are the bytes of the
+    H6008. The byte after them reads `01`, where the H6008 reads `00`.
+
+    The scene library of the model holds 63 scenes on 2026-12-08: 59 of
+    type 1, 4 of type 0. It differs from the H6008 library. Over ble, the
+    stored scene Night Light (code 2) and the type 1 scene Dusk (code 123)
+    each read back as sub-mode 4 with their code. Over lan in `ptReal`, the
+    same two scenes changed nothing: `read_mode` over ble kept reporting the
+    colour of sub-mode 13. The unit ignores `ptReal` over lan.
+
+    The type 2 scene Work of the H61A0 library (code 2014) went out over ble
+    without an error, as on the H6008. The bulb stayed on its stored green,
+    judged by eye, and `read_mode` kept reporting sub-mode 13.
+
+    Wi-Fi provisioning works on this unit, over the encoded link. `AA AB`
+    answers type 2 and no hidden-network flag, as on the H6008. The unit was
+    on a network and bound to an account. Each transfer answered accepted,
+    and lan went silent 1 s later. After a transfer to a second network of
+    the same router, lan answered again after 21 s, and after the transfer
+    back, after 4 to 8 s. Both networks share one subnet, so lan does not
+    tell which one the unit joined. After a transfer to a network that does
+    not exist, lan answered again after 18 s.
+
+    The host colour channel of docs/protocol/ble.md 8 works, in the clear
+    beside the encoded dialect, judged by eye. One `A5 02 83 FF 00 00` sent
+    in the clear rendered a short flash of red. A stream of about 17 frames
+    a second on one link held red, with short flashes of the stored colour.
+    The `lan` status and `read_mode` kept reporting the stored state. The
+    same frame sent encoded rendered nothing, on two runs. `A5 02 90` sent in
+    the clear draws no notification on this unit.
+
+    Apart from the host colour, nobody judged a render by eye. Every other
+    result above is a value that the unit reported back.

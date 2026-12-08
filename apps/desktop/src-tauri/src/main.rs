@@ -46,15 +46,19 @@ fn spawn_open(url: &str) {
     }
 }
 
-const LOCAL_NETWORK: &str =
-    "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork";
+/// The pages of System Settings that the welcome of Studio opens.
+const SETTINGS: [&str; 3] = [
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork",
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders",
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth",
+];
 
 /// `true` lets the window go to `url`.
 fn navigate(url: &Url) -> bool {
-    if url.as_str() != LOCAL_NETWORK {
+    if !SETTINGS.contains(&url.as_str()) {
         return true;
     }
-    spawn_open(LOCAL_NETWORK);
+    spawn_open(url.as_str());
     false
 }
 

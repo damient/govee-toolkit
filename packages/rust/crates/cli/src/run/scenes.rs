@@ -7,7 +7,7 @@ use crate::cli::Scenes;
 pub(super) async fn run(writer: Writer, action: &Scenes) -> Result<(), Failure> {
     match action {
         Scenes::Fetch { sku } => {
-            let count = scenes::fetch(sku).await.map_err(from)?.len();
+            let count = fetch(sku).await?;
             writer.emit(
                 &json!({ "sku": sku, "scenes": count }),
                 &format!("{sku}: {count} scenes stored"),
@@ -20,6 +20,23 @@ pub(super) async fn run(writer: Writer, action: &Scenes) -> Result<(), Failure> 
         }
     }
     Ok(())
+}
+
+#[cfg(feature = "cloud")]
+async fn fetch(sku: &str) -> Result<usize, Failure> {
+    Ok(scenes::fetch(sku).await.map_err(from)?.len())
+}
+
+/// The library comes from the cloud API alone.
+#[cfg(not(feature = "cloud"))]
+#[expect(
+    clippy::unused_async,
+    reason = "the same signature as the `cloud` build"
+)]
+async fn fetch(_sku: &str) -> Result<usize, Failure> {
+    Err(Failure::unsupported(
+        "this build carries no `cloud`: `govee scenes fetch` needs it. Install a build with the `cloud` feature.",
+    ))
 }
 
 fn from(error: scenes::Error) -> Failure {

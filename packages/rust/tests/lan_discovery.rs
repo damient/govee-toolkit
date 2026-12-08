@@ -1,6 +1,7 @@
 //! What a `lan` scan finds, against a simulated device. On the loopback with
 //! ephemeral ports: no hardware, no multicast and no privileges.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use std::time::{Duration, Instant};

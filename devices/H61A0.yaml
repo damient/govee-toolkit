@@ -18,16 +18,12 @@ include:
   - ble-music
   - music-transfer
   - ble-segments
+  - ble-zone-mask
   - ble-wifi-provision
   - cloud-openapi
   - cloud-segments
+  - cloud-zone-settings
   - cloud-music
-
-candidate_aliases:      # the same product at 2 m, 5 m, 4 m and 10 m. NOT
-  - H61A1               # verified: segment count and native resolution both
-  - H61A2               # depend on the length. The outdoor rope, H61A8 and
-  - H61A3               # H61A9, is another product. See
-  - H61A5               # ../docs/lan-supported-devices.md.
 
 capabilities:
   power:
@@ -37,7 +33,7 @@ capabilities:
   music:
   segment_brightness:
   segments:
-    count: 10             # zones the Govee app exposes
+    count: 15             # see `verified:`
     native_pixels: 42     # measured on a 3 m unit, see measurements below
     groups: 15            # the width that the `ble` mask reaches
 
@@ -49,10 +45,10 @@ modes:
       segment_brightness: transport
     notes: >-
       Requires LAN Control enabled in the Govee Home app. Reaches the segment
-      channel, including beyond the 10 zones the app exposes. It also paints
-      the 15 zones of the ble mask, through `ptReal`, and leaves the other
-      zones alone. Brightness is global here: the segment channel carries
-      color only. See docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
+      channel, one color per LED. It also paints the 15 zones of the ble mask,
+      through `ptReal`, and leaves the other zones alone. Brightness is global
+      here: the segment channel carries color only. See
+      docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
       through the `ble` frame of sub-mode 19 in `ptReal`. See
       docs/protocol/lan.md 2.4.
   ble:
@@ -86,32 +82,6 @@ commands:
   # Every frame here is 20 bytes: proType, commandType, payload, then a XOR of
   # the 19 bytes before it. See docs/protocol/ble.md 1.2.
   ble:
-    color:
-      role: color
-      frame: "33 05 15 01 ${r} ${g} ${b} 00 00 00 00 00 ${zones:mask16} <pad:20> <xor>"
-      args:
-        r: { type: int, range: [0, 255], role: red }
-        g: { type: int, range: [0, 255], role: green }
-        b: { type: int, range: [0, 255], role: blue }
-        zones: { type: zones, count: 15, role: zones }
-      notes: >-
-        One color over the whole rope: the frame of `segment_color` with every
-        zone of the mask. The frame of sub-mode 13 is not declared here.
-
-    colortemp:
-      role: color_temp
-      frame: "33 05 15 01 00 00 00 ${kelvin:16} ${white_r} ${white_g} ${white_b} ${zones:mask16} <pad:20> <xor>"
-      args:
-        kelvin: { type: int, range: colortemp.range_kelvin, role: color_temp }
-        white_r: { type: int, range: [0, 255], role: white_red }
-        white_g: { type: int, range: [0, 255], role: white_green }
-        white_b: { type: int, range: [0, 255], role: white_blue }
-        zones: { type: zones, count: 15, role: zones }
-      notes: >-
-        The firmware does not render the temperature: the caller ships the
-        kelvin value and its RGB rendering in the same frame, and one carrying
-        only the kelvin value leaves the zones dark. See
-        docs/protocol/ble.md 2.3.
     read_wifi_mac:
       frame: "AA 14 <pad:20> <xor>"
       reply: "AA 14 ${mac:bytes:6}"
@@ -121,53 +91,6 @@ commands:
       notes: >-
         The Wi-Fi MAC. An advertisement carries the Bluetooth address instead.
         See docs/protocol/ble.md 3.
-    read_zone_state:
-      frame: "AA A5 ${group} <pad:20> <xor>"
-      args:
-        group: { type: int, range: [1, 5] }
-      notes: >-
-        Brightness and color for three zones, groups 1-based. Declares no
-        `reply:` for two reasons: the byte layout of the answer was not
-        established, and what it reports is the stored color sub-mode rather
-        than what is lit, so it is not a way to read back what `color` painted.
-        See docs/protocol/ble.md 3.
-
-  # `power`, `brightness`, `color`, `colortemp` and `status` come from
-  # `cloud-openapi`, included above. The two entries here are local: the API
-  # declares the segment capability per device, and only an RGBIC unit carries
-  # it.
-  cloud:
-    segment_brightness:
-      capability:
-        type: "devices.capabilities.segment_color_setting"
-        instance: "segmentedBrightness"
-      payload:
-        segment: "${zones}"
-        brightness: "${level}"
-      args:
-        zones: { type: zones, count: 15 }
-        level: { type: int, range: [1, 100] }
-      notes: >-
-        Brightness of the zones the array names, leaving the rest alone. The
-        API documents 0 here, and the range starts at 1 for the reason the
-        `brightness` entry of `cloud-openapi` gives. See
-        docs/protocol/cloud.md 5.
-
-    gradient:
-      role: segment_gradient
-      capability:
-        type: "devices.capabilities.toggle"
-        instance: "gradientToggle"
-      payload: "${on}"
-      args:
-        on: { type: int, range: [0, 1], role: gradient }
-      notes: >-
-        Whether the firmware interpolates between zones, wrapping from the last
-        back to the first. The same setting the lan segment channel carries as
-        its `gradient` argument and the ble `gradient` frame carries alone.
-        This entry carries it alone too, so it changes no color. The account
-        list declares the instance as an enum over 0 and 1. See
-        docs/protocol/cloud.md 5.
 
 overrides:
   lan:
@@ -214,8 +137,8 @@ overrides:
 
     read_segment_count:
       notes_append: >-
-        Answers 15 on this unit, against the 10 zones the phone controller
-        exposes and the 42 ICs. See docs/protocol/ble.md 3.
+        Answers 15 on this unit, the zones the phone controller exposes,
+        against the 42 ICs. See docs/protocol/ble.md 3.
 
     read_ic_count:
       notes_append: >-
@@ -259,6 +182,11 @@ overrides:
         device is 6 seconds: the transport refuses a request that waits
         longer than `max_wait`. See docs/protocol/cloud.md 5.
 
+    gradient:
+      notes_append: >-
+        The account list declares the instance as an enum over 0 and 1. See
+        docs/protocol/cloud.md 5.
+
 geometry:
   length_m: 3
 
@@ -267,7 +195,7 @@ geometry:
 measurements:
   unit_length_m: 3
   native_pixels: 42         # one addressable LED every ~7 cm
-  segment_count_app: 10
+  segment_count_app: 15
   zone_0_end: "controller"  # zone 0 at the controller and the power cable,
                             # zone 14 at the free end. Established over cloud
                             # on this unit, not over lan or ble.
@@ -454,11 +382,16 @@ verified:
     and the three are visibly different from each other. The state read over
     ble reports neither the color nor the temperature, so the rendering was
     judged by eye and NOT read back. The mask must name every zone the frame
-    can address: a mask stopping at the 10 zones the app exposes left zones 10
+    can address: a mask stopping at 10 zones left zones 10
     to 14 (the last third of the rope) holding the color they had, and the
     15 bits this file declares paint the whole rope. Painting every zone one
     color over ble was exercised the same way, at red, blue and green: all 15
     zones take the color.
+
+    The phone controller exposes 15 zones on this unit (2026-12-08). Over
+    lan, through the zone mask, 15 zones painted red and blue in turn
+    rendered as 15 bands, and the color screen of the phone controller
+    showed 15 zones. Judged by eye.
 
     The `status` reply reports the armed state: the `0xB2` payload of
     docs/protocol/lan.md 2.3 is `01` while the channel is armed and `00` while

@@ -60,10 +60,15 @@ jobs:
           package: govee-toolkit
           manifest-path: packages/rust/Cargo.toml
       # build.rs embeds devices/*.yaml, which sits above the manifest and so
-      # cannot be packaged from there.
+      # cannot be packaged from there. The catalog version comes from
+      # CHANGELOG.md, which the upload does not carry: devices/VERSION does.
       - name: Vendor the device catalog
         if: steps.crate.outputs.published == 'false'
-        run: cp -R ../../devices devices
+        run: |
+          cp -R ../../devices devices
+          awk '$0 == "## Catalog" { c = 1; next } c && sub(/^### /, "") { print; exit }' \
+            ../../CHANGELOG.md > devices/VERSION
+          test -s devices/VERSION
       # `govee-toolkit` is the one crate published; crates/sim and crates/xtask
       # are publish = false and are reached only as path-only dev-dependencies,
       # which cargo drops from the upload. A vendoring step that silently did
@@ -74,6 +79,8 @@ jobs:
         run: |
           cargo package --list --allow-dirty > "$RUNNER_TEMP/files.txt"
           grep -q '^devices/.*\.yaml$' "$RUNNER_TEMP/files.txt"
+          grep -qx 'devices/VERSION' "$RUNNER_TEMP/files.txt"
+          grep -qx 'catalog.pub' "$RUNNER_TEMP/files.txt"
           if grep -q '^crates/' "$RUNNER_TEMP/files.txt"; then
             echo "error: a workspace crate is in the upload" >&2
             exit 1

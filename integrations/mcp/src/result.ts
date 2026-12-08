@@ -26,6 +26,15 @@ export function fail(error: unknown): CallToolResult {
   return { isError: true, content: [{ type: "text", text: `${code}: ${message}` }] };
 }
 
+/** Turns a thrown binding error into a tool failure. */
+export function guard(answer: () => CallToolResult): CallToolResult {
+  try {
+    return answer();
+  } catch (error) {
+    return fail(error);
+  }
+}
+
 /** An error that carries a `code`, as a binding error does. */
 export function codeError(code: string, message: string): Error {
   return Object.assign(new Error(message), { code });

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { connect, failureCode, structured } from "./helpers.ts";
 import { docTopics, readApi } from "../src/data.ts";
 
-const skus: string[] = Catalog.embedded().skus();
+const skus: string[] = Catalog.installed().skus();
 const api = readApi();
 let client: Client;
 
@@ -121,4 +121,10 @@ test("each docs page and each device model record is a resource", async () => {
   const [content] = contents;
   assert.ok(content && "text" in content);
   z.looseObject({ sku: z.string(), dmx: personalities }).parse(JSON.parse(content.text));
+});
+
+test("catalog_status reports the catalog in use", async () => {
+  const shape = z.object({ source: z.enum(["embedded", "bundle"]), held: z.array(z.unknown()) });
+  const status = await structured(client, "catalog_status", {}, shape);
+  assert.ok(Array.isArray(status.held));
 });

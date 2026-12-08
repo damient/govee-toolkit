@@ -81,9 +81,22 @@ such in the device file until someone verifies them.
 <!-- generated: support-by-sku -->
 | SKU | Family | Name | `lan` | `ble` | `cloud` | Verified |
 | --- | ------ | ---- | ----- | ----- | ------- | -------- |
+| [H1401](../devices/H1401.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
+| [H14A1](../devices/H14A1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
+| [H14B1](../devices/H14B1.yaml) | rgbww-bulb | Smart Bulb | full | full | full | ✅ 2026-12-08 |
+| [H6004](../devices/H6004.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
+| [H6006](../devices/H6006.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6008](../devices/H6008.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | full | full | full | ✅ 2026-09-22 |
+| [H6009](../devices/H6009.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
+| [H600A](../devices/H600A.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
+| [H6010](../devices/H6010.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | capped | full | capped | ✅ 2026-09-22 |
 | [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (3m) | capped | full | full | ✅ 2026-09-22 |
+| [H61A1](../devices/H61A1.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (2m) | ? | ? | ? | ? |
+| [H61A2](../devices/H61A2.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (5m) | ? | ? | ? | ? |
+| [H61A3](../devices/H61A3.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (4m) | ? | ? | ? | ? |
+| [H61A5](../devices/H61A5.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (10m) | ? | ? | ? | ? |
+| [R14B1](../devices/R14B1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 <!-- /generated -->
 
 ## Capabilities by SKU
@@ -91,17 +104,29 @@ such in the device file until someone verifies them.
 <!-- generated: capabilities-by-sku -->
 | SKU | brightness | color | colortemp | music | power | segment_brightness | segments |
 | --- | ---------- | ----- | --------- | ----- | ----- | ------------------ | -------- |
+| H1401 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H14A1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H6004 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H6006 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6008 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H6009 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H600A | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H6010 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| R14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 <!-- /generated -->
 
 Capabilities are hardware facts; what is reachable depends on the active mode.
 The columns are the capabilities the device files declare, so one no file
 declares has no column.
 Where the undocumented `razer` channel is implemented, `lan` reaches per-segment
-color beyond the 10 zones the phone controller exposes, but not per-segment
-brightness.
+color at one color per LED, but not per-segment brightness.
 Where it is implemented, `ble` reaches per-segment brightness and a narrower
 per-segment color: fifteen zones by mask, fewer than the LEDs the unit
 addresses individually. The device file carries the counts.
