@@ -23,6 +23,13 @@ commands:
         on: { type: int, range: [0, 1] }
       notes: "See docs/protocol/ble.md."
 
+    host_color:
+      frame: "A5 02 83 ${r} ${g} ${b} <sum>"
+      args:
+        r: { type: int, range: [0, 255] }
+        g: { type: int, range: [0, 255] }
+        b: { type: int, range: [0, 255] }
+
     paint:
       role: segment_color_masked
       frame: "33 05 15 01 (${colors}:rgb)×${nb} 00 00 00 00 00 ${zones:mask8} <pad:20> <xor>"

@@ -4,8 +4,9 @@
 //! matches the answer against its command's `reply:` layout.
 //!
 //! On a link that advertises the encoding flag, [`session`] runs the handshake
-//! and every frame is encoded and decoded here, so the layouts above this
-//! module read plaintext either way.
+//! and every frame of [`FRAME_LEN`] is encoded and decoded here, so the layouts
+//! above this module read plaintext either way. The host colour channel stays
+//! in the clear, both ways (`docs/protocol/ble.md` 9).
 
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -95,8 +96,8 @@ impl Link {
         let listener = Listener(tokio::spawn(async move {
             while let Some(frame) = stream.next().await {
                 let frame = match decoder.get() {
-                    Some(codec) => codec.decode(&frame),
-                    None => frame,
+                    Some(codec) if frame.len() == FRAME_LEN => codec.decode(&frame),
+                    _ => frame,
                 };
                 let _ = publish.send(frame);
             }
@@ -125,8 +126,9 @@ impl Link {
         self.replies.subscribe()
     }
 
-    /// Write one frame, without waiting for a response. On an encoded link the
-    /// frame goes out encoded under the session seed.
+    /// Write one frame, without waiting for a response. On an encoded link a
+    /// frame of [`FRAME_LEN`] goes out encoded under the session seed, and a
+    /// host colour frame goes out as it is.
     ///
     /// # Errors
     ///
@@ -136,11 +138,11 @@ impl Link {
         check_length(cmd, frame)?;
         let out;
         let wire = match self.session.get() {
-            Some(codec) => {
+            Some(codec) if frame.first() != Some(&HOST_COLOR_PROTYPE) => {
                 out = codec.encode(frame);
                 out.as_slice()
             }
-            None => frame,
+            _ => frame,
         };
         self.peripheral
             .write(WRITE_CHARACTERISTIC, wire)

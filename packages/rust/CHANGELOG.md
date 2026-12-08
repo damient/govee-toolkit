@@ -7,6 +7,11 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Fixed
+
+- `ble`: on an encoded link, a host colour frame goes out in the clear and a
+  short reply is not decoded, as `docs/protocol/ble.md` 9 states.
+
 ## [1.20.0] — 2026-12-07
 
 ### Added
