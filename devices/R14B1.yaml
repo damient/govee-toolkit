@@ -1,0 +1,65 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+#
+# Nobody tested this model: every mode stays `unknown`, and the command table
+# is the one of H14B1. The phone controller gives both models the same device
+# type and the same mode tabs.
+
+schema_version: 1
+
+sku: "R14B1"
+family: "rgbww-bulb"
+name: "Smart Bulb"
+aliases: []
+include:
+  - lan-documented
+  - scene-rgbic
+  - ble-core
+  - ble-color
+  - ble-white
+  - ble-host-color
+  - ble-version-06
+  - ble-wifi-mac
+  - ble-wifi-provision
+  - cloud-openapi
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }   # the phone controller. Nobody
+                                                # measured it
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The command table of H14B1. Requires LAN Control enabled in the Govee
+      Home app. Nobody probed this model.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The command table of H14B1. Nobody probed this model.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API, with the command table of H14B1. Nobody
+      probed this model.
+
+overrides:
+  lan:
+    # H14B1 ignores `ptReal`.
+    scene_rgb:
+      drop: true
+    scene_rgbic:
+      drop: true
+    scene_builtin:
+      drop: true
+  ble:
+    scene_rgbic:
+      drop: true

@@ -54,8 +54,8 @@ model in.
 | `H1311` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `H1312` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `H1370` | Govee Bladeless Ceiling Fan | Ceiling Fan Light | listed, not verified |
-| `H1401` | Govee Smart Bulb | LED Bulbs | listed, not verified |
-| `H14A1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
+| `H1401` | Govee Smart Bulb | LED Bulbs | [`H1401`](../devices/H1401.yaml) |
+| `H14A1` | Govee Smart Bulb | LED Bulbs | [`H14A1`](../devices/H14A1.yaml) |
 | `H14B1` | Govee Smart Bulb | LED Bulbs | [`H14B1`](../devices/H14B1.yaml) |
 | `H14C2` | Govee Edison Bulb | LED Bulbs | listed, not verified |
 | `H1630` | Govee Lantern Floor Lamp | Floor Lamps | listed, not verified |
@@ -322,7 +322,7 @@ model in.
 | `R1310` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R1311` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R1312` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
-| `R14B1` | Govee Smart Bulb | LED Bulbs | listed, not verified |
+| `R14B1` | Govee Smart Bulb | LED Bulbs | [`R14B1`](../devices/R14B1.yaml) |
 | `R14C2` | Govee Edison Bulb | LED Bulbs | listed, not verified |
 | `R1501` | Govee Smart Downlight | Downlight | listed, not verified |
 | `R1810` | Govee Star Light Projector (Cosmos) | Projector Light | listed, not verified |

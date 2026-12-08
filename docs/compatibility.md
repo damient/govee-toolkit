@@ -81,6 +81,8 @@ such in the device file until someone verifies them.
 <!-- generated: support-by-sku -->
 | SKU | Family | Name | `lan` | `ble` | `cloud` | Verified |
 | --- | ------ | ---- | ----- | ----- | ------- | -------- |
+| [H1401](../devices/H1401.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
+| [H14A1](../devices/H14A1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 | [H14B1](../devices/H14B1.yaml) | rgbww-bulb | Smart Bulb | full | full | full | ✅ 2026-12-08 |
 | [H6004](../devices/H6004.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6006](../devices/H6006.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
@@ -94,6 +96,7 @@ such in the device file until someone verifies them.
 | [H61A2](../devices/H61A2.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (5m) | ? | ? | ? | ? |
 | [H61A3](../devices/H61A3.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (4m) | ? | ? | ? | ? |
 | [H61A5](../devices/H61A5.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (10m) | ? | ? | ? | ? |
+| [R14B1](../devices/R14B1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 <!-- /generated -->
 
 ## Capabilities by SKU
@@ -101,6 +104,8 @@ such in the device file until someone verifies them.
 <!-- generated: capabilities-by-sku -->
 | SKU | brightness | color | colortemp | music | power | segment_brightness | segments |
 | --- | ---------- | ----- | --------- | ----- | ----- | ------------------ | -------- |
+| H1401 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| H14A1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6004 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6006 | ✅ | ✅ | ✅ | - | ✅ | - | - |
@@ -114,6 +119,7 @@ such in the device file until someone verifies them.
 | H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| R14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 <!-- /generated -->
 
 Capabilities are hardware facts; what is reachable depends on the active mode.

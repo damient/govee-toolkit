@@ -47,6 +47,8 @@ generated artifact, and it carries the schema revision that it was built at.
 - `H6004`, `H6006`, `H6009`, `H600A` and `H6010`: bulbs that the phone
   controller gives the device type and components of `H6008`, with its
   command table. Nobody tested them: every mode stays `unknown`.
+- `R14B1`, `H1401` and `H14A1`: bulbs with the mode tabs and the colour
+  frame of `H14B1`, and its command table. Nobody tested them.
 
 #### Changed
 
@@ -57,6 +59,8 @@ generated artifact, and it carries the schema revision that it was built at.
   family. `cargo test` checks it.
 - `H61A0`: the four lengths leave `candidate_aliases`, since each has its
   own device file. `H6008` drops its `candidate_aliases` for the same reason.
+- `H8015` takes the name `LED Bulb` in `govee-lan-dimmable`, the name that
+  the phone controller gives it.
 - `H61A0`: the phone controller exposes 15 zones, not 10. Painted and
   counted on the unit, and on the color screen of the phone controller.
   `segments.count` and `segment_count_app` are 15. The four lengths take

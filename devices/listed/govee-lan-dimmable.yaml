@@ -67,7 +67,9 @@ models:
   - { sku: "H7070", name: "Outdoor Projector Light", category: "Projector Light" }
   - { sku: "H7071", name: "Outdoor Decoration Projector Light", category: "Projector Light" }
   - { sku: "H7073", name: "Outdoor Projector Light", category: "Projector Light" }
-  - { sku: "H8015", name: "Smart Bulb", category: "LED Bulbs" }
+  # The name that the phone controller gives H8015. Govee's list names the
+  # colour bulbs of H14B1 the same.
+  - { sku: "H8015", name: "LED Bulb", category: "LED Bulbs" }
   - { sku: "H8630", name: "Gaming Pixel Light", category: "Pixel Light" }
   - { sku: "R1810", name: "Star Light Projector (Cosmos)", category: "Projector Light" }
   - { sku: "R60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
