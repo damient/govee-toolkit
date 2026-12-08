@@ -24,14 +24,32 @@ const FIRST: Requires = Requires {
 /// The exit code of the probe when the build refuses the bundle.
 const REFUSED: i32 = 3;
 
-const SECTIONS: [(&str, &str); 4] = [
-    ("devices", "devices"),
-    ("families", "devices/families"),
-    ("listed", "devices/listed"),
-    ("music", "devices/music"),
-];
+const PROBE_MANIFEST: &str = r#"[package]
+name = "requires-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
 
-/// A file of the bundle: its section and its name.
+[workspace]
+
+[dependencies]
+govee-toolkit = DEPENDENCY
+serde_json = "1"
+"#;
+
+const PROBE_MAIN: &str = r#"fn main() {
+    let path = std::env::args().nth(1).expect("the bundle");
+    let json = std::fs::read(path).expect("read the bundle");
+    let bundle: govee_toolkit::codec::Bundle =
+        serde_json::from_slice(&json).expect("parse the bundle");
+    if let Err(e) = bundle.open() {
+        println!("{e}");
+        std::process::exit(REFUSED);
+    }
+}
+"#;
+
+/// A file of the bundle: its folder from the root, and its name.
 type Key = (&'static str, String);
 
 enum Source {
@@ -46,8 +64,12 @@ pub(crate) fn requires(root: &Path, args: &[String]) {
     });
     let mut bundle = crate::bundle::document(&root.join("devices"), version);
     let declared = strip(&mut bundle);
+    let files: Vec<Key> = sections(&mut bundle)
+        .into_iter()
+        .flat_map(|(folder, files)| files.keys().map(move |name| (folder, name.clone())))
+        .collect();
     let tagged = tags(root);
-    let builds = builds(&tagged, value(args, "--against"));
+    let builds = builds(&tagged, crate::value(args, "--against"));
     let working: Requires = govee_toolkit::VERSION
         .parse()
         .unwrap_or_else(|e| panic!("the crate version: {e}"));
@@ -68,7 +90,7 @@ pub(crate) fn requires(root: &Path, args: &[String]) {
                 println!("govee-toolkit {build} loads the catalog");
                 break;
             };
-            let Some(key) = blame(&bundle, &message) else {
+            let Some(key) = blame(&files, &message) else {
                 fail(&format!(
                     "govee-toolkit {build} refuses the bundle, and the error names no file: {message}"
                 ));
@@ -99,14 +121,14 @@ pub(crate) fn requires(root: &Path, args: &[String]) {
 /// Remove `requires:` from each file, and return the values it held.
 fn strip(bundle: &mut Bundle) -> BTreeMap<Key, Requires> {
     let mut declared = BTreeMap::new();
-    for (section, files) in sections(bundle) {
+    for (folder, files) in sections(bundle) {
         for (name, yaml) in files.iter_mut() {
             let value: serde_norway::Value =
                 serde_norway::from_str(yaml).unwrap_or_else(|e| panic!("{name}: {e}"));
             if let Some(found) = value.get("requires") {
                 let found: Requires = serde_norway::from_value(found.clone())
                     .unwrap_or_else(|e| panic!("{name}: `requires:`: {e}"));
-                declared.insert((section, name.clone()), found);
+                declared.insert((folder, name.clone()), found);
             }
             *yaml = set(yaml, None);
         }
@@ -117,18 +139,18 @@ fn strip(bundle: &mut Bundle) -> BTreeMap<Key, Requires> {
 fn sections(bundle: &mut Bundle) -> [(&'static str, &mut BTreeMap<String, String>); 4] {
     [
         ("devices", &mut bundle.devices),
-        ("families", &mut bundle.families),
-        ("listed", &mut bundle.listed),
-        ("music", &mut bundle.music),
+        ("devices/families", &mut bundle.families),
+        ("devices/listed", &mut bundle.listed),
+        ("devices/music", &mut bundle.music),
     ]
 }
 
 fn with(bundle: &Bundle, needed: &BTreeMap<Key, Requires>) -> Bundle {
     let mut out = bundle.clone();
-    for (section, files) in sections(&mut out) {
+    for (folder, files) in sections(&mut out) {
         for (name, yaml) in files.iter_mut() {
-            if let Some(found) = needed.get(&(section, name.clone())) {
-                *yaml = format!("requires: \"{}\"\n{yaml}", short(*found));
+            if let Some(found) = needed.get(&(folder, name.clone())) {
+                *yaml = set(yaml, Some(*found));
             }
         }
     }
@@ -137,13 +159,12 @@ fn with(bundle: &Bundle, needed: &BTreeMap<Key, Requires>) -> Bundle {
 
 /// The file whose name the error carries. The longest name wins, so
 /// `govee-lan-dimmable.yaml` is not taken for `govee-lan.yaml`.
-fn blame(bundle: &Bundle, message: &str) -> Option<Key> {
-    let mut copy = bundle.clone();
-    sections(&mut copy)
-        .into_iter()
-        .flat_map(|(section, files)| files.keys().map(move |name| (section, name.clone())))
+fn blame(files: &[Key], message: &str) -> Option<Key> {
+    files
+        .iter()
         .filter(|(_, name)| message.contains(name.as_str()))
         .max_by_key(|(_, name)| name.len())
+        .cloned()
 }
 
 /// The published versions of `govee-toolkit`, from the `rust-v*` tags.
@@ -176,8 +197,8 @@ fn builds(tagged: &BTreeSet<Requires>, against: Option<&str>) -> Vec<(Requires, 
 
 fn manifest_version(dir: &Path) -> Requires {
     let path = dir.join("Cargo.toml");
-    let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-    text.lines()
+    crate::read(&path)
+        .lines()
         .find_map(|line| line.strip_prefix("version = \""))
         .and_then(|rest| rest.split('"').next())
         .and_then(|version| version.parse().ok())
@@ -194,19 +215,8 @@ fn probe(probes: &Path, build: Requires, source: &Source, bundle: &Path) -> Resu
         ),
     };
     let dir = probes.join(folder);
-    let manifest = format!(
-        "[package]\nname = \"requires-probe\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
-         publish = false\n\n[workspace]\n\n[dependencies]\n\
-         govee-toolkit = {dependency}\nserde_json = \"1\"\n"
-    );
-    let main = format!(
-        "fn main() {{\n    let path = std::env::args().nth(1).expect(\"the bundle\");\n    \
-         let json = std::fs::read(path).expect(\"read the bundle\");\n    \
-         let bundle: govee_toolkit::codec::Bundle =\n        \
-         serde_json::from_slice(&json).expect(\"parse the bundle\");\n    \
-         if let Err(e) = bundle.open() {{\n        println!(\"{{e}}\");\n        \
-         std::process::exit({REFUSED});\n    }}\n}}\n"
-    );
+    let manifest = PROBE_MANIFEST.replace("DEPENDENCY", &dependency);
+    let main = PROBE_MAIN.replace("REFUSED", &REFUSED.to_string());
     keep(&dir.join("Cargo.toml"), &manifest);
     keep(&dir.join("src/main.rs"), &main);
     println!("govee-toolkit {build}: load the catalog");
@@ -257,7 +267,7 @@ fn report(
         let show = |value: Option<&Requires>| value.map_or("none".to_owned(), |v| short(*v));
         println!(
             "{}/{}: requires {} (declared: {})",
-            folder(key.0),
+            key.0,
             key.1,
             show(new),
             show(old)
@@ -272,22 +282,19 @@ fn report(
         fail("run `cargo run -p xtask -- requires --write` to apply the values");
     }
     for (key, new) in differ {
-        let path = root.join(folder(key.0)).join(&key.1);
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-        fs::write(&path, set(&text, new.copied()))
+        let path = root.join(key.0).join(&key.1);
+        fs::write(&path, set(&crate::read(&path), new.copied()))
             .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     }
 }
 
-fn folder(section: &str) -> &'static str {
-    SECTIONS
-        .iter()
-        .find(|(name, _)| *name == section)
-        .map_or("devices", |(_, folder)| folder)
-}
-
 /// `text` with `requires:` after its `schema_version:` line, or with none.
+/// Panics when `value` is set and `text` has no `schema_version:` line.
 fn set(text: &str, value: Option<Requires>) -> String {
+    assert!(
+        value.is_none() || text.lines().any(|line| line.starts_with("schema_version:")),
+        "no `schema_version:` line to put `requires:` after"
+    );
     let mut out = String::new();
     for line in text.lines() {
         if line.starts_with("requires:") {
@@ -311,11 +318,6 @@ fn short(version: Requires) -> String {
     } else {
         version.to_string()
     }
-}
-
-fn value<'a>(args: &'a [String], flag: &str) -> Option<&'a str> {
-    let at = args.iter().position(|a| a == flag)?;
-    args.get(at + 1).map(String::as_str)
 }
 
 fn fail(message: &str) -> ! {

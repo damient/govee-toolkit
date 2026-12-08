@@ -11,7 +11,7 @@ use govee_toolkit::codec::{
 };
 use minisign::{KeyPair, PublicKeyBox, SecretKeyBox};
 
-use crate::{build_catalog, read, yaml_files};
+use crate::{build_catalog, read, value, yaml_files};
 
 /// The variable that holds the secret key, as the text of a minisign secret
 /// key file with no password.
@@ -128,9 +128,4 @@ pub(crate) fn keygen(root: &Path, args: &[String]) {
         .unwrap_or_else(|e| panic!("{}: {e}", public.display()));
     println!("secret key -> {}", secret.display());
     println!("public key -> {}", public.display());
-}
-
-fn value<'a>(args: &'a [String], flag: &str) -> Option<&'a str> {
-    let at = args.iter().position(|a| a == flag)?;
-    args.get(at + 1).map(String::as_str)
 }
