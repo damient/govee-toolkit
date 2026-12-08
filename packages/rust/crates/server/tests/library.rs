@@ -7,7 +7,7 @@ mod support;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use serde_json::{Value, json};
-use support::{Part, app, call, folder, import, multipart, music, raw, wav};
+use support::{Part, app, call, folder, import, multipart, music, raw};
 
 #[tokio::test]
 async fn an_import_writes_the_track_its_music_and_its_scenes() {
@@ -77,11 +77,13 @@ async fn an_import_that_is_not_valid_leaves_nothing() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// A build without `audio` refuses the file: it cannot read the duration.
+#[cfg(feature = "audio")]
 #[tokio::test]
 async fn an_audio_file_alone_is_a_track_with_no_music_data() {
     let dir = folder("library-audio-alone");
     let app = app(&dir);
-    let audio = wav();
+    let audio = support::wav();
     let (status, body) = raw(&app, multipart(&[("audio", Some("Rain.wav"), &audio)])).await;
     assert_eq!(
         status,

@@ -1,5 +1,6 @@
 //! `ptReal` answers nothing: these tests read the datagrams on the wire.
 
+#![cfg(feature = "lan")]
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

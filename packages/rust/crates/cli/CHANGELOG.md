@@ -5,6 +5,11 @@ crates.io from `packages/rust/crates/cli`. It versions apart from
 `govee-toolkit` and releases under `cli-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Fixed
+
+- `govee` builds with one transport alone. Without `cloud`,
+  `govee scenes fetch` fails with the code `unsupported`.
+
 ## [1.14.1] — 2026-12-07
 
 ### Changed

@@ -121,6 +121,11 @@ jobs:
       - name: Codec alone
         if: matrix.os == 'ubuntu-latest'
         run: cargo check --no-default-features
+      # Each transport builds alone, in the library, the CLI and the server.
+      - name: Transports alone
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: .
+        run: tools/check-transports.sh
       - name: Documentation
         if: matrix.os == 'ubuntu-latest'
         run: cargo doc --workspace --no-deps --all-features

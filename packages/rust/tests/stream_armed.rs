@@ -5,6 +5,7 @@
 //! simulator answers every request, which is why these tests count the
 //! datagrams rather than read a health.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use govee_toolkit::stream::{Rate, Resolution, StreamOptions};

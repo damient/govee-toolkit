@@ -1,6 +1,7 @@
 //! The `lan` cache in a fresh process. `transport.rs` covers a command by
 //! identity.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use std::path::PathBuf;

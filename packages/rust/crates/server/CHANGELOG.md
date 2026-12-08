@@ -4,6 +4,10 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Fixed
+
+- `govee-server` builds with one transport alone, with no warning.
+
 ## [0.4.0] — 2026-12-07
 
 ### Added

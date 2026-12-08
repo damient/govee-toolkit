@@ -147,6 +147,7 @@ impl Error {
 
     /// The refusal a mode that answers JSON returns from `read`: a `reply:`
     /// layout describes bytes, and this wire carries none.
+    #[cfg(any(feature = "lan", feature = "cloud"))]
     pub(crate) fn no_reply_layout(mode: Mode, command: &str) -> Self {
         Self::NoReplyLayout {
             mode,
@@ -158,6 +159,7 @@ impl Error {
 
     /// macOS answers "No route to host" while the local network access is not
     /// given.
+    #[cfg(any(feature = "lan", test))]
     pub(crate) fn refused_by_the_system(&self) -> bool {
         matches!(
             self,
@@ -168,6 +170,7 @@ impl Error {
         )
     }
 
+    #[cfg(any(feature = "lan", feature = "ble", test))]
     pub(crate) fn io(context: impl Into<String>, source: std::io::Error) -> Self {
         Self::Io {
             context: context.into(),

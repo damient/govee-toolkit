@@ -9,6 +9,7 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 ### Fixed
 
+- The crate builds with `ble` alone or `cloud` alone, with no warning.
 - `ble`: on an encoded link, a host colour frame goes out in the clear and a
   short reply is not decoded, as `docs/protocol/ble.md` 9 states.
 

@@ -1,5 +1,6 @@
 //! `Govee::devices` against a simulated device.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use govee_toolkit::{Catalog, Config, DeviceId, Devices, Filter, Mode, Verb};

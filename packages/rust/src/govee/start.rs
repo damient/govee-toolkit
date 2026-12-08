@@ -63,6 +63,15 @@ impl Govee {
     /// # Errors
     ///
     /// See [`Govee::start`].
+    #[cfg_attr(
+        not(feature = "lan"),
+        allow(
+            clippy::unused_async,
+            clippy::unused_async_trait_impl,
+            clippy::vec_init_then_push,
+            reason = "`lan` is the one transport that starts with an `await`"
+        )
+    )]
     pub async fn start_with(config: Config, catalog: Catalog) -> Result<Self> {
         let mut transports: Vec<Arc<dyn Transport>> = Vec::new();
 

@@ -1,6 +1,7 @@
 //! How many zones a stream carries, and what its frame states, against a
 //! simulated device.
 
+#![cfg(feature = "lan")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use base64::Engine as _;
