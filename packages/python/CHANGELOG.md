@@ -4,6 +4,8 @@ Changes to `govee-toolkit` (Python), the binding over the Rust core in
 [`../rust`](../rust). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.12.0] — 2026-12-08
+
 ### Added
 
 - `catalog_status()`, `update_catalog()` and `reset_catalog()`:

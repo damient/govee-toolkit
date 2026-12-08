@@ -9,14 +9,14 @@ shipped.
 
 | Package | Changelog | Version |
 | ------- | --------- | ------- |
-| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.20.0 |
-| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.14.1 |
-| `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.5.1 |
-| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.4.0 |
-| `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.11.1 |
-| `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.10.1 |
-| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.4.0 |
-| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.4.0 |
+| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.21.0 |
+| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.15.0 |
+| `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.6.0 |
+| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.5.0 |
+| `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.12.0 |
+| `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.11.0 |
+| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.5.0 |
+| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.5.0 |
 | `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.4.1 |
 
 ## Catalog
@@ -61,15 +61,16 @@ generated artifact, and it carries the schema revision that it was built at.
   own device file. `H6008` drops its `candidate_aliases` for the same reason.
 - `H8015` takes the name `LED Bulb` in `govee-lan-dimmable`, the name that
   the phone controller gives it.
-- `H61A0`: the phone controller exposes 15 zones, not 10. Painted and
-  counted on the unit, and on the color screen of the phone controller.
-  `segments.count` and `segment_count_app` are 15. The four lengths take
-  the same count.
 
 #### Removed
 
 - **Breaking:** `H6008`: `scene_rgbic` over `ble`, since the library of the
   model holds no type 2 scene. Send `scene_rgb` or `scene_builtin`.
+
+#### Fixed
+
+- `H61A0`: `segments.count` and `segment_count_app` are 15, as painted and
+  counted on the unit. The four lengths take the same count.
 
 ### 2026-12-07
 

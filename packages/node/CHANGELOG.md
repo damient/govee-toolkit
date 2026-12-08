@@ -4,6 +4,8 @@ Changes to `govee-toolkit` (Node.js), the binding over the Rust core in
 [`../rust`](../rust). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.11.0] — 2026-12-08
+
 ### Added
 
 - `catalogStatus()`, `updateCatalog()` and `resetCatalog()`:

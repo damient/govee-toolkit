@@ -5,7 +5,7 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
-## [Unreleased]
+## [0.5.0] — 2026-12-08
 
 ### Added
 

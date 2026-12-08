@@ -5,6 +5,8 @@ crates.io from `packages/rust/crates/cli`. It versions apart from
 `govee-toolkit` and releases under `cli-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [1.15.0] — 2026-12-08
+
 ### Added
 
 - `govee catalog status`, `govee catalog update` and `govee catalog reset`:

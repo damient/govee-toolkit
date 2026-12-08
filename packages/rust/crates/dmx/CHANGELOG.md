@@ -6,6 +6,8 @@ releases under `dmx-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md). The design
 is [`../../../../docs/dmx.md`](../../../../docs/dmx.md).
 
+## [1.6.0] — 2026-12-08
+
 ### Changed
 
 - `govee-dmx profile` reads the catalog in use: the catalog release that
