@@ -82,11 +82,8 @@ overrides:
       drop: true
 
   ble:
-    power:
-      notes: "See docs/protocol/ble.md 2.1."
-
     brightness:
-      notes: "Percent. See docs/protocol/ble.md 2.2."
+      notes_append: "This model takes a percent."
 
     channel_probe:
       notes_append: >-
