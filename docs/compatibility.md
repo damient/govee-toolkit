@@ -85,6 +85,10 @@ such in the device file until someone verifies them.
 | [H6008](../devices/H6008.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | full | full | full | ✅ 2026-09-22 |
 | [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | capped | full | capped | ✅ 2026-09-22 |
 | [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (3m) | capped | full | full | ✅ 2026-09-22 |
+| [H61A1](../devices/H61A1.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (2m) | ? | ? | ? | ? |
+| [H61A2](../devices/H61A2.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (5m) | ? | ? | ? | ? |
+| [H61A3](../devices/H61A3.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (4m) | ? | ? | ? | ? |
+| [H61A5](../devices/H61A5.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (10m) | ? | ? | ? | ? |
 <!-- /generated -->
 
 ## Capabilities by SKU
@@ -96,6 +100,10 @@ such in the device file until someone verifies them.
 | H6008 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 <!-- /generated -->
 
 Capabilities are hardware facts; what is reachable depends on the active mode.

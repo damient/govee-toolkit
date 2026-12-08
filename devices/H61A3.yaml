@@ -1,0 +1,91 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+#
+# The 4 m length of the rope that H61A0.yaml describes at 3 m. Nobody tested
+# this model: every mode stays `unknown`, and the command table is the one of
+# H61A0. The phone controller gives both models the same device type and the
+# same component list.
+
+schema_version: 1
+
+sku: "H61A3"
+family: "rgbic-neon-rope"
+name: "RGBIC LED Neon Rope Lights (4m)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-segments
+  - lan-music
+  - cells-strip
+  - scene-rgbic
+  - ble-core
+  - ble-reads
+  - ble-music
+  - music-transfer
+  - ble-segments
+  - ble-zone-mask
+  - ble-wifi-mac
+  - ble-wifi-provision
+  - cloud-openapi
+  - cloud-segments
+  - cloud-zone-settings
+  - cloud-music
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2000, 9000] }
+  music:
+  segment_brightness:
+  segments:
+    count: 15             # the zones the phone controller shows on H61A0, and
+                          # its fallback for every length of this device type
+    native_pixels: 56    # the per-model configuration of the phone controller,
+                          # not a measurement. It gives 42 for H61A0, which
+                          # matches the unit measured there.
+    groups: 15            # the width of the `ble` mask, as on H61A0. The
+                          # phone controller falls back to 15 zones for every
+                          # length of this device type, and takes no per-length
+                          # value from its own files.
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, music]
+    unreachable: {}
+    notes: >-
+      The command table of H61A0. Requires LAN Control enabled in the Govee
+      Home app. Nobody probed this model.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      The command table of H61A0. Nobody probed this model.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API, with the command table of H61A0. Nobody
+      probed this model.
+
+overrides:
+  lan:
+    draw_cells:
+      args:
+        effect: { default: 9 }
+        speed: { default: 0 }
+        cells: { count: 56 }
+        colors: { max_len: 56 }
+  ble:
+    draw_cells:
+      args:
+        effect: { default: 9 }
+        speed: { default: 0 }
+        cells: { count: 56 }
+        colors: { max_len: 56 }
+
+geometry:
+  length_m: 4

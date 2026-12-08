@@ -37,15 +37,25 @@ generated artifact, and it carries the schema revision that it was built at.
   host colour channel, which `H6008` and `H14B1` include.
 - `H6008`: on ble 1.01.25, one host colour frame shows as a flash, and a
   stream of about 17 frames a second holds the colour. Recorded by eye.
+- `H61A1`, `H61A3`, `H61A2` and `H61A5`: the 2 m, 4 m, 5 m and 10 m
+  lengths of the `H61A0` rope, with its command table over `lan`, `ble` and
+  `cloud`. Nobody tested them: every mode stays `unknown`. The LED counts
+  (28, 56, 70 and 140) come from the per-model configuration of the phone
+  controller.
+- `ble-zone-mask` and `cloud-zone-settings` families: the `H61A0` entries
+  that the four lengths share, with the same bytes.
 
 #### Changed
 
 - A device file with an empty `verified.by` needs no conformance vector.
   Each of its commands must have the layout of a command that a tested file
   declares under the same name.
+- `H61A0`: the four lengths leave `candidate_aliases`, since each has its
+  own device file.
 - `H61A0`: the phone controller exposes 15 zones, not 10. Painted and
   counted on the unit, and on the color screen of the phone controller.
-  `segments.count` and `segment_count_app` are 15.
+  `segments.count` and `segment_count_app` are 15. The four lengths take
+  the same count.
 
 #### Removed
 

@@ -18,16 +18,12 @@ include:
   - ble-music
   - music-transfer
   - ble-segments
+  - ble-zone-mask
   - ble-wifi-provision
   - cloud-openapi
   - cloud-segments
+  - cloud-zone-settings
   - cloud-music
-
-candidate_aliases:      # the same product at 2 m, 5 m, 4 m and 10 m. NOT
-  - H61A1               # verified: segment count and native resolution both
-  - H61A2               # depend on the length. The outdoor rope, H61A8 and
-  - H61A3               # H61A9, is another product. See
-  - H61A5               # ../docs/lan-supported-devices.md.
 
 capabilities:
   power:
@@ -85,32 +81,6 @@ commands:
   # Every frame here is 20 bytes: proType, commandType, payload, then a XOR of
   # the 19 bytes before it. See docs/protocol/ble.md 1.2.
   ble:
-    color:
-      role: color
-      frame: "33 05 15 01 ${r} ${g} ${b} 00 00 00 00 00 ${zones:mask16} <pad:20> <xor>"
-      args:
-        r: { type: int, range: [0, 255], role: red }
-        g: { type: int, range: [0, 255], role: green }
-        b: { type: int, range: [0, 255], role: blue }
-        zones: { type: zones, count: 15, role: zones }
-      notes: >-
-        One color over the whole rope: the frame of `segment_color` with every
-        zone of the mask. The frame of sub-mode 13 is not declared here.
-
-    colortemp:
-      role: color_temp
-      frame: "33 05 15 01 00 00 00 ${kelvin:16} ${white_r} ${white_g} ${white_b} ${zones:mask16} <pad:20> <xor>"
-      args:
-        kelvin: { type: int, range: colortemp.range_kelvin, role: color_temp }
-        white_r: { type: int, range: [0, 255], role: white_red }
-        white_g: { type: int, range: [0, 255], role: white_green }
-        white_b: { type: int, range: [0, 255], role: white_blue }
-        zones: { type: zones, count: 15, role: zones }
-      notes: >-
-        The firmware does not render the temperature: the caller ships the
-        kelvin value and its RGB rendering in the same frame, and one carrying
-        only the kelvin value leaves the zones dark. See
-        docs/protocol/ble.md 2.3.
     read_wifi_mac:
       frame: "AA 14 <pad:20> <xor>"
       reply: "AA 14 ${mac:bytes:6}"
@@ -120,53 +90,6 @@ commands:
       notes: >-
         The Wi-Fi MAC. An advertisement carries the Bluetooth address instead.
         See docs/protocol/ble.md 3.
-    read_zone_state:
-      frame: "AA A5 ${group} <pad:20> <xor>"
-      args:
-        group: { type: int, range: [1, 5] }
-      notes: >-
-        Brightness and color for three zones, groups 1-based. Declares no
-        `reply:` for two reasons: the byte layout of the answer was not
-        established, and what it reports is the stored color sub-mode rather
-        than what is lit, so it is not a way to read back what `color` painted.
-        See docs/protocol/ble.md 3.
-
-  # `power`, `brightness`, `color`, `colortemp` and `status` come from
-  # `cloud-openapi`, included above. The two entries here are local: the API
-  # declares the segment capability per device, and only an RGBIC unit carries
-  # it.
-  cloud:
-    segment_brightness:
-      capability:
-        type: "devices.capabilities.segment_color_setting"
-        instance: "segmentedBrightness"
-      payload:
-        segment: "${zones}"
-        brightness: "${level}"
-      args:
-        zones: { type: zones, count: 15 }
-        level: { type: int, range: [1, 100] }
-      notes: >-
-        Brightness of the zones the array names, leaving the rest alone. The
-        API documents 0 here, and the range starts at 1 for the reason the
-        `brightness` entry of `cloud-openapi` gives. See
-        docs/protocol/cloud.md 5.
-
-    gradient:
-      role: segment_gradient
-      capability:
-        type: "devices.capabilities.toggle"
-        instance: "gradientToggle"
-      payload: "${on}"
-      args:
-        on: { type: int, range: [0, 1], role: gradient }
-      notes: >-
-        Whether the firmware interpolates between zones, wrapping from the last
-        back to the first. The same setting the lan segment channel carries as
-        its `gradient` argument and the ble `gradient` frame carries alone.
-        This entry carries it alone too, so it changes no color. The account
-        list declares the instance as an enum over 0 and 1. See
-        docs/protocol/cloud.md 5.
 
 overrides:
   lan:
@@ -257,6 +180,11 @@ overrides:
         color, and the API's own interval between two requests about one
         device is 6 seconds: the transport refuses a request that waits
         longer than `max_wait`. See docs/protocol/cloud.md 5.
+
+    gradient:
+      notes_append: >-
+        The account list declares the instance as an enum over 0 and 1. See
+        docs/protocol/cloud.md 5.
 
 geometry:
   length_m: 3

@@ -179,10 +179,10 @@ model in.
 | `H619E` | RGBIC Pro Strip Lights with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
 | `H619Z` | RGBIC Pro Strip Lights with Alexa (3m) | RGBIC Strip Lights | listed, not verified |
 | `H61A0` | RGBIC LED Neon Rope Lights (3m) | Neon Rope Light | [`H61A0`](../devices/H61A0.yaml) |
-| `H61A1` | RGBIC LED Neon Rope Lights (2m) | Neon Rope Light | listed, not verified |
-| `H61A2` | RGBIC LED Neon Rope Lights (5m) | Neon Rope Light | listed, not verified |
-| `H61A3` | RGBIC LED Neon Rope Lights (4m) | Neon Rope Light | listed, not verified |
-| `H61A5` | RGBIC LED Neon Rope Lights (10m) | Neon Rope Light | listed, not verified |
+| `H61A1` | RGBIC LED Neon Rope Lights (2m) | Neon Rope Light | [`H61A1`](../devices/H61A1.yaml) |
+| `H61A2` | RGBIC LED Neon Rope Lights (5m) | Neon Rope Light | [`H61A2`](../devices/H61A2.yaml) |
+| `H61A3` | RGBIC LED Neon Rope Lights (4m) | Neon Rope Light | [`H61A3`](../devices/H61A3.yaml) |
+| `H61A5` | RGBIC LED Neon Rope Lights (10m) | Neon Rope Light | [`H61A5`](../devices/H61A5.yaml) |
 | `H61A8` | RGBIC Outdoor Neon Rope Light (10m) | Neon Rope Light | listed, not verified |
 | `H61A9` | RGBIC Outdoor Neon Rope Light (20m) | Neon Rope Light | listed, not verified |
 | `H61B1` | RGBICW LED Strip Light with cover (5m) | RGBIC Strip Lights | listed, not verified |

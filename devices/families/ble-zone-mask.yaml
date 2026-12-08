@@ -1,0 +1,46 @@
+schema_version: 1
+
+family: "ble-zone-mask"
+
+description: >-
+  One color or one white temperature over the zones of a mask 15 bits wide,
+  through the sub-mode 21 frame, and the read of the zone state. See
+  docs/protocol/ble.md 2.3 and 3.
+
+commands:
+  ble:
+    color:
+      role: color
+      frame: "33 05 15 01 ${r} ${g} ${b} 00 00 00 00 00 ${zones:mask16} <pad:20> <xor>"
+      args:
+        r: { type: int, range: [0, 255], role: red }
+        g: { type: int, range: [0, 255], role: green }
+        b: { type: int, range: [0, 255], role: blue }
+        zones: { type: zones, count: 15, role: zones }
+      notes: >-
+        One color over the whole strip: the frame of `segment_color` with
+        every zone of the mask. The frame of sub-mode 13 is not declared here.
+
+    colortemp:
+      role: color_temp
+      frame: "33 05 15 01 00 00 00 ${kelvin:16} ${white_r} ${white_g} ${white_b} ${zones:mask16} <pad:20> <xor>"
+      args:
+        kelvin: { type: int, range: colortemp.range_kelvin, role: color_temp }
+        white_r: { type: int, range: [0, 255], role: white_red }
+        white_g: { type: int, range: [0, 255], role: white_green }
+        white_b: { type: int, range: [0, 255], role: white_blue }
+        zones: { type: zones, count: 15, role: zones }
+      notes: >-
+        The firmware does not render the temperature: the caller ships the
+        kelvin value and its RGB rendering in the same frame, and one carrying
+        only the kelvin value leaves the zones dark.
+
+    read_zone_state:
+      frame: "AA A5 ${group} <pad:20> <xor>"
+      args:
+        group: { type: int, range: [1, 5] }
+      notes: >-
+        Brightness and color for three zones, groups 1-based. Declares no
+        `reply:` for two reasons: the byte layout of the answer was not
+        established, and what it reports is the stored color sub-mode rather
+        than what is lit, so it is not a way to read back what `color` painted.

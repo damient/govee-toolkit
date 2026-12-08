@@ -1,0 +1,41 @@
+schema_version: 1
+
+family: "cloud-zone-settings"
+
+description: >-
+  Two zone settings that Govee's documented HTTPS API carries beside the
+  segment color: the brightness of a subset of zones, and the interpolation
+  between zones. Include it where the account list declares
+  `segmentedBrightness` and `gradientToggle` for the SKU. See
+  docs/protocol/cloud.md 5.
+
+commands:
+  cloud:
+    segment_brightness:
+      capability:
+        type: "devices.capabilities.segment_color_setting"
+        instance: "segmentedBrightness"
+      payload:
+        segment: "${zones}"
+        brightness: "${level}"
+      args:
+        zones: { type: zones, count: 15 }
+        level: { type: int, range: [1, 100] }
+      notes: >-
+        Brightness of the zones the array names, leaving the rest alone. The
+        API documents 0 here, and the range starts at 1 for the reason the
+        `brightness` entry of `cloud-openapi` gives.
+
+    gradient:
+      role: segment_gradient
+      capability:
+        type: "devices.capabilities.toggle"
+        instance: "gradientToggle"
+      payload: "${on}"
+      args:
+        on: { type: int, range: [0, 1], role: gradient }
+      notes: >-
+        Whether the firmware interpolates between zones, wrapping from the last
+        back to the first. The same setting the lan segment channel carries as
+        its `gradient` argument and the ble `gradient` frame carries alone.
+        This entry carries it alone too, so it changes no color.
