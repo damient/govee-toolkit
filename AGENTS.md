@@ -325,6 +325,12 @@ commit.
 reading the result off a pull request. `tools/qa-site.sh` does the same for the
 site, and `qa.sh` runs it as one of its checks.
 
+**Ask the person before you run `tools/qa*.sh`.** A run takes minutes and
+rebuilds several targets. Do not start one on your own initiative, also not at
+the end of a change. Propose the narrowest form from the table below, and run
+it when the person agrees. A single `cargo check`, `cargo clippy` or
+`cargo test` that covers the change does not need the question.
+
 **On macOS, run these scripts in a terminal that holds the Bluetooth
 permission.** A test or a command that reaches `ble` opens the Bluetooth
 stack. macOS kills a process whose responsible app declares no Bluetooth
