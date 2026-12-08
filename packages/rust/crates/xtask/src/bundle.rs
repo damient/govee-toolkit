@@ -1,8 +1,5 @@
 //! `xtask bundle` and `xtask keygen`: the signed catalog release that
 //! `govee catalog update` installs. `docs/catalog-updates.md`.
-//!
-//! The release workflow installs the result with the CLI before it uploads
-//! it, so that a bundle that this build cannot load fails there.
 
 use std::collections::BTreeMap;
 use std::io::Cursor;

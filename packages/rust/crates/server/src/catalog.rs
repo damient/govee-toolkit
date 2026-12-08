@@ -1,8 +1,5 @@
-//! `/api/catalog`: the device catalog in use, and its update.
-//!
-//! The server installs the latest catalog release at start and once a day,
-//! while `catalog_updates` is on in `server.json`. A new catalog closes the
-//! SDK, and the next request starts it with the new catalog.
+//! `/api/catalog`: the device catalog in use, and its update
+//! (`docs/catalog-updates.md`).
 
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};

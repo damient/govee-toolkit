@@ -6,10 +6,8 @@
 schema_version: 1
 
 # optional: the oldest `govee-toolkit` that can read this file, as "1.21" or
-# "1.21.0". Set it when the file uses a key, a value or a construct that an
-# older build does not know. A catalog release keeps the file from an older
-# build, and that build keeps its own copy of the file. The embedded catalog
-# reads every file. The same key works in `families/`, `listed/` and `music/`.
+# "1.21.0". Also in `families/`, `listed/` and `music/`.
+# docs/catalog-updates.md says when to set it.
 #   requires: "1.21"
 
 sku: ""                 # required, e.g. "H61A0"

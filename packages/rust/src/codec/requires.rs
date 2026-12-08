@@ -1,6 +1,5 @@
-//! `requires:`: the oldest `govee-toolkit` that can read a file. A catalog
-//! bundle keeps a file from a build older than that, and the build keeps its
-//! own copy of the file. The embedded catalog reads every file.
+//! `requires:`: the oldest `govee-toolkit` that can read a file
+//! (`docs/catalog-updates.md`).
 
 use std::fmt;
 use std::str::FromStr;

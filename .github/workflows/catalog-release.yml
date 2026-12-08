@@ -1,8 +1,5 @@
-# Publishes the signed catalog bundle. Triggered by a catalog-YYYY-MM-DD tag.
+# Publishes the signed catalog bundle on a catalog-YYYY-MM-DD tag:
 # docs/catalog-updates.md.
-#
-# The secret CATALOG_SIGNING_KEY lives in the environment `catalog`. Restrict
-# that environment to the tags `catalog-*`, so that no branch can read it.
 name: Catalog release
 
 on:
@@ -26,8 +23,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
-      # `--tag` fails unless the tag names the first date heading of the
-      # catalog section of CHANGELOG.md.
       - name: Build and sign the bundle
         working-directory: packages/rust
         env:
@@ -35,8 +30,7 @@ jobs:
         run: |
           cargo run -p xtask -- bundle --tag "$GITHUB_REF_NAME" --sign \
             "$RUNNER_TEMP/bundle"
-      # The CLI of this commit reads the bundle as a user's build does. It
-      # finds the same version embedded, so it installs nothing.
+      # The CLI embeds the same version, so it installs nothing.
       - name: The CLI accepts the bundle
         working-directory: packages/rust
         run: |

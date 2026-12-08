@@ -93,8 +93,7 @@ dotenvy = { version = "0.15", default-features = false, optional = true }
 futures-util = { version = "0.3", default-features = false, features = [
   "alloc",
 ], optional = true }
-# Checks the signature of a catalog bundle: `src/installed/`. Pure Rust, no
-# dependency.
+# Checks the signature of a catalog bundle. Pure Rust, no dependency.
 minisign-verify = { version = "0.3", optional = true }
 # `rustls` rather than the platform's TLS: no OpenSSL headers to install in CI.
 # The trust anchors come from the platform store, through

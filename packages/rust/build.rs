@@ -5,10 +5,6 @@
 //! data directory to install. A signed catalog release can replace it at run
 //! time: `docs/catalog-updates.md`.
 //!
-//! The catalog version is the first date heading of the `## Catalog` section
-//! of the root `CHANGELOG.md`, or `devices/VERSION` where the crate is built
-//! outside the repository.
-//!
 //! A build script fails the build loudly: the no-panic rule of the library
 //! does not apply here.
 #![allow(clippy::expect_used, clippy::panic, clippy::format_push_string)]

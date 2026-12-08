@@ -14,6 +14,7 @@
 | Art-Net capture recorder | [`record-artnet.py`](record-artnet.py) |
 | File length, per language | [`check-file-length.sh`](check-file-length.sh) |
 | Codec layering | [`check-no-io.sh`](check-no-io.sh) |
+| Each transport built alone | [`check-transports.sh`](check-transports.sh) |
 | Release notes from the changelog | [`release-notes.sh`](release-notes.sh) |
 | CI gate of a release | [`ci-passed.sh`](ci-passed.sh) |
 | CI zones of a pull request | [`ci-changes.sh`](ci-changes.sh) |

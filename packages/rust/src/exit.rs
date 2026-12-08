@@ -134,8 +134,7 @@ impl From<crate::Error> for Failure {
             "no_such_target" | "scene_fetch_failed" => UNREACHABLE,
             _ if error.is_offline() => UNREACHABLE,
             "mode_not_implemented" | "missing_credential" => UNSUPPORTED,
-            // The category decides the rest. A `Codec` error refuses the
-            // command: nothing went out.
+            // A `Codec` error refuses the command: nothing went out.
             _ => match error.category() {
                 crate::Category::Codec => REFUSED,
                 crate::Category::Config => CONFIG,

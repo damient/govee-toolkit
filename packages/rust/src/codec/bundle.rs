@@ -1,6 +1,5 @@
 //! The catalog bundle: every file of `devices/` at one catalog release, in one
-//! JSON document, with a minisign signature beside it. `xtask bundle` writes
-//! it, and `crate::installed` checks and loads it.
+//! JSON document. `xtask bundle` writes it, and `crate::installed` loads it.
 
 use std::collections::BTreeMap;
 

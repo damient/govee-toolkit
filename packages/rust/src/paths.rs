@@ -75,8 +75,7 @@ pub fn catalog_dir() -> PathBuf {
 
 /// Write `bytes` to a sibling file, then rename it onto `path`, so that a
 /// reader never sees half a file. The sibling name is unique per write: two
-/// writes can overlap, and a shared name makes one of them rename a file that
-/// the other has already moved.
+/// writes can overlap.
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let temporary = path.with_extension(format!(

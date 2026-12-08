@@ -1,10 +1,6 @@
 //! The catalog that a program starts with: the embedded catalog, or the signed
 //! bundle in [`paths::catalog_dir`] when that bundle is newer.
 //! `docs/catalog-updates.md`.
-//!
-//! The signature is checked again at each load. A cached bundle that fails
-//! the check leaves the embedded catalog in use, and [`Installed::refused`]
-//! says why.
 
 use std::path::Path;
 

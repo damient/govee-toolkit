@@ -49,7 +49,7 @@ and the layout revision. `catalog-bundle.json.minisig` is its
 
 A build refuses a bundle in these conditions:
 
-- The build carries no key: `packages/rust/catalog.pub` was empty.
+- The build carries no key: `packages/rust/catalog.pub` is empty.
 - The signature does not match the key of the build.
 - The layout or the schema revision is not the one that the build reads.
 - A file uses a construct that the build cannot read.

@@ -14,20 +14,17 @@ use crate::codec::capabilities::{ModeCapabilities, Reason};
 pub enum Support {
     /// Every capability the hardware has.
     Full,
-    /// Every capability the transport carries, which is less than the hardware
-    /// has. A boundary of the transport, not work left on this device.
+    /// Every capability the transport carries. A boundary of the transport,
+    /// not work left on this device.
     Capped,
     /// A subset, listed in [`ModeSupport::capabilities`]. At least one
     /// capability out of reach is work left.
     Partial,
-    /// The hardware does not do this mode. A claim, so set it only when
-    /// somebody established it; not probed is [`Support::Unknown`].
+    /// The hardware does not do this mode. Set it only when somebody
+    /// established it.
     None,
-    /// Nobody has probed this mode on this device. The default.
-    ///
-    /// A failed probe and an unimplemented feature look identical from
-    /// outside, so the mode can still be enabled: that is how it gets
-    /// probed.
+    /// Nobody has probed this mode on this device. The default. The mode can
+    /// still be enabled.
     #[default]
     Unknown,
 }
