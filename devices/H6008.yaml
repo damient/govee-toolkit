@@ -19,13 +19,6 @@ include:
   - ble-wifi-provision
   - cloud-openapi
 
-candidate_aliases:      # Govee's LAN list gives each of these the same
-  - H6004               # description as the H6008. Nobody verified one. The
-  - H6006               # white range is a property of the unit, so measure it
-  - H6009               # again on each. H6003 carries the same description and
-  - H600A               # is absent here: Govee gives that model one radio,
-  - H6010               # Wi-Fi.
-
 capabilities:
   power:
   brightness:  { range: [1, 100] }

@@ -1,0 +1,69 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+#
+# A bulb of 12 W and 1200 lm, on an E26 or E27 base. Nobody tested this model:
+# every mode stays `unknown`, and the command table is the one of H6008. The
+# phone controller gives both models the same device type and the same
+# component list.
+#
+# The phone controller turns this model on before it applies a mode to a
+# unit that is off. Nobody checked what the unit does without that.
+
+schema_version: 1
+
+sku: "H6009"
+family: "rgbww-bulb"
+name: "Smart LED Bulb RGBWW"
+aliases: []
+include:
+  - lan-documented
+  - scene-rgbic
+  - ble-core
+  - ble-color
+  - ble-white
+  - ble-host-color
+  - ble-version-06
+  - ble-wifi-mac
+  - ble-wifi-provision
+  - cloud-openapi
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }   # from the product listings.
+                                                # Nobody measured it
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The command table of H6008. Requires LAN Control enabled in the Govee
+      Home app. Nobody probed this model.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The command table of H6008. Nobody probed this model.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API, with the command table of H6008. Nobody
+      probed this model.
+
+overrides:
+  lan:
+    # H6008 ignores `ptReal`.
+    scene_rgb:
+      drop: true
+    scene_rgbic:
+      drop: true
+    scene_builtin:
+      drop: true
+  ble:
+    scene_rgbic:
+      drop: true

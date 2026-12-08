@@ -95,12 +95,12 @@ model in.
 | `H3A52` | Permanent Outdoor Lights 2 Pro (45m) | Landscape Lighting | listed, not verified |
 | `H3A53` | Permanent Outdoor Lights 2 Pro (60m) | Landscape Lighting | listed, not verified |
 | `H6003` | Wi-Fi RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H6004` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H6006` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
+| `H6004` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6004`](../devices/H6004.yaml) |
+| `H6006` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6006`](../devices/H6006.yaml) |
 | `H6008` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6008`](../devices/H6008.yaml) |
-| `H6009` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H600A` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
-| `H6010` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | listed, not verified |
+| `H6009` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6009`](../devices/H6009.yaml) |
+| `H600A` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H600A`](../devices/H600A.yaml) |
+| `H6010` | Wi-Fi+BLE RGBWW LED Bulb | LED Bulbs | [`H6010`](../devices/H6010.yaml) |
 | `H601A` | Smart RGBWW LED Downlight (15cm) | Downlight | listed, not verified |
 | `H601B` | Smart RGBWW LED Downlight (10cm) | Downlight | listed, not verified |
 | `H601C` | Recessed Downlight (15cm) | Downlight | listed, not verified |

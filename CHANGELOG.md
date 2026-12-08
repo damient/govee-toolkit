@@ -44,6 +44,9 @@ generated artifact, and it carries the schema revision that it was built at.
   controller.
 - `ble-zone-mask` and `cloud-zone-settings` families: the `H61A0` entries
   that the four lengths share, with the same bytes.
+- `H6004`, `H6006`, `H6009`, `H600A` and `H6010`: bulbs that the phone
+  controller gives the device type and components of `H6008`, with its
+  command table. Nobody tested them: every mode stays `unknown`.
 
 #### Changed
 
@@ -53,7 +56,7 @@ generated artifact, and it carries the schema revision that it was built at.
 - A file that includes a family declares at least the `requires:` of that
   family. `cargo test` checks it.
 - `H61A0`: the four lengths leave `candidate_aliases`, since each has its
-  own device file.
+  own device file. `H6008` drops its `candidate_aliases` for the same reason.
 - `H61A0`: the phone controller exposes 15 zones, not 10. Painted and
   counted on the unit, and on the color screen of the phone controller.
   `segments.count` and `segment_count_app` are 15. The four lengths take
