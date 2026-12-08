@@ -301,15 +301,25 @@ fn an_untested_command_has_the_layout_of_a_tested_one() {
         value
     };
 
-    let mut missing = Vec::new();
-    for device in catalog.devices().filter(|d| d.verified.by.is_empty()) {
-        for mode in [Mode::Lan, Mode::Ble, Mode::Cloud] {
+    let modes = [Mode::Lan, Mode::Ble, Mode::Cloud];
+    let (tested, untested): (Vec<_>, Vec<_>) =
+        catalog.devices().partition(|d| !d.verified.by.is_empty());
+    let mut known: BTreeMap<(Mode, &str), Vec<serde_json::Value>> = BTreeMap::new();
+    for device in &tested {
+        for mode in modes {
             for (name, command) in device.commands.get(mode) {
-                let covered = catalog
-                    .devices()
-                    .filter(|d| !d.verified.by.is_empty())
-                    .filter_map(|d| d.commands.get(mode).get(name))
-                    .any(|tested| layout(tested) == layout(command));
+                known.entry((mode, name)).or_default().push(layout(command));
+            }
+        }
+    }
+
+    let mut missing = Vec::new();
+    for device in untested {
+        for mode in modes {
+            for (name, command) in device.commands.get(mode) {
+                let covered = known
+                    .get(&(mode, name.as_str()))
+                    .is_some_and(|layouts| layouts.contains(&layout(command)));
                 if !covered {
                     missing.push(format!("{} / {mode} / {name}", device.sku));
                 }
