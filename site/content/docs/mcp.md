@@ -152,7 +152,7 @@ in `credentials.env` in the configuration folder instead.
 
 ## What the assistant can do
 
-Read tools answer from the catalog that ships with the server, on your machine.
+Read tools answer from the device catalog in use, on your machine.
 
 | Tool | Returns |
 | ---- | ------- |
@@ -161,6 +161,14 @@ Read tools answer from the catalog that ships with the server, on your machine.
 | `get_dmx_profile` | The DMX channel tables of one model |
 | `get_api` | The methods that serve each role, in each language |
 | `read_doc` | One page of the documentation |
+
+Catalog tools keep the device list current. The read tools use a new catalog at
+once, the control tools from the next start of the SDK.
+
+| Tool | Does |
+| ---- | ---- |
+| `catalog_status` | Gives the catalog version in use and where it comes from |
+| `update_catalog` | Downloads the latest signed catalog and installs it when it is newer |
 
 Control tools drive the lights. The SDK starts on the first call, and frees
 the network port 30 seconds after the last one, so the `govee` command can scan
