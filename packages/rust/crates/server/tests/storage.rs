@@ -58,6 +58,7 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
         "sdk": govee_toolkit::VERSION,
         "desktop": null,
         "os": std::env::consts::OS,
+        "local": true,
     });
     let work = json!(dir.join("Govee Studio"));
     assert_eq!(

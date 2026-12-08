@@ -26,6 +26,8 @@ export interface Server {
   desktop: string | null;
   /** The operating system of the server, as Rust names it: `macos`, `windows`, `linux`. */
   os: string;
+  /** True when this client runs on the computer of the server. */
+  local: boolean;
 }
 
 export function readText(name: string): string | null {
@@ -73,7 +75,9 @@ function isServer(value: unknown): value is Server {
     "desktop" in value &&
     (value.desktop === null || typeof value.desktop === "string") &&
     "os" in value &&
-    typeof value.os === "string"
+    typeof value.os === "string" &&
+    "local" in value &&
+    typeof value.local === "boolean"
   );
 }
 

@@ -12,6 +12,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   `catalog_updates` in `server.json` turns the check off.
 - `GET /api/catalog`, `PUT /api/catalog` and `POST /api/catalog/update`: the
   catalog in use, the switch of the daily check and a check now.
+- `GET /api/settings` and `PUT /api/settings` give `server.local`: true when
+  the client runs on the computer of the server.
 
 ### Fixed
 

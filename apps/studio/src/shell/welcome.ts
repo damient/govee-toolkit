@@ -14,10 +14,11 @@ import { afterAnswer } from "../core/api.ts";
 /** The welcome shows once in each browser, and once in the desktop app. */
 const SEEN = "welcomed";
 
-const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
-
 /** Only the computer can turn on the share, so it passed the welcome before a phone connects to the desktop app. */
-const remoteOfDesktop = (): boolean => (server()?.desktop ?? null) !== null && !LOOPBACK.has(location.hostname);
+const remoteOfDesktop = (): boolean => {
+  const facts = server();
+  return facts !== undefined && facts.desktop !== null && !facts.local;
+};
 
 export const welcomed = (): boolean => readText(SEEN) !== null || remoteOfDesktop();
 
