@@ -83,9 +83,12 @@ fn list(name: &str, paths: &[PathBuf]) -> String {
 }
 
 fn catalog_version(devices: &Path) -> Option<String> {
+    // Watch `VERSION` only when it exists: cargo takes a missing file as
+    // changed and rebuilds the crate on each run. The rule on `devices`
+    // catches a new one.
     let vendored = devices.join("VERSION");
-    println!("cargo:rerun-if-changed={}", vendored.display());
     if let Ok(text) = fs::read_to_string(&vendored) {
+        println!("cargo:rerun-if-changed={}", vendored.display());
         return Some(text.trim().to_owned());
     }
     let changelog = devices.parent()?.join("CHANGELOG.md");

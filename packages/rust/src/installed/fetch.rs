@@ -16,10 +16,7 @@ pub const LATEST: &str =
 /// [`crate::Error::CatalogBundle`] if a request fails or does not answer
 /// `200`.
 pub async fn fetch(base: &str) -> Result<(Vec<u8>, String)> {
-    let client = reqwest::Client::builder()
-        .user_agent(concat!("govee-toolkit/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .map_err(|e| refused(e.to_string()))?;
+    let client = crate::http::client().map_err(|e| refused(e.to_string()))?;
     let json = get(&client, base, BUNDLE_FILE).await?;
     let signature = get(&client, base, SIGNATURE_FILE).await?;
     let signature = String::from_utf8(signature)

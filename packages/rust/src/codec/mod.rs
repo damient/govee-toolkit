@@ -28,6 +28,7 @@
 //! ```
 
 pub mod args;
+pub mod bundle;
 pub mod capabilities;
 pub mod catalog;
 pub mod chunk;
@@ -52,6 +53,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 pub use args::{ArgValue, Args};
+pub use bundle::{BUNDLE_FILE, BUNDLE_FORMAT, Bundle, SIGNATURE_FILE};
 pub use capabilities::{Capabilities, CapabilityParams, ModeCapabilities, PAIR_PARAMS, Reason};
 pub use catalog::{
     ArgBound, ArgRole, ArgSpec, Bounds, CapabilityRef, Command, Device, Family, Mode, ModeSupport,

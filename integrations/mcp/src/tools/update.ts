@@ -3,7 +3,7 @@ import { catalogStatus, updateCatalog } from "govee-toolkit";
 import { z } from "zod";
 
 import { reload } from "../catalog.ts";
-import { fail, ok } from "../result.ts";
+import { fail, guard, ok } from "../result.ts";
 
 const held = z.object({ file: z.string(), requires: z.string(), kept_own: z.boolean() });
 
@@ -29,13 +29,7 @@ export function registerUpdateTools(server: McpServer): void {
       outputSchema: status,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    () => {
-      try {
-        return ok(status.parse(catalogStatus()));
-      } catch (error) {
-        return fail(error);
-      }
-    },
+    () => guard(() => ok(status.parse(catalogStatus()))),
   );
   server.registerTool(
     "update_catalog",

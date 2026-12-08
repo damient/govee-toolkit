@@ -2,9 +2,7 @@ use std::path::Path;
 
 use govee_toolkit::codec::CATALOG_VERSION;
 use govee_toolkit::exit::{Failure, Writer};
-use govee_toolkit::installed::{
-    self, BUNDLE_FILE, Held, Installed, Outcome, SIGNATURE_FILE, Source,
-};
+use govee_toolkit::installed::{self, BUNDLE_FILE, Held, Installed, Outcome, SIGNATURE_FILE};
 use serde_json::json;
 
 use crate::cli::Catalog;
@@ -17,16 +15,16 @@ pub(super) async fn run(writer: Writer, action: &Catalog) -> Result<(), Failure>
                 Some(dir) => read(dir)?,
                 None => installed::fetch(installed::LATEST).await?,
             };
-            match installed::install(&json, &signature)? {
-                Outcome::Installed(version) => writer.emit(
-                    &json!({ "installed": version }),
-                    &format!("catalog {version} installed: the next start uses it"),
-                ),
-                Outcome::Current(version) => writer.emit(
-                    &json!({ "current": version }),
-                    &format!("catalog {version} is in use: nothing to install"),
-                ),
-            }
+            let outcome = installed::install(&json, &signature)?;
+            let text = match &outcome {
+                Outcome::Installed(version) => {
+                    format!("catalog {version} installed: the next start uses it")
+                }
+                Outcome::Current(version) => {
+                    format!("catalog {version} is in use: nothing to install")
+                }
+            };
+            writer.emit(&outcome.report(), &text);
         }
         Catalog::Reset => {
             let removed = installed::reset()?;
@@ -43,10 +41,7 @@ pub(super) async fn run(writer: Writer, action: &Catalog) -> Result<(), Failure>
 
 fn status(writer: Writer, installed: &Installed) {
     let version = installed.version().unwrap_or("unknown");
-    let source = match installed.source {
-        Source::Embedded => "embedded",
-        Source::Bundle(_) => "bundle",
-    };
+    let source = installed.source.as_str();
     let embedded = CATALOG_VERSION.unwrap_or("unknown");
     let mut lines = vec![format!("catalog {version} ({source}), embedded {embedded}")];
     if let Some(reason) = &installed.refused {

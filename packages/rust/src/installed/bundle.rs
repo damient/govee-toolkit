@@ -1,46 +1,18 @@
-//! The catalog bundle: every file of `devices/` at one catalog release, in one
-//! JSON document, with a minisign signature beside it.
-
-use std::collections::BTreeMap;
+//! The signature check and the load of a [`Bundle`].
 
 use minisign_verify::{PublicKey, Signature};
-use serde::{Deserialize, Serialize};
 
 use super::select::{Held, select};
 use crate::codec::music::Music;
 use crate::codec::{
-    CATALOG_VERSION, Catalog, EMBEDDED, EMBEDDED_FAMILIES, EMBEDDED_LISTINGS, EMBEDDED_MUSIC,
-    SCHEMA_VERSION,
+    BUNDLE_FORMAT, Bundle, CATALOG_VERSION, Catalog, EMBEDDED, EMBEDDED_FAMILIES,
+    EMBEDDED_LISTINGS, EMBEDDED_MUSIC, SCHEMA_VERSION,
 };
 use crate::error::{Error, Result};
-
-/// The bundle layout that this build reads. A bundle of another layout is
-/// refused.
-pub const BUNDLE_FORMAT: u32 = 1;
 
 /// The key that signs a catalog release, as a minisign public key file. A
 /// build with an empty file accepts no bundle.
 pub const PUBLIC_KEY: &str = include_str!("../../catalog.pub");
-
-/// One catalog release. Each map goes from a file name to its YAML.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Bundle {
-    /// The layout of this document: [`BUNDLE_FORMAT`].
-    pub format: u32,
-    /// The catalog version, as `YYYY-MM-DD`.
-    pub version: String,
-    /// The device file schema that the files declare.
-    pub schema_version: u32,
-    /// `devices/*.yaml`.
-    pub devices: BTreeMap<String, String>,
-    /// `devices/families/*.yaml`.
-    pub families: BTreeMap<String, String>,
-    /// `devices/listed/*.yaml`.
-    pub listed: BTreeMap<String, String>,
-    /// `devices/music/*.yaml`.
-    pub music: BTreeMap<String, String>,
-}
 
 impl Bundle {
     /// Check `signature` against [`PUBLIC_KEY`], then read `json`.

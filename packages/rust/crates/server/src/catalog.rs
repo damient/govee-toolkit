@@ -4,7 +4,7 @@
 //! while `catalog_updates` is on in `server.json`. A new catalog closes the
 //! SDK, and the next request starts it with the new catalog.
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use axum::extract::State;
@@ -13,7 +13,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use govee_toolkit::installed::{self, Installed};
-use serde_json::{Value, json};
+use serde::Serialize;
+use serde_json::Value;
 
 use crate::devices::Sdk;
 use crate::share::Local;
@@ -23,23 +24,45 @@ use crate::{refuse, server, storage};
 const FIRST: Duration = Duration::from_secs(30);
 const EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 
+/// The catalog and the music effects that `facts` and `music` read. An update
+/// leaks the value it replaces: one update a day at most.
+static IN_USE: RwLock<Option<&'static Installed>> = RwLock::new(None);
+
+/// Loads the catalog at the first call. `None` if the embedded catalog does
+/// not load.
+pub(crate) fn in_use() -> Option<&'static Installed> {
+    if let Some(installed) = *IN_USE.read().unwrap_or_else(PoisonError::into_inner) {
+        return Some(installed);
+    }
+    let loaded = installed::load().ok()?;
+    let mut slot = IN_USE.write().unwrap_or_else(PoisonError::into_inner);
+    Some(*slot.get_or_insert_with(|| Box::leak(Box::new(loaded))))
+}
+
+fn replace(installed: Installed) {
+    *IN_USE.write().unwrap_or_else(PoisonError::into_inner) = Some(Box::leak(Box::new(installed)));
+}
+
 pub(crate) struct Updater {
     sdk: Arc<Sdk>,
     server: Arc<server::Store>,
     /// The catalog version that the SDK and the caches read.
     applied: Mutex<Option<String>>,
-    last: Mutex<Option<Value>>,
+    last: Mutex<Option<Check>>,
+}
+
+#[derive(Clone, Serialize)]
+struct Check {
+    at: u64,
+    version: Option<String>,
+    error: Option<String>,
 }
 
 pub(crate) fn routes(sdk: &Arc<Sdk>, server: &Arc<server::Store>, daily: bool) -> Router {
     let updater = Arc::new(Updater {
         sdk: Arc::clone(sdk),
         server: Arc::clone(server),
-        applied: Mutex::new(
-            installed::load()
-                .ok()
-                .and_then(|installed| installed.version().map(str::to_owned)),
-        ),
+        applied: Mutex::new(in_use().and_then(Installed::version).map(str::to_owned)),
         last: Mutex::new(None),
     });
     if daily {
@@ -64,7 +87,7 @@ async fn run(updater: Arc<Updater>) {
 impl Updater {
     /// Installs the latest release, then applies the catalog in use when it
     /// changed. `govee catalog update` can change it too.
-    async fn check(&self) -> Value {
+    async fn check(&self) -> Check {
         let at = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
@@ -75,9 +98,9 @@ impl Updater {
             .err()
             .or_else(|| applied.err())
             .map(|error| error.to_string());
-        let outcome = json!({ "at": at, "version": version, "error": error });
-        *self.last.lock().unwrap_or_else(PoisonError::into_inner) = Some(outcome.clone());
-        outcome
+        let check = Check { at, version, error };
+        *self.last.lock().unwrap_or_else(PoisonError::into_inner) = Some(check.clone());
+        check
     }
 
     async fn apply(&self) -> govee_toolkit::Result<Option<String>> {
@@ -90,8 +113,7 @@ impl Updater {
             changed
         };
         if changed {
-            crate::facts::reload(current.catalog);
-            crate::music::reload(current.music);
+            replace(current);
             self.sdk.restart().await;
         }
         Ok(version)
@@ -118,7 +140,10 @@ fn answer(installed: &Installed, updater: &Updater) -> Value {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
-        map.insert("last_check".into(), last.into());
+        map.insert(
+            "last_check".into(),
+            serde_json::to_value(last).unwrap_or_default(),
+        );
     }
     answer
 }
@@ -126,15 +151,14 @@ fn answer(installed: &Installed, updater: &Updater) -> Value {
 async fn status(State(updater): State<Arc<Updater>>) -> Response {
     match load().await {
         Ok(installed) => Json(answer(&installed, &updater)).into_response(),
-        Err(error) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
+        Err(error) => crate::fault::failed(&error),
     }
 }
 
 /// Any client can ask for a check: a bundle installs only with its signature.
 async fn update(State(updater): State<Arc<Updater>>) -> Response {
-    let last = updater.check().await;
-    if let Some(error) = last.get("error").and_then(Value::as_str) {
-        return refuse(StatusCode::BAD_GATEWAY, error);
+    if let Some(error) = updater.check().await.error {
+        return refuse(StatusCode::BAD_GATEWAY, &error);
     }
     status(State(updater)).await
 }

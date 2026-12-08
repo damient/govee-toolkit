@@ -73,6 +73,21 @@ pub fn catalog_dir() -> PathBuf {
     cache_dir().join("catalog")
 }
 
+/// Write `bytes` to a sibling file, then rename it onto `path`, so that a
+/// reader never sees half a file. The sibling name is unique per write: two
+/// writes can overlap, and a shared name makes one of them rename a file that
+/// the other has already moved.
+pub(crate) fn replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let temporary = path.with_extension(format!(
+        "{}.{}.tmp",
+        std::process::id(),
+        WRITES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ));
+    std::fs::write(&temporary, bytes)?;
+    std::fs::rename(&temporary, path)
+}
+
 /// Where discovery results are written between runs.
 #[must_use]
 pub fn device_cache_file() -> PathBuf {

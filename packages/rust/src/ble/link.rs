@@ -138,7 +138,7 @@ impl Link {
         check_length(cmd, frame)?;
         let out;
         let wire = match self.session.get() {
-            Some(codec) if frame.first() != Some(&HOST_COLOR_PROTYPE) => {
+            Some(codec) if !in_clear(frame) => {
                 out = codec.encode(frame);
                 out.as_slice()
             }
@@ -151,6 +151,12 @@ impl Link {
     }
 }
 
+/// The host colour frame: shorter than [`FRAME_LEN`], under
+/// [`HOST_COLOR_PROTYPE`]. An encoded link sends it as it is.
+fn in_clear(frame: &[u8]) -> bool {
+    frame.first() == Some(&HOST_COLOR_PROTYPE) && frame.len() < FRAME_LEN
+}
+
 /// Refuse a frame this wire cannot carry: [`FRAME_LEN`] bytes, or the shorter
 /// host colour frame under [`HOST_COLOR_PROTYPE`].
 ///
@@ -159,10 +165,7 @@ impl Link {
 /// [`Error::Serialize`] for any other length. A short frame padded here would
 /// reach the device as a command nobody wrote.
 pub(crate) fn check_length(cmd: &str, frame: &[u8]) -> Result<()> {
-    if frame.len() == FRAME_LEN {
-        return Ok(());
-    }
-    if frame.first() == Some(&HOST_COLOR_PROTYPE) && frame.len() < FRAME_LEN {
+    if frame.len() == FRAME_LEN || in_clear(frame) {
         return Ok(());
     }
     Err(Error::Serialize {

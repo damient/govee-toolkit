@@ -1,17 +1,17 @@
 //! `xtask bundle` and `xtask keygen`: the signed catalog release that
 //! `govee catalog update` installs. `docs/catalog-updates.md`.
 //!
-//! The layout is `govee_toolkit::installed::Bundle`, which this task cannot
-//! name: that module needs the `transport` feature. The release workflow
-//! installs the result with the CLI before it uploads it, so a layout that
-//! drifts fails there.
+//! The release workflow installs the result with the CLI before it uploads
+//! it, so that a bundle that this build cannot load fails there.
 
 use std::collections::BTreeMap;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::{env, fs, process};
 
-use govee_toolkit::codec::{CATALOG_VERSION, SCHEMA_VERSION};
+use govee_toolkit::codec::{
+    BUNDLE_FILE, BUNDLE_FORMAT, Bundle, CATALOG_VERSION, SCHEMA_VERSION, SIGNATURE_FILE,
+};
 use minisign::{KeyPair, PublicKeyBox, SecretKeyBox};
 
 use crate::{build_catalog, read, yaml_files};
@@ -37,15 +37,15 @@ pub(crate) fn bundle(root: &Path, args: &[String]) {
         process::exit(1);
     }
 
-    let document = serde_json::json!({
-        "format": 1,
-        "version": version,
-        "schema_version": SCHEMA_VERSION,
-        "devices": files(&devices),
-        "families": files(&devices.join("families")),
-        "listed": files(&devices.join("listed")),
-        "music": files(&devices.join("music")),
-    });
+    let document = Bundle {
+        format: BUNDLE_FORMAT,
+        version: version.to_owned(),
+        schema_version: SCHEMA_VERSION,
+        devices: files(&devices),
+        families: files(&devices.join("families")),
+        listed: files(&devices.join("listed")),
+        music: files(&devices.join("music")),
+    };
     let out = args
         .iter()
         .skip(1)
@@ -54,12 +54,12 @@ pub(crate) fn bundle(root: &Path, args: &[String]) {
         .map_or_else(|| root.join("dist"), PathBuf::from);
     fs::create_dir_all(&out).unwrap_or_else(|e| panic!("{}: {e}", out.display()));
     let json = serde_json::to_vec(&document).expect("serialize the bundle");
-    let path = out.join("catalog-bundle.json");
+    let path = out.join(BUNDLE_FILE);
     fs::write(&path, &json).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     println!("catalog {version} -> {}", path.display());
 
     if args.iter().any(|a| a == "--sign") {
-        sign(&json, version, &out.join("catalog-bundle.json.minisig"));
+        sign(&json, version, &out.join(SIGNATURE_FILE));
     }
 }
 

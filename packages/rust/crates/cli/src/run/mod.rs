@@ -25,6 +25,12 @@ mod verbs;
 mod watch;
 
 pub(crate) async fn dispatch(cli: &Cli, writer: Writer) -> Result<(), Failure> {
+    // These read and write files only: no transport starts for them.
+    match &cli.command {
+        Command::Scenes(action) => return scenes::run(writer, action).await,
+        Command::Catalog(action) => return catalog::run(writer, action).await,
+        _ => {}
+    }
     let govee = Govee::start(configure(cli, load(cli)?)).await?;
     let outcome = route(&govee, cli, writer).await;
     // `ble` loses the last frame it wrote when nothing releases the adapter.
@@ -55,8 +61,9 @@ async fn route(govee: &Govee, cli: &Cli, writer: Writer) -> Result<(), Failure> 
             Ok(())
         }
         Command::Describe { target } => describe::run(govee, writer, target).await,
-        Command::Scenes(action) => scenes::run(writer, action).await,
-        Command::Catalog(action) => catalog::run(writer, action).await,
+        Command::Scenes(_) | Command::Catalog(_) => {
+            Err(Failure::internal("`dispatch` runs this command"))
+        }
         Command::Identify {
             targets,
             color,

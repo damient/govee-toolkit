@@ -4,6 +4,7 @@
 
 use std::fmt;
 use std::str::FromStr;
+use std::sync::LazyLock;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -22,9 +23,8 @@ impl Requires {
     /// Whether this build is that version or later.
     #[must_use]
     pub fn is_met(self) -> bool {
-        crate::VERSION
-            .parse::<Self>()
-            .is_ok_and(|build| build >= self)
+        static BUILD: LazyLock<Option<Requires>> = LazyLock::new(|| crate::VERSION.parse().ok());
+        BUILD.is_some_and(|build| build >= self)
     }
 }
 
@@ -35,19 +35,18 @@ impl FromStr for Requires {
     fn from_str(text: &str) -> Result<Self, Self::Err> {
         let core = text.split(['-', '+']).next().unwrap_or_default();
         let parts: Vec<&str> = core.split('.').collect();
-        let number = |at: usize| -> Result<u32, String> {
-            parts.get(at).map_or(Ok(0), |part| {
-                part.parse()
-                    .map_err(|_| format!("`{text}` is not MAJOR.MINOR or MAJOR.MINOR.PATCH"))
-            })
+        let bad = || format!("`{text}` is not MAJOR.MINOR or MAJOR.MINOR.PATCH");
+        let [major, minor, rest @ ..] = parts.as_slice() else {
+            return Err(bad());
         };
-        if !(2..=3).contains(&parts.len()) {
-            return Err(format!("`{text}` is not MAJOR.MINOR or MAJOR.MINOR.PATCH"));
+        if rest.len() > 1 {
+            return Err(bad());
         }
+        let number = |part: &str| part.parse::<u32>().map_err(|_| bad());
         Ok(Self {
-            major: number(0)?,
-            minor: number(1)?,
-            patch: number(2)?,
+            major: number(major)?,
+            minor: number(minor)?,
+            patch: rest.first().map_or(Ok(0), |part| number(part))?,
         })
     }
 }

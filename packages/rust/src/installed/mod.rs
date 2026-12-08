@@ -6,7 +6,7 @@
 //! the check leaves the embedded catalog in use, and [`Installed::refused`]
 //! says why.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::codec::music::Music;
 use crate::codec::{CATALOG_VERSION, Catalog};
@@ -20,15 +20,12 @@ mod report;
 mod select;
 
 use bundle::refused;
-pub use bundle::{BUNDLE_FORMAT, Bundle, Opened, PUBLIC_KEY};
+pub use bundle::{Opened, PUBLIC_KEY};
 #[cfg(feature = "catalog-update")]
 pub use fetch::{LATEST, fetch, update};
 pub use select::Held;
 
-/// The file name of the bundle, in the cache and on a release.
-pub const BUNDLE_FILE: &str = "catalog-bundle.json";
-/// The file name of its signature.
-pub const SIGNATURE_FILE: &str = "catalog-bundle.json.minisig";
+pub use crate::codec::{BUNDLE_FILE, BUNDLE_FORMAT, Bundle, SIGNATURE_FILE};
 
 /// Where the catalog in use comes from.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,6 +34,17 @@ pub enum Source {
     Embedded,
     /// A signed bundle in the cache, at this version.
     Bundle(String),
+}
+
+impl Source {
+    /// `embedded` or `bundle`.
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Embedded => "embedded",
+            Self::Bundle(_) => "bundle",
+        }
+    }
 }
 
 /// The catalog and the music effects in use.
@@ -90,25 +98,22 @@ pub fn load() -> Result<Installed> {
 ///
 /// As [`load`].
 pub fn load_from(dir: &Path) -> Result<Installed> {
-    let mut refused = None;
-    match cached(dir).and_then(|bundle| {
-        bundle
-            .filter(Bundle::is_newer)
-            .map(|bundle| bundle.open().map(|opened| (bundle.version, opened)))
-            .transpose()
-    }) {
-        Ok(Some((version, opened))) => {
-            return Ok(Installed {
-                catalog: opened.catalog,
-                music: opened.music,
-                source: Source::Bundle(version),
-                refused: None,
-                held: opened.held,
-            });
-        }
-        Ok(None) => {}
-        Err(error) => refused = Some(error.to_string()),
-    }
+    let refused = match cached(dir) {
+        Ok(Some(bundle)) if bundle.is_newer() => match bundle.open() {
+            Ok(opened) => {
+                return Ok(Installed {
+                    catalog: opened.catalog,
+                    music: opened.music,
+                    source: Source::Bundle(bundle.version),
+                    refused: None,
+                    held: opened.held,
+                });
+            }
+            Err(error) => Some(error.to_string()),
+        },
+        Ok(_) => None,
+        Err(error) => Some(error.to_string()),
+    };
     Ok(Installed {
         catalog: Catalog::embedded()?,
         music: Music::embedded()?,
@@ -123,7 +128,8 @@ pub fn load_from(dir: &Path) -> Result<Installed> {
 ///
 /// # Errors
 ///
-/// [`crate::Error::CatalogBundle`] if [`Bundle::verify`] fails or if the
+/// [`crate::Error::CatalogBundle`] if the signature does not match, if a
+/// newer bundle does not load in this build (see [`Bundle::open`]), or if the
 /// cache cannot be written.
 pub fn install(json: &[u8], signature: &str) -> Result<Outcome> {
     install_to(&paths::catalog_dir(), json, signature)
@@ -135,13 +141,17 @@ pub fn install(json: &[u8], signature: &str) -> Result<Outcome> {
 ///
 /// As [`install`].
 pub fn install_to(dir: &Path, json: &[u8], signature: &str) -> Result<Outcome> {
-    let bundle = Bundle::verify(json, signature)?;
+    let bundle = Bundle::signed(json, signature, PUBLIC_KEY)?;
     let current = load_from(dir)?;
-    if !bundle.is_newer_than(current.version()) {
-        let version = current.version().unwrap_or(&bundle.version).to_owned();
-        return Ok(Outcome::Current(version));
+    if let Some(version) = current.version()
+        && !bundle.is_newer_than(Some(version))
+    {
+        return Ok(Outcome::Current(version.to_owned()));
     }
+    // Refuse a bundle that this build cannot load before it reaches the cache.
+    bundle.open()?;
     std::fs::create_dir_all(dir).map_err(|e| io(dir, &e))?;
+    // The signature goes first: a bundle with a stale signature is refused.
     write(&dir.join(SIGNATURE_FILE), signature.as_bytes())?;
     write(&dir.join(BUNDLE_FILE), json)?;
     Ok(Outcome::Installed(bundle.version))
@@ -186,12 +196,8 @@ fn cached(dir: &Path) -> Result<Option<Bundle>> {
     Bundle::signed(&json, &signature, PUBLIC_KEY).map(Some)
 }
 
-/// Write to a sibling file and rename it, so that a reader never sees half a
-/// file. The signature goes first: a bundle with a stale signature is refused.
 fn write(path: &Path, bytes: &[u8]) -> Result<()> {
-    let partial = PathBuf::from(format!("{}.partial", path.display()));
-    std::fs::write(&partial, bytes).map_err(|e| io(&partial, &e))?;
-    std::fs::rename(&partial, path).map_err(|e| io(path, &e))
+    paths::replace(path, bytes).map_err(|e| io(path, &e))
 }
 
 fn io(path: &Path, error: &std::io::Error) -> crate::Error {

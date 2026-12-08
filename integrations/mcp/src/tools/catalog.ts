@@ -1,9 +1,9 @@
-import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { dmx, query, record, row, vocabulary } from "../catalog.ts";
 import { docTopics, readApi, readDoc } from "../data.ts";
-import { UNVERIFIED, codeError, fail, ok, oneOf } from "../result.ts";
+import { UNVERIFIED, codeError, guard, ok, oneOf } from "../result.ts";
 
 const READ = { readOnlyHint: true, openWorldHint: false } as const;
 
@@ -46,7 +46,7 @@ function listModels(server: McpServer): void {
       }),
       annotations: READ,
     },
-    (filter) => attempt(() => ok({ models: query(filter).map((sku) => row(sku)) })),
+    (filter) => guard(() => ok({ models: query(filter).map((sku) => row(sku)) })),
   );
 }
 
@@ -68,7 +68,7 @@ function describeModel(server: McpServer): void {
       }),
       annotations: READ,
     },
-    ({ sku }) => attempt(() => ok(record(sku))),
+    ({ sku }) => guard(() => ok(record(sku))),
   );
 }
 
@@ -91,7 +91,7 @@ function getDmxProfile(server: McpServer): void {
       annotations: READ,
     },
     ({ sku, personality: wanted }) =>
-      attempt(() => {
+      guard(() => {
         const personalities = dmx(sku).personalities.filter((p) => wanted === undefined || p.personality === wanted);
         if (wanted !== undefined && personalities.length === 0) {
           throw codeError("personality_not_served", `${sku} serves no \`${wanted}\` personality`);
@@ -154,13 +154,4 @@ function readDocTool(server: McpServer): void {
       return { content: [{ type: "text", text }], structuredContent: { topic, text } };
     },
   );
-}
-
-/** Turns a thrown binding error into a tool failure. */
-function attempt(answer: () => CallToolResult): CallToolResult {
-  try {
-    return answer();
-  } catch (error) {
-    return fail(error);
-  }
 }

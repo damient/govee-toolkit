@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 
-use super::{Installed, Outcome, Source};
+use super::{Installed, Outcome};
 use crate::codec::CATALOG_VERSION;
 
 impl Installed {
@@ -11,20 +11,12 @@ impl Installed {
     /// of the build), `refused` and `held`.
     #[must_use]
     pub fn report(&self) -> Value {
-        let held: Vec<Value> = self
-            .held
-            .iter()
-            .map(|held| json!({ "file": held.file, "requires": held.requires, "kept_own": held.kept_own }))
-            .collect();
         json!({
             "version": self.version(),
-            "source": match self.source {
-                Source::Embedded => "embedded",
-                Source::Bundle(_) => "bundle",
-            },
+            "source": self.source.as_str(),
             "embedded": CATALOG_VERSION,
             "refused": self.refused,
-            "held": held,
+            "held": self.held,
         })
     }
 }

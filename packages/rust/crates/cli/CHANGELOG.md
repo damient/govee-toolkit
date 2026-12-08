@@ -11,6 +11,11 @@ crates.io from `packages/rust/crates/cli`. It versions apart from
   install a signed catalog release, which adds devices with no package
   release. `status` lists the files that need a later `govee`.
 
+### Changed
+
+- `govee scenes` and `govee catalog` start no transport and read no
+  configuration file.
+
 ### Fixed
 
 - `govee` builds with one transport alone. Without `cloud`,
