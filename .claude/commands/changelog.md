@@ -7,8 +7,9 @@ Write the changelog entries for what the current branch changed.
 
 Arguments: $ARGUMENTS. A package name (`rust`, `python`, `node`) narrows the
 work to that file. A version against a package name (`rust 0.9`, `cli 0.4`)
-cuts that version as well; see "Cutting a version". `--pr` also brings the pull
-request title and body in step with the same set of changes.
+cuts that version as well; see "Cutting a version". `catalog` cuts the catalog
+version, and `catalog --tag` publishes it; see "Cutting a catalog". `--pr` also
+brings the pull request title and body in step with the same set of changes.
 
 ## Where an entry goes
 
@@ -68,9 +69,10 @@ of its own, and no link to a specification.
 - In a package file, entries for work whose version is not settled sit under
   their `###` sections at the top, above the newest `##` heading. Cutting the
   version puts the heading in above them.
-- In the root file, entries go under the date heading at the top when it is
-  today's, and under a new one when it is older. Take the date from `date +%F`,
-  never from memory.
+- In the root file, the date heading at the top is unreleased while no
+  `catalog-<date>` tag names it (`git tag --list 'catalog-*'`). Entries go
+  under it. When the tag exists, open a new heading above it with today's
+  date. Take the date from `date +%F`, never from memory.
 - There is no `Unreleased` heading: it names a state rather than a change, and
   `tools/release-notes.sh` needs the number to find the section anyway.
 - Sections, in this order, and only the ones with entries: `Added`, `Changed`,
@@ -251,6 +253,75 @@ under a new one, and a first version breaks nothing: state what the package
 does, and drop the `**Breaking:**` framing and the `Fixed` bullets for code
 that never shipped.
 
+## Cutting a catalog
+
+Only with the `catalog` argument. The catalog version is the first date
+heading of the `## Catalog` section, and a signed `catalog-<date>` tag
+publishes it ([`docs/catalog-updates.md`](../../docs/catalog-updates.md)).
+A cut is three steps on the branch, and the tag after the merge.
+
+### 1. The date
+
+Set the unreleased heading at the top to `date +%F`. A bundle replaces the
+catalog of a package only when its date is later than the date that the
+package embeds. A tie goes to the embedded catalog. The date must therefore be
+later than the date of every package release:
+
+```bash
+for t in $(git tag --list '*-v*' --sort=-creatordate | head -20); do git show "$t:CHANGELOG.md" | awk '/^## Catalog/{c=1} c&&/^### [0-9]/{print $2; exit}'; done | sort | tail -1
+```
+
+If that date is today, the cut waits for the next day. If the tag
+`catalog-<today>` exists, the cut also waits: one date gives one release.
+
+### 2. `requires:`
+
+```bash
+cargo run -p xtask -- requires
+```
+
+The task loads the catalog with each published `govee-toolkit` that reads a
+bundle. It prints each file whose `requires:` is not the lowest value that
+those builds need:
+
+- A file that every published build loads gets no `requires:`. The task
+  removes one that is not necessary.
+- A file that a build refuses gets the next version, so that the build holds
+  it back.
+- A file that includes a held family is refused too, and gets the same value.
+  `cargo test` checks that rule (`tests/requires.rs`).
+
+Apply the values with `--write`, and read the diff. The task fails when the
+last published build refuses a file and the manifest version is already
+tagged. Then no build reads the file: cut a rust version first ("Cutting a
+version"), and run the task again. A `requires:` that names the unreleased
+crate version means that only users of that release get the file. Release
+`rust-v<version>` before the catalog tag, or the file waits for it.
+
+Each `requires:` that the task adds goes in a `Changed` bullet of the
+catalog section: the file, and the build that it needs.
+
+### 3. Check
+
+Run `cargo test --test requires --test catalog_bundle` in `packages/rust`.
+The commit and the merge stay with the person.
+
+### The tag (`catalog --tag`)
+
+Only on `main`, after the merge, with the working tree clean:
+
+```bash
+git switch main && git pull --ff-only
+date=$(awk '/^## Catalog/{c=1} c&&/^### [0-9]/{print $2; exit}' CHANGELOG.md)
+git tag -s "catalog-$date" -m "catalog-$date"
+git push origin "catalog-$date"
+```
+
+Push the tag alone: a push of several tags starts no workflow.
+`catalog-release.yml` waits for CI on the commit, then builds, signs and
+publishes the bundle. Report the run with `gh run list --workflow
+catalog-release.yml --limit 1`.
+
 ## With `--pr`
 
 `gh pr view --json number,title,body` gives the number and what is there now.
@@ -275,4 +346,5 @@ to `0.(x+1)` for `mcp`), a `feat` is the minor one, a `fix` or a `perf` the
 patch. Name the highest one in the range and the commit that forces it.
 
 Do not tag, commit or push, and bump no manifest the arguments did not ask
-for.
+for. `catalog --tag` is the one ask that tags and pushes, and it pushes that
+tag alone.
