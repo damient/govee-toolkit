@@ -225,6 +225,8 @@ cargo run -p xtask -- compat --check  # fails when they have drifted
 cargo run -p xtask -- lan             # the table in docs/lan-supported-devices.md
 cargo run -p xtask -- dupes           # fails on a layout two device files
                                       # declare and no family carries
+cargo run -p xtask -- requires        # the lowest `requires:` of each file,
+                                      # docs/catalog-updates.md
 ```
 
 `xtask api` reads the parameters of the CLI from `crates/cli/args.json` and
