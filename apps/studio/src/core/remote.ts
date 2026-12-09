@@ -36,6 +36,12 @@ export interface Remote {
   keyEnd: string | null;
   status: LinkStatus;
   actions: RemoteAction[];
+  /** The relay accepted this studio ID and key once. */
+  verified: boolean;
+  /** One timed action at a time across all the actions. */
+  single: boolean;
+  /** Minutes from the start of any run to the next start. */
+  pause: number;
 }
 
 export const PAUSE_MAX = 1440;
@@ -90,6 +96,9 @@ function readRemote(body: unknown): Remote {
     keyEnd: text(body, "key_end"),
     status,
     actions: list.map((item) => readAction(item)).filter((item) => item !== null),
+    verified: body["verified"] === true,
+    single: body["single"] !== false,
+    pause: typeof body["pause"] === "number" ? body["pause"] : 0,
   };
 }
 
@@ -100,6 +109,8 @@ export async function remote(): Promise<Remote> {
 /** An absent field keeps its value, and `null` clears it. */
 export interface LinkChange {
   enabled?: boolean;
+  single?: boolean;
+  pause?: number;
   studio_id?: string | null;
   key?: string | null;
 }
@@ -121,10 +132,6 @@ export async function updateAction(id: string, action: NewAction): Promise<Remot
 }
 
 /** A page that holds the old ID runs nothing. */
-export async function renewAction(id: string): Promise<Remote> {
-  return readRemote(await send(`${path(id)}/renew`, "POST", ""));
-}
-
 export async function deleteAction(id: string): Promise<Remote> {
   return readRemote(await send(path(id), "DELETE", ""));
 }

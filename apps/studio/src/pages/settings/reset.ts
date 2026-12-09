@@ -8,6 +8,7 @@ const PARTS: readonly { key: Key; part: keyof ResetChoice }[] = [
   { key: "reset.devices", part: "devices" },
   { key: "reset.presets", part: "presets" },
   { key: "reset.wifi", part: "wifi" },
+  { key: "reset.remote", part: "remote" },
 ];
 
 function checkbox(group: HTMLElement, key: Key): HTMLInputElement {
@@ -36,7 +37,7 @@ function choices(): [HTMLElement, () => ResetChoice] {
     });
   }
   const chosen = (): ResetChoice => {
-    const choice: ResetChoice = { prefs: false, devices: false, presets: false, wifi: false };
+    const choice: ResetChoice = { prefs: false, devices: false, presets: false, wifi: false, remote: false };
     PARTS.forEach(({ part }, i) => {
       choice[part] = inputs[i]?.checked === true;
     });

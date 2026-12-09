@@ -1,20 +1,21 @@
-// The actions of remote access: one row each, with its ID and its limits.
+// The actions of remote access: one card each, with its ID and its limits.
 
-import { t } from "../../core/i18n.ts";
-import { PAUSE_MAX, type Remote, type RemoteAction, deleteAction, renewAction, updateAction } from "../../core/remote.ts";
+import { type Key, t } from "../../core/i18n.ts";
+import { PAUSE_MAX, type Remote, type RemoteAction, deleteAction, updateAction } from "../../core/remote.ts";
 import { type Targets, isTimed, labelOf } from "./targets.ts";
-import { COPY, REFRESH, TRASH } from "../../components/icon/icon.ts";
+import { BULB, BULB_OFF, COPY, MUSIC, SPARKLES, STAGE, STOP, SUN, TRASH, icon } from "../../components/icon/icon.ts";
+import type { Run } from "../../core/remote.ts";
 import { iconButton } from "../../components/button/button.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { help } from "../../components/help/help.ts";
 import { element } from "../../core/dom.ts";
+import { ask } from "../../components/modal/modal.ts";
 
 type Shown = (next: Remote) => void;
 
-function run(task: Promise<Remote>, shown: Shown, done?: () => void): void {
+function run(task: Promise<Remote>, shown: Shown): void {
   task.then(
     (next) => {
-      done?.();
       shown(next);
     },
     (failure: unknown) => {
@@ -23,42 +24,62 @@ function run(task: Promise<Remote>, shown: Shown, done?: () => void): void {
   );
 }
 
-function single(action: RemoteAction, change: (next: Partial<RemoteAction>) => void): HTMLElement {
+/** The switch of one run at a time. `set` gets the new value. Shared by an action and by all the actions. */
+export function singleLimit(on: boolean, hint: Key, set: (on: boolean) => void): HTMLElement {
   const box = element("span", "remote-limit");
   const toggle = element("button", "switch");
   toggle.type = "button";
   toggle.setAttribute("role", "switch");
   toggle.setAttribute("aria-label", t("remote.single"));
-  toggle.setAttribute("aria-checked", String(action.single));
+  toggle.setAttribute("aria-checked", String(on));
   toggle.addEventListener("click", () => {
-    change({ single: !action.single });
+    set(!on);
   });
-  box.append(element("span", "muted", t("remote.single")), help(t("remote.single.help")), toggle);
+  box.append(t("remote.single"), help(t(hint)), toggle);
   return box;
 }
 
-function pause(action: RemoteAction, change: (next: Partial<RemoteAction>) => void): HTMLElement {
+/** The pause in minutes. `set` gets a valid value only. */
+export function pauseLimit(minutes: number, hint: Key, set: (minutes: number) => void): HTMLElement {
   const box = element("label", "remote-limit");
-  const input = element("input", "remote-pause");
+  const input = element("input", "remote-input");
   input.type = "number";
   input.min = "0";
   input.max = String(PAUSE_MAX);
   input.step = "1";
-  input.value = String(action.pause);
+  input.value = String(minutes);
   input.addEventListener("change", () => {
     const value = Number(input.value);
     if (!Number.isInteger(value) || value < 0 || value > PAUSE_MAX) {
-      input.value = String(action.pause);
+      input.value = String(minutes);
       return;
     }
-    change({ pause: value });
+    set(value);
   });
-  box.append(element("span", "muted", t("remote.pause")), help(t("remote.pause.help")), input);
+  box.append(t("remote.pause"), help(t(hint)), input);
   return box;
 }
 
+const ICONS: Record<Run["kind"], string> = {
+  basic_scene: SPARKLES,
+  stage_scene: STAGE,
+  track: MUSIC,
+  stop: STOP,
+  power: BULB,
+  brightness: SUN,
+};
+
+function iconOf(target: Run): string {
+  return target.kind === "power" && !target.on ? BULB_OFF : ICONS[target.kind];
+}
+
+/** Shows the last part of the UUID, and copies all of it. */
 function copyButton(id: string): HTMLButtonElement {
-  const node = iconButton(COPY, t("remote.copy"));
+  const node = element("button", "remote-badge");
+  node.type = "button";
+  node.title = t("remote.copy");
+  node.setAttribute("aria-label", `${t("remote.copy")}: ${id}`);
+  node.append(element("code", "", id.split("-").at(-1) ?? id), icon(COPY));
   node.addEventListener("click", () => {
     navigator.clipboard.writeText(id).then(
       () => toast({ tone: "success", title: t("remote.copied") }),
@@ -68,36 +89,59 @@ function copyButton(id: string): HTMLButtonElement {
   return node;
 }
 
+function confirmDelete(): Promise<boolean> {
+  return ask({
+    icon: TRASH,
+    title: t("remote.delete.title"),
+    body: t("remote.delete.body"),
+    actions: [
+      { label: t("modal.cancel"), value: false },
+      { label: t("remote.delete"), value: true, primary: true },
+    ],
+  });
+}
+
 function actionRow(action: RemoteAction, known: Targets, shown: Shown): HTMLLIElement {
-  const li = element("li", "remote-action");
+  const li = element("li", "remote-panel remote-action");
   const change = (next: Partial<RemoteAction>): void => {
     const { id, ...rest } = { ...action, ...next };
     run(updateAction(id, rest), shown);
   };
   const head = element("div", "remote-head");
-  head.append(element("span", "grow", labelOf(action.run, known)));
-  const renew = iconButton(REFRESH, t("remote.renew"));
-  renew.addEventListener("click", () => {
-    run(renewAction(action.id), shown, () => {
-      toast({ tone: "success", title: t("remote.renew.done") });
-    });
-  });
+  const mark = element("span", "remote-icon");
+  mark.append(icon(iconOf(action.run)));
+  head.append(mark, element("span", "remote-name", labelOf(action.run, known)), copyButton(action.id));
   const remove = iconButton(TRASH, t("remote.delete"));
   remove.addEventListener("click", () => {
-    run(deleteAction(action.id), shown);
+    confirmDelete().then(
+      (yes) => {
+        if (yes) run(deleteAction(action.id), shown);
+      },
+      (failure: unknown) => {
+        faultToast(failure);
+      },
+    );
   });
-  head.append(renew, remove);
-  const id = element("div", "remote-id");
-  id.append(element("code", "", action.id), copyButton(action.id));
+  head.append(remove);
   const limits = element("div", "remote-limits");
-  if (isTimed(action.run, known)) limits.append(single(action, change));
-  limits.append(pause(action, change));
-  li.append(head, id, limits);
+  if (isTimed(action.run, known)) {
+    limits.append(
+      singleLimit(action.single, "remote.single.help", (single) => {
+        change({ single });
+      }),
+    );
+  }
+  limits.append(
+    pauseLimit(action.pause, "remote.pause.help", (pause) => {
+      change({ pause });
+    }),
+  );
+  li.append(head, limits);
   return li;
 }
 
 export function actionList(state: Remote, known: Targets, shown: Shown): HTMLElement {
-  const list = element("ul", "list remote-actions");
+  const list = element("ul", "remote-actions");
   for (const action of state.actions) list.append(actionRow(action, known, shown));
   return list;
 }

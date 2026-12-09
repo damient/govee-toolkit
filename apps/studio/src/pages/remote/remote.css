@@ -1,14 +1,53 @@
 .remote { display: flex; flex-direction: column; gap: 16px; }
-.remote .list + .list { margin-top: 0; }
-.remote-field { flex: 1 1 260px; min-width: 0; font: 500 13px/1.3 var(--mono); }
-.list .remote-save { justify-content: flex-end; }
+.remote-intro { align-self: center; margin-top: 24px; }
+.remote-intro .notice-actions { flex-direction: column; align-items: center; }
+.remote-title { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.remote-title .section-title { margin: 0; }
+.remote-title .button { margin-left: auto; }
+
+.remote-panel { display: flex; flex-direction: column; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.remote-switch { display: flex; align-items: center; gap: 12px; }
+.remote-switch-label { font-weight: 600; }
+.remote-studio { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font: 500 13px/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.remote-fields { display: flex; flex-direction: column; gap: 16px; }
+.remote-fields[hidden] { display: none; }
+.remote-field { display: flex; flex-direction: column; gap: 6px; }
+.remote-label { font-size: 13px; color: var(--muted); }
+.remote-input, .remote-field select {
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background-color: var(--panel-2); color: var(--text); font: 500 15px/1.3 var(--mono);
+}
+.remote-field select { padding-right: 36px; background-position: right 12px center; font-size: 14px; }
+.remote-input[aria-invalid="true"] { border-color: var(--ember); }
+.remote-error { color: var(--ember); font-size: 12px; }
+.remote-input:focus { border-color: var(--accent-ember); outline: none; }
+.remote-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.remote-reset { margin-right: auto; }
 .remote-note { margin: 0; color: var(--muted); }
-.remote-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.remote-add select { flex: 1 1 180px; min-width: 0; }
-.remote-level { width: 80px; }
-.list .remote-action { flex-direction: column; align-items: stretch; }
-.remote-head, .remote-id, .remote-limits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.remote-id code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); color: var(--muted); }
-.remote-limit { display: inline-flex; align-items: center; gap: 8px; }
-.remote-limit .muted { color: var(--muted); }
-.remote-pause { width: 72px; }
+
+.remote-add { display: flex; flex-direction: column; gap: 14px; margin-bottom: 8px; text-align: start; }
+.remote-add .remote-field[hidden] { display: none; }
+
+.remote-global { gap: 12px; padding: 16px 18px; }
+.remote-global-label { font-weight: 600; }
+.remote-actions { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.remote-action { gap: 14px; padding: 16px 18px; }
+.remote-head { display: flex; align-items: center; gap: 10px; }
+.remote-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgb(255 61 0 / 12%); color: var(--ember); }
+.remote-icon svg { width: 18px; height: 18px; }
+.remote-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.remote-badge {
+  display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel-2); color: var(--muted); font: 500 12px/1 var(--mono); cursor: pointer;
+}
+.remote-badge:hover { color: var(--text); border-color: color-mix(in oklab, var(--text) 25%, transparent); }
+.remote-badge:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.remote-badge svg { width: 14px; height: 14px; }
+.remote-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.remote-limit { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 10px; background: var(--panel-2); font-size: 14px; color: var(--muted); }
+.remote-limit .switch, .remote-limit .remote-input { margin-left: auto; }
+.remote-limit .remote-input { width: 84px; min-height: 36px; padding: 6px 10px; font-size: 14px; background-color: var(--panel); }
+
+@media (max-width: 560px) {
+  .remote-limits { grid-template-columns: minmax(0, 1fr); }
+}

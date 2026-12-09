@@ -9,10 +9,17 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
-- Settings > Remote access: the switch of the link to the relay, the studio
-  ID, the key, the state of the link, and the actions that a web page can
-  run. Each action shows its ID to copy, one run at a time, and a pause in
-  minutes.
+- Settings > Remote access. Until the relay accepts the studio ID and the
+  key, the page says what remote access is for, how to ask for early
+  access, and takes the ID and the key. Then it shows the switch of the
+  link on one line, with Edit, Cancel and Reset for the ID and the key, its
+  state, and one card for each action that a web page can run. A modal
+  adds an action. Each card shows the end of the ID to copy, one run at a
+  time, and a pause in minutes.
+- Remote access: "All actions" holds "One action at a time", on by
+  default, and a pause in minutes, on top of the limits of each action.
+- Settings > Reset also resets remote access: the studio ID, the key and
+  the actions.
 
 ### Changed
 

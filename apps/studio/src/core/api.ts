@@ -71,6 +71,8 @@ export interface ResetChoice {
   devices: boolean;
   presets: boolean;
   wifi: boolean;
+  /** The studio ID, the key and the actions of remote access. */
+  remote: boolean;
 }
 
 /** `POST /api/reset`. Only the computer of the server can reset. */
