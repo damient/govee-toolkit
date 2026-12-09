@@ -14,6 +14,8 @@
   send policy
 - [`server.md`](server.md): the Studio server: its routes, its files and
   its errors
+- [`remote.md`](remote.md): remote access: the link to a relay, the actions
+  and the protocol
 - [`dmx-profiles.md`](dmx-profiles.md) — the DMX channel table of every device
   file, generated
 - [`protocol/lan.md`](protocol/lan.md) — LAN protocol: documented part plus

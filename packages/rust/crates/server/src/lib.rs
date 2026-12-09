@@ -29,6 +29,7 @@ mod player;
 mod presets;
 #[cfg(feature = "ble")]
 mod rejoin;
+mod remote;
 mod reset;
 mod restore;
 mod rooms;
@@ -235,7 +236,7 @@ fn routes(
     listen: Option<SocketAddr>,
     engine: impl FnOnce(&Arc<devices::Sdk>) -> Arc<dyn player::Engine>,
     ble: SetupBle,
-) -> io::Result<(Router, Arc<share::Share>)> {
+) -> io::Result<(Router, Arc<share::Share>, Arc<remote::Remote>)> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
     let server_path = storage.as_ref().map(Storage::server);
@@ -254,6 +255,12 @@ fn routes(
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
     let engine = engine(&sdk);
     let share = Arc::new(share::Share::new(listen, Arc::clone(&server)));
+    let events = events::Events::new();
+    let remote = Arc::new(remote::Remote::new(
+        Arc::clone(&server),
+        events.clone(),
+        listen.is_some(),
+    ));
     let backup = Arc::new(backup::Backup {
         storage,
         store: Arc::clone(&store),
@@ -263,8 +270,8 @@ fn routes(
         rooms: Arc::clone(&rooms),
         stages: Arc::clone(&stages),
         presets: Arc::clone(&presets),
+        remote: Arc::clone(&remote),
     });
-    let events = events::Events::new();
     let api = Router::new()
         .route("/devices", get(devices::list).put(entries::put))
         .route("/devices/{id}/identify", post(devices::identify))
@@ -297,16 +304,8 @@ fn routes(
         .merge(wifi_routes(ble, &sdk, &server))
         .merge(catalog::routes(&sdk, &server, listen.is_some()))
         .merge(settings_routes(options, &folder, &server, store))
-        .merge(
-            Router::new()
-                .route("/backup", get(backup::export).post(backup::import))
-                .route(
-                    "/backup/restore",
-                    get(restore::restorable).post(restore::restore),
-                )
-                .route("/reset", post(reset::reset))
-                .with_state(backup),
-        )
+        .merge(remote::routes(Arc::clone(&remote)))
+        .merge(backup::routes(backup))
         .layer(middleware::from_fn_with_state(
             events.clone(),
             events::watch,
@@ -334,7 +333,8 @@ fn routes(
         share::guard,
     ));
     share.set_app(app.clone());
-    Ok((app, share))
+    remote.set_app(app.clone());
+    Ok((app, share, remote))
 }
 
 fn settings_routes(
@@ -381,8 +381,9 @@ fn setup_routes(_: SetupBle, _: &Arc<devices::Sdk>, _: &Arc<server::Store>) -> R
 ///
 /// As for [`router`], or the listener error.
 pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Result<()> {
-    let (app, share) = routes(options, Some(listener.local_addr()?), hardware, None)?;
+    let (app, share, remote) = routes(options, Some(listener.local_addr()?), hardware, None)?;
     share.restore();
+    remote.restart();
     listener.set_nonblocking(true)?;
     let service = app.into_make_service_with_connect_info::<SocketAddr>();
     axum::serve(tokio::net::TcpListener::from_std(listener)?, service).await

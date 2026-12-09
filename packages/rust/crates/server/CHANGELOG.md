@@ -4,6 +4,20 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- Remote access: the server opens a WebSocket link to a relay, and a web
+  page outside the LAN runs an action of Studio through it. An action is a
+  basic scene, a Stage scene, a track, a stop, power or brightness, with one
+  run at a time and a pause in minutes. The server runs only the actions
+  that it lists. `docs/remote.md` gives the protocol.
+- `GET /api/remote`, `PUT /api/remote` and `/api/remote/actions`: the link,
+  its key and the actions. Only a client on this computer reads or changes
+  them. No route answers the key.
+- `GET /api/events` sends `remote` at each change of state of the link.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

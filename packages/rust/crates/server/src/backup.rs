@@ -62,6 +62,7 @@ pub(crate) struct Backup {
     pub(crate) rooms: Arc<rooms::Store>,
     pub(crate) stages: Arc<stages::Store>,
     pub(crate) presets: Arc<presets::Store>,
+    pub(crate) remote: Arc<crate::remote::Remote>,
 }
 
 impl Backup {
@@ -212,9 +213,22 @@ pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) 
     backup.store.set(Some(plan.studio), keep)
 }
 
+pub(crate) fn routes(backup: Arc<Backup>) -> axum::Router {
+    use axum::routing::{get, post};
+    axum::Router::new()
+        .route("/backup", get(export).post(import))
+        .route(
+            "/backup/restore",
+            get(crate::restore::restorable).post(crate::restore::restore),
+        )
+        .route("/reset", post(crate::reset::reset))
+        .with_state(backup)
+}
+
 pub(crate) async fn settle(backup: &Backup, share: bool) {
     // As at start: a network address that is not available leaves sharing off.
     let _ = backup.share.apply(share);
+    backup.remote.restart();
     backup.sdk.reload().await;
 }
 
@@ -274,11 +288,16 @@ mod tests {
             storage: Some(Storage::in_dir(std::env::temp_dir())),
             share: Arc::new(Share::new(None, Arc::clone(&server))),
             store: Arc::new(Store::default()),
-            server,
             sdk: Arc::new(Sdk::default()),
             rooms: Arc::new(rooms::Store::default()),
             stages: Arc::new(stages::Store::default()),
             presets: Arc::new(presets::Store::default()),
+            remote: Arc::new(crate::remote::Remote::new(
+                Arc::clone(&server),
+                crate::events::Events::new(),
+                false,
+            )),
+            server,
         };
         assert_eq!(
             backup.admit(Local(false)).unwrap_err().0,

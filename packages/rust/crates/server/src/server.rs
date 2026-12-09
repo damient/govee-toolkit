@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::store::{Checked, JsonStore};
-use crate::{compat, studio};
+use crate::{compat, remote, studio};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -38,6 +38,8 @@ pub(crate) struct ServerSettings {
     /// The server installs each new catalog release: `catalog.rs`.
     #[serde(skip_serializing_if = "is_on")]
     pub(crate) catalog_updates: bool,
+    #[serde(skip_serializing_if = "remote::Settings::is_empty")]
+    pub(crate) remote: remote::Settings,
 }
 
 impl Default for ServerSettings {
@@ -47,6 +49,7 @@ impl Default for ServerSettings {
             work_folder: None,
             wifi: None,
             catalog_updates: true,
+            remote: remote::Settings::default(),
         }
     }
 }
@@ -82,17 +85,19 @@ impl Server {
             }
         })?;
         compat::SERVER.clone_into(&mut server.version);
+        remote::check(&server.settings.remote)?;
         Ok(server)
     }
 }
 
 impl Checked for Server {
     fn checked(self) -> Result<Self, String> {
+        remote::check(&self.settings.remote)?;
         Ok(self)
     }
 
     fn private(&self) -> bool {
-        self.settings.wifi.is_some()
+        self.settings.wifi.is_some() || self.settings.remote.key.is_some()
     }
 
     fn parse(text: &str) -> Result<Self, String> {
