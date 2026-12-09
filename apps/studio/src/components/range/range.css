@@ -1,5 +1,5 @@
-/* The knob has the size of the native slider of macOS. */
-:root { --range-track: 8px; }
+/* The knob has the size of the native slider of macOS. The track takes the height of the knob. */
+:root { --range-track: 16px; }
 .range {
   --knob-w: 24px;
   --knob-h: 16px;

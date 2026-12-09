@@ -14,6 +14,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   run. Each action shows its ID to copy, one run at a time, and a pause in
   minutes.
 
+### Changed
+
+- The track of every slider has the height of its knob.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added
