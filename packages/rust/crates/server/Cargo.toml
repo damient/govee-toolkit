@@ -36,7 +36,7 @@ axum = { version = "0.8", default-features = false, features = [
   "ws",
 ] }
 clap = { version = "4", features = ["derive"] }
-dirs = "6"
+dirs = "7"
 futures-util = { version = "0.3", default-features = false }
 # `catalog-update` is what the server installs catalog releases with.
 govee-toolkit = { path = "../..", version = "1.21", default-features = false, features = [
