@@ -33,6 +33,9 @@ part of `server.json`:
 | `key` | `sk_` and 32 to 128 lowercase letters or digits. Secret. |
 | `relay` | Optional. A `wss://` address, or `ws://` on a loopback host for a test. |
 | `actions` | The actions, 64 at most. |
+| `single` | Default `true`. While a show plays, no other action starts: see the limits below. |
+| `pause` | Default 0, 0 to 1440. The minutes from the start of any run to the next start of any action. |
+| `verified` | The server sets it when the relay welcomes the link, and clears it on a refusal or a change of the studio ID or the key. Studio shows the actions only when it is set. |
 
 No route answers the key. A backup holds it. With a key saved, the server
 writes `server.json` with the permissions `0600`. Only a client on the
@@ -53,7 +56,7 @@ An action has an `id`, a `run`, `single` and `pause`:
 ```
 
 The server gives the `id`, a random UUID (version 4). A web page sends it to
-run the action. A new ID cuts off a page that holds the old one.
+run the action. Delete the action to cut off a page that holds its ID.
 
 | `run.kind` | Fields | What it does |
 | ---------- | ------ | ------------ |
@@ -74,6 +77,19 @@ The limits of an action:
   basic scene with a track.
 - `pause` (default 0): the minutes from the start of a run to the next
   start, 0 to 1440.
+
+The `single` setting of remote access (default `true`) adds a limit for all
+the actions. The server refuses an action while one of these is true:
+
+- A timed action starts.
+- The player plays or pauses a show, whatever started it.
+
+The reason is `busy` in both cases, for every kind of action, `stop`
+included. Two actions that are not timed do not hold each other.
+
+The `pause` setting of remote access (default 0) applies to every action,
+timed or not. It counts from the start of the last run of any action. A
+request before the end gets `cooldown` with the longer of the two waits.
 
 The server keeps the limits in memory. A restart clears them.
 
@@ -123,13 +139,13 @@ from the network gets 403.
 
 | Route | What it does |
 | ----- | ------------ |
-| `GET /api/remote` | `{ "enabled", "studio_id", "key_saved", "key_end", "relay", "status", "actions" }`. `key_end` is the last 4 characters of the key. `status` is `{ "state" }`, with `error` for `offline` and `rejected`. |
-| `PUT /api/remote` | `{ "enabled", "studio_id", "key", "relay" }`, each optional. An absent key keeps the value, `null` clears it. Opens the link again, and answers as `GET`. A value of another shape gets 400. |
+| `GET /api/remote` | `{ "enabled", "single", "pause", "studio_id", "key_saved", "key_end", "relay", "verified", "status", "actions" }`. `key_end` is the last 4 characters of the key. `status` is `{ "state" }`, with `error` for `offline` and `rejected`. |
+| `PUT /api/remote` | `{ "enabled", "single", "pause", "studio_id", "key", "relay" }`, each optional. An absent key keeps the value, `null` clears it. Opens the link again, and answers as `GET`. A value of another shape gets 400. |
 | `POST /api/remote/actions` | `{ "run", "single", "pause" }`. The server gives the `id`. Answers as `GET`. |
 | `PUT /api/remote/actions/{id}` | Replaces the action and keeps its `id`. |
-| `POST /api/remote/actions/{id}/renew` | Gives the action a new `id`. |
 | `DELETE /api/remote/actions/{id}` | Deletes the action. |
 
 `status.state` is `off`, `connecting`, `online`, `offline`, `refused`,
 `replaced` or `rejected`. `GET /api/events` sends `remote` with `status` at
-each change, and `changed` with `what: "remote"` after a write.
+each change, and `changed` with `what: "remote"` after a write and after a
+change of `verified`.

@@ -13,7 +13,7 @@ use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 
 use super::action::{self, Action, Kind, Settings};
 use super::api::Api;
-use super::guard::{Guard, Refusal};
+use super::guard::{Guard, Limits, Load, Refusal};
 use super::run::{changes, run, segment};
 use super::{Remote, Status};
 use crate::events::Events;
@@ -82,20 +82,108 @@ fn the_identifier_the_key_and_the_relay_have_a_shape() {
     assert!(!action::is_relay("https://lv.gvetk.com"));
 }
 
+/// The limits of the action alone: the setting of all the actions is off.
+fn load(timed: bool, playing: bool) -> Load {
+    Load {
+        timed,
+        playing,
+        ..Load::default()
+    }
+}
+
+#[test]
+fn one_timed_action_at_a_time_across_all_the_actions() {
+    let guard = Guard::default();
+    let free = |track: &str| Action {
+        single: false,
+        ..action(
+            Kind::Track {
+                track: track.to_owned(),
+                repeat: false,
+            },
+            0,
+        )
+    };
+    let (rain, wind) = (free("rain"), free("wind"));
+    let all = Load {
+        timed: true,
+        all: Limits {
+            single: true,
+            pause: 0,
+        },
+        ..Load::default()
+    };
+    let now = Instant::now();
+    let held = guard.admit(&rain, all, now).unwrap();
+    assert_eq!(guard.admit(&wind, all, now).unwrap_err(), Refusal::Busy);
+    drop(held);
+    let show = Load { busy: true, ..all };
+    assert_eq!(guard.admit(&wind, show, now).unwrap_err(), Refusal::Busy);
+    let wind_run = guard.admit(&wind, all, now).unwrap();
+    let instant = Action {
+        id: "2f3a0b3f-0000-4000-8000-000000000003".to_owned(),
+        ..action(Kind::Power { on: true }, 0)
+    };
+    let lights = Load {
+        timed: false,
+        ..all
+    };
+    assert_eq!(
+        guard.admit(&instant, lights, now).unwrap_err(),
+        Refusal::Busy,
+        "a timed action holds the instant ones too"
+    );
+    drop(wind_run);
+    let _on = guard.admit(&instant, lights, now).unwrap();
+    assert!(
+        guard.admit(&instant, lights, now).is_ok(),
+        "an instant action holds nothing"
+    );
+}
+
+#[test]
+fn the_pause_of_all_the_actions_counts_from_any_start() {
+    let guard = Guard::default();
+    let one = action(Kind::Stop, 0);
+    let two = Action {
+        id: "2f3a0b3f-0000-4000-8000-000000000002".to_owned(),
+        ..action(Kind::Power { on: true }, 0)
+    };
+    let all = Load {
+        all: Limits {
+            single: false,
+            pause: 1,
+        },
+        ..Load::default()
+    };
+    let now = Instant::now();
+    drop(guard.admit(&one, all, now).unwrap());
+    let later = now + Duration::from_secs(20);
+    assert_eq!(
+        guard.admit(&two, all, later).unwrap_err(),
+        Refusal::Pause(40)
+    );
+    assert!(
+        guard
+            .admit(&two, all, now + Duration::from_secs(60))
+            .is_ok()
+    );
+}
+
 #[test]
 fn a_pause_counts_from_the_start_of_the_last_run() {
     let guard = Guard::default();
     let paused = action(Kind::Stop, 2);
     let now = Instant::now();
-    drop(guard.admit(&paused, false, false, now).unwrap());
+    drop(guard.admit(&paused, load(false, false), now).unwrap());
     let later = now + Duration::from_secs(30);
     assert_eq!(
-        guard.admit(&paused, false, false, later).unwrap_err(),
+        guard.admit(&paused, load(false, false), later).unwrap_err(),
         Refusal::Pause(90)
     );
     assert!(
         guard
-            .admit(&paused, false, false, now + Duration::from_secs(120))
+            .admit(&paused, load(false, false), now + Duration::from_secs(120))
             .is_ok()
     );
 }
@@ -111,25 +199,25 @@ fn one_run_at_a_time_holds_a_timed_action_only() {
         0,
     );
     let now = Instant::now();
-    let ticket = guard.admit(&timed, true, false, now).unwrap();
+    let ticket = guard.admit(&timed, load(true, false), now).unwrap();
     assert_eq!(
-        guard.admit(&timed, true, false, now).unwrap_err(),
+        guard.admit(&timed, load(true, false), now).unwrap_err(),
         Refusal::Busy
     );
     drop(ticket);
     assert_eq!(
-        guard.admit(&timed, true, true, now).unwrap_err(),
+        guard.admit(&timed, load(true, true), now).unwrap_err(),
         Refusal::Busy
     );
-    assert!(guard.admit(&timed, true, false, now).is_ok());
+    assert!(guard.admit(&timed, load(true, false), now).is_ok());
     let free = Action {
         single: false,
         ..timed.clone()
     };
-    let _held = guard.admit(&free, true, true, now).unwrap();
+    let _held = guard.admit(&free, load(true, true), now).unwrap();
     let instant = action(Kind::Power { on: true }, 0);
-    let _one = guard.admit(&instant, false, false, now).unwrap();
-    assert!(guard.admit(&instant, false, false, now).is_ok());
+    let _one = guard.admit(&instant, load(false, false), now).unwrap();
+    assert!(guard.admit(&instant, load(false, false), now).is_ok());
 }
 
 #[test]
@@ -153,7 +241,7 @@ fn a_light_of_a_basic_scene_gets_the_change_of_studio() {
 
 async fn ran(api: &Api, guard: &Guard, found: Option<Action>) -> (Vec<Value>, Value) {
     let (out, mut events) = mpsc::unbounded_channel();
-    let end = run(api, guard, found, &out).await;
+    let end = run(api, guard, found, Limits::default(), &out).await;
     drop(out);
     let mut seen = Vec::new();
     while let Some(event) = events.recv().await {
@@ -232,6 +320,7 @@ fn linked(url: String) -> Arc<Remote> {
                 key: Some(format!("sk_{}", "a1".repeat(32))),
                 relay: Some(url),
                 actions: vec![action(Kind::Stop, 0)],
+                ..Settings::default()
             };
         })
         .unwrap();
@@ -269,6 +358,16 @@ async fn the_link_says_hello_and_runs_what_the_relay_sends() {
         json!({ "type": "end", "id": "r1", "data": { "state": "done", "ok": true } })
     );
     wait_for(&remote, &Status::Online).await;
+    for _ in 0..200 {
+        if remote.settings().verified {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(
+        remote.settings().verified,
+        "a welcome marks the access as verified"
+    );
 }
 
 #[tokio::test]

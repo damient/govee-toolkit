@@ -28,6 +28,9 @@ pub(crate) struct Reset {
     presets: bool,
     #[serde(default)]
     wifi: bool,
+    /// The studio ID, the key and the actions of remote access.
+    #[serde(default)]
+    remote: bool,
 }
 
 /// Only a client on this machine can reset.
@@ -40,7 +43,7 @@ pub(crate) async fn reset(
         Ok(storage) => storage,
         Err((status, error)) => return refuse(status, error),
     };
-    if !body.prefs && !body.devices && !body.presets && !body.wifi {
+    if !body.prefs && !body.devices && !body.presets && !body.wifi && !body.remote {
         return refuse(StatusCode::BAD_REQUEST, "choose what to reset");
     }
     let path = storage.config.clone();
@@ -54,6 +57,7 @@ pub(crate) async fn reset(
         devices,
         presets,
         wifi,
+        remote,
     } = body;
     let written = storage::blocking(move || {
         if devices {
@@ -70,6 +74,9 @@ pub(crate) async fn reset(
         if wifi {
             server.update(|server| server.settings.wifi = None)?;
         }
+        if remote {
+            server.update(|server| server.settings.remote = crate::remote::Settings::default())?;
+        }
         Ok(())
     })
     .await;
@@ -79,11 +86,15 @@ pub(crate) async fn reset(
     if devices {
         backup.sdk.reload().await;
     }
+    if remote {
+        backup.remote.restart();
+    }
     let answer = Json(json!({
         "prefs": prefs,
         "devices": devices,
         "presets": presets,
         "wifi": wifi,
+        "remote": remote,
     }));
     let changed = [
         (devices, "devices"),
@@ -91,6 +102,7 @@ pub(crate) async fn reset(
         (devices, "stages"),
         (presets, "presets"),
         (wifi, "wifi"),
+        (remote, "remote"),
     ];
     let changed = changed
         .into_iter()

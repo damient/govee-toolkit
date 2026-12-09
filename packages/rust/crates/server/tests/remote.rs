@@ -23,6 +23,13 @@ async fn the_key_stays_on_the_server() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(answer["status"], json!({ "state": "off" }));
     assert_eq!(answer["relay"], "wss://lv.gvetk.com/v1/studio");
+    assert_eq!(answer["single"], true, "one action at a time by default");
+    let (_, answer) = call(&app, "PUT", "/api/remote", r#"{ "single": false }"#).await;
+    assert_eq!(answer["single"], false);
+    let (_, answer) = call(&app, "PUT", "/api/remote", r#"{ "pause": 5 }"#).await;
+    assert_eq!(answer["pause"], 5);
+    let (status, _) = call(&app, "PUT", "/api/remote", r#"{ "pause": 1441 }"#).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
     let body = json!({ "enabled": true, "studio_id": ID, "key": key() }).to_string();
     let (status, answer) = call(&app, "PUT", "/api/remote", &body).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
@@ -63,16 +70,30 @@ async fn the_server_gives_each_action_its_id() {
     assert_eq!(action["single"], true);
     let id = action["id"].as_str().unwrap().to_owned();
     assert_eq!(id.len(), 36);
-    let path = format!("/api/remote/actions/{id}/renew");
-    let (_, answer) = call(&app, "POST", &path, "").await;
-    let renewed = answer["actions"][0]["id"].as_str().unwrap().to_owned();
-    assert_ne!(renewed, id);
-    let (status, _) = call(&app, "DELETE", &format!("/api/remote/actions/{id}"), "").await;
+    let (status, _) = call(&app, "DELETE", "/api/remote/actions/nowhere", "").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     let wrong = json!({ "run": { "kind": "brightness", "level": 0 } }).to_string();
-    let path = format!("/api/remote/actions/{renewed}");
+    let path = format!("/api/remote/actions/{id}");
     let (status, _) = call(&app, "PUT", &path, &wrong).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     let (_, answer) = call(&app, "DELETE", &path, "").await;
     assert_eq!(answer["actions"], json!([]));
+}
+
+#[tokio::test]
+async fn a_reset_clears_remote_access() {
+    let dir = support::folder("remote-reset");
+    let app = app(&dir);
+    let body = json!({ "studio_id": ID, "key": key() }).to_string();
+    call(&app, "PUT", "/api/remote", &body).await;
+    let action = json!({ "run": { "kind": "stop" } }).to_string();
+    call(&app, "POST", "/api/remote/actions", &action).await;
+    let (status, answer) = call(&app, "POST", "/api/reset", r#"{ "remote": true }"#).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let (_, answer) = call(&app, "GET", "/api/remote", "").await;
+    assert_eq!(answer["studio_id"], json!(null));
+    assert_eq!(answer["key_saved"], false);
+    assert_eq!(answer["actions"], json!([]));
+    let file = std::fs::read_to_string(dir.join("server.json")).unwrap();
+    assert!(!file.contains(&key()));
 }

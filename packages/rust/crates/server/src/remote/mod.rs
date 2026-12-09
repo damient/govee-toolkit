@@ -104,6 +104,26 @@ impl Remote {
         drop(current);
         self.events
             .publish("remote", json!({ "status": status }), None);
+        match status {
+            Status::Online => self.verify(true),
+            Status::Refused => self.verify(false),
+            _ => {}
+        }
+    }
+
+    /// Keeps in `server.json` whether the relay accepts the studio ID and the
+    /// key.
+    fn verify(&self, verified: bool) {
+        if self.settings().verified == verified {
+            return;
+        }
+        let (store, events) = (Arc::clone(&self.store), self.events.clone());
+        tokio::task::spawn_blocking(move || {
+            let changed = store.changed(|server| server.settings.remote.verified = verified);
+            if matches!(changed, Ok(Some(_))) {
+                events.publish("changed", json!({ "what": "remote" }), None);
+            }
+        });
     }
 
     /// An action that went away loses its limits.

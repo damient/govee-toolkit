@@ -34,6 +34,9 @@ fn answer(remote: &Remote) -> Response {
         "key_saved": key.is_some(),
         "key_end": key,
         "relay": settings.relay(),
+        "verified": settings.verified,
+        "single": settings.single,
+        "pause": settings.pause,
         "status": remote.status(),
         "actions": settings.actions,
     }))
@@ -94,6 +97,10 @@ fn present<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Option<String>>, D:
 struct Link {
     #[serde(default)]
     enabled: Option<bool>,
+    #[serde(default)]
+    single: Option<bool>,
+    #[serde(default)]
+    pause: Option<u32>,
     #[serde(default, deserialize_with = "present")]
     studio_id: Option<Option<String>>,
     #[serde(default, deserialize_with = "present")]
@@ -119,11 +126,21 @@ async fn link(
         if let Some(enabled) = body.enabled {
             settings.enabled = enabled;
         }
+        if let Some(single) = body.single {
+            settings.single = single;
+        }
+        if let Some(pause) = body.pause {
+            settings.pause = pause;
+        }
+        let before = (settings.studio_id.clone(), settings.key.clone());
         if let Some(id) = body.studio_id {
             settings.studio_id = trim(id);
         }
         if let Some(key) = body.key {
             settings.key = trim(key);
+        }
+        if (settings.studio_id.clone(), settings.key.clone()) != before {
+            settings.verified = false;
         }
         if let Some(relay) = body.relay {
             settings.relay = trim(relay);
@@ -183,22 +200,6 @@ async fn replace(
     .await
 }
 
-/// A new id: a page that holds the old one runs nothing.
-async fn renew(
-    State(remote): State<Arc<Remote>>,
-    Extension(local): Extension<Local>,
-    Path(id): Path<String>,
-) -> Response {
-    if let Some(refused) = forbidden(local) {
-        return refused;
-    }
-    write(remote, false, move |settings| {
-        slot(settings, &id)?.id = new_id();
-        Ok(())
-    })
-    .await
-}
-
 async fn remove(
     State(remote): State<Arc<Remote>>,
     Extension(local): Extension<Local>,
@@ -220,6 +221,5 @@ pub(crate) fn routes(remote: Arc<Remote>) -> Router {
         .route("/remote", get(read).put(link))
         .route("/remote/actions", post(add))
         .route("/remote/actions/{id}", put(replace).delete(remove))
-        .route("/remote/actions/{id}/renew", post(renew))
         .with_state(remote)
 }

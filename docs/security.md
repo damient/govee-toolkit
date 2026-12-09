@@ -122,7 +122,7 @@ to a relay, and a web page outside the LAN can run the actions that Studio
 lists. [`remote.md`](remote.md) gives the protocol.
 
 - **The ID of an action is a bearer secret.** Anyone who holds it can run the
-  action. Give the action a new ID to cut off a page that holds the old one.
+  action. Delete the action to cut off a page that holds its ID.
 - **The server runs only the actions that it lists.** The relay passes a
   request and decides nothing.
 - **The answer carries no name, address or error text of a light.**

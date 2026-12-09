@@ -11,10 +11,18 @@ const ACTIONS: usize = 64;
 /// One day, in minutes.
 const PAUSE_MAX: u32 = 1440;
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Settings {
     pub(crate) enabled: bool,
+    /// One timed action at a time across all the actions, on top of the
+    /// `single` of each action.
+    #[serde(skip_serializing_if = "is_true")]
+    pub(crate) single: bool,
+    /// The minutes from the start of a run of any action to the next start
+    /// of any action, on top of the `pause` of each action.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub(crate) pause: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) studio_id: Option<String>,
     /// No route answers it, and a backup holds it.
@@ -25,6 +33,49 @@ pub(crate) struct Settings {
     pub(crate) relay: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) actions: Vec<Action>,
+    /// The relay welcomed this studio ID and key once. A change of either,
+    /// or a refusal of the relay, clears it.
+    #[serde(skip_serializing_if = "is_false")]
+    pub(crate) verified: bool,
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the signature of `skip_serializing_if`"
+)]
+const fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the signature of `skip_serializing_if`"
+)]
+const fn is_true(value: &bool) -> bool {
+    *value
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the signature of `skip_serializing_if`"
+)]
+const fn is_zero(value: &u32) -> bool {
+    *value == 0
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            single: true,
+            pause: 0,
+            studio_id: None,
+            key: None,
+            relay: None,
+            actions: Vec::new(),
+            verified: false,
+        }
+    }
 }
 
 impl Settings {
@@ -185,6 +236,9 @@ pub(crate) fn check(settings: &Settings) -> Result<(), String> {
         .is_some_and(|relay| !is_relay(relay))
     {
         return Err("the relay is a `wss://` address".to_owned());
+    }
+    if settings.pause > PAUSE_MAX {
+        return Err(format!("`pause` takes 0 to {PAUSE_MAX} minutes"));
     }
     check_list(&settings.actions)
 }

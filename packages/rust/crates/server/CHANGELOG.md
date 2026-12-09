@@ -17,6 +17,15 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   its key and the actions. Only a client on this computer reads or changes
   them. No route answers the key.
 - `GET /api/events` sends `remote` at each change of state of the link.
+- `verified` in `GET /api/remote`: the relay accepted the studio ID and the
+  key once. A refusal or a change of either clears it.
+- `single` in `GET /api/remote` and `PUT /api/remote`, on by default: while
+  a timed action starts or the player plays a show, the server refuses
+  every action, `stop` included.
+- `pause` in `GET /api/remote` and `PUT /api/remote`: the minutes from the
+  start of any action to the next start of any action, 0 by default.
+- `POST /api/reset` takes `remote`: it clears the studio ID, the key and
+  the actions, and closes the link.
 
 ### Changed
 

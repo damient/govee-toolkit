@@ -12,7 +12,7 @@ use tokio::task::JoinSet;
 
 use super::action::{Action, Kind};
 use super::api::{Api, Refused};
-use super::guard::{Guard, Refusal};
+use super::guard::{Guard, Limits, Load, Refusal};
 
 /// The `data` of the events before the end.
 pub(crate) type Progress = mpsc::UnboundedSender<Value>;
@@ -52,17 +52,29 @@ fn playing(run: &Kind, player: &Value, scene: Option<&Value>, active: Option<&st
         }
 }
 
-/// Answers the `data` of the end.
-pub(crate) async fn run(api: &Api, guard: &Guard, action: Option<Action>, out: &Progress) -> Value {
+/// Answers the `data` of the end. `all` holds the limits of all the actions.
+pub(crate) async fn run(
+    api: &Api,
+    guard: &Guard,
+    action: Option<Action>,
+    all: Limits,
+    out: &Progress,
+) -> Value {
     let Some(action) = action else {
         return Refusal::Unknown.data();
     };
-    match start(api, guard, &action, out).await {
+    match start(api, guard, &action, all, out).await {
         Ok(end) | Err(end) => end,
     }
 }
 
-async fn start(api: &Api, guard: &Guard, action: &Action, out: &Progress) -> Result<Value, Value> {
+async fn start(
+    api: &Api,
+    guard: &Guard,
+    action: &Action,
+    all: Limits,
+    out: &Progress,
+) -> Result<Value, Value> {
     let player = api.get("/player").await.map_err(|e| failed(&e))?;
     let (scene, active) = match &action.run {
         Kind::BasicScene { scene } => {
@@ -85,9 +97,15 @@ async fn start(api: &Api, guard: &Guard, action: &Action, out: &Progress) -> Res
         Kind::StageScene { .. } | Kind::Track { .. } => true,
         Kind::Stop | Kind::Power { .. } | Kind::Brightness { .. } => false,
     };
-    let now = playing(&action.run, &player, scene.as_ref(), active.as_deref());
+    let load = Load {
+        timed,
+        playing: playing(&action.run, &player, scene.as_ref(), active.as_deref()),
+        // With the setting of all the actions, any show of the player counts.
+        busy: all.single && running(&player),
+        all,
+    };
     let _ticket = guard
-        .admit(action, timed, now, Instant::now())
+        .admit(action, load, Instant::now())
         .map_err(|refusal| refusal.data())?;
     out.send(json!({ "state": "started" })).ok();
     let done = json!({ "state": "done", "ok": true });

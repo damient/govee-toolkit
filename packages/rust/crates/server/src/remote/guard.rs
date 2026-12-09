@@ -16,6 +16,41 @@ pub(crate) struct Guard(Arc<Mutex<Inner>>);
 struct Inner {
     started: HashMap<String, Instant>,
     running: HashSet<String>,
+    /// The runs of timed actions in progress.
+    timed: HashSet<String>,
+    /// The start of the last run of any action.
+    last: Option<Instant>,
+}
+
+/// The limits of all the actions, from the settings of remote access.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Limits {
+    /// While a timed action plays, no other action starts.
+    pub(crate) single: bool,
+    /// Minutes from the start of any run to the next start.
+    pub(crate) pause: u32,
+}
+
+/// Seconds until `minutes` after `started`, or `None` when they passed.
+fn left(started: Instant, minutes: u32, now: Instant) -> Option<u64> {
+    let ready = started + Duration::from_secs(u64::from(minutes) * 60);
+    let left = ready
+        .checked_duration_since(now)
+        .filter(|left| !left.is_zero())?;
+    Some(left.as_secs() + u64::from(left.subsec_nanos() > 0))
+}
+
+/// What the server knows when a run asks to start.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Load {
+    /// `false` for an action that ends when the lights answer: the limits of
+    /// one run at a time do not apply to it.
+    pub(crate) timed: bool,
+    /// The player plays what the action started.
+    pub(crate) playing: bool,
+    /// The player plays a show, whatever started it.
+    pub(crate) busy: bool,
+    pub(crate) all: Limits,
 }
 
 /// Why the server does not start a run. The web page shows the reason.
@@ -48,7 +83,9 @@ pub(crate) struct Ticket {
 
 impl Drop for Ticket {
     fn drop(&mut self) {
-        lock(&self.inner).running.remove(&self.id);
+        let mut inner = lock(&self.inner);
+        inner.running.remove(&self.id);
+        inner.timed.remove(&self.id);
     }
 }
 
@@ -57,32 +94,36 @@ fn lock(inner: &Mutex<Inner>) -> MutexGuard<'_, Inner> {
 }
 
 impl Guard {
-    /// `playing` is `true` when the player plays what the action started.
-    /// `timed` is `false` for an action that ends when the lights answer:
-    /// `single` does not apply to it.
     pub(crate) fn admit(
         &self,
         action: &Action,
-        timed: bool,
-        playing: bool,
+        load: Load,
         now: Instant,
     ) -> Result<Ticket, Refusal> {
         let mut inner = lock(&self.0);
-        let pause = Duration::from_secs(u64::from(action.pause) * 60);
-        if let Some(started) = inner.started.get(&action.id) {
-            let ready = *started + pause;
-            if ready > now {
-                let left = ready - now;
-                let seconds = left.as_secs() + u64::from(left.subsec_nanos() > 0);
-                return Err(Refusal::Pause(seconds));
-            }
+        let own = inner
+            .started
+            .get(&action.id)
+            .and_then(|started| left(*started, action.pause, now));
+        let all = inner
+            .last
+            .and_then(|started| left(started, load.all.pause, now));
+        if let Some(seconds) = own.max(all) {
+            return Err(Refusal::Pause(seconds));
         }
         let running = inner.running.contains(&action.id);
-        if action.single && timed && (running || playing) {
+        if load.timed && action.single && (running || load.playing) {
+            return Err(Refusal::Busy);
+        }
+        if load.all.single && (!inner.timed.is_empty() || load.busy) {
             return Err(Refusal::Busy);
         }
         inner.started.insert(action.id.clone(), now);
+        inner.last = Some(now);
         inner.running.insert(action.id.clone());
+        if load.timed {
+            inner.timed.insert(action.id.clone());
+        }
         Ok(Ticket {
             inner: Arc::clone(&self.0),
             id: action.id.clone(),

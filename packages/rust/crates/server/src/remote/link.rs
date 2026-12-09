@@ -21,6 +21,7 @@ use tokio_tungstenite::tungstenite::protocol::CloseFrame;
 use tokio_tungstenite::{WebSocketStream, client_async};
 
 use super::api::Api;
+use super::guard::Limits;
 use super::run::run;
 use super::{Remote, Settings, Status};
 
@@ -216,7 +217,12 @@ fn dispatch(remote: &Arc<Remote>, api: &Api, text: &str, out: &mpsc::UnboundedSe
     if kind != "run" {
         return;
     }
-    let found = remote.settings().action(&action).cloned();
+    let settings = remote.settings();
+    let found = settings.action(&action).cloned();
+    let all = Limits {
+        single: settings.single,
+        pause: settings.pause,
+    };
     let (api, guard, out) = (api.clone(), remote.guard.clone(), out.clone());
     tokio::spawn(async move {
         let (progress, mut events) = mpsc::unbounded_channel::<Value>();
@@ -224,7 +230,7 @@ fn dispatch(remote: &Arc<Remote>, api: &Api, text: &str, out: &mpsc::UnboundedSe
             out.send(json!({ "type": kind, "id": id, "data": data }).to_string())
                 .ok();
         };
-        let ending = run(&api, &guard, found, &progress);
+        let ending = run(&api, &guard, found, all, &progress);
         tokio::pin!(ending);
         let end = loop {
             tokio::select! {
