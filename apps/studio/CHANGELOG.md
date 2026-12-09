@@ -30,6 +30,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - A phone or another computer that opens Studio from `govee-server` goes
   straight to Home. The welcome shows only on the computer that runs the
   server, as with the desktop app.
+- The color of a slider stops at the center of its knob at every value.
 
 ## [0.5.0] — 2026-12-08
 
