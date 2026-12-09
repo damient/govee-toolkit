@@ -211,7 +211,10 @@ impl Speaker {
     /// The player position less the delay. Paused, the tail plays out.
     pub(crate) fn position(&self) -> f64 {
         let at = self.player.get_pos().as_secs_f64();
-        if self.player.is_paused() {
+        // An empty player wrote its last sample and holds the position of the
+        // end: less the delay, the clock would stop short of the end and the
+        // playback would never end.
+        if self.player.is_paused() || self.player.empty() {
             return at;
         }
         #[allow(clippy::cast_precision_loss)]

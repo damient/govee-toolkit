@@ -34,6 +34,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   The colors stay still: the firmware plays the animation. A scene with no
   palette, or a model with no cached scene library, stays grey.
 
+### Fixed
+
+- A scene with music ends at the end of its track. The clock of the audio
+  output stopped short of the end by the delay of the output, so the player
+  stayed in `playing`.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added
