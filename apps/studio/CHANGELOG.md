@@ -5,6 +5,15 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- Settings > Remote access: the switch of the link to the relay, the studio
+  ID, the key, the state of the link, and the actions that a web page can
+  run. Each action shows its ID to copy, one run at a time, and a pause in
+  minutes.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

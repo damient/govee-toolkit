@@ -1,6 +1,7 @@
 import { type Status, isStrings, readStatus } from "./control.ts";
 import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
+import { type LinkStatus, readStatus as readLink } from "./remote.ts";
 
 /** What `POST /api/apply` changed on the lights in `ids`. A key that is missing did not change. */
 export interface Applied {
@@ -22,7 +23,7 @@ export interface Applied {
 
 export interface Changed {
   kind: "changed";
-  what: "devices" | "rooms" | "presets" | "basic-scenes" | "live" | "stages" | "library" | "all";
+  what: "devices" | "rooms" | "presets" | "basic-scenes" | "live" | "stages" | "library" | "remote" | "all";
 }
 
 export interface Read {
@@ -37,9 +38,15 @@ export interface PlayerEvent {
   state: Player;
 }
 
-export type ServerEvent = Applied | Changed | Read | PlayerEvent;
+/** A change of state of the link to the relay of remote access. */
+export interface RemoteEvent {
+  kind: "remote";
+  status: LinkStatus;
+}
 
-const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "live", "stages", "library", "all"] satisfies Changed["what"][];
+export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent;
+
+const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "live", "stages", "library", "remote", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
 
 function applied(body: object): Applied | null {
@@ -87,6 +94,10 @@ function parse(data: string): ServerEvent | null {
   if (field("kind") === "player") {
     const state = readPlayer(body);
     return state === null ? null : { kind: "player", state };
+  }
+  if (field("kind") === "remote") {
+    const status = readLink(field("status"));
+    return status === null ? null : { kind: "remote", status };
   }
   const what = field("what");
   return field("kind") === "changed" && isArea(what) ? { kind: "changed", what } : null;

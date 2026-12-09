@@ -1,0 +1,14 @@
+.remote { display: flex; flex-direction: column; gap: 16px; }
+.remote .list + .list { margin-top: 0; }
+.remote-field { flex: 1 1 260px; min-width: 0; font: 500 13px/1.3 var(--mono); }
+.list .remote-save { justify-content: flex-end; }
+.remote-note { margin: 0; color: var(--muted); }
+.remote-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.remote-add select { flex: 1 1 180px; min-width: 0; }
+.remote-level { width: 80px; }
+.list .remote-action { flex-direction: column; align-items: stretch; }
+.remote-head, .remote-id, .remote-limits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.remote-id code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 500 12px/1.4 var(--mono); color: var(--muted); }
+.remote-limit { display: inline-flex; align-items: center; gap: 8px; }
+.remote-limit .muted { color: var(--muted); }
+.remote-pause { width: 72px; }

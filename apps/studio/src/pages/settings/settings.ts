@@ -124,7 +124,11 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   const note = document.createElement("p");
   note.className = "settings-note";
   const local = share().then((state) => state.local);
-  const lights = card(row("settings.setup", link("setup", "settings.setup.open")), wifiRow(local));
+  const lights = card(
+    row("settings.setup", link("setup", "settings.setup.open")),
+    wifiRow(local),
+    row("settings.remote", link("remote", "settings.remote.open")),
+  );
   const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
   const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(local)));
   const line = document.createElement("p");
