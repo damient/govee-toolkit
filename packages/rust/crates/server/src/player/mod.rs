@@ -30,6 +30,7 @@ mod layer;
 mod layer_tests;
 mod lights;
 mod listen;
+mod palettes;
 mod routes;
 #[cfg(test)]
 mod session_tests;

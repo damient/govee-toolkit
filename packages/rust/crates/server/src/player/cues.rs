@@ -1,11 +1,12 @@
 //! The session that plays a `cues` scene: the clock of the audio leads, and
 //! each light takes the native commands of its cues. No stream opens.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::audio::Clock;
 use super::commands::Commands;
 use super::engine::{Fault, Frame, Load, Output, Session};
+use super::palettes::{Palettes, SceneLibrary};
 use super::timeline::{Lead, Switch, Timeline, music_time};
 use crate::change::Set;
 use crate::stage::{Cues, Mode, Scene, paint};
@@ -45,6 +46,8 @@ pub(crate) struct Cueing {
     /// Every light of the room, placed or not. `lights` keeps the pixel order.
     devices: Vec<String>,
     timeline: Timeline,
+    libraries: BTreeMap<String, SceneLibrary>,
+    palettes: Palettes,
     out: Out,
     open: bool,
     sent: f64,
@@ -67,6 +70,8 @@ impl Cueing {
             })
             .collect();
         Self {
+            palettes: Palettes::new(&load.scene.cues, &load.scenes),
+            libraries: load.scenes,
             cues: Cues::new(&load.scene.cues),
             scene: load.scene,
             lights,
@@ -133,7 +138,11 @@ impl Cueing {
             .iter()
             .flat_map(|light| {
                 let state = self.cues.state_at(&light.device, at);
-                paint(&state, light.pixels, light.segments)
+                let palette = state.look.as_ref().and_then(|look| {
+                    let scene = look.scene.as_deref()?;
+                    self.palettes.get(&light.device, scene, look.hue)
+                });
+                paint(&state, light.pixels, light.segments, palette)
             })
             .flatten()
             .collect()
@@ -187,6 +196,7 @@ impl Session for Cueing {
         }
         let old = std::mem::replace(&mut self.scene, scene);
         let old_cues = std::mem::replace(&mut self.cues, Cues::new(&self.scene.cues));
+        self.palettes = Palettes::new(&self.scene.cues, &self.libraries);
         if !self.open {
             return Ok(());
         }

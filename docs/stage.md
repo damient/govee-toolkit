@@ -312,8 +312,12 @@ gives its value.
 
 The preview paints the state at `t`: `power` off is black, `brightness`
 scales the color, `color` fills the light, `color_temp` is the RGB of the
-kelvin, `segment` and `draw` paint their zones, and `scene` paints grey:
-the firmware plays the animation.
+kelvin, `segment` and `draw` paint their zones. `scene` paints the palette
+of the scene, turned by `hue`, in equal parts along the light. The colors
+stay still because the firmware plays the animation. The palette comes from
+the cached scene library of the model ([`protocol/ble.md`](protocol/ble.md)
+6.5). A scene with no palette, or a model with no cached library, paints
+grey.
 
 ### Render
 

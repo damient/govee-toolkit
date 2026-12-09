@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use govee_toolkit::DeviceId;
@@ -152,6 +153,7 @@ fn load(offset_ms: f64) -> Load {
         room,
         modules: Modules::new(),
         devices: vec![DeviceId::new("AA")],
+        scenes: BTreeMap::new(),
     }
 }
 

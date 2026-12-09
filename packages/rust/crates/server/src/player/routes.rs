@@ -11,6 +11,7 @@ use serde::Deserialize;
 
 use super::engine::{Audio, Load, Refusal, Session};
 use super::lights::plans;
+use super::palettes::SceneLibrary;
 use super::{Loaded, OutputChange, Player, Refused};
 use crate::events::client;
 use crate::library::tracks::{music_of, read_music};
@@ -100,6 +101,13 @@ fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Fai
         })?;
     let skus = facts::skus(library.folder().storage());
     let room = RoomPixels::build(&stage, &facts::room(&devices, &skus));
+    let scenes = skus
+        .iter()
+        .filter_map(|(id, sku)| {
+            let library = SceneLibrary::cached(sku, facts::device(sku)?)?;
+            Some((id.to_string(), library))
+        })
+        .collect();
     Ok(Load {
         audio,
         music: Arc::new(music),
@@ -108,6 +116,7 @@ fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Fai
         devices,
         scene,
         room,
+        scenes,
     })
 }
 

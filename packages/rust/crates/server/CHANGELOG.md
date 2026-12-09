@@ -18,6 +18,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   them. No route answers the key.
 - `GET /api/events` sends `remote` at each change of state of the link.
 
+### Changed
+
+- The preview of a `cues` scene paints a scene of the device in the colors of
+  its palette, turned by the `hue` of the cue, in equal parts along the light.
+  The colors stay still: the firmware plays the animation. A scene with no
+  palette, or a model with no cached scene library, stays grey.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

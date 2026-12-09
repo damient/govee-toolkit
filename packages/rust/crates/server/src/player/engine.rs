@@ -1,6 +1,7 @@
 //! The routes, the state machine and the preview reach what plays through
 //! [`Engine`] and [`Session`] alone. `stage.rs` implements them.
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -8,6 +9,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use super::lights::LightPlan;
+use super::palettes::SceneLibrary;
 use crate::stage::{Modules, Music, RoomPixels, Scene};
 
 #[derive(Debug, Clone)]
@@ -30,6 +32,8 @@ pub(crate) struct Load {
     pub(crate) plans: Vec<LightPlan>,
     /// Every light of the room, placed or not: a `cues` scene sends to each.
     pub(crate) devices: Vec<govee_toolkit::DeviceId>,
+    /// By device id: the cached scene library of each light that has one.
+    pub(crate) scenes: BTreeMap<String, SceneLibrary>,
 }
 
 /// Where the frames go. The preview always gets them.
