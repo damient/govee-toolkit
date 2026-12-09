@@ -117,13 +117,14 @@ async function pressPower(cards: HomeCard[], shown: HomeCard[]): Promise<void> {
   await switchAll(shown.filter((card) => card.on() === false), true);
 }
 
-function newer(grid: HTMLElement, signal: AbortSignal): void {
+/** The banner goes before `anchor`: the favorites, under the bar. */
+function newer(anchor: HTMLElement, signal: AbortSignal): void {
   const show = (): boolean => {
-    if (!grid.isConnected) return true;
+    if (!anchor.isConnected) return true;
     const update = available();
     if (!update) return false;
-    grid.parentElement?.querySelector(".update-alert")?.remove();
-    grid.before(updateAlert(update));
+    anchor.parentElement?.querySelector(".update-alert")?.remove();
+    anchor.before(updateAlert(update));
     return true;
   };
   if (show()) return;
@@ -223,7 +224,7 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
   for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn, signal }));
   grid.append(...cards.map((card) => card.node), addCard());
   box.append(top.node, row, lightsSection(grid, none));
-  newer(grid.parentElement ?? grid, signal);
+  newer(row, signal);
   filter(picked(list), "");
   return (next) => {
     list = next;

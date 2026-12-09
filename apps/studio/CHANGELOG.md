@@ -24,6 +24,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 ### Changed
 
 - The track of every slider has the height of its knob.
+- On Home, the banner of a new version sits under the bar, before the
+  favorite scenes.
 
 ### Fixed
 
