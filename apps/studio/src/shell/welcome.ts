@@ -14,13 +14,17 @@ import { afterAnswer } from "../core/api.ts";
 /** The welcome shows once in each browser, and once in the desktop app. */
 const SEEN = "welcomed";
 
-/** Only the computer can turn on the share, so the welcome ran there before a phone connects to the desktop app. */
-const remoteOfDesktop = (): boolean => {
+/**
+ * A client on another computer skips the welcome: the share opens from the computer that runs the server, and the
+ * steps of the welcome (the network dialog, the first search) belong there. This holds for the desktop app and
+ * for `govee-server`.
+ */
+const remoteClient = (): boolean => {
   const facts = server();
-  return facts !== undefined && facts.desktop !== null && !facts.local;
+  return facts !== undefined && !facts.local;
 };
 
-export const welcomed = (): boolean => readText(SEEN) !== null || remoteOfDesktop();
+export const welcomed = (): boolean => readText(SEEN) !== null || remoteClient();
 
 /**
  * `answer` shows while the dialog of the system is open. `open` is the settings page that changes the answer.
@@ -33,7 +37,7 @@ const LOCAL_NETWORK = `${PANE}Privacy_LocalNetwork`;
 /** The text that names the network dialog of the system, or `null` where the system shows none. */
 function system(): System | null {
   const facts = server();
-  if (facts === undefined || facts.desktop === null || remoteOfDesktop()) return null;
+  if (facts === undefined || facts.desktop === null || remoteClient()) return null;
   if (facts.os === "macos")
     return {
       ask: "welcome.network.macos",

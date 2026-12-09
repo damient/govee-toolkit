@@ -25,6 +25,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - The track of every slider has the height of its knob.
 
+### Fixed
+
+- A phone or another computer that opens Studio from `govee-server` goes
+  straight to Home. The welcome shows only on the computer that runs the
+  server, as with the desktop app.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added
