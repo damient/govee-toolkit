@@ -4,16 +4,18 @@ Changes to `govee-toolkit-mcp`, the MCP server in `integrations/mcp`. It
 versions apart from the binding it wraps and releases under `mcp-vX.Y.Z`. The
 policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.5.0] — 2026-12-09
+
 ### Added
 
 - `catalog_status` and `update_catalog`: the catalog version in use, and an
-  update from the latest signed catalog release. Needs the Node binding with
-  `updateCatalog()`.
+  update from the latest signed catalog release.
 
 ### Changed
 
 - The catalog tools read the catalog in use, the downloaded one when it is
   newer than the build.
+- The server wraps the Node binding `govee-toolkit` 1.11.0.
 
 ## [0.4.1] — 2026-12-07
 
