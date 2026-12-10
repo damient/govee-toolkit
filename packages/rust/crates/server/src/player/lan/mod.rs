@@ -53,7 +53,7 @@ struct Shared {
     /// One per plan.
     intros: Mutex<Vec<Intro>>,
     /// One per plan: the look before the scene, for the end.
-    befores: Mutex<Vec<Option<Before>>>,
+    looks: Mutex<Vec<Option<Before>>>,
 }
 
 #[derive(Debug)]
@@ -95,7 +95,7 @@ impl Lan {
             shared: Arc::new(Shared {
                 streams: Mutex::new(vec![None; plans.len()]),
                 intros: Mutex::new(vec![intro; plans.len()]),
-                befores: Mutex::new(vec![None; plans.len()]),
+                looks: Mutex::new(vec![None; plans.len()]),
                 ..Shared::default()
             }),
             sdk,
@@ -112,13 +112,13 @@ impl Lan {
         streams: &mut [Option<Arc<SegmentStream>>],
         saved: &mut Vec<Saved>,
     ) -> Vec<(DeviceStatus, Outro)> {
-        let befores = std::mem::take(&mut *lock(&self.shared.befores));
+        let looks = std::mem::take(&mut *lock(&self.shared.looks));
         if self.entry.blackout || self.entry.transition.is_zero() {
             return Vec::new();
         }
         let mut outros = Vec::new();
         for (index, plan) in self.plans.iter().enumerate() {
-            let before = befores.get(index).cloned().flatten();
+            let before = looks.get(index).cloned().flatten();
             let last = self.last.get(index).filter(|last| !last.is_empty());
             let (Some(before), Some(last)) = (before, last) else {
                 continue;

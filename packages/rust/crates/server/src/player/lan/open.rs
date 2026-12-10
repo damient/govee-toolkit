@@ -76,7 +76,7 @@ pub(super) async fn open_one(
                 plan.brightness,
             )
         });
-        if let Some(slot) = lock(&shared.befores).get_mut(index) {
+        if let Some(slot) = lock(&shared.looks).get_mut(index) {
             slot.clone_from(&before);
         }
         if let Some(intro) = lock(&shared.intros).get_mut(index) {
