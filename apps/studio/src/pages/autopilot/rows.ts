@@ -1,0 +1,185 @@
+// The lists of the form of a program: the random scenes, the timed scenes and the schedules.
+
+import { type Day, DAYS, type ProgramScene, type RandomScene, type Schedule, type TimedScene } from "../../core/autopilot.ts";
+import { type Key, t } from "../../core/i18n.ts";
+import { PLUS, TRASH } from "../../components/icon/icon.ts";
+import { button, iconButton } from "../../components/button/button.ts";
+import { element } from "../../core/dom.ts";
+import { help } from "../../components/help/help.ts";
+import { type Choice, dayName, hoursOf, keyOf, secondsOf } from "./labels.ts";
+
+type Choices = Choice[];
+
+interface Row<T> {
+  node: HTMLElement;
+  /** `null` while a field is not valid. */
+  read(): T | null;
+}
+
+export interface Section<T> {
+  node: HTMLElement;
+  read(): T[] | null;
+}
+
+function small(label: Key, control: HTMLElement): HTMLLabelElement {
+  const wrap = element("label", "autopilot-small");
+  wrap.append(element("span", "autopilot-label", t(label)), control);
+  return wrap;
+}
+
+function number(value: number, min: number, max: number): HTMLInputElement {
+  const input = element("input", "autopilot-input");
+  input.type = "number";
+  input.min = String(min);
+  input.max = String(max);
+  input.step = "1";
+  input.value = String(value);
+  return input;
+}
+
+/** A whole number in the bounds of the field, or `null`. */
+function whole(input: HTMLInputElement): number | null {
+  const value = Number(input.value);
+  const valid = input.value !== "" && Number.isInteger(value) && value >= Number(input.min) && value <= Number(input.max);
+  input.setAttribute("aria-invalid", String(!valid));
+  return valid ? value : null;
+}
+
+function sceneSelect(list: Choices, scene: ProgramScene): HTMLSelectElement {
+  const select = element("select", "autopilot-select");
+  for (const item of list) select.add(new Option(item.name, item.key));
+  select.value = keyOf(scene);
+  return select;
+}
+
+const pickedOf = (list: Choices, select: HTMLSelectElement): ProgramScene | null => list.find((item) => item.key === select.value)?.scene ?? null;
+
+/**
+ * The minutes of a basic scene, read in seconds. A Stage scene plays for its own length: the field hides and
+ * reads 0.
+ */
+function length(list: Choices, select: HTMLSelectElement, seconds: number | undefined): { node: HTMLElement; read(): number | null } {
+  const input = number(Math.max(1, Math.round((seconds ?? 300) / 60)), 1, 1440);
+  const node = small("autopilot.row.for", input);
+  const refresh = (): void => {
+    node.hidden = pickedOf(list, select)?.kind !== "basic";
+  };
+  select.addEventListener("change", refresh);
+  refresh();
+  return {
+    node,
+    read: () => {
+      if (node.hidden === true) return 0;
+      const minutes = whole(input);
+      return minutes === null ? null : minutes * 60;
+    },
+  };
+}
+
+export function randomRow(list: Choices, item: RandomScene): Row<RandomScene> {
+  const node = element("div", "autopilot-row");
+  const select = sceneSelect(list, item.scene);
+  const min = number(Math.round(item.min_s / 60), 1, 1440);
+  const max = number(Math.round(item.max_s / 60), 1, 1440);
+  const weight = number(item.weight, 1, 100);
+  const play = length(list, select, item.duration_s);
+  node.append(small("autopilot.row.scene", select), small("autopilot.row.min", min), small("autopilot.row.max", max), play.node, small("autopilot.row.weight", weight));
+  return {
+    node,
+    read: () => {
+      const [scene, low, high, chance, duration] = [pickedOf(list, select), whole(min), whole(max), whole(weight), play.read()];
+      if (scene === null || low === null || high === null || chance === null || duration === null || high < low) return null;
+      return { scene, min_s: low * 60, max_s: high * 60, weight: chance, ...(duration === 0 ? {} : { duration_s: duration }) };
+    },
+  };
+}
+
+export function timedRow(list: Choices, item: TimedScene): Row<TimedScene> {
+  const node = element("div", "autopilot-row");
+  const select = sceneSelect(list, item.scene);
+  const at = element("input", "autopilot-input");
+  at.type = "time";
+  at.value = hoursOf(item.at_s);
+  const play = length(list, select, item.duration_s);
+  node.append(small("autopilot.row.scene", select), small("autopilot.row.at", at), play.node);
+  return {
+    node,
+    read: () => {
+      const [scene, seconds, duration] = [pickedOf(list, select), secondsOf(at.value), play.read()];
+      at.setAttribute("aria-invalid", String(seconds === null));
+      if (scene === null || seconds === null || duration === null) return null;
+      return { scene, at_s: seconds, ...(duration === 0 ? {} : { duration_s: duration }) };
+    },
+  };
+}
+
+function dayToggle(day: Day, on: boolean): HTMLButtonElement {
+  const toggle = element("button", "autopilot-day", dayName(day));
+  toggle.type = "button";
+  toggle.setAttribute("aria-pressed", String(on));
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+    toggle.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  return toggle;
+}
+
+export function scheduleRow(item: Schedule): Row<Schedule> {
+  const node = element("div", "autopilot-row");
+  const days = element("div", "autopilot-days");
+  const toggles = DAYS.map((day) => dayToggle(day, item.days.includes(day)));
+  days.append(...toggles);
+  const start = element("input", "autopilot-input");
+  start.type = "time";
+  start.value = item.start;
+  const end = element("input", "autopilot-input");
+  end.type = "time";
+  end.value = item.end ?? "";
+  node.append(days, small("autopilot.row.start", start), small("autopilot.row.end", end));
+  return {
+    node,
+    read: () => {
+      const picked = DAYS.filter((_, index) => toggles[index]?.getAttribute("aria-pressed") === "true");
+      const valid = start.value !== "" && picked.length > 0 && end.value !== start.value;
+      start.setAttribute("aria-invalid", String(start.value === ""));
+      if (!valid) return null;
+      return { days: picked, start: start.value, ...(end.value === "" ? {} : { end: end.value }) };
+    },
+  };
+}
+
+/** A title with its help and an Add button, then one row per item. */
+export function section<T>(heading: Key, hint: Key, start: T[], fresh: () => T | null, row: (item: T) => Row<T>): Section<T> {
+  const node = element("section", "autopilot-section");
+  const head = element("div", "autopilot-section-head");
+  const add = button(t("autopilot.row.add"), { small: true, before: PLUS });
+  head.append(element("h3", "autopilot-section-title", t(heading)), help(t(hint)), add);
+  const rows: Row<T>[] = [];
+  const list = element("div", "autopilot-rows");
+  const append = (item: T): void => {
+    const built = row(item);
+    const remove = iconButton(TRASH, t("autopilot.row.remove"));
+    remove.addEventListener("click", () => {
+      rows.splice(rows.indexOf(built), 1);
+      built.node.remove();
+      list.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    built.node.append(remove);
+    rows.push(built);
+    list.append(built.node);
+  };
+  for (const item of start) append(item);
+  add.addEventListener("click", () => {
+    const item = fresh();
+    if (item !== null) append(item);
+    list.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  node.append(head, list);
+  return {
+    node,
+    read: () => {
+      const read = rows.map((item) => item.read());
+      return read.every((item) => item !== null) ? read.filter((item) => item !== null) : null;
+    },
+  };
+}

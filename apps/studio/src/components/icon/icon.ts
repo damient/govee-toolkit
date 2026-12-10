@@ -84,3 +84,4 @@ export function icon(d: string, solid?: string): SVGSVGElement {
 }
 export const POWER = "M7 6a7.75 7.75 0 1 0 10 0M12 4v8";
 export const STOP = "M5 5h14v14H5z";
+export const AUTOPILOT = "M12 3v3M8 6h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM9.5 12h.01M14.5 12h.01M9.5 16h5M2 12v2M22 12v2";

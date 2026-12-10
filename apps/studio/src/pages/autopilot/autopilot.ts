@@ -1,0 +1,102 @@
+// Autopilot: the programs that show a room on their own, the switch, and the program that runs.
+
+import "./autopilot.css";
+import { type Autopilot, autopilot, setEnabled } from "../../core/autopilot.ts";
+import { type Room, rooms } from "../../core/api.ts";
+import { type Targets, targets } from "../remote/targets.ts";
+import { go } from "../../core/router.ts";
+import { programPage } from "./editor.ts";
+import { explain, t } from "../../core/i18n.ts";
+import { AUTOPILOT, PLUS } from "../../components/icon/icon.ts";
+import { alert } from "../../components/alert/alert.ts";
+import { button } from "../../components/button/button.ts";
+import { element } from "../../core/dom.ts";
+import { faultToast } from "../../components/toast/toast.ts";
+import { help } from "../../components/help/help.ts";
+import { listen } from "../../core/events.ts";
+import { loading } from "../../components/loading/loading.ts";
+import { notice } from "../../components/notice/notice.ts";
+import { nowCard } from "./now.ts";
+import { programList } from "./programs.ts";
+import { title } from "../../components/title/title.ts";
+
+/** The areas whose change the page reads again. */
+const AREAS: ReadonlySet<string> = new Set(["autopilot", "rooms", "basic-scenes", "library", "all"]);
+
+function switchOf(state: Autopilot, shown: (next: Autopilot) => void): HTMLElement {
+  const box = element("span", "autopilot-switch");
+  const toggle = element("button", "switch");
+  toggle.type = "button";
+  toggle.setAttribute("role", "switch");
+  toggle.setAttribute("aria-label", t("autopilot.switch"));
+  toggle.setAttribute("aria-checked", String(state.enabled));
+  toggle.addEventListener("click", () => {
+    toggle.disabled = true;
+    setEnabled(!state.enabled).then(shown, (failure: unknown) => {
+      toggle.disabled = false;
+      faultToast(failure);
+    });
+  });
+  box.append(help(t("autopilot.switch.help")), toggle);
+  return box;
+}
+
+function addButton(open: () => void): HTMLButtonElement {
+  const node = button(t("autopilot.add"), { small: true, primary: true, before: PLUS });
+  node.addEventListener("click", open);
+  return node;
+}
+
+function create(): void {
+  go("/autopilot/new");
+}
+
+function listPage(view: HTMLElement, signal: AbortSignal): void {
+  const head = element("div", "autopilot-title");
+  view.append(head);
+  const body = element("div", "autopilot");
+  body.append(loading());
+  view.append(body);
+  let found: { rooms: Room[]; known: Targets } = { rooms: [], known: { basic: [], stage: [], tracks: [] } };
+  let state: Autopilot | null = null;
+  const show = (next: Autopilot): void => {
+    if (signal.aborted) return;
+    state = next;
+    head.replaceChildren(title({ text: t("autopilot.title"), end: [switchOf(next, show)] }));
+    const context = { ...found, shown: show, reload: load };
+    const parts: HTMLElement[] = [];
+    if (!next.enabled) parts.push(alert({ tone: "info", title: t("autopilot.off") }));
+    const now = nowCard(next, found.known, show);
+    if (now !== null) parts.push(now);
+    const section = element("div", "autopilot-section-head");
+    section.append(element("h2", "section-title", t("autopilot.programs")), addButton(create));
+    parts.push(section);
+    if (next.programs.length === 0) {
+      parts.push(notice({ icon: AUTOPILOT, title: t("autopilot.empty.title"), body: t("autopilot.empty.body"), tone: "ember", actions: [addButton(create)] }));
+    } else parts.push(programList(next, context));
+    body.replaceChildren(...parts);
+  };
+  function load(): void {
+    Promise.all([autopilot(), rooms(), targets()]).then(
+      ([next, list, known]) => {
+        found = { rooms: list, known };
+        show(next);
+      },
+      (failure: unknown) => {
+        body.replaceChildren(alert({ tone: "error", title: explain(failure), failure }));
+      },
+    );
+  }
+  const stop = listen((event) => {
+    if (event.kind === "autopilot" && state !== null) show({ ...state, status: event.status });
+    else if (event.kind === "changed" && AREAS.has(event.what)) load();
+  });
+  signal.addEventListener("abort", stop);
+  load();
+}
+
+/** `/autopilot` lists the programs. A path under it shows the page of one program. */
+export function autopilotPage(view: HTMLElement, signal: AbortSignal): void {
+  if (location.pathname.replace(/\/+$/u, "") === "/autopilot") listPage(view, signal);
+  else programPage(view, signal);
+}

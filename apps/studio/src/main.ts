@@ -21,11 +21,13 @@ import { remotePage } from "./pages/remote/remote.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
 import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
 import { padsPage } from "./pages/pads/pads.ts";
+import { autopilotPage } from "./pages/autopilot/autopilot.ts";
+import { watchAutopilot } from "./shell/autopilot.ts";
 import { stagePage } from "./pages/stage/stage.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
 import { DEV } from "./core/version.ts";
-import { PADS, PADS_LIT, STAGE } from "./components/icon/icon.ts";
+import { AUTOPILOT, PADS, PADS_LIT, STAGE } from "./components/icon/icon.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
@@ -51,6 +53,13 @@ const top: Page[] = [
     icon: PADS,
     solid: PADS_LIT,
     render: padsPage,
+  },
+  {
+    id: "autopilot",
+    label: "nav.autopilot",
+    icon: AUTOPILOT,
+    nested: true,
+    render: autopilotPage,
   },
   {
     id: "stage",
@@ -123,6 +132,7 @@ function start(): void {
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
   if (app) playerBar(app);
+  watchAutopilot();
   refresh = mount(byId("nav"), byId("view"), top, bottom, hidden);
   watch();
 }

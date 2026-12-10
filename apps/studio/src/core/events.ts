@@ -3,6 +3,7 @@ import { type MusicChange, readMusicChange } from "./music.ts";
 import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
 import { type LinkStatus, readStatus as readLink } from "./remote.ts";
+import { type Status as AutopilotStatus, readStatus as readAutopilot } from "./autopilot.ts";
 
 /** What `POST /api/apply` changed on the lights in `ids`. A key that is missing did not change. */
 export interface Applied {
@@ -28,7 +29,7 @@ export interface Applied {
 
 export interface Changed {
   kind: "changed";
-  what: "devices" | "rooms" | "presets" | "basic-scenes" | "pads" | "stages" | "library" | "remote" | "all";
+  what: "devices" | "rooms" | "presets" | "basic-scenes" | "pads" | "stages" | "library" | "remote" | "autopilot" | "all";
 }
 
 export interface Read {
@@ -49,9 +50,18 @@ export interface RemoteEvent {
   status: LinkStatus;
 }
 
-export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent;
+/** A change of state of Autopilot. `stopped` says why a program stopped: `manual` is a change by a user. */
+export interface AutopilotEvent {
+  kind: "autopilot";
+  status: AutopilotStatus;
+  stopped: "manual" | "stopped" | "end" | "off" | null;
+  /** The `client` of the change that stopped the program. */
+  by: string | null;
+}
 
-const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "pads", "stages", "library", "remote", "all"] satisfies Changed["what"][];
+export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent | AutopilotEvent;
+
+const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "pads", "stages", "library", "remote", "autopilot", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
 
 function applied(body: object): Applied | null {
@@ -84,6 +94,16 @@ function applied(body: object): Applied | null {
   return event;
 }
 
+const STOPS: readonly string[] = ["manual", "stopped", "end", "off"] satisfies NonNullable<AutopilotEvent["stopped"]>[];
+const isStop = (value: unknown): value is NonNullable<AutopilotEvent["stopped"]> => typeof value === "string" && STOPS.includes(value);
+
+function autopilotEvent(field: (key: string) => unknown): AutopilotEvent | null {
+  const status = readAutopilot(field("status"));
+  if (status === null) return null;
+  const [stopped, by] = [field("stopped"), field("by")];
+  return { kind: "autopilot", status, stopped: isStop(stopped) ? stopped : null, by: typeof by === "string" ? by : null };
+}
+
 /** `null` for an event of this page, of another version, or that does not parse. */
 function parse(data: string): ServerEvent | null {
   let body: unknown;
@@ -108,6 +128,7 @@ function parse(data: string): ServerEvent | null {
     const status = readLink(field("status"));
     return status === null ? null : { kind: "remote", status };
   }
+  if (field("kind") === "autopilot") return autopilotEvent(field);
   const what = field("what");
   return field("kind") === "changed" && isArea(what) ? { kind: "changed", what } : null;
 }
