@@ -8,7 +8,7 @@
 use std::net::{Ipv4Addr, TcpListener};
 use std::path::PathBuf;
 
-use govee_toolkit_server::{Options, Storage, WEB_DIR, Web, Welcomed};
+use govee_toolkit_server::{Awake, Options, Storage, WEB_DIR, Web, Welcomed};
 use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
@@ -24,6 +24,7 @@ fn web() -> Web {
     }
 }
 
+mod awake;
 #[cfg(target_os = "macos")]
 mod menu;
 #[cfg(target_os = "macos")]
@@ -74,11 +75,14 @@ fn main() {
             let origin = url.origin();
 
             let welcomed = Welcomed::default();
+            let awake = Awake::default();
+            tauri::async_runtime::spawn(awake::hold(awake.clone()));
             let options = Options {
                 web: web(),
                 storage: Some(Storage::system()?),
                 desktop: Some(app.package_info().version.to_string()),
                 welcomed: welcomed.clone(),
+                awake,
             };
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = govee_toolkit_server::serve(listener, &options).await {

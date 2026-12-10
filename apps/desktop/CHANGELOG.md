@@ -4,6 +4,13 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- The computer stays awake while an Autopilot program runs. The display
+  can sleep.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added
