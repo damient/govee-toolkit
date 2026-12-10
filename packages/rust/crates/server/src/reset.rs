@@ -31,6 +31,9 @@ pub(crate) struct Reset {
     /// The studio ID, the key and the actions of remote access.
     #[serde(default)]
     remote: bool,
+    /// The programs of Autopilot. A program that runs stops.
+    #[serde(default)]
+    autopilot: bool,
 }
 
 /// Only a client on this machine can reset.
@@ -43,7 +46,14 @@ pub(crate) async fn reset(
         Ok(storage) => storage,
         Err((status, error)) => return refuse(status, error),
     };
-    if !body.prefs && !body.devices && !body.presets && !body.wifi && !body.remote {
+    let any = [
+        body.prefs,
+        body.devices,
+        body.presets,
+        body.wifi,
+        body.remote,
+    ];
+    if !any.contains(&true) && !body.autopilot {
         return refuse(StatusCode::BAD_REQUEST, "choose what to reset");
     }
     let path = storage.config.clone();
@@ -52,12 +62,14 @@ pub(crate) async fn reset(
     let store = Arc::clone(&backup.store);
     let server = Arc::clone(&backup.server);
     let saved = Arc::clone(&backup.presets);
+    let programs = Arc::clone(&backup.autopilot);
     let Reset {
         prefs,
         devices,
         presets,
         wifi,
         remote,
+        autopilot,
     } = body;
     let written = storage::blocking(move || {
         if devices {
@@ -77,6 +89,9 @@ pub(crate) async fn reset(
         if remote {
             server.update(|server| server.settings.remote = crate::remote::Settings::default())?;
         }
+        if autopilot {
+            programs.set(None, false)?;
+        }
         Ok(())
     })
     .await;
@@ -95,6 +110,7 @@ pub(crate) async fn reset(
         "presets": presets,
         "wifi": wifi,
         "remote": remote,
+        "autopilot": autopilot,
     }));
     let changed = [
         (devices, "devices"),
@@ -103,6 +119,7 @@ pub(crate) async fn reset(
         (presets, "presets"),
         (wifi, "wifi"),
         (remote, "remote"),
+        (autopilot, "autopilot"),
     ];
     let changed = changed
         .into_iter()

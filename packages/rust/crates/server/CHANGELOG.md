@@ -8,6 +8,20 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- Autopilot: the server runs a program on the lights of a room, by hand
+  or on a schedule, also when no window of Studio is open. A program has a
+  base scene, random scenes and timed scenes. A change of a light of the
+  room by a user stops it, and a remote action holds it. A light that does
+  not answer gets the change again. `docs/autopilot.md` gives the model.
+- `/api/autopilot`: the switch, the programs, start, stop and a scene to
+  show now. The switch is the `autopilot` key of `server.json`, off by
+  default, and the programs are in `autopilot.json`.
+- `GET /api/events` sends `autopilot` at each change of its status, and
+  `changed` with `autopilot`.
+- A backup carries the programs, and `POST /api/reset` takes `autopilot`.
+- `transition` of `POST /api/apply` takes a number of milliseconds, 0 to
+  3000.
+- `Options::awake` and `Awake`: a signal that is on while a program runs.
 - Remote access: the server opens a WebSocket link to a relay, and a web
   page outside the LAN runs an action of Studio through it. An action is a
   basic scene, a Stage scene, a track, a stop, a pause, power or

@@ -44,6 +44,9 @@ pub(crate) struct ServerSettings {
     /// sends each change at once.
     #[serde(skip_serializing_if = "is_zero")]
     pub(crate) transition_ms: u16,
+    /// Autopilot runs programs. Off by default.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) autopilot: bool,
 }
 
 impl Default for ServerSettings {
@@ -55,6 +58,7 @@ impl Default for ServerSettings {
             catalog_updates: true,
             remote: remote::Settings::default(),
             transition_ms: 0,
+            autopilot: false,
         }
     }
 }

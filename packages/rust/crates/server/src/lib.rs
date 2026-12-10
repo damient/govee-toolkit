@@ -9,6 +9,7 @@ use std::sync::Arc;
 mod apply;
 #[cfg(feature = "ble")]
 mod arp;
+mod autopilot;
 mod backup;
 mod basic_scenes;
 mod catalog;
@@ -21,6 +22,7 @@ mod events;
 mod facts;
 mod fade;
 mod fault;
+mod inproc;
 mod library;
 mod music;
 #[cfg(feature = "ble")]
@@ -43,6 +45,7 @@ mod settings;
 mod setup;
 mod share;
 mod shown;
+mod signals;
 pub mod stage;
 mod stages;
 mod storage;
@@ -58,6 +61,7 @@ use axum::routing::{get, post, put};
 use axum::{Extension, Json, Router, middleware};
 use tower_http::services::ServeDir;
 
+pub use crate::signals::{Awake, Welcomed};
 pub use crate::storage::{Storage, Trash};
 
 pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
@@ -90,6 +94,8 @@ pub struct Options {
     pub desktop: Option<String>,
     /// Signals when Studio is past its welcome.
     pub welcomed: Welcomed,
+    /// Signals while an Autopilot program runs.
+    pub awake: Awake,
 }
 
 /// `None` opens the adapter of the system at the first request.
@@ -97,26 +103,6 @@ pub struct Options {
 type SetupBle = Option<govee_toolkit::ble::Transport>;
 #[cfg(not(feature = "ble"))]
 type SetupBle = Option<std::convert::Infallible>;
-
-/// Studio is past its welcome: `POST /api/welcomed`. The desktop app waits
-/// for it before it shows the menu bar icon.
-#[derive(Debug, Clone, Default)]
-pub struct Welcomed(Arc<tokio::sync::watch::Sender<bool>>);
-
-impl Welcomed {
-    /// Returns at once when the signal came before the call.
-    pub async fn wait(&self) {
-        // The sender lives in `self`, so the wait cannot fail.
-        let _ = self.0.subscribe().wait_for(|done| *done).await;
-    }
-
-    // An axum handler is async.
-    #[allow(clippy::unused_async, clippy::unused_async_trait_impl)]
-    async fn signal(Extension(welcomed): Extension<Self>) -> Json<serde_json::Value> {
-        welcomed.0.send_replace(true);
-        Json(serde_json::json!({ "welcomed": true }))
-    }
-}
 
 /// The source of the web UI.
 #[derive(Debug, Clone, Default)]
@@ -234,12 +220,19 @@ pub fn router_with_ble(
     Ok(routes(options, None, hardware, Some(ble))?.0)
 }
 
+type Routes = (
+    Router,
+    Arc<share::Share>,
+    Arc<remote::Remote>,
+    Arc<autopilot::Autopilot>,
+);
+
 fn routes(
     options: &Options,
     listen: Option<SocketAddr>,
     engine: impl FnOnce(&Arc<devices::Sdk>) -> Arc<dyn player::Engine>,
     ble: SetupBle,
-) -> io::Result<(Router, Arc<share::Share>, Arc<remote::Remote>)> {
+) -> io::Result<Routes> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
     let server_path = storage.as_ref().map(Storage::server);
@@ -264,6 +257,7 @@ fn routes(
         events.clone(),
         listen.is_some(),
     ));
+    let autopilot = autopilot::engine(storage.as_ref(), &server, &rooms, &events, options)?;
     let backup = Arc::new(backup::Backup {
         storage,
         store: Arc::clone(&store),
@@ -274,6 +268,7 @@ fn routes(
         stages: Arc::clone(&stages),
         presets: Arc::clone(&presets),
         remote: Arc::clone(&remote),
+        autopilot: autopilot.store(),
     });
     let api = Router::new()
         .route("/devices", get(devices::list).put(entries::put))
@@ -298,9 +293,11 @@ fn routes(
                 .layer(Extension(Arc::clone(&stages)))
                 .with_state(Arc::clone(&rooms)),
         )
-        .merge(stage(
-            &folder, &sdk, &rooms, &stages, &events, &server, engine,
-        ))
+        .merge(
+            stage(&folder, &sdk, &rooms, &stages, &events, &server, engine).layer(
+                middleware::from_fn_with_state(Arc::clone(&autopilot), autopilot::watch),
+            ),
+        )
         .merge(looks(presets, basic, pads))
         .route(
             "/welcomed",
@@ -311,35 +308,34 @@ fn routes(
         .merge(settings_routes(options, &folder, &server, store))
         .merge(remote::routes(Arc::clone(&remote)))
         .merge(backup::routes(backup))
+        .merge(autopilot::routes(Arc::clone(&autopilot)))
         .layer(middleware::from_fn_with_state(
             events.clone(),
             events::watch,
         ))
         .route("/events", get(events::stream).with_state(events.clone()))
         .layer(Extension(events));
-    let mut app = Router::new().nest("/api", api);
-    match &options.web {
-        Web::Embedded => {
-            app = app
-                .fallback(|uri: Uri, headers: HeaderMap| async move {
-                    web::respond(web::ASSETS, &uri, &headers)
-                })
-                .layer(middleware::map_request(web::to_index));
-        }
-        Web::Dir(dir) => {
-            app = app
-                .fallback_service(ServeDir::new(dir))
-                .layer(middleware::map_request(web::to_index));
-        }
-        Web::None => {}
-    }
-    let app = app.layer(middleware::from_fn_with_state(
-        Arc::clone(&share),
-        share::guard,
-    ));
+    let app = with_web(Router::new().nest("/api", api), &options.web).layer(
+        middleware::from_fn_with_state(Arc::clone(&share), share::guard),
+    );
     share.set_app(app.clone());
     remote.set_app(app.clone());
-    Ok((app, share, remote))
+    Ok((app, share, remote, autopilot))
+}
+
+/// The files of the web UI, outside `/api`.
+fn with_web(app: Router, source: &Web) -> Router {
+    match source {
+        Web::Embedded => app
+            .fallback(|uri: Uri, headers: HeaderMap| async move {
+                web::respond(web::ASSETS, &uri, &headers)
+            })
+            .layer(middleware::map_request(web::to_index)),
+        Web::Dir(dir) => app
+            .fallback_service(ServeDir::new(dir))
+            .layer(middleware::map_request(web::to_index)),
+        Web::None => app,
+    }
 }
 
 fn settings_routes(
@@ -386,9 +382,11 @@ fn setup_routes(_: SetupBle, _: &Arc<devices::Sdk>, _: &Arc<server::Store>) -> R
 ///
 /// As for [`router`], or the listener error.
 pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Result<()> {
-    let (app, share, remote) = routes(options, Some(listener.local_addr()?), hardware, None)?;
+    let (app, share, remote, autopilot) =
+        routes(options, Some(listener.local_addr()?), hardware, None)?;
     share.restore();
     remote.restart();
+    autopilot.launch(app.clone());
     listener.set_nonblocking(true)?;
     let service = app.into_make_service_with_connect_info::<SocketAddr>();
     axum::serve(tokio::net::TcpListener::from_std(listener)?, service).await

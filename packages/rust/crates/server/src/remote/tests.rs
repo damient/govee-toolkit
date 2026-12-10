@@ -12,11 +12,11 @@ use tokio_tungstenite::tungstenite::protocol::CloseFrame;
 use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 
 use super::action::{self, Action, Kind, Settings};
-use super::api::Api;
 use super::guard::{Guard, Limits};
-use super::run::{changes, run, segment};
+use super::run::run;
 use super::{Remote, Status};
 use crate::events::Events;
+use crate::inproc::{Api, changes, segment};
 use crate::{Options, Web, server};
 
 const ID: &str = "7d1c3a52-0f4e-4b8e-9a51-1f6f0c2d9e10";
@@ -35,7 +35,10 @@ fn api() -> Api {
         web: Web::None,
         ..Options::default()
     };
-    Api(crate::router(&options).unwrap())
+    Api {
+        app: crate::router(&options).unwrap(),
+        client: super::REMOTE,
+    }
 }
 
 #[test]
@@ -190,7 +193,7 @@ fn linked(url: String) -> Arc<Remote> {
         })
         .unwrap();
     let remote = Arc::new(Remote::new(store, Events::new(), true));
-    remote.set_app(api().0);
+    remote.set_app(api().app);
     remote.restart();
     remote
 }

@@ -50,6 +50,9 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// A backup without it holds no layout.
     #[serde(default)]
     stages: Option<Layouts>,
+    /// The programs of `autopilot.json`. A backup without it holds none.
+    #[serde(default)]
+    autopilot: Option<crate::autopilot::File>,
 }
 
 #[derive(Debug)]
@@ -63,6 +66,7 @@ pub(crate) struct Backup {
     pub(crate) stages: Arc<stages::Store>,
     pub(crate) presets: Arc<presets::Store>,
     pub(crate) remote: Arc<crate::remote::Remote>,
+    pub(crate) autopilot: Arc<crate::autopilot::Store>,
 }
 
 impl Backup {
@@ -116,6 +120,7 @@ pub(crate) async fn export(
             rooms: Some(Rooms::clone(&backup.rooms.get())),
             presets: Some(Presets::clone(&backup.presets.get())),
             stages: Some(Layouts::clone(&backup.stages.get())),
+            autopilot: Some(backup.autopilot.get().programs_only()),
         };
         serde_json::to_string_pretty(&document).map_err(storage::invalid)
     })
@@ -144,6 +149,7 @@ pub(crate) struct Plan {
     pub(crate) rooms: Option<Rooms>,
     pub(crate) presets: Option<Presets>,
     pub(crate) stages: Option<Layouts>,
+    pub(crate) autopilot: Option<crate::autopilot::File>,
 }
 
 fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
@@ -186,6 +192,10 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
     let rooms = document.rooms.map(Rooms::checked).transpose()?;
     let presets = document.presets.map(Presets::checked).transpose()?;
     let stages = document.stages.map(Layouts::checked).transpose()?;
+    let autopilot = document
+        .autopilot
+        .map(|file| file.programs_only().checked())
+        .transpose()?;
     Ok(Plan {
         config: document.config,
         studio,
@@ -194,6 +204,7 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
         rooms,
         presets,
         stages,
+        autopilot,
     })
 }
 
@@ -208,6 +219,7 @@ pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) 
     backup.rooms.set(plan.rooms, keep)?;
     backup.presets.set(plan.presets, keep)?;
     backup.stages.set(plan.stages, keep)?;
+    backup.autopilot.set(plan.autopilot, keep)?;
     backup.stages.keep_rooms(&backup.rooms.get().ids())?;
     backup.server.set(Some(plan.server), keep)?;
     backup.store.set(Some(plan.studio), keep)
@@ -292,6 +304,7 @@ mod tests {
             rooms: Arc::new(rooms::Store::default()),
             stages: Arc::new(stages::Store::default()),
             presets: Arc::new(presets::Store::default()),
+            autopilot: Arc::new(crate::autopilot::Store::default()),
             remote: Arc::new(crate::remote::Remote::new(
                 Arc::clone(&server),
                 crate::events::Events::new(),

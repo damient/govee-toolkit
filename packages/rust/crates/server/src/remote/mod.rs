@@ -11,10 +11,10 @@ use serde_json::json;
 use tokio::task::AbortHandle;
 
 use crate::events::Events;
+use crate::inproc::Api;
 use crate::server;
 
 mod action;
-mod api;
 mod guard;
 #[cfg(test)]
 mod guard_tests;
@@ -26,6 +26,9 @@ mod tests;
 
 pub(crate) use action::{Settings, check};
 pub(crate) use routes::routes;
+
+/// The `client` of the events that a remote action causes.
+pub(crate) const REMOTE: &str = "remote";
 
 /// The state of the link, for the page of Studio and `/api/events`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -151,7 +154,15 @@ impl Remote {
         };
         self.set_status(generation, &Status::Connecting);
         let remote = Arc::clone(self);
-        let task = tokio::spawn(link::keep(remote, generation, settings, api::Api(app)));
+        let task = tokio::spawn(link::keep(
+            remote,
+            generation,
+            settings,
+            Api {
+                app,
+                client: REMOTE,
+            },
+        ));
         *lock(&self.task) = Some(task.abort_handle());
     }
 }

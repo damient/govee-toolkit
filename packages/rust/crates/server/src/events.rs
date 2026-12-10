@@ -33,6 +33,10 @@ impl Events {
         Self(broadcast::channel(CAPACITY).0)
     }
 
+    pub(crate) fn subscribe(&self) -> broadcast::Receiver<Arc<str>> {
+        self.0.subscribe()
+    }
+
     /// With no reader, the event goes nowhere.
     pub(crate) fn publish(&self, kind: &str, event: Value, client: Option<&str>) {
         self.0.send(encode(kind, event, client)).ok();

@@ -2,7 +2,6 @@
 //! relay. They carry counts and reasons, and no name, address or error text
 //! of a light.
 
-use std::fmt::Write as _;
 use std::time::Instant;
 
 use axum::http::StatusCode;
@@ -11,8 +10,8 @@ use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 
 use super::action::{Action, Kind};
-use super::api::{Api, Refused};
 use super::guard::{Guard, Limits, Load, Refusal};
+use crate::inproc::{Api, Refused, at, basic, changes, play, running, segment};
 
 /// The `data` of the events before the end.
 pub(crate) type Progress = mpsc::UnboundedSender<Value>;
@@ -24,14 +23,6 @@ fn failed(refused: &Refused) -> Value {
         _ => "error",
     };
     json!({ "state": "failed", "reason": reason })
-}
-
-fn at<'a>(value: &'a Value, key: &str) -> &'a Value {
-    value.get(key).unwrap_or(&Value::Null)
-}
-
-fn running(player: &Value) -> bool {
-    matches!(at(player, "state").as_str(), Some("playing" | "paused"))
 }
 
 /// What the player plays is what `run` started.
@@ -150,76 +141,12 @@ async fn start(
     }
 }
 
-async fn play(api: &Api, load: Value) -> Result<(), Refused> {
-    api.post("/player/load", load).await?;
-    api.post("/player/play", json!({})).await.map(drop)
-}
-
 /// A failed clear leaves the mark of a basic scene on the card, and the run
 /// goes on.
 async fn clear(api: &Api) {
     api.put("/basic-scenes/active", json!({ "id": null }))
         .await
         .ok();
-}
-
-/// The music of a basic scene, as `playBasicScene` in Studio: a scene with
-/// no track stops a Stage scene, and the track of a scene starts or resumes.
-async fn basic(api: &Api, scene: &Value, player: &Value) -> Result<(), Refused> {
-    api.put("/basic-scenes/active", json!({ "id": at(scene, "id") }))
-        .await?;
-    let under = !at(player, "under").is_null();
-    let Some(track) = at(scene, "track").as_str() else {
-        if under {
-            api.post("/player/lift", json!({})).await?;
-        } else if running(player) && !at(player, "scene").is_null() {
-            api.post("/player/stop", json!({})).await?;
-        }
-        return Ok(());
-    };
-    let repeat = at(scene, "repeat").as_bool().unwrap_or(false);
-    let held =
-        at(player, "track").as_str() == Some(track) && at(player, "scene").is_null() && !under;
-    match at(player, "state").as_str() {
-        Some("playing") if held => Ok(()),
-        Some("paused") if held => api.post("/player/play", json!({})).await.map(drop),
-        _ => play(api, json!({ "track": track, "repeat": repeat })).await,
-    }
-}
-
-/// The change of each light of a basic scene. A light with no `on` did not
-/// answer at the save, and gets nothing.
-pub(super) fn changes(scene: &Value) -> Vec<(String, Value)> {
-    let lights = at(scene, "lights")
-        .as_array()
-        .map(Vec::as_slice)
-        .unwrap_or_default();
-    lights
-        .iter()
-        .filter_map(|light| {
-            let device = at(light, "device").as_str()?.to_owned();
-            let on = at(light, "on").as_bool()?;
-            let mut change = json!({ "power": on });
-            if on {
-                let fields = [
-                    ("brightness", "brightness"),
-                    ("drawing", "draw"),
-                    ("kelvin", "color_temp"),
-                    ("color", "color"),
-                ];
-                for (from, to) in fields {
-                    let value = at(light, from);
-                    if let (false, Some(fields)) = (value.is_null(), change.as_object_mut()) {
-                        fields.insert(to.to_owned(), value.clone());
-                        if from != "brightness" {
-                            break;
-                        }
-                    }
-                }
-            }
-            Some((device, change))
-        })
-        .collect()
 }
 
 async fn every(api: &Api, change: &Value, out: &Progress) -> Result<Value, Value> {
@@ -287,18 +214,4 @@ async fn lights(api: &Api, lights: Vec<(String, Value)>, out: &Progress) -> Valu
         "offline": offline,
         "failed": fails,
     })
-}
-
-/// A device id is a MAC address or a name: the bytes outside the unreserved
-/// set of RFC 3986 go as `%XX`.
-pub(super) fn segment(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~:".contains(&byte) {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
 }

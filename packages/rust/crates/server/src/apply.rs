@@ -41,9 +41,39 @@ pub(crate) struct Apply {
     set: Set,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     music: Option<MusicChange>,
-    /// The change runs over the transition of `server.json`.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    transition: bool,
+    #[serde(default, skip_serializing_if = "Transition::is_none")]
+    transition: Transition,
+}
+
+/// `true` runs the change over the `transition_ms` of `server.json`, a
+/// number over that many milliseconds.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(untagged)]
+pub(crate) enum Transition {
+    Server(bool),
+    Ms(u16),
+    #[default]
+    #[serde(skip)]
+    None,
+}
+
+impl Transition {
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "the signature of `skip_serializing_if`"
+    )]
+    const fn is_none(&self) -> bool {
+        matches!(*self, Self::None | Self::Server(false))
+    }
+
+    fn time(self, server: &server::Store) -> Duration {
+        let ms = match self {
+            Self::Server(true) => server.get().settings.transition_ms,
+            Self::Ms(ms) => ms,
+            Self::Server(false) | Self::None => 0,
+        };
+        Duration::from_millis(u64::from(ms))
+    }
 }
 
 /// `flatten` would pass `ids` to the `deny_unknown_fields` of [`Set`].
@@ -59,7 +89,15 @@ impl TryFrom<Map<String, Value>> for Apply {
             .remove("transition")
             .map(serde_json::from_value)
             .transpose()?
-            .unwrap_or(false);
+            .unwrap_or_default();
+        if let Transition::Ms(ms) = transition
+            && ms > crate::fade::MAX_MS
+        {
+            return Err(serde::de::Error::custom(format!(
+                "`transition` takes 0 to {} ms",
+                crate::fade::MAX_MS
+            )));
+        }
         Ok(Self {
             transition,
             ids: serde_json::from_value(ids)?,
@@ -191,12 +229,12 @@ async fn deliver(
     for id in ids {
         sdk.fades().stop(id);
     }
-    let time = Duration::from_millis(u64::from(server.get().settings.transition_ms));
-    let faded = if body.transition && !time.is_zero() {
+    let time = body.transition.time(server);
+    let faded = if time.is_zero() {
+        Vec::new()
+    } else {
         let want = Want::of(verbs.clone(), colors.clone());
         fade::launch(sdk, ids, &want, time).await
-    } else {
-        Vec::new()
     };
     let now: Vec<DeviceId> = ids
         .iter()
