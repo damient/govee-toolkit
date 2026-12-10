@@ -33,6 +33,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- A Stage scene shows black at its start and at its stop only in the editor
+  of the scene. From Home, Live or remote access, the lights go from their
+  look to the scene and back. With a transition set on Home, the scene
+  comes in from the look of each light over that time, and at the stop the
+  lights go back to it over the same time.
 - The track of every slider has the height of its knob.
 - On Home, the search comes before the save button in the bar.
 - On Home, the banner of a new version sits under the bar, before the

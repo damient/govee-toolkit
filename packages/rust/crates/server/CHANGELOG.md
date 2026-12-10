@@ -41,6 +41,16 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Changed
 
+- A `stream` scene shows black for the lead-in and at the stop only when
+  `POST /api/player/load` carries `"blackout": true`. Without it, the
+  lead-in sends the first frame of the scene, and the stop puts each light
+  back with no black. A light that is on gets no power command, and its
+  brightness goes after the first frame, so that its previous look does
+  not flash. With `transition_ms` above 0, the scene comes in from the look
+  of each light over that time: its color, the drawing or the paint of
+  zones that the server sent last, or the palette of a scene of the
+  device. At the stop, each light goes back to that look over the same
+  time, then takes back its state.
 - The preview of a `cues` scene paints a scene of the device in the colors of
   its palette, turned by the `hue` of the cue, in equal parts along the light.
   The colors stay still: the firmware plays the animation. A scene with no

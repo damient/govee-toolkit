@@ -100,6 +100,11 @@ export function loadScene(track: string | null, scene: string, mix = false): Pro
   return command("load", track === null ? { scene, mix } : { track, scene, mix });
 }
 
+/** The load of the scene editor: the lights show black for the lead-in and at the stop. */
+export function editScene(track: string | null, scene: string): Promise<Player> {
+  return command("load", track === null ? { scene, blackout: true } : { track, scene, blackout: true });
+}
+
 export async function playScene(track: string, scene: string): Promise<Player> {
   await command("load", { track, scene });
   return play();

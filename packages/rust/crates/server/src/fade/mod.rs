@@ -3,13 +3,16 @@
 //! transition that runs on it. The status of a light during a transition is
 //! its target: no value in between is kept or shown.
 
-mod plan;
+mod adopt;
+pub(crate) mod plan;
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use adopt::tone_of;
+pub(crate) use adopt::{ramp as ramp_level, run};
 use govee_toolkit::codec::Device;
 use govee_toolkit::{DeviceId, Govee, Mode, Supported, Verb, scene_tones, scenes};
 pub(crate) use plan::Want;
@@ -39,7 +42,8 @@ struct Target {
 struct Running {
     run: u64,
     abort: AbortHandle,
-    target: Target,
+    /// `None` when the status of the light gave no target.
+    target: Option<Target>,
 }
 
 #[derive(Debug, Default)]
@@ -108,7 +112,10 @@ impl Fades {
     /// Put the target of a running transition, or the kept level of a light
     /// that is off, in a status record.
     pub(crate) fn status(&self, id: &DeviceId, fields: &mut Map<String, Value>) {
-        if let Some(target) = lock(&self.running).get(id).map(|running| running.target) {
+        if let Some(target) = lock(&self.running)
+            .get(id)
+            .and_then(|running| running.target)
+        {
             fields.insert("on".to_owned(), json!(target.on));
             fields.insert("brightness".to_owned(), json!(target.brightness));
             match target.tone {
@@ -197,11 +204,7 @@ async fn start_of(sdk: &Sdk, id: &DeviceId, want: &Want) -> Option<(Start, i64, 
         .map_or(1, |[lo, _]| lo.max(1));
     let main = main_of(want, call.sku(), call.spec(), call.mode()).await;
     let status = call.status().await.ok()?;
-    let tone = match (status.color_temp_kelvin, status.color) {
-        (Some(kelvin), _) if kelvin > 0 => Some(Tone::White(kelvin)),
-        (_, Some(rgb)) => Some(Tone::Rgb(rgb)),
-        _ => None,
-    };
+    let tone = tone_of(&status);
     let start = Start {
         on: status.on?,
         brightness: status.brightness?,
@@ -268,7 +271,7 @@ fn begin(sdk: &Arc<Sdk>, id: &DeviceId, start: Start, want: &Want, plan: Plan) {
         Running {
             run,
             abort: task.abort_handle(),
-            target,
+            target: Some(target),
         },
     );
 }

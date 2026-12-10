@@ -31,7 +31,7 @@ impl SceneLibrary {
 
     /// `None` for a scene that the library does not name once, and for
     /// parameters with no palette (a scene that the firmware stores).
-    fn palette(&self, query: &str, hue: u16) -> Option<Vec<[u8; 3]>> {
+    pub(crate) fn palette(&self, query: &str, hue: u16) -> Option<Vec<[u8; 3]>> {
         let scene = scenes::find(&self.sku, &self.scenes, query).ok()?;
         scene_tones(self.device, MODE, scene)
             .into_iter()

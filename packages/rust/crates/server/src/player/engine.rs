@@ -34,6 +34,12 @@ pub(crate) struct Load {
     pub(crate) devices: Vec<govee_toolkit::DeviceId>,
     /// By device id: the cached scene library of each light that has one.
     pub(crate) scenes: BTreeMap<String, SceneLibrary>,
+    /// The lights show black for the lead-in and at the stop. The editor of
+    /// a scene asks for it. Elsewhere a light goes from its look to the scene
+    /// and back.
+    pub(crate) blackout: bool,
+    /// Without a blackout, the scene comes in over this time.
+    pub(crate) transition: std::time::Duration,
 }
 
 /// Where the frames go. The preview always gets them.
@@ -87,7 +93,7 @@ pub(crate) trait Session: Send + fmt::Debug {
     /// A light that fails to open shows in [`Session::faults`].
     fn play(&mut self, output: Output);
     fn pause(&mut self);
-    /// Holds black, closes the streams, puts each bulb back, and seeks to 0.
+    /// Closes the streams, puts each light back, and seeks to 0.
     fn stop(&mut self);
     /// `t` is inside the duration: the player checks it.
     fn seek(&mut self, t: f64);

@@ -1,5 +1,5 @@
 import { clamp } from "../../../core/math.ts";
-import { type Player, loadScene, pause, play, readState, seek, stop } from "../../../core/library.ts";
+import { type Player, editScene, pause, play, readState, seek, stop } from "../../../core/library.ts";
 import type { Editor } from "./edit.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
@@ -44,7 +44,7 @@ function answer(clock: Clock, state: Player): void {
 
 /** A load reads the file: the changes that are not saved go to the player again after it. */
 async function loadIn(clock: Clock, editor: Editor): Promise<void> {
-  answer(clock, await loadScene(editor.trackId, editor.id));
+  answer(clock, await editScene(editor.trackId, editor.id));
   await editor.resend();
 }
 

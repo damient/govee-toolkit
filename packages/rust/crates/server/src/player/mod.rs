@@ -30,6 +30,7 @@ mod layer;
 mod layer_tests;
 mod lights;
 mod listen;
+mod outro;
 mod palettes;
 mod routes;
 #[cfg(test)]
@@ -37,6 +38,7 @@ mod session_tests;
 #[cfg(feature = "audio")]
 mod speaker;
 mod stage;
+mod start;
 mod state;
 #[cfg(test)]
 mod tests;

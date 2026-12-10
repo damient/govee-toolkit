@@ -45,7 +45,7 @@ impl Tone {
     clippy::cast_sign_loss,
     reason = "the value stays between two channels"
 )]
-fn channel(a: u8, b: u8, f: f64) -> u8 {
+pub(crate) fn channel(a: u8, b: u8, f: f64) -> u8 {
     (f64::from(a) + (f64::from(b) - f64::from(a)) * f).round() as u8
 }
 

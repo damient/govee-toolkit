@@ -146,6 +146,7 @@ fn stage(
     rooms: &Arc<rooms::Store>,
     stages: &Arc<stages::Store>,
     events: &events::Events,
+    server: &Arc<server::Store>,
     engine: Arc<dyn player::Engine>,
 ) -> Router {
     let library = Arc::new(library::Library::new(
@@ -165,6 +166,7 @@ fn stage(
         library: Arc::clone(&library),
         rooms: Arc::clone(rooms),
         stages: Arc::clone(stages),
+        server: Arc::clone(server),
     };
     stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
         .merge(library::routes(library))
@@ -296,7 +298,9 @@ fn routes(
                 .layer(Extension(Arc::clone(&stages)))
                 .with_state(Arc::clone(&rooms)),
         )
-        .merge(stage(&folder, &sdk, &rooms, &stages, &events, engine))
+        .merge(stage(
+            &folder, &sdk, &rooms, &stages, &events, &server, engine,
+        ))
         .merge(looks(presets, basic, live))
         .route(
             "/welcomed",

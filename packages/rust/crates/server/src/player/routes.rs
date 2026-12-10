@@ -1,6 +1,7 @@
 //! The routes of `/api/player`.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -17,7 +18,7 @@ use crate::events::client;
 use crate::library::tracks::{music_of, read_music};
 use crate::library::{Failure, Library, Place, SCENE_MAX, blocking};
 use crate::stage::{Music, RoomPixels, Scene};
-use crate::{facts, refuse, rooms, stages};
+use crate::{facts, refuse, rooms, server, stages};
 
 #[derive(Debug, Clone)]
 pub(crate) struct Sources {
@@ -25,6 +26,7 @@ pub(crate) struct Sources {
     pub(crate) library: Arc<Library>,
     pub(crate) rooms: Arc<rooms::Store>,
     pub(crate) stages: Arc<stages::Store>,
+    pub(crate) server: Arc<server::Store>,
 }
 
 fn answer(result: Result<serde_json::Value, Refused>) -> Response {
@@ -55,6 +57,9 @@ struct LoadBody {
     /// goes under a scene with no track, in place of a replacement.
     #[serde(default)]
     mix: bool,
+    /// A `stream` scene shows black for the lead-in and at the stop.
+    #[serde(default)]
+    blackout: bool,
 }
 
 fn track_audio(library: &Library, id: &str) -> Result<(Audio, std::path::PathBuf), Failure> {
@@ -82,7 +87,12 @@ fn sound(library: &Library, track: Option<&str>, scene: &Scene) -> Result<(Audio
     Ok((audio, music))
 }
 
-fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Failure> {
+fn read(
+    sources: &Sources,
+    track: Option<&str>,
+    scene: &str,
+    blackout: bool,
+) -> Result<Load, Failure> {
     let library = &sources.library;
     let place = track.map_or(Place::Free, |id| Place::Track(id.to_owned()));
     let scene = library.scene(&place, scene)?;
@@ -117,6 +127,12 @@ fn read(sources: &Sources, track: Option<&str>, scene: &str) -> Result<Load, Fai
         scene,
         room,
         scenes,
+        blackout,
+        transition: if blackout {
+            Duration::ZERO
+        } else {
+            Duration::from_millis(u64::from(sources.server.get().settings.transition_ms))
+        },
     })
 }
 
@@ -142,7 +158,7 @@ fn open(sources: &Sources, body: LoadBody) -> Result<(Opened, Loaded), Failure> 
             "a scene plays once: `repeat` takes a track alone".to_owned(),
         ));
     }
-    let load = read(sources, body.track.as_deref(), &scene)?;
+    let load = read(sources, body.track.as_deref(), &scene, body.blackout)?;
     let room = load.scene.room.clone();
     let loaded = Loaded {
         track: body.track,

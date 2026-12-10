@@ -53,6 +53,8 @@ fn load() -> Load {
         // CC has no position: it takes its cues, and the preview leaves it out.
         devices: ["AA", "BB", "CC"].map(DeviceId::new).to_vec(),
         scenes: BTreeMap::new(),
+        blackout: false,
+        transition: std::time::Duration::ZERO,
     }
 }
 
