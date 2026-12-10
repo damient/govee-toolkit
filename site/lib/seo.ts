@@ -43,7 +43,7 @@ export function homeData(locale: Locale): LinkedData[] {
 }
 
 // The screens of Studio, in the order of the gallery on its page.
-const STUDIO_SCREENS = ["home", "panel", "library", "live", "stage"];
+const STUDIO_SCREENS = ["home", "panel", "library", "pads", "stage"];
 
 /** The Studio page: the app, its platforms and its screenshots. */
 export function studioData(locale: Locale): LinkedData {

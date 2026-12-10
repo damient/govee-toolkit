@@ -70,7 +70,7 @@ fn an_edit_changes_one_grid_of_the_server() {
     add("A").unwrap();
     add("B").unwrap();
     assert_eq!(add(" ").unwrap_err().0, StatusCode::BAD_REQUEST);
-    let live = store
+    let pads = store
         .edit(|list| {
             slot(list, "grid-1")?;
             list.retain(|grid| grid.id != "grid-1");
@@ -78,8 +78,24 @@ fn an_edit_changes_one_grid_of_the_server() {
         })
         .unwrap()
         .unwrap();
-    assert_eq!(live.grids[0].name, "B");
+    assert_eq!(pads.grids[0].name, "B");
     assert_eq!(add("C").unwrap().unwrap().grids[1].id, "grid-3");
     let missing = store.edit(|list| slot(list, "grid-1").map(|_| ()));
     assert_eq!(missing.unwrap_err().0, StatusCode::NOT_FOUND);
+}
+
+#[test]
+fn the_live_json_of_an_older_server_moves_to_pads_json() {
+    let dir = std::env::temp_dir().join(format!("govee-pads-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let grids = json!({ "version": VERSION,
+        "grids": [{ "id": "grid-1", "name": "A", "columns": 1, "rows": 1 }] });
+    std::fs::write(dir.join("live.json"), grids.to_string()).unwrap();
+    let storage = Storage::in_dir(&dir);
+    assert_eq!(open(Some(&storage)).unwrap().get().grids[0].name, "A");
+    assert!(!dir.join("live.json").exists());
+    std::fs::write(dir.join("live.json"), "{}").unwrap();
+    assert_eq!(open(Some(&storage)).unwrap().get().grids.len(), 1);
+    std::fs::remove_dir_all(&dir).unwrap();
 }

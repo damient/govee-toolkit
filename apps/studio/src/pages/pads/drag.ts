@@ -1,9 +1,9 @@
 // What a drag carries in Edit mode: a cell of the grid, or an item of the panel.
 
-import { type Pad, isTarget } from "../../core/live.ts";
+import { type Pad, isTarget } from "../../core/pads.ts";
 
-const CELL = "application/x-live-cell";
-const ITEM = "application/x-live-item";
+const CELL = "application/x-pads-cell";
+const ITEM = "application/x-pads-item";
 
 export type Target = Omit<Pad, "at">;
 

@@ -1,11 +1,14 @@
-//! `/api/live`. Studio plays a pad: the server keeps the grids, so that every
+//! `/api/pads`. Studio plays a pad: the server keeps the grids, so that every
 //! client shows the same ones.
+
+use std::{fs, io};
 
 use axum::Json;
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+use crate::storage::Storage;
 use crate::store::{Checked, Entry, JsonStore, Listed, read_list, version};
 use crate::work::is_id;
 
@@ -16,12 +19,12 @@ const SCENE_MAX: usize = 128;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct Live {
+pub(crate) struct Pads {
     version: String,
     grids: Vec<Grid>,
 }
 
-impl Default for Live {
+impl Default for Pads {
     fn default() -> Self {
         Self {
             version: VERSION.to_owned(),
@@ -78,9 +81,9 @@ pub(crate) struct Pad {
     action: Option<Action>,
 }
 
-impl Checked for Live {
+impl Checked for Pads {
     fn checked(self) -> Result<Self, String> {
-        version(&self.version, VERSION, "Live grids")?;
+        version(&self.version, VERSION, "pad grids")?;
         Ok(Self {
             grids: read_list(self.grids)?,
             ..Self::default()
@@ -88,9 +91,9 @@ impl Checked for Live {
     }
 }
 
-impl Listed for Live {
+impl Listed for Pads {
     type Entry = Grid;
-    const AREA: &'static str = "live";
+    const AREA: &'static str = "pads";
 
     fn entries(&mut self) -> &mut Vec<Grid> {
         &mut self.grids
@@ -105,8 +108,8 @@ impl Entry for Grid {
     const PREFIX: &'static str = "grid-";
     const MAX: usize = GRIDS;
     const NOUN: &'static str = "grid";
-    const ONE: &'static str = "Live grid";
-    const PLURAL: &'static str = "Live grids";
+    const ONE: &'static str = "Pad grid";
+    const PLURAL: &'static str = "Pad grids";
 
     fn id(&self) -> &str {
         &self.id
@@ -183,7 +186,20 @@ fn target(pad: &Pad) -> Result<(), String> {
     }
 }
 
-pub(crate) type Store = JsonStore<Live>;
+pub(crate) type Store = JsonStore<Pads>;
+
+/// Moves the `live.json` of an older server to `pads.json` when no `pads.json`
+/// exists.
+pub(crate) fn open(storage: Option<&Storage>) -> io::Result<Store> {
+    if let Some(storage) = storage {
+        let old = storage.old_pads();
+        let new = storage.pads();
+        if old.is_file() && !new.exists() {
+            fs::rename(&old, &new)?;
+        }
+    }
+    Store::open(storage.map(Storage::pads))
+}
 
 #[cfg(test)]
 mod tests;

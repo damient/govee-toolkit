@@ -28,7 +28,7 @@ export interface Applied {
 
 export interface Changed {
   kind: "changed";
-  what: "devices" | "rooms" | "presets" | "basic-scenes" | "live" | "stages" | "library" | "remote" | "all";
+  what: "devices" | "rooms" | "presets" | "basic-scenes" | "pads" | "stages" | "library" | "remote" | "all";
 }
 
 export interface Read {
@@ -51,7 +51,7 @@ export interface RemoteEvent {
 
 export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent;
 
-const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "live", "stages", "library", "remote", "all"] satisfies Changed["what"][];
+const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "pads", "stages", "library", "remote", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
 
 function applied(body: object): Applied | null {

@@ -1,9 +1,9 @@
 import "../library/library.css";
-import "./live.css";
+import "./pads.css";
 import { type Catalog, itemOf, loadCatalog, refreshCatalog } from "./items.ts";
 import { START, askSize, confirmDelete, confirmShrink, lostPads } from "./grid-form.ts";
-import { type Grid, type Pad, addGrid, deleteGrid, loadGrids, movePad, resized, saveGrid, withPad } from "../../core/live.ts";
-import { type Hooks, SCREENS, padGrid, paintPads } from "./pads.ts";
+import { type Grid, type Pad, addGrid, deleteGrid, loadGrids, movePad, resized, saveGrid, withPad } from "../../core/pads.ts";
+import { type Hooks, SCREENS, padGrid, paintPads } from "./cells.ts";
 import { cellOf, readLayout } from "./keys.ts";
 import { element, typing } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
@@ -22,18 +22,18 @@ import { itemPanel } from "./panel.ts";
 import { pressPad } from "./play.ts";
 import { title } from "../../components/title/title.ts";
 
-class LiveView {
+class PadsView {
   private grids: Grid[] | null = null;
   private catalog: Catalog | null = null;
   /** The grid on the screen. It stays in this browser. */
-  private shown = readText("live.grid");
-  /** The grid in Edit mode. Save writes it, Cancel drops it. `null` in Live mode. */
+  private shown = readText("pads.grid");
+  /** The grid in Edit mode. Save writes it, Cancel drops it. `null` in Play mode. */
   private draft: Grid | null = null;
   private base = "";
   /** The name that Save keeps when the user empties the field. */
   private baseName = "";
   private selected: number | null = null;
-  private readonly body = element("div", "live-body");
+  private readonly body = element("div", "pads-body");
   /** A newer read replaces an older one that answers late. */
   private turn = 0;
   private readonly hooks: Hooks = {
@@ -59,7 +59,7 @@ class LiveView {
   constructor(view: HTMLElement, signal: AbortSignal) {
     this.view = view;
     this.signal = signal;
-    view.append(title({ text: t("nav.live") }), this.body);
+    view.append(title({ text: t("nav.pads") }), this.body);
     this.body.append(loading({ block: true }));
   }
 
@@ -75,7 +75,7 @@ class LiveView {
     this.grids = grids;
     if (id !== undefined) {
       this.shown = id;
-      writeLocal("live.grid", id);
+      writeLocal("pads.grid", id);
     }
     this.draw();
   }
@@ -112,7 +112,7 @@ class LiveView {
   }
 
   private async create(): Promise<void> {
-    const name = t("live.grid.default", { n: String((this.grids?.length ?? 0) + 1) });
+    const name = t("pads.grid.default", { n: String((this.grids?.length ?? 0) + 1) });
     try {
       const grids = await addGrid({ name, ...START, pads: [] });
       this.show(grids, grids.at(-1)?.id);
@@ -167,11 +167,11 @@ class LiveView {
   }
 
   private content(grid: Grid, catalog: Catalog): HTMLElement[] {
-    if (this.draft === null) return [padGrid(grid, catalog, "live", this.hooks)];
-    const scroll = this.body.querySelector(".live-panel-body")?.scrollTop ?? 0;
+    if (this.draft === null) return [padGrid(grid, catalog, "play", this.hooks)];
+    const scroll = this.body.querySelector(".pads-panel-body")?.scrollTop ?? 0;
     const panel = itemPanel(catalog, grid, this.selected, { place: (target) => { this.place(target); }, clear: (at) => { this.clear(at); } });
     requestAnimationFrame(() => {
-      panel.querySelector(".live-panel-body")?.scrollTo({ top: scroll });
+      panel.querySelector(".pads-panel-body")?.scrollTo({ top: scroll });
     });
     return [padGrid(grid, catalog, "edit", this.hooks, this.selected), panel];
   }
@@ -199,7 +199,7 @@ class LiveView {
 
   paint(): void {
     const grid = this.current();
-    const root = this.body.querySelector<HTMLElement>(".live-pads");
+    const root = this.body.querySelector<HTMLElement>(".pads-board");
     if (grid !== null && root !== null) paintPads(root, grid);
   }
 
@@ -255,17 +255,17 @@ class LiveView {
   }
 }
 
-export function livePage(view: HTMLElement, signal: AbortSignal): void {
-  const page = new LiveView(view, signal);
+export function padsPage(view: HTMLElement, signal: AbortSignal): void {
+  const page = new PadsView(view, signal);
   document.addEventListener("keydown", (event) => { page.key(event); }, { signal });
-  guard(() => (page.dirty() ? confirmLeave(t("live.leave.body")) : Promise.resolve(true)), signal);
+  guard(() => (page.dirty() ? confirmLeave(t("pads.leave.body")) : Promise.resolve(true)), signal);
   const paint = (): void => { page.paint(); };
   const stops = [
     onPlayerState(paint),
     onActiveScene(paint),
     listen((event) => {
       if (event.kind !== "changed") return;
-      if (event.what === "live" || event.what === "all") page.readGrids();
+      if (event.what === "pads" || event.what === "all") page.readGrids();
       if (["library", "rooms", "devices", "all"].includes(event.what)) page.readCatalog(event.what);
     }),
     onBasicScenes(() => {

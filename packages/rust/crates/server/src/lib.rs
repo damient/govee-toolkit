@@ -22,10 +22,10 @@ mod facts;
 mod fade;
 mod fault;
 mod library;
-mod live;
 mod music;
 #[cfg(feature = "ble")]
 mod nearby;
+mod pads;
 mod player;
 mod presets;
 #[cfg(feature = "ble")]
@@ -176,10 +176,10 @@ fn stage(
 fn looks(
     presets: Arc<presets::Store>,
     basic: Arc<basic_scenes::Store>,
-    live: Arc<live::Store>,
+    pads: Arc<pads::Store>,
 ) -> Router {
     use basic_scenes::BasicScenes;
-    use live::Live;
+    use pads::Pads;
     use presets::Presets;
     use store::{add, get as list, remove, replace};
     Router::new()
@@ -204,13 +204,13 @@ fn looks(
         )
         .merge(
             Router::new()
-                .route("/live", get(list::<Live>))
-                .route("/live/grids", post(add::<Live>))
+                .route("/pads", get(list::<Pads>))
+                .route("/pads/grids", post(add::<Pads>))
                 .route(
-                    "/live/grids/{id}",
-                    put(replace::<Live>).delete(remove::<Live>),
+                    "/pads/grids/{id}",
+                    put(replace::<Pads>).delete(remove::<Pads>),
                 )
-                .with_state(live),
+                .with_state(pads),
         )
 }
 
@@ -253,7 +253,7 @@ fn routes(
     let basic = Arc::new(basic_scenes::Store::open(
         storage.as_ref().map(Storage::basic_scenes),
     )?);
-    let live = Arc::new(live::Store::open(storage.as_ref().map(Storage::live))?);
+    let pads = Arc::new(pads::open(storage.as_ref())?);
     let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&server)));
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
     let engine = engine(&sdk);
@@ -301,7 +301,7 @@ fn routes(
         .merge(stage(
             &folder, &sdk, &rooms, &stages, &events, &server, engine,
         ))
-        .merge(looks(presets, basic, live))
+        .merge(looks(presets, basic, pads))
         .route(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),

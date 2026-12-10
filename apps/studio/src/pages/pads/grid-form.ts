@@ -1,4 +1,4 @@
-import { type Grid, SIDE } from "../../core/live.ts";
+import { type Grid, SIDE } from "../../core/pads.ts";
 import { TRASH } from "../../components/icon/icon.ts";
 import { field } from "../home/scene-form.ts";
 import { ask } from "../../components/modal/modal.ts";
@@ -26,14 +26,14 @@ function sizeSelect(value: number): HTMLSelectElement {
 export async function askSize(start: GridSize): Promise<GridSize | null> {
   const columns = sizeSelect(start.columns);
   const rows = sizeSelect(start.rows);
-  const content = element("div", "live-form-size");
-  content.append(field(t("live.grid.columns"), columns), field(t("live.grid.rows"), rows));
+  const content = element("div", "pads-form-size");
+  content.append(field(t("pads.grid.columns"), columns), field(t("pads.grid.rows"), rows));
   const sure = await ask({
-    title: t("live.grid.size"),
+    title: t("pads.grid.size"),
     content,
     actions: [
       { label: t("modal.cancel"), value: false },
-      { label: t("live.grid.apply"), value: true, primary: true },
+      { label: t("pads.grid.apply"), value: true, primary: true },
     ],
   });
   return sure ? { columns: Number(columns.value), rows: Number(rows.value) } : null;
@@ -46,7 +46,7 @@ export function confirmDelete(grid: Grid): Promise<boolean> {
   return ask({
     icon: TRASH,
     title: t("library.delete.title", { name: grid.name }),
-    body: t("live.grid.delete.body"),
+    body: t("pads.grid.delete.body"),
     actions: [
       { label: t("modal.cancel"), value: false },
       { label: t("library.delete"), value: true, primary: true },
@@ -56,11 +56,11 @@ export function confirmDelete(grid: Grid): Promise<boolean> {
 
 export function confirmShrink(count: number): Promise<boolean> {
   return ask({
-    title: t("live.grid.lost.title"),
-    body: t("live.grid.lost.body", { count: String(count) }),
+    title: t("pads.grid.lost.title"),
+    body: t("pads.grid.lost.body", { count: String(count) }),
     actions: [
       { label: t("modal.cancel"), value: false },
-      { label: t("live.grid.lost.confirm"), value: true, primary: true },
+      { label: t("pads.grid.lost.confirm"), value: true, primary: true },
     ],
   });
 }

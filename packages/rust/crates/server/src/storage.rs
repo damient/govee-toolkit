@@ -86,7 +86,12 @@ impl Storage {
         self.dir.join("basic-scenes.json")
     }
 
-    pub(crate) fn live(&self) -> PathBuf {
+    pub(crate) fn pads(&self) -> PathBuf {
+        self.dir.join("pads.json")
+    }
+
+    /// The pad grids of an older server. [`crate::pads::open`] moves the file.
+    pub(crate) fn old_pads(&self) -> PathBuf {
         self.dir.join("live.json")
     }
 

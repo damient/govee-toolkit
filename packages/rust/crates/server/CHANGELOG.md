@@ -41,6 +41,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Changed
 
+- Live is now Pads: `/api/live` is `/api/pads`, the grids are in
+  `pads.json`, and `GET /api/events` sends `changed` with `pads`. At the
+  start, the server moves the `live.json` of an older server to
+  `pads.json`. A client of `/api/live` must use the new path.
 - A `stream` scene shows black for the lead-in and at the stop only when
   `POST /api/player/load` carries `"blackout": true`. Without it, the
   lead-in sends the first frame of the scene, and the stop puts each light

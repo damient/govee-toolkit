@@ -20,12 +20,12 @@ import { settings } from "./pages/settings/settings.ts";
 import { remotePage } from "./pages/remote/remote.ts";
 import { rooms, setup } from "./pages/setup/setup.ts";
 import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
-import { livePage } from "./pages/live/live.ts";
+import { padsPage } from "./pages/pads/pads.ts";
 import { stagePage } from "./pages/stage/stage.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
 import { DEV } from "./core/version.ts";
-import { LIVE, LIVE_LIT, STAGE } from "./components/icon/icon.ts";
+import { PADS, PADS_LIT, STAGE } from "./components/icon/icon.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
@@ -46,11 +46,11 @@ const top: Page[] = [
     render: libraryPage,
   },
   {
-    id: "live",
-    label: "nav.live",
-    icon: LIVE,
-    solid: LIVE_LIT,
-    render: livePage,
+    id: "pads",
+    label: "nav.pads",
+    icon: PADS,
+    solid: PADS_LIT,
+    render: padsPage,
   },
   {
     id: "stage",

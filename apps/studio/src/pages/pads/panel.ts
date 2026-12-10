@@ -2,7 +2,7 @@
 
 import { type Catalog, type Item, itemsOf, sameTarget } from "./items.ts";
 import { type Target, carryItem, dropZone } from "./drag.ts";
-import type { Grid, PadKind } from "../../core/live.ts";
+import type { Grid, PadKind } from "../../core/pads.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
 
@@ -12,22 +12,22 @@ export interface PanelHooks {
 }
 
 const SECTIONS: readonly [PadKind, Key][] = [
-  ["action", "live.section.actions"],
+  ["action", "pads.section.actions"],
   ["basic", "library.scenes"],
-  ["stage", "live.section.stage"],
+  ["stage", "pads.section.stage"],
   ["track", "library.tracks"],
 ];
 
 function row(item: Item, current: boolean, place: (target: Target) => void): HTMLLIElement {
   const li = element("li", "");
-  const node = element("button", "live-pick-item");
+  const node = element("button", "pads-pick-item");
   node.type = "button";
   node.draggable = true;
   if (current) node.setAttribute("aria-current", "true");
-  const art = element("span", "live-pick-art");
+  const art = element("span", "pads-pick-art");
   art.append(item.art());
-  const text = element("span", "live-pick-text");
-  text.append(element("span", "live-pick-name", item.name), element("span", "live-pick-meta", item.meta));
+  const text = element("span", "pads-pick-text");
+  text.append(element("span", "pads-pick-name", item.name), element("span", "pads-pick-meta", item.meta));
   node.append(art, text);
   node.addEventListener("click", () => {
     place(item.target);
@@ -45,23 +45,23 @@ function sections(catalog: Catalog, grid: Grid, selected: number | null, place: 
   return SECTIONS.flatMap(([kind, label]) => {
     const items = itemsOf(catalog, kind).filter((item) => !used.some((pad) => sameTarget(pad, item.target)));
     if (items.length === 0) return [];
-    const list = element("ul", "live-pick-list");
+    const list = element("ul", "pads-pick-list");
     list.append(...items.map((item) => row(item, mine !== null && sameTarget(mine, item.target), place)));
-    const section = element("section", "live-pick-section");
+    const section = element("section", "pads-pick-section");
     section.append(element("h3", "library-heading", t(label)), list);
     return [section];
   });
 }
 
 export function itemPanel(catalog: Catalog, grid: Grid, selected: number | null, hooks: PanelHooks): HTMLElement {
-  const panel = element("aside", "live-panel");
+  const panel = element("aside", "pads-panel");
   panel.setAttribute("aria-label", t("nav.library"));
-  const top = element("header", "live-panel-head");
+  const top = element("header", "pads-panel-head");
   top.append(element("h2", "section-title", t("nav.library")));
-  const body = element("div", "live-panel-body");
+  const body = element("div", "pads-panel-body");
   const parts = sections(catalog, grid, selected, hooks.place);
   const none = itemsOf(catalog, "basic").length + itemsOf(catalog, "stage").length + itemsOf(catalog, "track").length === 0;
-  if (parts.length === 0) parts.push(element("p", "library-none", t(none ? "live.pick.none" : "live.panel.used")));
+  if (parts.length === 0) parts.push(element("p", "library-none", t(none ? "pads.pick.none" : "pads.panel.used")));
   body.append(...parts);
   panel.append(top, body);
   dropZone(panel, false, (carried) => {

@@ -64,7 +64,7 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   height of its content as its title, and the desktop app sizes the panel to
   it. A link to `/open` shows the main window. The event `studio:panel` reads the lights again.
 - The shell has a rail, with the logo above the navigation, and one view per
-  space: Home, Library (scenes), Live (pads), Stage (rooms in
+  space: Home, Library (scenes), Pads, Stage (rooms in
   3D and the scene timeline) and Settings.
 - Each view has a path: `/`, `/settings`, `/setup`. `router.ts` routes the
   links with the history of the browser, so the back button and a reload
@@ -165,20 +165,20 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   - The transition button opens a slider from none to 3 s, which
     `govee-server` keeps in `server.json`. Each change that Home, the
     Library and the panel of the desktop app send carries `transition`.
-    Live and Stage send it off.
+    Pads and Stage send it off.
   - The refresh button reads the status of every light again.
   - The power button turns off the lights shown that are on, then turns back
     on these lights only. Studio keeps that list until a reload, or until
     the user turns a light on from its card or its panel. With no light on
     and no such list, it turns on every light shown that answers.
-- Live (`pages/live/`) shows a grid of pads. A pad plays a basic scene, a
+- Pads (`pages/pads/`) shows a grid of pads. A pad plays a basic scene, a
   Stage scene or a track, or runs an action: On or Off for every light,
-  Pause or Stop for the player. The server keeps the grids (`/api/live`), so
+  Pause or Stop for the player. The server keeps the grids (`/api/pads`), so
   every client shows the same ones.
   - With no grid, an intro shows a small preview of a grid, a title and
     an Add button (`intro.ts`). Add makes a grid of 4 × 3 cells
     with a default name, and opens it in Edit mode.
-  - In Live mode, the title is the name of the grid. The right of the title
+  - In Play mode, the title is the name of the grid. The right of the title
     row holds a tab per grid, a pencil that opens Edit mode and a "+" that
     adds a grid. A click on a pad or its key plays it. A second press
     pauses a scene with music or a track, as in the Library. A Stage

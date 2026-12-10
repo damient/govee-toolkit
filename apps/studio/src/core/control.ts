@@ -165,7 +165,7 @@ export interface Change {
 
 /**
  * `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others.
- * `transition` runs the change over the transition that the settings give. Live and Stage send it off.
+ * `transition` runs the change over the transition that the settings give. Pads and Stage send it off.
  */
 export async function apply(ids: string[], change: Change, transition = true): Promise<Outcome[]> {
   const { kelvin, ...rest } = change;

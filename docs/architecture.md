@@ -211,7 +211,7 @@ that `paths::config_dir()` gives, beside `config.yaml`. `studio.json` holds
 the preferences of the interface, so a browser and the desktop app show the
 same ones. `server.json` holds the settings of the server. `rooms.json` holds
 the rooms of the lights, `presets.json` the presets, `basic-scenes.json` the
-basic scenes, and `live.json` the grids of Live. They are data of the server,
+basic scenes, and `pads.json` the grids of Pads. They are data of the server,
 not preferences of Studio. The page keeps no state of its own except a copy of
 the theme for the first paint. A fixed port keeps the origin of the page, and
 with it that copy.

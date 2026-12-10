@@ -1,4 +1,4 @@
-// `/api/live`: the server keeps the grids of Live, so every client shows the same ones.
+// `/api/pads`: the server keeps the grids of Pads, so every client shows the same ones.
 
 import { request, send } from "./http.ts";
 
@@ -62,14 +62,14 @@ function answer(body: unknown): Grid[] {
 }
 
 export async function loadGrids(): Promise<Grid[]> {
-  return answer(await request("/api/live"));
+  return answer(await request("/api/pads"));
 }
 
-const path = (id: string): string => `/api/live/grids/${encodeURIComponent(id)}`;
+const path = (id: string): string => `/api/pads/grids/${encodeURIComponent(id)}`;
 
 /** The server adds `grid` at the end and gives it an ID. Answer every grid. */
 export async function addGrid(grid: Omit<Grid, "id">): Promise<Grid[]> {
-  return answer(await send("/api/live/grids", "POST", JSON.stringify(grid)));
+  return answer(await send("/api/pads/grids", "POST", JSON.stringify(grid)));
 }
 
 /** `grid` replaces the grid of its `id`, in its place. Answer every grid. */

@@ -13,10 +13,10 @@ const KEYS = ["1", "2", "3", "", "Q", "", "E", "R", "", "S", "", ""];
 const LIT = 6;
 
 function preview(): HTMLElement {
-  const grid = element("div", "live-intro-preview");
+  const grid = element("div", "pads-intro-preview");
   grid.setAttribute("aria-hidden", "true");
   CELLS.forEach((colors, at) => {
-    const cell = element("span", colors === null ? "live-intro-cell empty" : "live-intro-cell");
+    const cell = element("span", colors === null ? "pads-intro-cell empty" : "pads-intro-cell");
     if (colors !== null) {
       cell.style.background = `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
       cell.append(element("kbd", "", KEYS[at] ?? ""));
@@ -28,9 +28,9 @@ function preview(): HTMLElement {
 }
 
 export function intro(add: () => void): HTMLElement {
-  const box = element("section", "live-intro");
-  const start = button(t("live.intro.add"), { primary: true, before: PLUS });
+  const box = element("section", "pads-intro");
+  const start = button(t("pads.intro.add"), { primary: true, before: PLUS });
   start.addEventListener("click", add);
-  box.append(preview(), element("h1", "live-intro-title", t("live.intro.title")), start);
+  box.append(preview(), element("h1", "pads-intro-title", t("pads.intro.title")), start);
   return box;
 }

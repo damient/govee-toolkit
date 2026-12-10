@@ -4,7 +4,7 @@ import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { type Found, type Room, devices, labelOf, rooms } from "../../core/api.ts";
 import { type Library, library } from "../../core/library.ts";
 import { status } from "../../core/control.ts";
-import { ACTIONS, type Pad, type PadAction, type PadKind } from "../../core/live.ts";
+import { ACTIONS, type Pad, type PadAction, type PadKind } from "../../core/pads.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
 import { clock } from "../../core/time.ts";
 import { element } from "../../core/dom.ts";
@@ -63,7 +63,7 @@ function basicItems(catalog: Catalog): Item[] {
   return catalog.basic.map((scene) => ({
     target: { kind: "basic", scene: scene.id },
     name: scene.name,
-    meta: scene.track === undefined ? t("live.kind.basic") : `${t("live.kind.basic")} · ${t("scene.music")}`,
+    meta: scene.track === undefined ? t("pads.kind.basic") : `${t("pads.kind.basic")} · ${t("scene.music")}`,
     art: () => sceneArt(scene),
   }));
 }
@@ -93,14 +93,14 @@ function stageItems(catalog: Catalog): Item[] {
 }
 
 const ACTION: Record<PadAction, [Key, Key, string]> = {
-  on: ["panel.on", "live.action.lights", POWER],
-  off: ["panel.off", "live.action.lights", POWER],
-  pause: ["player.pause", "live.action.player", PAUSE],
-  stop: ["player.stop", "live.action.player", STOP],
+  on: ["panel.on", "pads.action.lights", POWER],
+  off: ["panel.off", "pads.action.lights", POWER],
+  pause: ["player.pause", "pads.action.player", PAUSE],
+  stop: ["player.stop", "pads.action.player", STOP],
 };
 
 function actionArt(action: PadAction): HTMLElement {
-  const node = element("span", `scene-art live-action ${action}`);
+  const node = element("span", `scene-art pads-action ${action}`);
   node.append(icon(ACTION[action][2]));
   // The Pause pad resumes a paused player: it shows Play then.
   if (action === "pause") node.append(icon(PLAY));
@@ -122,7 +122,7 @@ function trackItems(catalog: Catalog): Item[] {
     .map((track) => ({
       target: { kind: "track", track: track.id },
       name: track.title,
-      meta: `${t("live.kind.track")} · ${clock(track.duration)}`,
+      meta: `${t("pads.kind.track")} · ${clock(track.duration)}`,
       art: () => seededArt(track.id),
     }));
 }

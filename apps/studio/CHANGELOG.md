@@ -26,15 +26,16 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - On Home, a transition button after the save button opens a slider from
   none to 3 s. A change of a scene, of the brightness of the lights shown,
   of the power, or of a light from Home, the Library or the panel of the
-  desktop app runs over that time. Live and Stage stay at once.
+  desktop app runs over that time. Pads and Stage stay at once.
 - On Home, while a basic scene of the room shown is active, the save button
   asks whether to update that scene with the lights shown or to save a new
   scene. A new scene opens the form.
 
 ### Changed
 
+- The Live page is now Pads, at `/pads`. Its grids stay.
 - A Stage scene shows black at its start and at its stop only in the editor
-  of the scene. From Home, Live or remote access, the lights go from their
+  of the scene. From Home, Pads or remote access, the lights go from their
   look to the scene and back. With a transition set on Home, the scene
   comes in from the look of each light over that time, and at the stop the
   lights go back to it over the same time.

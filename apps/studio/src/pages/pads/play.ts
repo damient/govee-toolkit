@@ -2,7 +2,7 @@ import { activeScene, basicScenes, clearActiveScene, pressBasicScene } from "../
 import { type Player, loadScene, pause, play, playTrack, readState, running, stop } from "../../core/library.ts";
 import { notifyPlayer, playerState } from "../../shell/player.ts";
 import { type Catalog, lightName } from "./items.ts";
-import type { Pad, PadAction } from "../../core/live.ts";
+import type { Pad, PadAction } from "../../core/pads.ts";
 import { apply } from "../../core/control.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { lightFault } from "../../components/fault/fault.ts";
