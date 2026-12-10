@@ -554,6 +554,7 @@
   "remote.kind.stage_scene": "Escena de Stage",
   "remote.kind.track": "Pista",
   "remote.kind.stop": "Detener el reproductor",
+  "remote.kind.pause": "Pausar el reproductor",
   "remote.kind.on": "Encender las luces",
   "remote.kind.off": "Apagar las luces",
   "remote.kind.brightness": "Brillo",

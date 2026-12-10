@@ -10,9 +10,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 - Remote access: the server opens a WebSocket link to a relay, and a web
   page outside the LAN runs an action of Studio through it. An action is a
-  basic scene, a Stage scene, a track, a stop, power or brightness, with one
-  run at a time and a pause in minutes. The server runs only the actions
-  that it lists. `docs/remote.md` gives the protocol.
+  basic scene, a Stage scene, a track, a stop, a pause, power or
+  brightness, with one run at a time and a pause in minutes. The server
+  runs only the actions that it lists. `docs/remote.md` gives the protocol.
 - `GET /api/remote`, `PUT /api/remote` and `/api/remote/actions`: the link,
   its key and the actions. Only a client on this computer reads or changes
   them. No route answers the key.

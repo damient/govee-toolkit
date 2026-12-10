@@ -64,6 +64,7 @@ run the action. Delete the action to cut off a page that holds its ID.
 | `stage_scene` | `scene`, optional `track` | Loads and plays the Stage scene. |
 | `track` | `track`, `repeat` | Plays the track alone. |
 | `stop` | none | Stops the player. |
+| `pause` | none | Pauses the show of the player. When no show plays or pauses, the run fails with `idle`. |
 | `power` | `on` | Turns on or off each light that answers. |
 | `brightness` | `level`, 1 to 100 | Sets the brightness of each light that answers. |
 
@@ -127,7 +128,7 @@ address or error text of a light.
 | `progress` | `done`, `total` | A light of a basic scene, `power` or `brightness` answered. |
 | `done` | `ok`, and for lights `lights`, `applied`, `offline`, `failed` | The run ended. `ok` is `false` when a light failed, or when no light answered. |
 | `refused` | `reason`: `unknown`, `busy`, `cooldown`. With `cooldown`, `retry_after` in seconds. | The server did not start the run. |
-| `failed` | `reason`: `missing`, `unavailable`, `error` | The scene or the track does not exist, or the player refused. |
+| `failed` | `reason`: `missing`, `unavailable`, `error`, `idle` | The scene or the track does not exist, the player refused, or `pause` found no show. |
 
 The relay adds its own states, for example `offline` when no server is
 linked. The documentation of the relay gives them.

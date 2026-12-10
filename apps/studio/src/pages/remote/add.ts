@@ -22,6 +22,7 @@ function listOf(choice: Choice, known: Targets): Target[] {
 
 function runOf(choice: Choice, picked: Target | undefined, level: number): Run | null {
   if (choice === "stop") return { kind: "stop" };
+  if (choice === "pause") return { kind: "pause" };
   if (choice === "on" || choice === "off") return { kind: "power", on: choice === "on" };
   if (choice === "brightness") return Number.isInteger(level) && level >= 1 && level <= 100 ? { kind: "brightness", level } : null;
   if (picked === undefined) return null;

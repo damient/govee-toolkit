@@ -3,7 +3,19 @@
 import { type Key, t } from "../../core/i18n.ts";
 import { PAUSE_MAX, type Remote, type RemoteAction, deleteAction, updateAction } from "../../core/remote.ts";
 import { type Targets, isTimed, labelOf } from "./targets.ts";
-import { BULB, BULB_OFF, COPY, MUSIC, SPARKLES, STAGE, STOP, SUN, TRASH, icon } from "../../components/icon/icon.ts";
+import {
+  BULB,
+  BULB_OFF,
+  COPY,
+  MUSIC,
+  PAUSE,
+  SPARKLES,
+  STAGE,
+  STOP,
+  SUN,
+  TRASH,
+  icon,
+} from "../../components/icon/icon.ts";
 import type { Run } from "../../core/remote.ts";
 import { iconButton } from "../../components/button/button.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
@@ -65,6 +77,7 @@ const ICONS: Record<Run["kind"], string> = {
   stage_scene: STAGE,
   track: MUSIC,
   stop: STOP,
+  pause: PAUSE,
   power: BULB,
   brightness: SUN,
 };

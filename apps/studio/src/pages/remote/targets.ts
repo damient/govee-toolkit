@@ -36,15 +36,16 @@ export async function targets(): Promise<Targets> {
   };
 }
 
-export type Choice = "basic_scene" | "stage_scene" | "track" | "stop" | "on" | "off" | "brightness";
+export type Choice = "basic_scene" | "stage_scene" | "track" | "stop" | "pause" | "on" | "off" | "brightness";
 
-export const CHOICES: readonly Choice[] = ["basic_scene", "stage_scene", "track", "stop", "on", "off", "brightness"];
+export const CHOICES: readonly Choice[] = ["basic_scene", "stage_scene", "track", "stop", "pause", "on", "off", "brightness"];
 
 export const KINDS: Record<Choice, Key> = {
   basic_scene: "remote.kind.basic_scene",
   stage_scene: "remote.kind.stage_scene",
   track: "remote.kind.track",
   stop: "remote.kind.stop",
+  pause: "remote.kind.pause",
   on: "remote.kind.on",
   off: "remote.kind.off",
   brightness: "remote.kind.brightness",

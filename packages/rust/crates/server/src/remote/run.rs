@@ -48,7 +48,7 @@ fn playing(run: &Kind, player: &Value, scene: Option<&Value>, active: Option<&st
                 let want = scene.and_then(|scene| at(scene, "track").as_str());
                 alone && want.is_some() && track == want && active == Some(id)
             }
-            Kind::Stop | Kind::Power { .. } | Kind::Brightness { .. } => false,
+            Kind::Stop | Kind::Pause | Kind::Power { .. } | Kind::Brightness { .. } => false,
         }
 }
 
@@ -90,12 +90,16 @@ async fn start(
                 .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))?;
             (Some(found), at(&list, "active").as_str().map(str::to_owned))
         }
+        // Before the admission: a pause with no show takes no turn.
+        Kind::Pause if !running(&player) => {
+            return Err(json!({ "state": "failed", "reason": "idle" }));
+        }
         _ => (None, None),
     };
     let timed = match &action.run {
         Kind::BasicScene { .. } => scene.as_ref().is_some_and(|s| at(s, "track").is_string()),
         Kind::StageScene { .. } | Kind::Track { .. } => true,
-        Kind::Stop | Kind::Power { .. } | Kind::Brightness { .. } => false,
+        Kind::Stop | Kind::Pause | Kind::Power { .. } | Kind::Brightness { .. } => false,
     };
     let load = Load {
         timed,
@@ -134,6 +138,11 @@ async fn start(
         Kind::Stop => match api.post("/player/stop", json!({})).await {
             // Nothing is loaded: nothing plays.
             Ok(_) | Err(Refused(StatusCode::CONFLICT, _)) => Ok(done),
+            Err(e) => Err(failed(&e)),
+        },
+        Kind::Pause if at(&player, "state") == "paused" => Ok(done),
+        Kind::Pause => match api.post("/player/pause", json!({})).await {
+            Ok(_) => Ok(done),
             Err(e) => Err(failed(&e)),
         },
         Kind::Power { on } => every(api, &json!({ "power": on }), out).await,

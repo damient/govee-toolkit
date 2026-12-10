@@ -16,6 +16,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   state, and one card for each action that a web page can run. A modal
   adds an action. Each card shows the end of the ID to copy, one run at a
   time, and a pause in minutes.
+- Remote access: an action can pause the player. It works while a track
+  or a scene plays.
 - Remote access: "All actions" holds "One action at a time", on by
   default, and a pause in minutes, on top of the limits of each action.
 - Settings > Reset also resets remote access: the studio ID, the key and

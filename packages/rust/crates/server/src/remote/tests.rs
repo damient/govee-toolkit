@@ -270,6 +270,9 @@ async fn a_run_answers_a_reason_and_no_detail() {
     );
     let (_, end) = ran(&api, &guard, Some(gone)).await;
     assert_eq!(end, json!({ "state": "failed", "reason": "missing" }));
+    let (events, end) = ran(&api, &guard, Some(action(Kind::Pause, 1))).await;
+    assert_eq!(events, Vec::<Value>::new());
+    assert_eq!(end, json!({ "state": "failed", "reason": "idle" }));
 }
 
 /// A relay of one connection: it closes with `close`, or runs `ID` once and

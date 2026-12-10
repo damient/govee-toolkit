@@ -135,6 +135,8 @@ pub(crate) enum Kind {
     },
     /// Stops the player.
     Stop,
+    /// Pauses the show of the player. Fails with `idle` when no show plays.
+    Pause,
     /// Every light that answers.
     Power {
         on: bool,

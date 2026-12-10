@@ -554,6 +554,7 @@
   "remote.kind.stage_scene": "Stage-Szene",
   "remote.kind.track": "Titel",
   "remote.kind.stop": "Player stoppen",
+  "remote.kind.pause": "Player pausieren",
   "remote.kind.on": "Lichter an",
   "remote.kind.off": "Lichter aus",
   "remote.kind.brightness": "Helligkeit",

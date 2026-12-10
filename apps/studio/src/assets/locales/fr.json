@@ -554,6 +554,7 @@
   "remote.kind.stage_scene": "Scène Stage",
   "remote.kind.track": "Piste",
   "remote.kind.stop": "Arrêter le lecteur",
+  "remote.kind.pause": "Mettre le lecteur en pause",
   "remote.kind.on": "Allumer les lumières",
   "remote.kind.off": "Éteindre les lumières",
   "remote.kind.brightness": "Luminosité",

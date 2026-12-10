@@ -7,6 +7,7 @@ export type Run =
   | { kind: "stage_scene"; track?: string; scene: string }
   | { kind: "track"; track: string; repeat: boolean }
   | { kind: "stop" }
+  | { kind: "pause" }
   | { kind: "power"; on: boolean }
   | { kind: "brightness"; level: number };
 
@@ -69,6 +70,7 @@ function isRun(value: unknown): value is Run {
     case "track":
       return typeof value["track"] === "string";
     case "stop":
+    case "pause":
       return true;
     case "power":
       return typeof value["on"] === "boolean";
