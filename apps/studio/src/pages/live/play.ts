@@ -62,7 +62,7 @@ async function pressStage(pad: Pad): Promise<void> {
 /** As on Home: On and Off reach the lights that answered when the page loaded. */
 async function switchAll(catalog: Catalog, on: boolean): Promise<void> {
   const ids = await catalog.reached;
-  if (ids.length > 0) await apply(ids, { power: on });
+  if (ids.length > 0) await apply(ids, { power: on }, false);
 }
 
 async function runAction(action: PadAction, catalog: Catalog): Promise<void> {

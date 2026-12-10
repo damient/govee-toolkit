@@ -69,23 +69,44 @@ export function search(find: (query: string) => void): HTMLElement {
 }
 
 /** `level` gives the start value, in percent. */
-export function brightness(level: () => number, dim: (percent: number) => void): HTMLElement {
+/** A button that opens a slider under it. */
+export interface Slide {
+  icon: string;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  /** The value when the slider opens. */
+  read: () => number;
+  /** The text beside the slider. */
+  text: (value: number) => string;
+  /** At each move of the knob. */
+  input?: (value: number) => void;
+  /** When the knob is let go. */
+  change?: (value: number) => void;
+}
+
+export function slide(spec: Slide): HTMLElement {
   const wrap = element("div", "home-bright");
-  const button = toolButton(SUN, t("home.level"));
+  const button = toolButton(spec.icon, spec.label);
   button.setAttribute("aria-expanded", "false");
   const pop = element("div", "home-bright-pop");
   pop.hidden = true;
-  const slider = range("home-bright-range", t("home.level"));
-  slider.min = "1";
-  slider.max = "100";
+  const slider = range("home-bright-range", spec.label);
+  slider.min = String(spec.min);
+  slider.max = String(spec.max);
+  slider.step = String(spec.step);
   const value = element("span", "home-bright-value");
   const draw = (): void => {
-    value.textContent = `${slider.value}%`;
+    value.textContent = spec.text(Number(slider.value));
     fill(slider);
   };
   slider.addEventListener("input", () => {
     draw();
-    dim(Number(slider.value));
+    spec.input?.(Number(slider.value));
+  });
+  slider.addEventListener("change", () => {
+    spec.change?.(Number(slider.value));
   });
   let stop: (() => void) | null = null;
   const open = (on: boolean): void => {
@@ -94,7 +115,7 @@ export function brightness(level: () => number, dim: (percent: number) => void):
     stop?.();
     stop = null;
     if (!on) return;
-    slider.value = String(level());
+    slider.value = String(spec.read());
     draw();
     slider.focus();
     stop = dismiss(wrap, () => {
@@ -107,4 +128,8 @@ export function brightness(level: () => number, dim: (percent: number) => void):
   pop.append(slider, value);
   wrap.append(button, pop);
   return wrap;
+}
+
+export function brightness(level: () => number, dim: (percent: number) => void): HTMLElement {
+  return slide({ icon: SUN, label: t("home.level"), min: 1, max: 100, step: 1, read: level, text: (value) => `${value}%`, input: dim });
 }

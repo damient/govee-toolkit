@@ -27,6 +27,17 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   action with a shorter pause, 1 minute or more, keeps its own.
 - `POST /api/reset` takes `remote`: it clears the studio ID, the key and
   the actions, and closes the link.
+- Transitions: `POST /api/apply` takes `transition`, and `server.json`
+  takes `transition_ms`, 0 to 3000, which `GET /api/settings` and
+  `PUT /api/settings` read and change. The server ramps the brightness and
+  the color with one command every 50 ms, or the command gap of the light
+  when it is longer. From a solid color, it ramps to the main color of a
+  scene, a drawing or a paint of zones before the light takes it. It dims a
+  light through a music effect and through a look after a look. During a transition, the status
+  gives the target. A power off keeps the level before it, and the next
+  power on comes back to it. Each change of a light, and a Stage scene,
+  stops its transition.
+- Remote access runs its actions with a transition.
 
 ### Changed
 

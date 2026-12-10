@@ -2,8 +2,10 @@ import type { Room } from "../../core/api.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { BOOKMARK_ADD, POWER, REFRESH, icon } from "../../components/icon/icon.ts";
-import { brightness, search, toolButton } from "./tools.ts";
+import { BOOKMARK_ADD, FADE, POWER, REFRESH, icon } from "../../components/icon/icon.ts";
+import { brightness, search, slide, toolButton } from "./tools.ts";
+import { TRANSITION_MAX, saveTransition, transition } from "../../core/prefs.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { element } from "../../core/dom.ts";
 import { unpop } from "../../components/popover/popover.ts";
 
@@ -112,6 +114,24 @@ function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
   return button;
 }
 
+/** The slider of the transition between two looks, from none to `TRANSITION_MAX`. */
+function transitionSlide(): HTMLElement {
+  return slide({
+    icon: FADE,
+    label: t("home.transition"),
+    min: 0,
+    max: TRANSITION_MAX,
+    step: 1000,
+    read: transition,
+    text: (ms) => (ms === 0 ? t("home.transition.none") : t("home.transition.seconds", { n: String(ms / 1000) })),
+    change: (ms) => {
+      saveTransition(ms).catch((failure: unknown) => {
+        faultToast(failure, t("home.transition"));
+      });
+    },
+  });
+}
+
 export function bar(options: BarOptions): Bar {
   let room = options.room;
   let query = "";
@@ -129,6 +149,7 @@ export function bar(options: BarOptions): Bar {
     saveButton((anchor) => {
       options.save(anchor);
     }),
+    transitionSlide(),
     brightness(
       () => options.level(),
       (percent) => {

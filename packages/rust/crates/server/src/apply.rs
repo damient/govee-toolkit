@@ -1,8 +1,10 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
+use axum::routing::{MethodRouter, post};
 use axum::{Extension, Json};
 use govee_toolkit::{DeviceId, Error, Supported, Verb};
 use serde::{Deserialize, Serialize};
@@ -11,11 +13,12 @@ use serde_json::{Map, Value, json};
 use crate::change::{self, Set};
 use crate::devices::Sdk;
 use crate::events::{self, Events};
+use crate::fade::{self, Want};
 use crate::fault::failed;
 use crate::music::MusicChange;
-use crate::refuse;
 use crate::shown::Look;
 use crate::studio::Hex;
+use crate::{refuse, server};
 
 pub(crate) fn features(supported: &Supported, sku: &str) -> Value {
     let segments = supported.segments.map(|segments| segments.zones);
@@ -38,6 +41,9 @@ pub(crate) struct Apply {
     set: Set,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     music: Option<MusicChange>,
+    /// The change runs over the transition of `server.json`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    transition: bool,
 }
 
 /// `flatten` would pass `ids` to the `deny_unknown_fields` of [`Set`].
@@ -49,7 +55,13 @@ impl TryFrom<Map<String, Value>> for Apply {
             .remove("ids")
             .ok_or_else(|| serde::de::Error::missing_field("ids"))?;
         let music = fields.remove("music").filter(|music| !music.is_null());
+        let transition = fields
+            .remove("transition")
+            .map(serde_json::from_value)
+            .transpose()?
+            .unwrap_or(false);
         Ok(Self {
+            transition,
             ids: serde_json::from_value(ids)?,
             music: music.map(serde_json::from_value).transpose()?,
             set: serde_json::from_value(Value::Object(fields))?,
@@ -78,6 +90,7 @@ fn outcome(id: &DeviceId, error: Option<&Error>) -> Value {
 pub(crate) async fn apply(
     State(sdk): State<Arc<Sdk>>,
     Extension(events): Extension<Events>,
+    Extension(server): Extension<Arc<server::Store>>,
     headers: HeaderMap,
     Json(mut body): Json<Apply>,
 ) -> Response {
@@ -109,19 +122,19 @@ pub(crate) async fn apply(
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
     }
     let solid = verbs.iter().any(Verb::repaints);
-    let applied = async {
-        let govee = sdk.get().await?;
-        change::send(&govee, ids.clone(), verbs, colors.as_deref()).await
-    }
-    .await;
-    let (applied, drawn) = match applied {
-        Ok(answer) => answer,
+    let sent = match deliver(&sdk, &server, &ids, &body, verbs, colors).await {
+        Ok(sent) => sent,
         Err(error) => return failed(&error),
     };
-    let drawn = drawn
+    let errors: Vec<(&DeviceId, &Error)> = sent
         .iter()
-        .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
-    let errors: Vec<(&DeviceId, &Error)> = applied.failures().chain(drawn).collect();
+        .flat_map(|(applied, drawn)| {
+            let drawn = drawn
+                .iter()
+                .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
+            applied.failures().chain(drawn)
+        })
+        .collect();
     let effect = match (drawing, scene, music, paint) {
         (Some(drawing), ..) => Effect::Set(Look::Drawing(drawing)),
         (None, Some((scene, hue)), ..) => Effect::Set(Look::Scene(scene, hue)),
@@ -161,6 +174,50 @@ pub(crate) async fn apply(
         );
     }
     Json(json!({ "devices": devices })).into_response()
+}
+
+type Sent = (govee_toolkit::Applied, Vec<govee_toolkit::Outcome<()>>);
+
+/// Run the change over the transition on each light that takes one, and send
+/// it at once to the others. `None` when every light took a transition.
+async fn deliver(
+    sdk: &Arc<Sdk>,
+    server: &server::Store,
+    ids: &[DeviceId],
+    body: &Apply,
+    verbs: Vec<Verb>,
+    colors: Option<Vec<[u8; 3]>>,
+) -> Result<Option<Sent>, Error> {
+    for id in ids {
+        sdk.fades().stop(id);
+    }
+    let time = Duration::from_millis(u64::from(server.get().settings.transition_ms));
+    let faded = if body.transition && !time.is_zero() {
+        let want = Want::of(verbs.clone(), colors.clone());
+        fade::launch(sdk, ids, &want, time).await
+    } else {
+        Vec::new()
+    };
+    let now: Vec<DeviceId> = ids
+        .iter()
+        .filter(|id| !faded.contains(id))
+        .cloned()
+        .collect();
+    if now.is_empty() {
+        return Ok(None);
+    }
+    let govee = sdk.get().await?;
+    // A transition that this change stopped can have sent a command just now.
+    sdk.fades().settle(&govee, &now).await;
+    let sent = change::send(&govee, now.clone(), verbs, colors.as_deref()).await;
+    sdk.fades().sent(&now);
+    let sent = sent?;
+    fade::resume(sdk, &govee, &now, &body.set, &sent.0).await;
+    Ok(Some(sent))
+}
+
+pub(crate) fn route(server: &Arc<server::Store>) -> MethodRouter<Arc<Sdk>> {
+    post(apply).layer(Extension(Arc::clone(server)))
 }
 
 /// What a change does to the [`Look`] of each light that took it.

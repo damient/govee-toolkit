@@ -19,6 +19,7 @@ mod devices;
 mod entries;
 mod events;
 mod facts;
+mod fade;
 mod fault;
 mod library;
 mod live;
@@ -281,7 +282,7 @@ fn routes(
             get(scene_list::list).layer(Extension(Arc::new(scene_list::Fetches::default()))),
         )
         .route("/devices/{id}/scenes/{code}/icon", get(scene_list::icon))
-        .route("/apply", post(apply::apply))
+        .route("/apply", apply::route(&server))
         .route("/scan", get(devices::scan))
         .with_state(Arc::clone(&sdk))
         .merge(

@@ -163,10 +163,13 @@ export interface Change {
   music?: MusicChange;
 }
 
-/** `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others. */
-export async function apply(ids: string[], change: Change): Promise<Outcome[]> {
+/**
+ * `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others.
+ * `transition` runs the change over the transition that the settings give. Live and Stage send it off.
+ */
+export async function apply(ids: string[], change: Change, transition = true): Promise<Outcome[]> {
   const { kelvin, ...rest } = change;
-  const body = JSON.stringify({ ids, ...rest, color_temp: kelvin });
+  const body = JSON.stringify({ ids, ...rest, color_temp: kelvin, transition });
   return listOf(await send("/api/apply", "POST", body)).map((item) => asOutcome(item));
 }
 

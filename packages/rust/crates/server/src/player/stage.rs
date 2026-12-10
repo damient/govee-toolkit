@@ -50,10 +50,16 @@ impl Outputs for Hardware {
     }
 
     fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights> {
+        for plan in &plans {
+            self.sdk.fades().stop(&plan.device);
+        }
         Box::new(Lan::new(Arc::clone(&self.sdk), plans, last_beat))
     }
 
     fn commands(&self, devices: Vec<DeviceId>) -> Box<dyn Commands> {
+        for device in &devices {
+            self.sdk.fades().stop(device);
+        }
         Box::new(LanCommands::new(Arc::clone(&self.sdk), devices))
     }
 }

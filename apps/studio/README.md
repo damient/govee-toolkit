@@ -154,13 +154,18 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   - A click applies the preset. Its menu edits it or deletes it after a
     confirmation. An edit applies the preset and opens its tab with its
     values, and "Update preset" saves into it.
-- The bar of Home (`bar.ts`) holds the rooms, then a search button, a
-  brightness button, a refresh button and a power button:
+- The bar of Home (`bar.ts`) holds the rooms, then a search button, the
+  save button, a transition button, a brightness button, a refresh button
+  and a power button:
   - On a phone, a dropdown replaces the tabs of the rooms.
   - The search button opens a field for the name or the SKU (`tools.ts`).
   - The brightness button opens a slider in percent. The slider sends the
     level to the lights shown that are on, each in the range of its device
     file.
+  - The transition button opens a slider from none to 3 s, which
+    `govee-server` keeps in `server.json`. Each change that Home, the
+    Library and the panel of the desktop app send carries `transition`.
+    Live and Stage send it off.
   - The refresh button reads the status of every light again.
   - The power button turns off the lights shown that are on, then turns back
     on these lights only. Studio keeps that list until a reload, or until

@@ -23,6 +23,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   default, and a pause in minutes. The limits of an action win over them.
 - Settings > Reset also resets remote access: the studio ID, the key and
   the actions.
+- On Home, a transition button after the save button opens a slider from
+  none to 3 s. A change of a scene, of the brightness of the lights shown,
+  of the power, or of a light from Home, the Library or the panel of the
+  desktop app runs over that time. Live and Stage stay at once.
 - On Home, while a basic scene of the room shown is active, the save button
   asks whether to update that scene with the lights shown or to save a new
   scene. A new scene opens the form.

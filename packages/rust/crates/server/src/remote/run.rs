@@ -252,6 +252,7 @@ async fn light(api: Api, device: String, change: Value) -> Light {
     let mut body = change;
     if let Some(fields) = body.as_object_mut() {
         fields.insert("ids".to_owned(), json!([device]));
+        fields.insert("transition".to_owned(), json!(true));
     }
     match api.post("/apply", body).await {
         Ok(answer) if at(&answer, "devices").pointer("/0/ok") == Some(&Value::Bool(true)) => {

@@ -12,6 +12,7 @@ use govee_toolkit::{Config, DeviceConfig, DeviceId, Govee, Mode, Walk};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
 
+use crate::fade::Fades;
 use crate::fault::failed;
 use crate::shown::Shown;
 use crate::storage::Storage;
@@ -29,6 +30,7 @@ pub(crate) struct Sdk {
     rooms: Arc<rooms::Store>,
     govee: Mutex<Option<Arc<Govee>>>,
     shown: Shown,
+    fades: Fades,
 }
 
 impl Sdk {
@@ -38,6 +40,7 @@ impl Sdk {
             rooms,
             govee: Mutex::default(),
             shown: Shown::default(),
+            fades: Fades::default(),
         }
     }
 
@@ -73,6 +76,10 @@ impl Sdk {
 
     pub(crate) fn shown(&self) -> &Shown {
         &self.shown
+    }
+
+    pub(crate) fn fades(&self) -> &Fades {
+        &self.fades
     }
 
     pub(crate) fn rooms(&self) -> Arc<rooms::Store> {
