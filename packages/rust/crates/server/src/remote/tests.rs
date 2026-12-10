@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
@@ -13,7 +13,7 @@ use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 
 use super::action::{self, Action, Kind, Settings};
 use super::api::Api;
-use super::guard::{Guard, Limits, Load, Refusal};
+use super::guard::{Guard, Limits};
 use super::run::{changes, run, segment};
 use super::{Remote, Status};
 use crate::events::Events;
@@ -21,7 +21,7 @@ use crate::{Options, Web, server};
 
 const ID: &str = "7d1c3a52-0f4e-4b8e-9a51-1f6f0c2d9e10";
 
-fn action(run: Kind, pause: u32) -> Action {
+pub(super) fn action(run: Kind, pause: u32) -> Action {
     Action {
         id: ID.to_owned(),
         run,
@@ -80,144 +80,6 @@ fn the_identifier_the_key_and_the_relay_have_a_shape() {
     assert!(action::is_relay("ws://127.0.0.1:9000/v1/studio"));
     assert!(!action::is_relay("ws://lv.gvetk.com/v1/studio"));
     assert!(!action::is_relay("https://lv.gvetk.com"));
-}
-
-/// The limits of the action alone: the setting of all the actions is off.
-fn load(timed: bool, playing: bool) -> Load {
-    Load {
-        timed,
-        playing,
-        ..Load::default()
-    }
-}
-
-#[test]
-fn one_timed_action_at_a_time_across_all_the_actions() {
-    let guard = Guard::default();
-    let free = |track: &str| Action {
-        single: false,
-        ..action(
-            Kind::Track {
-                track: track.to_owned(),
-                repeat: false,
-            },
-            0,
-        )
-    };
-    let (rain, wind) = (free("rain"), free("wind"));
-    let all = Load {
-        timed: true,
-        all: Limits {
-            single: true,
-            pause: 0,
-        },
-        ..Load::default()
-    };
-    let now = Instant::now();
-    let held = guard.admit(&rain, all, now).unwrap();
-    assert_eq!(guard.admit(&wind, all, now).unwrap_err(), Refusal::Busy);
-    drop(held);
-    let show = Load { busy: true, ..all };
-    assert_eq!(guard.admit(&wind, show, now).unwrap_err(), Refusal::Busy);
-    let wind_run = guard.admit(&wind, all, now).unwrap();
-    let instant = Action {
-        id: "2f3a0b3f-0000-4000-8000-000000000003".to_owned(),
-        ..action(Kind::Power { on: true }, 0)
-    };
-    let lights = Load {
-        timed: false,
-        ..all
-    };
-    assert_eq!(
-        guard.admit(&instant, lights, now).unwrap_err(),
-        Refusal::Busy,
-        "a timed action holds the instant ones too"
-    );
-    drop(wind_run);
-    let _on = guard.admit(&instant, lights, now).unwrap();
-    assert!(
-        guard.admit(&instant, lights, now).is_ok(),
-        "an instant action holds nothing"
-    );
-}
-
-#[test]
-fn the_pause_of_all_the_actions_counts_from_any_start() {
-    let guard = Guard::default();
-    let one = action(Kind::Stop, 0);
-    let two = Action {
-        id: "2f3a0b3f-0000-4000-8000-000000000002".to_owned(),
-        ..action(Kind::Power { on: true }, 0)
-    };
-    let all = Load {
-        all: Limits {
-            single: false,
-            pause: 1,
-        },
-        ..Load::default()
-    };
-    let now = Instant::now();
-    drop(guard.admit(&one, all, now).unwrap());
-    let later = now + Duration::from_secs(20);
-    assert_eq!(
-        guard.admit(&two, all, later).unwrap_err(),
-        Refusal::Pause(40)
-    );
-    assert!(
-        guard
-            .admit(&two, all, now + Duration::from_secs(60))
-            .is_ok()
-    );
-}
-
-#[test]
-fn a_pause_counts_from_the_start_of_the_last_run() {
-    let guard = Guard::default();
-    let paused = action(Kind::Stop, 2);
-    let now = Instant::now();
-    drop(guard.admit(&paused, load(false, false), now).unwrap());
-    let later = now + Duration::from_secs(30);
-    assert_eq!(
-        guard.admit(&paused, load(false, false), later).unwrap_err(),
-        Refusal::Pause(90)
-    );
-    assert!(
-        guard
-            .admit(&paused, load(false, false), now + Duration::from_secs(120))
-            .is_ok()
-    );
-}
-
-#[test]
-fn one_run_at_a_time_holds_a_timed_action_only() {
-    let guard = Guard::default();
-    let timed = action(
-        Kind::Track {
-            track: "rain".to_owned(),
-            repeat: false,
-        },
-        0,
-    );
-    let now = Instant::now();
-    let ticket = guard.admit(&timed, load(true, false), now).unwrap();
-    assert_eq!(
-        guard.admit(&timed, load(true, false), now).unwrap_err(),
-        Refusal::Busy
-    );
-    drop(ticket);
-    assert_eq!(
-        guard.admit(&timed, load(true, true), now).unwrap_err(),
-        Refusal::Busy
-    );
-    assert!(guard.admit(&timed, load(true, false), now).is_ok());
-    let free = Action {
-        single: false,
-        ..timed.clone()
-    };
-    let _held = guard.admit(&free, load(true, true), now).unwrap();
-    let instant = action(Kind::Power { on: true }, 0);
-    let _one = guard.admit(&instant, load(false, false), now).unwrap();
-    assert!(guard.admit(&instant, load(false, false), now).is_ok());
 }
 
 #[test]

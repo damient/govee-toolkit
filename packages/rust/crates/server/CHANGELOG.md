@@ -21,9 +21,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   key once. A refusal or a change of either clears it.
 - `single` in `GET /api/remote` and `PUT /api/remote`, on by default: while
   a timed action starts or the player plays a show, the server refuses
-  every action, `stop` included.
+  every action, `stop` included. An action with `single` off is not held.
 - `pause` in `GET /api/remote` and `PUT /api/remote`: the minutes from the
-  start of any action to the next start of any action, 0 by default.
+  start of any action to the next start of any action, 0 by default. An
+  action with a shorter pause, 1 minute or more, keeps its own.
 - `POST /api/reset` takes `remote`: it clears the studio ID, the key and
   the actions, and closes the link.
 

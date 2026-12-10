@@ -16,6 +16,8 @@ use crate::server;
 mod action;
 mod api;
 mod guard;
+#[cfg(test)]
+mod guard_tests;
 mod link;
 mod routes;
 mod run;

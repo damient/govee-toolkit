@@ -22,13 +22,26 @@ struct Inner {
     last: Option<Instant>,
 }
 
-/// The limits of all the actions, from the settings of remote access.
+/// The limits of all the actions, from the settings of remote access. The
+/// limits of an action win: `single` off on the action, or a pause of 1 to
+/// `pause - 1` minutes, sets the limit of all the actions aside for it.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Limits {
     /// While a timed action plays, no other action starts.
     pub(crate) single: bool,
     /// Minutes from the start of any run to the next start.
     pub(crate) pause: u32,
+}
+
+impl Limits {
+    /// A pause of 0 on the action keeps the pause of all the actions.
+    const fn pause_for(self, action: &Action) -> u32 {
+        if action.pause > 0 && action.pause < self.pause {
+            0
+        } else {
+            self.pause
+        }
+    }
 }
 
 /// Seconds until `minutes` after `started`, or `None` when they passed.
@@ -107,7 +120,7 @@ impl Guard {
             .and_then(|started| left(*started, action.pause, now));
         let all = inner
             .last
-            .and_then(|started| left(started, load.all.pause, now));
+            .and_then(|started| left(started, load.all.pause_for(action), now));
         if let Some(seconds) = own.max(all) {
             return Err(Refusal::Pause(seconds));
         }
@@ -115,7 +128,7 @@ impl Guard {
         if load.timed && action.single && (running || load.playing) {
             return Err(Refusal::Busy);
         }
-        if load.all.single && (!inner.timed.is_empty() || load.busy) {
+        if load.all.single && action.single && (!inner.timed.is_empty() || load.busy) {
             return Err(Refusal::Busy);
         }
         inner.started.insert(action.id.clone(), now);

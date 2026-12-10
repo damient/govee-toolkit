@@ -17,9 +17,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   adds an action. Each card shows the end of the ID to copy, one run at a
   time, and a pause in minutes.
 - Remote access: an action can pause the player. It works while a track
-  or a scene plays.
+  or a scene plays. Stop and Pause show "One at a time",
+  off by default.
 - Remote access: "All actions" holds "One action at a time", on by
-  default, and a pause in minutes, on top of the limits of each action.
+  default, and a pause in minutes. The limits of an action win over them.
 - Settings > Reset also resets remote access: the studio ID, the key and
   the actions.
 

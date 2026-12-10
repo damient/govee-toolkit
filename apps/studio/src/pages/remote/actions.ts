@@ -37,7 +37,7 @@ function run(task: Promise<Remote>, shown: Shown): void {
 }
 
 /** The switch of one run at a time. `set` gets the new value. Shared by an action and by all the actions. */
-export function singleLimit(on: boolean, hint: Key, set: (on: boolean) => void): HTMLElement {
+export function singleLimit(on: boolean, hint: Key | null, set: (on: boolean) => void): HTMLElement {
   const box = element("span", "remote-limit");
   const toggle = element("button", "switch");
   toggle.type = "button";
@@ -47,7 +47,9 @@ export function singleLimit(on: boolean, hint: Key, set: (on: boolean) => void):
   toggle.addEventListener("click", () => {
     set(!on);
   });
-  box.append(t("remote.single"), help(t(hint)), toggle);
+  box.append(t("remote.single"));
+  if (hint !== null) box.append(help(t(hint)));
+  box.append(toggle);
   return box;
 }
 
@@ -137,9 +139,10 @@ function actionRow(action: RemoteAction, known: Targets, shown: Shown): HTMLLIEl
   });
   head.append(remove);
   const limits = element("div", "remote-limits");
-  if (isTimed(action.run, known)) {
+  const player = action.run.kind === "stop" || action.run.kind === "pause";
+  if (player || isTimed(action.run, known)) {
     limits.append(
-      singleLimit(action.single, "remote.single.help", (single) => {
+      singleLimit(action.single, player ? null : "remote.single.help", (single) => {
         change({ single });
       }),
     );

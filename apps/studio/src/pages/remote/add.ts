@@ -81,7 +81,8 @@ export function addButton(known: Targets, shown: (next: Remote) => void): HTMLBu
       .then(async (yes) => {
         const run = chosen();
         if (!yes || run === null) return;
-        const action: NewAction = { run, single: true, pause: 0 };
+        const single = run.kind !== "stop" && run.kind !== "pause";
+        const action: NewAction = { run, single, pause: 0 };
         shown(await addAction(action));
       })
       .catch((failure: unknown) => {

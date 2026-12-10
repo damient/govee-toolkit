@@ -566,7 +566,7 @@
   "remote.single.all.help": "Mentre suona una traccia, una scena Stage o una scena con musica, tutte le altre azioni attendono, Stop compreso. Ogni azione ha anche il suo interruttore.",
   "remote.pause": "Pausa",
   "remote.pause.help": "Minuti tra due avvii. Una richiesta nel frattempo riceve il tempo rimanente.",
-  "remote.pause.all.help": "Minuti dall'avvio di un'azione al successivo avvio di qualsiasi azione, oltre alla pausa di ogni azione. Una richiesta nel frattempo riceve il tempo rimasto.",
+  "remote.pause.all.help": "Minuti dall'avvio di un'azione al successivo avvio di qualsiasi azione. Una richiesta nel frattempo riceve il tempo rimasto.",
   "remote.copy": "Copia l'ID",
   "remote.copied": "ID copiato",
   "remote.delete": "Elimina",

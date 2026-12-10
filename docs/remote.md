@@ -74,8 +74,10 @@ light applies: a level out of its range is a failure of that light.
 The limits of an action:
 
 - `single` (default `true`): the server refuses a run while the last run
-  plays. It applies to a timed action only: a Stage scene, a track, and a
-  basic scene with a track.
+  plays. It applies to a timed action: a Stage scene, a track, and a basic
+  scene with a track. On any action, `false` also sets aside the `single`
+  setting of remote access. Studio shows the switch on a timed action, on
+  `stop` and on `pause`, and adds `stop` and `pause` with `single` off.
 - `pause` (default 0): the minutes from the start of a run to the next
   start, 0 to 1440.
 
@@ -85,12 +87,15 @@ the actions. The server refuses an action while one of these is true:
 - A timed action starts.
 - The player plays or pauses a show, whatever started it.
 
-The reason is `busy` in both cases, for every kind of action, `stop`
-included. Two actions that are not timed do not hold each other.
+The reason is `busy` in both cases, for every kind of action with `single`
+on, `stop` and `pause` included. Two actions that are not timed do not hold
+each other.
 
 The `pause` setting of remote access (default 0) applies to every action,
 timed or not. It counts from the start of the last run of any action. A
 request before the end gets `cooldown` with the longer of the two waits.
+An action with a `pause` of 1 minute or more, and less than the setting of
+remote access, keeps its own pause only. A `pause` of 0 keeps the setting.
 
 The server keeps the limits in memory. A restart clears them.
 

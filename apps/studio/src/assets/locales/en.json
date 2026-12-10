@@ -566,7 +566,7 @@
   "remote.single.all.help": "While a track, a Stage scene or a scene with music plays, every other action waits, Stop included. Each action also has its own switch.",
   "remote.pause": "Pause",
   "remote.pause.help": "Minutes between two starts. A request in between gets the time left.",
-  "remote.pause.all.help": "Minutes from the start of any action to the next start of any action, on top of the pause of each action. A request in between gets the time left.",
+  "remote.pause.all.help": "Minutes from the start of any action to the next start of any action. A request in between gets the time left.",
   "remote.copy": "Copy the ID",
   "remote.copied": "ID copied",
   "remote.delete": "Delete",

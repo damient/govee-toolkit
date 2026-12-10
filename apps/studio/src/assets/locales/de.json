@@ -566,7 +566,7 @@
   "remote.single.all.help": "Solange ein Track, eine Stage-Szene oder eine Szene mit Musik läuft, warten alle anderen Aktionen, auch Stop. Jede Aktion hat auch ihren eigenen Schalter.",
   "remote.pause": "Pause",
   "remote.pause.help": "Minuten zwischen zwei Starts. Eine Anfrage dazwischen bekommt die verbleibende Zeit.",
-  "remote.pause.all.help": "Minuten vom Start einer Aktion bis zum nächsten Start einer beliebigen Aktion, zusätzlich zur Pause jeder Aktion. Eine Anfrage dazwischen bekommt die Restzeit.",
+  "remote.pause.all.help": "Minuten vom Start einer Aktion bis zum nächsten Start einer beliebigen Aktion. Eine Anfrage dazwischen bekommt die Restzeit.",
   "remote.copy": "ID kopieren",
   "remote.copied": "ID kopiert",
   "remote.delete": "Löschen",
