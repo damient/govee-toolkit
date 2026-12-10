@@ -161,7 +161,7 @@
   "home.search": "Nome o SKU",
   "home.search.open": "Cerca",
   "home.level": "Luminosità delle luci mostrate",
-  "home.transition": "Transizione tra le atmosfere",
+  "home.transition": "Durata della transizione",
   "home.transition.none": "Nessuna",
   "home.transition.seconds": "{n} s",
   "home.refresh": "Aggiorna lo stato di ogni luce",

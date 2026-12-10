@@ -161,7 +161,7 @@
   "home.search": "Nombre o SKU",
   "home.search.open": "Buscar",
   "home.level": "Brillo de las luces mostradas",
-  "home.transition": "Transición entre ambientes",
+  "home.transition": "Duración de la transición",
   "home.transition.none": "Ninguna",
   "home.transition.seconds": "{n} s",
   "home.refresh": "Actualizar el estado de cada luz",
