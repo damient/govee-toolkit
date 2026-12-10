@@ -36,6 +36,32 @@ fn a_scene_holds_the_state_of_each_light() {
 }
 
 #[test]
+fn a_scene_holds_a_scene_a_music_effect_and_a_paint_of_zones() {
+    let scene = light(json!({ "on": true, "scene": "2867", "hue": 120 }));
+    let music = json!({ "device": "AA:BB:CC:DD:EE:02", "on": true,
+        "music": { "effect": 3, "sensitivity": 80, "color": "#ff0000" } });
+    let zones = json!({ "device": "AA:BB:CC:DD:EE:03", "on": true,
+        "zones": { "colors": ["#ff0000", "#0000ff"], "gradient": true } });
+    let scenes = list(json!([{ "name": "Nature", "lights": [scene, music, zones] }])).unwrap();
+    let written = serde_json::to_value(&scenes[0]).unwrap();
+    assert_eq!(written["lights"][0]["hue"], 120);
+    assert_eq!(
+        written["lights"][1]["music"],
+        json!({ "effect": 3, "sensitivity": 80, "color": "#ff0000" })
+    );
+    assert_eq!(written["lights"][2]["zones"]["gradient"], true);
+}
+
+#[test]
+fn a_scene_refuses_a_look_that_cannot_play() {
+    let one = |light: Value| json!([{ "name": "A", "lights": [light] }]);
+    assert!(list(one(light(json!({ "scene": "" })))).is_err());
+    assert!(list(one(light(json!({ "hue": 30 })))).is_err());
+    assert!(list(one(light(json!({ "zones": { "colors": [] } })))).is_err());
+    assert!(list(one(light(json!({ "music": { "effect": 1, "x": 1 } })))).is_err());
+}
+
+#[test]
 fn a_scene_refuses_a_value_out_of_range() {
     let one = |light: Value| json!([{ "name": "A", "lights": [light] }]);
     assert!(list(one(light(json!({ "brightness": 101 })))).is_err());

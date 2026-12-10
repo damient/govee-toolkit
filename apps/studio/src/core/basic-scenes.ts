@@ -1,6 +1,7 @@
 // `/api/basic-scenes`: the server keeps the basic scenes, so every client shows the same list.
 
 import { type Change, type Outcome, type Status, apply, isStrings, status } from "./control.ts";
+import { type MusicChange, readMusicChange } from "./music.ts";
 import { type Player, lift, pause, play, playTrack, readState, running, stop } from "./library.ts";
 import { request, send } from "./http.ts";
 
@@ -13,6 +14,12 @@ export interface LightState {
   kelvin?: number;
   /** One `#RRGGBB` per LED. */
   drawing?: string[];
+  /** One `#RRGGBB` per zone. */
+  zones?: { colors: string[]; gradient: boolean };
+  /** A code of `GET /api/devices/{id}/scenes`, and its color choice. */
+  scene?: string;
+  hue?: number;
+  music?: MusicChange;
 }
 
 export interface BasicScene {
@@ -43,8 +50,14 @@ function isLight(value: unknown): value is LightState {
     optional(value, "brightness", "number"),
     optional(value, "color", "string"),
     optional(value, "kelvin", "number"),
+    optional(value, "scene", "string"),
+    optional(value, "hue", "number"),
   ];
-  return checks.every(Boolean) && (!("drawing" in value) || isStrings(value["drawing"]));
+  if (!checks.every(Boolean)) return false;
+  if ("music" in value && readMusicChange(value["music"]) === null) return false;
+  const zones = value["zones"];
+  if (zones !== undefined && !(isObject(zones) && isStrings(zones["colors"]) && typeof zones["gradient"] === "boolean")) return false;
+  return !("drawing" in value) || isStrings(value["drawing"]);
 }
 
 function isScene(value: unknown): value is BasicScene {
@@ -115,14 +128,33 @@ export async function deleteBasicScene(id: string): Promise<void> {
   answer(await send(path(id), "DELETE", ""));
 }
 
+/** The zones of `state`. A zone that no paint reached shows the solid color. `undefined` when one has no color. */
+function zonesOf(state: Status): LightState["zones"] {
+  if (state.zones === null) return undefined;
+  const colors = state.zones.colors.map((color) => color ?? state.color);
+  if (!colors.every((color) => color !== null)) return undefined;
+  return { colors: colors.map((color) => color.toLowerCase()), gradient: state.zones.gradient };
+}
+
+/** The look of a light that plays it. A scene or a music effect plays on the light alone, so the color stays out. */
+function lookOf(state: Status): Partial<LightState> {
+  const zones = zonesOf(state);
+  if (zones !== undefined) return { zones };
+  if (state.scene !== null) return state.hue !== null && state.hue > 0 ? { scene: state.scene, hue: state.hue } : { scene: state.scene };
+  if (state.music !== null) return { music: state.musicChange ?? { effect: state.music } };
+  return {};
+}
+
 /** The state of a light for a save. `null` when the light does not answer. `drawing` is the drawing on the screen. */
 export function stateOf(device: string, state: Status | null, drawing: string[] | null): LightState {
   if (state === null || state.on === null) return { device };
   const light: LightState = { device, on: state.on };
   if (state.brightness !== null) light.brightness = state.brightness;
+  if (drawing !== null && drawing.length > 0) return { ...light, drawing };
+  const look = lookOf(state);
+  if (Object.keys(look).length > 0) return { ...light, ...look };
   if (state.kelvin !== null && state.kelvin > 0) light.kelvin = state.kelvin;
   else if (state.color !== null) light.color = state.color.toLowerCase();
-  if (drawing !== null && drawing.length > 0) light.drawing = drawing;
   return light;
 }
 
@@ -132,6 +164,9 @@ function changeOf(light: LightState): Change | null {
   const change: Change = { power: true };
   if (light.brightness !== undefined) change.brightness = light.brightness;
   if (light.drawing !== undefined) change.draw = light.drawing;
+  else if (light.zones !== undefined) Object.assign(change, { segment: { colors: light.zones.colors }, gradient: light.zones.gradient });
+  else if (light.scene !== undefined) Object.assign(change, light.hue === undefined ? { scene: light.scene } : { scene: light.scene, hue: light.hue });
+  else if (light.music !== undefined) change.music = light.music;
   else if (light.kelvin !== undefined) change.kelvin = light.kelvin;
   else if (light.color !== undefined) change.color = light.color;
   return change;

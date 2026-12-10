@@ -63,6 +63,21 @@ export interface MusicChange {
   params?: Record<string, number>;
 }
 
+/** A `music_change` of a status, or a `music` of a saved scene. `null` when it does not parse. */
+export function readMusicChange(value: unknown): MusicChange | null {
+  if (!isRecord(value) || typeof value["effect"] !== "number") return null;
+  const music: MusicChange = { effect: value["effect"] };
+  const { sensitivity, color, soft, colors, params } = value;
+  if (typeof sensitivity === "number") music.sensitivity = sensitivity;
+  if (typeof color === "string") music.color = color;
+  if (typeof soft === "boolean") music.soft = soft;
+  if (Array.isArray(colors) && colors.every((item) => typeof item === "string")) music.colors = colors;
+  if (isRecord(params)) {
+    music.params = Object.fromEntries(Object.entries(params).filter((pair): pair is [string, number] => typeof pair[1] === "number"));
+  }
+  return music;
+}
+
 const isPair = (value: unknown): value is [number, number] =>
   Array.isArray(value) && value.length === 2 && value.every((item) => typeof item === "number");
 

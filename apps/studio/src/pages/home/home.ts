@@ -148,8 +148,12 @@ function follow(cards: HomeCard[], event: Applied): void {
     if (event.scene !== undefined) change.scene = event.scene;
     if (event.hue !== undefined) change.hue = event.hue;
     if (event.music !== undefined) change.music = event.music;
+    if (event.musicChange !== undefined) change.musicChange = event.musicChange;
+    // A change of look carries `drawing`: it replaces the zones.
+    if (event.drawing !== undefined) change.zones = null;
     if (Object.keys(change).length > 0) card.update(change);
     if (event.drawing !== undefined) card.drawn(event.drawing);
+    if (event.segment) void card.read();
   }
 }
 
@@ -168,9 +172,13 @@ function appliedOf(light: LightState): Applied {
   if (light.on !== undefined) event.power = light.on;
   if (light.on !== true) return event;
   if (light.brightness !== undefined) event.brightness = light.brightness;
-  if (light.drawing !== undefined) Object.assign(event, { drawing: light.drawing, scene: null });
-  else if (light.kelvin !== undefined) Object.assign(event, { colorTemp: light.kelvin, drawing: null, scene: null });
-  else if (light.color !== undefined) Object.assign(event, { color: light.color, drawing: null, scene: null });
+  const none = { drawing: null, scene: null, hue: null, music: null, musicChange: null };
+  if (light.drawing !== undefined) Object.assign(event, none, { drawing: light.drawing });
+  else if (light.zones !== undefined) Object.assign(event, none, { segment: true });
+  else if (light.scene !== undefined) Object.assign(event, none, { scene: light.scene, hue: light.hue ?? 0 });
+  else if (light.music !== undefined) Object.assign(event, none, { music: light.music.effect, musicChange: light.music });
+  else if (light.kelvin !== undefined) Object.assign(event, none, { colorTemp: light.kelvin });
+  else if (light.color !== undefined) Object.assign(event, none, { color: light.color });
   return event;
 }
 

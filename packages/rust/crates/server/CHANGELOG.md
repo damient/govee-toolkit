@@ -40,6 +40,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - A scene with music ends at the end of its track. The clock of the audio
   output stopped short of the end by the delay of the output, so the player
   stayed in `playing`.
+- A light of a basic scene takes `scene`, `hue`, `music` and `zones`, so a
+  scene of the device, a music effect and a paint of zones play again.
+- `GET /api/devices/{id}/status` and the `applied` event give
+  `music_change`, the last music effect with its settings. The status gives
+  `zones`, the colors of the last paint of zones. The `applied` event of a
+  paint of zones carries `segment`, and a client reads the status of each
+  light.
 
 ## [0.5.0] — 2026-12-08
 

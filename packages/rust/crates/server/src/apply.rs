@@ -98,7 +98,12 @@ pub(crate) async fn apply(
         .scene
         .clone()
         .map(|scene| (scene, body.set.hue.unwrap_or(0)));
-    let music = body.music.as_ref().map(|music| music.effect);
+    let music = body.music.clone();
+    let paint = body
+        .set
+        .segment
+        .clone()
+        .map(|zones| (zones, body.set.gradient.unwrap_or(false)));
     let verbs = body.verbs();
     if verbs.is_empty() && colors.is_none() {
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
@@ -117,13 +122,13 @@ pub(crate) async fn apply(
         .iter()
         .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
     let errors: Vec<(&DeviceId, &Error)> = applied.failures().chain(drawn).collect();
-    // `Some(None)`: a solid change replaces the drawing or the scene.
-    let effect: Option<Option<Look>> = match (drawing, scene, music, solid) {
-        (Some(drawing), _, _, _) => Some(Some(Look::Drawing(drawing))),
-        (None, Some((scene, hue)), _, _) => Some(Some(Look::Scene(scene, hue))),
-        (None, None, Some(music), _) => Some(Some(Look::Music(music))),
-        (None, None, None, true) => Some(None),
-        (None, None, None, false) => None,
+    let effect = match (drawing, scene, music, paint) {
+        (Some(drawing), ..) => Effect::Set(Look::Drawing(drawing)),
+        (None, Some((scene, hue)), ..) => Effect::Set(Look::Scene(scene, hue)),
+        (None, None, Some(music), _) => Effect::Set(Look::Music(music)),
+        (None, None, None, Some((zones, gradient))) => Effect::Paint(zones, gradient),
+        (None, None, None, None) if solid => Effect::Clear,
+        (None, None, None, None) => Effect::Keep,
     };
     let mut taken: Vec<&DeviceId> = Vec::new();
     let devices: Vec<Value> = ids
@@ -136,9 +141,13 @@ pub(crate) async fn apply(
             if error.is_none() {
                 taken.push(id);
                 match &effect {
-                    Some(Some(look)) => sdk.shown().set(id, look),
-                    Some(None) => sdk.shown().clear(id),
-                    None => {}
+                    Effect::Set(look) => sdk.shown().set(id, look.clone()),
+                    Effect::Paint(zones, gradient) => {
+                        let look = Look::painted(sdk.shown().get(id), zones, *gradient);
+                        sdk.shown().set(id, look);
+                    }
+                    Effect::Clear => sdk.shown().clear(id),
+                    Effect::Keep => {}
                 }
             }
             outcome(id, error)
@@ -147,14 +156,25 @@ pub(crate) async fn apply(
     if !taken.is_empty() {
         events.publish(
             "applied",
-            applied_event(change, &taken, effect.as_ref()),
+            applied_event(change, &taken, &effect),
             events::client(&headers),
         );
     }
     Json(json!({ "devices": devices })).into_response()
 }
 
-fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look>>) -> Value {
+/// What a change does to the [`Look`] of each light that took it.
+enum Effect {
+    Keep,
+    /// A solid change replaces the look.
+    Clear,
+    Set(Look),
+    /// The look of each light holds its own zones: a client reads them in the
+    /// status, and the event carries `segment` to tell it so.
+    Paint(crate::change::Zones, bool),
+}
+
+fn applied_event(change: Value, taken: &[&DeviceId], effect: &Effect) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,
         _ => serde_json::Map::new(),
@@ -164,8 +184,10 @@ fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look
         "ids".to_owned(),
         json!(taken.iter().map(ToString::to_string).collect::<Vec<_>>()),
     );
-    if let Some(look) = effect {
-        Look::fields(look.as_ref(), &mut fields);
+    match effect {
+        Effect::Keep => {}
+        Effect::Set(look) => Look::fields(Some(look), &mut fields),
+        Effect::Clear | Effect::Paint(..) => Look::fields(None, &mut fields),
     }
     Value::Object(fields)
 }

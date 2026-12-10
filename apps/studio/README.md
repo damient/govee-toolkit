@@ -126,12 +126,14 @@ page: move the shared code to `components/`, `shell/` or `core/`.
     the brush, and a cell that the selection takes gets the brush at once.
     With Shift, Ctrl or Cmd held, the selection stays, and a new color
     repaints it.
-  - The status gives the last drawing that the server sent. Studio keeps the
-    colors of the segments and the gradient until a reload.
+  - The status gives the last drawing and the last paint of the segments
+    that the server sent, with the gradient.
 - The bookmark button of the Home bar saves the lights shown as a basic
   scene (`save-scene.ts`, `scene-form.ts`, `core/basic-scenes.ts`). The
-  scene keeps the power, the brightness, the color or white, and the
-  drawing on the screen of each light, an optional track, and Once or Loop.
+  scene keeps the power, the brightness, and what each light shows: the
+  drawing on the screen, the paint of the segments, the scene of the device,
+  the music effect with its settings, or the color or white. It also keeps
+  an optional track, and Once or Loop.
   `govee-server` keeps it in `basic-scenes.json`:
   - A light that does not answer goes in with no state.
   - A scene with `favorite` shows as a card of the Library above the lights

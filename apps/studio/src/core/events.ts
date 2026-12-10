@@ -1,4 +1,5 @@
 import { type Status, isStrings, readStatus } from "./control.ts";
+import { type MusicChange, readMusicChange } from "./music.ts";
 import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
 import { type LinkStatus, readStatus as readLink } from "./remote.ts";
@@ -19,6 +20,10 @@ export interface Applied {
   hue?: number | null;
   /** The code of a music effect, or `null` when another change replaced it. */
   music?: number | null;
+  /** The music effect with its controls, or `null` as `music`. */
+  musicChange?: MusicChange | null;
+  /** The change painted zones: each light holds its own colors, which its status gives. */
+  segment?: true;
 }
 
 export interface Changed {
@@ -72,6 +77,10 @@ function applied(body: object): Applied | null {
   if (scene === null || typeof scene === "string") event.scene = scene;
   if (hue === null || typeof hue === "number") event.hue = hue;
   if (music === null || typeof music === "number") event.music = music;
+  const musicChange = field("music_change");
+  const read = readMusicChange(musicChange);
+  if (musicChange === null || read !== null) event.musicChange = read;
+  if (field("segment") !== undefined) event.segment = true;
   return event;
 }
 

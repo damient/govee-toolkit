@@ -36,6 +36,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   straight to Home. The welcome shows only on the computer that runs the
   server, as with the desktop app.
 - The color of a slider stops at the center of its knob at every value.
+- A basic scene keeps the scene of the device, the music effect with its
+  settings, and the paint of zones that each light shows at the save, and
+  plays them again. A scene saved before keeps the color of the light only:
+  save it again.
 
 ## [0.5.0] — 2026-12-08
 
