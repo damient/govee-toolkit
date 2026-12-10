@@ -142,6 +142,12 @@ impl Clock for Track {
 
     fn position(&self) -> f64 {
         if let Some(speaker) = &self.speaker {
+            // At the end, the player gives a position some milliseconds short
+            // of the duration (167.495 s for 167.497 s, seen on macOS). The
+            // playback would never end.
+            if speaker.finished() {
+                return self.pcm.duration();
+            }
             return speaker.position().min(self.pcm.duration());
         }
         self.silent.position()

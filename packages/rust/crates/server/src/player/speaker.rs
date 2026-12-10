@@ -208,6 +208,11 @@ impl Speaker {
         self.floor.store(at.to_bits(), Ordering::Relaxed);
     }
 
+    /// The player wrote the last sample of the source.
+    pub(crate) fn finished(&self) -> bool {
+        self.player.empty()
+    }
+
     /// The player position less the delay. Paused, the tail plays out.
     pub(crate) fn position(&self) -> f64 {
         let at = self.player.get_pos().as_secs_f64();

@@ -58,6 +58,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- A scene with music also ends when the audio output gives a final position
+  some milliseconds short of the duration of the track. The player stayed
+  in `playing` on the last frame, and the lights never got back their
+  state.
 - A scene with music ends at the end of its track. The clock of the audio
   output stopped short of the end by the delay of the output, so the player
   stayed in `playing`.
