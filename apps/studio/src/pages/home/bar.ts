@@ -122,12 +122,12 @@ export function bar(options: BarOptions): Bar {
   set(null);
   const end = element("div", "home-end");
   end.append(
-    saveButton((anchor) => {
-      options.save(anchor);
-    }),
     search((value) => {
       query = value;
       options.pick(room, query);
+    }),
+    saveButton((anchor) => {
+      options.save(anchor);
     }),
     brightness(
       () => options.level(),
