@@ -35,6 +35,15 @@
 .autopilot-tag { padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); font-size: 12px; }
 .autopilot-waiting { color: var(--muted); font-size: 12px; }
 
+.autopilot-hands { margin-bottom: 24px; }
+.autopilot-hands[hidden] { display: none; }
+.autopilot-hands-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.autopilot-hand { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.autopilot-hand-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.autopilot-hand-what { font-size: 14px; font-weight: 600; }
+.autopilot-level { display: flex; align-items: center; gap: 10px; }
+.autopilot-level-slider { flex: 1; max-width: 320px; accent-color: var(--ember); }
+
 .autopilot-playing { margin-bottom: 24px; }
 .autopilot-playing[hidden] { display: none; }
 .autopilot-form { display: flex; flex-direction: column; gap: 24px; }

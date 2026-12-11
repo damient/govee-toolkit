@@ -50,13 +50,11 @@ export interface RemoteEvent {
   status: LinkStatus;
 }
 
-/** A change of state of Autopilot. `stopped` says why a program stopped: `manual` is a change by a user. */
+/** A change of state of Autopilot. `stopped` says why a program stopped. */
 export interface AutopilotEvent {
   kind: "autopilot";
   status: AutopilotStatus;
-  stopped: "manual" | "stopped" | "end" | "off" | null;
-  /** The `client` of the change that stopped the program. */
-  by: string | null;
+  stopped: "stopped" | "end" | "off" | null;
 }
 
 export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent | AutopilotEvent;
@@ -94,14 +92,14 @@ function applied(body: object): Applied | null {
   return event;
 }
 
-const STOPS: readonly string[] = ["manual", "stopped", "end", "off"] satisfies NonNullable<AutopilotEvent["stopped"]>[];
+const STOPS: readonly string[] = ["stopped", "end", "off"] satisfies NonNullable<AutopilotEvent["stopped"]>[];
 const isStop = (value: unknown): value is NonNullable<AutopilotEvent["stopped"]> => typeof value === "string" && STOPS.includes(value);
 
 function autopilotEvent(field: (key: string) => unknown): AutopilotEvent | null {
   const status = readAutopilot(field("status"));
   if (status === null) return null;
-  const [stopped, by] = [field("stopped"), field("by")];
-  return { kind: "autopilot", status, stopped: isStop(stopped) ? stopped : null, by: typeof by === "string" ? by : null };
+  const stopped = field("stopped");
+  return { kind: "autopilot", status, stopped: isStop(stopped) ? stopped : null };
 }
 
 /** `null` for an event of this page, of another version, or that does not parse. */

@@ -3,6 +3,7 @@
 import { type Key, t } from "../../core/i18n.ts";
 import { loadBasicScenes } from "../../core/basic-scenes.ts";
 import { library } from "../../core/library.ts";
+import { rooms } from "../../core/api.ts";
 import type { Run } from "../../core/remote.ts";
 
 export interface Target {
@@ -17,17 +18,21 @@ export interface Targets {
   basic: (Target & { timed: boolean })[];
   stage: Target[];
   tracks: Target[];
+  /** The rooms that a power or a brightness can name. */
+  rooms: Target[];
 }
 
-const none: Targets = { basic: [], stage: [], tracks: [] };
+const none: Targets = { basic: [], stage: [], tracks: [], rooms: [] };
 
 /** A list that does not load stays empty: the page still shows the actions. */
 export async function targets(): Promise<Targets> {
-  const [scenes, names] = await Promise.all([loadBasicScenes().catch(() => []), library().catch(() => null)]);
+  const [scenes, names, places] = await Promise.all([loadBasicScenes().catch(() => []), library().catch(() => null), rooms().catch(() => [])]);
   const basic = scenes.map((scene) => ({ track: null, id: scene.id, name: scene.name, timed: scene.track !== undefined }));
-  if (names === null) return { ...none, basic };
+  const roomList = places.map((room) => ({ track: null, id: room.id, name: room.name }));
+  if (names === null) return { ...none, basic, rooms: roomList };
   return {
     basic,
+    rooms: roomList,
     stage: [
       ...names.tracks.flatMap((track) => track.scenes.map((scene) => ({ track: track.id, id: scene.id, name: `${track.title}: ${scene.name}` }))),
       ...names.scenes.map((scene) => ({ track: null, id: scene.id, name: scene.name })),
@@ -64,7 +69,9 @@ export function labelOf(run: Run, known: Targets): string {
   if (run.kind === "basic_scene") return `${kind}: ${named(known.basic, (item) => item.id === run.scene)}`;
   if (run.kind === "stage_scene") return `${kind}: ${named(known.stage, (item) => item.id === run.scene && item.track === (run.track ?? null))}`;
   if (run.kind === "track") return `${kind}: ${named(known.tracks, (item) => item.id === run.track)}`;
-  return run.kind === "brightness" ? `${kind}: ${String(run.level)} %` : kind;
+  const label = run.kind === "brightness" ? `${kind}: ${String(run.level)} %` : kind;
+  if ((run.kind !== "power" && run.kind !== "brightness") || run.room === undefined) return label;
+  return `${label} · ${named(known.rooms, (item) => item.id === run.room)}`;
 }
 
 /** `false` for an action that ends when the lights answer. */

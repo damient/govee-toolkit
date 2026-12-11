@@ -22,7 +22,6 @@ import { rooms, setup } from "./pages/setup/setup.ts";
 import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
 import { padsPage } from "./pages/pads/pads.ts";
 import { autopilotPage } from "./pages/autopilot/autopilot.ts";
-import { watchAutopilot } from "./shell/autopilot.ts";
 import { stagePage } from "./pages/stage/stage.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
@@ -136,7 +135,6 @@ function start(): void {
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
   if (app) playerBar(app);
-  watchAutopilot();
   refresh = mount(byId("nav"), byId("view"), [top, tools, bottom], hidden);
   watch();
 }

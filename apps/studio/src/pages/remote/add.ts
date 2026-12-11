@@ -20,11 +20,13 @@ function listOf(choice: Choice, known: Targets): Target[] {
   return choice === "track" ? known.tracks : [];
 }
 
-function runOf(choice: Choice, picked: Target | undefined, level: number): Run | null {
+/** `room` is empty for every light. */
+function runOf(choice: Choice, picked: Target | undefined, level: number, room: string): Run | null {
+  const where = room === "" ? {} : { room };
   if (choice === "stop") return { kind: "stop" };
   if (choice === "pause") return { kind: "pause" };
-  if (choice === "on" || choice === "off") return { kind: "power", on: choice === "on" };
-  if (choice === "brightness") return Number.isInteger(level) && level >= 1 && level <= 100 ? { kind: "brightness", level } : null;
+  if (choice === "on" || choice === "off") return { kind: "power", on: choice === "on", ...where };
+  if (choice === "brightness") return Number.isInteger(level) && level >= 1 && level <= 100 ? { kind: "brightness", level, ...where } : null;
   if (picked === undefined) return null;
   if (choice === "basic_scene") return { kind: "basic_scene", scene: picked.id };
   if (choice === "track") return { kind: "track", track: picked.id, repeat: false };
@@ -48,8 +50,12 @@ function fields(known: Targets): { content: HTMLElement; chosen: () => Run | nul
   level.min = "1";
   level.max = "100";
   level.value = "50";
+  const room = element("select", "");
+  room.add(new Option(t("remote.room.all"), ""));
+  for (const item of known.rooms) room.add(new Option(item.name, item.id));
   const targetField = labelled(t("remote.target"), target);
   const levelField = labelled(t("remote.level"), level);
+  const roomField = labelled(t("remote.room"), room);
   const choice = (): Choice => (isChoice(kind.value) ? kind.value : "stop");
   const picked = (): Target | undefined => listOf(choice(), known).find((item) => keyOf(item) === target.value);
   const refresh = (): void => {
@@ -57,11 +63,12 @@ function fields(known: Targets): { content: HTMLElement; chosen: () => Run | nul
     target.replaceChildren(...list.map((item) => new Option(item.name, keyOf(item))));
     targetField.hidden = list.length === 0;
     levelField.hidden = choice() !== "brightness";
+    roomField.hidden = !["on", "off", "brightness"].includes(choice());
   };
   kind.addEventListener("change", refresh);
-  content.append(labelled(t("remote.kind"), kind), targetField, levelField);
+  content.append(labelled(t("remote.kind"), kind), targetField, levelField, roomField);
   refresh();
-  return { content, chosen: () => runOf(choice(), picked(), Number(level.value)) };
+  return { content, chosen: () => runOf(choice(), picked(), Number(level.value), room.value) };
 }
 
 /** Opens a modal that adds an action. A new action runs one at a time, with no pause. */

@@ -18,9 +18,9 @@ function line(state: Autopilot, program: Program, known: Targets): HTMLElement {
   const name = sceneName(status.scene, program, known);
   node.append(t("autopilot.now", { scene: name }));
   if (status.ends !== null) node.append(` ${t("autopilot.until", { time: clockOf(status.ends) })}`);
-  if (status.state === "suspended") {
-    const held = element("span", "autopilot-tag", t("autopilot.suspended"));
-    node.append(held, help(t("autopilot.suspended.help")));
+  if (status.takeovers.length > 0) {
+    const held = element("span", "autopilot-tag", t("autopilot.hands.count", { count: String(status.takeovers.length) }));
+    node.append(held, help(t("autopilot.hands.count.help")));
   }
   if (status.waiting.length > 0) {
     const waiting = element("span", "autopilot-waiting", t("autopilot.waiting", { count: String(status.waiting.length) }));
@@ -32,7 +32,7 @@ function line(state: Autopilot, program: Program, known: Targets): HTMLElement {
 /** `null` when no program runs. */
 export function nowCard(state: Autopilot, known: Targets, shown: Shown): HTMLElement | null {
   const program = state.programs.find((item) => item.id === state.status.program);
-  if (program === undefined || (state.status.state !== "running" && state.status.state !== "suspended")) return null;
+  if (program === undefined || state.status.state !== "running") return null;
   const card = element("div", "autopilot-panel autopilot-now");
   const head = element("div", "autopilot-head");
   const stop = button(t("autopilot.stop"), { before: STOP });

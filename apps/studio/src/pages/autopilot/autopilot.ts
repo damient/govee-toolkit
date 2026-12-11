@@ -59,7 +59,7 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
   const body = element("div", "autopilot");
   body.append(loading());
   view.append(body);
-  let found: { rooms: Room[]; known: Targets } = { rooms: [], known: { basic: [], stage: [], tracks: [] } };
+  let found: { rooms: Room[]; known: Targets } = { rooms: [], known: { basic: [], stage: [], tracks: [], rooms: [] } };
   let state: Autopilot | null = null;
   const show = (next: Autopilot): void => {
     if (signal.aborted) return;

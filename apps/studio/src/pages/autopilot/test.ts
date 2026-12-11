@@ -23,7 +23,7 @@ async function playStage(scene: ProgramScene & { kind: "stage" }): Promise<void>
 export async function testScene(played: Played, program: string | null): Promise<void> {
   const { scene } = played;
   const state = await autopilot();
-  const running = state.status.state === "running" || state.status.state === "suspended";
+  const running = state.status.state === "running";
   if (running && program !== null && state.status.program === program) {
     await forceScene(scene, played.duration_s);
     return;

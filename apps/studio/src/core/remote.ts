@@ -8,8 +8,8 @@ export type Run =
   | { kind: "track"; track: string; repeat: boolean }
   | { kind: "stop" }
   | { kind: "pause" }
-  | { kind: "power"; on: boolean }
-  | { kind: "brightness"; level: number };
+  | { kind: "power"; on: boolean; room?: string }
+  | { kind: "brightness"; level: number; room?: string };
 
 export interface RemoteAction {
   /** A UUID that the server gives. A web page sends it to run the action. */
@@ -73,9 +73,9 @@ function isRun(value: unknown): value is Run {
     case "pause":
       return true;
     case "power":
-      return typeof value["on"] === "boolean";
+      return typeof value["on"] === "boolean" && (value["room"] === undefined || typeof value["room"] === "string");
     case "brightness":
-      return typeof value["level"] === "number";
+      return typeof value["level"] === "number" && (value["room"] === undefined || typeof value["room"] === "string");
     default:
       return false;
   }

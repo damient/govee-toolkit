@@ -1,6 +1,6 @@
 // The alert of Home while an Autopilot program runs, with a link to Autopilot and Stop.
 
-import { type Program, type Status, autopilot, stopProgram } from "../../core/autopilot.ts";
+import { IDLE, type Program, type Status, autopilot, stopProgram } from "../../core/autopilot.ts";
 import { STOP } from "../../components/icon/icon.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { button } from "../../components/button/button.ts";
@@ -17,7 +17,7 @@ export function runningAlert(signal: AbortSignal): HTMLElement {
   let programs: Program[] = [];
   const show = (status: Status): void => {
     const program = programs.find((item) => item.id === status.program);
-    const runs = status.state === "running" || status.state === "suspended";
+    const runs = status.state === "running";
     holder.hidden = program === undefined || !runs;
     if (program === undefined || !runs) {
       holder.replaceChildren();
@@ -48,7 +48,7 @@ export function runningAlert(signal: AbortSignal): HTMLElement {
       },
       // Home works without Autopilot: a failed read shows no alert.
       () => {
-        show({ state: "idle", program: null, scene: null, ends: null, forced: false, waiting: [] });
+        show(IDLE);
       },
     );
   };

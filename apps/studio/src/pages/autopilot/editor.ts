@@ -15,6 +15,7 @@ import { listen } from "../../core/events.ts";
 import type { Played } from "./rows.ts";
 import { testScene } from "./test.ts";
 import { faultToast } from "../../components/toast/toast.ts";
+import { handsPanel } from "./hands.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { title } from "../../components/title/title.ts";
 
@@ -62,7 +63,7 @@ function deleteButton(program: Program, leave: () => void): HTMLButtonElement {
 function playingAlert(id: string | null, status: Status, signal: AbortSignal): HTMLElement {
   const holder = element("div", "autopilot-playing");
   const show = (next: Status): void => {
-    const runs = id !== null && next.program === id && (next.state === "running" || next.state === "suspended");
+    const runs = id !== null && next.program === id && next.state === "running";
     holder.hidden = !runs;
     if (!runs) {
       holder.replaceChildren();
@@ -144,7 +145,7 @@ function draw(view: HTMLElement, signal: AbortSignal, start: NewProgram | Progra
     );
   }
   const head = title({ text: t(id === null ? "autopilot.form.new" : "autopilot.form.edit"), back: HOME, end });
-  view.replaceChildren(head, playingAlert(id, found.status, signal), form.node);
+  view.replaceChildren(head, playingAlert(id, found.status, signal), handsPanel(id, found.status, found.known, signal), form.node);
 }
 
 export function programPage(view: HTMLElement, signal: AbortSignal): void {

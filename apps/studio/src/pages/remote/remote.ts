@@ -73,7 +73,7 @@ export function remotePage(view: HTMLElement, signal: AbortSignal): void {
   const body = element("div", "remote");
   body.append(loading());
   view.append(body);
-  let known: Targets = { basic: [], stage: [], tracks: [] };
+  let known: Targets = { basic: [], stage: [], tracks: [], rooms: [] };
   let status: HTMLElement = element("div", "");
   // The page keeps no trace of it: each visit starts on the intro.
   let opened = false;

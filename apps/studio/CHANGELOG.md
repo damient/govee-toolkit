@@ -25,7 +25,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   plays it to test it: while the program runs, the program shows it for
   the length of the row and goes on, also before a save. An alert with Stop says when the program runs. Delete is in
   the title.
-  A toast says when a change of a light stopped the program.
+  While the program runs, its page lists what was taken over, by hand or
+  by remote access, with its lights and Give back, and a Room level
+  slider. The program goes on with the other lights. The line of the
+  program that runs shows how many changes hold lights.
+- A basic scene from Home, Pads or remote access leaves the Stage scene of
+  an Autopilot program on the other lights.
+- Remote: On, Off and Brightness can name a room.
 - Home: the form of a new scene lists the lights shown that answer, with
   their SKU, each checked, so a scene can hold some of the lights only.
   Update opens the same form, with the lights of the scene checked. A light of the scene

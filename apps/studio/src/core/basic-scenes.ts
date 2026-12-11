@@ -5,6 +5,7 @@ import { reachableIds } from "./api.ts";
 import { type MusicChange, readMusicChange } from "./music.ts";
 import { type Player, lift, pause, play, playTrack, readState, running, stop } from "./library.ts";
 import { request, send } from "./http.ts";
+import { programShows } from "./autopilot.ts";
 
 /** What a light showed at the save. A light with no `on` did not answer: a play sends it nothing. */
 export interface LightState {
@@ -185,7 +186,7 @@ async function applyLights(scene: BasicScene, transition: boolean): Promise<Outc
     group.ids.push(light.device);
     groups.set(key, group);
   }
-  const sent = await Promise.all([...groups.values()].map((group) => apply(group.ids, group.change, transition)));
+  const sent = await Promise.all([...groups.values()].map((group) => apply(group.ids, group.change, transition, `basic:${scene.id}`)));
   return sent.flat();
 }
 
@@ -202,10 +203,14 @@ export function clearActiveScene(): void {
   send("/api/basic-scenes/active", "PUT", JSON.stringify({ id: null })).then(answer, () => null);
 }
 
-/** Stop a Stage scene, which would paint over the lights. A track that plays alone, or under the scene, goes on. */
-function halt(state: Player): Promise<Player> {
-  if (state.under !== null) return lift();
-  return running(state) && state.scene !== null ? stop() : Promise.resolve(state);
+/**
+ * Stop a Stage scene, which would paint over the lights. A track that plays alone, or under the scene, goes on. The
+ * show of an Autopilot program goes on: the lights of the scene leave it.
+ */
+async function halt(state: Player): Promise<Player> {
+  const show = state.under !== null || (running(state) && state.scene !== null);
+  if (!show || (await programShows())) return state;
+  return state.under === null ? stop() : lift();
 }
 
 /** When the player already holds `track` alone, keep its position: a scene with no track left it there. */

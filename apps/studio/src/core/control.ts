@@ -166,11 +166,13 @@ export interface Change {
 /**
  * `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others.
  * `transition` runs the change over the transition that the settings give. Pads and Stage send it off.
+ * `origin` names what the change comes from, as `basic:<id>`: the list of what users hold in Autopilot shows it.
  */
-export async function apply(ids: string[], change: Change, transition = true): Promise<Outcome[]> {
+export async function apply(ids: string[], change: Change, transition = true, origin?: string): Promise<Outcome[]> {
   const { kelvin, ...rest } = change;
   const body = JSON.stringify({ ids, ...rest, color_temp: kelvin, transition });
-  return listOf(await send("/api/apply", "POST", body)).map((item) => asOutcome(item));
+  const headers: Record<string, string> = origin === undefined ? {} : { "X-Studio-Origin": origin };
+  return listOf(await send("/api/apply", "POST", body, headers)).map((item) => asOutcome(item));
 }
 
 export async function applyOne(id: string, change: Change): Promise<void> {
