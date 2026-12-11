@@ -83,11 +83,14 @@ adds no work to the send path of `lan`.
   last remote change, the base scene comes back until the current slot
   ends. The timeline then continues.
 - A change of a light outside the room changes nothing.
-- When a program stops, the lights keep what they show. A Stage scene that
-  the engine started stops, unless a user change stopped the program.
+- When a program stops, the lights keep what they show. The player stops
+  when the engine started it (a Stage scene, or the track of a basic
+  scene), unless a user change stopped the program.
 
-`POST /api/autopilot/play` shows one scene of the program now, until the
-end of the current slot. The program continues after it.
+`POST /api/autopilot/play` shows one scene now on the room of the program,
+and the program continues after it. The scene can be one that the program
+does not play. While the program runs, Studio sends each Play of the page
+of the program through this route, so a test of a scene keeps the program.
 
 ## Lights that do not answer
 

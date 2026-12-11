@@ -23,11 +23,15 @@ mod schedule;
 mod tick;
 
 #[cfg(test)]
+mod force_tests;
+#[cfg(test)]
 mod model_tests;
 #[cfg(test)]
 mod plan_tests;
 #[cfg(test)]
 mod schedule_tests;
+#[cfg(test)]
+mod stop_tests;
 #[cfg(test)]
 mod tests;
 

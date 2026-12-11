@@ -17,6 +17,10 @@ use crate::signals::Awake;
 use crate::store::Refusal;
 use crate::{rooms, server, storage};
 
+/// The end of a forced Stage scene whose length the engine has not read
+/// yet. The next tick reads the lengths of the library.
+pub(super) const LENGTH_UNKNOWN: i64 = i64::MAX;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum State {
@@ -89,6 +93,10 @@ pub(super) struct Run {
     pub(super) status: Option<Status>,
     /// A stop that leaves the player as it is: a user took the room.
     pub(super) keep: bool,
+    /// The engine started the player since the last stop: a Stage scene, or
+    /// the track of a basic scene. A basic scene with no track leaves that
+    /// track playing, so a later scene does not clear it.
+    pub(super) music: bool,
 }
 
 #[derive(Debug)]
@@ -226,6 +234,7 @@ impl Autopilot {
             shown: run.shown.take(),
             lengths,
             status: run.status.take(),
+            music: run.music,
             ..Run::default()
         };
         Ok(())
@@ -241,24 +250,40 @@ impl Autopilot {
         Ok(())
     }
 
-    /// Publishes why the program stopped. `by` is the `client` of the change.
+    /// Publishes why the program stopped, and the idle status. `by` is the
+    /// `client` of the change.
     pub(super) fn announce(&self, reason: Reason, by: Option<&str>) {
         let mut run = self.lock();
         run.forced = None;
         run.held = None;
         run.touched = None;
         run.keep = reason == Reason::Manual;
+        // A read before the next tick answers the stop, not the program.
+        let status = self.idle_status();
+        run.status = Some(status.clone());
         drop(run);
+        self.awake.set(false);
         self.events.publish(
             "autopilot",
-            json!({ "status": self.idle_status(), "stopped": reason, "by": by }),
+            json!({ "status": status, "stopped": reason, "by": by }),
             None,
         );
     }
 
-    /// Shows `scene` of the program that runs, from now, and keeps the
-    /// program. `None` is the base scene.
-    pub(crate) fn force(&self, scene: Option<Scene>) -> Result<(), Refusal> {
+    /// Shows `scene` from now on the room of the program that runs, and keeps
+    /// the program. `None` is the base scene. A scene that the program does
+    /// not play takes `duration_s`. A Stage scene with no `duration_s` plays
+    /// for its own length.
+    ///
+    /// # Errors
+    ///
+    /// 409 with no program that runs. 400 for a basic scene out of the
+    /// program with no `duration_s`, or a `duration_s` out of 1 to 86400.
+    pub(crate) fn force(
+        &self,
+        scene: Option<Scene>,
+        duration_s: Option<u32>,
+    ) -> Result<(), Refusal> {
         let file = self.store.get();
         let refused = |text: &str| Refusal(StatusCode::CONFLICT, text.to_owned());
         let active = file
@@ -275,7 +300,11 @@ impl Autopilot {
         let until = match &scene {
             None => slot.until + active.started,
             Some(scene) => {
-                let duration = program
+                let bad = |text: &str| Refusal(StatusCode::BAD_REQUEST, text.to_owned());
+                if duration_s.is_some_and(|seconds| !(1..=86_400).contains(&seconds)) {
+                    return Err(bad("`duration_s` is out of 1 to 86400"));
+                }
+                let planned = program
                     .random
                     .iter()
                     .filter(|random| random.scene == *scene)
@@ -288,16 +317,16 @@ impl Autopilot {
                             .map(|t| t.duration_s),
                     )
                     .next()
-                    .ok_or_else(|| {
-                        Refusal(
-                            StatusCode::BAD_REQUEST,
-                            "the program does not play this scene".to_owned(),
-                        )
-                    })?;
-                let seconds = duration
-                    .or_else(|| length(scene))
-                    .ok_or_else(|| refused("the Stage scene has no length"))?;
-                now + i64::from(seconds)
+                    .flatten();
+                match (duration_s.or(planned), scene) {
+                    (Some(seconds), _) => now + i64::from(seconds),
+                    (None, Scene::Stage { .. }) => {
+                        length(scene).map_or(LENGTH_UNKNOWN, |seconds| now + i64::from(seconds))
+                    }
+                    (None, Scene::Basic { .. }) => {
+                        return Err(bad("a basic scene out of the program needs `duration_s`"));
+                    }
+                }
             }
         };
         self.lock().forced = Some(Slot {

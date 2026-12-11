@@ -2,7 +2,7 @@
 //! the room must show now. The engine sends only what changed, and sends
 //! again to the lights that did not take the last change.
 
-use super::engine::{Autopilot, Reason, Shown, State};
+use super::engine::{Autopilot, LENGTH_UNKNOWN, Reason, Shown, State};
 use super::model::{Active, Program, Scene};
 use super::out::{Out, room_changes};
 use super::plan::{self, Slot};
@@ -77,18 +77,20 @@ impl Autopilot {
         self.announce(Reason::Manual, client.as_deref());
     }
 
-    /// After a stop: the engine forgets what it showed, and stops a Stage
-    /// scene that it started, unless a user took the room.
+    /// After a stop: the engine forgets what it showed, and stops the player
+    /// when it started it, unless a user took the room.
     async fn release(&self, out: &impl Out) {
-        let (shown, keep) = {
+        let (music, keep) = {
             let mut run = self.lock();
             run.waiting.clear();
             run.forced = None;
-            (run.shown.take(), std::mem::take(&mut run.keep))
+            run.shown = None;
+            (
+                std::mem::take(&mut run.music),
+                std::mem::take(&mut run.keep),
+            )
         };
-        let stage =
-            shown.is_some_and(|shown| matches!(shown.slot.scene, Some(Scene::Stage { .. })));
-        if stage && !keep {
+        if music && !keep {
             out.stop().await;
         }
     }
@@ -168,36 +170,65 @@ impl Autopilot {
         active: &Active,
         second: i64,
     ) -> Slot {
-        {
-            let mut run = self.lock();
-            if let Some(forced) = run.forced.clone() {
-                if second < forced.until {
-                    return forced;
-                }
-                run.forced = None;
+        let forced = self.lock().forced.clone();
+        if let Some(mut forced) = forced {
+            if forced.until == LENGTH_UNKNOWN {
+                forced.until = self
+                    .length_of(out, forced.scene.as_ref())
+                    .await
+                    .map_or(second, |seconds| forced.from + i64::from(seconds));
+                self.lock().forced = Some(forced.clone());
             }
+            if second < forced.until {
+                return forced;
+            }
+            self.lock().forced = None;
         }
         self.planned(out, program, active, second).await
     }
 
+    /// The length of a Stage scene, from the lengths of the library. The
+    /// engine reads them again when they miss the scene.
+    async fn length_of(&self, out: &impl Out, scene: Option<&Scene>) -> Option<u32> {
+        let scene = scene?;
+        let known = self
+            .lock()
+            .lengths
+            .as_ref()
+            .and_then(|lengths| lengths.get(scene).copied());
+        if known.is_some() {
+            return known;
+        }
+        let lengths = out.lengths().await;
+        let found = lengths
+            .as_ref()
+            .and_then(|lengths| lengths.get(scene).copied());
+        if lengths.is_some() {
+            self.lock().lengths = lengths;
+        }
+        found
+    }
+
     async fn show(&self, out: &impl Out, program: &Program, shown: Shown, second: i64) {
         let mut waiting = Vec::new();
-        let played = match &shown.slot.scene {
+        let mut music = match &shown.slot.scene {
             Some(stage @ Scene::Stage { .. }) => out.stage(stage, second - shown.slot.from).await,
             _ => false,
         };
-        if !played {
+        if !music {
             let id = match &shown.slot.scene {
                 Some(Scene::Basic { scene }) => scene.as_str(),
                 _ => program.base.as_str(),
             };
             if let Some(scene) = out.scene(id).await {
+                music = scene.get("track").is_some_and(serde_json::Value::is_string);
                 out.music(&scene).await;
                 let lights = room_changes(&scene, &self.room(program));
                 waiting = out.lights(lights, program.transition_ms).await;
             }
         }
         let mut run = self.lock();
+        run.music |= music;
         run.shown = Some(shown);
         run.waiting = waiting;
         run.retry = second + RETRY_S;

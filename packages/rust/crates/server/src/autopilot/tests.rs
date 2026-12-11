@@ -24,7 +24,7 @@ use crate::signals::Awake;
 use crate::store::Checked;
 
 #[derive(Debug)]
-struct Manual(Mutex<ZonedDateTime>);
+pub(super) struct Manual(Mutex<ZonedDateTime>);
 
 impl Manual {
     fn add(&self, seconds: i64) {
@@ -53,14 +53,14 @@ impl Random for Fixed {
 
 /// Records what the engine sends.
 #[derive(Debug, Default)]
-struct Fake {
+pub(super) struct Fake {
     sent: Mutex<Vec<String>>,
     offline: Mutex<Vec<String>>,
     playing: Mutex<bool>,
 }
 
 impl Fake {
-    fn take(&self) -> Vec<String> {
+    pub(super) fn take(&self) -> Vec<String> {
         std::mem::take(&mut *self.sent.lock().unwrap())
     }
 
@@ -79,7 +79,11 @@ fn scene(id: &str, color: &str) -> Value {
 
 impl Out for Fake {
     async fn scene(&self, id: &str) -> Option<Value> {
-        Some(scene(id, "#ff0000"))
+        let mut found = scene(id, "#ff0000");
+        if id == "song" {
+            found["track"] = json!("song");
+        }
+        Some(found)
     }
 
     async fn music(&self, scene: &Value) {
@@ -127,17 +131,17 @@ impl Out for Fake {
     }
 }
 
-struct Bench {
-    autopilot: Autopilot,
-    clock: Arc<Manual>,
-    out: Fake,
+pub(super) struct Bench {
+    pub(super) autopilot: Autopilot,
+    pub(super) clock: Arc<Manual>,
+    pub(super) out: Fake,
     store: Arc<Store>,
     events: Events,
 }
 
 /// Thursday 2026-12-10, 12:00 in Paris. The room holds `AA:01` and
 /// `AA:02`. A basic scene also names `BB:09`, which is in no room.
-fn bench(program: &Value) -> Bench {
+pub(super) fn bench(program: &Value) -> Bench {
     let file = json!({ "version": "0.1.0", "programs": [program] });
     let store = Arc::new(Store::default());
     store
@@ -177,7 +181,7 @@ fn bench(program: &Value) -> Bench {
     }
 }
 
-fn evening() -> Value {
+pub(super) fn evening() -> Value {
     json!({
         "id": "program-1", "name": "Evening", "room": "room-1", "base": "base", "transition_ms": 800,
         "timed": [{ "scene": { "kind": "basic", "scene": "night" }, "at_s": 600, "duration_s": 60 }],
@@ -316,14 +320,17 @@ async fn the_page_can_force_a_scene_of_the_program_and_keep_it() {
         track: None,
         scene: "storm".to_owned(),
     };
-    b.autopilot.force(Some(storm.clone())).unwrap();
+    b.autopilot.force(Some(storm.clone()), None).unwrap();
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take(), [format!("stage {storm:?} 0")]);
     assert!(b.autopilot.status().forced);
     let other = Scene::Basic {
         scene: "other".to_owned(),
     };
-    assert!(b.autopilot.force(Some(other)).is_err());
+    assert!(
+        b.autopilot.force(Some(other), None).is_err(),
+        "a basic scene out of the program needs a length"
+    );
     b.clock.add(90);
     b.autopilot.tick(&b.out).await;
     assert_eq!(
@@ -331,19 +338,6 @@ async fn the_page_can_force_a_scene_of_the_program_and_keep_it() {
         ["music base", "light AA:01 800", "light AA:02 800"]
     );
     assert!(b.store.get().active.is_some());
-}
-
-#[tokio::test]
-async fn a_stop_from_the_page_stops_a_stage_scene_that_the_program_plays() {
-    let mut program = evening();
-    program["timed"] = json!([{ "scene": { "kind": "stage", "scene": "storm" }, "at_s": 0 }]);
-    let b = bench(&program);
-    b.autopilot.start("program-1").await.unwrap();
-    b.autopilot.tick(&b.out).await;
-    assert!(b.out.take()[0].starts_with("stage"));
-    b.autopilot.stop().await.unwrap();
-    b.autopilot.tick(&b.out).await;
-    assert_eq!(b.out.take(), ["stop"]);
 }
 
 #[tokio::test]

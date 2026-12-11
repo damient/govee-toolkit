@@ -15,9 +15,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   or on a schedule, also when no window of Studio is open. A program has a
   base scene, random scenes and timed scenes. A change of a light of the
   room by a user stops it, and a remote action holds it. A light that does
-  not answer gets the change again. `docs/autopilot.md` gives the model.
+  not answer gets the change again. A stop also stops the player when the
+  program started it, for a Stage scene or the track of a basic scene.
+  `docs/autopilot.md` gives the model.
 - `/api/autopilot`: the switch, the programs, start, stop and a scene to
-  show now. The switch is the `autopilot` key of `server.json`, off by
+  show now, also one that the program does not play, for a length that
+  the request gives. The switch is the `autopilot` key of `server.json`, off by
   default, and the programs are in `autopilot.json`. It drives the
   schedules: a start by hand runs with the switch on or off.
 - `GET /api/events` sends `autopilot` at each change of its status, and

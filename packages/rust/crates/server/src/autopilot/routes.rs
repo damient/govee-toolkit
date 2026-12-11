@@ -89,10 +89,12 @@ async fn stop(State(autopilot): State<Arc<Autopilot>>) -> Response {
 #[serde(deny_unknown_fields)]
 struct Play {
     scene: Option<Scene>,
+    #[serde(default)]
+    duration_s: Option<u32>,
 }
 
 async fn play(State(autopilot): State<Arc<Autopilot>>, Json(body): Json<Play>) -> Response {
-    match autopilot.force(body.scene) {
+    match autopilot.force(body.scene, body.duration_s) {
         Ok(()) => answer(&autopilot),
         Err(refusal) => refused(refusal),
     }
