@@ -27,6 +27,14 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
+### 2026-12-11
+
+#### Added
+
+- `measurements.disarm_settle_ms`: the delay after the disarming frame before
+  a command reaches the unit. A file without it gets a default above zero.
+- `H6022`: `disarm_settle_ms: 400`, measured over `lan`.
+
 ### 2026-12-08
 
 #### Added

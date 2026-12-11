@@ -7,6 +7,21 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- `Measurements::disarm_settle_ms` and `Measurements::disarm_settle`: how
+  long a unit needs after the disarming frame, 50 ms by default.
+
+### Fixed
+
+- `DeviceHandle::status` sends no request to a device with an armed
+  segment channel, which can answer none, and returns the last status heard.
+  A read there marked the device unreachable, and the next command failed.
+- `SegmentStream::close` returns `disarm_settle` after the disarm. A command
+  sent at once after the close could be lost in silence.
+
 ## [1.21.0] — 2026-12-08
 
 ### Added

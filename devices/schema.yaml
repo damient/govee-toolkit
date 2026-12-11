@@ -583,9 +583,10 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # Always record the unit's length with them. These are
                         # properties of a unit, not only of a SKU.
                         #
-                        # Free-form except for eight entries an SDK reads:
+                        # Free-form except for nine entries an SDK reads:
                         # `frame_rate`, `resolution_changepoints`,
-                        # `arm_settle_ms`, `status_settle_ms`,
+                        # `arm_settle_ms`, `disarm_settle_ms`,
+                        # `status_settle_ms`,
                         # `command_gap_ms`, `segment_grid`,
                         # `ble.write_budget_hz` and `ble.write_drain_ms`.
                         #
@@ -612,6 +613,14 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         # unit. A file that records nothing gets a
                         # conservative default, which is never zero. See
                         # ../docs/protocol/lan.md 2.3.
+                        #
+                        # `disarm_settle_ms` is how long the SDK waits after
+                        # the disarming frame, before the close of a stream
+                        # returns. The firmware can drop a command that comes
+                        # earlier, in silence. Measure it: close a stream,
+                        # wait n ms, send brightness and color, and read the
+                        # state back. A file that records nothing gets a
+                        # conservative default.
                         #
                         # `status_settle_ms` is, per mode, the first time after
                         # a command from which every `devStatus` read reports

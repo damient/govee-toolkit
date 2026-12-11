@@ -275,6 +275,10 @@ measurements:
   command_gap_ms: { lan: 50 } # power, brightness and white temperature sent
                               # in a row lost the third: 3 times of 6 at 5 ms,
                               # 1 of 10 at 30 ms, 0 of 10 at 50 ms
+  disarm_settle_ms: 400     # brightness and color sent 50 ms apart after the
+                            # disarm, the scene stream at 12 zones: 1 of 4
+                            # kept both at 50 ms, 3 of 4 at 150 ms, 4 of 4 at
+                            # 300 ms, 6 of 6 at 400 ms and at 700 ms
   frame_rate:
     # Watched on the unit, on the razer segment channel. The round trip cannot
     # answer here, because the lamp answers no `devStatus` while the channel is
