@@ -1,5 +1,6 @@
 // Autopilot: the programs that show a room on their own, the switch, and the program that runs.
 
+import { reloader } from "../../core/reload.ts";
 import "./autopilot.css";
 import { type Autopilot, autopilot, setEnabled } from "../../core/autopilot.ts";
 import { type Room, rooms } from "../../core/api.ts";
@@ -44,7 +45,7 @@ function switchOf(state: Autopilot, shown: (next: Autopilot) => void): HTMLEleme
 }
 
 function addButton(open: () => void): HTMLButtonElement {
-  const node = button(t("autopilot.add"), { small: true, primary: true, before: PLUS });
+  const node = button(t("autopilot.add"), { primary: true, before: PLUS });
   node.addEventListener("click", open);
   return node;
 }
@@ -54,7 +55,7 @@ function create(): void {
 }
 
 function listPage(view: HTMLElement, signal: AbortSignal): void {
-  view.append(title({ text: t("autopilot.title"), end: [addButton(create)] }));
+  view.append(title({ text: t("autopilot.title"), page: "autopilot", end: [addButton(create)] }));
   const body = element("div", "autopilot");
   body.append(loading());
   view.append(body);
@@ -63,7 +64,7 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
   const show = (next: Autopilot): void => {
     if (signal.aborted) return;
     state = next;
-    const context = { ...found, shown: show, reload: load };
+    const context = { ...found, shown: show };
     const parts: HTMLElement[] = [];
     if (!next.enabled) parts.push(alert({ tone: "info", title: t("autopilot.off") }));
     parts.push(switchOf(next, show));
@@ -75,17 +76,17 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
     } else parts.push(programList(next, context));
     body.replaceChildren(...parts);
   };
-  function load(): void {
-    Promise.all([autopilot(), rooms(), targets()]).then(
-      ([next, list, known]) => {
-        found = { rooms: list, known };
-        show(next);
-      },
-      (failure: unknown) => {
-        body.replaceChildren(alert({ tone: "error", title: explain(failure), failure }));
-      },
-    );
-  }
+  const load = reloader(
+    () => Promise.all([autopilot(), rooms(), targets()]),
+    signal,
+    ([next, list, known]) => {
+      found = { rooms: list, known };
+      show(next);
+    },
+    (failure) => {
+      body.replaceChildren(alert({ tone: "error", title: explain(failure), failure }));
+    },
+  );
   const stop = listen((event) => {
     if (event.kind === "autopilot" && state !== null) show({ ...state, status: event.status });
     else if (event.kind === "changed" && AREAS.has(event.what)) load();

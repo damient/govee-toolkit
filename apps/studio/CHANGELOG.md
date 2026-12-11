@@ -10,10 +10,16 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 ### Added
 
 - Autopilot: a page that lists the programs, with New program in the
-  title, a card for the switch of the schedules, a card for the program
-  that runs, and the scenes to show now. Start plays a program with the
-  switch on or off. Each program has its own page for the room, the base
-  scene, the random scenes, the timed scenes and the schedules.
+  title, a card for the switch of the schedules, and one line for the
+  program that runs, with what shows now and Stop. Play, on the right of
+  a program, starts it with the switch on or off, and a click on the
+  program opens its page, at the full width of the view. That page shows
+  the name, the room, the base scene and the transition in a card, then
+  the schedules, the random scenes, each field with a help badge, and the
+  timed scenes. Each scene has Remove, which asks first, and Play, which
+  plays it to test it: while the program runs, the program shows it for
+  the length of the row and goes on, also before a save. An alert with Stop says when the program runs. Delete is in
+  the title.
   A toast says when a change of a light stopped the program.
 - Home shows an alert while an Autopilot program plays, with a link to
   Autopilot and Stop.

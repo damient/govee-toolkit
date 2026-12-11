@@ -90,7 +90,12 @@ export function readScene(value: unknown): ProgramScene | null {
   return typeof value["track"] === "string" ? { kind: "stage", track: value["track"], scene: value["scene"] } : { kind: "stage", scene: value["scene"] };
 }
 
-export const sameScene = (a: ProgramScene | null, b: ProgramScene | null): boolean => JSON.stringify(a) === JSON.stringify(b);
+/** Compares the fields: a scene of the server and a scene of the page can list their keys in another order. */
+export function sameScene(a: ProgramScene | null, b: ProgramScene | null): boolean {
+  if (a === null || b === null) return a === b;
+  const track = (scene: ProgramScene): string | null => (scene.kind === "stage" ? (scene.track ?? null) : null);
+  return a.kind === b.kind && a.scene === b.scene && track(a) === track(b);
+}
 
 /** The server checked each program: the shape is the one that it writes. */
 function readProgram(value: unknown): Program | null {
@@ -160,8 +165,9 @@ export async function stopProgram(): Promise<Autopilot> {
 }
 
 /** Shows a scene of the program that runs, and keeps the program. `null` is the base scene. */
-export async function forceScene(scene: ProgramScene | null): Promise<Autopilot> {
-  return readAutopilot(await send("/api/autopilot/play", "POST", JSON.stringify({ scene })));
+/** `duration_s` is the length of a scene that the saved program does not play. A Stage scene plays for its own. */
+export async function forceScene(scene: ProgramScene | null, duration_s?: number): Promise<Autopilot> {
+  return readAutopilot(await send("/api/autopilot/play", "POST", JSON.stringify(duration_s === undefined ? { scene } : { scene, duration_s })));
 }
 
 const path = (id: string): string => `/api/autopilot/programs/${encodeURIComponent(id)}`;

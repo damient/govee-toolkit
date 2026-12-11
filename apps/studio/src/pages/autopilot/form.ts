@@ -7,7 +7,7 @@ import type { Targets } from "../remote/targets.ts";
 import { element } from "../../core/dom.ts";
 import { help } from "../../components/help/help.ts";
 import { choices } from "./labels.ts";
-import { randomRow, scheduleRow, section, timedRow } from "./rows.ts";
+import { type Played, randomRow, scheduleRow, section, timedRow } from "./rows.ts";
 
 const NAME_MAX = 64;
 
@@ -76,7 +76,8 @@ export interface Form {
   read(): NewProgram | null;
 }
 
-export function programForm(start: NewProgram | Program, rooms: Room[], known: Targets): Form {
+/** `play` plays one scene of the form, to test it. */
+export function programForm(start: NewProgram | Program, rooms: Room[], known: Targets, play: (scene: Played) => void): Form {
   const list = choices(known);
   const first = list[0]?.scene;
   const node = element("div", "autopilot-form");
@@ -87,6 +88,7 @@ export function programForm(start: NewProgram | Program, rooms: Room[], known: T
     start.random,
     () => (first === undefined ? null : { scene: first, min_s: 900, max_s: 1800, duration_s: 300, weight: 1 }),
     (item) => randomRow(list, item),
+    play,
   );
   const timed = section<TimedScene>(
     "autopilot.timed",
@@ -94,9 +96,10 @@ export function programForm(start: NewProgram | Program, rooms: Room[], known: T
     start.timed,
     () => (first === undefined ? null : { scene: first, at_s: 3600, duration_s: 600 }),
     (item) => timedRow(list, item),
+    play,
   );
   const schedules = section<Schedule>("autopilot.schedules", "autopilot.schedules.help", start.schedules, () => ({ days: ["fri", "sat"], start: "19:00" }), scheduleRow);
-  node.append(main.node, random.node, timed.node, schedules.node);
+  node.append(main.node, schedules.node, random.node, timed.node);
   const read = (): NewProgram | null => {
     const [fields, randoms, times, plans] = [main.read(), random.read(), timed.read(), schedules.read()];
     if (fields === null || randoms === null || times === null || plans === null) return null;
