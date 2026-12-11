@@ -8,6 +8,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `GET /api/devices` gives `reachable` for each device: `true` when the
+  server heard from it and would send to it now. A client can leave out
+  of a change a device that would hold the others behind a scan.
 - Autopilot: the server runs a program on the lights of a room, by hand
   or on a schedule, also when no window of Studio is open. A program has a
   base scene, random scenes and timed scenes. A change of a light of the

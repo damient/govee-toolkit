@@ -152,6 +152,13 @@ fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config
 
 fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
     let (family, category) = kind(govee, entry.sku.as_deref());
+    // Read from recorded state, with no packet: a change to a device that is
+    // not known waits for a scan, and so does every other device of the change.
+    let reachable = govee
+        .device(id, Some(MODE))
+        .ok()
+        .and_then(|handle| handle.health(MODE))
+        .is_some_and(|health| health.available);
     json!({
         "id": id.to_string(),
         "sku": entry.sku,
@@ -159,6 +166,7 @@ fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
         "family": family,
         "category": category,
         "length_m": crate::facts::length_m(entry.sku.as_deref()),
+        "reachable": reachable,
     })
 }
 
