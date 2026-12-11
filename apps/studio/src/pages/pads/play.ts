@@ -1,8 +1,9 @@
 import { activeScene, basicScenes, clearActiveScene, pressBasicScene } from "../../core/basic-scenes.ts";
 import { type Player, loadScene, pause, play, playTrack, readState, running, stop } from "../../core/library.ts";
 import { notifyPlayer, playerState } from "../../shell/player.ts";
-import { type Catalog, lightName } from "./items.ts";
-import type { Pad, PadAction } from "../../core/pads.ts";
+import { type Catalog, itemOf, lightName } from "./items.ts";
+import type { Grid, Pad, PadAction } from "../../core/pads.ts";
+import { cellOf } from "./keys.ts";
 import { apply } from "../../core/control.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { lightFault } from "../../components/fault/fault.ts";
@@ -94,4 +95,16 @@ export async function pressPad(pad: Pad, catalog: Catalog, name: string): Promis
   } catch (failure) {
     faultToast(failure, name);
   }
+}
+
+/** The key of a pad presses it, with a short squeeze of its cell in `board`. Answers `false` for a key with no pad. */
+export function pressKey(event: KeyboardEvent, grid: Grid, catalog: Catalog, board: HTMLElement): boolean {
+  const at = cellOf(event.code, grid.columns, grid.rows);
+  const pad: Pad | undefined = at === null ? undefined : grid.pads.find((item) => item.at === at);
+  const item = pad === undefined ? null : itemOf(catalog, pad);
+  if (pad === undefined || item === null) return false;
+  const node = board.querySelector<HTMLElement>(`[data-at="${String(pad.at)}"]`);
+  node?.animate([{ transform: "scale(.96)" }, { transform: "none" }], { duration: 160 });
+  void pressPad(pad, catalog, item.name);
+  return true;
 }
