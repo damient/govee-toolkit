@@ -232,6 +232,9 @@ A rule that two pages apply has one source, which both pages call:
   the keyboard. A drag from the light list adds the light, and a drag from
   a room moves it. A light can be in more than one room, and a room can be
   empty. The card at the end adds a room. Finish writes every room in one `PUT /api/rooms` and goes home.
+  Delete in the menu of a saved room asks first, with the counts of `GET /api/rooms/{id}/links`, and
+  sends `DELETE /api/rooms/{id}` at once (`deleteRoom()` of `stage/room-delete.ts`). A new room leaves
+  the page with no question.
   The drag uses the pointer events, so that a mouse and a touch use one
   path.
 - The shared parts of a view:

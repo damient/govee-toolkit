@@ -12,6 +12,7 @@ import { element } from "../../core/dom.ts";
 import { stageIndex } from "./index.ts";
 import { freeName, t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
+import { trashButton } from "./room-delete.ts";
 
 function roomOf(data: Data, id: string): Room | undefined {
   if (id !== NEW_ROOM) return data.rooms.find((item) => item.id === id);
@@ -39,7 +40,8 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
   const others = data.rooms.filter((item) => item.id !== room.id).map((item) => item.name);
   const edited = { room, stage: stageOf(data, room.id), all: data.fixtures, others };
   const { toolbar, save, name } = layout(body, edited, signal, saved);
-  const head = title({ text: room.name, back: "/stage", end: [toolbar, save, faults.root], edit: name });
+  const end: Node[] = room.id === "" ? [toolbar, save, faults.root] : [toolbar, trashButton(room), save, faults.root];
+  const head = title({ text: room.name, back: "/stage", end, edit: name });
   const field = head.querySelector<HTMLInputElement>(".title-input");
   if (field) name.sync(field);
   root.prepend(head);

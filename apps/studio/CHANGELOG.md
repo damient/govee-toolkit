@@ -9,6 +9,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Stage: the page of a room has a Delete button, before Save. It asks
+  first and lists what goes with the room: its Stage scenes, its Home
+  scenes, its Autopilot programs and the pads of those scenes. A program
+  or a scene of the room that plays stops. Delete in the menu of a room
+  on the Rooms step of Setup does the same, at once.
 - Autopilot: a page that lists the programs, with New program in the
   title, a card for the switch of the schedules, and one line for the
   program that runs, with what shows now and Stop. Play, on the right of
