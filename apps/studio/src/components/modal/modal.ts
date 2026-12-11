@@ -1,5 +1,6 @@
 import "./modal.css";
 import { icon } from "../icon/icon.ts";
+import { t } from "../../core/i18n.ts";
 
 export interface Action<T> {
   label: string;
@@ -21,6 +22,11 @@ export interface Modal<T> {
   actions: readonly [Action<T>, ...Action<T>[]];
   /** A click outside the modal answers as Esc. Keep it off where a stray click loses an input. */
   outside?: boolean;
+}
+
+/** The order on the screen: the primary actions come last. The order of `actions` still gives the answer to Esc. */
+export function onScreen<T>(actions: readonly Action<T>[]): Action<T>[] {
+  return [...actions.filter((action) => action.primary !== true), ...actions.filter((action) => action.primary === true)];
 }
 
 function mark(path: string): HTMLElement {
@@ -63,7 +69,7 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
       dialog.remove();
       resolve(value);
     };
-    for (const action of modal.actions) {
+    for (const action of onScreen(modal.actions)) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = action.primary === true ? "button primary" : "button";
@@ -71,6 +77,8 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
       button.addEventListener("click", () => {
         close(action.value);
       });
+      // With no field, `showModal` focuses the first button: Enter must answer as Esc does.
+      if (!modal.content && action === modal.actions[0]) button.autofocus = true;
       buttons.append(button);
     }
     const primaries = [...buttons.querySelectorAll<HTMLButtonElement>(".primary")];
@@ -94,5 +102,18 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
     });
     document.body.append(dialog);
     dialog.showModal();
+  });
+}
+
+/** The question before a leave with changes that are not saved. `body` names what is lost. Answers `true` to leave. */
+export function confirmLeave(body: string): Promise<boolean> {
+  return ask({
+    title: t("modal.leave.title"),
+    body,
+    outside: true,
+    actions: [
+      { label: t("modal.leave.stay"), value: false, primary: true },
+      { label: t("modal.leave.go"), value: true },
+    ],
   });
 }
