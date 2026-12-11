@@ -40,7 +40,7 @@ function switchOf(state: Autopilot, shown: (next: Autopilot) => void): HTMLEleme
     });
   });
   const label = element("span", "autopilot-name", t("autopilot.switch"));
-  box.append(label, help(t("autopilot.switch.help")), toggle);
+  box.append(toggle, label, help(t("autopilot.switch.help")));
   return box;
 }
 

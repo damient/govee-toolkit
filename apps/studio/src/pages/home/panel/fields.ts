@@ -11,7 +11,7 @@ export interface Switch {
 }
 
 export function switchRow(text: string, on: boolean, click: (on: boolean) => void): Switch {
-  const row = element("label", "panel-row");
+  const row = element("label", "panel-row panel-switch");
   const button = element("button", "switch");
   button.type = "button";
   button.setAttribute("role", "switch");
@@ -22,7 +22,7 @@ export function switchRow(text: string, on: boolean, click: (on: boolean) => voi
     click(button.getAttribute("aria-checked") !== "true");
   });
   set(on);
-  row.append(element("span", "panel-label", text), button);
+  row.append(button, element("span", "panel-label", text));
   return { row, set };
 }
 

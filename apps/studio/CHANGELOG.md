@@ -53,6 +53,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Every switch with a label shows the switch first and the label after
+  it: the forms, the panel of a light, Autopilot, Remote, Mobile and the
+  rejoin page.
 - Stage: the plus of the title opens a menu with New scene and New room.
   New room opens an empty room, and Save creates it. In the editor of a
   room, the plus of To place opens the list of the lights of the room in

@@ -84,7 +84,7 @@ function switchRow(state: Remote, edit: () => void): { head: HTMLElement; toggle
   toggle.setAttribute("role", "switch");
   toggle.setAttribute("aria-checked", String(state.enabled));
   toggle.setAttribute("aria-labelledby", label.id);
-  head.append(label, id, open, toggle);
+  head.append(toggle, label, id, open);
   return { head, toggle };
 }
 

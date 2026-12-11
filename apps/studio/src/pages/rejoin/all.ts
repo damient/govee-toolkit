@@ -19,6 +19,6 @@ export function allSwitch(state: State, enabled: boolean, draw: () => void): HTM
     }
     draw();
   });
-  label.append(element("span", "", t("rejoin.all")), toggle);
+  label.append(toggle, element("span", "", t("rejoin.all")));
   return label;
 }

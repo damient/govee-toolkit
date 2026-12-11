@@ -8,7 +8,7 @@
 .remote-title .button { margin-left: auto; }
 
 .remote-panel { display: flex; flex-direction: column; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-.remote-switch { display: flex; align-items: center; gap: 12px; }
+.remote-switch { display: flex; align-items: center; gap: 10px; }
 .remote-switch-label { font-weight: 600; }
 .remote-studio { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font: 500 13px/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
 .remote-fields { display: flex; flex-direction: column; gap: 16px; }
@@ -47,8 +47,7 @@
 .remote-badge svg { width: 14px; height: 14px; }
 .remote-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .remote-limit { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 10px; background: var(--panel-2); font-size: 14px; color: var(--muted); }
-.remote-limit .switch, .remote-limit .remote-input { margin-left: auto; }
-.remote-limit .remote-input { width: 84px; min-height: 36px; padding: 6px 10px; font-size: 14px; background-color: var(--panel); }
+.remote-limit .remote-input { width: 84px; margin-left: auto; min-height: 36px; padding: 6px 10px; font-size: 14px; background-color: var(--panel); }
 
 @media (max-width: 700px) {
   .remote-actions { grid-template-columns: minmax(0, 1fr); }

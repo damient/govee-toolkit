@@ -84,7 +84,7 @@ function draw(box: HTMLElement, state: Share): void {
     });
     const name = element("span", "", t("mobile.share"));
     name.setAttribute("aria-hidden", "true");
-    row.append(name, toggle);
+    row.append(toggle, name);
     body.append(row);
   }
   body.append(note(state));

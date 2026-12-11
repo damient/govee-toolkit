@@ -47,9 +47,8 @@ export function singleLimit(on: boolean, hint: Key | null, set: (on: boolean) =>
   toggle.addEventListener("click", () => {
     set(!on);
   });
-  box.append(t("remote.single"));
+  box.append(toggle, t("remote.single"));
   if (hint !== null) box.append(help(t(hint)));
-  box.append(toggle);
   return box;
 }
 
