@@ -66,8 +66,8 @@ function draw(view: HTMLElement, signal: AbortSignal, start: NewProgram | Progra
 }
 
 export function programPage(view: HTMLElement, signal: AbortSignal): void {
-  view.append(loading());
   const id = idOfPath();
+  view.append(title({ text: t(id === null ? "autopilot.form.new" : "autopilot.form.edit"), back: HOME }), loading());
   Promise.all([autopilot(), rooms(), targets()]).then(
     ([state, list, known]) => {
       if (signal.aborted) return;

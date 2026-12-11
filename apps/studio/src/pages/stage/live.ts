@@ -61,7 +61,7 @@ export function stageLivePage(view: HTMLElement, signal: AbortSignal): void {
     go("/stage", true);
     return;
   }
-  boot(view, signal, (root, data) => {
+  boot(view, signal, title({ text: "", back: "/stage" }), (root, data) => {
     showRoom(root, data, room, signal);
   });
 }

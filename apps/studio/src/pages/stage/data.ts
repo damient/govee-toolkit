@@ -35,10 +35,11 @@ function empty(root: HTMLElement): void {
   root.replaceChildren(notice({ icon: ROOMS_ICON, title: t("stage.rooms.none"), body: t("stage.rooms.body"), actions: [add], level: "h1" }));
 }
 
-export function boot(view: HTMLElement, signal: AbortSignal, show: (root: HTMLElement, data: Data) => void): void {
+/** `head` holds the place of the title until `show` gives the page its own. */
+export function boot(view: HTMLElement, signal: AbortSignal, head: HTMLElement, show: (root: HTMLElement, data: Data) => void): void {
   view.classList.add("stage-view");
   const root = element("div", "stage");
-  root.append(loading({ block: true }));
+  root.append(head, loading({ block: true }));
   view.append(root);
   read()
     .then((data) => {

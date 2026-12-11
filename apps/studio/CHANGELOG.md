@@ -41,6 +41,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The title of a page shows at once and keeps its place while the page
+  loads, with or without buttons.
 - The Live page is now Pads, at `/pads`. Its grids stay.
 - A Stage scene shows black at its start and at its stop only in the editor
   of the scene. From Home, Pads or remote access, the lights go from their

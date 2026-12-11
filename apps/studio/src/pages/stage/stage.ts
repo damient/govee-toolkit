@@ -48,7 +48,8 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
 /** The Stage page: the list of the stages and the scenes at `/stage`, and the editor of one room at `/stage/<room>`. */
 export function stagePage(view: HTMLElement, signal: AbortSignal): void {
   const room = roomOfPath("stage");
-  boot(view, signal, (root, data) => {
+  const head = room === null ? title({ text: t("nav.stage"), page: "stage" }) : title({ text: "", back: "/stage" });
+  boot(view, signal, head, (root, data) => {
     if (room !== null) {
       showRoom(root, data, room, signal);
       return;
