@@ -3,6 +3,8 @@ import { type Alert, alert } from "../alert/alert.ts";
 import { CLOSE, icon } from "../icon/icon.ts";
 import { detail, explain, t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
+import type { Outcome } from "../../core/control.ts";
+import { lightFault } from "../fault/fault.ts";
 
 export type Toast = Omit<Alert, "actions">;
 
@@ -108,4 +110,9 @@ export function toast(box: Toast): () => void {
 export function faultToast(failure: unknown, title?: string): () => void {
   const sentence = explain(failure);
   return toast(title === undefined ? { tone: "error", title: sentence, failure } : { tone: "error", title, body: sentence, failure });
+}
+
+/** An error toast for each light of `outcomes` that did not take the change, with `name` of the light as the title. */
+export function failedToasts(outcomes: Outcome[], name: (id: string) => string): void {
+  for (const outcome of outcomes) if (!outcome.ok) faultToast(lightFault(outcome.error), name(outcome.id));
 }

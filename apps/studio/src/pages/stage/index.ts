@@ -87,8 +87,10 @@ function sceneSection(data: IndexData): Section<Segment> {
 export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLElement; body: HTMLElement } {
   const { group, body, draw } = shelf({ ...SPEC, label: t("nav.stage") }, signal);
   const stages: Section<Segment> = { segment: "stages", cards: stageCards(data) };
-  const scenes = sceneSection(data);
-  const show = (effects: Effects): void => {
+  let scenes = sceneSection(data);
+  // A change of the library from another window redraws the scenes, as on the Library page.
+  const show = (effects: Effects, read: Library | null): void => {
+    if (read !== null) scenes = sceneSection({ ...data, library: read });
     const effect: Section<Segment> = typeof effects === "string" ? { segment: "effects", cards: [], none: effects } : { segment: "effects", cards: effects };
     draw([stages, scenes, effect]);
   };

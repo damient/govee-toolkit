@@ -1,32 +1,22 @@
-import { activeScene, basicScenes, clearActiveScene, onActiveScene } from "../../core/basic-scenes.ts";
-import { type Player, pause, play, playTrack, readState, running } from "../../core/library.ts";
+import { clearActiveScene, onActiveScene } from "../../core/basic-scenes.ts";
+import { type Player, pause, play, playTrack, readState } from "../../core/library.ts";
+import { type Mark, holdsTrack, stageMark, trackMark } from "../../core/marks.ts";
 import { onPlayerState, playerState } from "../../shell/player.ts";
 import { PAUSE, icon } from "../../components/icon/icon.ts";
 
-/** The active basic scene plays this track: its card is the active one, not the card of the track. */
-const claimed = (track: string): boolean => basicScenes().find((scene) => scene.id === activeScene())?.track === track;
-
-function holds(player: Player | null, track: string): player is Player {
-  return running(player) && player.track === track && player.scene === null && !claimed(track);
+export function paintMark(node: HTMLElement, mark: Mark): void {
+  node.classList.toggle("active", mark.active);
+  node.classList.toggle("playing", mark.playing);
+  node.classList.toggle("paused", mark.paused);
 }
 
 function paintTrack(node: HTMLElement): void {
-  const player = playerState();
-  const held = holds(player, node.dataset["libraryTrack"] ?? "");
-  node.classList.toggle("active", held);
-  node.classList.toggle("playing", held && player.state === "playing");
-  node.classList.toggle("paused", held && player.state === "paused");
+  paintMark(node, trackMark(playerState(), node.dataset["libraryTrack"] ?? ""));
 }
 
-/** A basic scene that plays takes the mark: a basic scene with no track stops the player, which keeps the Stage scene. */
 function paintScene(node: HTMLElement): void {
-  const player = playerState();
-  const held =
-    activeScene() === null &&
-    running(player) &&
-    (player.track ?? "") === node.dataset["stageTrack"] &&
-    player.scene === node.dataset["stageScene"];
-  node.classList.toggle("active", held);
+  const track = node.dataset["stageTrack"] ?? "";
+  paintMark(node, stageMark(playerState(), track === "" ? null : track, node.dataset["stageScene"] ?? ""));
 }
 
 // One listener for every card: a card that leaves the page leaves no listener behind.
@@ -37,24 +27,30 @@ const paintAll = (): void => {
 onActiveScene(paintAll);
 onPlayerState(paintAll);
 
-export function markTrack(node: HTMLElement, track: string): void {
-  node.dataset["libraryTrack"] = track;
+/** The Pause glyph of a card that the player holds, before the play glyph. */
+function pauseGlyph(node: HTMLElement): void {
   const mark = icon(PAUSE);
   mark.classList.add("library-pause");
   node.querySelector(".library-art > svg:last-child")?.before(mark);
+}
+
+export function markTrack(node: HTMLElement, track: string): void {
+  node.dataset["libraryTrack"] = track;
+  pauseGlyph(node);
   paintTrack(node);
 }
 
 export function markStageScene(node: HTMLElement, track: string | null, scene: string): void {
   node.dataset["stageTrack"] = track ?? "";
   node.dataset["stageScene"] = scene;
+  pauseGlyph(node);
   paintScene(node);
 }
 
 /** When the player holds `track`, pause the track that plays or resume the track that waits. */
 export async function pressTrack(track: string): Promise<Player> {
   const now = await readState();
-  if (holds(now, track)) {
+  if (holdsTrack(now, track)) {
     if (now.state === "playing") return pause();
     if (now.state === "paused") return play();
   }

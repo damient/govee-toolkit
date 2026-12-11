@@ -56,6 +56,7 @@ export async function pressStageScene(item: StageFavorite): Promise<Player> {
   }
   clearActiveScene();
   if (item.track !== null) return playScene(item.track, item.id);
+  // A scene with no track stops the track that plays. This differs on purpose from a pad, which mixes it over the track.
   await loadScene(null, item.id);
   return play();
 }

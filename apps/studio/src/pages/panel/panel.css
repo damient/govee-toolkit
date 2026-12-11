@@ -56,7 +56,8 @@ body:has(> .panel) { background: transparent; }
 .tray-scene-art { position: relative; flex: none; width: 22px; height: 22px; }
 .tray-scene-art .scene-art { border-radius: 5px; }
 .tray-scene-art > svg { position: absolute; inset: 4px; width: 14px; height: 14px; color: #fff; opacity: 0; }
-.tray-scene.playing .tray-scene-art > svg { opacity: 1; }
+/* As on a card of the Library: Pause shows on a scene that waits, and on hover of a scene that plays. */
+.tray-scene:is(.paused, .playing:hover) .tray-scene-art > svg { opacity: 1; }
 .tray-scene-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tray-scene-music { flex: none; width: 14px; height: 14px; color: var(--muted); }
 /* The panel is narrower than 700px: these rules undo the phone layout of `player.css`. */

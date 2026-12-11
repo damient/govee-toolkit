@@ -1,7 +1,7 @@
 import "./panel.css";
 import { type Found, devices, labelOf } from "../../core/api.ts";
 import { type Status, apply, byLevel, meanLevel, status } from "../../core/control.ts";
-import { faultToast } from "../../components/toast/toast.ts";
+import { failedToasts, faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { POWER, REFRESH, SUN, icon } from "../../components/icon/icon.ts";
 import { clamp } from "../../core/math.ts";
@@ -24,21 +24,32 @@ function summary(lights: Light[]): string {
   return connected === 1 ? t("panel.connected.one") : t("panel.connected", { count: String(connected) });
 }
 
+const lightName = (lights: Light[]) => (id: string): string => nameOf(lights, id);
+
+/** As on Home: the lights that took the level keep it, and a toast names each light that failed. */
 async function dim(lights: Light[], percent: number): Promise<void> {
   const groups = byLevel(lights, (light) => {
     const range = light.state?.on === true ? light.state.range : null;
     return range === null || range === undefined ? null : clamp(percent, range);
   });
-  await Promise.all([...groups].map(([level, members]) => apply(members.map((light) => light.found.id), { brightness: level })));
+  await Promise.all(
+    [...groups].map(async ([level, members]) => {
+      const answers = await apply(members.map((light) => light.found.id), { brightness: level });
+      for (const light of members) if (answers.find((answer) => answer.id === light.found.id)?.ok === true && light.state) light.state.brightness = level;
+      failedToasts(answers, lightName(lights));
+    }),
+  );
 }
 
 /** As on Home, a light that did not answer stays out: a light that the server does not know costs a scan. */
 async function switchAll(lights: Light[], on: boolean): Promise<void> {
   const reached = lights.filter((light) => light.state !== null);
+  if (reached.length === 0) return;
   const answers = await apply(reached.map((light) => light.found.id), { power: on });
   for (const light of reached) {
     if (answers.find((answer) => answer.id === light.found.id)?.ok === true && light.state) light.state.on = on;
   }
+  failedToasts(answers, lightName(lights));
 }
 
 function powerButtons(run: (on: boolean) => void): HTMLElement {
@@ -89,10 +100,17 @@ function footer(again: HTMLButtonElement, count: HTMLElement): HTMLElement {
   return node;
 }
 
-async function read(): Promise<Light[]> {
-  const list = await devices();
-  const states = await Promise.all(list.map((found) => status(found.id).catch(() => null)));
-  return list.map((found, index) => ({ found, state: states[index] ?? null }));
+/** As the cards of Home: `answered` runs at once, then at each answer. `signal` cancels the reads that wait. */
+async function read(signal: AbortSignal, answered: (lights: Light[]) => void): Promise<void> {
+  const lights: Light[] = (await devices()).map((found) => ({ found, state: null }));
+  if (signal.aborted) return;
+  answered(lights);
+  await Promise.all(
+    lights.map(async (light) => {
+      light.state = await status(light.found.id, false, signal).catch(() => null);
+      if (!signal.aborted) answered(lights);
+    }),
+  );
 }
 
 function nameOf(lights: Light[], id: string): string {
@@ -117,6 +135,24 @@ function build(root: HTMLElement, nodes: HTMLElement[]): void {
   playerBar(root);
   root.append(...nodes);
   reportHeight(root);
+}
+
+/** Each call runs `run` and cancels the reads of the last call: a light that does not answer holds a connection. */
+function rereader(run: (signal: AbortSignal) => Promise<void>, fail: (failure: unknown) => void, again: HTMLButtonElement): () => void {
+  let reading = new AbortController();
+  return () => {
+    reading.abort();
+    const mine = new AbortController();
+    reading = mine;
+    again.disabled = true;
+    run(mine.signal)
+      .catch((failure: unknown) => {
+        if (!mine.signal.aborted) fail(failure);
+      })
+      .finally(() => {
+        if (reading === mine) again.disabled = false;
+      });
+  };
 }
 
 export function panel(root: HTMLElement): void {
@@ -145,19 +181,16 @@ export function panel(root: HTMLElement): void {
     count.hidden = list === null || list.length === 0;
     if (list !== null && list.length > 0) count.textContent = summary(list);
   };
+  const answered = (list: Light[]): void => {
+    lights = list;
+    show(list);
+    slider.set(meanLevel(list.map((light) => light.state)));
+  };
+  const reread = rereader((signal) => read(signal, answered), fail, again);
   const refresh = (): void => {
     dismiss?.();
-    again.disabled = true;
     scenes.load();
-    read()
-      .then((list) => {
-        lights = list;
-        show(list);
-        slider.set(meanLevel(list.map((light) => light.state)));
-      }, fail)
-      .finally(() => {
-        again.disabled = false;
-      });
+    reread();
   };
   again.addEventListener("click", refresh);
   addEventListener(SHOWN, refresh);

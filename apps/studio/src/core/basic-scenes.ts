@@ -1,6 +1,7 @@
 // `/api/basic-scenes`: the server keeps the basic scenes, so every client shows the same list.
 
-import { type Change, type Outcome, type Status, apply, isStrings, status } from "./control.ts";
+import { type Change, type Outcome, type Status, apply, isStrings } from "./control.ts";
+import { reachableIds } from "./api.ts";
 import { type MusicChange, readMusicChange } from "./music.ts";
 import { type Player, lift, pause, play, playTrack, readState, running, stop } from "./library.ts";
 import { request, send } from "./http.ts";
@@ -172,16 +173,19 @@ function changeOf(light: LightState): Change | null {
   return change;
 }
 
-/** A light that does not answer now gets nothing. Answer the outcome of each light that got its state. */
-async function applyLights(scene: BasicScene): Promise<Outcome[]> {
-  const sent = await Promise.all(
-    scene.lights.map(async (light) => {
-      const change = changeOf(light);
-      if (change === null) return [];
-      const now = await status(light.device).catch(() => null);
-      return now === null ? [] : apply([light.device], change);
-    }),
-  );
+/** A light that the server does not reach gets nothing. The lights that take one change share one request. */
+async function applyLights(scene: BasicScene, transition: boolean): Promise<Outcome[]> {
+  const reached = new Set(await reachableIds(scene.lights.map((light) => light.device)));
+  const groups = new Map<string, { change: Change; ids: string[] }>();
+  for (const light of scene.lights) {
+    const change = changeOf(light);
+    if (change === null || !reached.has(light.device)) continue;
+    const key = JSON.stringify(change);
+    const group = groups.get(key) ?? { change, ids: [] };
+    group.ids.push(light.device);
+    groups.set(key, group);
+  }
+  const sent = await Promise.all([...groups.values()].map((group) => apply(group.ids, group.change, transition)));
   return sent.flat();
 }
 
@@ -218,11 +222,11 @@ export interface Played {
 }
 
 /** The music goes first: a load stops the old session, which puts its bulbs back. */
-async function playBasicScene(scene: BasicScene, now: Player): Promise<Played> {
+async function playBasicScene(scene: BasicScene, now: Player, transition: boolean): Promise<Played> {
   // The card shows the scene as active at the click: the lights can take seconds.
   activate(scene.id);
   const player = scene.track === undefined ? await halt(now) : await keepTrack(scene.track, scene.repeat, now);
-  const outcomes = await applyLights(scene);
+  const outcomes = await applyLights(scene, transition);
   const done = new Set(outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.id));
   return { player, failed: outcomes.filter((outcome) => !outcome.ok), lights: scene.lights.filter((light) => done.has(light.device)) };
 }
@@ -236,14 +240,17 @@ export function showsScene(scene: BasicScene, player: Player | null): boolean {
   return active === scene.id && (scene.track === undefined || holdsTrack(scene, player));
 }
 
-/** When `scene` is active and the player holds its track, pause or resume the track: the lights keep their state. */
-export async function pressBasicScene(scene: BasicScene): Promise<Played> {
+/**
+ * When `scene` is active and the player holds its track, pause or resume the track: the lights keep their state.
+ * `transition` runs the change over the transition of the settings. Pads sends it off.
+ */
+export async function pressBasicScene(scene: BasicScene, transition = true): Promise<Played> {
   const now = await readState();
   if (active === scene.id && scene.track !== undefined && now.track === scene.track && now.scene === null) {
     if (now.state === "playing") return { player: await pause(), failed: [], lights: [] };
     if (now.state === "paused") return { player: await play(), failed: [], lights: [] };
   }
-  return playBasicScene(scene, now);
+  return playBasicScene(scene, now, transition);
 }
 
 export async function setFavorite(scene: BasicScene, favorite: boolean): Promise<void> {

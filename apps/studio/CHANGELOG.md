@@ -56,6 +56,29 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- A page that opens after Pads shows at once. Pads reads no state of
+  the lights: a light that did not answer held up the next page for
+  about two seconds. The On and Off pads ask the server in one request
+  which lights it reaches, and send to those, as fast as Home.
+- A basic scene starts faster from every page. The lights that take the
+  same change share one request, and a light that the server does not
+  reach waits for no read of its state.
+- The tray panel shows each light as it answers, and a new opening
+  cancels the reads of the last one.
+- A light that fails a change from the Pads On and Off pads, or from the
+  power and brightness of the tray panel, gets a toast, as on Home.
+- Library, Home, Pads and the tray panel mark a scene or a track with the
+  same rules. A Pads scene with music stops being active when its track
+  stops. A track under a Stage scene with no music is active in the
+  Library too, and a press pauses it. The tray panel shows Pause on a
+  scene that waits.
+- A second press on a pad or on a scene of the tray panel waits for the
+  first, as on a card of the Library.
+- A failed reload keeps Remote and Autopilot on the screen, as the
+  Library. The next change reads them again.
+- Stage shows the scenes that another window adds, renames or stars.
+- A basic scene from Pads changes the lights at once, with no
+  transition, as the On and Off pads.
 - A phone or another computer that opens Studio from `govee-server` goes
   straight to Home. The welcome shows only on the computer that runs the
   server, as with the desktop app.

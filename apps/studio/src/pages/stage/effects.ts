@@ -2,22 +2,24 @@ import { type Context, effectCard } from "../library/cards.ts";
 import { explain } from "../../core/i18n.ts";
 import { type Library, library } from "../../core/library.ts";
 import { listen } from "../../core/events.ts";
+import { reloader } from "../../core/reload.ts";
 
 /** The cards of the effect modules, or the sentence that says why they did not load. */
 export type Effects = HTMLLIElement[] | string;
 
-/** Reads the effect modules again after each change of the library. */
-export function watchEffects(first: Library | { failure: unknown }, signal: AbortSignal, show: (effects: Effects) => void): void {
+/** Reads the library again after each change of it. `show` gets the library too, for the scenes, or `null` on a failure. */
+export function watchEffects(first: Library | { failure: unknown }, signal: AbortSignal, show: (effects: Effects, shelf: Library | null) => void): void {
   const context: Context = { light: (id) => id, reload: () => { load(); } };
   const take = (shelf: Library): void => {
-    if (!signal.aborted) show(shelf.effects.map((module) => effectCard(module, context)));
+    show(
+      shelf.effects.map((module) => effectCard(module, context)),
+      shelf,
+    );
   };
   const fail = (failure: unknown): void => {
-    if (!signal.aborted) show(explain(failure));
+    show(explain(failure), null);
   };
-  function load(): void {
-    library().then(take, fail);
-  }
+  const load = reloader(library, signal, take, fail);
   const stop = listen((event) => {
     if (event.kind === "changed" && ["library", "all"].includes(event.what)) load();
   });

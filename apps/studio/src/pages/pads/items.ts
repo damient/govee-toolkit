@@ -3,7 +3,6 @@
 import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { type Found, type Room, devices, labelOf, rooms } from "../../core/api.ts";
 import { type Library, library } from "../../core/library.ts";
-import { status } from "../../core/control.ts";
 import { ACTIONS, type Pad, type PadAction, type PadKind } from "../../core/pads.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
 import { clock } from "../../core/time.ts";
@@ -16,8 +15,6 @@ export interface Catalog {
   library: Library;
   rooms: Room[];
   lights: Found[];
-  /** The IDs of the lights that answer a status read. The read runs in the background, as Home reads its cards. */
-  reached: Promise<string[]>;
 }
 
 export interface Item {
@@ -27,12 +24,6 @@ export interface Item {
   art: () => HTMLElement;
 }
 
-/** A light that does not answer stays out: the server spends a scan on a light that it does not know. */
-async function reach(lights: Found[]): Promise<string[]> {
-  const states = await Promise.all(lights.map((light) => status(light.id).catch(() => null)));
-  return lights.filter((_, index) => states[index] !== null && states[index] !== undefined).map((light) => light.id);
-}
-
 export async function loadCatalog(): Promise<Catalog> {
   const [shelf, basic, list, lights] = await Promise.all([
     library(),
@@ -40,7 +31,7 @@ export async function loadCatalog(): Promise<Catalog> {
     rooms().catch(() => []),
     devices().catch(() => []),
   ]);
-  return { basic, library: shelf, rooms: list, lights, reached: reach(lights) };
+  return { basic, library: shelf, rooms: list, lights };
 }
 
 /** Read again the part of `old` that the change `what` touched. `all` reads the whole catalog. */
@@ -48,8 +39,7 @@ export async function refreshCatalog(old: Catalog, what: string): Promise<Catalo
   if (what === "library") return { ...old, library: await library() };
   if (what === "rooms") return { ...old, rooms: await rooms() };
   if (what === "devices") {
-    const lights = await devices();
-    return { ...old, lights, reached: reach(lights) };
+    return { ...old, lights: await devices() };
   }
   return loadCatalog();
 }

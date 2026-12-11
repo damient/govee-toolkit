@@ -94,6 +94,8 @@ export interface Found {
   configured: boolean;
   /** It answered the scan: `null` until a scan ends. */
   online: boolean | null;
+  /** The server heard from it and sends to it at once. A change that holds a light at `false` waits for a scan. */
+  reachable: boolean;
 }
 
 export const labelOf = (light: Found): string => light.name ?? light.sku ?? light.id;
@@ -127,20 +129,31 @@ export function listOf(body: unknown): unknown[] {
   return body.devices;
 }
 
-const found = (record: Record, configured: boolean, online: boolean | null): Found => ({
+const found = (record: Record, configured: boolean, online: boolean | null, reachable: boolean): Found => ({
   id: record.id,
   sku: record.sku,
   name: record.name,
   family: record.family,
   configured,
   online,
+  reachable,
 });
 
 /** `GET /api/devices`: the devices of the configuration, at once, with no scan. */
 export async function devices(): Promise<Found[]> {
   const list = listOf(await request("/api/devices"));
   if (!list.every((item) => isRecord(item))) throw new Failure("unreadable");
-  return list.map((record) => found(record, true, null));
+  return list.map((record) => found(record, true, null, Reflect.get(record, "reachable") === true));
+}
+
+/**
+ * The lights of `ids` that the server sends to at once, in one request. A light that the server does not know holds a
+ * change behind a scan, with every other light of the change. With none of `ids` known, all of `ids`: the scan finds them.
+ */
+export async function reachableIds(ids: string[]): Promise<string[]> {
+  const known = new Set((await devices()).filter((light) => light.reachable).map((light) => light.id));
+  const reached = ids.filter((id) => known.has(id));
+  return reached.length > 0 ? reached : ids;
 }
 
 /** The system can refuse a scan that comes at once after the answer to its dialog. */
@@ -201,7 +214,7 @@ export function dialogAnswer(signal: AbortSignal): Promise<boolean> {
 export async function scan(): Promise<Found[]> {
   const list = listOf(await request("/api/scan"));
   if (!list.every((item) => isScanned(item))) throw new Failure("unreadable");
-  return list.map((record) => found(record, record.configured, true));
+  return list.map((record) => found(record, record.configured, true, true));
 }
 
 /** A device that the configuration keeps. A blank `name` removes the name. */

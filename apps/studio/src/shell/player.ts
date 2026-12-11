@@ -8,7 +8,8 @@ import { faultToast } from "../components/toast/toast.ts";
 import { listen } from "../core/events.ts";
 import { loadStageFavorites } from "../core/stage-favorites.ts";
 import { t } from "../core/i18n.ts";
-import { type BasicScene, activeScene, basicScenes, loadBasicScenes, onActiveScene, onBasicScenes } from "../core/basic-scenes.ts";
+import { loadBasicScenes, onActiveScene, onBasicScenes } from "../core/basic-scenes.ts";
+import { sceneOfTrack } from "../core/marks.ts";
 
 const TICK_MS = 250;
 
@@ -26,12 +27,6 @@ function label(node: HTMLElement, text: string): void {
 
 function loaded(state: Player | null): state is Player {
   return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
-}
-
-function homeScene(state: Player): BasicScene | undefined {
-  if (state.track === null || state.scene !== null) return undefined;
-  const id = activeScene();
-  return basicScenes().find((scene) => scene.id === id && scene.track === state.track);
 }
 
 class Bar {
@@ -194,7 +189,7 @@ class Bar {
       this.meta.textContent = t("stage.nomusic");
     } else if (state.scene === null) {
       // A scene of Home plays its track alone: the bar names the scene, as for a scene of Stage.
-      const scene = homeScene(state);
+      const scene = state.track === null ? undefined : sceneOfTrack(state.track);
       this.name.textContent = scene?.name ?? title;
       this.meta.textContent = scene === undefined ? t("player.alone") : title;
     } else {
