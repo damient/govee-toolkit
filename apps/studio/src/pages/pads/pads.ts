@@ -1,32 +1,32 @@
 import "../library/library.css";
 import "./pads.css";
-import { type Catalog, itemOf, loadCatalog, refreshCatalog } from "./items.ts";
+import { type Catalog, loadCatalog, refreshCatalog } from "./items.ts";
 import { START, askSize, confirmDelete, confirmShrink, lostPads } from "./grid-form.ts";
 import { type Grid, type Pad, addGrid, deleteGrid, loadGrids, movePad, resized, saveGrid, withPad } from "../../core/pads.ts";
-import { type Hooks, SCREENS, padGrid, paintPads } from "./cells.ts";
-import { cellOf, readLayout } from "./keys.ts";
+import { type Hooks, padGrid, paintPads } from "./cells.ts";
+import { readLayout } from "./keys.ts";
 import { element, typing } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { readText, writeLocal } from "../../core/prefs.ts";
 import { alert } from "../../components/alert/alert.ts";
-import { confirmLeave } from "../stage/save.ts";
+import { confirmLeave } from "../../components/modal/modal.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { guard } from "../../core/router.ts";
+import { go, guard, pathOf } from "../../core/router.ts";
+import { NEW_GRID, gridOfPath, padsHref } from "./paths.ts";
+import { gridList } from "./list.ts";
 import { head } from "./toolbar.ts";
-import { intro } from "./intro.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { basicScenes, onActiveScene, onBasicScenes } from "../../core/basic-scenes.ts";
 import { onPlayerState } from "../../shell/player.ts";
 import { itemPanel } from "./panel.ts";
-import { pressPad } from "./play.ts";
+import { pressKey, pressPad } from "./play.ts";
 import { title } from "../../components/title/title.ts";
 
 class PadsView {
   private grids: Grid[] | null = null;
   private catalog: Catalog | null = null;
-  /** The grid on the screen. It stays in this browser. */
-  private shown = readText("pads.grid");
+  /** The grid of the address, or `null` on the list of the grids. */
+  private readonly id = gridOfPath();
   /** The grid in Edit mode. Save writes it, Cancel drops it. `null` in Play mode. */
   private draft: Grid | null = null;
   private base = "";
@@ -59,23 +59,29 @@ class PadsView {
   constructor(view: HTMLElement, signal: AbortSignal) {
     this.view = view;
     this.signal = signal;
-    view.append(title({ text: t("nav.pads") }), this.body);
+    // The title of a grid gets its name with the grids. Until then, the back link holds its place.
+    const first = this.id === null ? title({ text: t("nav.pads"), page: "pads" }) : title({ text: "", back: pathOf("pads") });
+    view.append(first, this.body);
     this.body.append(loading({ block: true }));
   }
 
   current(): Grid | null {
-    return this.draft ?? this.grids?.find((grid) => grid.id === this.shown) ?? this.grids?.[0] ?? null;
+    if (this.id === null) return null;
+    if (this.id === NEW_GRID) return this.draft;
+    return this.draft ?? this.grids?.find((grid) => grid.id === this.id) ?? null;
   }
 
   dirty(): boolean {
     return this.draft !== null && JSON.stringify(this.draft) !== this.base;
   }
 
-  private show(grids: Grid[], id?: string): void {
+  private show(grids: Grid[]): void {
     this.grids = grids;
-    if (id !== undefined) {
-      this.shown = id;
-      writeLocal("pads.grid", id);
+    if (this.id === NEW_GRID && this.draft === null) {
+      // A new grid counts as a change until Save creates it.
+      this.draft = { id: "", name: t("pads.grid.default", { n: String(grids.length + 1) }), ...START, pads: [] };
+      this.base = "";
+      this.baseName = this.draft.name;
     }
     this.draw();
   }
@@ -94,31 +100,37 @@ class PadsView {
     this.draw();
   }
 
-  private leave(grids?: Grid[]): void {
+  /** After Save: Play mode with the grids that the server answered. */
+  private leave(grids: Grid[]): void {
     this.draft = null;
     this.selected = null;
-    if (grids === undefined) this.draw();
-    else this.show(grids);
+    this.show(grids);
   }
 
   private save(): void {
     const draft = this.draft;
     if (draft === null) return;
     const name = draft.name.trim() === "" ? this.baseName : draft.name.trim();
+    if (draft.id === "") {
+      void this.create({ ...draft, name });
+      return;
+    }
     saveGrid({ ...draft, name }).then(
       (grids) => { this.leave(grids); },
       (failure: unknown) => { faultToast(failure, name); },
     );
   }
 
-  private async create(): Promise<void> {
-    const name = t("pads.grid.default", { n: String((this.grids?.length ?? 0) + 1) });
+  /** Save of a new grid: the server gives it its `id`, and the page goes to it. */
+  private async create(grid: Grid): Promise<void> {
+    const { id: _, ...rest } = grid;
     try {
-      const grids = await addGrid({ name, ...START, pads: [] });
-      this.show(grids, grids.at(-1)?.id);
-      this.edit();
+      const grids = await addGrid(rest);
+      const made = grids.at(-1);
+      this.draft = null;
+      go(made ? padsHref(made.id) : pathOf("pads"), true);
     } catch (failure) {
-      faultToast(failure, name);
+      faultToast(failure, grid.name);
     }
   }
 
@@ -136,7 +148,10 @@ class PadsView {
     const grid = this.draft;
     if (grid === null || !(await confirmDelete(grid))) return;
     deleteGrid(grid.id).then(
-      (grids) => { this.leave(grids); },
+      () => {
+        this.draft = null;
+        go(pathOf("pads"), true);
+      },
       (failure: unknown) => { faultToast(failure, grid.name); },
     );
   }
@@ -179,22 +194,29 @@ class PadsView {
   draw(): void {
     if (this.signal.aborted || this.grids === null || this.catalog === null) return;
     const grid = this.current();
+    if (this.id !== null && grid === null) {
+      go(pathOf("pads"), true);
+      return;
+    }
     const row = head({
-      grids: this.grids,
       current: grid,
+      empty: this.grids.length === 0,
       editing: this.draft !== null,
-      select: (id) => { this.show(this.grids ?? [], id); },
+      fresh: this.draft?.id === "",
       edit: () => { this.edit(); },
-      create: () => void this.create(),
+      create: () => {
+        go(padsHref(NEW_GRID));
+      },
       rename: (name) => { if (this.draft !== null) this.draft.name = name; },
       resize: () => void this.resize(),
       remove: () => void this.remove(),
-      cancel: () => { this.leave(); },
       save: () => { this.save(); },
     });
     this.view.replaceChildren(row, this.body);
     this.body.classList.toggle("editing", this.draft !== null && grid !== null);
-    this.body.replaceChildren(...(grid === null ? [intro(() => void this.create())] : this.content(grid, this.catalog)));
+    this.body.replaceChildren(...(grid === null ? [gridList(this.grids, () => {
+      go(padsHref(NEW_GRID));
+    })] : this.content(grid, this.catalog)));
   }
 
   paint(): void {
@@ -244,14 +266,7 @@ class PadsView {
     if (this.draft !== null || event.repeat || event.metaKey || event.ctrlKey || event.altKey || typing(event)) return;
     const grid = this.current();
     if (grid === null || this.catalog === null || document.querySelector("dialog[open]") !== null) return;
-    const at = cellOf(event.code, grid.columns, grid.rows);
-    const pad: Pad | undefined = at === null ? undefined : grid.pads.find((item) => item.at === at);
-    const item = pad === undefined ? null : itemOf(this.catalog, pad);
-    if (pad === undefined || item === null) return;
-    event.preventDefault();
-    const node = this.body.querySelector<HTMLElement>(`[data-at="${String(pad.at)}"]`);
-    node?.animate([{ transform: "scale(.96)" }, { transform: "none" }], { duration: 160 });
-    void pressPad(pad, this.catalog, item.name);
+    if (pressKey(event, grid, this.catalog, this.body)) event.preventDefault();
   }
 }
 
@@ -275,7 +290,6 @@ export function padsPage(view: HTMLElement, signal: AbortSignal): void {
   signal.addEventListener("abort", () => {
     for (const stop of stops) stop();
   });
-  for (const screen of SCREENS) screen.addEventListener("change", () => { page.draw(); }, { signal });
   readLayout(() => { page.draw(); });
   page.readGrids();
 }

@@ -47,6 +47,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Pads lists the grids as cards, and a click opens one at `/pads/<grid>`.
+  The page of a grid has a back link and Edit in place of the tabs. Add
+  opens a new grid in Edit mode, and Save creates it. Delete goes back to
+  the list.
 - The title of a page shows at once and keeps its place while the page
   loads, with or without buttons.
 - The Live page is now Pads, at `/pads`. Its grids stay.

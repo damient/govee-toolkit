@@ -1,51 +1,29 @@
-// Play mode: the name of the grid, the tabs, Edit and Add. Edit mode: the name field, Size, Delete, Cancel and Save.
+// The list: the title and Add. Play mode: the name of the grid and Edit. Edit mode: the name field, Size, Delete and Save.
 
 import { iconButton } from "../../components/button/button.ts";
 import { EDIT, PLUS, TRASH } from "../../components/icon/icon.ts";
 import { type Grid, NAME_MAX } from "../../core/pads.ts";
 import { button } from "../../components/button/button.ts";
-import { element } from "../../core/dom.ts";
+import { pathOf } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
 
 const SIZE = "M4 4h16v16H4zM4 12h16M12 4v16";
 
 export interface Toolbar {
-  grids: Grid[];
-  /** The grid on the screen: in Edit mode, the draft. */
+  /** The grid on the screen: in Edit mode, the draft. `null` on the list of the grids. */
   current: Grid | null;
+  /** The list shows Add when it has a grid: with none, the intro shows it. */
+  empty: boolean;
   editing: boolean;
-  select: (id: string) => void;
+  /** A grid that Save creates: it has no Delete. */
+  fresh: boolean;
   edit: () => void;
   create: () => void;
   rename: (name: string) => void;
   resize: () => void;
   remove: () => void;
-  cancel: () => void;
   save: () => void;
-}
-
-let count = 0;
-
-function tabs(bar: Toolbar): HTMLElement {
-  const group = element("div", "seg pads-tabs");
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-label", t("pads.grids"));
-  const name = `pads-${String((count += 1))}`;
-  for (const grid of bar.grids) {
-    const wrap = element("label", "");
-    const input = element("input", "");
-    input.type = "radio";
-    input.name = name;
-    input.value = grid.id;
-    input.checked = grid.id === bar.current?.id;
-    input.addEventListener("change", () => {
-      bar.select(grid.id);
-    });
-    wrap.append(input, grid.name);
-    group.append(wrap);
-  }
-  return group;
 }
 
 function roundButton(path: string, label: string, run: () => void): HTMLButtonElement {
@@ -58,38 +36,21 @@ function editEnd(bar: Toolbar): Node[] {
   const size = roundButton(SIZE, t("pads.grid.size"), bar.resize);
   const remove = roundButton(TRASH, t("pads.grid.delete"), bar.remove);
   remove.classList.add("danger");
-  const cancel = button(t("modal.cancel"));
-  cancel.addEventListener("click", bar.cancel);
   const save = button(t("pads.grid.save"), { primary: true });
   save.addEventListener("click", bar.save);
-  return [size, remove, cancel, save];
-}
-
-function nameField(grid: Grid, rename: (name: string) => void): HTMLInputElement {
-  const input = element("input", "page-title pads-title-input");
-  input.value = grid.name;
-  input.maxLength = NAME_MAX;
-  input.setAttribute("aria-label", t("pads.grid.name"));
-  input.addEventListener("input", () => {
-    rename(input.value);
-  });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") input.blur();
-  });
-  return input;
+  return bar.fresh ? [size, save] : [size, remove, save];
 }
 
 export function head(bar: Toolbar): HTMLElement {
   const grid = bar.current;
-  if (grid === null) return title({ text: t("nav.pads") });
+  if (grid === null) return title({ text: t("nav.pads"), page: "pads", end: bar.empty ? [] : [roundButton(PLUS, t("pads.grid.new"), bar.create)] });
   if (!bar.editing) {
-    const end = [tabs(bar), roundButton(EDIT, t("pads.grid.edit"), bar.edit), roundButton(PLUS, t("pads.grid.new"), bar.create)];
-    const row = title({ text: grid.name, end });
+    const row = title({ text: grid.name, back: pathOf("pads"), end: [roundButton(EDIT, t("pads.grid.edit"), bar.edit)] });
     row.classList.add("pads-head");
     return row;
   }
-  const row = title({ text: "", end: editEnd(bar) });
+  const edit = { label: t("pads.grid.name"), maxLength: NAME_MAX, input: bar.rename };
+  const row = title({ text: grid.name, back: pathOf("pads"), end: editEnd(bar), edit });
   row.classList.add("pads-head", "editing");
-  row.querySelector(".page-title")?.replaceWith(nameField(grid, bar.rename));
   return row;
 }
