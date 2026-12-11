@@ -29,7 +29,9 @@ impl Autopilot {
                 .as_ref()
                 .is_none_or(|active| start.at > active.started)
         {
-            self.begin(&start.program, start.at, start.until).await.ok();
+            self.begin(&start.program, start.at, start.until, false)
+                .await
+                .ok();
         }
         let file = self.store.get();
         let active = file.active.clone();
@@ -38,7 +40,7 @@ impl Autopilot {
             .and_then(|a| file.program(&a.program))
             .cloned();
         let reason = match (&active, &program) {
-            (Some(_), _) if !self.enabled() => Some(Reason::Off),
+            (Some(active), _) if !active.manual && !self.enabled() => Some(Reason::Off),
             (Some(_), None) => Some(Reason::Off),
             (Some(active), Some(_)) if active.until.is_some_and(|until| second >= until) => {
                 Some(Reason::End)
@@ -232,7 +234,7 @@ impl Autopilot {
         let file = self.store.get();
         let mut status = self.idle_status();
         let mut run = self.lock();
-        if let (Some(active), true) = (&file.active, self.enabled()) {
+        if let Some(active) = &file.active {
             status.state = if run.held.is_some() {
                 State::Suspended
             } else {

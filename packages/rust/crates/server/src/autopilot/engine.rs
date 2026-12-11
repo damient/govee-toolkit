@@ -20,7 +20,7 @@ use crate::{rooms, server, storage};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum State {
-    /// Autopilot is switched off.
+    /// The schedules are switched off, and no program runs.
     Off,
     /// No program runs.
     Idle,
@@ -55,7 +55,8 @@ pub(crate) enum Reason {
     Stopped,
     /// The end of the schedule.
     End,
-    /// Autopilot was switched off, or the program went away.
+    /// The schedules were switched off under a program that a schedule
+    /// started, or the program went away.
     Off,
 }
 
@@ -191,18 +192,15 @@ impl Autopilot {
         Ok(())
     }
 
-    /// Starts `program` now, by hand.
+    /// Starts `program` now, by hand. The switch does not apply.
     pub(crate) async fn start(&self, program: &str) -> Result<(), Refusal> {
-        if !self.enabled() {
-            return Err(Refusal(StatusCode::CONFLICT, "Autopilot is off".to_owned()));
-        }
         if self.store.get().program(program).is_none() {
             return Err(Refusal(
                 StatusCode::NOT_FOUND,
                 format!("there is no Autopilot program `{program}`"),
             ));
         }
-        self.begin(program, self.now(), None).await?;
+        self.begin(program, self.now(), None, true).await?;
         self.wake.notify_one();
         Ok(())
     }
@@ -212,12 +210,14 @@ impl Autopilot {
         program: &str,
         at: i64,
         until: Option<i64>,
+        manual: bool,
     ) -> std::io::Result<()> {
         let active = Active {
             program: program.to_owned(),
             started: at,
             until,
             seed: self.random.seed(),
+            manual,
         };
         self.write(Some(active), at).await?;
         let mut run = self.lock();

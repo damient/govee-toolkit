@@ -6,9 +6,12 @@ of Studio is open. The routes are in [`server.md`](server.md#routes).
 
 ## Switch
 
-The `autopilot` key of `server.json` switches the engine on. It is off by
-default. When it is off, no program starts, and a program that runs stops.
-`PUT /api/autopilot` changes the key.
+The `autopilot` key of `server.json` switches the schedules on. It is off
+by default. When it is off, no schedule starts a program, and a program that
+a schedule started stops. A start by hand (`POST /api/autopilot/start`) runs
+with the switch on or off, and the switch does not stop it. `active` in
+`autopilot.json` records it with `"manual": true`. `PUT /api/autopilot`
+changes the key.
 
 ## Program
 

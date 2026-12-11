@@ -347,16 +347,19 @@ async fn a_stop_from_the_page_stops_a_stage_scene_that_the_program_plays() {
 }
 
 #[tokio::test]
-async fn autopilot_off_starts_nothing() {
+async fn with_the_switch_off_only_a_start_by_hand_runs() {
     let b = bench(&evening());
     b.autopilot
         .server
         .update(|server| server.settings.autopilot = false)
         .unwrap();
-    assert!(b.autopilot.start("program-1").await.is_err());
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.autopilot.status().state, State::Off);
     assert_eq!(b.out.take(), Vec::<String>::new());
+    b.autopilot.start("program-1").await.unwrap();
+    b.autopilot.tick(&b.out).await;
+    assert_eq!(b.autopilot.status().state, State::Running);
+    assert_eq!(b.out.take()[0], "music base");
 }
 
 #[tokio::test]

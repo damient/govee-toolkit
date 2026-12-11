@@ -76,6 +76,10 @@ pub(crate) struct Active {
     pub(crate) until: Option<i64>,
     /// The seed of the random scenes.
     pub(crate) seed: u64,
+    /// A start from the page: the switch, which drives the schedules, does
+    /// not stop it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) manual: bool,
 }
 
 /// A scene that a program plays.

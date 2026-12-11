@@ -15,7 +15,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   not answer gets the change again. `docs/autopilot.md` gives the model.
 - `/api/autopilot`: the switch, the programs, start, stop and a scene to
   show now. The switch is the `autopilot` key of `server.json`, off by
-  default, and the programs are in `autopilot.json`.
+  default, and the programs are in `autopilot.json`. It drives the
+  schedules: a start by hand runs with the switch on or off.
 - `GET /api/events` sends `autopilot` at each change of its status, and
   `changed` with `autopilot`.
 - A backup carries the programs, and `POST /api/reset` takes `autopilot`.

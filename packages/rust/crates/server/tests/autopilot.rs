@@ -55,7 +55,7 @@ fn program() -> Value {
 }
 
 #[tokio::test]
-async fn a_program_is_kept_and_starts_only_with_autopilot_on() {
+async fn a_program_is_kept_and_starts_by_hand_with_the_switch_off() {
     let dir = folder("start");
     let (status, answer) = call(&dir, "GET", "/api/autopilot", &Value::Null).await;
     assert_eq!(status, StatusCode::OK);
@@ -65,15 +65,11 @@ async fn a_program_is_kept_and_starts_only_with_autopilot_on() {
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert_eq!(answer["programs"][0]["id"], "program-1");
     let start = json!({ "program": "program-1" });
-    let (status, _) = call(&dir, "POST", "/api/autopilot/start", &start).await;
-    assert_eq!(status, StatusCode::CONFLICT);
-    let on = json!({ "enabled": true });
-    let (status, _) = call(&dir, "PUT", "/api/autopilot", &on).await;
-    assert_eq!(status, StatusCode::OK);
     let (status, answer) = call(&dir, "POST", "/api/autopilot/start", &start).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     let (_, answer) = call(&dir, "GET", "/api/autopilot", &Value::Null).await;
     assert_eq!(answer["active"]["program"], "program-1");
+    assert_eq!(answer["active"]["manual"], true);
     let unknown = json!({ "program": "program-9" });
     let (status, _) = call(&dir, "POST", "/api/autopilot/start", &unknown).await;
     assert_eq!(status, StatusCode::NOT_FOUND);

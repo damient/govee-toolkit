@@ -193,9 +193,9 @@ shape of the settings adds a row.
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
 | `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
 | `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. A client from the network gets 403 |
-| `GET /api/autopilot` | `{ "enabled", "programs", "active", "status" }`. `status` is `{ "state", "program", "scene", "ends", "forced", "waiting" }`: `state` is `off`, `idle`, `running` or `suspended`, `scene` the scene that shows or `null` for the base scene, `ends` its end in seconds since 1970, `waiting` the lights that wait for the change. [`autopilot.md`](autopilot.md) gives the model |
-| `PUT /api/autopilot` | `{ "enabled": true \| false }` keeps the switch in `server.json` and answers as `GET` |
-| `POST /api/autopilot/start` | `{ "program": "<id>" }` starts the program and stops the one that runs. Autopilot off gets 409, an unknown program 404 |
+| `GET /api/autopilot` | `{ "enabled", "programs", "active", "status" }`. `status` is `{ "state", "program", "scene", "ends", "forced", "waiting" }`: `state` is `off` (the switch is off and no program runs), `idle`, `running` or `suspended`, `scene` the scene that shows or `null` for the base scene, `ends` its end in seconds since 1970, `waiting` the lights that wait for the change. [`autopilot.md`](autopilot.md) gives the model |
+| `PUT /api/autopilot` | `{ "enabled": true \| false }` keeps the switch of the schedules in `server.json` and answers as `GET` |
+| `POST /api/autopilot/start` | `{ "program": "<id>" }` starts the program and stops the one that runs, with the switch on or off. An unknown program gets 404 |
 | `POST /api/autopilot/stop` | stops the program that runs, and answers as `GET` |
 | `POST /api/autopilot/play` | `{ "scene": <scene> \| null }` shows a scene of the program until the current slot ends. `null` shows the base scene. With no program that runs, 409. A scene that is not in the program gets 400 |
 | `POST /api/autopilot/programs`, `PUT` or `DELETE /api/autopilot/programs/{id}` | adds, replaces or deletes a program. A program that is not valid gets 400 and `{ "error" }`. The deletion of the program that runs stops it |
