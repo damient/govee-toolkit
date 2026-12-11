@@ -7,6 +7,7 @@ import { PAUSE, icon, PLAY } from "../../components/icon/icon.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
+import { type LightChoice, lightPicker } from "./scene-lights.ts";
 
 export interface SceneFields {
   name: string;
@@ -15,6 +16,9 @@ export interface SceneFields {
   repeat: boolean;
   favorite?: boolean;
 }
+
+/** `chosen` holds the IDs of the checked lights, only when `askScene` gets `lights`. */
+export type AskedScene = SceneFields & { chosen?: string[] };
 
 const NONE = "";
 const ADD = "+add";
@@ -176,7 +180,7 @@ function listenButton(music: HTMLSelectElement): { node: HTMLButtonElement; stop
 
 function favoriteSwitch(on: boolean): { node: HTMLElement; value: () => boolean } {
   const row = element("div", "scene-switch");
-  const label = element("span", "scene-label", t("scene.favorite.home"));
+  const label = element("span", "scene-label", t("scene.favorite.add"));
   label.id = "scene-favorite";
   const toggle = element("button", "switch");
   toggle.type = "button";
@@ -186,12 +190,12 @@ function favoriteSwitch(on: boolean): { node: HTMLElement; value: () => boolean 
   toggle.addEventListener("click", () => {
     toggle.setAttribute("aria-checked", String(toggle.getAttribute("aria-checked") !== "true"));
   });
-  row.append(label, toggle);
+  row.append(toggle, label);
   return { node: row, value: () => toggle.getAttribute("aria-checked") === "true" };
 }
 
-/** Ask the name, the music, the repeat and the favorite of a scene in a modal. `null` on a cancel. */
-export async function askScene(title: string, start: SceneFields): Promise<SceneFields | null> {
+/** Ask the name, the music, the repeat and the favorite of a scene in a modal. `null` on a cancel. `lights` adds a check box per light. */
+export async function askScene(title: string, start: SceneFields, lights?: LightChoice[]): Promise<AskedScene | null> {
   const tracks = library().then(
     (read) => read.tracks,
     () => [],
@@ -212,10 +216,12 @@ export async function askScene(title: string, start: SceneFields): Promise<Scene
   const form = element("div", "scene-form");
   const favorite = favoriteSwitch(start.favorite === true);
   form.append(field(t("scene.name"), name), row, loop, favorite.node);
+  const picker = lights === undefined ? null : lightPicker(lights);
+  if (picker !== null) form.append(picker.node);
   const spec: Modal<boolean> = {
     title,
     content: form,
-    ready: () => name.value.trim() !== "" && !select.importing(),
+    ready: () => name.value.trim() !== "" && !select.importing() && (picker === null || picker.chosen().length > 0),
     actions: [
       { label: t("modal.cancel"), value: false },
       { label: t("scene.save"), value: true, primary: true },
@@ -226,5 +232,6 @@ export async function askScene(title: string, start: SceneFields): Promise<Scene
   if (!saved) return null;
   const track = music.value === NONE || music.value === ADD ? undefined : music.value;
   const repeats = track !== undefined && repeat.value();
-  return { name: name.value.trim(), ...(track === undefined ? {} : { track }), repeat: repeats, favorite: favorite.value() };
+  const fields: SceneFields = { name: name.value.trim(), ...(track === undefined ? {} : { track }), repeat: repeats, favorite: favorite.value() };
+  return picker === null ? fields : { ...fields, chosen: picker.chosen() };
 }

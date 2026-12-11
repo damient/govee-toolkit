@@ -21,6 +21,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   the length of the row and goes on, also before a save. An alert with Stop says when the program runs. Delete is in
   the title.
   A toast says when a change of a light stopped the program.
+- Home: the form of a new scene lists the lights shown that answer, with
+  their SKU, each checked, so a scene can hold some of the lights only.
+  Update opens the same form, with the lights of the scene checked. A light of the scene
+  that does not answer keeps its saved state. A play changes the checked
+  lights only.
 - Home shows an alert while an Autopilot program plays, with a link to
   Autopilot and Stop.
 - Remote, a full-width page of the navigation, for remote access. Until

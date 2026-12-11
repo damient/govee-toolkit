@@ -13,5 +13,14 @@
 .scene-row .scene-music { flex: 1; min-width: 0; }
 .scene-listen { flex: none; width: 36px; height: 36px; border-radius: 50%; }
 .scene-listen:disabled { opacity: .4; cursor: default; }
-.scene-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scene-switch { display: flex; align-items: center; gap: 10px; }
 .popover .scene-name { background: var(--panel); }
+.scene-lights { display: flex; flex-direction: column; gap: 2px; max-height: 220px; margin: 0; padding: 0; overflow-y: auto; border: 0; }
+.scene-lights legend { margin-bottom: 6px; padding: 0; }
+.scene-light { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 7px; font-size: 14px; cursor: pointer; }
+.scene-light:hover { background: var(--panel-2); }
+.scene-light input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--ember); }
+.scene-light-icon { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--panel-2); color: var(--muted); }
+.scene-light-icon svg { width: 16px; height: 16px; }
+.scene-light-name { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.scene-light-sku { flex: none; font: 500 12px/1.3 var(--mono); color: var(--muted); }
