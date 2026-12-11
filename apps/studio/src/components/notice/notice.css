@@ -18,4 +18,3 @@
 .notice-title { margin: 0; font: 600 22px/1.25 var(--sans); }
 .notice-body { margin: 0; color: var(--muted); }
 .notice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.notice-actions .button { padding: 11px 18px; }

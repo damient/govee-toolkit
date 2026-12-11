@@ -4,6 +4,7 @@ import { pop } from "../../components/popover/popover.ts";
 import { ALL } from "./bar.ts";
 import type { HomeCard } from "./card.ts";
 import { askScene } from "./scene-form.ts";
+import { inList } from "./tools.ts";
 import { freeName, t } from "../../core/i18n.ts";
 
 function defaultName(): string {
@@ -18,9 +19,9 @@ function activeOf(room: string): BasicScene | null {
   return scene !== undefined && (scene.room ?? ALL) === room ? scene : null;
 }
 
-async function addScene(lights: LightState[], room: string, anchor: HTMLElement): Promise<void> {
+async function addScene(lights: LightState[], room: string): Promise<void> {
   // The event stream keeps `basicScenes()` current: a read here waits behind the status reads of the cards.
-  const fields = await askScene(t("scene.save.title"), { name: defaultName(), repeat: false }, anchor);
+  const fields = await askScene(t("scene.save.title"), { name: defaultName(), repeat: false });
   if (fields === null) return;
   try {
     await addBasicScene({ ...fields, ...(room === ALL ? {} : { room }), lights });
@@ -45,11 +46,12 @@ export async function saveScene(cards: HomeCard[], room: string, anchor: HTMLEle
   const lights = cards.map((card) => stateOf(card.found.id, card.snapshot(), card.drawingNow()));
   const active = activeOf(room);
   if (active === null) {
-    await addScene(lights, room, anchor);
+    await addScene(lights, room);
     return;
   }
   const choice = await pop<"new" | "update" | "cancel">({
     anchor,
+    inline: inList(anchor),
     title: t("scene.save.title"),
     dismissed: "cancel",
     actions: [
@@ -58,5 +60,5 @@ export async function saveScene(cards: HomeCard[], room: string, anchor: HTMLEle
     ],
   });
   if (choice === "update") await updateScene(active, lights);
-  if (choice === "new") await addScene(lights, room, anchor);
+  if (choice === "new") await addScene(lights, room);
 }

@@ -4,17 +4,17 @@ import { alert } from "../../components/alert/alert.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { qr } from "../../core/qr.ts";
-import { CHECK, icon } from "../../components/icon/icon.ts";
+import { CHECK, MOBILE, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
+import { title } from "../../components/title/title.ts";
 
-const PHONE = "M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM11 4h2M12 17v.01";
 const COPY = "M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2";
 
 function tile(state: Share): HTMLElement {
   const box = element("div", "qr-tile");
   if (state.url === null) {
     box.classList.add("off");
-    box.append(icon(PHONE));
+    box.append(icon(MOBILE));
     return box;
   }
   const code = qr(state.url);
@@ -95,10 +95,11 @@ function draw(box: HTMLElement, state: Share): void {
 }
 
 export function mobile(view: HTMLElement): void {
-  view.classList.add("centered");
   // The view also holds the note for a small screen: draw beside it.
-  const box = element("div", "");
-  view.append(box);
+  const page = element("div", "mobile-page");
+  const box = element("div", "mobile-box");
+  page.append(title({ text: t("nav.mobile"), page: "mobile" }), box);
+  view.append(page);
   share().then(
     (state) => {
       draw(box, state);

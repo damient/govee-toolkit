@@ -4,15 +4,15 @@ import { tooltip } from "../tooltip/tooltip.ts";
 
 export interface ButtonSpec {
   primary?: boolean;
-  /** The size of the title row and of a toolbar. */
-  small?: boolean;
+  /** A larger padding and text. */
+  large?: boolean;
   before?: string;
   after?: string;
 }
 
 /** The size does not depend on the parent. */
 export function button(label: string, spec: ButtonSpec = {}): HTMLButtonElement {
-  const classes = ["button", spec.primary === true ? "primary" : "", spec.small === true ? "xs" : ""];
+  const classes = ["button", spec.primary === true ? "primary" : "", spec.large === true ? "lg" : ""];
   const node = element("button", classes.filter(Boolean).join(" "));
   node.type = "button";
   if (spec.before !== undefined) node.append(icon(spec.before));

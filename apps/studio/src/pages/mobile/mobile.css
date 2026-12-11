@@ -1,3 +1,7 @@
+/* The view centers what it holds: the page takes the whole view, and the card stays in its center. */
+.mobile-page { display: flex; flex-direction: column; place-self: stretch; }
+.mobile-box { display: grid; flex: 1; place-items: center; }
+
 /* The QR code is on a light tile in both themes, so that a camera reads it. */
 .share-card {
   display: grid; grid-template-columns: auto minmax(0, 340px); gap: 40px; align-items: center;

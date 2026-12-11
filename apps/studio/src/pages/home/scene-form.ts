@@ -2,7 +2,6 @@ import "./scene-form.css";
 import { type Track, importTrack, library } from "../../core/library.ts";
 import { NAME_MAX } from "../../core/basic-scenes.ts";
 import { type Modal, ask } from "../../components/modal/modal.ts";
-import { pop } from "../../components/popover/popover.ts";
 import { element } from "../../core/dom.ts";
 import { PAUSE, icon, PLAY } from "../../components/icon/icon.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
@@ -191,8 +190,8 @@ function favoriteSwitch(on: boolean): { node: HTMLElement; value: () => boolean 
   return { node: row, value: () => toggle.getAttribute("aria-checked") === "true" };
 }
 
-/** Ask the name, the music, the repeat and the favorite of a scene. `null` on a cancel. `anchor` asks in a bubble at it. */
-export async function askScene(title: string, start: SceneFields, anchor?: HTMLElement): Promise<SceneFields | null> {
+/** Ask the name, the music, the repeat and the favorite of a scene in a modal. `null` on a cancel. */
+export async function askScene(title: string, start: SceneFields): Promise<SceneFields | null> {
   const tracks = library().then(
     (read) => read.tracks,
     () => [],
@@ -222,7 +221,7 @@ export async function askScene(title: string, start: SceneFields, anchor?: HTMLE
       { label: t("scene.save"), value: true, primary: true },
     ],
   };
-  const saved = await (anchor === undefined ? ask(spec) : pop({ ...spec, anchor }));
+  const saved = await ask(spec);
   listen.stop();
   if (!saved) return null;
   const track = music.value === NONE || music.value === ADD ? undefined : music.value;

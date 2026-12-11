@@ -24,13 +24,14 @@ export function place(anchor: HTMLElement, tip: HTMLElement): void {
 }
 
 /**
- * Show `text` on hover with a mouse or a pen, and on focus from the keyboard.
+ * Show `text` on hover with a mouse or a pen, and on focus from the keyboard, while `when` answers true.
  * Esc, a click and a scroll close it. The function that it returns changes the text.
  */
-export function tooltip(target: HTMLElement, text: string): (text: string) => void {
+export function tooltip(target: HTMLElement, text: string, when: () => boolean = () => true): (text: string) => void {
   const tip = tipElement(text);
   target.setAttribute("aria-describedby", tip.id);
   const show = (open: boolean): void => {
+    if (open && !when()) return;
     tip.hidden = !open;
     if (!open) {
       tip.remove();

@@ -20,15 +20,6 @@ export interface Hooks {
   clear: (at: number) => void;
 }
 
-export const SCREENS = [matchMedia("(max-width: 700px)"), matchMedia("(max-width: 1100px)")] as const;
-/** The most columns that a phone and a tablet show. A wider grid wraps its cells onto more rows, in their order. */
-const CAPS = [3, 5] as const;
-
-function shownColumns(columns: number): number {
-  const at = SCREENS.findIndex((screen) => screen.matches);
-  return Math.min(columns, at === -1 ? columns : CAPS[at] ?? columns);
-}
-
 const KINDS: Record<PadKind, string> = { basic: BULB, stage: STAGE, track: MUSIC, action: POWER };
 
 const MISSING = "M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
@@ -141,9 +132,9 @@ function padCell(pad: Pad, catalog: Catalog, grid: Grid, mode: Mode, hooks: Hook
 export function padGrid(grid: Grid, catalog: Catalog, mode: Mode, hooks: Hooks, selected: number | null = null): HTMLElement {
   const root = element("div", `pads-board ${mode}`);
   const cells = grid.columns * grid.rows;
-  const columns = shownColumns(grid.columns);
-  root.style.setProperty("--columns", String(columns));
-  root.style.setProperty("--rows", String(Math.ceil(cells / columns)));
+  // Every screen shows the columns of the grid: a cell keeps its place.
+  root.style.setProperty("--columns", String(grid.columns));
+  root.style.setProperty("--rows", String(grid.rows));
   for (let at = 0; at < cells; at += 1) {
     const pad = grid.pads.find((item) => item.at === at);
     const cell = pad === undefined ? emptyCell(at, mode, hooks) : padCell(pad, catalog, grid, mode, hooks);

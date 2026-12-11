@@ -23,11 +23,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   A toast says when a change of a light stopped the program.
 - Home shows an alert while an Autopilot program plays, with a link to
   Autopilot and Stop.
-- Settings > Remote access. Until the relay accepts the studio ID and the
-  key, the page says what remote access is for, how to ask for early
+- Remote, a full-width page of the navigation, for remote access. Until
+  the relay accepts the studio ID and the key, the page says what remote access is for, how to ask for early
   access, and takes the ID and the key. Then it shows the switch of the
   link on one line, with Edit, Cancel and Reset for the ID and the key, its
-  state, and one card for each action that a web page can run. A modal
+  state, and one card for each action that a web page can run, two to a
+  row on a wider screen. A modal
   adds an action. Each card shows the end of the ID to copy, one run at a
   time, and a pause in minutes.
 - Remote access: an action can pause the player. It works while a track
@@ -47,13 +48,25 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Stage: the plus of the title opens a menu with New scene and New room.
+  New room opens an empty room, and Save creates it. In the editor of a
+  room, the plus of To place opens the list of the lights of the room in
+  the card, and the name in the title is a field, as in Pads. Save
+  keeps the name, the lights and the layout together. The cards of the
+  rooms lose their menu.
+- The question before a leave with changes that are not saved is one for
+  every page, and Stay is its main button.
+- The title of a page shows the same icon as its entry in the navigation.
+  The cards of the Pads list show it too.
+- The title of a page shows at once and keeps its place while the page
+  loads, with or without buttons.
+- In every modal and every bubble, the main button comes last. With no
+  field, the focus goes to the button that Esc answers.
+- The Live page is now Pads, at `/pads`. Its grids stay.
 - Pads lists the grids as cards, and a click opens one at `/pads/<grid>`.
   The page of a grid has a back link and Edit in place of the tabs. Add
   opens a new grid in Edit mode, and Save creates it. Delete goes back to
   the list.
-- The title of a page shows at once and keeps its place while the page
-  loads, with or without buttons.
-- The Live page is now Pads, at `/pads`. Its grids stay.
 - A Stage scene shows black at its start and at its stop only in the editor
   of the scene. From Home, Pads or remote access, the lights go from their
   look to the scene and back. With a transition set on Home, the scene
@@ -63,6 +76,36 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - On Home, the search comes before the save button in the bar.
 - On Home, the banner of a new version sits under the bar, before the
   favorite scenes.
+- The rail has larger icons and labels. After Stage, a gap comes before
+  Autopilot, Remote and Mobile. Settings stays at the foot. The tab bar
+  of a phone shows Home, Library, Autopilot and Settings, with no More
+  menu. Pads still opens on a phone from its address. The title of a
+  page that shows its own name starts with the icon of the page, and
+  Mobile has a title.
+- Every button has the small size. A button that needs more weight takes
+  the new large size.
+- On a phone, every row of tabs is a select: the rooms of Home, the
+  sections of the Library and of Stage, the grids of Pads, the theme, the
+  choices of a music effect and the tabs of the panel of a light.
+- A click on the tab of the Library section that is shown, or on Library
+  in the navigation, goes back to All.
+- Pads shows the columns of the grid on every screen. On a phone, upright
+  or on its side, the grid takes the width of the screen, and a pad shows
+  its art and the badge of its kind, without its name.
+- On a phone, Home shows the favorite scenes in one row that scrolls
+  sideways, and the Library shows one such row for each section, with
+  6 cards before See all. A play keeps the scroll of the row. The tools
+  of the bar go to a list under an Options button, beside the power
+  button, with short names and no tooltip. In that list, the search
+  field and the sliders open under their row, with no frame of their
+  own.
+- The tools of the Home bar show the short names in their tooltips
+  ("Save as scene", "Brightness", "Refresh"). The search field and the
+  sliders of Brightness and Transition open in one kind of bubble, and
+  the Search button stays lit while a search filters the lights. The
+  form of a new scene opens in a modal.
+- On a phone, Settings shows the name of the Wi-Fi network beside its
+  title, and the buttons on a line of their own, on the right.
 
 ### Fixed
 
@@ -89,6 +132,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage shows the scenes that another window adds, renames or stars.
 - A basic scene from Pads changes the lights at once, with no
   transition, as the On and Off pads.
+- On a touch screen, one tap plays a card of the Library or of the
+  favorites, and one tap searches a light in the setup. The play icon and
+  the menu of a card show on hover only. A card that plays shows Pause.
 - A phone or another computer that opens Studio from `govee-server` goes
   straight to Home. The welcome shows only on the computer that runs the
   server, as with the desktop app.

@@ -66,7 +66,7 @@ function fields(known: Targets): { content: HTMLElement; chosen: () => Run | nul
 
 /** Opens a modal that adds an action. A new action runs one at a time, with no pause. */
 export function addButton(known: Targets, shown: (next: Remote) => void): HTMLButtonElement {
-  const node = button(t("remote.add"), { small: true, primary: true, before: PLUS });
+  const node = button(t("remote.add"), { primary: true, before: PLUS });
   node.addEventListener("click", () => {
     const { content, chosen } = fields(known);
     ask({

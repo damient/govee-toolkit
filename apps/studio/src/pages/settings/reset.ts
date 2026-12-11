@@ -87,7 +87,7 @@ function confirm(choice: ResetChoice): Promise<boolean> {
 export function resetButton(local: Promise<boolean>): HTMLButtonElement {
   const node = document.createElement("button");
   node.type = "button";
-  node.className = "button xs";
+  node.className = "button";
   node.textContent = t("settings.reset.choose");
   node.addEventListener("click", () => {
     void (async () => {

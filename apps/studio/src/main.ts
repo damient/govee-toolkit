@@ -4,7 +4,7 @@ import "./styles/base.css";
 import "./styles/brand.css";
 import "./styles/controls.css";
 import { home } from "./pages/home/home.ts";
-import { libraryPage } from "./pages/library/library.ts";
+import { libraryPage, resetLibrary } from "./pages/library/library.ts";
 import { playerBar } from "./shell/player.ts";
 import { watchCamera } from "./core/insets.ts";
 import { type Language, explain, language, load, t, translate } from "./core/i18n.ts";
@@ -27,7 +27,7 @@ import { stagePage } from "./pages/stage/stage.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
 import { DEV } from "./core/version.ts";
-import { AUTOPILOT, PADS, PADS_LIT, STAGE } from "./components/icon/icon.ts";
+import { PAGE_ICONS } from "./components/icon/pages.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
@@ -37,48 +37,53 @@ const LANGUAGE_MS = 700;
 
 const empty = (): void => {};
 
-const LIBRARY = "M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z";
-
 const top: Page[] = [
-  { id: "home", label: "nav.home", render: home, icon: "M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6" },
+  { id: "home", label: "nav.home", render: home, icon: PAGE_ICONS.home },
   {
     id: "library",
     label: "nav.library",
-    icon: LIBRARY,
+    icon: PAGE_ICONS.library,
     render: libraryPage,
+    reset: resetLibrary,
   },
   {
     id: "pads",
     label: "nav.pads",
-    icon: PADS,
-    solid: PADS_LIT,
-    render: padsPage,
-  },
-  {
-    id: "autopilot",
-    label: "nav.autopilot",
-    icon: AUTOPILOT,
+    icon: PAGE_ICONS.pads,
+    tab: false,
     nested: true,
-    render: autopilotPage,
+    render: padsPage,
   },
   {
     id: "stage",
     label: "nav.stage",
-    icon: STAGE,
+    icon: PAGE_ICONS.stage,
     min: "desktop",
     nested: true,
     render: stagePage,
   },
 ];
 
-const bottom: Page[] = [
+/** The rail shows them after a gap below `top`. */
+const tools: Page[] = [
+  {
+    id: "autopilot",
+    label: "nav.autopilot",
+    icon: PAGE_ICONS.autopilot,
+    nested: true,
+    render: autopilotPage,
+  },
+  { id: "remote", label: "nav.remote", icon: PAGE_ICONS.remote, min: "tablet", render: remotePage },
   {
     id: "mobile",
     label: "nav.mobile",
     min: "desktop",
     render: mobile,
-    icon: "M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM11 4h2M12 17v.01",
+    icon: PAGE_ICONS.mobile,
   },
+];
+
+const bottom: Page[] = [
   {
     id: "settings",
     label: "nav.settings",
@@ -86,7 +91,7 @@ const bottom: Page[] = [
     render: (view) => {
       settings(view, change);
     },
-    icon: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10.3 4.3a1.7 1.7 0 0 1 3.4 0 1.7 1.7 0 0 0 2.6 1.1 1.7 1.7 0 0 1 2.3 2.3 1.7 1.7 0 0 0 1.1 2.6 1.7 1.7 0 0 1 0 3.4 1.7 1.7 0 0 0-1.1 2.6 1.7 1.7 0 0 1-2.3 2.3 1.7 1.7 0 0 0-2.6 1.1 1.7 1.7 0 0 1-3.4 0 1.7 1.7 0 0 0-2.6-1.1 1.7 1.7 0 0 1-2.3-2.3 1.7 1.7 0 0 0-1.1-2.6 1.7 1.7 0 0 1 0-3.4 1.7 1.7 0 0 0 1.1-2.6 1.7 1.7 0 0 1 2.3-2.3 1.7 1.7 0 0 0 2.6-1.1z",
+    icon: PAGE_ICONS.settings,
   },
 ];
 
@@ -95,7 +100,6 @@ const hidden: Route[] = [
   { id: "setup/rooms", label: "nav.setup", render: rooms },
   { id: "wifi", label: "nav.settings", under: "settings", render: rejoinNetwork },
   { id: "wifi/lights", label: "nav.settings", under: "settings", render: rejoinLights },
-  { id: "remote", label: "nav.settings", width: "narrow", under: "settings", render: remotePage },
   { id: "stage-live", label: "nav.stage", min: "desktop", nested: true, under: "stage", render: stageLivePage },
 ];
 
@@ -133,7 +137,7 @@ function start(): void {
   if (app && button) relabelRail = rail(app, button);
   if (app) playerBar(app);
   watchAutopilot();
-  refresh = mount(byId("nav"), byId("view"), top, bottom, hidden);
+  refresh = mount(byId("nav"), byId("view"), [top, tools, bottom], hidden);
   watch();
 }
 

@@ -23,7 +23,7 @@ Remote access adds no work to the send path of `lan`.
 
 ## Settings
 
-Settings > Remote access in Studio changes them. They are in the `remote`
+The Remote access page of Studio changes them. They are in the `remote`
 part of `server.json`:
 
 | Key | Value |

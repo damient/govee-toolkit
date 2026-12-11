@@ -1,4 +1,5 @@
 import { MUSIC } from "../../components/icon/icon.ts";
+import { reloader } from "../../core/reload.ts";
 import "./library.css";
 import { type Context, presetCard, trackCard } from "./cards.ts";
 import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
@@ -21,6 +22,11 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
   labels: { all: "library.all", scenes: "library.scenes", tracks: "library.tracks", presets: "library.presets" },
   memory: { segment: "all" },
 };
+
+/** The library shows All again. */
+export function resetLibrary(): void {
+  SPEC.memory.segment = "all";
+}
 
 type Data = Library & { presets: readonly Preset[]; basic: BasicScene[] };
 
@@ -70,29 +76,23 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
     if (blank) body.replaceChildren(empty());
     else show(content(data, context));
   };
-  view.append(title({ text: t("nav.library"), end }), body);
+  view.append(title({ text: t("nav.library"), page: "library", end }), body);
   body.append(loading({ block: true }));
-  // A newer read replaces an older one that answers late.
-  let turn = 0;
-  function load(): void {
-    const mine = ++turn;
-    // The library shows without the presets and the scenes when they do not load.
-    const scenes = loadBasicScenes().catch(() => data?.basic ?? []);
-    const named = devices().catch(() => names.lights);
-    Promise.all([library(), loadPresets().then(presets, presets), scenes, named]).then(
-      ([next, kept, basic, found]) => {
-        if (mine !== turn || signal.aborted) return;
-        data = { ...next, presets: kept, basic };
-        names.lights = found;
-        draw();
-      },
-      (failure: unknown) => {
-        if (mine !== turn || signal.aborted) return;
-        // The list on the screen stays: the next event reads it again.
-        if (data === null) body.replaceChildren(alert({ tone: "error", title: explain(failure), failure }));
-      },
-    );
-  }
+  // The library shows without the presets and the scenes when they do not load.
+  const read = () =>
+    Promise.all([library(), loadPresets().then(presets, presets), loadBasicScenes().catch(() => data?.basic ?? []), devices().catch(() => names.lights)]);
+  const load = reloader(
+    read,
+    signal,
+    ([next, kept, basic, found]) => {
+      data = { ...next, presets: kept, basic };
+      names.lights = found;
+      draw();
+    },
+    (failure) => {
+      body.replaceChildren(alert({ tone: "error", title: explain(failure), failure }));
+    },
+  );
   const stop = listen((event) => {
     if (event.kind !== "changed") return;
     if (["library", "presets", "basic-scenes", "devices", "all"].includes(event.what)) load();

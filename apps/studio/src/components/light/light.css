@@ -20,8 +20,13 @@
 .light-find svg.rest, .light-offline > svg { width: 22px; height: 22px; }
 .light-find .rest { color: var(--accent-green); fill: currentcolor; }
 .light-offline svg { fill: currentcolor; }
-.light-find .act, .light-find:is(:hover, :focus-visible) .rest { display: none; }
-.light-find:is(:hover, :focus-visible) .act { display: block; }
+.light-find .act, .light-find:focus-visible .rest { display: none; }
+.light-find:focus-visible .act { display: block; }
+/* A touch screen needs one tap: only a device with a hover swaps the icons. */
+@media (hover: hover) {
+  .light-find:hover .rest { display: none; }
+  .light-find:hover .act { display: block; }
+}
 .light-name { display: flex; align-items: center; gap: 2px; min-height: 32px; }
 .light-title { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .light-name .icon-button { opacity: .6; }

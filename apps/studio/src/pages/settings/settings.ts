@@ -7,6 +7,7 @@ import { share } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
 import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
+import { seg } from "../../components/seg/seg.ts";
 import { wifiControl } from "./wifi.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
@@ -59,27 +60,16 @@ function card(...rows: HTMLLIElement[]): HTMLUListElement {
 }
 
 function themes(): HTMLElement {
-  const group = document.createElement("div");
-  group.className = "seg";
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-label", t("settings.theme"));
-  const current = theme();
-  for (const value of THEMES) {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "theme";
-    input.value = value;
-    input.checked = value === current;
-    input.addEventListener("change", () => {
+  return seg<Theme>({
+    label: t("settings.theme"),
+    choices: THEMES.map((value) => ({ value, label: t(THEME_LABELS[value]) })),
+    value: theme(),
+    change: (value) => {
       setTheme(value).catch((failure: unknown) => {
         faultToast(failure);
       });
-    });
-    label.append(input, t(THEME_LABELS[value]));
-    group.append(label);
-  }
-  return group;
+    },
+  }).node;
 }
 
 function languages(change: (code: Language) => void): HTMLElement {
@@ -94,7 +84,7 @@ function languages(change: (code: Language) => void): HTMLElement {
 }
 
 function checkButton(): HTMLButtonElement {
-  const node = element("button", "button xs", t("settings.update.check"));
+  const node = element("button", "button", t("settings.update.check"));
   node.type = "button";
   node.addEventListener("click", () => {
     node.disabled = true;
@@ -107,16 +97,14 @@ function checkButton(): HTMLButtonElement {
 
 function link(page: string, text: Key): HTMLAnchorElement {
   const node = document.createElement("a");
-  node.className = "button xs";
+  node.className = "button";
   node.href = pathOf(page);
   node.textContent = t(text);
   return node;
 }
 
 function wifiRow(local: Promise<boolean>): HTMLLIElement {
-  const control = wifiControl(local);
-  control.append(link("wifi", "settings.wifi.update"));
-  return row("settings.wifi", control);
+  return row("settings.wifi", wifiControl(local, undefined, [link("wifi", "settings.wifi.update")]));
 }
 
 /** `change` applies a new language. */
@@ -127,7 +115,6 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   const lights = card(
     row("settings.setup", link("setup", "settings.setup.open")),
     wifiRow(local),
-    row("settings.remote", link("remote", "settings.remote.open")),
   );
   const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
   const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(local)));

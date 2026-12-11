@@ -12,6 +12,7 @@ import { dismiss } from "./dismiss.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
+import { seg } from "../../../components/seg/seg.ts";
 
 export interface EffectState {
   /** A frame effect. `null`: the light picks the colors. */
@@ -41,23 +42,15 @@ function labeled(text: string, ...children: HTMLElement[]): HTMLElement {
 }
 
 function choiceRow(text: string, options: MusicChoice[], value: number, change: (value: number) => void): HTMLElement {
-  const group = element("div", "seg");
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-label", text);
-  const name = `music-${String(Math.random()).slice(2)}`;
-  for (const option of options) {
-    const label = element("label", "");
-    const input = element("input", "");
-    input.type = "radio";
-    input.name = name;
-    input.checked = option.value === value;
-    input.addEventListener("change", () => {
-      change(option.value);
-    });
-    label.append(input, localName(option.names));
-    group.append(label);
-  }
-  return labeled(text, group);
+  const group = seg({
+    label: text,
+    choices: options.map((option) => ({ value: String(option.value), label: localName(option.names) })),
+    value: String(value),
+    change: (picked) => {
+      change(Number(picked));
+    },
+  });
+  return labeled(text, group.node);
 }
 
 function colorPart(start: string, pick: (hex: string) => void, failed: (failure: unknown) => void): ColorPart {

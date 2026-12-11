@@ -130,7 +130,6 @@ class Board {
     const error = element("p", "room-error", t("setup.rooms.taken"));
     error.hidden = true;
     const add = withIcon(t("setup.rooms.add"), PLUS);
-    add.classList.add("xs");
     const input = nameInput("", () => {});
     const submit = (): void => {
       const name = input.value.trim();

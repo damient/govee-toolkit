@@ -13,7 +13,11 @@
 .popover p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .popover .buttons { justify-content: flex-end; }
 
+/* In a list: the rows of the list give the frame, and the row of `anchor` gives the title. */
+.popover.inline { position: static; width: auto; padding: 6px 10px 10px; border: 0; background: none; box-shadow: none; }
+.popover.inline::before, .popover.inline h2 { display: none; }
+
 /* Phone: the bubble takes the width of the screen. */
 @media (max-width: 700px) {
-  .popover { width: calc(100vw - 16px); }
+  .popover:not(.inline) { width: calc(100vw - 16px); }
 }

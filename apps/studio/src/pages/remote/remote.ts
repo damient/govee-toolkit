@@ -1,8 +1,8 @@
-// Settings > Remote access: the link to the relay, and the actions that a web page outside the LAN can run.
+// Remote access: the link to the relay, and the actions that a web page outside the LAN can run.
 
+import { reloader } from "../../core/reload.ts";
 import "./remote.css";
 import { explain, t } from "../../core/i18n.ts";
-import { pathOf } from "../../core/router.ts";
 import { type LinkChange, type Remote, remote, saveLink } from "../../core/remote.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { listen } from "../../core/events.ts";
@@ -69,7 +69,7 @@ function loadFault(failure: unknown): HTMLElement {
 }
 
 export function remotePage(view: HTMLElement, signal: AbortSignal): void {
-  view.append(title({ text: t("remote.title"), back: pathOf("settings") }));
+  view.append(title({ text: t("remote.title"), page: "remote" }));
   const body = element("div", "remote");
   body.append(loading());
   view.append(body);
@@ -95,17 +95,17 @@ export function remotePage(view: HTMLElement, signal: AbortSignal): void {
     if (state.verified && state.actions.length > 0) parts.push(actionList(state, known, show));
     body.replaceChildren(...parts);
   };
-  const load = (): void => {
-    Promise.all([remote(), targets()]).then(
-      ([state, found]) => {
-        known = found;
-        if (!signal.aborted) show(state);
-      },
-      (failure: unknown) => {
-        body.replaceChildren(loadFault(failure));
-      },
-    );
-  };
+  const load = reloader(
+    () => Promise.all([remote(), targets()]),
+    signal,
+    ([state, found]) => {
+      known = found;
+      show(state);
+    },
+    (failure) => {
+      body.replaceChildren(loadFault(failure));
+    },
+  );
   const stop = listen((event) => {
     if (event.kind === "remote") {
       const next = statusLine(event.status);

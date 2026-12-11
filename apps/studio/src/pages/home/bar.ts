@@ -3,7 +3,9 @@ import { loading } from "../../components/loading/loading.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { BOOKMARK_ADD, FADE, POWER, REFRESH, icon } from "../../components/icon/icon.ts";
-import { brightness, search, slide, toolButton } from "./tools.ts";
+import { brightness, dismiss, search, slide, toolButton } from "./tools.ts";
+import { seg } from "../../components/seg/seg.ts";
+import { button as textButton } from "../../components/button/button.ts";
 import { TRANSITION_MAX, saveTransition, transition } from "../../core/prefs.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { element } from "../../core/dom.ts";
@@ -41,36 +43,13 @@ export interface BarOptions {
 
 function roomPicker(rooms: Room[], current: string, pick: (room: string) => void): HTMLElement {
   const wrap = element("div", "home-rooms");
-  const group = element("div", "seg home-tabs");
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-label", t("home.rooms"));
-  const list = element("select", "home-select");
-  list.setAttribute("aria-label", t("home.rooms"));
-  const radios: HTMLInputElement[] = [];
-  for (const room of [{ id: ALL, name: t("home.all") }, ...rooms]) {
-    const label = element("label", "");
-    const input = element("input", "");
-    input.type = "radio";
-    input.name = "home-room";
-    input.value = room.id;
-    input.checked = room.id === current;
-    input.addEventListener("change", () => {
-      list.value = room.id;
-      pick(room.id);
-    });
-    radios.push(input);
-    label.append(input, room.name);
-    group.append(label);
-    const option = element("option", "", room.name);
-    option.value = room.id;
-    list.append(option);
-  }
-  list.value = current;
-  list.addEventListener("change", () => {
-    for (const radio of radios) radio.checked = radio.value === list.value;
-    pick(list.value);
+  const group = seg({
+    label: t("home.rooms"),
+    choices: [{ id: ALL, name: t("home.all") }, ...rooms].map((room) => ({ value: room.id, label: room.name })),
+    value: current,
+    change: pick,
   });
-  wrap.append(group, list);
+  wrap.append(group.node);
   return wrap;
 }
 
@@ -92,7 +71,7 @@ function powerButton(click: () => void): { button: HTMLButtonElement; set: (acti
 }
 
 function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
-  const button = toolButton(REFRESH, t("home.refresh"));
+  const button = toolButton(REFRESH, t("home.tool.refresh"));
   button.addEventListener("click", () => {
     button.disabled = true;
     button.classList.add("spin");
@@ -105,7 +84,7 @@ function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
 }
 
 function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
-  const button = toolButton(BOOKMARK_ADD, t("scene.save.open"));
+  const button = toolButton(BOOKMARK_ADD, t("home.tool.save"));
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-expanded", "false");
   button.addEventListener("click", () => {
@@ -114,11 +93,29 @@ function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
   return button;
 }
 
+/** A phone shows the tools in a list under this button. */
+function optionsButton(end: HTMLElement): HTMLButtonElement {
+  const node = textButton(t("home.options"));
+  node.classList.add("home-more");
+  node.setAttribute("aria-expanded", "false");
+  let stop: (() => void) | null = null;
+  const open = (on: boolean): void => {
+    end.classList.toggle("open", on);
+    node.setAttribute("aria-expanded", String(on));
+    stop?.();
+    stop = on ? dismiss(end, () => { open(false); }) : null;
+  };
+  node.addEventListener("click", () => {
+    open(!end.classList.contains("open"));
+  });
+  return node;
+}
+
 /** The slider of the transition between two looks, from none to `TRANSITION_MAX`. */
 function transitionSlide(): HTMLElement {
   return slide({
     icon: FADE,
-    label: t("home.transition"),
+    label: t("home.tool.transition"),
     min: 0,
     max: TRANSITION_MAX,
     step: 1000,
@@ -126,7 +123,7 @@ function transitionSlide(): HTMLElement {
     text: (ms) => (ms === 0 ? t("home.transition.none") : t("home.transition.seconds", { n: String(ms / 1000) })),
     change: (ms) => {
       saveTransition(ms).catch((failure: unknown) => {
-        faultToast(failure, t("home.transition"));
+        faultToast(failure, t("home.tool.transition"));
       });
     },
   });
@@ -141,7 +138,8 @@ export function bar(options: BarOptions): Bar {
   });
   set(null);
   const end = element("div", "home-end");
-  end.append(
+  const tools = element("div", "home-tools");
+  tools.append(
     search((value) => {
       query = value;
       options.pick(room, query);
@@ -157,8 +155,8 @@ export function bar(options: BarOptions): Bar {
       },
     ),
     refreshButton(() => options.refresh()),
-    button,
   );
+  end.append(optionsButton(end), tools, button);
   const pick = (value: string): void => {
     room = value;
     options.pick(room, query);

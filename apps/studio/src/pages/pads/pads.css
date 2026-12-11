@@ -65,10 +65,14 @@
 .pads-pad.dragging { opacity: .4; }
 .pads-pad.over { border-color: var(--ember); border-style: solid; }
 
-@media (max-width: 700px) {
+/*
+ * A phone, upright or on its side: the board takes the width of the view and scrolls, and a pad shows
+ * its art and the badge of its kind. A cell is too small for a text.
+ */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .pads-board { gap: 8px; width: 100%; }
   .pads-pad { padding: 8px; border-radius: 10px; }
-  .pads-pad-meta, .pads-pad-key { display: none; }
+  .pads-pad-text, .pads-pad-key { display: none; }
 }
 
 .pads-body.editing { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
@@ -140,9 +144,3 @@
 .pads-head .page-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pads-head .page-end { margin-left: auto; }
 .pads-tabs { max-width: 100%; overflow-x: auto; }
-.pads-title-input {
-  width: min(100%, 360px); padding: 4px 8px; margin-left: -9px; border: 1px dashed var(--line); border-radius: 8px;
-  background: none; color: var(--text);
-}
-.pads-title-input:hover { border-color: color-mix(in oklab, var(--text) 25%, transparent); }
-.pads-title-input:focus { border-style: solid; border-color: var(--ember); outline: none; }

@@ -48,6 +48,13 @@ A stylesheet sits beside the module that uses it, and the module imports it.
 esbuild puts every imported stylesheet in `dist/app.css`, in the order of the
 imports. `main.ts` imports `styles/` first. A page does not import another
 page: move the shared code to `components/`, `shell/` or `core/`.
+A rule that two pages apply has one source, which both pages call:
+
+- The mark of a scene or a track: `core/marks.ts`.
+- The reload of a page after an event: `core/reload.ts`.
+- The lights that a change goes to: `reachableIds()` in `core/api.ts`.
+- The toasts of the lights that failed a change: `failedToasts()` in
+  `components/toast/toast.ts`.
 
 ## UI
 
@@ -64,8 +71,10 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   height of its content as its title, and the desktop app sizes the panel to
   it. A link to `/open` shows the main window. The event `studio:panel` reads the lights again.
 - The shell has a rail, with the logo above the navigation, and one view per
-  space: Home, Library (scenes), Pads, Stage (rooms in
-  3D and the scene timeline) and Settings.
+  space: Home, Library (scenes), Pads and Stage (rooms in 3D and the scene
+  timeline). After a gap come Autopilot, Remote and Mobile. Settings is at
+  the foot of the rail. The title of a view that shows its own name starts
+  with the icon of the view.
 - Each view has a path: `/`, `/settings`, `/setup`. `router.ts` routes the
   links with the history of the browser, so the back button and a reload
   keep the view. `govee-server` answers `index.html` for a path with no dot
@@ -246,17 +255,24 @@ page: move the shared code to `components/`, `shell/` or `core/`.
   - `toast.ts`: a message at the bottom of the screen. An error toast stays
     until the user closes it.
   - `range.ts`: a slider with the knob and the track that every slider shares.
+  - `seg.ts`: a row of segments that picks one value. A phone shows a
+    select in its place. With `again`, a click on the segment that is
+    checked picks that value.
+  - `button.ts`: a button with a text. The default size is the small one,
+    `large` gives the larger padding and text.
   - `family.ts`: the icon of a device family. `build.ts` reads the icons
     from `site/src/icons/family/`, so the site and Studio share one copy.
 - A view is full width. A view with `width: "narrow"` in `nav.ts`
   (Settings) centers its content at `--page-narrow` (720 px).
 - On a wide screen, the button next to the logo sets the rail to icons
   only, and back. On a tablet, the rail always shows icons only. On a
-  phone, the logo goes and the navigation is a tab bar. Settings goes to
-  "More".
-- A view can need a larger screen (`min` in `nav.ts`): Stage needs a
-  tablet, Mobile needs a computer. A smaller screen leaves the view out of
-  the navigation, and the view shows a note in place of its content.
+  phone, the logo goes and the navigation is a tab bar with every view
+  that a phone shows, except a page with `tab: false` (Pads). A click on the entry
+  of the view on the screen runs its `reset` in `nav.ts`: Library goes
+  back to All.
+- A view can need a larger screen (`min` in `nav.ts`): Stage and Remote
+  need a tablet, Mobile needs a computer. A smaller screen leaves the view
+  out of the navigation, and the view shows a note in place of its content.
 - Mobile, on a wide screen only, shares Studio on the network and shows its
   address as a QR code for a phone or a tablet. Only the computer of the
   server can switch sharing, and the server keeps the choice.

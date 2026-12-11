@@ -20,10 +20,15 @@
 /* The dots are strokes of 0 length: a wider stroke makes them larger. */
 .library-menu .menu-button svg { stroke-width: 4; }
 .library-card:not(:has(.library-end)) .library-text { padding-right: 20px; }
-.library-card:is(:hover, :focus-within) > .library-menu, .library-menu:has([aria-expanded="true"]) { opacity: 1; }
+.library-card:focus-within > .library-menu, .library-menu:has([aria-expanded="true"]) { opacity: 1; }
 /* The open menu paints over the cards after this one. */
 .library-card:has(.menu-button[aria-expanded="true"]) { z-index: 5; }
-.library-card:is(:hover, :focus-within, :has([aria-expanded="true"])) .library-end { visibility: hidden; }
+.library-card:is(:focus-within, :has([aria-expanded="true"])) .library-end { visibility: hidden; }
+/* Each `(hover: hover)` block holds what a hover reveals. On a touch screen, it would take two taps to play a card. */
+@media (hover: hover) {
+  .library-card:hover > .library-menu { opacity: 1; }
+  .library-card:hover .library-end { visibility: hidden; }
+}
 
 /* A touch screen has no hover: a long press opens the menu, and the button stays hidden. */
 @media (hover: none) {
@@ -41,8 +46,12 @@
 .library-star svg { width: 22px; height: 22px; }
 .library-star.on { opacity: 1; }
 .library-star.on svg { fill: currentColor; }
-.library-card:is(:hover, :focus-within) > .library-star { opacity: 1; }
-.library-star:hover { transform: scale(1.12); }
+.library-card:focus-within > .library-star { opacity: 1; }
+
+@media (hover: hover) {
+  .library-card:hover > .library-star { opacity: 1; }
+  .library-star:hover { transform: scale(1.12); }
+}
 .library-star:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
 .library-star:disabled { cursor: progress; }
 
@@ -54,8 +63,13 @@
   background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
 }
 .library-play .library-art > svg:last-child { opacity: 0; transform: scale(.6); color: var(--ember); fill: currentColor; }
-.library-play:is(:hover, :focus-visible) .library-art > :first-child { opacity: 0; transform: scale(.6); }
-.library-play:is(:hover, :focus-visible) .library-art > svg:last-child { opacity: 1; transform: none; }
+.library-play:focus-visible .library-art > :first-child { opacity: 0; transform: scale(.6); }
+.library-play:focus-visible .library-art > svg:last-child { opacity: 1; transform: none; }
+
+@media (hover: hover) {
+  .library-play:hover .library-art > :first-child { opacity: 0; transform: scale(.6); }
+  .library-play:hover .library-art > svg:last-child { opacity: 1; transform: none; }
+}
 .library-play:focus-visible, .library-link:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .library-play:disabled { cursor: progress; }
 .library-none { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; font: 500 12px/1.5 var(--mono); color: var(--muted); }
@@ -73,6 +87,16 @@
   .library-art svg { width: 36px; height: 36px; }
 }
 
+/* Phone: a row scrolls sideways, from one edge of the screen to the other. */
+@media (max-width: 700px) {
+  .library-row {
+    grid-template-columns: none; grid-auto-columns: 42%; grid-auto-flow: column; overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .library-row > li { scroll-snap-align: start; }
+}
+
 .library-art .library-snap {
   position: absolute; inset: -20%; z-index: -1; width: auto; height: auto; border-radius: 0; box-shadow: none;
   filter: blur(12px) saturate(1.2);
@@ -81,8 +105,13 @@
 
 /* After the rules of a card that plays. */
 .library-art > .scene-art { place-self: stretch; width: auto; height: auto; }
-.library-play:is(:hover, :focus-visible) .library-art > .scene-art { opacity: 1; transform: none; }
-.library-card :is(.library-play, .library-link):is(:hover, :focus-visible) .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
+.library-play:focus-visible .library-art > .scene-art { opacity: 1; transform: none; }
+.library-card :is(.library-play, .library-link):focus-visible .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
+
+@media (hover: hover) {
+  .library-play:hover .library-art > .scene-art { opacity: 1; transform: none; }
+  .library-card :is(.library-play, .library-link):hover .scene-art-blobs { transform: scale(1.15) rotate(12deg); }
+}
 .library-card :is(.library-play, .library-link) .library-art > .scene-art ~ svg { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
 /* The scene that a client played last, the track that plays alone, the Stage scene that the player holds. */
 .library-card.active { border-color: var(--ember); }
@@ -90,16 +119,31 @@
 /* The active scene with its track: Pause shows while the track waits, and on hover while it plays. */
 .library-art > .library-pause { opacity: 0; transform: scale(.6); color: #fff; fill: currentColor; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
 .library-card.paused .library-art > .library-pause { opacity: 1; transform: none; }
-.library-card.paused .library-play:is(:hover, :focus-visible) .library-art > .library-pause { opacity: 0; transform: scale(.6); }
-.library-card.playing .library-play:is(:hover, :focus-visible) .library-art > svg:last-child { opacity: 0; transform: scale(.6); }
-.library-card.playing .library-play:is(:hover, :focus-visible) .library-art > .library-pause { opacity: 1; transform: none; }
+.library-card.paused .library-play:focus-visible .library-art > .library-pause { opacity: 0; transform: scale(.6); }
+.library-card.playing .library-play:focus-visible .library-art > svg:last-child { opacity: 0; transform: scale(.6); }
+.library-card.playing .library-play:focus-visible .library-art > .library-pause { opacity: 1; transform: none; }
+
+@media (hover: hover) {
+  .library-card.paused .library-play:hover .library-art > .library-pause { opacity: 0; transform: scale(.6); }
+  .library-card.playing .library-play:hover .library-art > svg:last-child { opacity: 0; transform: scale(.6); }
+  .library-card.playing .library-play:hover .library-art > .library-pause { opacity: 1; transform: none; }
+}
+/* A touch screen shows no hover: a card that plays shows Pause all the time. */
+@media (hover: none) {
+  .library-card.playing .library-art > :is(:first-child:not(.scene-art), .library-glyph) { opacity: 0; transform: scale(.6); }
+  .library-card.playing .library-art > .library-pause { opacity: 1; transform: none; }
+}
 .library-title { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .library-end { flex: none; margin-left: auto; color: var(--muted); }
 svg.library-end, .library-marks svg { width: 14px; height: 14px; }
 .library-marks { display: flex; gap: 4px; }
 .library-sku { font: 500 12px/1.3 var(--mono); }
 .library-art > .library-glyph { color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%)); }
-.library-play:is(:hover, :focus-visible) .library-art > .library-glyph, .library-card.paused .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
+.library-play:focus-visible .library-art > .library-glyph, .library-card.paused .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
+
+@media (hover: hover) {
+  .library-play:hover .library-art > .library-glyph { opacity: 0; transform: scale(.6); }
+}
 /* The heading that a single segment hides keeps its height, so the cards stay in place. */
 .library-heading.spacer { visibility: hidden; }
 
