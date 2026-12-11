@@ -19,6 +19,9 @@ export interface Menu {
   items: MenuItem[];
   /** The list opens above the button when it fits there, and below when it does not. */
   above?: boolean;
+  /** The icon of the button. The default is three dots. */
+  icon?: string;
+  round?: boolean;
 }
 
 function place(button: HTMLElement, list: HTMLElement, above: boolean): void {
@@ -76,12 +79,12 @@ function toggle(list: HTMLElement, open: boolean): void {
 /** Arrow keys move in the list. Esc, a click elsewhere and a scroll close it. */
 export function menu(spec: Menu): HTMLElement {
   const wrap = element("span", "menu");
-  const button = element("button", "icon-button menu-button");
+  const button = element("button", spec.round === true ? "icon-button round menu-button" : "icon-button menu-button");
   button.type = "button";
   button.setAttribute("aria-label", spec.label);
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
-  button.append(icon(DOTS));
+  button.append(icon(spec.icon ?? DOTS));
   const list = popup();
   const items = (): HTMLElement[] => [...list.querySelectorAll<HTMLElement>(".menu-item")];
   const outside = (event: Event): void => {

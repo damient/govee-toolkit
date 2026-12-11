@@ -1,10 +1,11 @@
-import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
+import type { Block, Fixture, Placed, Vec3 } from "../../../core/stage.ts";
 import { changed, checkpoint, device, label, round, selected, shape, state } from "./model.ts";
+import { choose, lightList } from "./pick.ts";
 import { count, links, rotateChain, straight, tilt } from "./strip.ts";
 import { erase, tool } from "./keys.ts";
 import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
-import { TRASH } from "../../../components/icon/icon.ts";
+import { CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
@@ -22,14 +23,28 @@ function section(title: string, ...nodes: (Node | null)[]): HTMLElement {
   return box;
 }
 
-/** The lights of the room with no position. A click picks one, a click in the view puts it there. */
-function toPlace(): HTMLElement {
+/** The lights of the room with no position. A click picks one, a click in the view puts it there. The plus opens the list of the lights of the room. */
+function toPlace(all: Fixture[]): HTMLElement {
   const placed = new Set(state.lights.map((l) => l.device));
   const loose = state.devices.filter((d) => !placed.has(d.id));
-  const head = element("h2", "stage-section-title", t("stage.place.title"));
-  head.append(help(t("stage.place.help")));
-  const box = element("section", "stage-section");
+  const head = element("h2", "stage-section-title", t(state.choosing ? "stage.lights" : "stage.place.title"));
+  const add = state.choosing ? iconButton(CLOSE, t("modal.close")) : iconButton(PLUS, t("stage.lights.add"));
+  add.classList.add("stage-section-action");
+  add.addEventListener("click", () => {
+    choose(!state.choosing);
+  });
+  if (!state.choosing) head.append(help(t("stage.place.help")));
+  head.append(add);
+  const box = element("section", state.choosing ? "stage-section stage-pick-card choosing" : "stage-section stage-pick-card");
   box.append(head);
+  if (state.choosing) {
+    box.append(lightList(all));
+    return box;
+  }
+  if (state.devices.length === 0) {
+    box.append(element("p", "stage-quiet", t("stage.place.empty")));
+    return box;
+  }
   if (loose.length === 0) {
     box.append(element("p", "stage-quiet", t("stage.place.done")));
     return box;
@@ -166,7 +181,8 @@ function room(): HTMLElement {
 }
 
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
-export function refresh(side: HTMLElement): void {
+export function refresh(side: HTMLElement, all: Fixture[]): void {
   if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
-  side.replaceChildren(...[toPlace(), inspector(), state.selection ? null : room()].filter((node) => node !== null));
+  const rest = state.choosing ? [] : [inspector(), state.selection ? null : room()];
+  side.replaceChildren(...[toPlace(all), ...rest].filter((node) => node !== null));
 }

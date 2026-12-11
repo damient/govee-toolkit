@@ -4,6 +4,9 @@ export interface Pick {
   scene: string;
 }
 
+/** The room part of the path of a room that the server does not have yet. Server IDs are `room-<n>`. */
+export const NEW_ROOM = "new";
+
 export const stageHref = (room: string): string => `/stage/${encodeURIComponent(room)}`;
 
 export function liveHref(room: string, pick: Pick | null = null): string {

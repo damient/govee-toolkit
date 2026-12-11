@@ -11,13 +11,14 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
 import { markStageScene } from "../library/active.ts";
 import { EDIT } from "../../components/icon/icon.ts";
-import { renameRoom, renameScene } from "./rename.ts";
+import { renameScene } from "./rename.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
 
-const STAGE = "M4 4h16v16H4zM4 15l5-4 4 3 3-2 4 3";
+/** A room: a square with a floor line. */
+export const ROOM = "M4 4h16v16H4zM4 15l5-4 4 3 3-2 4 3";
 const COPY = "M8 8h11v11H8zM5 15H4V4h11v1";
-const SCENE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 4v5M16 4v5";
+export const SCENE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 4v5M16 4v5";
 
 export interface IndexData {
   rooms: Room[];
@@ -34,15 +35,8 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
   memory: { segment: "all" },
 };
 
-function roomMenu(room: Room, all: Room[]): HTMLElement {
-  const rename = async (): Promise<void> => {
-    if (await renameRoom(room, all)) reload();
-  };
-  return actions(room.name, { text: t("stage.rename"), icon: EDIT, run: () => void rename() });
-}
-
 function stageCards(data: IndexData): HTMLLIElement[] {
-  return data.rooms.map((room) => linkCard(STAGE, room.name, "", stageHref(room.id), undefined, roomMenu(room, data.rooms)));
+  return data.rooms.map((room) => linkCard(ROOM, room.name, "", stageHref(room.id)));
 }
 
 const reload = (): void => {

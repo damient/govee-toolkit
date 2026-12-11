@@ -1,18 +1,25 @@
 import "./stage.css";
-import { type Data, boot, devicesOf, stageOf } from "./data.ts";
+import type { Room } from "../../core/api.ts";
+import type { Stage } from "../../core/stage.ts";
+import { type Data, boot, stageOf } from "./data.ts";
 import { faultButton } from "./scene/faults.ts";
 import { go } from "../../core/router.ts";
-import { addButton } from "./create.ts";
+import { addMenu } from "./create.ts";
 import { layout } from "./layout/layout.ts";
 import { readState } from "../../core/library.ts";
-import { roomOfPath } from "./paths.ts";
+import { NEW_ROOM, roomOfPath, stageHref } from "./paths.ts";
 import { element } from "../../core/dom.ts";
 import { stageIndex } from "./index.ts";
-import { t } from "../../core/i18n.ts";
+import { freeName, t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
 
+function roomOf(data: Data, id: string): Room | undefined {
+  if (id !== NEW_ROOM) return data.rooms.find((item) => item.id === id);
+  return { id: "", name: freeName("stage.room.name", data.rooms.map((room) => room.name)), devices: [] };
+}
+
 function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal): void {
-  const room = data.rooms.find((item) => item.id === id);
+  const room = roomOf(data, id);
   if (!room) {
     go("/stage", true);
     return;
@@ -25,10 +32,17 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
     .catch(() => null);
   const body = element("div", "stage-body");
   root.replaceChildren(body);
-  const { toolbar, save } = layout(body, stageOf(data, room.id), devicesOf(room, data.fixtures), signal, (saved) => {
-    data.stages.set(saved.room, saved);
-  });
-  root.prepend(title({ text: room.name, back: "/stage", end: [toolbar, save, faults.root] }));
+  const saved = (kept: Room, stage: Stage): void => {
+    data.stages.set(stage.room, stage);
+    if (room.id === "") go(stageHref(kept.id), true);
+  };
+  const others = data.rooms.filter((item) => item.id !== room.id).map((item) => item.name);
+  const edited = { room, stage: stageOf(data, room.id), all: data.fixtures, others };
+  const { toolbar, save, name } = layout(body, edited, signal, saved);
+  const head = title({ text: room.name, back: "/stage", end: [toolbar, save, faults.root], edit: name });
+  const field = head.querySelector<HTMLInputElement>(".title-input");
+  if (field) name.sync(field);
+  root.prepend(head);
 }
 
 /** The Stage page: the list of the stages and the scenes at `/stage`, and the editor of one room at `/stage/<room>`. */
@@ -40,6 +54,6 @@ export function stagePage(view: HTMLElement, signal: AbortSignal): void {
       return;
     }
     const { group, body } = stageIndex(data, signal);
-    root.replaceChildren(title({ text: t("nav.stage"), end: [group, addButton(data.rooms)] }), body);
+    root.replaceChildren(title({ text: t("nav.stage"), page: "stage", end: [group, addMenu(data.rooms)] }), body);
   });
 }

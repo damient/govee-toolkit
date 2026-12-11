@@ -1,4 +1,8 @@
 import type { Fixture, Stage } from "../../../core/stage.ts";
+import type { Room } from "../../../core/api.ts";
+import { closeOutside } from "./pick.ts";
+import { devicesOf } from "../data.ts";
+import { roomName } from "./name.ts";
 import { type Tool, close, on, open, redo, state, undo } from "./model.ts";
 import { keys, tool } from "./keys.ts";
 import { REDO, UNDO } from "../../../components/icon/icon.ts";
@@ -65,11 +69,26 @@ function bar(rotate: (step: number) => void, fit: () => void): HTMLElement {
 export interface Layout {
   toolbar: HTMLElement;
   save: HTMLButtonElement;
+  /** The field of the name of the room, for the title. */
+  name: ReturnType<typeof roomName>;
 }
 
-/** The 3D editor of a room. `saved` gets each layout that the server took. */
-export function layout(host: HTMLElement, stage: Stage, devices: Fixture[], signal: AbortSignal, saved: (stage: Stage) => void): Layout {
-  open(stage, devices, normalize);
+export interface Edited {
+  /** A room with an empty `id` is new: the first save creates it. */
+  room: Room;
+  stage: Stage;
+  /** Every light that the room can take. */
+  all: Fixture[];
+  /** The names of the other rooms. */
+  others: string[];
+}
+
+const sameName = (a: string, b: string): boolean => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
+
+/** The 3D editor of a room, its name and its lights. `saved` gets the room and the layout that the server took. */
+export function layout(host: HTMLElement, edited: Edited, signal: AbortSignal, saved: (room: Room, stage: Stage) => void): Layout {
+  const { room, stage, all, others } = edited;
+  open(stage, devicesOf(room, all), normalize, room.name);
   const root = element("div", "stage-layout");
   const area = element("div", "stage-area");
   const side = element("aside", "stage-side");
@@ -78,9 +97,9 @@ export function layout(host: HTMLElement, stage: Stage, devices: Fixture[], sign
   const view = isoCanvas(area, signal);
   const toolbar = bar(view.rotate, view.fit);
   toolbar.append(element("span", "stage-sep"), shortcutsButton(layoutShortcuts, signal));
-  const save = saver(signal, saved);
+  const save = saver(room, signal, saved);
   const panel = (): void => {
-    refresh(side);
+    refresh(side, all);
     for (const button of toolbar.querySelectorAll<HTMLElement>("[data-tool]")) {
       button.setAttribute("aria-pressed", String(button.dataset.tool === state.tool));
     }
@@ -90,8 +109,9 @@ export function layout(host: HTMLElement, stage: Stage, devices: Fixture[], sign
   on("save", save.changed);
   signal.addEventListener("abort", close);
   install(view.canvas, signal);
+  closeOutside(side, signal);
   keys({ rotate: view.rotate, fit: view.fit }, signal);
   panel();
   view.draw();
-  return { toolbar, save: save.button };
+  return { toolbar, save: save.button, name: roomName((name) => others.some((other) => sameName(other, name))) };
 }
