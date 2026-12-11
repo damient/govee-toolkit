@@ -51,7 +51,13 @@ fn one_timed_action_at_a_time_across_all_the_actions() {
     let wind_run = guard.admit(&wind, all, now).unwrap();
     let instant = Action {
         id: "2f3a0b3f-0000-4000-8000-000000000003".to_owned(),
-        ..action(Kind::Power { on: true }, 0)
+        ..action(
+            Kind::Power {
+                on: true,
+                room: None,
+            },
+            0,
+        )
     };
     let lights = Load {
         timed: false,
@@ -76,7 +82,13 @@ fn the_pause_of_all_the_actions_counts_from_any_start() {
     let one = action(Kind::Stop, 0);
     let two = Action {
         id: "2f3a0b3f-0000-4000-8000-000000000002".to_owned(),
-        ..action(Kind::Power { on: true }, 0)
+        ..action(
+            Kind::Power {
+                on: true,
+                room: None,
+            },
+            0,
+        )
     };
     let all = Load {
         all: Limits {
@@ -181,7 +193,13 @@ fn one_run_at_a_time_holds_a_timed_action_only() {
         ..timed.clone()
     };
     let _held = guard.admit(&free, load(true, true), now).unwrap();
-    let instant = action(Kind::Power { on: true }, 0);
+    let instant = action(
+        Kind::Power {
+            on: true,
+            room: None,
+        },
+        0,
+    );
     let _one = guard.admit(&instant, load(false, false), now).unwrap();
     assert!(guard.admit(&instant, load(false, false), now).is_ok());
 }

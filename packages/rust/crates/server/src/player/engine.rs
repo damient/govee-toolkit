@@ -58,6 +58,32 @@ impl Default for Output {
     }
 }
 
+/// What a user took on a light of a scene that plays. The player leaves
+/// the rest of the light to the scene.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Hold {
+    /// The light leaves the scene: no frame, no command, and the stop does
+    /// not put it back.
+    Out,
+    /// The light stays in the scene, and the player sends it no brightness.
+    Level,
+}
+
+/// The lights that a user holds, while a program of Autopilot runs.
+pub(crate) type Holds = BTreeMap<govee_toolkit::DeviceId, Hold>;
+
+/// Percent, 1 to 100: the share of the brightness of the scene that the
+/// player sends.
+pub(crate) const FULL: u8 = 100;
+
+/// A brightness of the scene under the room level. Never 0: 0 is out of
+/// range for a light.
+pub(crate) fn scaled(brightness: u8, level: u8) -> u8 {
+    let value = u16::from(brightness) * u16::from(level.min(FULL)) / u16::from(FULL);
+    u8::try_from(value).unwrap_or(FULL).max(1)
+}
+
 /// A light or an effect that stopped. The others go ahead.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Fault {
@@ -108,6 +134,12 @@ pub(crate) trait Session: Send + fmt::Debug {
     fn frame(&mut self) -> Frame;
     /// The faults since the last call.
     fn faults(&mut self) -> Vec<Fault>;
+    /// Applies `holds` and the room `level`. The task ends when each light
+    /// that left the scene closed its stream.
+    fn hold(&mut self, holds: &Holds, level: u8) -> Option<tokio::task::JoinHandle<()>> {
+        let _ = (holds, level);
+        None
+    }
 }
 
 /// `GSF1`, `t` as f64, the pixel count as u32, then RGB. Little endian.

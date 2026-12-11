@@ -10,7 +10,7 @@ use super::audio::Clock;
 use super::audio::Silent;
 use super::commands::{Commands, LanCommands};
 use super::cues::Cueing;
-use super::engine::{Audio, Engine, Fault, Frame, Load, Output, Refusal, Session};
+use super::engine::{Audio, Engine, Fault, Frame, Holds, Load, Output, Refusal, Session};
 use super::lan::Lan;
 use super::lights::{Entry, LightPlan, Lights};
 use super::listen::Listening;
@@ -233,6 +233,16 @@ impl Session for Playing {
             t,
             rgb: output.rgb().to_vec(),
         }
+    }
+
+    fn hold(&mut self, holds: &Holds, level: u8) -> Option<tokio::task::JoinHandle<()>> {
+        let closing = self.lights.hold(holds, level);
+        if closing.is_empty() {
+            return None;
+        }
+        Some(tokio::spawn(async move {
+            futures_util::future::join_all(closing).await;
+        }))
     }
 
     fn faults(&mut self) -> Vec<Fault> {

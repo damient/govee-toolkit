@@ -122,7 +122,7 @@ impl Commands for Record {
             .unwrap()
             .push(format!("send {device} {set}"));
     }
-    fn stop(&mut self, stored: &[String]) {
+    fn stop(&mut self, stored: &[String], _holds: &super::engine::Holds) {
         self.log
             .lock()
             .unwrap()

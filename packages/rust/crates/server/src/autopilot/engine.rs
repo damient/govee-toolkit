@@ -1,18 +1,21 @@
 //! The state of the engine in memory, and the requests of the routes.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use axum::http::StatusCode;
+use govee_toolkit::DeviceId;
 use serde::Serialize;
 use serde_json::json;
 use tokio::sync::Notify;
 
+use super::hands::{Hands, Takeover, Taking};
 use super::model::{Active, Program, Scene};
 use super::out::AUTOPILOT;
 use super::plan::{self, Slot};
 use super::{Clock, Random, Store};
 use crate::events::Events;
+use crate::player::{FULL, Holds};
 use crate::signals::Awake;
 use crate::store::Refusal;
 use crate::{rooms, server, storage};
@@ -29,8 +32,6 @@ pub(crate) enum State {
     /// No program runs.
     Idle,
     Running,
-    /// A remote action holds the room.
-    Suspended,
 }
 
 /// The record of `GET /api/autopilot` and of the `autopilot` event.
@@ -47,14 +48,18 @@ pub(crate) struct Status {
     /// The lights that did not take the last change. The engine sends it
     /// again.
     pub(crate) waiting: Vec<String>,
+    /// What users hold in the room, the oldest first.
+    pub(crate) takeovers: Vec<Takeover>,
+    /// The program holds the player.
+    pub(crate) player: bool,
+    /// The room level: the percent of each brightness of the program.
+    pub(crate) level: u8,
 }
 
 /// Why a program stops.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Reason {
-    /// A user changed a light of the room, or the player.
-    Manual,
     /// `POST /api/autopilot/stop`.
     Stopped,
     /// The end of the schedule.
@@ -64,9 +69,24 @@ pub(crate) enum Reason {
     Off,
 }
 
-/// A change by a user: the `client` of its request.
+/// A change by a user that the next tick handles.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Touch(pub(super) Option<String>);
+pub(super) enum Touch {
+    /// An `applied` event on lights of the room.
+    Lights(Taking),
+    /// A request of the player: its `client` and its route.
+    Player(Option<String>, String),
+}
+
+/// The room level, 1 to 100 percent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Level(pub(super) u8);
+
+impl Default for Level {
+    fn default() -> Self {
+        Self(FULL)
+    }
+}
 
 /// What the engine sent last.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,15 +104,19 @@ pub(super) struct Run {
     /// The time of the next send to the lights in `waiting`.
     pub(super) retry: i64,
     pub(super) forced: Option<Slot>,
-    /// The time of the last remote change, while a remote action holds
-    /// the room.
-    pub(super) held: Option<i64>,
-    /// A change by a user that the next tick handles.
-    pub(super) touched: Option<Touch>,
+    pub(super) touched: Vec<Touch>,
+    pub(super) hands: Hands,
+    pub(super) level: Level,
+    /// What the player got last: the holds and the level.
+    pub(super) holds: Option<(Holds, u8)>,
+    /// The lights that a release or the level gives back to the program:
+    /// the next tick sends them the scene that shows.
+    pub(super) dirty: BTreeSet<DeviceId>,
+    /// A release took the player from a user: the next tick stops what the
+    /// player plays before the program shows.
+    pub(super) reclaim: bool,
     pub(super) lengths: Option<HashMap<Scene, u32>>,
     pub(super) status: Option<Status>,
-    /// A stop that leaves the player as it is: a user took the room.
-    pub(super) keep: bool,
     /// The engine started the player since the last stop: a Stage scene, or
     /// the track of a basic scene. A basic scene with no track leaves that
     /// track playing, so a later scene does not clear it.
@@ -170,6 +194,9 @@ impl Autopilot {
             ends: None,
             forced: false,
             waiting: Vec::new(),
+            takeovers: Vec::new(),
+            player: true,
+            level: FULL,
         }
     }
 
@@ -235,6 +262,7 @@ impl Autopilot {
             lengths,
             status: run.status.take(),
             music: run.music,
+            holds: run.holds.take(),
             ..Run::default()
         };
         Ok(())
@@ -244,20 +272,20 @@ impl Autopilot {
     pub(crate) async fn stop(&self) -> Result<(), Refusal> {
         if self.store.get().active.is_some() {
             self.write(None, self.now()).await?;
-            self.announce(Reason::Stopped, None);
+            self.announce(Reason::Stopped);
         }
         self.wake.notify_one();
         Ok(())
     }
 
-    /// Publishes why the program stopped, and the idle status. `by` is the
-    /// `client` of the change.
-    pub(super) fn announce(&self, reason: Reason, by: Option<&str>) {
+    /// Publishes why the program stopped, and the idle status.
+    pub(super) fn announce(&self, reason: Reason) {
         let mut run = self.lock();
         run.forced = None;
-        run.held = None;
-        run.touched = None;
-        run.keep = reason == Reason::Manual;
+        run.touched.clear();
+        run.hands.clear();
+        run.level = Level::default();
+        run.dirty.clear();
         // A read before the next tick answers the stop, not the program.
         let status = self.idle_status();
         run.status = Some(status.clone());
@@ -265,7 +293,7 @@ impl Autopilot {
         self.awake.set(false);
         self.events.publish(
             "autopilot",
-            json!({ "status": status, "stopped": reason, "by": by }),
+            json!({ "status": status, "stopped": reason }),
             None,
         );
     }
@@ -338,13 +366,19 @@ impl Autopilot {
         Ok(())
     }
 
-    /// A user changed the room. `client` is the `X-Studio-Client` of the
-    /// request: a remote action holds the program, any other stops it.
-    pub(crate) fn touched(&self, client: Option<&str>) {
+    /// A change by a user, from the `client` of its request. The changes
+    /// of the engine are not one.
+    pub(super) fn touched(&self, client: Option<&str>, touch: Touch) {
         if client == Some(AUTOPILOT) || self.store.get().active.is_none() {
             return;
         }
-        self.lock().touched = Some(Touch(client.map(str::to_owned)));
+        self.lock().touched.push(touch);
         self.wake.notify_one();
+    }
+
+    /// A request of the player by a user. `path` is its route.
+    pub(crate) fn touched_player(&self, client: Option<&str>, path: &str) {
+        let touch = Touch::Player(client.map(str::to_owned), path.to_owned());
+        self.touched(client, touch);
     }
 }

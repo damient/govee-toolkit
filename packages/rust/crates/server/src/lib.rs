@@ -236,7 +236,7 @@ fn routes(
         rooms: Arc::clone(&rooms),
         stages: Arc::clone(&stages),
         library,
-        player,
+        player: Arc::clone(&player),
         autopilot: Arc::clone(&autopilot),
         basic: Arc::clone(&basic),
         pads: Arc::clone(&pads),
@@ -250,7 +250,7 @@ fn routes(
             get(scene_list::list).layer(Extension(Arc::new(scene_list::Fetches::default()))),
         )
         .route("/devices/{id}/scenes/{code}/icon", get(scene_list::icon))
-        .route("/apply", apply::route(&server))
+        .route("/apply", apply::route(&server, &player))
         .route("/scan", get(devices::scan))
         .with_state(Arc::clone(&sdk))
         .merge(

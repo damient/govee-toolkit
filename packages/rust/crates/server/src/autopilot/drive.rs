@@ -5,10 +5,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
+use govee_toolkit::DeviceId;
 use serde_json::Value;
 use tokio::sync::broadcast::error::RecvError;
 
-use super::engine::Autopilot;
+use super::engine::{Autopilot, Touch};
+use super::hands::Taking;
 use super::out::{AUTOPILOT, Out};
 use crate::inproc::Api;
 
@@ -34,18 +36,20 @@ impl Autopilot {
                 else {
                     return;
                 };
-                let room = self.room(program);
-                let ids = event
+                let room: Vec<DeviceId> = self.room(program).iter().map(DeviceId::new).collect();
+                let lights: Vec<DeviceId> = event
                     .get("ids")
                     .and_then(Value::as_array)
-                    .cloned()
-                    .unwrap_or_default();
-                let hit = ids
+                    .map(Vec::as_slice)
+                    .unwrap_or_default()
                     .iter()
                     .filter_map(Value::as_str)
-                    .any(|id| room.iter().any(|r| r.eq_ignore_ascii_case(id)));
-                if hit {
-                    self.touched(field("client"));
+                    .map(DeviceId::new)
+                    .filter(|id| room.contains(id))
+                    .collect();
+                if !lights.is_empty() {
+                    let taking = Taking::of_event(&event, lights, self.now());
+                    self.touched(field("client"), Touch::Lights(taking));
                 }
             }
             _ => {}
@@ -60,6 +64,7 @@ impl Autopilot {
                 .drive(Api {
                     app,
                     client: AUTOPILOT,
+                    origin: None,
                 })
                 .await;
         });

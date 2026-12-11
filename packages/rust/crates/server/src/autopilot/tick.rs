@@ -1,26 +1,25 @@
-//! One tick of the engine: who holds the room, which program runs, and what
+//! One tick of the engine: what users hold, which program runs, and what
 //! the room must show now. The engine sends only what changed, and sends
 //! again to the lights that did not take the last change.
+
+use std::collections::BTreeSet;
+
+use govee_toolkit::DeviceId;
 
 use super::engine::{Autopilot, LENGTH_UNKNOWN, Reason, Shown, State};
 use super::model::{Active, Program, Scene};
 use super::out::{Out, room_changes};
 use super::plan::{self, Slot};
 use super::schedule;
-use crate::inproc::running;
 
 /// The time from a send to a light that did not take it to the next send.
 const RETRY_S: i64 = 10;
-
-/// After a remote action that the player does not play, the program waits
-/// this long from the last remote change, then shows its base scene again.
-pub(crate) const HOLD_S: i64 = 300;
 
 impl Autopilot {
     pub(crate) async fn tick(&self, out: &impl Out) {
         let now = self.clock.now();
         let second = now.timestamp().as_second();
-        self.arbitrate(second).await;
+        self.arbitrate(out, second).await;
         let file = self.store.get();
         if self.enabled()
             && let Some(start) = schedule::last(&file.programs, &now, file.since)
@@ -49,7 +48,7 @@ impl Autopilot {
         };
         if let Some(reason) = reason {
             self.write(None, second).await.ok();
-            self.announce(reason, None);
+            self.announce(reason);
         }
         match (active, program) {
             (Some(active), Some(program)) if reason.is_none() => {
@@ -60,57 +59,29 @@ impl Autopilot {
         self.publish();
     }
 
-    /// Handles a change by a user since the last tick.
-    async fn arbitrate(&self, second: i64) {
-        let touched = self.lock().touched.take();
-        let Some(super::engine::Touch(client)) = touched else {
-            return;
-        };
-        if self.store.get().active.is_none() {
-            return;
-        }
-        if client.as_deref() == Some(crate::remote::REMOTE) {
-            self.lock().held = Some(second);
-            return;
-        }
-        self.write(None, second).await.ok();
-        self.announce(Reason::Manual, client.as_deref());
-    }
-
     /// After a stop: the engine forgets what it showed, and stops the player
-    /// when it started it, unless a user took the room.
+    /// when it started it. A show that a user started goes on.
     async fn release(&self, out: &impl Out) {
-        let (music, keep) = {
+        let music = {
             let mut run = self.lock();
             run.waiting.clear();
             run.forced = None;
             run.shown = None;
-            (
-                std::mem::take(&mut run.music),
-                std::mem::take(&mut run.keep),
-            )
+            run.reclaim = false;
+            std::mem::take(&mut run.music)
         };
-        if music && !keep {
+        self.unsync(out).await;
+        if music {
             out.stop().await;
         }
     }
 
     async fn follow(&self, out: &impl Out, program: &Program, active: &Active, second: i64) {
-        let held = self.lock().held;
-        if let Some(since) = held {
-            if running(&out.player().await) || second < since + HOLD_S {
-                return;
-            }
-            let want = self.planned(out, program, active, second).await;
-            let mut run = self.lock();
-            run.held = None;
-            run.shown = None;
-            run.forced = Some(Slot {
-                scene: None,
-                from: second,
-                until: want.until,
-            });
+        self.shows(out, second).await;
+        if std::mem::take(&mut self.lock().reclaim) {
+            out.stop().await;
         }
+        self.sync(out).await;
         let want = self.wanted(out, program, active, second).await;
         let shown = Shown {
             program: program.id.clone(),
@@ -127,11 +98,59 @@ impl Autopilot {
             });
             (same, !run.waiting.is_empty() && second >= run.retry)
         };
+        let dirty = std::mem::take(&mut self.lock().dirty);
         if !same {
             self.show(out, program, shown, second).await;
+        } else if !dirty.is_empty() {
+            self.refresh(out, program, &dirty, second).await;
         } else if retry {
             self.again(out, program, second).await;
         }
+    }
+
+    /// The basic scene that shows on the lights: the base in place of a
+    /// Stage scene when a user holds the player.
+    fn basic_of(shown: &Shown) -> String {
+        match &shown.slot.scene {
+            Some(Scene::Basic { scene }) => scene.clone(),
+            _ => shown.base.clone(),
+        }
+    }
+
+    /// The program plays the Stage scene of the slot.
+    fn plays_stage(&self, shown: &Shown) -> bool {
+        matches!(shown.slot.scene, Some(Scene::Stage { .. }))
+            && self.lock().hands.player().is_none()
+    }
+
+    /// Sends the scene that shows to `lights`, which a release or the level
+    /// gave back. In a Stage scene, the player takes them back.
+    async fn refresh(
+        &self,
+        out: &impl Out,
+        program: &Program,
+        lights: &BTreeSet<DeviceId>,
+        second: i64,
+    ) {
+        let Some(shown) = self.lock().shown.clone() else {
+            return;
+        };
+        if self.plays_stage(&shown) {
+            return;
+        }
+        let Some(scene) = out.scene(&Self::basic_of(&shown)).await else {
+            return;
+        };
+        let changes = self.ours(room_changes(&scene, &self.room(program)), Some(lights));
+        let missed = out.lights(changes, program.transition_ms).await;
+        let mut run = self.lock();
+        for light in missed {
+            if !run.waiting.contains(&light) {
+                run.waiting.push(light);
+            }
+        }
+        run.waiting.sort();
+        run.retry = second + RETRY_S;
     }
 
     /// The slot of the timeline, in seconds since 1970.
@@ -211,21 +230,20 @@ impl Autopilot {
 
     async fn show(&self, out: &impl Out, program: &Program, shown: Shown, second: i64) {
         let mut waiting = Vec::new();
+        let player = self.lock().hands.player().is_none();
         let mut music = match &shown.slot.scene {
-            Some(stage @ Scene::Stage { .. }) => out.stage(stage, second - shown.slot.from).await,
+            Some(stage @ Scene::Stage { .. }) if player => {
+                out.stage(stage, second - shown.slot.from).await
+            }
             _ => false,
         };
-        if !music {
-            let id = match &shown.slot.scene {
-                Some(Scene::Basic { scene }) => scene.as_str(),
-                _ => program.base.as_str(),
-            };
-            if let Some(scene) = out.scene(id).await {
+        if !music && let Some(scene) = out.scene(&Self::basic_of(&shown)).await {
+            if player {
                 music = scene.get("track").is_some_and(serde_json::Value::is_string);
                 out.music(&scene).await;
-                let lights = room_changes(&scene, &self.room(program));
-                waiting = out.lights(lights, program.transition_ms).await;
             }
+            let lights = self.ours(room_changes(&scene, &self.room(program)), None);
+            waiting = out.lights(lights, program.transition_ms).await;
         }
         let mut run = self.lock();
         run.music |= music;
@@ -244,14 +262,12 @@ impl Autopilot {
         let Some(shown) = shown else {
             return;
         };
-        let id = match &shown.slot.scene {
-            Some(Scene::Basic { scene }) => scene.clone(),
-            Some(Scene::Stage { .. }) => return,
-            None => shown.base.clone(),
-        };
+        if self.plays_stage(&shown) {
+            return;
+        }
         let mut missed = waiting.clone();
-        if let Some(scene) = out.scene(&id).await {
-            let lights = room_changes(&scene, &waiting);
+        if let Some(scene) = out.scene(&Self::basic_of(&shown)).await {
+            let lights = self.ours(room_changes(&scene, &waiting), None);
             missed = out.lights(lights, program.transition_ms).await;
         }
         let mut run = self.lock();
@@ -261,16 +277,15 @@ impl Autopilot {
 
     /// Publishes the status when it changed, and keeps the system awake
     /// while a program runs.
-    fn publish(&self) {
+    pub(super) fn publish(&self) {
         let file = self.store.get();
         let mut status = self.idle_status();
         let mut run = self.lock();
         if let Some(active) = &file.active {
-            status.state = if run.held.is_some() {
-                State::Suspended
-            } else {
-                State::Running
-            };
+            status.state = State::Running;
+            status.takeovers = run.hands.list().to_vec();
+            status.player = run.hands.player().is_none();
+            status.level = run.level.0;
             status.program = Some(active.program.clone());
             if let Some(shown) = &run.shown {
                 status.scene.clone_from(&shown.slot.scene);
@@ -279,7 +294,7 @@ impl Autopilot {
             status.forced = run.forced.is_some();
             status.waiting.clone_from(&run.waiting);
         }
-        let running = matches!(status.state, State::Running | State::Suspended);
+        let running = status.state == State::Running;
         if run.status.as_ref() == Some(&status) {
             return;
         }

@@ -130,3 +130,34 @@ async fn a_preview_without_lights_sends_no_command() {
     session.stop();
     assert!(take(&log).iter().all(|line| !line.starts_with("send")));
 }
+
+#[tokio::test]
+async fn a_light_that_a_user_holds_takes_no_cue_and_comes_back_at_the_state_of_now() {
+    let (engine, _, log) = engine();
+    let mut session = engine.load(load()).unwrap();
+    session.play(Output::default());
+    take(&log);
+    let holds = super::engine::Holds::from([
+        (DeviceId::new("AA"), super::engine::Hold::Out),
+        (DeviceId::new("CC"), super::engine::Hold::Level),
+    ]);
+    session.hold(&holds, 50);
+    session.seek(4.5);
+    session.hold(&super::engine::Holds::new(), 100);
+    session.stop();
+    assert_eq!(
+        take(&log),
+        [
+            // The level changed: each light that the scene drives takes its
+            // state.
+            r##"send BB {"power":true,"color":"#ff0000"}"##,
+            r##"send CC {"power":true,"color":"#ff0000"}"##,
+            r#"send BB {"power":true,"brightness":25,"scene":"Aurora"}"#,
+            r##"send CC {"power":true,"color":"#ff0000"}"##,
+            r##"send AA {"power":true,"brightness":50,"color":"#ff0000"}"##,
+            r#"send BB {"power":true,"brightness":50,"scene":"Aurora"}"#,
+            r##"send CC {"power":true,"brightness":50,"color":"#ff0000"}"##,
+            r#"commands stop ["BB"]"#,
+        ]
+    );
+}

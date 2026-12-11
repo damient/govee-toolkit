@@ -60,6 +60,9 @@ pub(super) async fn open_one(
     let blackout = opening.blackout;
     // Before the arm: a lamp answers no status while its channel is armed.
     let status = status(&govee, &plan.device).await;
+    if lock(&shared.out).contains(&plan.device) {
+        return;
+    }
     let on = status.as_ref().and_then(|status| status.on);
     if let Some(status) = &status {
         lock(&shared.saved).push(saved(status, plan.stream));
@@ -115,6 +118,9 @@ pub(super) async fn open_one(
         Ok(stream)
     };
     match opened.and_then(painted) {
+        Ok(stream) if lock(&shared.out).contains(&plan.device) => {
+            let _ = stream.close().await;
+        }
         Ok(stream) => {
             if let Some(slot) = lock(&shared.streams).get_mut(index) {
                 *slot = Some(Arc::new(stream));

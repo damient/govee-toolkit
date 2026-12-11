@@ -10,7 +10,7 @@ use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use serde::Deserialize;
 
-use super::engine::{Audio, Load, Refusal, Session};
+use super::engine::{Audio, FULL, Hold, Load, Refusal, Session};
 use super::lights::plans;
 use super::palettes::SceneLibrary;
 use super::{Loaded, OutputChange, Player, Refused};
@@ -239,6 +239,37 @@ async fn output(
     Json(sources.player.output(change, client(&headers))).into_response()
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HoldsBody {
+    /// `null` when no program runs.
+    lights: Option<std::collections::BTreeMap<String, Hold>>,
+    #[serde(default = "full")]
+    level: u8,
+}
+
+const fn full() -> u8 {
+    FULL
+}
+
+/// Autopilot sends it. The answer comes when each light that left the
+/// scene closed its stream.
+async fn holds(State(sources): State<Sources>, Json(body): Json<HoldsBody>) -> Response {
+    if !(1..=FULL).contains(&body.level) {
+        return refuse(StatusCode::BAD_REQUEST, "`level` is out of 1 to 100");
+    }
+    let lights = body.lights.map(|lights| {
+        lights
+            .into_iter()
+            .map(|(id, hold)| (govee_toolkit::DeviceId::new(id), hold))
+            .collect()
+    });
+    if let Some(closing) = sources.player.set_holds(lights, body.level) {
+        closing.await.ok();
+    }
+    Json(sources.player.state()).into_response()
+}
+
 pub(crate) fn routes(sources: Sources) -> Router {
     Router::new()
         .route("/player", get(state))
@@ -253,6 +284,7 @@ pub(crate) fn routes(sources: Sources) -> Router {
             put(scene).layer(DefaultBodyLimit::max(SCENE_MAX)),
         )
         .route("/player/output", put(output))
+        .route("/player/holds", put(holds))
         .route("/player/ws", get(super::ws::upgrade))
         .with_state(sources)
 }

@@ -65,11 +65,17 @@ run the action. Delete the action to cut off a page that holds its ID.
 | `track` | `track`, `repeat` | Plays the track alone. |
 | `stop` | none | Stops the player. |
 | `pause` | none | Pauses the show of the player. When no show plays or pauses, the run fails with `idle`. |
-| `power` | `on` | Turns on or off each light that answers. |
-| `brightness` | `level`, 1 to 100 | Sets the brightness of each light that answers. |
+| `power` | `on`, optional `room` | Turns on or off each light that answers, or each light of `room`. |
+| `brightness` | `level`, 1 to 100, optional `room` | Sets the brightness of each light that answers, or of each light of `room`. |
 
 A light that does not answer gets nothing. The firmware value range of a
-light applies: a level out of its range is a failure of that light.
+light applies: a level out of its range is a failure of that light. A
+`room` that is gone fails the run with `missing`.
+
+While an Autopilot program runs, an action takes what it changes, as a
+change from Studio does: see
+[`autopilot.md`](autopilot.md#users-and-the-program). A basic scene leaves
+the Stage scene of the program on the other lights.
 
 The limits of an action:
 

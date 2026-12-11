@@ -7,7 +7,7 @@ use std::time::Duration;
 use govee_toolkit::DeviceId;
 use govee_toolkit::stream::Rate;
 
-use super::engine::Fault;
+use super::engine::{Fault, Holds};
 use super::palettes::SceneLibrary;
 use crate::devices::MODE;
 use crate::facts;
@@ -127,6 +127,12 @@ pub(crate) trait Lights: Send + fmt::Debug {
     fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>);
     fn stop(&mut self);
     fn faults(&mut self) -> Vec<Fault>;
+    /// A light that leaves the scene closes its stream: the tasks end when
+    /// the streams are closed. A light that comes back opens again.
+    fn hold(&mut self, holds: &Holds, level: u8) -> Vec<tokio::task::JoinHandle<()>> {
+        let _ = (holds, level);
+        Vec::new()
+    }
 }
 
 /// A bulb takes a color ahead of each beat, at most once per [`BULB_GAP`].

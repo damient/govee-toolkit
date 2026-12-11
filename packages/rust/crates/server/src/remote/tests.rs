@@ -38,6 +38,7 @@ fn api() -> Api {
     Api {
         app: crate::router(&options).unwrap(),
         client: super::REMOTE,
+        origin: None,
     }
 }
 
@@ -53,8 +54,34 @@ fn an_action_has_a_kind_and_its_limits() {
     let written = serde_json::to_value(action(Kind::Stop, 5)).unwrap();
     assert_eq!(written["run"], json!({ "kind": "stop" }));
     let bad = |run: Kind, pause: u32| action(run, pause).check().is_err();
-    assert!(bad(Kind::Brightness { level: 0 }, 0));
-    assert!(bad(Kind::Brightness { level: 101 }, 0));
+    assert!(bad(
+        Kind::Brightness {
+            level: 0,
+            room: None
+        },
+        0
+    ));
+    assert!(bad(
+        Kind::Brightness {
+            level: 101,
+            room: None
+        },
+        0
+    ));
+    assert!(bad(
+        Kind::Power {
+            on: true,
+            room: Some("../x".to_owned())
+        },
+        0
+    ));
+    assert!(!bad(
+        Kind::Power {
+            on: true,
+            room: Some("room-1".to_owned())
+        },
+        0
+    ));
     assert!(bad(
         Kind::Track {
             track: "../x".to_owned(),
@@ -63,7 +90,13 @@ fn an_action_has_a_kind_and_its_limits() {
         0
     ));
     assert!(bad(Kind::Stop, 1441));
-    assert!(!bad(Kind::Power { on: true }, 1440));
+    assert!(!bad(
+        Kind::Power {
+            on: true,
+            room: None
+        },
+        1440
+    ));
     let wrong = Action {
         id: "42".to_owned(),
         ..action(Kind::Stop, 0)

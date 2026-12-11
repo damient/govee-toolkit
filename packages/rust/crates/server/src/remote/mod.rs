@@ -161,6 +161,7 @@ impl Remote {
             Api {
                 app,
                 client: REMOTE,
+                origin: None,
             },
         ));
         *lock(&self.task) = Some(task.abort_handle());

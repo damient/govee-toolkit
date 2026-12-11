@@ -16,6 +16,7 @@ use crate::events::{self, Events};
 use crate::fade::{self, Want};
 use crate::fault::failed;
 use crate::music::MusicChange;
+use crate::player::{Hold, Player};
 use crate::shown::Look;
 use crate::studio::Hex;
 use crate::{refuse, server};
@@ -128,7 +129,7 @@ fn outcome(id: &DeviceId, error: Option<&Error>) -> Value {
 pub(crate) async fn apply(
     State(sdk): State<Arc<Sdk>>,
     Extension(events): Extension<Events>,
-    Extension(server): Extension<Arc<server::Store>>,
+    Extension((server, player)): Extension<(Arc<server::Store>, Arc<Player>)>,
     headers: HeaderMap,
     Json(mut body): Json<Apply>,
 ) -> Response {
@@ -160,9 +161,22 @@ pub(crate) async fn apply(
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
     }
     let solid = verbs.iter().any(Verb::repaints);
+    let claim = claimed(&body, colors.is_some(), events::client(&headers));
+    if let Some(hold) = claim
+        && let Some(closing) = player.claim(&ids, hold)
+    {
+        // A stream that closes after the change puts back the color before
+        // the scene over it.
+        closing.await.ok();
+    }
     let sent = match deliver(&sdk, &server, &ids, &body, verbs, colors).await {
         Ok(sent) => sent,
-        Err(error) => return failed(&error),
+        Err(error) => {
+            if claim.is_some() {
+                player.unclaim(&ids.iter().collect::<Vec<_>>());
+            }
+            return failed(&error);
+        }
     };
     let errors: Vec<(&DeviceId, &Error)> = sent
         .iter()
@@ -204,10 +218,14 @@ pub(crate) async fn apply(
             outcome(id, error)
         })
         .collect();
+    if claim.is_some() {
+        let missed: Vec<&DeviceId> = ids.iter().filter(|id| !taken.contains(id)).collect();
+        player.unclaim(&missed);
+    }
     if !taken.is_empty() {
         events.publish(
             "applied",
-            applied_event(change, &taken, &effect),
+            applied_event(change, &taken, &effect, events::origin(&headers)),
             events::client(&headers),
         );
     }
@@ -254,8 +272,28 @@ async fn deliver(
     Ok(Some(sent))
 }
 
-pub(crate) fn route(server: &Arc<server::Store>) -> MethodRouter<Arc<Sdk>> {
-    post(apply).layer(Extension(Arc::clone(server)))
+pub(crate) fn route(server: &Arc<server::Store>, player: &Arc<Player>) -> MethodRouter<Arc<Sdk>> {
+    post(apply).layer(Extension((Arc::clone(server), Arc::clone(player))))
+}
+
+/// What a change by a user takes from a scene of the player: the whole
+/// light, or its brightness alone. The changes of Autopilot take nothing.
+fn claimed(body: &Apply, drawing: bool, client: Option<&str>) -> Option<Hold> {
+    if client == Some(crate::autopilot::AUTOPILOT) {
+        return None;
+    }
+    let set = &body.set;
+    let look = drawing
+        || set.color.is_some()
+        || set.color_temp.is_some()
+        || set.segment.is_some()
+        || set.scene.is_some()
+        || body.music.is_some();
+    if look || set.power.is_some() {
+        Some(Hold::Out)
+    } else {
+        set.brightness.map(|_| Hold::Level)
+    }
 }
 
 /// What a change does to the [`Look`] of each light that took it.
@@ -269,12 +307,20 @@ enum Effect {
     Paint(crate::change::Zones, bool),
 }
 
-fn applied_event(change: Value, taken: &[&DeviceId], effect: &Effect) -> Value {
+fn applied_event(
+    change: Value,
+    taken: &[&DeviceId],
+    effect: &Effect,
+    origin: Option<&str>,
+) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,
         _ => serde_json::Map::new(),
     };
     fields.retain(|_, value| !value.is_null());
+    if let Some(origin) = origin {
+        fields.insert("origin".to_owned(), json!(origin));
+    }
     fields.insert(
         "ids".to_owned(),
         json!(taken.iter().map(ToString::to_string).collect::<Vec<_>>()),

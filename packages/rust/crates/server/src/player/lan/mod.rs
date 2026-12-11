@@ -9,7 +9,7 @@ use govee_toolkit::{DeviceId, DeviceStatus, Govee, Verb};
 use tokio::time::Instant;
 
 use super::deliver::{fault, lock, send};
-use super::engine::Fault;
+use super::engine::{FULL, Fault, Hold, Holds, scaled};
 use super::lights::{Entry, LightPlan, Lights, Pacer, resample};
 use super::outro::{self, Outro};
 use super::start::Before;
@@ -18,6 +18,7 @@ use crate::fade;
 use crate::fade::plan::level;
 use crate::stage::Output;
 
+mod hold;
 mod open;
 
 use open::{Opening, open_one};
@@ -54,6 +55,8 @@ struct Shared {
     intros: Mutex<Vec<Intro>>,
     /// One per plan: the look before the scene, for the end.
     looks: Mutex<Vec<Option<Before>>>,
+    /// The lights that left the scene: an opening in flight drops them.
+    out: Mutex<std::collections::BTreeSet<DeviceId>>,
 }
 
 #[derive(Debug)]
@@ -73,6 +76,9 @@ pub(crate) struct Lan {
     since: Vec<Option<Instant>>,
     /// One per plan: the colors that the light received last.
     last: Vec<Vec<[u8; 3]>>,
+    held: Holds,
+    /// The room level, in percent of the brightness of each plan.
+    level: u8,
 }
 
 impl Lan {
@@ -102,7 +108,17 @@ impl Lan {
             plans,
             last_beat,
             entry,
+            held: Holds::new(),
+            level: FULL,
         }
+    }
+
+    fn held(&self, plan: &LightPlan) -> Option<Hold> {
+        self.held.get(&plan.device).copied()
+    }
+
+    fn brightness(&self, plan: &LightPlan) -> i64 {
+        i64::from(scaled(plan.brightness, self.level))
     }
 
     /// Takes the stream and the saved state of each light that goes back to
@@ -205,7 +221,11 @@ impl Lights for Lan {
             self.sdk.fades().stop(&plan.device);
         }
         let count = self.plans.len();
-        self.dim = vec![!self.entry.blackout; count];
+        self.dim = self
+            .plans
+            .iter()
+            .map(|plan| !self.entry.blackout && self.held(plan).is_none())
+            .collect();
         self.since = vec![None; count];
         self.last = vec![Vec::new(); count];
         let (sdk, shared, plans, entry) = (
@@ -226,21 +246,26 @@ impl Lights for Lan {
             };
             *lock(&shared.govee) = Some(Arc::clone(&govee));
             let fades = !entry.blackout && !entry.transition.is_zero();
-            let each = plans.into_iter().enumerate().map(|(index, plan)| {
-                let opening = Opening {
-                    blackout: entry.blackout,
-                    fades,
-                    look: sdk.shown().get(&plan.device),
-                    library: entry.scenes.get(plan.device.as_str()).cloned(),
-                };
-                open_one(
-                    Arc::clone(&shared),
-                    Arc::clone(&govee),
-                    index,
-                    plan,
-                    opening,
-                )
-            });
+            let out = lock(&shared.out).clone();
+            let plans = plans.into_iter().enumerate();
+            let each =
+                plans
+                    .filter(|(_, plan)| !out.contains(&plan.device))
+                    .map(|(index, plan)| {
+                        let opening = Opening {
+                            blackout: entry.blackout,
+                            fades,
+                            look: sdk.shown().get(&plan.device),
+                            library: entry.scenes.get(plan.device.as_str()).cloned(),
+                        };
+                        open_one(
+                            Arc::clone(&shared),
+                            Arc::clone(&govee),
+                            index,
+                            plan,
+                            opening,
+                        )
+                    });
             join_all(each).await;
         });
     }
@@ -285,7 +310,7 @@ impl Lights for Lan {
                 // The brightness goes one frame after the first frame: the
                 // channel shows the frame by then.
                 if painted && take(&mut self.dim, index) {
-                    let to = i64::from(plan.brightness);
+                    let to = self.brightness(plan);
                     match mix.and_then(|mix| mix.from.map(|from| (from, mix.left))) {
                         Some((from, left)) => {
                             fade::ramp_level(&self.sdk, &plan.device, (from, to), left);
@@ -293,6 +318,9 @@ impl Lights for Lan {
                         None => spawn_send(&self.shared, &plan.device, vec![Verb::Brightness(to)]),
                     }
                 }
+                continue;
+            }
+            if self.held(plan) == Some(Hold::Out) {
                 continue;
             }
             let due = self
@@ -308,11 +336,12 @@ impl Lights for Lan {
             };
             if let Some(color) = colors.first() {
                 let mut verbs = vec![Verb::Color(*color)];
-                let to = i64::from(plan.brightness);
+                let to = self.brightness(plan);
+                let free = self.held(plan).is_none();
                 match mix.and_then(|mix| mix.from.map(|from| (from, mix.f))) {
-                    Some((from, f)) => verbs.push(Verb::Brightness(level(from, to, f))),
+                    Some((from, f)) if free => verbs.push(Verb::Brightness(level(from, to, f))),
                     None if take(&mut self.dim, index) => verbs.push(Verb::Brightness(to)),
-                    None => {}
+                    _ => {}
                 }
                 spawn_send(&self.shared, &plan.device, verbs);
             }
@@ -327,6 +356,7 @@ impl Lights for Lan {
         let mut streams: Vec<Option<Arc<SegmentStream>>> =
             lock(&shared.streams).iter_mut().map(Option::take).collect();
         let mut saved = std::mem::take(&mut *lock(&shared.saved));
+        hold::keep_held(&mut saved, &self.held);
         let govee = lock(&shared.govee).clone();
         let blackout = self.entry.blackout;
         if let Some(govee) = &govee {
@@ -356,5 +386,9 @@ impl Lights for Lan {
 
     fn faults(&mut self) -> Vec<Fault> {
         std::mem::take(&mut *lock(&self.shared.faults))
+    }
+
+    fn hold(&mut self, holds: &Holds, level: u8) -> Vec<tokio::task::JoinHandle<()>> {
+        self.apply_holds(holds, level)
     }
 }

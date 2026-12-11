@@ -21,6 +21,8 @@ const BODY_MAX: usize = 32 * 1024 * 1024;
 pub(crate) struct Api {
     pub(crate) app: Router,
     pub(crate) client: &'static str,
+    /// The `X-Studio-Origin` of each request: what the requests come from.
+    pub(crate) origin: Option<String>,
 }
 
 /// The status and the `error` of a refused request.
@@ -35,10 +37,14 @@ impl Api {
         path: &str,
         body: Option<Value>,
     ) -> Result<Value, Refused> {
-        let request = Request::builder()
+        let mut request = Request::builder()
             .method(method)
             .uri(format!("/api{path}"))
-            .header(CLIENT, self.client)
+            .header(CLIENT, self.client);
+        if let Some(origin) = &self.origin {
+            request = request.header(crate::events::ORIGIN, origin);
+        }
+        let request = request
             .header(header::CONTENT_TYPE, "application/json")
             .body(body.map_or_else(Body::empty, |body| Body::from(body.to_string())))
             .map_err(|e| Refused(StatusCode::BAD_REQUEST, e.to_string()))?;
@@ -90,11 +96,21 @@ pub(crate) async fn play(api: &Api, load: Value) -> Result<(), Refused> {
 
 /// The music of a basic scene, as `playBasicScene` in Studio: a scene with
 /// no track stops a Stage scene, and the track of a scene starts or resumes.
-pub(crate) async fn basic(api: &Api, scene: &Value, player: &Value) -> Result<(), Refused> {
+/// With `keep_show`, a scene with no track leaves the show of the player:
+/// the show of a program of Autopilot goes on around the scene.
+pub(crate) async fn basic(
+    api: &Api,
+    scene: &Value,
+    player: &Value,
+    keep_show: bool,
+) -> Result<(), Refused> {
     api.put("/basic-scenes/active", json!({ "id": at(scene, "id") }))
         .await?;
     let under = !at(player, "under").is_null();
     let Some(track) = at(scene, "track").as_str() else {
+        if keep_show {
+            return Ok(());
+        }
         if under {
             api.post("/player/lift", json!({})).await?;
         } else if running(player) && !at(player, "scene").is_null() {

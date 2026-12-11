@@ -24,6 +24,7 @@ mod edit;
 #[cfg(test)]
 mod edit_tests;
 pub(crate) mod engine;
+mod hold;
 mod lan;
 mod layer;
 #[cfg(test)]
@@ -47,7 +48,7 @@ mod timed_tests;
 mod timeline;
 mod ws;
 
-pub(crate) use engine::Engine;
+pub(crate) use engine::{Engine, FULL, Hold, Holds, scaled};
 use engine::{Fault, Output, Session};
 pub(crate) use routes::{Sources, routes};
 pub(crate) use stage::{Hardware, Stage};
@@ -103,6 +104,11 @@ struct Inner {
     ticker: Option<JoinHandle<()>>,
     /// A track alone under a scene with no track.
     under: Option<layer::Under>,
+    /// While a program of Autopilot runs: the lights that users hold, and
+    /// the room level.
+    holds: Option<(engine::Holds, u8)>,
+    /// The claims that the holds of Autopilot do not carry yet.
+    claims: engine::Holds,
 }
 
 impl Inner {
@@ -161,6 +167,11 @@ impl Player {
         }
         inner.drop_under();
         inner.session = Some(session);
+        if let Some((holds, level)) = inner.holds.clone()
+            && let Some(session) = inner.session.as_mut()
+        {
+            session.hold(&holds, level);
+        }
         inner.loaded = Some(loaded);
         inner.status = Status::Stopped;
         inner.faults.clear();

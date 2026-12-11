@@ -15,7 +15,6 @@ use serde_json::{Value, json};
 use super::engine::{Autopilot, State};
 use super::model::Scene;
 use super::out::Out;
-use super::tick::HOLD_S;
 use super::{Clock, File, Random, Store};
 use crate::events::Events;
 use crate::rooms::{self, Rooms};
@@ -27,7 +26,7 @@ use crate::store::Checked;
 pub(super) struct Manual(Mutex<ZonedDateTime>);
 
 impl Manual {
-    fn add(&self, seconds: i64) {
+    pub(super) fn add(&self, seconds: i64) {
         let mut now = self.0.lock().unwrap();
         let next = now.timestamp().as_second() + seconds;
         *now = jiff::Timestamp::from_second(next)
@@ -55,8 +54,12 @@ impl Random for Fixed {
 #[derive(Debug, Default)]
 pub(super) struct Fake {
     sent: Mutex<Vec<String>>,
+    pub(super) changes: Mutex<Vec<(String, Value)>>,
     offline: Mutex<Vec<String>>,
-    playing: Mutex<bool>,
+    pub(super) playing: Mutex<bool>,
+    /// The `room` and `scene` of `GET /api/player`.
+    pub(super) loaded: Mutex<Option<(String, String)>>,
+    pub(super) holds: Mutex<Option<(crate::player::Holds, u8)>>,
 }
 
 impl Fake {
@@ -71,9 +74,9 @@ impl Fake {
 
 fn scene(id: &str, color: &str) -> Value {
     json!({ "id": id, "lights": [
-        { "device": "AA:01", "on": true, "color": color },
-        { "device": "AA:02", "on": true, "color": color },
-        { "device": "BB:09", "on": true, "color": color },
+        { "device": "AA:01", "on": true, "brightness": 80, "color": color },
+        { "device": "AA:02", "on": true, "brightness": 80, "color": color },
+        { "device": "BB:09", "on": true, "brightness": 80, "color": color },
     ] })
 }
 
@@ -93,8 +96,9 @@ impl Out for Fake {
     async fn lights(&self, lights: Vec<(String, Value)>, transition_ms: u16) -> Vec<String> {
         let offline = self.offline.lock().unwrap().clone();
         let mut missed = Vec::new();
-        for (device, _) in lights {
+        for (device, change) in lights {
             self.log(format!("light {device} {transition_ms}"));
+            self.changes.lock().unwrap().push((device.clone(), change));
             if offline.contains(&device) {
                 missed.push(device);
             }
@@ -114,7 +118,14 @@ impl Out for Fake {
         } else {
             "stopped"
         };
-        json!({ "state": state })
+        match self.loaded.lock().unwrap().clone() {
+            Some((room, scene)) => json!({ "state": state, "room": room, "scene": scene }),
+            None => json!({ "state": state }),
+        }
+    }
+
+    async fn holds(&self, holds: Option<&crate::player::Holds>, level: u8) {
+        *self.holds.lock().unwrap() = holds.map(|holds| (holds.clone(), level));
     }
 
     async fn stop(&self) {
@@ -136,7 +147,6 @@ pub(super) struct Bench {
     pub(super) clock: Arc<Manual>,
     pub(super) out: Fake,
     store: Arc<Store>,
-    events: Events,
 }
 
 /// Thursday 2026-12-10, 12:00 in Paris. The room holds `AA:01` and
@@ -162,12 +172,11 @@ pub(super) fn bench(program: &Value) -> Bench {
         .to_zoned_datetime(tz)
         .unwrap();
     let clock = Arc::new(Manual(Mutex::new(now)));
-    let events = Events::new();
     let autopilot = Autopilot::new(
         Arc::clone(&store),
         server,
         rooms,
-        events.clone(),
+        Events::new(),
         Arc::clone(&clock) as Arc<dyn Clock>,
         Arc::new(Fixed),
         Awake::default(),
@@ -177,7 +186,6 @@ pub(super) fn bench(program: &Value) -> Bench {
         clock,
         out: Fake::default(),
         store,
-        events,
     }
 }
 
@@ -227,51 +235,6 @@ async fn a_light_that_did_not_answer_gets_the_change_again() {
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take(), ["light AA:02 800"]);
     assert_eq!(b.autopilot.status().waiting, Vec::<String>::new());
-}
-
-#[tokio::test]
-async fn a_change_by_a_user_stops_the_program_and_says_so() {
-    let b = bench(&evening());
-    let mut events = b.events.subscribe();
-    b.autopilot.start("program-1").await.unwrap();
-    b.autopilot.tick(&b.out).await;
-    b.autopilot.touched(Some("tab-1"));
-    b.autopilot.tick(&b.out).await;
-    assert!(b.store.get().active.is_none());
-    assert_eq!(b.autopilot.status().state, State::Idle);
-    let mut stopped = None;
-    while let Ok(text) = events.try_recv() {
-        let event: Value = serde_json::from_str(&text).unwrap();
-        if event["stopped"].is_string() {
-            stopped = Some(event);
-        }
-    }
-    let stopped = stopped.unwrap();
-    assert_eq!(
-        (stopped["stopped"].as_str(), stopped["by"].as_str()),
-        (Some("manual"), Some("tab-1"))
-    );
-}
-
-#[tokio::test]
-async fn a_remote_action_holds_the_program_which_comes_back_to_its_base() {
-    let b = bench(&evening());
-    b.autopilot.start("program-1").await.unwrap();
-    b.autopilot.tick(&b.out).await;
-    b.out.take();
-    b.autopilot.touched(Some(crate::remote::REMOTE));
-    b.autopilot.tick(&b.out).await;
-    assert_eq!(b.autopilot.status().state, State::Suspended);
-    b.clock.add(HOLD_S - 1);
-    b.autopilot.tick(&b.out).await;
-    assert_eq!(b.out.take(), Vec::<String>::new());
-    b.clock.add(1);
-    b.autopilot.tick(&b.out).await;
-    assert_eq!(
-        b.out.take(),
-        ["music base", "light AA:01 800", "light AA:02 800"]
-    );
-    assert_eq!(b.autopilot.status().state, State::Running);
 }
 
 #[tokio::test]
@@ -357,7 +320,7 @@ async fn with_the_switch_off_only_a_start_by_hand_runs() {
 }
 
 #[tokio::test]
-async fn a_change_of_a_light_of_the_room_stops_the_program_and_another_light_does_not() {
+async fn a_change_of_a_light_of_the_room_takes_it_and_another_light_does_not() {
     let b = bench(&evening());
     b.autopilot.start("program-1").await.unwrap();
     b.autopilot.tick(&b.out).await;
@@ -368,8 +331,11 @@ async fn a_change_of_a_light_of_the_room_stops_the_program_and_another_light_doe
     b.autopilot.heard(&applied("tab-1", "BB:09"));
     b.autopilot.heard(&applied("autopilot", "AA:01"));
     b.autopilot.tick(&b.out).await;
-    assert!(b.store.get().active.is_some());
+    assert_eq!(b.autopilot.status().takeovers.len(), 0);
     b.autopilot.heard(&applied("tab-1", "aa:02"));
     b.autopilot.tick(&b.out).await;
-    assert!(b.store.get().active.is_none());
+    assert!(b.store.get().active.is_some(), "the program goes on");
+    let takeovers = b.autopilot.status().takeovers;
+    assert_eq!(takeovers.len(), 1);
+    assert_eq!(takeovers[0].client.as_deref(), Some("tab-1"));
 }

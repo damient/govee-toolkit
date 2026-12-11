@@ -10,6 +10,7 @@ use tokio::task::JoinSet;
 
 use super::model::Scene;
 use crate::inproc::{Api, at, basic, changes, running};
+use crate::player::Holds;
 
 /// The `client` of the events that the engine causes.
 pub(crate) const AUTOPILOT: &str = "autopilot";
@@ -37,6 +38,10 @@ pub(crate) trait Out: Send + Sync {
     /// The length of each Stage scene in seconds, or `None` when the
     /// library does not answer.
     fn lengths(&self) -> impl Future<Output = Option<HashMap<Scene, u32>>> + Send;
+    /// The lights that users hold, for the player, and the room level.
+    /// `None` when the program stops. Returns when the streams of the
+    /// lights that left the show are closed.
+    fn holds(&self, holds: Option<&Holds>, level: u8) -> impl Future<Output = ()> + Send;
 }
 
 /// The changes of a basic scene for the lights of `room` alone.
@@ -65,6 +70,11 @@ fn list(value: &Value, key: &str) -> Vec<Value> {
 }
 
 impl Out for Api {
+    async fn holds(&self, holds: Option<&Holds>, level: u8) {
+        let body = json!({ "lights": holds, "level": level });
+        self.put("/player/holds", body).await.ok();
+    }
+
     async fn scene(&self, id: &str) -> Option<Value> {
         let answer = self.get("/basic-scenes").await.ok()?;
         list(&answer, "scenes")
@@ -77,7 +87,7 @@ impl Out for Api {
             return;
         };
         // A failure leaves the track as it is: the lights still change.
-        basic(self, scene, &player).await.ok();
+        basic(self, scene, &player, false).await.ok();
     }
 
     async fn lights(&self, lights: Vec<(String, Value)>, transition_ms: u16) -> Vec<String> {

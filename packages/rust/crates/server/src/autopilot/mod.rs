@@ -15,15 +15,19 @@ use crate::{rooms, server, storage};
 
 mod drive;
 mod engine;
+mod hands;
 mod model;
 mod out;
 mod plan;
 mod routes;
 mod schedule;
+mod take;
 mod tick;
 
 #[cfg(test)]
 mod force_tests;
+#[cfg(test)]
+mod hands_tests;
 #[cfg(test)]
 mod model_tests;
 #[cfg(test)]
@@ -37,6 +41,7 @@ mod tests;
 
 pub(crate) use engine::Autopilot;
 pub(crate) use model::Autopilot as File;
+pub(crate) use out::AUTOPILOT;
 pub(crate) use routes::{routes, watch};
 
 pub(crate) type Store = JsonStore<File>;

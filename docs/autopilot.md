@@ -70,22 +70,68 @@ A schedule has `days` (`mon` to `sun`), a `start` and an optional `end`, as
 Only one program runs at a time. The last program that starts, by hand or
 by a schedule, stops the one before it.
 
-## Arbitration
+## Users and the program
 
-The engine reads the `applied` events and the requests of the player. It
-adds no work to the send path of `lan`.
+A change by a user takes only what it changes. The program goes on with
+the rest of the room. Studio, the CLI, another client and remote access
+(see [`remote.md`](remote.md)) follow the same rules.
 
-- A change of a light of the room, or a request of the player, from Studio,
-  the CLI or another client stops the program. The `autopilot` event then
-  carries `"stopped": "manual"`, and Studio shows a toast.
-- A remote action (client `remote`, see [`remote.md`](remote.md)) suspends
-  the program. When the player is idle and 300 s have passed since the
-  last remote change, the base scene comes back until the current slot
-  ends. The timeline then continues.
-- A change of a light outside the room changes nothing.
+Each light of the room has 3 parts: `power`, `brightness` and `look` (the
+color, the white, a scene of the device, a drawing or a music effect). Each
+part belongs to the program, or to the last change by a user that set it.
+
+- The engine reads the `applied` events of the lights of the room. Each
+  event becomes a takeover: the parts that it changed, on its lights. A
+  change of a light outside the room changes nothing.
+- The last change wins, part by part. A later change takes the parts from
+  an earlier one.
+- The program sends each light only the parts that it holds. A light that a
+  user switched off gets nothing.
+- A release (`POST /api/autopilot/release`) gives the parts of a takeover
+  back to the program, not to an earlier takeover. The engine sends those
+  lights the scene that shows.
+- Changes with the same source and the same `origin` make one takeover:
+  the lights of a basic scene, or the steps of a slider.
+- When a program starts or stops, the takeovers go away.
+
+### The player
+
+There is one player, so one Stage scene plays at a time.
+
+- A load of the player by a user takes the player and the lights of its
+  scene in the room. The takeover ends when the show ends: the program then
+  gets the player back.
+- A pause, a stop or a seek of the show of the program takes the player
+  until a release. The program then shows its base scene in place of its
+  Stage scene.
+- While the program holds the player, a user can take some lights of its
+  Stage scene. `POST /api/apply` takes them out of the show before it
+  sends, and waits until their streams are closed: a stream that closes
+  after the change puts back the color before the show. A change of
+  `brightness` alone keeps the light in the show, which sends it no
+  brightness.
+- The engine sends the lights that users hold to the player
+  (`PUT /api/player/holds`). A light that a release gives back opens again
+  into the show at once. The stop of the show does not put back a light
+  that a user holds.
+- A basic scene with no track leaves the Stage scene of a program. Studio
+  and remote access then send the basic scene to its lights alone.
+
+### Room level
+
+`PUT /api/autopilot/level` sets the room level, 1 to 100 percent. The
+engine scales each brightness of the program by it, and the player scales
+each brightness of the show. A brightness never goes under 1. The lights
+that users hold keep their own brightness. The level goes back to 100 when
+a program starts or stops.
+
+### Stops
+
 - When a program stops, the lights keep what they show. The player stops
   when the engine started it (a Stage scene, or the track of a basic
-  scene), unless a user change stopped the program.
+  scene). A show that a user started goes on.
+- The takeovers are in memory: after a restart of the server, the program
+  shows the room again.
 
 `POST /api/autopilot/play` shows one scene now on the room of the program,
 and the program continues after it. The scene can be one that the program

@@ -137,13 +137,17 @@ pub(crate) enum Kind {
     Stop,
     /// Pauses the show of the player. Fails with `idle` when no show plays.
     Pause,
-    /// Every light that answers.
+    /// Every light that answers, or the lights of `room`.
     Power {
         on: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        room: Option<String>,
     },
-    /// Every light that answers. Percent.
+    /// Every light that answers, or the lights of `room`. Percent.
     Brightness {
         level: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        room: Option<String>,
     },
 }
 
@@ -165,9 +169,15 @@ impl Action {
             Kind::Track { track, .. } if !is_id(track) => {
                 Err(format!("`{track}` is not a track id"))
             }
-            Kind::Brightness { level } if !(1..=100).contains(level) => {
+            Kind::Brightness { level, .. } if !(1..=100).contains(level) => {
                 Err("`level` takes 1 to 100".to_owned())
             }
+            Kind::Power {
+                room: Some(room), ..
+            }
+            | Kind::Brightness {
+                room: Some(room), ..
+            } if !is_id(room) => Err(format!("`{room}` is not a room id")),
             _ => Ok(()),
         }
     }

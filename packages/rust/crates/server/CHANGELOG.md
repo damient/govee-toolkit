@@ -18,9 +18,11 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   of a change a device that would hold the others behind a scan.
 - Autopilot: the server runs a program on the lights of a room, by hand
   or on a schedule, also when no window of Studio is open. A program has a
-  base scene, random scenes and timed scenes. A change of a light of the
-  room by a user stops it, and a remote action holds it. A light that does
-  not answer gets the change again. A stop also stops the player when the
+  base scene, random scenes and timed scenes. A change by a user, from
+  Studio, the CLI or remote access, takes only the parts that it changes
+  (power, brightness, look) of its lights, and the program drives the
+  rest. A load of the player by a user takes the player until its show
+  ends. A light that does not answer gets the change again. A stop also stops the player when the
   program started it, for a Stage scene or the track of a basic scene.
   `docs/autopilot.md` gives the model.
 - `/api/autopilot`: the switch, the programs, start, stop and a scene to
@@ -30,6 +32,20 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   schedules: a start by hand runs with the switch on or off.
 - `GET /api/events` sends `autopilot` at each change of its status, and
   `changed` with `autopilot`.
+- `status.takeovers` of `GET /api/autopilot`: what users hold, with its
+  lights, its parts and its origin. `POST /api/autopilot/release` gives one
+  takeover, or all, back to the program.
+- `PUT /api/autopilot/level`: the room level, the percent of each
+  brightness that the program sends, in its basic scenes and its Stage
+  scenes.
+- `PUT /api/player/holds`: the lights that leave the show of the player,
+  or that keep their own brightness in it. While a program runs,
+  `POST /api/apply` takes a light of the show out of it before it sends.
+- `X-Studio-Origin` on `POST /api/apply` names what a change comes from,
+  and the `applied` event carries it as `origin`.
+- Remote access: `power` and `brightness` take an optional `room`. A basic
+  scene leaves the Stage scene of an Autopilot program on its other
+  lights.
 - A backup carries the programs, and `POST /api/reset` takes `autopilot`.
 - `transition` of `POST /api/apply` takes a number of milliseconds, 0 to
   3000.

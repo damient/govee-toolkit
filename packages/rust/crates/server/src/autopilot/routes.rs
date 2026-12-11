@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use axum::extract::{Request, State};
-use axum::http::{Method, StatusCode};
+use axum::http::Method;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
@@ -100,6 +100,34 @@ async fn play(State(autopilot): State<Arc<Autopilot>>, Json(body): Json<Play>) -
     }
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Release {
+    /// Without it, everything that users hold.
+    #[serde(default)]
+    id: Option<String>,
+}
+
+async fn release(State(autopilot): State<Arc<Autopilot>>, Json(body): Json<Release>) -> Response {
+    match autopilot.give_back(body.id.as_deref()) {
+        Ok(()) => answer(&autopilot),
+        Err(refusal) => refused(refusal),
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LevelBody {
+    level: u8,
+}
+
+async fn level(State(autopilot): State<Arc<Autopilot>>, Json(body): Json<LevelBody>) -> Response {
+    match autopilot.set_level(body.level) {
+        Ok(()) => answer(&autopilot),
+        Err(refusal) => refused(refusal),
+    }
+}
+
 pub(crate) fn routes(autopilot: Arc<Autopilot>) -> Router {
     let store: Arc<Store> = Arc::clone(&autopilot.store);
     Router::new()
@@ -107,6 +135,8 @@ pub(crate) fn routes(autopilot: Arc<Autopilot>) -> Router {
         .route("/autopilot/start", post(start))
         .route("/autopilot/stop", post(stop))
         .route("/autopilot/play", post(play))
+        .route("/autopilot/release", post(release))
+        .route("/autopilot/level", put(level))
         .with_state(autopilot)
         .merge(
             Router::new()
@@ -119,9 +149,9 @@ pub(crate) fn routes(autopilot: Arc<Autopilot>) -> Router {
         )
 }
 
-/// A request of the player that a user sends stops the program, as a
-/// change of a light of the room does. The engine reads that change from
-/// the `applied` event, so the send path of `lan` takes no extra work.
+/// A request of the player that a user sends takes the player from the
+/// program. The engine reads a change of a light from the `applied` event,
+/// so the send path of `lan` takes no extra work.
 pub(crate) async fn watch(
     State(autopilot): State<Arc<Autopilot>>,
     request: Request,
@@ -131,13 +161,13 @@ pub(crate) async fn watch(
     let path = request.uri().path();
     let player = (method == Method::POST || method == Method::PUT)
         && PLAYER.iter().any(|route| path.ends_with(route));
+    let path = path.to_owned();
     let client = player.then(|| events::client(request.headers()).map(str::to_owned));
     let response = next.run(request).await;
     if let Some(client) = client
-        && response.status() != StatusCode::NOT_FOUND
         && response.status().is_success()
     {
-        autopilot.touched(client.as_deref());
+        autopilot.touched_player(client.as_deref(), &path);
     }
     response
 }

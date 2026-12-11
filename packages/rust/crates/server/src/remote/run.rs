@@ -54,6 +54,10 @@ pub(crate) async fn run(
     let Some(action) = action else {
         return Refusal::Unknown.data();
     };
+    let api = &Api {
+        origin: Some(format!("remote:{}", action.id)),
+        ..api.clone()
+    };
     match start(api, guard, &action, all, out).await {
         Ok(end) | Err(end) => end,
     }
@@ -107,7 +111,10 @@ async fn start(
     match &action.run {
         Kind::BasicScene { .. } => {
             let scene = scene.unwrap_or_default();
-            basic(api, &scene, &player).await.map_err(|e| failed(&e))?;
+            let keep_show = program_show(api).await;
+            basic(api, &scene, &player, keep_show)
+                .await
+                .map_err(|e| failed(&e))?;
             Ok(lights(api, changes(&scene), out).await)
         }
         Kind::StageScene { track, scene } => {
@@ -136,9 +143,26 @@ async fn start(
             Ok(_) => Ok(done),
             Err(e) => Err(failed(&e)),
         },
-        Kind::Power { on } => every(api, &json!({ "power": on }), out).await,
-        Kind::Brightness { level } => every(api, &json!({ "brightness": level }), out).await,
+        Kind::Power { on, room } => every(api, room.as_deref(), &json!({ "power": on }), out).await,
+        Kind::Brightness { level, room } => {
+            every(api, room.as_deref(), &json!({ "brightness": level }), out).await
+        }
     }
+}
+
+/// A program of Autopilot plays its show: a basic scene goes on its lights
+/// and leaves the show on the others.
+async fn program_show(api: &Api) -> bool {
+    let Ok(autopilot) = api.get("/autopilot").await else {
+        return false;
+    };
+    let status = at(&autopilot, "status");
+    at(status, "state") == "running"
+        && at(status, "player") == true
+        && matches!(
+            at(status, "scene").get("kind").and_then(Value::as_str),
+            Some("stage")
+        )
 }
 
 /// A failed clear leaves the mark of a basic scene on the card, and the run
@@ -149,17 +173,45 @@ async fn clear(api: &Api) {
         .ok();
 }
 
-async fn every(api: &Api, change: &Value, out: &Progress) -> Result<Value, Value> {
-    let list = api.get("/devices").await.map_err(|e| failed(&e))?;
-    let ids = at(&list, "devices")
-        .as_array()
-        .map(Vec::as_slice)
-        .unwrap_or_default();
-    let targets = ids
-        .iter()
-        .filter_map(|device| Some((at(device, "id").as_str()?.to_owned(), change.clone())))
-        .collect();
+/// Each light, or each light of `room`. A room that is gone fails with
+/// `missing`.
+async fn every(
+    api: &Api,
+    room: Option<&str>,
+    change: &Value,
+    out: &Progress,
+) -> Result<Value, Value> {
+    let ids: Vec<String> = match room {
+        None => {
+            let list = api.get("/devices").await.map_err(|e| failed(&e))?;
+            ids_of(at(&list, "devices"), "id")
+        }
+        Some(room) => {
+            let list = api.get("/rooms").await.map_err(|e| failed(&e))?;
+            let found = at(&list, "rooms")
+                .as_array()
+                .and_then(|rooms| rooms.iter().find(|item| at(item, "id") == room))
+                .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))?;
+            at(found, "devices")
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|id| id.as_str().map(str::to_owned))
+                .collect()
+        }
+    };
+    let targets = ids.into_iter().map(|id| (id, change.clone())).collect();
     Ok(lights(api, targets, out).await)
+}
+
+fn ids_of(list: &Value, key: &str) -> Vec<String> {
+    list.as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|item| at(item, key).as_str().map(str::to_owned))
+        .collect()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
