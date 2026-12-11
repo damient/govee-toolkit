@@ -8,6 +8,11 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `DELETE /api/rooms/{id}` deletes a room with what names it: its layout,
+  its Stage scenes, the basic scenes saved from it, its Autopilot programs
+  and the pads of those scenes. It stops the program of the room that
+  runs and unloads its scene from the player. `GET /api/rooms/{id}/links`
+  gives the numbers first.
 - `GET /api/devices` gives `reachable` for each device: `true` when the
   server heard from it and would send to it now. A client can leave out
   of a change a device that would hold the others behind a scan.

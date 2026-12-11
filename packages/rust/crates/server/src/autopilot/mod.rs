@@ -10,8 +10,8 @@ use jiff::ZonedDateTime;
 
 use crate::events::Events;
 use crate::storage::Storage;
-use crate::store::JsonStore;
-use crate::{rooms, server};
+use crate::store::{JsonStore, Refusal};
+use crate::{rooms, server, storage};
 
 mod drive;
 mod engine;
@@ -60,6 +60,34 @@ pub(crate) fn engine(
         Arc::new(System),
         options.awake.clone(),
     )))
+}
+
+impl Autopilot {
+    /// The number of programs of `room`.
+    pub(crate) fn programs_of(&self, room: &str) -> usize {
+        let file = self.store.get();
+        file.programs.iter().filter(|p| p.room == room).count()
+    }
+
+    /// Stops the program that runs when it shows `room`, then deletes the
+    /// programs of `room`.
+    pub(crate) async fn forget_room(&self, room: &str) -> Result<(), Refusal> {
+        let file = self.store.get();
+        let active = file.active.as_ref().and_then(|a| file.program(&a.program));
+        if active.is_some_and(|program| program.room == room) {
+            self.stop().await?;
+        }
+        let store = Arc::clone(&self.store);
+        let room = room.to_owned();
+        storage::blocking(move || {
+            store.edit(|programs| {
+                programs.retain(|program| program.room != room);
+                Ok(())
+            })
+        })
+        .await?;
+        Ok(())
+    }
 }
 
 /// The time and the time zone. The tests give a clock that they move.

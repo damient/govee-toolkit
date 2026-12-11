@@ -24,6 +24,7 @@ mod fade;
 mod fault;
 mod inproc;
 mod library;
+mod looks;
 mod music;
 #[cfg(feature = "ble")]
 mod nearby;
@@ -57,7 +58,7 @@ mod work;
 
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post, put};
+use axum::routing::{get, post};
 use axum::{Extension, Json, Router, middleware};
 use tower_http::services::ServeDir;
 
@@ -134,7 +135,7 @@ fn stage(
     events: &events::Events,
     server: &Arc<server::Store>,
     engine: Arc<dyn player::Engine>,
-) -> Router {
+) -> (Router, Arc<library::Library>, Arc<player::Player>) {
     let library = Arc::new(library::Library::new(
         Arc::clone(folder),
         Arc::clone(rooms),
@@ -148,56 +149,16 @@ fn stage(
         }
     }));
     let sources = player::Sources {
-        player,
+        player: Arc::clone(&player),
         library: Arc::clone(&library),
         rooms: Arc::clone(rooms),
         stages: Arc::clone(stages),
         server: Arc::clone(server),
     };
-    stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
-        .merge(library::routes(library))
-        .merge(player::routes(sources))
-}
-
-fn looks(
-    presets: Arc<presets::Store>,
-    basic: Arc<basic_scenes::Store>,
-    pads: Arc<pads::Store>,
-) -> Router {
-    use basic_scenes::BasicScenes;
-    use pads::Pads;
-    use presets::Presets;
-    use store::{add, get as list, remove, replace};
-    Router::new()
-        .route("/presets", get(list::<Presets>).post(add::<Presets>))
-        .route(
-            "/presets/{id}",
-            put(replace::<Presets>).delete(remove::<Presets>),
-        )
-        .with_state(presets)
-        .merge(
-            Router::new()
-                .route(
-                    "/basic-scenes",
-                    get(list::<BasicScenes>).post(add::<BasicScenes>),
-                )
-                .route("/basic-scenes/active", put(basic_scenes::activate))
-                .route(
-                    "/basic-scenes/{id}",
-                    put(replace::<BasicScenes>).delete(remove::<BasicScenes>),
-                )
-                .with_state(basic),
-        )
-        .merge(
-            Router::new()
-                .route("/pads", get(list::<Pads>))
-                .route("/pads/grids", post(add::<Pads>))
-                .route(
-                    "/pads/grids/{id}",
-                    put(replace::<Pads>).delete(remove::<Pads>),
-                )
-                .with_state(pads),
-        )
+    let routes = stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
+        .merge(library::routes(Arc::clone(&library)))
+        .merge(player::routes(sources));
+    (routes, library, player)
 }
 
 fn hardware(sdk: &Arc<devices::Sdk>) -> Arc<dyn player::Engine> {
@@ -270,6 +231,16 @@ fn routes(
         remote: Arc::clone(&remote),
         autopilot: autopilot.store(),
     });
+    let (stage, library, player) = stage(&folder, &sdk, &rooms, &stages, &events, &server, engine);
+    let links = Arc::new(rooms::Links {
+        rooms: Arc::clone(&rooms),
+        stages: Arc::clone(&stages),
+        library,
+        player,
+        autopilot: Arc::clone(&autopilot),
+        basic: Arc::clone(&basic),
+        pads: Arc::clone(&pads),
+    });
     let api = Router::new()
         .route("/devices", get(devices::list).put(entries::put))
         .route("/devices/{id}/identify", post(devices::identify))
@@ -287,18 +258,12 @@ fn routes(
                 .route("/share", get(share::get).post(share::set))
                 .with_state(Arc::clone(&share)),
         )
-        .merge(
-            Router::new()
-                .route("/rooms", get(rooms::get).put(rooms::put))
-                .layer(Extension(Arc::clone(&stages)))
-                .with_state(Arc::clone(&rooms)),
-        )
-        .merge(
-            stage(&folder, &sdk, &rooms, &stages, &events, &server, engine).layer(
-                middleware::from_fn_with_state(Arc::clone(&autopilot), autopilot::watch),
-            ),
-        )
-        .merge(looks(presets, basic, pads))
+        .merge(rooms::routes(links))
+        .merge(stage.layer(middleware::from_fn_with_state(
+            Arc::clone(&autopilot),
+            autopilot::watch,
+        )))
+        .merge(looks::looks(presets, basic, pads))
         .route(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),

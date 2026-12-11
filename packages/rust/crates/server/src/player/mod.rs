@@ -210,6 +210,25 @@ impl Player {
         Ok(self.publish(&inner, client))
     }
 
+    /// Stops and unloads the scene of `room`. Answers `false`, and changes
+    /// nothing, when the player holds no scene of `room`.
+    pub(crate) fn eject(&self, room: &str) -> bool {
+        let mut inner = self.inner();
+        if inner.loaded.as_ref().and_then(|l| l.room.as_deref()) != Some(room) {
+            return false;
+        }
+        inner.halt();
+        if let Some(mut session) = inner.session.take() {
+            session.stop();
+        }
+        inner.drop_under();
+        inner.loaded = None;
+        inner.status = Status::Empty;
+        inner.faults.clear();
+        self.publish(&inner, None);
+        true
+    }
+
     pub(crate) fn seek(&self, t: f64, client: Option<&str>) -> Result<Value, Refused> {
         let mut inner = self.inner();
         let playing = inner.status == Status::Playing;

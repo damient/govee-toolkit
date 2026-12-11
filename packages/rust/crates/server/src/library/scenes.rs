@@ -160,6 +160,42 @@ pub(crate) async fn remove(
     Ok(deleted(&gone))
 }
 
+impl Library {
+    /// The Stage scenes whose `room` is `room`, under each track and under
+    /// `scenes/`. A server with no files has none. A scene or a track that
+    /// does not load names no room.
+    pub(crate) fn room_scenes(&self, room: &str) -> Result<Vec<(Place, String)>, Failure> {
+        let free = match self.root() {
+            Ok(dir) => dir,
+            Err(Failure::NotFound(_)) => return Ok(Vec::new()),
+            Err(error) => return Err(error),
+        };
+        let mut places = vec![(Place::Free, free)];
+        for track in ids(&self.tracks()?, None)? {
+            if let Ok((dir, _)) = self.track(&track) {
+                places.push((Place::Track(track), dir));
+            }
+        }
+        let mut found = Vec::new();
+        for (place, dir) in places {
+            for id in ids(&dir.join("scenes"), Some("json"))? {
+                let named = Library::scene_path(&dir, &id)
+                    .and_then(|path| read::<Scene>(&path))
+                    .is_ok_and(|scene| scene.room == room);
+                if named {
+                    found.push((place.clone(), id));
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    /// Moves the scene `id` to the trash.
+    pub(crate) fn discard_scene(&self, place: &Place, id: &str) -> Result<(), Failure> {
+        self.discard(&Library::scene_path(&self.scene_dir(place)?, id)?)
+    }
+}
+
 /// A file that does not exist gives [`Failure::NotFound`].
 pub(crate) fn read<T: DeserializeOwned>(path: &FsPath) -> Result<T, Failure> {
     let text = fs::read(path).map_err(|e| not_found(e, NO_SCENE))?;

@@ -230,6 +230,17 @@ fn look(light: &LightState, name: &str) -> Result<(), String> {
 
 pub(crate) type Store = JsonStore<BasicScenes>;
 
+impl BasicScenes {
+    /// The ids of the scenes that Home saved from the room `room`.
+    pub(crate) fn of_room(&self, room: &str) -> Vec<String> {
+        self.scenes
+            .iter()
+            .filter(|scene| scene.room.as_deref() == Some(room))
+            .map(|scene| scene.id.clone())
+            .collect()
+    }
+}
+
 impl Store {
     fn activate(&self, id: Option<String>) -> Result<Option<Arc<BasicScenes>>, Refusal> {
         self.try_update(|scenes| {

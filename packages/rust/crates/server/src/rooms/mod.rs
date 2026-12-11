@@ -8,13 +8,18 @@ use std::sync::Arc;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::{Extension, Json};
+use axum::routing::get as read;
+use axum::{Extension, Json, Router};
 use govee_toolkit::DeviceId;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::store::{Checked, JsonStore, NAME_MAX, last_id, version};
 use crate::{events, refuse, stages, storage};
+
+mod delete;
+
+pub(crate) use delete::Links;
 
 pub(crate) const VERSION: &str = "0.1.0";
 
@@ -162,6 +167,19 @@ pub(crate) async fn put(
         Ok(true) => events::changed(answer(&rooms), vec!["rooms", "stages"]),
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
+}
+
+pub(crate) fn routes(links: Arc<Links>) -> Router {
+    Router::new()
+        .route("/rooms", read(get).put(put))
+        .layer(Extension(Arc::clone(&links.stages)))
+        .with_state(Arc::clone(&links.rooms))
+        .merge(
+            Router::new()
+                .route("/rooms/{room}", axum::routing::delete(delete::delete))
+                .route("/rooms/{room}/links", read(delete::links))
+                .with_state(links),
+        )
 }
 
 #[cfg(test)]
