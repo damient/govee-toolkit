@@ -1,7 +1,9 @@
 .autopilot { display: flex; flex-direction: column; gap: 16px; }
-.autopilot-switch { display: inline-flex; align-items: center; gap: 8px; }
-.autopilot-section-head { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.autopilot-section-head .section-title { margin: 0; }
+.autopilot-panel.autopilot-switch { flex-direction: row; align-items: center; gap: 8px; }
+.autopilot-switch .autopilot-name { flex: 0 1 auto; }
+.autopilot-switch .switch { margin-left: auto; }
+.autopilot-list-title { margin: 8px 0 0; }
+.autopilot-section-head { display: flex; align-items: center; gap: 8px; }
 .autopilot-section-head > .button { margin-left: auto; }
 
 .autopilot-panel { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }

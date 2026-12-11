@@ -47,7 +47,7 @@ function card(state: Autopilot, program: Program, context: Context): HTMLLIEleme
   const head = element("div", "autopilot-head");
   const running = state.status.program === program.id;
   const start = button(t("autopilot.start"), { small: true, primary: true, before: PLAY });
-  start.disabled = !state.enabled || running;
+  start.disabled = running;
   start.addEventListener("click", () => {
     startProgram(program.id).then(context.shown, (failure: unknown) => faultToast(failure, program.name));
   });

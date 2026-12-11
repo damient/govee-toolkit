@@ -19,6 +19,7 @@ import { element } from "../../core/dom.ts";
 import { latest } from "../../core/latest.ts";
 import { AVAILABLE, available } from "../../core/update.ts";
 import { updateAlert } from "../../shell/update.ts";
+import { runningAlert } from "./running.ts";
 import { saveScene } from "./save-scene.ts";
 import { type Favorites, favorites } from "./favorites.ts";
 import type { Context } from "../library/cards.ts";
@@ -247,7 +248,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
   // The answer can come after a move to another page: it then fills a detached box.
   const box = document.createElement("div");
   box.className = "home";
-  view.append(box);
+  view.append(runningAlert(signal), box);
   const cards: HomeCard[] = [];
   let setRooms: ((next: Room[]) => void) | null = null;
   const row: Favorites = favorites(namesOf(cards));

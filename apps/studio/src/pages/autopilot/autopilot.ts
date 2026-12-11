@@ -23,8 +23,9 @@ import { title } from "../../components/title/title.ts";
 /** The areas whose change the page reads again. */
 const AREAS: ReadonlySet<string> = new Set(["autopilot", "rooms", "basic-scenes", "library", "all"]);
 
+/** The switch of the schedules. A start by hand runs with the switch on or off. */
 function switchOf(state: Autopilot, shown: (next: Autopilot) => void): HTMLElement {
-  const box = element("span", "autopilot-switch");
+  const box = element("div", "autopilot-panel autopilot-switch");
   const toggle = element("button", "switch");
   toggle.type = "button";
   toggle.setAttribute("role", "switch");
@@ -37,7 +38,8 @@ function switchOf(state: Autopilot, shown: (next: Autopilot) => void): HTMLEleme
       faultToast(failure);
     });
   });
-  box.append(help(t("autopilot.switch.help")), toggle);
+  const label = element("span", "autopilot-name", t("autopilot.switch"));
+  box.append(label, help(t("autopilot.switch.help")), toggle);
   return box;
 }
 
@@ -52,8 +54,7 @@ function create(): void {
 }
 
 function listPage(view: HTMLElement, signal: AbortSignal): void {
-  const head = element("div", "autopilot-title");
-  view.append(head);
+  view.append(title({ text: t("autopilot.title"), end: [addButton(create)] }));
   const body = element("div", "autopilot");
   body.append(loading());
   view.append(body);
@@ -62,15 +63,13 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
   const show = (next: Autopilot): void => {
     if (signal.aborted) return;
     state = next;
-    head.replaceChildren(title({ text: t("autopilot.title"), end: [switchOf(next, show)] }));
     const context = { ...found, shown: show, reload: load };
     const parts: HTMLElement[] = [];
     if (!next.enabled) parts.push(alert({ tone: "info", title: t("autopilot.off") }));
+    parts.push(switchOf(next, show));
     const now = nowCard(next, found.known, show);
     if (now !== null) parts.push(now);
-    const section = element("div", "autopilot-section-head");
-    section.append(element("h2", "section-title", t("autopilot.programs")), addButton(create));
-    parts.push(section);
+    parts.push(element("h2", "section-title autopilot-list-title", t("autopilot.programs")));
     if (next.programs.length === 0) {
       parts.push(notice({ icon: AUTOPILOT, title: t("autopilot.empty.title"), body: t("autopilot.empty.body"), tone: "ember", actions: [addButton(create)] }));
     } else parts.push(programList(next, context));

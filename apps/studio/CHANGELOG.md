@@ -9,11 +9,14 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
-- Autopilot: a page that lists the programs, with a switch, a card for
-  the program that runs, and the scenes to show now. Each program has its
-  own page for the room, the base scene, the random scenes, the timed
-  scenes and the schedules.
+- Autopilot: a page that lists the programs, with New program in the
+  title, a card for the switch of the schedules, a card for the program
+  that runs, and the scenes to show now. Start plays a program with the
+  switch on or off. Each program has its own page for the room, the base
+  scene, the random scenes, the timed scenes and the schedules.
   A toast says when a change of a light stopped the program.
+- Home shows an alert while an Autopilot program plays, with a link to
+  Autopilot and Stop.
 - Settings > Remote access. Until the relay accepts the studio ID and the
   key, the page says what remote access is for, how to ask for early
   access, and takes the ID and the key. Then it shows the switch of the

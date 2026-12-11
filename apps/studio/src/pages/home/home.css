@@ -1,5 +1,7 @@
 .home { display: flex; flex-direction: column; gap: 20px; min-height: 100%; }
 .home > .alert { margin-top: 4px; }
+.home-running { margin-bottom: 16px; }
+.home-running[hidden] { display: none; }
 
 .home-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 12px; }
 .home-section { display: flex; flex-direction: column; gap: 10px; }
