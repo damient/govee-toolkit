@@ -33,6 +33,7 @@ mod lights;
 mod listen;
 mod outro;
 mod palettes;
+mod players;
 mod routes;
 #[cfg(test)]
 mod session_tests;
@@ -50,7 +51,10 @@ mod ws;
 
 pub(crate) use engine::{Engine, FULL, Hold, Holds, scaled};
 use engine::{Fault, Output, Session};
+pub(crate) use players::Players;
 pub(crate) use routes::{Sources, routes};
+#[cfg(feature = "audio")]
+pub(crate) use speaker::outputs;
 pub(crate) use stage::{Hardware, Stage};
 use state::{describe, merge};
 
@@ -109,6 +113,8 @@ struct Inner {
     holds: Option<(engine::Holds, u8)>,
     /// The claims that the holds of Autopilot do not carry yet.
     claims: engine::Holds,
+    /// The id of the audio output, or `None` for the default output.
+    device: Option<String>,
 }
 
 impl Inner {
@@ -127,7 +133,6 @@ pub(crate) enum Refused {
 
 #[derive(Debug)]
 pub(crate) struct Player {
-    engine: Arc<dyn Engine>,
     inner: Mutex<Inner>,
     states: broadcast::Sender<Utf8Bytes>,
     frames: broadcast::Sender<Bytes>,
@@ -135,10 +140,13 @@ pub(crate) struct Player {
 }
 
 impl Player {
-    pub(crate) fn new(engine: Arc<dyn Engine>, events: Events) -> Self {
+    /// The player of the audio output `device`. `None` is the default output.
+    pub(crate) fn on(events: Events, device: Option<String>) -> Self {
         Self {
-            engine,
-            inner: Mutex::new(Inner::default()),
+            inner: Mutex::new(Inner {
+                device,
+                ..Inner::default()
+            }),
             states: broadcast::channel(FRAMES).0,
             frames: broadcast::channel(FRAMES).0,
             events,
@@ -149,8 +157,9 @@ impl Player {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    pub(crate) fn engine(&self) -> Arc<dyn Engine> {
-        Arc::clone(&self.engine)
+    /// The id of the audio output of the player. `None`: the default output.
+    pub(crate) fn device(&self) -> Option<String> {
+        self.inner().device.clone()
     }
 
     /// Replaces what is loaded. The old session stops first.

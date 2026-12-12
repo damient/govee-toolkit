@@ -60,6 +60,8 @@ pub(super) struct Fake {
     /// The `room` and `scene` of `GET /api/player`.
     pub(super) loaded: Mutex<Option<(String, String)>>,
     pub(super) holds: Mutex<Option<(crate::player::Holds, u8)>>,
+    /// The last holds of each room.
+    pub(super) room_holds: Mutex<HashMap<String, (crate::player::Holds, u8)>>,
 }
 
 impl Fake {
@@ -89,7 +91,7 @@ impl Out for Fake {
         Some(found)
     }
 
-    async fn music(&self, scene: &Value) {
+    async fn music(&self, _room: &str, scene: &Value) {
         self.log(format!("music {}", scene["id"].as_str().unwrap()));
     }
 
@@ -106,13 +108,13 @@ impl Out for Fake {
         missed
     }
 
-    async fn stage(&self, scene: &Scene, offset: i64) -> bool {
+    async fn stage(&self, _room: &str, scene: &Scene, offset: i64) -> bool {
         self.log(format!("stage {scene:?} {offset}"));
         *self.playing.lock().unwrap() = true;
         true
     }
 
-    async fn player(&self) -> Value {
+    async fn player(&self, _room: &str) -> Value {
         let state = if *self.playing.lock().unwrap() {
             "playing"
         } else {
@@ -124,11 +126,15 @@ impl Out for Fake {
         }
     }
 
-    async fn holds(&self, holds: Option<&crate::player::Holds>, level: u8) {
+    async fn holds(&self, room: &str, holds: Option<&crate::player::Holds>, level: u8) {
         *self.holds.lock().unwrap() = holds.map(|holds| (holds.clone(), level));
+        if let Some(holds) = holds {
+            let mut rooms = self.room_holds.lock().unwrap();
+            rooms.insert(room.to_owned(), (holds.clone(), level));
+        }
     }
 
-    async fn stop(&self) {
+    async fn stop(&self, _room: &str) {
         self.log("stop".to_owned());
         *self.playing.lock().unwrap() = false;
     }
@@ -152,7 +158,13 @@ pub(super) struct Bench {
 /// Thursday 2026-12-10, 12:00 in Paris. The room holds `AA:01` and
 /// `AA:02`. A basic scene also names `BB:09`, which is in no room.
 pub(super) fn bench(program: &Value) -> Bench {
-    let file = json!({ "version": "0.1.0", "programs": [program] });
+    let rooms = json!([{ "id": "room-1", "name": "Living", "devices": ["AA:01", "AA:02"] }]);
+    bench_with(&json!([program]), &rooms)
+}
+
+/// [`bench`] with `programs` and `rooms`.
+pub(super) fn bench_with(programs: &Value, room_list: &Value) -> Bench {
+    let file = json!({ "version": "0.1.0", "programs": programs });
     let store = Arc::new(Store::default());
     store
         .set(Some(File::parse(&file.to_string()).unwrap()), false)
@@ -162,7 +174,7 @@ pub(super) fn bench(program: &Value) -> Bench {
         .update(|server| server.settings.autopilot = true)
         .unwrap();
     let rooms = Arc::new(rooms::Store::default());
-    let list = json!({ "version": "0.1.0", "rooms": [{ "id": "room-1", "name": "Living", "devices": ["AA:01", "AA:02"] }] });
+    let list = json!({ "version": "0.1.0", "rooms": room_list });
     rooms
         .set(Some(Rooms::parse(&list.to_string()).unwrap()), false)
         .unwrap();
@@ -229,12 +241,12 @@ async fn a_light_that_did_not_answer_gets_the_change_again() {
     b.autopilot.start("program-1").await.unwrap();
     b.autopilot.tick(&b.out).await;
     b.out.take();
-    assert_eq!(b.autopilot.status().waiting, ["AA:02"]);
+    assert_eq!(b.autopilot.running().waiting, ["AA:02"]);
     b.out.offline.lock().unwrap().clear();
     b.clock.add(10);
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take(), ["light AA:02 800"]);
-    assert_eq!(b.autopilot.status().waiting, Vec::<String>::new());
+    assert_eq!(b.autopilot.running().waiting, Vec::<String>::new());
 }
 
 #[tokio::test]
@@ -243,17 +255,17 @@ async fn a_schedule_starts_a_program_and_its_end_stops_it() {
     program["schedules"] = json!([{ "days": ["thu"], "start": "11:00", "end": "13:00" }]);
     let b = bench(&program);
     b.autopilot.tick(&b.out).await;
-    let active = b.store.get().active.clone().unwrap();
+    let active = b.store.get().active[0].clone();
     assert_eq!(active.program, "program-1");
     assert_eq!(b.clock.now().timestamp().as_second() - active.started, 3600);
     // An hour in, the timeline shows its base.
     assert_eq!(b.out.take()[0], "music base");
     b.clock.add(3600);
     b.autopilot.tick(&b.out).await;
-    assert!(b.store.get().active.is_none());
+    assert_eq!(b.store.get().active, []);
     b.clock.add(60);
     b.autopilot.tick(&b.out).await;
-    assert!(b.store.get().active.is_none(), "a schedule starts once");
+    assert_eq!(b.store.get().active, [], "a schedule starts once");
 }
 
 #[tokio::test]
@@ -283,15 +295,15 @@ async fn the_page_can_force_a_scene_of_the_program_and_keep_it() {
         track: None,
         scene: "storm".to_owned(),
     };
-    b.autopilot.force(Some(storm.clone()), None).unwrap();
+    b.autopilot.force(None, Some(storm.clone()), None).unwrap();
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take(), [format!("stage {storm:?} 0")]);
-    assert!(b.autopilot.status().forced);
+    assert!(b.autopilot.running().forced);
     let other = Scene::Basic {
         scene: "other".to_owned(),
     };
     assert!(
-        b.autopilot.force(Some(other), None).is_err(),
+        b.autopilot.force(None, Some(other), None).is_err(),
         "a basic scene out of the program needs a length"
     );
     b.clock.add(90);
@@ -300,7 +312,7 @@ async fn the_page_can_force_a_scene_of_the_program_and_keep_it() {
         b.out.take(),
         ["music base", "light AA:01 800", "light AA:02 800"]
     );
-    assert!(b.store.get().active.is_some());
+    assert_eq!(b.store.get().active.len(), 1);
 }
 
 #[tokio::test]
@@ -331,11 +343,11 @@ async fn a_change_of_a_light_of_the_room_takes_it_and_another_light_does_not() {
     b.autopilot.heard(&applied("tab-1", "BB:09"));
     b.autopilot.heard(&applied("autopilot", "AA:01"));
     b.autopilot.tick(&b.out).await;
-    assert_eq!(b.autopilot.status().takeovers.len(), 0);
+    assert_eq!(b.autopilot.running().takeovers.len(), 0);
     b.autopilot.heard(&applied("tab-1", "aa:02"));
     b.autopilot.tick(&b.out).await;
-    assert!(b.store.get().active.is_some(), "the program goes on");
-    let takeovers = b.autopilot.status().takeovers;
+    assert_eq!(b.store.get().active.len(), 1, "the program goes on");
+    let takeovers = b.autopilot.running().takeovers;
     assert_eq!(takeovers.len(), 1);
     assert_eq!(takeovers[0].client.as_deref(), Some("tab-1"));
 }

@@ -9,8 +9,9 @@ use govee_toolkit::DeviceId;
 use serde_json::Value;
 use tokio::sync::broadcast::error::RecvError;
 
-use super::engine::{Autopilot, Touch};
+use super::engine::Autopilot;
 use super::hands::Taking;
+use super::lane::Touch;
 use super::out::{AUTOPILOT, Out};
 use crate::inproc::Api;
 
@@ -19,8 +20,8 @@ use crate::inproc::Api;
 const TICK: Duration = Duration::from_secs(1);
 
 impl Autopilot {
-    /// An event of `/api/events`: a change of a light of the room by a
-    /// user, or a change of the library.
+    /// An event of `/api/events`: a change by a user of a light that a
+    /// program holds, or a change of the library.
     pub(super) fn heard(&self, text: &str) {
         let Ok(event) = serde_json::from_str::<Value>(text) else {
             return;
@@ -28,16 +29,12 @@ impl Autopilot {
         let field = |key: &str| event.get(key).and_then(Value::as_str);
         match field("kind") {
             Some("changed") if matches!(field("what"), Some("library" | "all")) => {
-                self.lock().lengths = None;
+                for lane in self.lanes(&self.store.get()) {
+                    lane.lock().lengths = None;
+                }
             }
             Some("applied") if field("client") != Some(AUTOPILOT) => {
-                let file = self.store.get();
-                let Some(program) = file.active.as_ref().and_then(|a| file.program(&a.program))
-                else {
-                    return;
-                };
-                let room: Vec<DeviceId> = self.room(program).iter().map(DeviceId::new).collect();
-                let lights: Vec<DeviceId> = event
+                let ids: Vec<DeviceId> = event
                     .get("ids")
                     .and_then(Value::as_array)
                     .map(Vec::as_slice)
@@ -45,11 +42,15 @@ impl Autopilot {
                     .iter()
                     .filter_map(Value::as_str)
                     .map(DeviceId::new)
-                    .filter(|id| room.contains(id))
                     .collect();
-                if !lights.is_empty() {
-                    let taking = Taking::of_event(&event, lights, self.now());
-                    self.touched(field("client"), Touch::Lights(taking));
+                for lane in self.lanes(&self.store.get()) {
+                    let ours = lane.program_lights();
+                    let lights: Vec<DeviceId> =
+                        ids.iter().filter(|id| ours.contains(id)).cloned().collect();
+                    if !lights.is_empty() {
+                        let taking = Taking::of_event(&event, lights, self.now());
+                        lane.touched(Touch::Lights(taking));
+                    }
                 }
             }
             _ => {}

@@ -16,7 +16,7 @@ use super::Store;
 use crate::autopilot::Autopilot;
 use crate::library::{Failure, Library, Place};
 use crate::pads::{self, Gone};
-use crate::player::Player;
+use crate::player::Players;
 use crate::store::{Entry, Refusal};
 use crate::{basic_scenes, events, refuse, stages, storage};
 
@@ -25,7 +25,7 @@ pub(crate) struct Links {
     pub(crate) rooms: Arc<Store>,
     pub(crate) stages: Arc<stages::Store>,
     pub(crate) library: Arc<Library>,
-    pub(crate) player: Arc<Player>,
+    pub(crate) players: Arc<Players>,
     pub(crate) autopilot: Arc<Autopilot>,
     pub(crate) basic: Arc<basic_scenes::Store>,
     pub(crate) pads: Arc<pads::Store>,
@@ -128,7 +128,7 @@ pub(crate) async fn delete(State(links): State<Arc<Links>>, Path(room): Path<Str
     if let Err(Refusal(status, error)) = links.autopilot.forget_room(&room).await {
         return refuse(status, &error);
     }
-    links.player.eject(&room);
+    links.players.eject(&room);
     let counts = found.counts();
     let id = room.clone();
     if let Err(failure) = storage::blocking(move || remove(&links, &id, &found)).await {

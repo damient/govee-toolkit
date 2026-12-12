@@ -44,6 +44,7 @@ fn load() -> Load {
         audio: Audio {
             path: None,
             duration: 10.0,
+            device: None,
         },
         music: Arc::new(Music::silent(10.0)),
         plans: plans(&scene, &room, &BTreeMap::new()),

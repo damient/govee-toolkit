@@ -38,6 +38,24 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `PUT /api/autopilot/level`: the room level, the percent of each
   brightness that the program sends, in its basic scenes and its Stage
   scenes.
+- Autopilot runs one program per room, and programs of different rooms run
+  at the same time. A start stops the program of its room only. Of two
+  programs that share a light, the later start holds it, and the light goes
+  back to the other program when the later one stops. `active` of
+  `GET /api/autopilot` is a list, and `status` is `{ "state", "running" }`
+  with one record per program. `stop`, `play`, `release` and `level` take
+  an optional `program`. An `autopilot.json` with one `active` object reads
+  as a list of one.
+- A room takes an optional `audio`: the id of an audio output of this
+  computer. `GET /api/audio/outputs` lists the outputs. Each output has a
+  player: a room with its own output plays its Stage scene at the same time
+  as the others, and the rooms with no output share the player of the
+  default output. There, the later program holds the player, and an older
+  program shows its base scene in place of a Stage scene.
+- The routes of `/api/player` take `?room=` or `?device=` to name a player,
+  and the default output by default. A load of a scene goes to the player
+  of its room. The state gives `device`. `GET /api/players` gives the state
+  of each player.
 - `PUT /api/player/holds`: the lights that leave the show of the player,
   or that keep their own brightness in it. While a program runs,
   `POST /api/apply` takes a light of the show out of it before it sends.

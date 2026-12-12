@@ -1,6 +1,7 @@
 # Autopilot
 
-Autopilot runs a program on the lights of one room. The engine is a module
+Autopilot runs a program on the lights of a room, one program per room.
+The engine is a module
 of `govee-server` (`crates/server/src/autopilot/`). It runs when no window
 of Studio is open. The routes are in [`server.md`](server.md#routes).
 
@@ -9,8 +10,8 @@ of Studio is open. The routes are in [`server.md`](server.md#routes).
 The `autopilot` key of `server.json` switches the schedules on. It is off
 by default. When it is off, no schedule starts a program, and a program that
 a schedule started stops. A start by hand (`POST /api/autopilot/start`) runs
-with the switch on or off, and the switch does not stop it. `active` in
-`autopilot.json` records it with `"manual": true`. `PUT /api/autopilot`
+with the switch on or off, and the switch does not stop it. Its record in
+`active` of `autopilot.json` carries `"manual": true`. `PUT /api/autopilot`
 changes the key.
 
 ## Program
@@ -62,13 +63,35 @@ A schedule has `days` (`mon` to `sun`), a `start` and an optional `end`, as
 - An `end` at or before the `start` is on the next day.
 - With no `end`, the program runs until another program starts or a user
   stops it. Its timeline loops.
-- When two schedules overlap, the later start wins. The earlier program
-  does not come back when the later one ends.
+- When two schedules of one room overlap, the later start wins. The
+  earlier program does not come back when the later one ends.
 - A start in a gap of the daylight saving time moves to the first time
   after the gap.
 
-Only one program runs at a time. The last program that starts, by hand or
-by a schedule, stops the one before it.
+## Rooms
+
+Each room runs one program at a time. The last program that starts in a
+room, by hand or by a schedule, stops the one before it in that room. The
+programs of the other rooms go on. `active` of `autopilot.json` lists the
+programs that run, and `stops` keeps the time of the last start or stop of
+each room for its schedules.
+
+- A light can be in two rooms. Of two programs that run on it, the later
+  start holds it. The other program sends it nothing, and its show leaves
+  it. When the later program stops, the light goes back to the other one,
+  which sends it the scene that shows. `status.running[].lent` gives these
+  lights.
+- A room can name an audio output (`audio` in `rooms.json`). Each output
+  has its own player, so the rooms with their own output play their Stage
+  scenes at the same time.
+- The rooms with no output share the player of the default output. Of the
+  programs on one player, the later start holds it. An older program shows
+  its base scene in place of a Stage scene, and plays no track. It gets the
+  player back when the later program stops.
+
+`stop`, `play`, `release` and `level` take `program`, the program to act
+on. Without it, `stop` stops every program, and the others act on the one
+program that runs, or get 409 when two programs run.
 
 ## Users and the program
 
@@ -96,10 +119,11 @@ part belongs to the program, or to the last change by a user that set it.
 
 ### The player
 
-There is one player, so one Stage scene plays at a time.
+The program drives the player of its room: one Stage scene plays at a time
+on each player.
 
-- A load of the player by a user takes the player and the lights of its
-  scene in the room. The takeover ends when the show ends: the program then
+- A load of a player by a user takes the player from the program that
+  holds it, and the lights of its scene in the room of the program. The takeover ends when the show ends: the program then
   gets the player back.
 - A pause, a stop or a seek of the show of the program takes the player
   until a release. The program then shows its base scene in place of its

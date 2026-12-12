@@ -152,6 +152,7 @@ fn load(offset_ms: f64) -> Load {
         audio: Audio {
             path: Some("audio.wav".into()),
             duration: 10.0,
+            device: None,
         },
         music: Arc::new(Music::new(serde_json::from_value(music).unwrap()).unwrap()),
         plans: plans(&scene, &room, &skus),
@@ -253,6 +254,7 @@ async fn a_track_alone_plays_the_clock_and_opens_no_light() {
     let audio = Audio {
         path: Some("audio.wav".into()),
         duration: 10.0,
+        device: None,
     };
     let mut session = engine.listen(audio).unwrap();
     session.play(Output::default());

@@ -92,16 +92,19 @@ pub(crate) struct Track {
     silent: Silent,
     speaker: Option<super::speaker::Speaker>,
     audio: bool,
+    /// The output of the room, or `None` for the default output.
+    device: Option<String>,
 }
 
 #[cfg(feature = "audio")]
 impl Track {
-    pub(crate) fn new(pcm: Pcm) -> Self {
+    pub(crate) fn new(pcm: Pcm, device: Option<String>) -> Self {
         Self {
             silent: Silent::new(pcm.duration()),
             pcm,
             speaker: None,
             audio: true,
+            device,
         }
     }
 }
@@ -110,7 +113,11 @@ impl Track {
 impl Clock for Track {
     fn play(&mut self) -> Option<String> {
         if self.speaker.is_none() {
-            match super::speaker::Speaker::open(&self.pcm, self.silent.position()) {
+            match super::speaker::Speaker::open(
+                &self.pcm,
+                self.silent.position(),
+                self.device.as_deref(),
+            ) {
                 Ok(speaker) => self.speaker = Some(speaker),
                 Err(error) => {
                     self.silent.play();

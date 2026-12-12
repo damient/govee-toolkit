@@ -46,7 +46,10 @@ impl Outputs for Hardware {
             return Ok(Box::new(super::audio::Silent::new(audio.duration)));
         };
         let pcm = super::decode::decode(path)?;
-        Ok(Box::new(super::audio::Track::new(pcm)))
+        Ok(Box::new(super::audio::Track::new(
+            pcm,
+            audio.device.clone(),
+        )))
     }
 
     #[cfg(not(feature = "audio"))]

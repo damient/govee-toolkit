@@ -63,8 +63,8 @@ run the action. Delete the action to cut off a page that holds its ID.
 | `basic_scene` | `scene` | Plays the basic scene, as a click on its card does. |
 | `stage_scene` | `scene`, optional `track` | Loads and plays the Stage scene. |
 | `track` | `track`, `repeat` | Plays the track alone. |
-| `stop` | none | Stops the player. |
-| `pause` | none | Pauses the show of the player. When no show plays or pauses, the run fails with `idle`. |
+| `stop` | none | Stops the player of the default audio output. |
+| `pause` | none | Pauses the show of the player of the default audio output. When no show plays or pauses there, the run fails with `idle`. |
 | `power` | `on`, optional `room` | Turns on or off each light that answers, or each light of `room`. |
 | `brightness` | `level`, 1 to 100, optional `room` | Sets the brightness of each light that answers, or of each light of `room`. |
 

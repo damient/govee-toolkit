@@ -17,7 +17,7 @@ async fn a_stop_from_the_page_stops_a_stage_scene_that_the_program_plays() {
     b.autopilot.start("program-1").await.unwrap();
     b.autopilot.tick(&b.out).await;
     assert!(b.out.take()[0].starts_with("stage"));
-    b.autopilot.stop().await.unwrap();
+    b.autopilot.stop(None).await.unwrap();
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take(), ["stop"]);
 }
@@ -30,7 +30,7 @@ async fn a_stop_from_the_page_stops_the_track_of_a_basic_scene_that_the_program_
     b.autopilot.start("program-1").await.unwrap();
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take()[0], "music song");
-    b.autopilot.stop().await.unwrap();
+    b.autopilot.stop(None).await.unwrap();
     assert_eq!(
         b.autopilot.status().state,
         State::Idle,
@@ -50,10 +50,10 @@ async fn a_stop_stops_the_track_that_a_scene_with_no_track_left_playing() {
     let night = Scene::Basic {
         scene: "night".to_owned(),
     };
-    b.autopilot.force(Some(night), None).unwrap();
+    b.autopilot.force(None, Some(night), None).unwrap();
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take().last().unwrap(), "light AA:02 800");
-    b.autopilot.stop().await.unwrap();
+    b.autopilot.stop(None).await.unwrap();
     b.autopilot.tick(&b.out).await;
     assert_eq!(b.out.take(), ["stop"]);
 }

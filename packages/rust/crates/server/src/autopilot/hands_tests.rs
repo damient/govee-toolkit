@@ -82,8 +82,8 @@ async fn a_light_that_a_user_switched_off_gets_nothing_until_a_release() {
     let sent = sent_to(&b);
     assert_eq!(sent.len(), 1);
     assert_eq!(sent[0].0, "AA:02");
-    let id = b.autopilot.status().takeovers[0].id.clone();
-    b.autopilot.give_back(Some(&id)).unwrap();
+    let id = b.autopilot.running().takeovers[0].id.clone();
+    b.autopilot.give_back(None, Some(&id)).unwrap();
     b.autopilot.tick(&b.out).await;
     let sent = sent_to(&b);
     assert_eq!(
@@ -92,19 +92,19 @@ async fn a_light_that_a_user_switched_off_gets_nothing_until_a_release() {
         "the release sends to the light that came back"
     );
     assert_eq!(sent[0].0, "AA:01");
-    assert_eq!(b.autopilot.status().takeovers.len(), 0);
+    assert_eq!(b.autopilot.running().takeovers.len(), 0);
 }
 
 #[tokio::test]
 async fn the_room_level_scales_each_brightness_of_the_program() {
     let b = running().await;
-    b.autopilot.set_level(50).unwrap();
+    b.autopilot.set_level(None, 50).unwrap();
     b.autopilot.tick(&b.out).await;
     let sent = sent_to(&b);
     assert_eq!(sent.len(), 2);
     assert!(sent.iter().all(|(_, change)| change["brightness"] == 40));
-    assert_eq!(b.autopilot.status().level, 50);
-    assert!(b.autopilot.set_level(0).is_err());
+    assert_eq!(b.autopilot.running().level, 50);
+    assert!(b.autopilot.set_level(None, 0).is_err());
 }
 
 #[tokio::test]
@@ -112,10 +112,10 @@ async fn a_show_that_a_user_loads_takes_the_player_until_it_ends() {
     let b = running().await;
     *b.out.loaded.lock().unwrap() = Some(("room-1".to_owned(), "party".to_owned()));
     b.autopilot
-        .touched_player(Some("tab-1"), "/api/player/load");
+        .touched_player(Some("tab-1"), "/api/player/load", None);
     *b.out.playing.lock().unwrap() = true;
     b.autopilot.tick(&b.out).await;
-    let status = b.autopilot.status();
+    let status = b.autopilot.running();
     assert!(!status.player);
     assert_eq!(status.takeovers[0].origin.as_deref(), Some("stage:party"));
     assert_eq!(
@@ -123,7 +123,7 @@ async fn a_show_that_a_user_loads_takes_the_player_until_it_ends() {
         Vec::<String>::new(),
         "the show drives the room"
     );
-    b.autopilot.stop().await.unwrap();
+    b.autopilot.stop(None).await.unwrap();
     b.autopilot.tick(&b.out).await;
     assert_eq!(
         b.out.take(),
@@ -137,12 +137,12 @@ async fn the_program_gets_the_player_back_when_the_show_of_a_user_ends() {
     let b = running().await;
     *b.out.loaded.lock().unwrap() = Some(("room-1".to_owned(), "party".to_owned()));
     b.autopilot
-        .touched_player(Some("tab-1"), "/api/player/load");
+        .touched_player(Some("tab-1"), "/api/player/load", None);
     b.autopilot.tick(&b.out).await;
     b.out.take();
     b.clock.add(10);
     b.autopilot.tick(&b.out).await;
-    assert!(b.autopilot.status().player);
+    assert!(b.autopilot.running().player);
     assert_eq!(b.out.take()[0], "music base");
 }
 
@@ -167,7 +167,7 @@ async fn a_light_that_a_user_took_leaves_the_stage_scene_of_the_program() {
     assert_eq!(holds.get(&DeviceId::new("AA:01")), Some(&Hold::Level));
     assert_eq!(level, 100);
     assert_eq!(b.out.take(), Vec::<String>::new(), "the show goes on");
-    b.autopilot.stop().await.unwrap();
+    b.autopilot.stop(None).await.unwrap();
     b.autopilot.tick(&b.out).await;
     assert!(b.out.holds.lock().unwrap().is_none());
 }
@@ -183,7 +183,7 @@ async fn a_basic_scene_on_some_lights_leaves_the_stage_scene_on_the_others() {
     let change = json!({ "power": true, "color": "#00ff00", "origin": "basic:bar" });
     b.autopilot.heard(&applied("remote", &["AA:01"], &change));
     b.autopilot.tick(&b.out).await;
-    let status = b.autopilot.status();
+    let status = b.autopilot.running();
     assert!(status.player);
     assert_eq!(
         status.scene,

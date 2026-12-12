@@ -1,12 +1,13 @@
-//! One tick of the engine: what users hold, which program runs, and what
-//! the room must show now. The engine sends only what changed, and sends
-//! again to the lights that did not take the last change.
+//! One tick of the engine: what users hold, which program runs in each
+//! room, and what each room must show now. The engine sends only what
+//! changed, and sends again to the lights that did not take the last change.
 
 use std::collections::BTreeSet;
 
 use govee_toolkit::DeviceId;
 
-use super::engine::{Autopilot, LENGTH_UNKNOWN, Reason, Shown, State};
+use super::engine::Autopilot;
+use super::lane::{LENGTH_UNKNOWN, Lane, Reason, Running, Shown};
 use super::model::{Active, Program, Scene};
 use super::out::{Out, room_changes};
 use super::plan::{self, Slot};
@@ -19,46 +20,72 @@ impl Autopilot {
     pub(crate) async fn tick(&self, out: &impl Out) {
         let now = self.clock.now();
         let second = now.timestamp().as_second();
-        self.arbitrate(out, second).await;
         let file = self.store.get();
-        if self.enabled()
-            && let Some(start) = schedule::last(&file.programs, &now, file.since)
-            && file
-                .active
-                .as_ref()
-                .is_none_or(|active| start.at > active.started)
-        {
-            self.begin(&start.program, start.at, start.until, false)
-                .await
-                .ok();
+        for room in file.rooms() {
+            self.lane(&room);
+        }
+        for lane in self.lanes(&file) {
+            lane.arbitrate(out, second).await;
+        }
+        if self.enabled() {
+            for room in file.rooms() {
+                let programs: Vec<Program> = file
+                    .programs
+                    .iter()
+                    .filter(|p| p.room == room)
+                    .cloned()
+                    .collect();
+                if let Some(start) = schedule::last(&programs, &now, file.since_of(&room))
+                    && file
+                        .active_in(&room)
+                        .is_none_or(|active| start.at > active.started)
+                {
+                    self.lane(&room)
+                        .begin(&start.program, start.at, start.until, false)
+                        .await
+                        .ok();
+                }
+            }
         }
         let file = self.store.get();
-        let active = file.active.clone();
-        let program = active
-            .as_ref()
-            .and_then(|a| file.program(&a.program))
-            .cloned();
-        let reason = match (&active, &program) {
-            (Some(active), _) if !active.manual && !self.enabled() => Some(Reason::Off),
-            (Some(_), None) => Some(Reason::Off),
-            (Some(active), Some(_)) if active.until.is_some_and(|until| second >= until) => {
+        for active in &file.active {
+            let Some(room) = file.room_of(active) else {
+                continue;
+            };
+            let reason = if !active.manual && !self.enabled() {
+                Some(Reason::Off)
+            } else if active.until.is_some_and(|until| second >= until) {
                 Some(Reason::End)
+            } else {
+                None
+            };
+            if let Some(reason) = reason {
+                let lane = self.lane(room);
+                lane.write(None, second).await.ok();
+                self.announce(&lane, &active.program, reason);
             }
-            _ => None,
-        };
-        if let Some(reason) = reason {
-            self.write(None, second).await.ok();
-            self.announce(reason);
         }
-        match (active, program) {
-            (Some(active), Some(program)) if reason.is_none() => {
-                self.follow(out, &program, &active, second).await;
+        let file = self.store.get();
+        self.arbitrate_rooms(&file);
+        for lane in self.lanes(&file) {
+            let active = file.active_in(&lane.room).cloned();
+            let program = active
+                .as_ref()
+                .and_then(|a| file.program(&a.program))
+                .cloned();
+            match (active, program) {
+                (Some(active), Some(program)) => {
+                    lane.follow(out, &program, &active, second).await;
+                }
+                _ => lane.release(out).await,
             }
-            _ => self.release(out).await,
+            lane.publish();
         }
         self.publish();
     }
+}
 
+impl Lane {
     /// After a stop: the engine forgets what it showed, and stops the player
     /// when it started it. A show that a user started goes on.
     async fn release(&self, out: &impl Out) {
@@ -72,14 +99,14 @@ impl Autopilot {
         };
         self.unsync(out).await;
         if music {
-            out.stop().await;
+            out.stop(&self.room).await;
         }
     }
 
     async fn follow(&self, out: &impl Out, program: &Program, active: &Active, second: i64) {
         self.shows(out, second).await;
         if std::mem::take(&mut self.lock().reclaim) {
-            out.stop().await;
+            out.stop(&self.room).await;
         }
         self.sync(out).await;
         let want = self.wanted(out, program, active, second).await;
@@ -119,8 +146,7 @@ impl Autopilot {
 
     /// The program plays the Stage scene of the slot.
     fn plays_stage(&self, shown: &Shown) -> bool {
-        matches!(shown.slot.scene, Some(Scene::Stage { .. }))
-            && self.lock().hands.player().is_none()
+        matches!(shown.slot.scene, Some(Scene::Stage { .. })) && self.has_player()
     }
 
     /// Sends the scene that shows to `lights`, which a release or the level
@@ -230,23 +256,27 @@ impl Autopilot {
 
     async fn show(&self, out: &impl Out, program: &Program, shown: Shown, second: i64) {
         let mut waiting = Vec::new();
-        let player = self.lock().hands.player().is_none();
+        let player = self.has_player();
         let mut music = match &shown.slot.scene {
             Some(stage @ Scene::Stage { .. }) if player => {
-                out.stage(stage, second - shown.slot.from).await
+                out.stage(&self.room, stage, second - shown.slot.from).await
             }
             _ => false,
         };
+        let mut wants = matches!(shown.slot.scene, Some(Scene::Stage { .. }));
         if !music && let Some(scene) = out.scene(&Self::basic_of(&shown)).await {
+            let track = scene.get("track").is_some_and(serde_json::Value::is_string);
+            wants |= track;
             if player {
-                music = scene.get("track").is_some_and(serde_json::Value::is_string);
-                out.music(&scene).await;
+                music = track;
+                out.music(&self.room, &scene).await;
             }
             let lights = self.ours(room_changes(&scene, &self.room(program)), None);
             waiting = out.lights(lights, program.transition_ms).await;
         }
         let mut run = self.lock();
         run.music |= music;
+        run.share.wanted = wants;
         run.shown = Some(shown);
         run.waiting = waiting;
         run.retry = second + RETRY_S;
@@ -275,33 +305,25 @@ impl Autopilot {
         run.retry = second + RETRY_S;
     }
 
-    /// Publishes the status when it changed, and keeps the system awake
-    /// while a program runs.
+    /// Works out the status of the program of the room.
     pub(super) fn publish(&self) {
         let file = self.store.get();
-        let mut status = self.idle_status();
-        let mut run = self.lock();
-        if let Some(active) = &file.active {
-            status.state = State::Running;
-            status.takeovers = run.hands.list().to_vec();
-            status.player = run.hands.player().is_none();
-            status.level = run.level.0;
-            status.program = Some(active.program.clone());
-            if let Some(shown) = &run.shown {
-                status.scene.clone_from(&shown.slot.scene);
-                status.ends = Some(shown.slot.until);
+        let status = file.active_in(&self.room).map(|active| {
+            let player = self.has_player();
+            let run = self.lock();
+            Running {
+                room: self.room.clone(),
+                program: active.program.clone(),
+                scene: run.shown.as_ref().and_then(|s| s.slot.scene.clone()),
+                ends: run.shown.as_ref().map(|s| s.slot.until),
+                forced: run.forced.is_some(),
+                waiting: run.waiting.clone(),
+                takeovers: run.hands.list().to_vec(),
+                player,
+                lent: run.lent.iter().map(ToString::to_string).collect(),
+                level: run.level.0,
             }
-            status.forced = run.forced.is_some();
-            status.waiting.clone_from(&run.waiting);
-        }
-        let running = status.state == State::Running;
-        if run.status.as_ref() == Some(&status) {
-            return;
-        }
-        run.status = Some(status.clone());
-        drop(run);
-        self.awake.set(running);
-        self.events
-            .publish("autopilot", serde_json::json!({ "status": status }), None);
+        });
+        self.lock().status = status;
     }
 }

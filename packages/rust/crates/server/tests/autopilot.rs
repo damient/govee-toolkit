@@ -68,14 +68,14 @@ async fn a_program_is_kept_and_starts_by_hand_with_the_switch_off() {
     let (status, answer) = call(&dir, "POST", "/api/autopilot/start", &start).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     let (_, answer) = call(&dir, "GET", "/api/autopilot", &Value::Null).await;
-    assert_eq!(answer["active"]["program"], "program-1");
-    assert_eq!(answer["active"]["manual"], true);
+    assert_eq!(answer["active"][0]["program"], "program-1");
+    assert_eq!(answer["active"][0]["manual"], true);
     let unknown = json!({ "program": "program-9" });
     let (status, _) = call(&dir, "POST", "/api/autopilot/start", &unknown).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     let (status, answer) = call(&dir, "POST", "/api/autopilot/stop", &Value::Null).await;
     assert_eq!(status, StatusCode::OK);
-    assert!(answer["active"].is_null());
+    assert_eq!(answer["active"], json!([]));
     let base = json!({ "scene": null });
     let (status, _) = call(&dir, "POST", "/api/autopilot/play", &base).await;
     assert_eq!(status, StatusCode::CONFLICT, "no program runs");
@@ -107,7 +107,7 @@ async fn a_delete_of_the_program_that_runs_stops_it() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(answer["active"].is_null());
+    assert_eq!(answer["active"], json!([]));
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

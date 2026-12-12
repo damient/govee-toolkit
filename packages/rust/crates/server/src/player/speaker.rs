@@ -85,10 +85,18 @@ impl Source for Samples {
 
 /// A Bluetooth output refuses the buffer of rodio (2048 frames at 48 kHz, range
 /// up to 960). Only a cpal callback carries the delay to playback.
-fn open_output(delay: Arc<AtomicU64>) -> Result<(Stream, Mixer), String> {
-    let device = rodio::cpal::default_host()
-        .default_output_device()
-        .ok_or("this computer has no audio output")?;
+fn open_output(delay: Arc<AtomicU64>, device: Option<&str>) -> Result<(Stream, Mixer), String> {
+    let host = rodio::cpal::default_host();
+    let device = match device {
+        None => host
+            .default_output_device()
+            .ok_or("this computer has no audio output")?,
+        Some(id) => {
+            let parsed = id.parse().map_err(|e| chain(&e))?;
+            host.device_by_id(&parsed)
+                .ok_or_else(|| format!("the audio output `{id}` is not connected"))?
+        }
+    };
     let supported = device.default_output_config().map_err(|e| chain(&e))?;
     if supported.sample_format() != SampleFormat::F32 {
         return Err(format!(
@@ -139,9 +147,39 @@ fn chain(error: &dyn std::error::Error) -> String {
     text
 }
 
+/// An output of this computer: its stable id, which a room stores, and its
+/// name.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub(crate) struct Output {
+    pub(crate) id: String,
+    pub(crate) name: String,
+}
+
+/// The outputs of this computer, and the id of the default output.
+pub(crate) fn outputs() -> (Vec<Output>, Option<String>) {
+    let host = rodio::cpal::default_host();
+    let id = |device: &rodio::cpal::Device| device.id().ok().map(|id| id.to_string());
+    let default = host.default_output_device().as_ref().and_then(id);
+    let list = host
+        .output_devices()
+        .map(|devices| {
+            devices
+                .filter_map(|device| {
+                    Some(Output {
+                        id: id(&device)?,
+                        name: device.to_string(),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    (list, default)
+}
+
 impl Speaker {
-    /// Opens the default output, paused at `at` seconds.
-    pub(crate) fn open(pcm: &Pcm, at: f64) -> Result<Self, String> {
+    /// Opens the output `device`, or the default output with `None`, paused
+    /// at `at` seconds.
+    pub(crate) fn open(pcm: &Pcm, at: f64, device: Option<&str>) -> Result<Self, String> {
         let channels = NonZero::new(pcm.channels).ok_or("the audio has no channel")?;
         let rate = NonZero::new(pcm.rate).ok_or("the audio has no sample rate")?;
         let source = Samples {
@@ -155,10 +193,11 @@ impl Speaker {
         let (keep, hold) = mpsc::channel::<()>();
         let delay = Arc::new(AtomicU64::new(0));
         let stored = Arc::clone(&delay);
+        let device = device.map(str::to_owned);
         std::thread::Builder::new()
             .name("govee-audio".to_owned())
             .spawn(move || {
-                let (stream, mixer) = match open_output(stored) {
+                let (stream, mixer) = match open_output(stored, device.as_deref()) {
                     Ok(output) => output,
                     Err(error) => {
                         let _ = ready.send(Err(error));

@@ -16,7 +16,7 @@ use crate::events::{self, Events};
 use crate::fade::{self, Want};
 use crate::fault::failed;
 use crate::music::MusicChange;
-use crate::player::{Hold, Player};
+use crate::player::{Hold, Players};
 use crate::shown::Look;
 use crate::studio::Hex;
 use crate::{refuse, server};
@@ -129,7 +129,7 @@ fn outcome(id: &DeviceId, error: Option<&Error>) -> Value {
 pub(crate) async fn apply(
     State(sdk): State<Arc<Sdk>>,
     Extension(events): Extension<Events>,
-    Extension((server, player)): Extension<(Arc<server::Store>, Arc<Player>)>,
+    Extension((server, players)): Extension<(Arc<server::Store>, Arc<Players>)>,
     headers: HeaderMap,
     Json(mut body): Json<Apply>,
 ) -> Response {
@@ -162,18 +162,18 @@ pub(crate) async fn apply(
     }
     let solid = verbs.iter().any(Verb::repaints);
     let claim = claimed(&body, colors.is_some(), events::client(&headers));
-    if let Some(hold) = claim
-        && let Some(closing) = player.claim(&ids, hold)
-    {
+    if let Some(hold) = claim {
         // A stream that closes after the change puts back the color before
         // the scene over it.
-        closing.await.ok();
+        for closing in players.claim(&ids, hold) {
+            closing.await.ok();
+        }
     }
     let sent = match deliver(&sdk, &server, &ids, &body, verbs, colors).await {
         Ok(sent) => sent,
         Err(error) => {
             if claim.is_some() {
-                player.unclaim(&ids.iter().collect::<Vec<_>>());
+                players.unclaim(&ids.iter().collect::<Vec<_>>());
             }
             return failed(&error);
         }
@@ -220,7 +220,7 @@ pub(crate) async fn apply(
         .collect();
     if claim.is_some() {
         let missed: Vec<&DeviceId> = ids.iter().filter(|id| !taken.contains(id)).collect();
-        player.unclaim(&missed);
+        players.unclaim(&missed);
     }
     if !taken.is_empty() {
         events.publish(
@@ -272,8 +272,8 @@ async fn deliver(
     Ok(Some(sent))
 }
 
-pub(crate) fn route(server: &Arc<server::Store>, player: &Arc<Player>) -> MethodRouter<Arc<Sdk>> {
-    post(apply).layer(Extension((Arc::clone(server), Arc::clone(player))))
+pub(crate) fn route(server: &Arc<server::Store>, players: &Arc<Players>) -> MethodRouter<Arc<Sdk>> {
+    post(apply).layer(Extension((Arc::clone(server), Arc::clone(players))))
 }
 
 /// What a change by a user takes from a scene of the player: the whole

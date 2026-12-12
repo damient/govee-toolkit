@@ -89,21 +89,44 @@ pub(crate) fn running(player: &Value) -> bool {
     matches!(at(player, "state").as_str(), Some("playing" | "paused"))
 }
 
-pub(crate) async fn play(api: &Api, load: Value) -> Result<(), Refused> {
-    api.post("/player/load", load).await?;
-    api.post("/player/play", json!({})).await.map(drop)
+/// `path` on the player of `room`. `None`: the player of the default output.
+pub(crate) fn of_room(path: &str, room: Option<&str>) -> String {
+    match room {
+        Some(room) => {
+            let mut text = format!("{path}?room=");
+            for byte in room.bytes() {
+                if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+                    text.push(char::from(byte));
+                } else {
+                    let _ = write!(text, "%{byte:02X}");
+                }
+            }
+            text
+        }
+        None => path.to_owned(),
+    }
+}
+
+pub(crate) async fn play(api: &Api, load: Value, room: Option<&str>) -> Result<(), Refused> {
+    api.post(&of_room("/player/load", room), load).await?;
+    api.post(&of_room("/player/play", room), json!({}))
+        .await
+        .map(drop)
 }
 
 /// The music of a basic scene, as `playBasicScene` in Studio: a scene with
 /// no track stops a Stage scene, and the track of a scene starts or resumes.
 /// With `keep_show`, a scene with no track leaves the show of the player:
-/// the show of a program of Autopilot goes on around the scene.
+/// the show of a program of Autopilot goes on around the scene. `player` is
+/// the state of the player of `room`.
 pub(crate) async fn basic(
     api: &Api,
     scene: &Value,
     player: &Value,
     keep_show: bool,
+    room: Option<&str>,
 ) -> Result<(), Refused> {
+    let on = |path: &str| of_room(path, room);
     api.put("/basic-scenes/active", json!({ "id": at(scene, "id") }))
         .await?;
     let under = !at(player, "under").is_null();
@@ -112,9 +135,9 @@ pub(crate) async fn basic(
             return Ok(());
         }
         if under {
-            api.post("/player/lift", json!({})).await?;
+            api.post(&on("/player/lift"), json!({})).await?;
         } else if running(player) && !at(player, "scene").is_null() {
-            api.post("/player/stop", json!({})).await?;
+            api.post(&on("/player/stop"), json!({})).await?;
         }
         return Ok(());
     };
@@ -123,8 +146,8 @@ pub(crate) async fn basic(
         at(player, "track").as_str() == Some(track) && at(player, "scene").is_null() && !under;
     match at(player, "state").as_str() {
         Some("playing") if held => Ok(()),
-        Some("paused") if held => api.post("/player/play", json!({})).await.map(drop),
-        _ => play(api, json!({ "track": track, "repeat": repeat })).await,
+        Some("paused") if held => api.post(&on("/player/play"), json!({})).await.map(drop),
+        _ => play(api, json!({ "track": track, "repeat": repeat }), room).await,
     }
 }
 

@@ -19,6 +19,9 @@ pub(crate) struct Audio {
     pub(crate) path: Option<PathBuf>,
     /// Seconds. A clock with no audio file keeps the time with it.
     pub(crate) duration: f64,
+    /// The id of the audio output, or `None` for the default output.
+    #[cfg_attr(not(feature = "audio"), allow(dead_code))]
+    pub(crate) device: Option<String>,
 }
 
 #[derive(Debug, Clone)]

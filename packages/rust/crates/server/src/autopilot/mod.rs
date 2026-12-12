@@ -16,6 +16,7 @@ use crate::{rooms, server, storage};
 mod drive;
 mod engine;
 mod hands;
+mod lane;
 mod model;
 mod out;
 mod plan;
@@ -32,6 +33,8 @@ mod hands_tests;
 mod model_tests;
 #[cfg(test)]
 mod plan_tests;
+#[cfg(test)]
+mod rooms_tests;
 #[cfg(test)]
 mod schedule_tests;
 #[cfg(test)]
@@ -74,13 +77,12 @@ impl Autopilot {
         file.programs.iter().filter(|p| p.room == room).count()
     }
 
-    /// Stops the program that runs when it shows `room`, then deletes the
-    /// programs of `room`.
+    /// Stops the program that runs in `room`, then deletes the programs of
+    /// `room`.
     pub(crate) async fn forget_room(&self, room: &str) -> Result<(), Refusal> {
         let file = self.store.get();
-        let active = file.active.as_ref().and_then(|a| file.program(&a.program));
-        if active.is_some_and(|program| program.room == room) {
-            self.stop().await?;
+        if let Some(active) = file.active_in(room) {
+            self.stop(Some(&active.program)).await?;
         }
         let store = Arc::clone(&self.store);
         let room = room.to_owned();

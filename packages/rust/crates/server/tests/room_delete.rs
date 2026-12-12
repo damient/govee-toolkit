@@ -96,7 +96,7 @@ async fn a_room_goes_with_what_names_it_and_its_lights_stay() {
         "{autopilot}"
     );
     assert_eq!(autopilot["programs"][0]["room"], "room-2");
-    assert_eq!(autopilot["active"], Value::Null);
+    assert_eq!(autopilot["active"], json!([]));
     let (_, player) = call(&app, "GET", "/api/player", "").await;
     assert_eq!(
         (&player["state"], &player["scene"]),

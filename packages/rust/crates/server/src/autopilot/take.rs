@@ -5,8 +5,9 @@ use axum::http::StatusCode;
 use govee_toolkit::DeviceId;
 use serde_json::{Map, Value, json};
 
-use super::engine::{Autopilot, Level, Touch};
+use super::engine::Autopilot;
 use super::hands::{ALL, Hands, Player, Takeover, Taking};
+use super::lane::{Lane, Level, Touch};
 use super::out::Out;
 use crate::inproc::{at, running};
 use crate::player::FULL;
@@ -17,10 +18,40 @@ use crate::store::Refusal;
 const SHOW_GRACE_S: i64 = 5;
 
 impl Autopilot {
+    /// [`Lane::give_back`] on the program that `program` names.
+    ///
+    /// # Errors
+    ///
+    /// As [`Autopilot::named`] and [`Lane::give_back`].
+    pub(crate) fn give_back(&self, program: Option<&str>, id: Option<&str>) -> Result<(), Refusal> {
+        self.named(program)?.give_back(id)?;
+        self.publish();
+        Ok(())
+    }
+
+    /// [`Lane::set_level`] on the program that `program` names.
+    ///
+    /// # Errors
+    ///
+    /// As [`Autopilot::named`] and [`Lane::set_level`].
+    pub(crate) fn set_level(&self, program: Option<&str>, level: u8) -> Result<(), Refusal> {
+        if !(1..=FULL).contains(&level) {
+            return Err(Refusal(
+                StatusCode::BAD_REQUEST,
+                "`level` is out of 1 to 100".to_owned(),
+            ));
+        }
+        self.named(program)?.set_level(level)?;
+        self.publish();
+        Ok(())
+    }
+}
+
+impl Lane {
     /// Handles the changes by users since the last tick.
     pub(super) async fn arbitrate(&self, out: &impl Out, second: i64) {
         let touched = std::mem::take(&mut self.lock().touched);
-        if self.store.get().active.is_none() {
+        if self.active().is_none() {
             return;
         }
         for touch in touched {
@@ -31,10 +62,13 @@ impl Autopilot {
         }
     }
 
-    /// The lights of the room of the program that runs.
-    fn program_lights(&self) -> Vec<DeviceId> {
+    /// The lights of the room that the program holds.
+    pub(super) fn program_lights(&self) -> Vec<DeviceId> {
         let file = self.store.get();
-        let Some(program) = file.active.as_ref().and_then(|a| file.program(&a.program)) else {
+        let Some(program) = file
+            .active_in(&self.room)
+            .and_then(|a| file.program(&a.program))
+        else {
             return Vec::new();
         };
         self.room(program).iter().map(DeviceId::new).collect()
@@ -49,7 +83,7 @@ impl Autopilot {
             return;
         }
         let taking = if path.ends_with("/player/load") {
-            let player = out.player().await;
+            let player = out.player(&self.room).await;
             let room = at(&player, "room").as_str().map(str::to_owned);
             let scene = room
                 .as_deref()
@@ -108,7 +142,7 @@ impl Autopilot {
         let Some((id, since)) = show else {
             return;
         };
-        if second < since + SHOW_GRACE_S || running(&out.player().await) {
+        if second < since + SHOW_GRACE_S || running(&out.player(&self.room).await) {
             return;
         }
         let gone = self.lock().hands.release(&id);
@@ -131,7 +165,7 @@ impl Autopilot {
     ///
     /// 409 with no program that runs, 404 for an unknown `id`.
     pub(crate) fn give_back(&self, id: Option<&str>) -> Result<(), Refusal> {
-        if self.store.get().active.is_none() {
+        if self.active().is_none() {
             return Err(Refusal(StatusCode::CONFLICT, "no program runs".to_owned()));
         }
         let gone = {
@@ -157,15 +191,9 @@ impl Autopilot {
     ///
     /// # Errors
     ///
-    /// 400 out of 1 to 100, 409 with no program that runs.
+    /// 409 with no program that runs.
     pub(crate) fn set_level(&self, level: u8) -> Result<(), Refusal> {
-        if !(1..=FULL).contains(&level) {
-            return Err(Refusal(
-                StatusCode::BAD_REQUEST,
-                "`level` is out of 1 to 100".to_owned(),
-            ));
-        }
-        if self.store.get().active.is_none() {
+        if self.active().is_none() {
             return Err(Refusal(StatusCode::CONFLICT, "no program runs".to_owned()));
         }
         let lights = self.program_lights();
@@ -180,23 +208,32 @@ impl Autopilot {
         Ok(())
     }
 
-    /// Sends the holds and the level to the player when they changed.
+    /// Sends the holds and the level to the player when they changed. The
+    /// lights that a program started later holds leave the show. A program
+    /// that yielded the player sends nothing.
     pub(super) async fn sync(&self, out: &impl Out) {
         let want = {
             let run = self.lock();
-            (run.hands.holds(), run.level.0)
+            if run.share.yielded {
+                return;
+            }
+            let mut holds = run.hands.holds();
+            for light in &run.lent {
+                holds.insert(light.clone(), crate::player::Hold::Out);
+            }
+            (holds, run.level.0)
         };
         if self.lock().holds.as_ref() == Some(&want) {
             return;
         }
-        out.holds(Some(&want.0), want.1).await;
+        out.holds(&self.room, Some(&want.0), want.1).await;
         self.lock().holds = Some(want);
     }
 
     /// The program stopped: the player claims no light any more.
     pub(super) async fn unsync(&self, out: &impl Out) {
         if self.lock().holds.take().is_some() {
-            out.holds(None, FULL).await;
+            out.holds(&self.room, None, FULL).await;
         }
     }
 

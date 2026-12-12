@@ -1,4 +1,6 @@
-//! `autopilot.json`: the programs, and the program that runs.
+//! `autopilot.json`: the programs, and the program that runs in each room.
+
+use std::collections::BTreeMap;
 
 use axum::Json;
 use axum::response::{IntoResponse, Response};
@@ -23,13 +25,36 @@ const WEIGHT_MAX: u8 = 100;
 pub(crate) struct Autopilot {
     version: String,
     pub(crate) programs: Vec<Program>,
-    /// The program that runs, or `None`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) active: Option<Active>,
-    /// The time of the last start or stop, in seconds since 1970. A
-    /// schedule starts a program only at a time after it.
+    /// The programs that run, one per room at most. A file of an older
+    /// server holds one object here.
+    #[serde(
+        default,
+        deserialize_with = "one_or_many",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub(crate) active: Vec<Active>,
+    /// The time of a start or a stop before the rooms kept their own, in
+    /// seconds since 1970.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub(crate) since: i64,
+    /// By room: the time of the last start or stop, in seconds since 1970.
+    /// A schedule starts a program only at a time after it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) stops: BTreeMap<String, i64>,
+}
+
+fn one_or_many<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Vec<Active>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Either {
+        One(Active),
+        Many(Vec<Active>),
+    }
+    Ok(match Option::<Either>::deserialize(from)? {
+        None => Vec::new(),
+        Some(Either::One(active)) => vec![active],
+        Some(Either::Many(list)) => list,
+    })
 }
 
 #[expect(
@@ -45,8 +70,9 @@ impl Default for Autopilot {
         Self {
             version: VERSION.to_owned(),
             programs: Vec::new(),
-            active: None,
+            active: Vec::new(),
             since: 0,
+            stops: BTreeMap::new(),
         }
     }
 }
@@ -62,6 +88,48 @@ impl Autopilot {
 
     pub(crate) fn program(&self, id: &str) -> Option<&Program> {
         self.programs.iter().find(|program| program.id == id)
+    }
+
+    /// The room of the program of `active`.
+    pub(crate) fn room_of(&self, active: &Active) -> Option<&str> {
+        self.program(&active.program).map(|p| p.room.as_str())
+    }
+
+    /// The program that runs in `room`.
+    pub(crate) fn active_in(&self, room: &str) -> Option<&Active> {
+        self.active
+            .iter()
+            .find(|active| self.room_of(active) == Some(room))
+    }
+
+    /// A schedule of `room` starts a program only at a time after it.
+    pub(crate) fn since_of(&self, room: &str) -> i64 {
+        self.stops.get(room).copied().unwrap_or(0).max(self.since)
+    }
+
+    /// The rooms of the programs, each once.
+    pub(crate) fn rooms(&self) -> Vec<String> {
+        let mut rooms: Vec<String> = self.programs.iter().map(|p| p.room.clone()).collect();
+        rooms.sort();
+        rooms.dedup();
+        rooms
+    }
+
+    /// Keeps the programs that exist, and the last start in each room.
+    fn tidy_active(&mut self) {
+        let mut kept: Vec<Active> = Vec::new();
+        let mut list = std::mem::take(&mut self.active);
+        list.sort_by_key(|active| std::cmp::Reverse(active.started));
+        for active in list {
+            let Some(room) = self.room_of(&active) else {
+                continue;
+            };
+            if kept.iter().all(|k| self.room_of(k) != Some(room)) {
+                kept.push(active);
+            }
+        }
+        kept.sort_by_key(|active| active.started);
+        self.active = kept;
     }
 }
 
@@ -254,12 +322,15 @@ fn items(program: &Program) -> Result<(), String> {
 impl Checked for Autopilot {
     fn checked(self) -> Result<Self, String> {
         version(&self.version, VERSION, "Autopilot programs")?;
-        Ok(Self {
+        let mut file = Self {
             programs: read_list(self.programs)?,
             active: self.active,
             since: self.since,
+            stops: self.stops,
             ..Self::default()
-        })
+        };
+        file.tidy_active();
+        Ok(file)
     }
 }
 
@@ -275,15 +346,10 @@ impl Listed for Autopilot {
         Json(json!({ "programs": self.programs, "active": self.active })).into_response()
     }
 
-    /// A program that goes away stops.
+    /// A program that goes away stops. Of two programs that a change puts
+    /// in one room, the last start goes on.
     fn tidy(&mut self) {
-        let gone = self
-            .active
-            .as_ref()
-            .is_some_and(|active| self.program(&active.program).is_none());
-        if gone {
-            self.active = None;
-        }
+        self.tidy_active();
     }
 }
 

@@ -112,7 +112,7 @@ async fn start(
         Kind::BasicScene { .. } => {
             let scene = scene.unwrap_or_default();
             let keep_show = program_show(api).await;
-            basic(api, &scene, &player, keep_show)
+            basic(api, &scene, &player, keep_show, None)
                 .await
                 .map_err(|e| failed(&e))?;
             Ok(lights(api, changes(&scene), out).await)
@@ -123,12 +123,12 @@ async fn start(
                 Some(track) => json!({ "track": track, "scene": scene }),
                 None => json!({ "scene": scene }),
             };
-            play(api, load).await.map_err(|e| failed(&e))?;
+            play(api, load, None).await.map_err(|e| failed(&e))?;
             Ok(done)
         }
         Kind::Track { track, repeat } => {
             clear(api).await;
-            play(api, json!({ "track": track, "repeat": repeat }))
+            play(api, json!({ "track": track, "repeat": repeat }), None)
                 .await
                 .map_err(|e| failed(&e))?;
             Ok(done)
@@ -156,13 +156,16 @@ async fn program_show(api: &Api) -> bool {
     let Ok(autopilot) = api.get("/autopilot").await else {
         return false;
     };
-    let status = at(&autopilot, "status");
-    at(status, "state") == "running"
-        && at(status, "player") == true
-        && matches!(
-            at(status, "scene").get("kind").and_then(Value::as_str),
-            Some("stage")
-        )
+    let running = at(at(&autopilot, "status"), "running");
+    running.as_array().is_some_and(|list| {
+        list.iter().any(|program| {
+            at(program, "player") == true
+                && matches!(
+                    at(program, "scene").get("kind").and_then(Value::as_str),
+                    Some("stage")
+                )
+        })
+    })
 }
 
 /// A failed clear leaves the mark of a basic scene on the card, and the run

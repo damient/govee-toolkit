@@ -23,6 +23,9 @@ pub(crate) use delete::Links;
 
 pub(crate) const VERSION: &str = "0.1.0";
 
+/// The longest id of an audio output, in bytes.
+const AUDIO_MAX: usize = 512;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Rooms {
@@ -48,6 +51,10 @@ pub(crate) struct Room {
     name: String,
     #[serde(default)]
     devices: Vec<DeviceId>,
+    /// The id of the audio output of the room. `None`: the default output,
+    /// which the rooms with no output of their own share.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    audio: Option<String>,
 }
 
 impl Checked for Rooms {
@@ -71,6 +78,13 @@ impl Rooms {
     pub(crate) fn devices(&self, id: &str) -> Option<Vec<DeviceId>> {
         let room = self.rooms.iter().find(|room| room.id == id)?;
         Some(room.devices.clone())
+    }
+
+    /// The audio output of the room. `None` for the default output and for
+    /// an unknown room.
+    pub(crate) fn audio(&self, id: &str) -> Option<String> {
+        let room = self.rooms.iter().find(|room| room.id == id)?;
+        room.audio.clone()
     }
 
     fn forget(&mut self, ids: &[DeviceId]) {
@@ -112,7 +126,19 @@ fn valid(rooms: Vec<Room>) -> Result<Vec<Room>, String> {
             }
             devices.push(device);
         }
-        out.push(Room { id, name, devices });
+        let audio = room.audio.map(|audio| audio.trim().to_owned());
+        if audio
+            .as_ref()
+            .is_some_and(|audio| audio.is_empty() || audio.len() > AUDIO_MAX)
+        {
+            return Err(format!("the audio output of `{name}` is not valid"));
+        }
+        out.push(Room {
+            id,
+            name,
+            devices,
+            audio,
+        });
     }
     Ok(out)
 }
@@ -193,6 +219,7 @@ mod tests {
             id: id.to_owned(),
             name: name.to_owned(),
             devices: devices.iter().map(DeviceId::new).collect(),
+            audio: None,
         }
     }
 

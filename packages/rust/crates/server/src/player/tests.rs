@@ -219,7 +219,8 @@ async fn the_player_loads_plays_pauses_seeks_and_stops() {
         state,
         json!({ "state": "stopped", "t": 0.0, "duration": 60.0, "track": "song",
             "scene": "calm", "room": "room-1", "repeat": false,
-            "output": { "lights": true, "audio": true }, "faults": [], "under": null })
+            "output": { "lights": true, "audio": true }, "faults": [], "under": null,
+            "device": null })
     );
     let (_, state) = call(&app, "POST", "/api/player/play", "").await;
     assert_eq!(state["state"], "playing");

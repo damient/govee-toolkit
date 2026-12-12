@@ -135,21 +135,25 @@ fn stage(
     events: &events::Events,
     server: &Arc<server::Store>,
     engine: Arc<dyn player::Engine>,
-) -> (Router, Arc<library::Library>, Arc<player::Player>) {
+) -> (Router, Arc<library::Library>, Arc<player::Players>) {
     let library = Arc::new(library::Library::new(
         Arc::clone(folder),
         Arc::clone(rooms),
         Arc::clone(sdk),
     ));
-    let player = Arc::new(player::Player::new(engine, events.clone()));
-    let held = Arc::downgrade(&player);
+    let players = Arc::new(player::Players::new(
+        engine,
+        events.clone(),
+        Arc::clone(rooms),
+    ));
+    let held = Arc::downgrade(&players);
     library.on_save(Box::new(move |track, id, scene| {
-        if let Some(player) = held.upgrade() {
-            player.saved(track, id, scene);
+        if let Some(players) = held.upgrade() {
+            players.saved(track, id, scene);
         }
     }));
     let sources = player::Sources {
-        player: Arc::clone(&player),
+        players: Arc::clone(&players),
         library: Arc::clone(&library),
         rooms: Arc::clone(rooms),
         stages: Arc::clone(stages),
@@ -158,7 +162,7 @@ fn stage(
     let routes = stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
         .merge(library::routes(Arc::clone(&library)))
         .merge(player::routes(sources));
-    (routes, library, player)
+    (routes, library, players)
 }
 
 fn hardware(sdk: &Arc<devices::Sdk>) -> Arc<dyn player::Engine> {
@@ -231,12 +235,12 @@ fn routes(
         remote: Arc::clone(&remote),
         autopilot: autopilot.store(),
     });
-    let (stage, library, player) = stage(&folder, &sdk, &rooms, &stages, &events, &server, engine);
+    let (stage, library, players) = stage(&folder, &sdk, &rooms, &stages, &events, &server, engine);
     let links = Arc::new(rooms::Links {
         rooms: Arc::clone(&rooms),
         stages: Arc::clone(&stages),
         library,
-        player: Arc::clone(&player),
+        players: Arc::clone(&players),
         autopilot: Arc::clone(&autopilot),
         basic: Arc::clone(&basic),
         pads: Arc::clone(&pads),
@@ -250,7 +254,7 @@ fn routes(
             get(scene_list::list).layer(Extension(Arc::new(scene_list::Fetches::default()))),
         )
         .route("/devices/{id}/scenes/{code}/icon", get(scene_list::icon))
-        .route("/apply", apply::route(&server, &player))
+        .route("/apply", apply::route(&server, &players))
         .route("/scan", get(devices::scan))
         .with_state(Arc::clone(&sdk))
         .merge(
