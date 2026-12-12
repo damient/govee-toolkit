@@ -131,11 +131,68 @@ function paintFrame(frame: Frame): void {
   showScreen(frame.screen);
 }
 
+/** The Lights block of the panel and the live colors of the lights. */
+function lightsView(panel: HTMLElement, colors: HTMLElement, found: Found, signal: AbortSignal) {
+  let node: HTMLElement = element("div", "");
+  panel.append(node);
+  const reach: Reach = new Map();
+  let shown: Status | null = null;
+  const show = (): void => {
+    const lights = shown?.lights ?? [];
+    const live = shown?.state === "on";
+    const next = lightsSection(lights, live, found.skus, reach);
+    node.replaceWith(next);
+    node = next;
+    colors.replaceChildren(...(live ? [liveView(lights, found.skus)] : []));
+  };
+  return {
+    anchor: (): HTMLElement => node,
+    update(status: Status | null): void {
+      shown = status;
+      show();
+      if (status?.state === "off") probe(status.lights, reach, signal, show);
+    },
+  };
+}
+
+/** The settings of a mode, before the Lights block. `again` reads the head again after a change of room. */
+function settingsView(
+  found: Found,
+  anchor: () => HTMLElement,
+  again: () => void,
+  after: (mode: Mode) => void,
+): (mode: Mode) => void {
+  let nodes: HTMLElement[] = [];
+  const show = (mode: Mode): void => {
+    for (const node of nodes) node.remove();
+    const before = model().room;
+    const room = roomSection(found.rooms, () => {
+      show(model().mode);
+      again();
+    });
+    nodes = [
+      room,
+      ...(mode === "music"
+        ? musicSection(found.sources)
+        : screenPanel(found.sources, found.rooms, found.layouts, () => {
+            show(model().mode);
+            if (model().room !== before) again();
+          })),
+    ];
+    anchor().before(...nodes);
+    after(mode);
+  };
+  return show;
+}
+
+function nameMode(heading: HTMLElement, mode: Mode): void {
+  const name = heading.querySelector("h1")?.lastChild;
+  if (name) name.textContent = t(mode === "music" ? "dreamview.title.music" : "dreamview.title.screen");
+}
+
 function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const { layout, bar, notes, visual, live: colors, panel } = parts();
-  let settingsNodes: HTMLElement[] = [];
-  let lightsNode: HTMLElement = element("div", "");
-  panel.append(lightsNode);
+  const lights = lightsView(panel, colors, found, signal);
   let on = running(current());
   let lastState: Status["state"] | null = current()?.state ?? null;
   const renewVisual = scoped(signal);
@@ -150,50 +207,20 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const stream = preview(watching(), (frame) => {
     if (on) paintFrame(frame);
   }, signal);
-  let heading: HTMLElement | null = null;
-  const showMode = (mode: Mode): void => {
-    const name = heading?.querySelector("h1")?.lastChild;
-    if (name) name.textContent = t(mode === "music" ? "dreamview.title.music" : "dreamview.title.screen");
-    for (const node of settingsNodes) node.remove();
-    const before = model().room;
-    const room = roomSection(found.rooms, () => {
-      showMode(model().mode);
-      top.again();
-    });
-    settingsNodes = [
-      room,
-      ...(mode === "music"
-        ? musicSection(found.sources)
-        : screenPanel(found.sources, found.rooms, found.layouts, () => {
-            showMode(model().mode);
-            if (model().room !== before) top.again();
-          })),
-    ];
-    lightsNode.before(...settingsNodes);
+  const heading = title({ text: "", page: "dreamview" });
+  const showMode = settingsView(found, lights.anchor, () => { top.again(); }, (mode) => {
+    nameMode(heading, mode);
     showVisual();
     showNotes(mode);
     stream.watch(watching());
-  };
+  });
   const top = head(showMode);
-  heading = title({ text: "", page: "dreamview" });
   bar.append(...top.nodes);
-  const reach: Reach = new Map();
-  let shownStatus: Status | null = null;
-  const showLights = (): void => {
-    const lights = shownStatus?.lights ?? [];
-    const live = shownStatus?.state === "on";
-    const next = lightsSection(lights, live, found.skus, reach);
-    lightsNode.replaceWith(next);
-    lightsNode = next;
-    colors.replaceChildren(...(live ? [liveView(lights, found.skus)] : []));
-  };
   const showStatus = (status: Status | null): void => {
     top.show(status);
     const was = on;
     on = running(status);
-    shownStatus = status;
-    showLights();
-    if (status?.state === "off") probe(status.lights, reach, signal, showLights);
+    lights.update(status);
     if (on !== was) {
       stream.watch(watching());
       if (model().mode === "music") showVisual();

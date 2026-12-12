@@ -52,8 +52,8 @@ function sourcePicker(found: Sources): HTMLSelectElement {
   const node = select(t("dreamview.source"), groups, value, (next) => {
     const at = next.indexOf(":");
     const kind = next.slice(0, at) === "input" ? "input" : "output";
-    const id = next.slice(at + 1);
-    model().music.source = { kind, id: id === "" ? null : id };
+    const picked = next.slice(at + 1);
+    model().music.source = { kind, id: picked === "" ? null : picked };
     changed();
     node.dispatchEvent(new CustomEvent("source", { bubbles: true }));
   });
@@ -116,9 +116,9 @@ export function showBands(bands: number[] | null): void {
   if (meter.childElementCount !== BANDS)
     meter.replaceChildren(...Array.from({ length: BANDS }, () => element("i", "")));
   for (let index = 0; index < BANDS; index += 1) {
-    const bar = meter.children[index];
-    if (bar instanceof HTMLElement)
-      bar.style.setProperty("--level", String(Math.max(0, Math.min(1, bands?.[index] ?? 0))));
+    const band = meter.children[index];
+    if (band instanceof HTMLElement)
+      band.style.setProperty("--level", String(Math.max(0, Math.min(1, bands?.[index] ?? 0))));
   }
 }
 
