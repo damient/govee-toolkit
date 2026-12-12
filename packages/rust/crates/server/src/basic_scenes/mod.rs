@@ -9,6 +9,7 @@ use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+use crate::music::MusicChange;
 use crate::store::{Checked, Entry, JsonStore, Listed, Refusal, read_list, slot, version, written};
 use crate::studio::Hex;
 use crate::work::is_id;
@@ -18,6 +19,7 @@ const SCENES: usize = 256;
 const LIGHTS: usize = 512;
 const DEVICE_MAX: usize = 128;
 const CELLS_MAX: usize = 1024;
+const SCENE_MAX: usize = 64;
 /// Wider than the white range of a device file.
 const KELVIN: std::ops::RangeInclusive<u16> = 1000..=12000;
 
@@ -77,6 +79,25 @@ pub(crate) struct LightState {
     kelvin: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     drawing: Option<Vec<Hex>>,
+    /// One color per zone, sent as a `segment` with every zone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    zones: Option<Painted>,
+    /// A scene of the library of the model, as `Change.scene`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scene: Option<String>,
+    /// The color choice of `scene`. 0 or `None` for its own colors.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    hue: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    music: Option<MusicChange>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Painted {
+    colors: Vec<Hex>,
+    #[serde(default)]
+    gradient: bool,
 }
 
 impl Checked for BasicScenes {
@@ -180,11 +201,45 @@ fn lights(lights: &[LightState], name: &str) -> Result<(), String> {
                 "`{name}` has a drawing of more than {CELLS_MAX} cells or none for `{device}`"
             ));
         }
+        look(light, name)?;
+    }
+    Ok(())
+}
+
+fn look(light: &LightState, name: &str) -> Result<(), String> {
+    let device = &light.device;
+    if light
+        .zones
+        .as_ref()
+        .is_some_and(|zones| !(1..=CELLS_MAX).contains(&zones.colors.len()))
+    {
+        return Err(format!(
+            "`{name}` has more than {CELLS_MAX} zones or none for `{device}`"
+        ));
+    }
+    if let Some(scene) = &light.scene
+        && (scene.is_empty() || scene.len() > SCENE_MAX || scene.chars().any(char::is_control))
+    {
+        return Err(format!("`{name}` has no valid scene for `{device}`"));
+    }
+    if light.hue.is_some() && light.scene.is_none() {
+        return Err(format!("`{name}` has a `hue` and no scene for `{device}`"));
     }
     Ok(())
 }
 
 pub(crate) type Store = JsonStore<BasicScenes>;
+
+impl BasicScenes {
+    /// The ids of the scenes that Home saved from the room `room`.
+    pub(crate) fn of_room(&self, room: &str) -> Vec<String> {
+        self.scenes
+            .iter()
+            .filter(|scene| scene.room.as_deref() == Some(room))
+            .map(|scene| scene.id.clone())
+            .collect()
+    }
+}
 
 impl Store {
     fn activate(&self, id: Option<String>) -> Result<Option<Arc<BasicScenes>>, Refusal> {

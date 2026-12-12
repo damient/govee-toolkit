@@ -2,11 +2,13 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
+use std::time::Duration;
 
 use govee_toolkit::DeviceId;
 use govee_toolkit::stream::Rate;
 
-use super::engine::Fault;
+use super::engine::{Fault, Holds};
+use super::palettes::SceneLibrary;
 use crate::devices::MODE;
 use crate::facts;
 use crate::stage::fx::Kind;
@@ -103,15 +105,34 @@ pub(crate) fn plans(
         .collect()
 }
 
+/// How the lights go into the scene and out of it.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Entry {
+    /// Black for the lead-in and at the stop.
+    pub(crate) blackout: bool,
+    /// Without a blackout, the scene comes in from the look of each light
+    /// over this time. Zero: at once.
+    pub(crate) transition: Duration,
+    /// By device id: the palette of a scene of the device that a light plays.
+    pub(crate) scenes: BTreeMap<String, SceneLibrary>,
+}
+
 /// Every call returns at once, and the network work runs in the background.
 /// A light that fails shows in [`Lights::faults`]. The others go ahead.
 pub(crate) trait Lights: Send + fmt::Debug {
-    /// Powers each light, sets the brightness, opens the streams, paints black.
+    /// Powers each light, sets the brightness, opens the streams. Paints
+    /// black when the session asks for a blackout.
     fn open(&mut self);
     /// `t` in seconds of music. `beat` is a beat index within `bulbs.lead`.
     fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>);
     fn stop(&mut self);
     fn faults(&mut self) -> Vec<Fault>;
+    /// A light that leaves the scene closes its stream: the tasks end when
+    /// the streams are closed. A light that comes back opens again.
+    fn hold(&mut self, holds: &Holds, level: u8) -> Vec<tokio::task::JoinHandle<()>> {
+        let _ = (holds, level);
+        Vec::new()
+    }
 }
 
 /// A bulb takes a color ahead of each beat, at most once per [`BULB_GAP`].

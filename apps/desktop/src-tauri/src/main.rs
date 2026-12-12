@@ -8,7 +8,7 @@
 use std::net::{Ipv4Addr, TcpListener};
 use std::path::PathBuf;
 
-use govee_toolkit_server::{Options, Storage, WEB_DIR, Web, Welcomed};
+use govee_toolkit_server::{Awake, Options, Storage, WEB_DIR, Web, Welcomed};
 use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
@@ -24,6 +24,7 @@ fn web() -> Web {
     }
 }
 
+mod awake;
 #[cfg(target_os = "macos")]
 mod menu;
 #[cfg(target_os = "macos")]
@@ -46,16 +47,19 @@ fn spawn_open(url: &str) {
     }
 }
 
-/// The pages of System Settings that the welcome of Studio opens.
-const SETTINGS: [&str; 3] = [
+/// The pages of System Settings that the welcome and DreamView of Studio open.
+const SETTINGS: [&str; 5] = [
     "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork",
     "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders",
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth",
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
 ];
 
-/// `true` lets the window go to `url`.
+/// `true` lets the window go to `url`. The mail app opens a `mailto:` link:
+/// the contact line of Settings.
 fn navigate(url: &Url) -> bool {
-    if !SETTINGS.contains(&url.as_str()) {
+    if url.scheme() != "mailto" && !SETTINGS.contains(&url.as_str()) {
         return true;
     }
     spawn_open(url.as_str());
@@ -74,11 +78,14 @@ fn main() {
             let origin = url.origin();
 
             let welcomed = Welcomed::default();
+            let awake = Awake::default();
+            tauri::async_runtime::spawn(awake::hold(awake.clone()));
             let options = Options {
                 web: web(),
                 storage: Some(Storage::system()?),
                 desktop: Some(app.package_info().version.to_string()),
                 welcomed: welcomed.clone(),
+                awake,
             };
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = govee_toolkit_server::serve(listener, &options).await {
@@ -88,7 +95,7 @@ fn main() {
 
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.clone()))
                 .title("Govee Toolkit Studio")
-                // Wider than 1100 points, so that Stage and Live open. macOS fits it to a smaller screen.
+                // Wider than 1100 points, so that Stage and Pads open. macOS fits it to a smaller screen.
                 .inner_size(1280.0, 820.0)
                 .center()
                 .min_inner_size(400.0, 480.0)

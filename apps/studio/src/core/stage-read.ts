@@ -21,7 +21,10 @@ const list = (value: unknown, key: string): unknown[] => {
 function block(value: unknown): Block | null {
   if (!isBag(value) || !isString(value.id) || !isVec3(value.position) || !isVec3(value.size)) return null;
   const label = isString(value.label) ? value.label : "";
-  return { id: value.id, label, color: isString(value.color) ? value.color : "#8b8f98", position: value.position, size: value.size };
+  const found: Block = { id: value.id, label, color: isString(value.color) ? value.color : "#8b8f98", position: value.position, size: value.size };
+  if (value.kind === "screen") found.kind = "screen";
+  if (value.kind === "screen" && isVec3(value.facing)) found.facing = value.facing;
+  return found;
 }
 
 function placed(value: unknown): Placed | null {

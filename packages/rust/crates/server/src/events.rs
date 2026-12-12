@@ -33,6 +33,10 @@ impl Events {
         Self(broadcast::channel(CAPACITY).0)
     }
 
+    pub(crate) fn subscribe(&self) -> broadcast::Receiver<Arc<str>> {
+        self.0.subscribe()
+    }
+
     /// With no reader, the event goes nowhere.
     pub(crate) fn publish(&self, kind: &str, event: Value, client: Option<&str>) {
         self.0.send(encode(kind, event, client)).ok();
@@ -41,6 +45,16 @@ impl Events {
 
 pub(crate) fn client(headers: &HeaderMap) -> Option<&str> {
     headers.get(CLIENT).and_then(|value| value.to_str().ok())
+}
+
+/// What a change comes from, for the list of what users hold: `basic:<id>`
+/// or `remote:<id>`. The `applied` event carries it as `origin`.
+pub(crate) const ORIGIN: &str = "x-studio-origin";
+
+/// At most 160 bytes: a longer value is dropped.
+pub(crate) fn origin(headers: &HeaderMap) -> Option<&str> {
+    let value = headers.get(ORIGIN)?.to_str().ok()?;
+    (!value.is_empty() && value.len() <= 160).then_some(value)
 }
 
 fn encode(kind: &str, mut event: Value, client: Option<&str>) -> Arc<str> {

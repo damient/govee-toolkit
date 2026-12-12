@@ -4,6 +4,191 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- DreamView: the server streams colors to the zones of the lights over
+  `lan`. The `screen` mode maps a
+  display on a grid of cells or on the 3D layout of a room and its
+  screen, with black bar detection, saturation and smoothing. The `music`
+  mode runs one of twelve effects (`pulse`, `level`, `flash`, `keys`,
+  `sweep`, `bloom`, `glide`, `mosaic`, `orbit`, `sparks`, `ripple`,
+  `bounce`) on the beats of an audio output or input. The analysis finds
+  a beat in five frequency ranges, every 10 ms, and gives its energy. An
+  effect animates each beat: `music.sensitivity` sets the step count and
+  `music.speed` the waits. Each frame goes
+  to each light, at `screen.fps` or 30 Hz in music, unless the device
+  file measured a lower rate for the light. A light streams the
+  `reactive_zones` of its device file, else the largest resolution that
+  its device file measured at 10 Hz or more. The `gradient` default of
+  the segment channel in the device file sets the gradient of the stream.
+  The status of a light carries the error of a failed start. A `room`
+  in the settings keeps the lights of one room in both modes, and is the
+  room of the room mapping. The bands of the preview take a gain of
+  `music.sensitivity`. `docs/dreamview.md` gives the
+  contract.
+- An object of a stage layout takes `"kind": "screen"` and a `facing`:
+  the screen that DreamView maps. A stage holds one screen at most.
+- `/api/dreamview`: the status, the settings in `dreamview.json`, start and
+  stop, the displays and audio devices, the permissions of the system, and
+  a WebSocket preview. `GET /api/events` sends `dreamview` at each change
+  of the status, and `changed` with `dreamview`.
+- While DreamView is on, it owns every light: a start stops Autopilot and
+  the players of Stage, and each route that sends to a light answers 409
+  with `"code": "dreamview"`. A stop puts each light back.
+- A backup and a restore carry `dreamview.json`, and a reset of the devices
+  removes it.
+- The `capture` feature, on by default, connects DreamView to the screen
+  and the sound of the computer through the `govee-capture` crate. Screen
+  capture code from govee-mirror by Replica-, MIT. On macOS, the build
+  needs the Xcode command line tools.
+- Anonymous statistics: `/api/stats`, `/api/stats/events` and a queue in
+  `stats.json` ([`stats.md`](../../../../docs/stats.md)).
+- `stats` in `server.json` (on by default), `GOVEE_STATS=off` and
+  `DO_NOT_TRACK=1` stop them. A debug build sends nothing.
+- `DELETE /api/rooms/{id}` deletes a room with what names it: its layout,
+  its Stage scenes, the basic scenes saved from it, its Autopilot programs
+  and the pads of those scenes. It stops the program of the room that
+  runs and unloads its scene from the player. `GET /api/rooms/{id}/links`
+  gives the numbers first.
+- `GET /api/devices` gives `reachable` for each device: `true` when the
+  server heard from it and would send to it now. A client can leave out
+  of a change a device that would hold the others behind a scan.
+- Autopilot: the server runs a program on the lights of a room, by hand
+  or on a schedule, also when no window of Studio is open. A program has a
+  base scene, random scenes and timed scenes. A change by a user, from
+  Studio, the CLI or remote access, takes only the parts that it changes
+  (power, brightness, look) of its lights, and the program drives the
+  rest. A load of the player by a user takes the player until its show
+  ends. A light that does not answer gets the change again. A stop also stops the player when the
+  program started it, for a Stage scene or the track of a basic scene.
+  `docs/autopilot.md` gives the model.
+- `/api/autopilot`: the switch, the programs, start, stop and a scene to
+  show now, also one that the program does not play, for a length that
+  the request gives. The switch is the `autopilot` key of `server.json`, off by
+  default, and the programs are in `autopilot.json`. It drives the
+  schedules: a start by hand runs with the switch on or off.
+- `GET /api/events` sends `autopilot` at each change of its status, and
+  `changed` with `autopilot`.
+- `status.takeovers` of `GET /api/autopilot`: what users hold, with its
+  lights, its parts and its origin. `POST /api/autopilot/release` gives one
+  takeover, or all, back to the program.
+- `PUT /api/autopilot/level`: the room level, the percent of each
+  brightness that the program sends, in its basic scenes and its Stage
+  scenes.
+- Autopilot runs one program per room, and programs of different rooms run
+  at the same time. A start stops the program of its room only. Of two
+  programs that share a light, the later start holds it, and the light goes
+  back to the other program when the later one stops. `active` of
+  `GET /api/autopilot` is a list, and `status` is `{ "state", "running" }`
+  with one record per program. `stop`, `play`, `release` and `level` take
+  an optional `program`. An `autopilot.json` with one `active` object reads
+  as a list of one.
+- A room takes an optional `audio`: the id of an audio output of this
+  computer. `GET /api/audio/outputs` lists the outputs. Each output has a
+  player: a room with its own output plays its Stage scene at the same time
+  as the others, and the rooms with no output share the player of the
+  default output. There, the later program holds the player, and an older
+  program shows its base scene in place of a Stage scene.
+- The routes of `/api/player` take `?room=` or `?device=` to name a player,
+  and the default output by default. A load of a scene goes to the player
+  of its room. The state gives `device`. `GET /api/players` gives the state
+  of each player.
+- `PUT /api/player/holds`: the lights that leave the show of the player,
+  or that keep their own brightness in it. While a program runs,
+  `POST /api/apply` takes a light of the show out of it before it sends.
+- `X-Studio-Origin` on `POST /api/apply` names what a change comes from,
+  and the `applied` event carries it as `origin`.
+- Remote access: `power`, `brightness`, `track`, `stop` and `pause` take
+  an optional `room`. With no room, `stop` and `pause` reach every player,
+  and `track` plays on the default output. A basic scene leaves the Stage
+  scene of an Autopilot program on its other
+  lights.
+- A backup carries the programs, and `POST /api/reset` takes `autopilot`.
+- `transition` of `POST /api/apply` takes a number of milliseconds, 0 to
+  3000.
+- `Options::awake` and `Awake`: a signal that is on while a program runs.
+- Remote access: the server opens a WebSocket link to a relay, and a web
+  page outside the LAN runs an action of Studio through it. An action is a
+  basic scene, a Stage scene, a track, a stop, a pause, power or
+  brightness, with one run at a time and a pause in minutes. The server
+  runs only the actions that it lists. `docs/remote.md` gives the protocol.
+- `GET /api/remote`, `PUT /api/remote` and `/api/remote/actions`: the link,
+  its key and the actions. Only a client on this computer reads or changes
+  them. No route answers the key.
+- `GET /api/events` sends `remote` at each change of state of the link.
+- `verified` in `GET /api/remote`: the relay accepted the studio ID and the
+  key once. A refusal or a change of either clears it.
+- `single` in `GET /api/remote` and `PUT /api/remote`, on by default: while
+  a timed action starts or the player plays a show, the server refuses
+  every action, `stop` included. An action with `single` off is not held.
+- `pause` in `GET /api/remote` and `PUT /api/remote`: the minutes from the
+  start of any action to the next start of any action, 0 by default. An
+  action with a shorter pause, 1 minute or more, keeps its own.
+- `POST /api/reset` takes `remote`: it clears the studio ID, the key and
+  the actions, and closes the link.
+- Transitions: `POST /api/apply` takes `transition`, and `server.json`
+  takes `transition_ms`, 0 to 3000, which `GET /api/settings` and
+  `PUT /api/settings` read and change. The server ramps the brightness and
+  the color with one command every 50 ms, or the command gap of the light
+  when it is longer. From a solid color, it ramps to the main color of a
+  scene, a drawing or a paint of zones before the light takes it. It dims a
+  light through a music effect and through a look after a look. During a transition, the status
+  gives the target. A power off keeps the level before it, and the next
+  power on comes back to it. Each change of a light, and a Stage scene,
+  stops its transition.
+- Remote access runs its actions with a transition.
+- DreamView recovers from a fault that can pass. A capture that stops puts the
+  lights to black and starts again, and a display that went away gives way
+  to the main display. A stream that fails opens again, and a sleep of the
+  computer restarts the capture and every stream. The server stops after 30
+  seconds without a result. A black border of the screen moves by 1 % of the
+  side at each new frame.
+- DreamView puts the lights to black in the screen mode while the macOS
+  session is locked.
+
+### Changed
+
+- Live is now Pads: `/api/live` is `/api/pads`, the grids are in
+  `pads.json`, and `GET /api/events` sends `changed` with `pads`. At the
+  start, the server moves the `live.json` of an older server to
+  `pads.json`. A client of `/api/live` must use the new path.
+- A `stream` scene shows black for the lead-in and at the stop only when
+  `POST /api/player/load` carries `"blackout": true`. Without it, the
+  lead-in sends the first frame of the scene, and the stop puts each light
+  back with no black. A light that is on gets no power command, and its
+  brightness goes after the first frame, so that its previous look does
+  not flash. With `transition_ms` above 0, the scene comes in from the look
+  of each light over that time: its color, the drawing or the paint of
+  zones that the server sent last, or the palette of a scene of the
+  device. At the stop, each light goes back to that look over the same
+  time, then takes back its state.
+- The preview of a `cues` scene paints a scene of the device in the colors of
+  its palette, turned by the `hue` of the cue, in equal parts along the light.
+  The colors stay still: the firmware plays the animation. A scene with no
+  palette, or a model with no cached scene library, stays grey.
+
+### Fixed
+
+- `GET /api/devices/{id}/status` answers `online: false` for a light that
+  left the local network. It answered 500 when the system refused the send
+  with "No route to host" or "Host is down".
+- A scene with music also ends when the audio output gives a final position
+  some milliseconds short of the duration of the track. The player stayed
+  in `playing` on the last frame, and the lights never got back their
+  state.
+- A scene with music ends at the end of its track. The clock of the audio
+  output stopped short of the end by the delay of the output, so the player
+  stayed in `playing`.
+- A light of a basic scene takes `scene`, `hue`, `music` and `zones`, so a
+  scene of the device, a music effect and a paint of zones play again.
+- `GET /api/devices/{id}/status` and the `applied` event give
+  `music_change`, the last music effect with its settings. The status gives
+  `zones`, the colors of the last paint of zones. The `applied` event of a
+  paint of zones carries `segment`, and a client reads the status of each
+  light.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

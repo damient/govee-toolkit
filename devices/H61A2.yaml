@@ -7,7 +7,7 @@ schema_version: 1
 
 sku: "H61A2"
 family: "rgbic-neon-rope"
-name: "RGBIC LED Neon Rope Lights (5m)"
+name: "LED Neon Rope Lights RGBIC (5m)"
 aliases: []
 include:
   - lan-documented
@@ -66,6 +66,9 @@ modes:
 
 overrides:
   lan:
+    segment_color:
+      args:
+        gradient: { default: 1 }   # the value that the desktop controller sends
     draw_cells:
       args:
         effect: { default: 9 }

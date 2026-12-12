@@ -1,5 +1,5 @@
 import { Failure, request, send } from "./http.ts";
-import { type Player, readPlayer } from "./library.ts";
+import { type Player, type Target, query, readPlayer } from "./library.ts";
 
 export { library } from "./library.ts";
 import {
@@ -72,14 +72,14 @@ export async function deleteScene(trackId: string | null, id: string): Promise<v
   await send(`${scenes(trackId)}/${enc(id)}`, "DELETE", "");
 }
 
-/** `PUT /api/player/scene`: the player renders `data` from now, and writes no file. The scene must target the loaded room. */
+/** `PUT /api/player/scene`: the player of the room of `data` renders it from now, and writes no file. */
 export async function liveScene(data: Scene): Promise<void> {
   await send("/api/player/scene", "PUT", JSON.stringify(wireScene(data)));
 }
 
 /** `PUT /api/player/output`: `lights` off keeps the preview and sends nothing to the lights. */
-export async function output(lights: boolean, audio: boolean): Promise<void> {
-  await send("/api/player/output", "PUT", JSON.stringify({ lights, audio }));
+export async function output(lights: boolean, audio: boolean, target?: Target): Promise<void> {
+  await send(`/api/player/output${query(target)}`, "PUT", JSON.stringify({ lights, audio }));
 }
 
 /** One preview frame: `rgb` holds 3 bytes per pixel, in the order of `pixels()`. */
@@ -109,13 +109,13 @@ export interface Preview {
 
 const RETRY_MS = 1000;
 
-/** Open `/api/player/ws` until `signal` aborts. A dropped link opens again in silence. */
-export function preview(listener: Preview, signal: AbortSignal): void {
+/** Open `/api/player/ws` of the player of `target` until `signal` aborts. A dropped link opens again in silence. */
+export function preview(listener: Preview, signal: AbortSignal, target?: Target): void {
   let socket: WebSocket | null = null;
   const open = (): void => {
     if (signal.aborted) return;
     const scheme = location.protocol === "https:" ? "wss:" : "ws:";
-    socket = new WebSocket(`${scheme}//${location.host}/api/player/ws`);
+    socket = new WebSocket(`${scheme}//${location.host}/api/player/ws${query(target)}`);
     socket.binaryType = "arraybuffer";
     socket.addEventListener("message", (message: MessageEvent<unknown>) => {
       if (message.data instanceof ArrayBuffer) {

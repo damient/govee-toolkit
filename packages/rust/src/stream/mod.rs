@@ -54,6 +54,7 @@ mod zones;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use tokio::sync::Notify;
 
@@ -82,6 +83,8 @@ pub struct SegmentStream {
     task: Mutex<Option<tokio::task::JoinHandle<Result<()>>>>,
     /// Set by `close`. One load per paint, not per frame.
     closed: AtomicBool,
+    /// How long `close` waits after the disarm.
+    disarm_settle: Duration,
 }
 
 impl SegmentStream {
@@ -107,6 +110,7 @@ impl SegmentStream {
         let plan = plan(device, mode, &options, Purpose::Stream)?;
         let zones = plan.zones;
         let settle = device.measurements.arm_settle();
+        let disarm_settle = device.measurements.disarm_settle();
         // The frame width sets the rate, not the zone count of the caller.
         let hz = rate_hz(
             device,
@@ -156,6 +160,7 @@ impl SegmentStream {
             shared,
             task: Mutex::new(Some(task)),
             closed: AtomicBool::new(false),
+            disarm_settle,
         })
     }
 
@@ -271,7 +276,8 @@ impl SegmentStream {
     ///
     /// The disarm ends the colors with the channel: the device goes back to the
     /// color it showed before the stream. Keep the stream open for as long as
-    /// the colors must stay.
+    /// the colors must stay. The first call returns `disarm_settle_ms` after
+    /// the disarm, so a command sent next reaches the device.
     ///
     /// # Errors
     ///
@@ -284,9 +290,15 @@ impl SegmentStream {
         self.shared.stop.notify_one();
         let task = self.task.lock().ok().and_then(|mut task| task.take());
         let disarmed = match task {
-            Some(task) => task
-                .await
-                .unwrap_or(Err(Error::Transport(crate::transport::Error::ShutDown))),
+            Some(task) => {
+                let disarmed = task
+                    .await
+                    .unwrap_or(Err(Error::Transport(crate::transport::Error::ShutDown)));
+                // The firmware can drop a command that follows the disarm at
+                // once, and answers nothing either way.
+                tokio::time::sleep(self.disarm_settle).await;
+                disarmed
+            }
             None => Ok(()),
         };
         // The stream outlives `close`, so the mark goes here.

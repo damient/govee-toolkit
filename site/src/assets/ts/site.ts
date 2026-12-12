@@ -11,6 +11,7 @@ import { gallery } from "./gallery.ts";
 import { platforms } from "./platforms.ts";
 import { docSelect, langMenu, menu } from "./menu.ts";
 import { spy } from "./spy.ts";
+import { stats } from "./stats.ts";
 import { tabs } from "./tabs.ts";
 import { theme } from "./theme.ts";
 import { topbar } from "./topbar.ts";
@@ -23,6 +24,7 @@ const wire = <E extends Element>(selector: string, type: new () => E, setup: (el
   }
 };
 
+stats();
 wire("[data-desk]", HTMLElement, desk);
 wire("[data-topbar]", HTMLElement, topbar);
 wire("[data-dots]", HTMLElement, dots);

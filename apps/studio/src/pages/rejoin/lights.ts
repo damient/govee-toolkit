@@ -153,7 +153,7 @@ function wire(state: State, parts: Parts, signal: AbortSignal, draw: () => void)
 export function lightsStep(signal: AbortSignal): HTMLElement {
   const parts: Parts = {
     section: element("section", "scan"),
-    again: button(t("setup.again"), { small: true, before: REFRESH }),
+    again: button(t("setup.again"), { before: REFRESH }),
     update: button(t("rejoin.update"), { primary: true, before: WIFI }),
     retry: button(t("rejoin.retry"), { before: REFRESH }),
     done: button(t("rejoin.done"), { primary: true, before: CHECK }),

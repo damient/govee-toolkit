@@ -1,4 +1,5 @@
 import { hasDmx, reached } from "../devices.ts";
+import { localName } from "../device-names.ts";
 import { filled } from "../html.ts";
 import { bare, bySize } from "../names.ts";
 import type { T } from "../locales.ts";
@@ -10,7 +11,7 @@ export const paths = (d: Device, t: T): string[] => reached(d).map((m: Mode) => 
 /** The meta description of a model page. */
 export function describe(d: Device, t: T): string {
   const ways = paths(d, t);
-  const names = { sku: d.sku, name: d.name };
+  const names = { sku: d.sku, name: localName(d, t) };
   const what = ways.length > 0
     ? t("model.description_reach", { ...names, paths: joined(ways, t), dmx: hasDmx(d) ? t("model.description_dmx") : "" })
     : t("model.description_probe", names);

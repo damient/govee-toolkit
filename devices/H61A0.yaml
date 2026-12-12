@@ -4,7 +4,7 @@ schema_version: 1
 
 sku: "H61A0"
 family: "rgbic-neon-rope"
-name: "RGBIC LED Neon Rope Lights (3m)"
+name: "LED Neon Rope Lights RGBIC (3m)"
 aliases: []
 include:
   - lan-documented
@@ -94,6 +94,9 @@ commands:
 
 overrides:
   lan:
+    segment_color:
+      args:
+        gradient: { default: 1 }   # the value that the desktop controller sends
     music:
       notes_append: >-
         Trap: effect 0 renders nothing, and the rope keeps the effect before

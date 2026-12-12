@@ -160,7 +160,6 @@ export function findStep(): HTMLElement {
       return;
     }
     const again = action(t("setup.again"), REFRESH, rescan);
-    again.classList.add("xs");
     again.disabled = result.kind === "scanning";
     const parts = [fresh(added, drafts, result, again)];
     if (mine.length > 0) parts.push(known(mine, drafts, result.kind === "scanning"));

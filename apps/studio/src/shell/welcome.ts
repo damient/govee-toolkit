@@ -14,13 +14,17 @@ import { afterAnswer } from "../core/api.ts";
 /** The welcome shows once in each browser, and once in the desktop app. */
 const SEEN = "welcomed";
 
-/** Only the computer can turn on the share, so the welcome ran there before a phone connects to the desktop app. */
-const remoteOfDesktop = (): boolean => {
+/**
+ * A client on another computer skips the welcome: the share opens from the computer that runs the server, and the
+ * steps of the welcome (the network dialog, the first search) belong there. This holds for the desktop app and
+ * for `govee-server`.
+ */
+const remoteClient = (): boolean => {
   const facts = server();
-  return facts !== undefined && facts.desktop !== null && !facts.local;
+  return facts !== undefined && !facts.local;
 };
 
-export const welcomed = (): boolean => readText(SEEN) !== null || remoteOfDesktop();
+export const welcomed = (): boolean => readText(SEEN) !== null || remoteClient();
 
 /**
  * `answer` shows while the dialog of the system is open. `open` is the settings page that changes the answer.
@@ -33,7 +37,7 @@ const LOCAL_NETWORK = `${PANE}Privacy_LocalNetwork`;
 /** The text that names the network dialog of the system, or `null` where the system shows none. */
 function system(): System | null {
   const facts = server();
-  if (facts === undefined || facts.desktop === null || remoteOfDesktop()) return null;
+  if (facts === undefined || facts.desktop === null || remoteClient()) return null;
   if (facts.os === "macos")
     return {
       ask: "welcome.network.macos",
@@ -54,18 +58,24 @@ function actionButton(primary: boolean, action: Action, arrow: boolean): HTMLBut
   return node;
 }
 
+/** The flow that a step gets. `finish` closes the flow and answers `path`. */
+type Flowing = Steps & { finish: (path: string) => void };
+
+/** A step of a flow in the style of the welcome. */
+export type Step = (flow: Flowing) => void;
+
 class Flow implements Steps {
   private readonly main = element("div", "welcome-step");
   private readonly back = element("button", "button welcome-back");
   private readonly progress = element("ol", "welcome-progress");
   private readonly skip = element("button", "button welcome-skip");
   private skipAction: Action | undefined;
-  private readonly steps: ((flow: Flow) => void)[];
+  private readonly steps: Step[];
   private shown = new AbortController();
   private at = 0;
   readonly finish: (path: string) => void;
 
-  constructor(screen: HTMLElement, steps: ((flow: Flow) => void)[], finish: (path: string) => void) {
+  constructor(screen: HTMLElement, steps: Step[], finish: (path: string) => void) {
     this.steps = steps;
     this.finish = (path) => {
       this.shown.abort();
@@ -123,7 +133,7 @@ class Flow implements Steps {
   }
 }
 
-function hello(flow: Flow, last: boolean): void {
+function hello(flow: Flowing, last: boolean): void {
   const hero = element("div", "welcome-hero");
   hero.append(liveDots("welcome-dots", "wave", flow.signal));
   flow.show({
@@ -138,12 +148,12 @@ function hello(flow: Flow, last: boolean): void {
   });
 }
 
-function scanning(flow: Flow, body: string): void {
+function scanning(flow: Flowing, body: string): void {
   waiting(flow, t("welcome.network.title"), body);
 }
 
 /** The first scan makes the system ask for the network. */
-function network(flow: Flow, os: System, found: (count: number) => void): void {
+function network(flow: Flowing, os: System, found: (count: number) => void): void {
   const later = {
     label: t("welcome.later"),
     run: () => {
@@ -186,7 +196,7 @@ function network(flow: Flow, os: System, found: (count: number) => void): void {
   });
 }
 
-function ready(flow: Flow, count: number): void {
+function ready(flow: Flowing, count: number): void {
   const title = count === 0 ? t("welcome.ready") : t(count === 1 ? "welcome.found.one" : "welcome.found.other", { count: String(count) });
   flow.show({
     body: [badge(DONE), ...text(title, t(count === 0 ? "welcome.ready.body" : "welcome.found.body"))],
@@ -205,7 +215,7 @@ function ready(flow: Flow, count: number): void {
   });
 }
 
-function stepsFor(os: System | null): ((flow: Flow) => void)[] {
+function stepsFor(os: System | null): Step[] {
   if (os === null) {
     return [
       (flow) => {
@@ -231,16 +241,16 @@ function stepsFor(os: System | null): ((flow: Flow) => void)[] {
   ];
 }
 
-/** Cover the shell with the welcome until the user goes on. Answer the path to show next. */
-export function welcome(): Promise<string> {
+
+/** Cover the shell with the steps of `steps` until the user goes on. `label` names the dialog. Answer the path to show next. */
+export function covered(label: string, steps: Step[]): Promise<string> {
   const screen = element("div", "welcome");
   screen.setAttribute("role", "dialog");
   screen.setAttribute("aria-modal", "true");
-  screen.setAttribute("aria-label", t("welcome.title"));
+  screen.setAttribute("aria-label", label);
   document.body.append(screen);
   return new Promise((resolve) => {
-    const flow = new Flow(screen, stepsFor(system()), (path) => {
-      writeLocal(SEEN, "1");
+    const flow = new Flow(screen, steps, (path) => {
       screen.classList.add("leaving");
       setTimeout(() => {
         screen.remove();
@@ -249,4 +259,11 @@ export function welcome(): Promise<string> {
     });
     flow.go(0);
   });
+}
+
+/** Cover the shell with the welcome until the user goes on. Answer the path to show next. */
+export async function welcome(): Promise<string> {
+  const path = await covered(t("welcome.title"), stepsFor(system()));
+  writeLocal(SEEN, "1");
+  return path;
 }

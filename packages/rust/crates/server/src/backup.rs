@@ -25,7 +25,7 @@ use crate::stages::Layouts;
 use crate::storage::{self, Storage};
 use crate::store::Checked;
 use crate::studio::{Store, Studio};
-use crate::{compat, events, refuse, stages};
+use crate::{compat, dreamview, events, refuse, stages};
 
 const FORMAT: &str = "govee-toolkit-backup";
 /// The parse error names fields that a user does not know.
@@ -50,6 +50,13 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// A backup without it holds no layout.
     #[serde(default)]
     stages: Option<Layouts>,
+    /// The programs of `autopilot.json`. A backup without it holds none.
+    #[serde(default)]
+    autopilot: Option<crate::autopilot::File>,
+    /// The content of `dreamview.json`. A backup without it holds the
+    /// defaults.
+    #[serde(default)]
+    dreamview: Option<dreamview::Settings>,
 }
 
 #[derive(Debug)]
@@ -62,6 +69,9 @@ pub(crate) struct Backup {
     pub(crate) rooms: Arc<rooms::Store>,
     pub(crate) stages: Arc<stages::Store>,
     pub(crate) presets: Arc<presets::Store>,
+    pub(crate) remote: Arc<crate::remote::Remote>,
+    pub(crate) autopilot: Arc<crate::autopilot::Store>,
+    pub(crate) dreamview: Arc<dreamview::Store>,
 }
 
 impl Backup {
@@ -115,6 +125,8 @@ pub(crate) async fn export(
             rooms: Some(Rooms::clone(&backup.rooms.get())),
             presets: Some(Presets::clone(&backup.presets.get())),
             stages: Some(Layouts::clone(&backup.stages.get())),
+            autopilot: Some(backup.autopilot.get().programs_only()),
+            dreamview: Some(dreamview::Settings::clone(&backup.dreamview.get())),
         };
         serde_json::to_string_pretty(&document).map_err(storage::invalid)
     })
@@ -143,6 +155,8 @@ pub(crate) struct Plan {
     pub(crate) rooms: Option<Rooms>,
     pub(crate) presets: Option<Presets>,
     pub(crate) stages: Option<Layouts>,
+    pub(crate) autopilot: Option<crate::autopilot::File>,
+    pub(crate) dreamview: Option<dreamview::Settings>,
 }
 
 fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
@@ -185,6 +199,14 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
     let rooms = document.rooms.map(Rooms::checked).transpose()?;
     let presets = document.presets.map(Presets::checked).transpose()?;
     let stages = document.stages.map(Layouts::checked).transpose()?;
+    let autopilot = document
+        .autopilot
+        .map(|file| file.programs_only().checked())
+        .transpose()?;
+    let dreamview = document
+        .dreamview
+        .map(dreamview::Settings::checked)
+        .transpose()?;
     Ok(Plan {
         config: document.config,
         studio,
@@ -193,6 +215,8 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
         rooms,
         presets,
         stages,
+        autopilot,
+        dreamview,
     })
 }
 
@@ -207,14 +231,29 @@ pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) 
     backup.rooms.set(plan.rooms, keep)?;
     backup.presets.set(plan.presets, keep)?;
     backup.stages.set(plan.stages, keep)?;
+    backup.autopilot.set(plan.autopilot, keep)?;
+    backup.dreamview.set(plan.dreamview, keep)?;
     backup.stages.keep_rooms(&backup.rooms.get().ids())?;
     backup.server.set(Some(plan.server), keep)?;
     backup.store.set(Some(plan.studio), keep)
 }
 
+pub(crate) fn routes(backup: Arc<Backup>) -> axum::Router {
+    use axum::routing::{get, post};
+    axum::Router::new()
+        .route("/backup", get(export).post(import))
+        .route(
+            "/backup/restore",
+            get(crate::restore::restorable).post(crate::restore::restore),
+        )
+        .route("/reset", post(crate::reset::reset))
+        .with_state(backup)
+}
+
 pub(crate) async fn settle(backup: &Backup, share: bool) {
     // As at start: a network address that is not available leaves sharing off.
     let _ = backup.share.apply(share);
+    backup.remote.restart();
     backup.sdk.reload().await;
 }
 
@@ -274,11 +313,18 @@ mod tests {
             storage: Some(Storage::in_dir(std::env::temp_dir())),
             share: Arc::new(Share::new(None, Arc::clone(&server))),
             store: Arc::new(Store::default()),
-            server,
             sdk: Arc::new(Sdk::default()),
             rooms: Arc::new(rooms::Store::default()),
             stages: Arc::new(stages::Store::default()),
             presets: Arc::new(presets::Store::default()),
+            autopilot: Arc::new(crate::autopilot::Store::default()),
+            dreamview: Arc::new(dreamview::Store::default()),
+            remote: Arc::new(crate::remote::Remote::new(
+                Arc::clone(&server),
+                crate::events::Events::new(),
+                false,
+            )),
+            server,
         };
         assert_eq!(
             backup.admit(Local(false)).unwrap_err().0,

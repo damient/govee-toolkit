@@ -228,6 +228,8 @@ export class HomeCard {
         scene: null,
         hue: null,
         music: null,
+        musicChange: null,
+        zones: null,
         ...this.state,
         on: wanted,
       };

@@ -62,6 +62,7 @@ class LightPanel {
     this.kept = count === null ? null : memory(this.id, count);
     const drawn = this.card.drawingNow();
     if (this.leds && this.kept !== null && drawn?.length === count) this.kept.colors = [...drawn];
+    if (!this.leds && this.kept !== null && state.zones?.colors.length === count) this.kept.colors = [...state.zones.colors];
     this.shown = shownOf(state, drawn !== null);
     const layout = { leds: this.leds, columns: draw?.grid?.[0] ?? null };
     this.zones =
@@ -222,10 +223,11 @@ class LightPanel {
     }
     const shown = shownAfter(change);
     if (shown !== undefined) {
-      if (shown.kind !== "draw") this.card.drawn(null);
+      if (shown.kind !== "draw" || change.segment !== undefined) this.card.drawn(null);
       this.card.update(lookFields(shown));
       for (const mark of this.marks) mark.show(shown);
     }
+    if (change.music !== undefined) this.card.update({ musicChange: change.music });
     if (change.draw !== undefined) {
       this.card.drawn(change.draw);
       if (this.kept !== null) this.kept.colors = [...change.draw];
@@ -234,6 +236,7 @@ class LightPanel {
     if (segment !== undefined && this.kept !== null) {
       if ("colors" in segment) this.kept.colors = [...segment.colors];
       else for (const zone of segment.zones) this.kept.colors[zone] = segment.color;
+      this.card.update({ zones: { colors: [...this.kept.colors], gradient: change.gradient === true } });
     }
     if (change.color !== undefined || change.draw !== undefined || segment !== undefined) this.zones?.draw();
   }

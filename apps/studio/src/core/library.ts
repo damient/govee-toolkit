@@ -31,6 +31,10 @@ export interface Player {
   faults: Fault[];
   /** `output.lights`: off keeps the preview and sends nothing to the lights. */
   lights: boolean;
+  /** The audio output of this player. `null` is the default output. */
+  device: string | null;
+  /** The room of the loaded scene. */
+  room: string | null;
   /** `performance.now()` when the client read `t`. */
   at: number;
 }
@@ -69,6 +73,8 @@ export function readPlayer(body: unknown): Player | null {
     under: text(body, "under"),
     faults: (list(body, "faults") ?? []).map((item) => readFault(item)),
     lights: !(isObject(body["output"]) && body["output"]["lights"] === false),
+    device: text(body, "device"),
+    room: text(body, "room"),
     at: performance.now(),
   };
 }
@@ -77,38 +83,69 @@ export function timeOf(player: Player): number {
   return player.state === "playing" ? player.t + (performance.now() - player.at) / 1000 : player.t;
 }
 
-export async function readState(): Promise<Player> {
-  const state = readPlayer(await request("/api/player"));
+/** The player that a request names: the player of the output of a room, or of an output. No target: the default output. */
+export type Target = { room: string } | { device: string } | undefined;
+
+/** The query of `target`, with its `?`, or an empty string. */
+export function query(target: Target): string {
+  if (target === undefined) return "";
+  return "room" in target ? `?room=${encodeURIComponent(target.room)}` : `?device=${encodeURIComponent(target.device)}`;
+}
+
+/** The target of the player that `state` describes. */
+export const targetOf = (state: Player): Target => (state.device === null ? undefined : { device: state.device });
+
+/** The player of `room`, or the default player for `undefined`. */
+export const roomTarget = (room: string | undefined): Target => (room === undefined ? undefined : { room });
+
+export async function readState(target?: Target): Promise<Player> {
+  const state = readPlayer(await request(`/api/player${query(target)}`));
   if (state === null) throw new Failure("unreadable");
   return state;
 }
 
-async function command(action: string, body: object = {}): Promise<Player> {
-  return readPlayer(await send(`/api/player/${action}`, "POST", JSON.stringify(body))) ?? readState();
+/** `GET /api/players`: the state of each player, the default output first. */
+export async function readPlayers(): Promise<Player[]> {
+  const body = await request("/api/players");
+  const all = isObject(body) ? list(body, "players") : null;
+  return need(all)
+    .map((item) => readPlayer(item))
+    .filter((item) => item !== null);
 }
 
-export const play = (): Promise<Player> => command("play");
-export const pause = (): Promise<Player> => command("pause");
-export const stop = (): Promise<Player> => command("stop");
-/** Stop the scene and keep the track under it. With no track under the scene, the same as `stop`. */
-export const lift = (): Promise<Player> => command("lift");
-/** `t` is in seconds, from 0 to the duration. Out of range is an error. */
-export const seek = (t: number): Promise<Player> => command("seek", { t });
+async function command(action: string, body: object = {}, target?: Target): Promise<Player> {
+  return readPlayer(await send(`/api/player/${action}${query(target)}`, "POST", JSON.stringify(body))) ?? readState(target);
+}
 
-/** The player reads the files and opens no stream yet. `mix` puts a scene with no track over a track that plays alone. */
+export const play = (target?: Target): Promise<Player> => command("play", {}, target);
+export const pause = (target?: Target): Promise<Player> => command("pause", {}, target);
+export const stop = (target?: Target): Promise<Player> => command("stop", {}, target);
+/** Stop the scene and keep the track under it. With no track under the scene, the same as `stop`. */
+export const lift = (target?: Target): Promise<Player> => command("lift", {}, target);
+/** `t` is in seconds, from 0 to the duration. Out of range is an error. */
+export const seek = (t: number, target?: Target): Promise<Player> => command("seek", { t }, target);
+
+/**
+ * The player reads the files and opens no stream yet. `mix` puts a scene with no track over a track that plays alone.
+ * The server loads a scene in the player of its room.
+ */
 export function loadScene(track: string | null, scene: string, mix = false): Promise<Player> {
   return command("load", track === null ? { scene, mix } : { track, scene, mix });
 }
 
-export async function playScene(track: string, scene: string): Promise<Player> {
-  await command("load", { track, scene });
-  return play();
+/** The load of the scene editor: the lights show black for the lead-in and at the stop. */
+export function editScene(track: string | null, scene: string): Promise<Player> {
+  return command("load", track === null ? { scene, blackout: true } : { track, scene, blackout: true });
+}
+
+/** Load, then play on the player that took the scene. */
+export async function playScene(track: string | null, scene: string): Promise<Player> {
+  return play(targetOf(await loadScene(track, scene)));
 }
 
 /** The track alone, with no light. `repeat` starts it again at its end. `mix` puts it under the scene that plays. */
-export async function playTrack(track: string, repeat = false, mix = false): Promise<Player> {
-  await command("load", { track, repeat, mix });
-  return play();
+export async function playTrack(track: string, repeat = false, mix = false, target?: Target): Promise<Player> {
+  return play(targetOf(await command("load", { track, repeat, mix }, target)));
 }
 
 const part = encodeURIComponent;

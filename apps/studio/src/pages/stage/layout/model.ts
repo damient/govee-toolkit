@@ -40,7 +40,11 @@ export interface Hits {
 export type Tool = "select" | "block" | "place" | "view";
 
 export const state = {
+  /** Empty for a room that the server does not have yet. */
   room: "",
+  name: "",
+  /** The ID of the audio output of the room. `undefined`: the default output. */
+  audio: undefined as string | undefined,
   size: [4, 3.5, 2.5] as Vec3,
   objects: [] as Block[],
   lights: [] as Placed[],
@@ -56,6 +60,8 @@ export const state = {
   hit: { objects: [], lights: [], handles: [] } as Hits,
   /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
   lit: false,
+  /** The side shows the list of the lights to add or take out, and nothing else. */
+  choosing: false,
 };
 
 type Event = "render" | "panel" | "save";
@@ -86,7 +92,7 @@ export function select(selection: Selection): void {
 
 const past: string[] = [];
 const future: string[] = [];
-const snapshot = (): string => JSON.stringify({ size: state.size, objects: state.objects, lights: state.lights });
+const snapshot = (): string => JSON.stringify({ name: state.name, audio: state.audio ?? null, size: state.size, objects: state.objects, lights: state.lights, away: state.away, devices: state.devices });
 
 export const device = (id: string): Fixture | undefined => state.devices.find((d) => d.id === id);
 export const light = (id: string): Placed | undefined => state.lights.find((l) => l.device === id);
@@ -172,10 +178,13 @@ export function hue(id: string): number {
 }
 
 /** Clears the history and turns the view back to its first angle. */
-export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Placed): void {
+export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Placed, name = "", audio?: string): void {
   const ids = new Set(devices.map((d) => d.id));
   Object.assign(state, {
     room: stage.room,
+    name,
+    audio,
+    choosing: false,
     size: [...stage.size],
     objects: structuredClone(stage.objects),
     devices,
@@ -190,6 +199,17 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
   state.away = stage.lights.filter((l) => !ids.has(l.device));
   past.length = 0;
   future.length = 0;
+}
+
+/** Give the room other lights. A light that leaves keeps its place in `away` and gets it back when it returns. */
+export function regroup(devices: Fixture[], fit: (l: Placed) => Placed): void {
+  const ids = new Set(devices.map((d) => d.id));
+  const back = state.away.filter((l) => ids.has(l.device)).map((l) => fit(structuredClone(l)));
+  const all = [...state.lights, ...state.away.filter((l) => !ids.has(l.device))];
+  Object.assign(state, { devices, placing: null, ghost: null, tool: state.tool === "place" ? "select" : state.tool });
+  state.lights = [...all.filter((l) => ids.has(l.device)), ...back];
+  state.away = all.filter((l) => !ids.has(l.device));
+  if (state.selection?.kind === "light" && !ids.has(state.selection.id)) state.selection = null;
 }
 
 export function current(): Stage {

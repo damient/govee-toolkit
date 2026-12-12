@@ -4,7 +4,22 @@ export interface Pick {
   scene: string;
 }
 
-export const stageHref = (room: string): string => `/stage/${encodeURIComponent(room)}`;
+/** The room part of the path of a room that the server does not have yet. Server IDs are `room-<n>`. */
+export const NEW_ROOM = "new";
+
+/** The pages that open a room of Stage and get the user back with the back link: `?from=<page>`. */
+const RETURNS = { dreamview: "/dreamview" } as const;
+
+export type From = keyof typeof RETURNS;
+
+export const stageHref = (room: string, from?: From): string =>
+  `/stage/${encodeURIComponent(room)}${from === undefined ? "" : `?from=${from}`}`;
+
+/** The target of the back link of a room: the page of `?from=`, or the list of Stage. */
+export function backOfQuery(): string {
+  const from = new URLSearchParams(location.search).get("from");
+  return from === "dreamview" ? RETURNS.dreamview : "/stage";
+}
 
 export function liveHref(room: string, pick: Pick | null = null): string {
   const path = `/stage-live/${encodeURIComponent(room)}`;

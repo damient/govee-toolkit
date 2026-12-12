@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::store::{Checked, JsonStore};
-use crate::{compat, studio};
+use crate::{compat, remote, studio};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -27,6 +27,8 @@ impl Default for Server {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
+// Each bool is one switch of `server.json`.
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct ServerSettings {
     /// The server opens its network listener at start.
     pub(crate) share: bool,
@@ -38,6 +40,18 @@ pub(crate) struct ServerSettings {
     /// The server installs each new catalog release: `catalog.rs`.
     #[serde(skip_serializing_if = "is_on")]
     pub(crate) catalog_updates: bool,
+    #[serde(skip_serializing_if = "remote::Settings::is_empty")]
+    pub(crate) remote: remote::Settings,
+    /// The length of a transition of `POST /api/apply`, in milliseconds. 0
+    /// sends each change at once.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub(crate) transition_ms: u16,
+    /// Autopilot runs programs. Off by default.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) autopilot: bool,
+    /// The server sends anonymous statistics: `stats/mod.rs`.
+    #[serde(skip_serializing_if = "is_on")]
+    pub(crate) stats: bool,
 }
 
 impl Default for ServerSettings {
@@ -47,6 +61,10 @@ impl Default for ServerSettings {
             work_folder: None,
             wifi: None,
             catalog_updates: true,
+            remote: remote::Settings::default(),
+            transition_ms: 0,
+            autopilot: false,
+            stats: true,
         }
     }
 }
@@ -57,6 +75,14 @@ impl Default for ServerSettings {
 )]
 fn is_on(value: &bool) -> bool {
     *value
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the signature of `skip_serializing_if`"
+)]
+fn is_zero(value: &u16) -> bool {
+    *value == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -82,17 +108,25 @@ impl Server {
             }
         })?;
         compat::SERVER.clone_into(&mut server.version);
+        remote::check(&server.settings.remote)?;
         Ok(server)
     }
 }
 
 impl Checked for Server {
     fn checked(self) -> Result<Self, String> {
+        remote::check(&self.settings.remote)?;
+        if self.settings.transition_ms > crate::fade::MAX_MS {
+            return Err(format!(
+                "`transition_ms` is above {} ms",
+                crate::fade::MAX_MS
+            ));
+        }
         Ok(self)
     }
 
     fn private(&self) -> bool {
-        self.settings.wifi.is_some()
+        self.settings.wifi.is_some() || self.settings.remote.key.is_some()
     }
 
     fn parse(text: &str) -> Result<Self, String> {

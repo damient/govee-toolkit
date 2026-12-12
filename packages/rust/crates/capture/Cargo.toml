@@ -1,0 +1,81 @@
+[package]
+name = "govee-capture"
+description = "Screen and audio capture for the DreamView page of Studio: a small copy of the screen, and an analysis of the sound."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["govee", "screen-capture", "audio", "spectrum", "lighting"]
+categories = ["multimedia", "hardware-support"]
+# Studio builds it in. It calls the capture frameworks of each platform, so it
+# is not a library for crates.io.
+publish = false
+
+[[example]]
+name = "probe"
+
+[dependencies]
+# Microphones on every platform, and the loopback of an output on Windows.
+# The minor version follows the one that rodio 0.23 takes in `crates/server`.
+cpal = "0.18"
+
+[target.'cfg(windows)'.dependencies]
+# The version that cpal 0.18 takes.
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Direct3D",
+  # The shader that shrinks the screen, compiled at run time.
+  "Win32_Graphics_Direct3D_Fxc",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  # `DXGI_OUTPUT_DESC` carries an `HMONITOR`.
+  "Win32_Graphics_Gdi",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# The screen and the system audio. Its build script compiles a Swift bridge,
+# so a build on macOS needs the Xcode command line tools.
+screencapturekit = "12"
+# The authorization of the microphone.
+block2 = "0.6"
+objc2 = "0.6"
+objc2-av-foundation = { version = "0.3", default-features = false, features = [
+  "std",
+  "block2",
+  "AVCaptureDevice",
+  "AVMediaFormat",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSString",
+] }
+
+[lints.rust]
+# The workspace forbids `unsafe`. This crate calls the capture frameworks, so
+# it denies `unsafe` and each FFI module allows it: see README.md.
+unsafe_code = "deny"
+missing_docs = "warn"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+multiple_crate_versions = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"

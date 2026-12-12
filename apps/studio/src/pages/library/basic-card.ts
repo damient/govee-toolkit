@@ -1,6 +1,6 @@
 import {
   type BasicScene,
-  activeScene,
+  basicScenes,
   deleteBasicScene,
   onActiveScene,
   pressBasicScene,
@@ -9,18 +9,19 @@ import {
 } from "../../core/basic-scenes.ts";
 import { EDIT, MUSIC, PAUSE, STAR, icon } from "../../components/icon/icon.ts";
 import { type Context, actions, card, deleteItem, nameEnd, starButton } from "./cards.ts";
-import { type Player, running } from "../../core/library.ts";
+import type { Player } from "../../core/library.ts";
+import { NO_MARK, basicMark } from "../../core/marks.ts";
+import { paintMark } from "./active.ts";
 import { askScene } from "../home/scene-form.ts";
 import { sceneArt } from "../../components/scene-art/scene-art.ts";
 import { onPlayerState, playerState } from "../../shell/player.ts";
-import { faultToast } from "../../components/toast/toast.ts";
-import { lightFault } from "../../components/fault/fault.ts";
+import { failedToasts, faultToast } from "../../components/toast/toast.ts";
 import type { MenuItem } from "../../components/menu/menu.ts";
 import { t } from "../../core/i18n.ts";
 
 async function play(scene: BasicScene, context: Context): Promise<Player> {
   const { player, failed, lights } = await pressBasicScene(scene);
-  for (const outcome of failed) faultToast(lightFault(outcome.error), context.light(outcome.id));
+  failedToasts(failed, context.light);
   context.played?.(lights);
   return player;
 }
@@ -54,14 +55,8 @@ function musicMark(node: HTMLElement): void {
 
 /** While the player holds the track of the active scene alone, a click pauses or resumes it. */
 function paint(node: HTMLElement): void {
-  const player = playerState();
-  const track = node.dataset["track"];
-  const held = track !== undefined && running(player) && player.track === track && player.scene === null;
-  // A scene with music stops being active when its track stops.
-  const on = node.dataset["basicScene"] === activeScene() && (track === undefined || held);
-  node.classList.toggle("active", on);
-  node.classList.toggle("playing", held && player.state === "playing");
-  node.classList.toggle("paused", held && player.state === "paused");
+  const scene = basicScenes().find((item) => item.id === node.dataset["basicScene"]);
+  paintMark(node, scene === undefined ? NO_MARK : basicMark(scene, playerState()));
 }
 
 // One listener for every card: a card that leaves the page leaves no listener behind.

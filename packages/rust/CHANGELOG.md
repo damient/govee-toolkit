@@ -7,6 +7,29 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- `Measurements::disarm_settle_ms` and `Measurements::disarm_settle`: how
+  long a unit needs after the disarming frame, 50 ms by default.
+- `Measurements::reactive_zones`: the `reactive_zones` of a device file, the
+  zone count at which the unit follows a live source with no visible lag.
+  Validation refuses a value that is not a count above zero.
+
+### Fixed
+
+- `DeviceHandle::status` sends no request to a device with an armed
+  segment channel, which can answer none, and returns the last status heard.
+  A read there marked the device unreachable, and the next command failed.
+- `Error::is_offline` is `true` for a send that the system refuses with
+  "No route to host" or "Host is down". On macOS, a device that left the
+  local network gives these errors. `Error::code` stays `io`, and the message
+  keeps the error of the system. `lan` counts such a send as a request with
+  no answer, so the device goes offline as a silent one does.
+- `SegmentStream::close` returns `disarm_settle` after the disarm. A command
+  sent at once after the close could be lost in silence.
+
 ## [1.21.0] — 2026-12-08
 
 ### Added

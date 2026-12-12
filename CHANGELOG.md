@@ -27,6 +27,49 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
+### 2026-12-11
+
+#### Added
+
+- `measurements.disarm_settle_ms`: the delay after the disarming frame before
+  a command reaches the unit. A file without it gets a default above zero.
+- `H6022`: `disarm_settle_ms: 400`, measured over `lan`.
+- `H61F2`, Strip Light 2 Pro (2m): the segment channel over `lan`, up to 20
+  zones, measured on one unit. A frame of 21 zones or more leaves the strip
+  dark. The masked zone color over 10 zones, music effects 3 to 6 and the
+  strip drawing over 20 LEDs, in `ptReal`, from the frames that the phone
+  controller sends to this model. These three are not tested on a unit.
+- `H6056`, Light Bars RGBICWW: the segment channel over `lan`, up to 12
+  zones, 6 per bar, measured on one unit. The masked zone color over 12
+  zones, in `ptReal`, from the frame that the phone controller sends to this
+  model. It is not tested on a unit.
+- 18 models that the desktop controller lists for its screen sync: `H6046`,
+  `H6047`, `H6061`, `H6062`, `H6065`, `H6066`, `H6067`, `H6072`, `H619A`,
+  `H619B`, `H619C`, `H619D`, `H619E`, `H619Z`, `H61C2`, `H61C3`, `H61E0` and
+  `H61E1`. Each file gives power, brightness and color over `lan` and
+  `cloud`, and the segment channel over `lan`, with the segment count and
+  the `gradient` value that the desktop controller sends. They are not
+  tested on a unit.
+- `measurements.reactive_zones`: the zone count at which a unit follows a
+  live source with no visible lag. `H6022` records 12.
+
+#### Changed
+
+- `segment_color` of `H6056`, `H61A0`, `H61A1`, `H61A2`, `H61A3` and `H61A5`
+  takes a `gradient` default: the value that the desktop controller sends,
+  0 for `H6056` and 1 for the others.
+
+- The listing names the length of each model of the Strip Light 2 Pro
+  (`H61F2`, `H61F5`, `H61F6`), the COB Strip Light 2 (`H1AB1`, `H1AB2`,
+  `H1AB3`) and the COB Strip Light 2 Pro (`H1AA2`, `H1AA5`).
+- The listing names the size and the shape of each Ceiling Light Pro:
+  `H60A6` 38 cm round, `H1232` 38 cm square, `H1252` 46 cm square and
+  `R1250` 46 cm round.
+- A name that starts with `RGBIC`, `RGBICW`, `RGBICWW` or `RGBWIC` puts the
+  type first and the color format after it: "RGBIC LED Neon Rope Lights (3m)"
+  becomes "LED Neon Rope Lights RGBIC (3m)". This covers the listing and the
+  device files of `H61A0`, `H61A1`, `H61A2`, `H61A3` and `H61A5`.
+
 ### 2026-12-08
 
 #### Added

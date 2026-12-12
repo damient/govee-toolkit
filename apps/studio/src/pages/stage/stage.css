@@ -1,5 +1,5 @@
 /* The page fills the view: the canvas and the timeline take the free height. */
-.view.stage-view[data-min] { display: flex; flex-direction: column; place-items: stretch; padding-bottom: 16px; overflow: hidden; }
+.view.stage-view { display: flex; flex-direction: column; place-items: stretch; padding-bottom: 16px; overflow: hidden; }
 
 .stage {
   --stage-canvas: var(--ink);
@@ -12,8 +12,8 @@
 .stage-body { display: flex; flex: 1; min-height: 0; }
 
 /* The room editor takes the height of the player bar. */
-.app:has(.stage-layout) > .player { display: none; }
-.stage-layout { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; min-height: 0; }
+.app:has(.stage-layout) > .players { display: none; }
+.stage-layout { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; min-height: 0; }
 .stage-area { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--stage-canvas); }
 .stage-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 /* The toolbar takes the shape of `.seg`, the other control of a title row. */
@@ -32,27 +32,37 @@
 .stage-section { display: flex; flex-direction: column; gap: 10px; }
 .stage-section + .stage-section { padding-top: 12px; border-top: 1px solid var(--line); }
 .stage-section-title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; overflow: hidden; font: 600 15px/1.3 var(--sans); text-overflow: ellipsis; }
+.stage-section-action { margin-left: auto; }
+.stage-section-head { display: flex; align-items: center; gap: 4px; }
+.stage-section-head .stage-section-title { display: block; white-space: nowrap; }
+.stage-section-head .stage-actions { flex: none; }
+.stage-pick-card.choosing { flex: 1; min-height: 0; }
+.stage-pick-card.choosing > .stage-section-title { flex: none; }
+.stage-pick { display: flex; flex: 1; flex-direction: column; gap: 2px; min-height: 0; margin: 0; padding: 0; overflow-y: auto; border: 0; }
+.stage-pick-row { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 7px; font-size: 14px; cursor: pointer; }
+.stage-pick-row:hover { background: var(--panel-2); }
+.stage-pick-row input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--ember); }
 .stage-quiet { margin: 0; color: var(--muted); font: 500 12px/1.5 var(--mono); }
 .stage-chips { display: flex; flex-direction: column; gap: 6px; }
 .stage-chip { width: 100%; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.stage-row { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
-.stage-row-title { padding-bottom: 8px; color: var(--muted); font: 500 11px/1.2 var(--mono); }
+.stage-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.stage-row-title { grid-column: 1 / -1; color: var(--muted); font: 500 11px/1.2 var(--mono); }
 .stage-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stage-field-name { overflow: hidden; color: var(--muted); font: 500 11px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
 .stage-input {
-  width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel-2); color: var(--text); font: 500 12px/1.3 var(--mono);
+  width: 100%; min-width: 0; height: var(--control-h); padding: 0 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--text); font: 500 12px/1.3 var(--mono);
 }
 .stage-input:focus { border-color: var(--ember); outline: none; }
-.stage-input[type="color"] { height: 30px; padding: 2px; }
+.stage-input[type="color"] { padding: 2px; }
 .stage-field-error { margin: 0; color: var(--ember); font-size: 12px; }
-.stage-code { resize: vertical; }
+.stage-code { height: auto; padding-block: 6px; resize: vertical; }
 .stage-actions { display: flex; gap: 4px; }
 .stage-danger:hover { color: var(--ember); }
 .stage-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .stage-select { width: 100%; }
 .stage-color { display: flex; gap: 6px; }
-.stage-swatch { flex: none; width: 40px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.stage-swatch { flex: none; width: 40px; height: var(--control-h); padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }
 .stage-color:not(.palette) .stage-input, .stage-color.palette .stage-swatch { opacity: .5; }
 .stage-vector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .stage-params { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -138,7 +148,7 @@ body.tl-scrubbing, body.tl-scrubbing * { cursor: ew-resize !important; user-sele
 .tl-add:hover { color: var(--text); }
 .tl-add svg { width: 14px; height: 14px; }
 .tl-row-name { cursor: grab; user-select: none; }
-.tl-row-name .room-input { width: 100%; margin: -4px 0; padding: 3px 6px; font: inherit; }
+.tl-row-name .room-input { width: 100%; height: auto; margin: -4px 0; padding: 3px 6px; font: inherit; }
 body.tl-row-dragging, body.tl-row-dragging * { cursor: grabbing !important; user-select: none; }
 .tl-drop-before, .tl-drop-after { position: relative; }
 .tl-drop-before::after, .tl-drop-after::after { position: absolute; right: 0; left: 0; z-index: 4; height: 2px; background: var(--ember); content: ""; }

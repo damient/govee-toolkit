@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use govee_toolkit::DeviceId;
@@ -10,7 +11,7 @@ use serde_json::json;
 use super::audio::Clock;
 use super::commands::Commands;
 use super::engine::{Audio, Engine, Fault, Load, Output};
-use super::lights::{LightPlan, Lights, plans};
+use super::lights::{Entry, LightPlan, Lights, plans};
 use super::stage::{Outputs, Stage as StageEngine};
 pub(super) use super::tests::Log;
 use crate::change::Set;
@@ -83,9 +84,15 @@ impl Outputs for Fakes {
             log: Arc::clone(&self.log),
         }))
     }
-    fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights> {
+    fn lights(
+        &self,
+        plans: Vec<LightPlan>,
+        last_beat: Option<f64>,
+        entry: Entry,
+    ) -> Box<dyn Lights> {
+        let blackout = entry.blackout;
         self.log.lock().unwrap().push(format!(
-            "plans {} beats {}",
+            "plans {} beats {} blackout {blackout}",
             plans.len(),
             last_beat.is_some()
         ));
@@ -115,7 +122,7 @@ impl Commands for Record {
             .unwrap()
             .push(format!("send {device} {set}"));
     }
-    fn stop(&mut self, stored: &[String]) {
+    fn stop(&mut self, stored: &[String], _holds: &super::engine::Holds) {
         self.log
             .lock()
             .unwrap()
@@ -145,6 +152,7 @@ fn load(offset_ms: f64) -> Load {
         audio: Audio {
             path: Some("audio.wav".into()),
             duration: 10.0,
+            device: None,
         },
         music: Arc::new(Music::new(serde_json::from_value(music).unwrap()).unwrap()),
         plans: plans(&scene, &room, &skus),
@@ -152,6 +160,9 @@ fn load(offset_ms: f64) -> Load {
         room,
         modules: Modules::new(),
         devices: vec![DeviceId::new("AA")],
+        scenes: BTreeMap::new(),
+        blackout: true,
+        transition: std::time::Duration::ZERO,
     }
 }
 
@@ -181,13 +192,34 @@ async fn the_lights_open_hold_black_for_the_lead_in_then_follow_the_clock() {
     assert_eq!(
         log,
         [
-            "plans 1 beats true",
+            "plans 1 beats true blackout true",
             "audio true",
             "lights open",
             "clock play",
             // The frame at 2.0 s of audio renders 1.5 s of music.
             "lights frame 1.5 false",
             "lights stop",
+        ]
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn without_a_blackout_the_lead_in_sends_the_scene_to_the_lights() {
+    let (engine, _, log) = engine();
+    let mut load = load(0.0);
+    load.blackout = false;
+    let mut session = engine.load(load).unwrap();
+    session.play(Output::default());
+    session.frame();
+    assert!(!log.lock().unwrap().contains(&"clock play".to_owned()));
+    let log = log.lock().unwrap().clone();
+    assert_eq!(
+        log,
+        [
+            "plans 1 beats true blackout false",
+            "audio true",
+            "lights open",
+            "lights frame 0.0 false",
         ]
     );
 }
@@ -208,7 +240,11 @@ async fn a_preview_without_lights_starts_at_once_and_reports_each_fault_once() {
     assert_eq!(session.faults().len(), 1);
     assert_eq!(
         *log.lock().unwrap(),
-        ["plans 1 beats true", "audio false", "clock play"]
+        [
+            "plans 1 beats true blackout true",
+            "audio false",
+            "clock play"
+        ]
     );
 }
 
@@ -218,6 +254,7 @@ async fn a_track_alone_plays_the_clock_and_opens_no_light() {
     let audio = Audio {
         path: Some("audio.wav".into()),
         duration: 10.0,
+        device: None,
     };
     let mut session = engine.listen(audio).unwrap();
     session.play(Output::default());
@@ -247,7 +284,11 @@ async fn a_scene_with_no_track_plays_with_no_beat() {
     assert!((session.frame().t - 4.0).abs() < 1e-9);
     assert_eq!(
         *log.lock().unwrap(),
-        ["plans 1 beats false", "audio false", "clock play"]
+        [
+            "plans 1 beats false blackout true",
+            "audio false",
+            "clock play"
+        ]
     );
 }
 

@@ -1,6 +1,7 @@
 //! The routes, the state machine and the preview reach what plays through
 //! [`Engine`] and [`Session`] alone. `stage.rs` implements them.
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -8,6 +9,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use super::lights::LightPlan;
+use super::palettes::SceneLibrary;
 use crate::stage::{Modules, Music, RoomPixels, Scene};
 
 #[derive(Debug, Clone)]
@@ -17,6 +19,9 @@ pub(crate) struct Audio {
     pub(crate) path: Option<PathBuf>,
     /// Seconds. A clock with no audio file keeps the time with it.
     pub(crate) duration: f64,
+    /// The id of the audio output, or `None` for the default output.
+    #[cfg_attr(not(feature = "audio"), allow(dead_code))]
+    pub(crate) device: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -30,6 +35,14 @@ pub(crate) struct Load {
     pub(crate) plans: Vec<LightPlan>,
     /// Every light of the room, placed or not: a `cues` scene sends to each.
     pub(crate) devices: Vec<govee_toolkit::DeviceId>,
+    /// By device id: the cached scene library of each light that has one.
+    pub(crate) scenes: BTreeMap<String, SceneLibrary>,
+    /// The lights show black for the lead-in and at the stop. The editor of
+    /// a scene asks for it. Elsewhere a light goes from its look to the scene
+    /// and back.
+    pub(crate) blackout: bool,
+    /// Without a blackout, the scene comes in over this time.
+    pub(crate) transition: std::time::Duration,
 }
 
 /// Where the frames go. The preview always gets them.
@@ -46,6 +59,32 @@ impl Default for Output {
             audio: true,
         }
     }
+}
+
+/// What a user took on a light of a scene that plays. The player leaves
+/// the rest of the light to the scene.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Hold {
+    /// The light leaves the scene: no frame, no command, and the stop does
+    /// not put it back.
+    Out,
+    /// The light stays in the scene, and the player sends it no brightness.
+    Level,
+}
+
+/// The lights that a user holds, while a program of Autopilot runs.
+pub(crate) type Holds = BTreeMap<govee_toolkit::DeviceId, Hold>;
+
+/// Percent, 1 to 100: the share of the brightness of the scene that the
+/// player sends.
+pub(crate) const FULL: u8 = 100;
+
+/// A brightness of the scene under the room level. Never 0: 0 is out of
+/// range for a light.
+pub(crate) fn scaled(brightness: u8, level: u8) -> u8 {
+    let value = u16::from(brightness) * u16::from(level.min(FULL)) / u16::from(FULL);
+    u8::try_from(value).unwrap_or(FULL).max(1)
 }
 
 /// A light or an effect that stopped. The others go ahead.
@@ -83,7 +122,7 @@ pub(crate) trait Session: Send + fmt::Debug {
     /// A light that fails to open shows in [`Session::faults`].
     fn play(&mut self, output: Output);
     fn pause(&mut self);
-    /// Holds black, closes the streams, puts each bulb back, and seeks to 0.
+    /// Closes the streams, puts each light back, and seeks to 0.
     fn stop(&mut self);
     /// `t` is inside the duration: the player checks it.
     fn seek(&mut self, t: f64);
@@ -98,6 +137,12 @@ pub(crate) trait Session: Send + fmt::Debug {
     fn frame(&mut self) -> Frame;
     /// The faults since the last call.
     fn faults(&mut self) -> Vec<Fault>;
+    /// Applies `holds` and the room `level`. The task ends when each light
+    /// that left the scene closed its stream.
+    fn hold(&mut self, holds: &Holds, level: u8) -> Option<tokio::task::JoinHandle<()>> {
+        let _ = (holds, level);
+        None
+    }
 }
 
 /// `GSF1`, `t` as f64, the pixel count as u32, then RGB. Little endian.

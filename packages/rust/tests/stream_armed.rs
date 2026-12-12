@@ -89,3 +89,27 @@ async fn a_command_sent_after_the_disarm_is_verified_again() {
         Some(())
     );
 }
+
+#[tokio::test]
+async fn a_status_read_while_the_channel_is_armed_answers_the_last_status_heard() {
+    let rig = rig().await;
+    let heard = rig.govee.one().status().await.expect("the status answers");
+    let stream = rig
+        .govee
+        .one()
+        .open_stream(options())
+        .await
+        .expect("the stream opens");
+    rig.simulator.clear();
+
+    let read = rig
+        .govee
+        .one()
+        .status()
+        .await
+        .expect("the last status answers");
+
+    assert_eq!(read.on, heard.on);
+    assert_eq!(status_requests(&rig.simulator), 0);
+    drop(stream);
+}

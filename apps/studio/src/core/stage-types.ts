@@ -8,6 +8,10 @@ export interface Block {
   /** The corner nearest to the origin. */
   position: Vec3;
   size: Vec3;
+  /** `screen`: the screen that DreamView maps. A room holds one at most. Absent: furniture. */
+  kind?: "screen";
+  /** The direction of the front of a screen, on the floor. Absent: the screen faces the middle of the room. */
+  facing?: Vec3;
 }
 
 /** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */

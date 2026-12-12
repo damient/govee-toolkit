@@ -24,29 +24,37 @@ mod edit;
 #[cfg(test)]
 mod edit_tests;
 pub(crate) mod engine;
+mod hold;
 mod lan;
 mod layer;
 #[cfg(test)]
 mod layer_tests;
 mod lights;
 mod listen;
+mod outro;
+mod palettes;
+mod players;
 mod routes;
 #[cfg(test)]
 mod session_tests;
 #[cfg(feature = "audio")]
 mod speaker;
 mod stage;
+mod start;
 mod state;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 #[cfg(test)]
 mod timed_tests;
 mod timeline;
 mod ws;
 
-pub(crate) use engine::Engine;
+pub(crate) use engine::{Engine, FULL, Hold, Holds, scaled};
 use engine::{Fault, Output, Session};
+pub(crate) use players::Players;
 pub(crate) use routes::{Sources, routes};
+#[cfg(feature = "audio")]
+pub(crate) use speaker::outputs;
 pub(crate) use stage::{Hardware, Stage};
 use state::{describe, merge};
 
@@ -100,6 +108,13 @@ struct Inner {
     ticker: Option<JoinHandle<()>>,
     /// A track alone under a scene with no track.
     under: Option<layer::Under>,
+    /// While a program of Autopilot runs: the lights that users hold, and
+    /// the room level.
+    holds: Option<(engine::Holds, u8)>,
+    /// The claims that the holds of Autopilot do not carry yet.
+    claims: engine::Holds,
+    /// The id of the audio output, or `None` for the default output.
+    device: Option<String>,
 }
 
 impl Inner {
@@ -118,7 +133,6 @@ pub(crate) enum Refused {
 
 #[derive(Debug)]
 pub(crate) struct Player {
-    engine: Arc<dyn Engine>,
     inner: Mutex<Inner>,
     states: broadcast::Sender<Utf8Bytes>,
     frames: broadcast::Sender<Bytes>,
@@ -126,10 +140,13 @@ pub(crate) struct Player {
 }
 
 impl Player {
-    pub(crate) fn new(engine: Arc<dyn Engine>, events: Events) -> Self {
+    /// The player of the audio output `device`. `None` is the default output.
+    pub(crate) fn on(events: Events, device: Option<String>) -> Self {
         Self {
-            engine,
-            inner: Mutex::new(Inner::default()),
+            inner: Mutex::new(Inner {
+                device,
+                ..Inner::default()
+            }),
             states: broadcast::channel(FRAMES).0,
             frames: broadcast::channel(FRAMES).0,
             events,
@@ -140,8 +157,9 @@ impl Player {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    pub(crate) fn engine(&self) -> Arc<dyn Engine> {
-        Arc::clone(&self.engine)
+    /// The id of the audio output of the player. `None`: the default output.
+    pub(crate) fn device(&self) -> Option<String> {
+        self.inner().device.clone()
     }
 
     /// Replaces what is loaded. The old session stops first.
@@ -158,6 +176,11 @@ impl Player {
         }
         inner.drop_under();
         inner.session = Some(session);
+        if let Some((holds, level)) = inner.holds.clone()
+            && let Some(session) = inner.session.as_mut()
+        {
+            session.hold(&holds, level);
+        }
         inner.loaded = Some(loaded);
         inner.status = Status::Stopped;
         inner.faults.clear();
@@ -205,6 +228,25 @@ impl Player {
         inner.drop_under();
         inner.status = Status::Stopped;
         Ok(self.publish(&inner, client))
+    }
+
+    /// Stops and unloads the scene of `room`. Answers `false`, and changes
+    /// nothing, when the player holds no scene of `room`.
+    pub(crate) fn eject(&self, room: &str) -> bool {
+        let mut inner = self.inner();
+        if inner.loaded.as_ref().and_then(|l| l.room.as_deref()) != Some(room) {
+            return false;
+        }
+        inner.halt();
+        if let Some(mut session) = inner.session.take() {
+            session.stop();
+        }
+        inner.drop_under();
+        inner.loaded = None;
+        inner.status = Status::Empty;
+        inner.faults.clear();
+        self.publish(&inner, None);
+        true
     }
 
     pub(crate) fn seek(&self, t: f64, client: Option<&str>) -> Result<Value, Refused> {

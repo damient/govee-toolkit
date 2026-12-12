@@ -92,16 +92,19 @@ pub(crate) struct Track {
     silent: Silent,
     speaker: Option<super::speaker::Speaker>,
     audio: bool,
+    /// The output of the room, or `None` for the default output.
+    device: Option<String>,
 }
 
 #[cfg(feature = "audio")]
 impl Track {
-    pub(crate) fn new(pcm: Pcm) -> Self {
+    pub(crate) fn new(pcm: Pcm, device: Option<String>) -> Self {
         Self {
             silent: Silent::new(pcm.duration()),
             pcm,
             speaker: None,
             audio: true,
+            device,
         }
     }
 }
@@ -110,7 +113,11 @@ impl Track {
 impl Clock for Track {
     fn play(&mut self) -> Option<String> {
         if self.speaker.is_none() {
-            match super::speaker::Speaker::open(&self.pcm, self.silent.position()) {
+            match super::speaker::Speaker::open(
+                &self.pcm,
+                self.silent.position(),
+                self.device.as_deref(),
+            ) {
                 Ok(speaker) => self.speaker = Some(speaker),
                 Err(error) => {
                     self.silent.play();
@@ -142,6 +149,12 @@ impl Clock for Track {
 
     fn position(&self) -> f64 {
         if let Some(speaker) = &self.speaker {
+            // At the end, the player gives a position some milliseconds short
+            // of the duration (167.495 s for 167.497 s, seen on macOS). The
+            // playback would never end.
+            if speaker.finished() {
+                return self.pcm.duration();
+            }
             return speaker.position().min(self.pcm.duration());
         }
         self.silent.position()

@@ -2,6 +2,7 @@ import { escapeAttr, escapeHtml, slugify } from "./html.ts";
 import { DEVICES_DIR } from "./lastmod.ts";
 import { type Locale, type T, strings } from "./locales.ts";
 import { collectionData } from "./seo.ts";
+import { localName } from "./device-names.ts";
 import type { Crumb, Device } from "./types.ts";
 
 /** The URL of one category page, relative to the site root. */
@@ -48,7 +49,8 @@ export function deviceTrail(d: Device, t: T): Crumb[] {
 
 /** The `CollectionPage` block of a list page: every model that the view holds. */
 export function listData(devices: Device[], view: ListView, title: string, locale: Locale, url: string): Record<string, unknown> {
-  return collectionData(title, locale, url, members(devices, view).map((d): Crumb => [`${d.sku} - ${d.name}`, `devices/${d.sku}/`]));
+  const t = strings(locale);
+  return collectionData(title, locale, url, members(devices, view).map((d): Crumb => [`${d.sku} - ${localName(d, t)}`, `devices/${d.sku}/`]));
 }
 
 export function categoryPages(

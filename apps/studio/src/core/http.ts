@@ -1,5 +1,5 @@
-/** Why a request failed. `explain` in i18n.ts gives the text. */
-export type Kind = "offline" | "outdated" | "unreadable" | "refused" | "light";
+/** Why a request failed. `explain` in i18n.ts gives the text. `dreamview`: DreamView holds the lights. */
+export type Kind = "offline" | "outdated" | "unreadable" | "refused" | "light" | "dreamview";
 
 export class Failure extends Error {
   readonly kind: Kind;
@@ -32,6 +32,9 @@ export async function request(path: string, init: RequestInit = {}): Promise<unk
     if (missing) throw new Failure("outdated");
     throw new Failure(response.ok ? "unreadable" : "refused", response.ok ? "" : `HTTP ${response.status}`);
   }
+  if (response.status === 409 && typeof body === "object" && body !== null && "code" in body && body.code === "dreamview") {
+    throw new Failure("dreamview", errorOf(body));
+  }
   if (!response.ok) throw new Failure("refused", errorOf(body) || `HTTP ${response.status}`);
   return body;
 }
@@ -39,6 +42,7 @@ export async function request(path: string, init: RequestInit = {}): Promise<unk
 /** The ID of this page. The server puts it in the `client` of the event of a write that the page sends. */
 export const CLIENT = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
-export function send(path: string, method: string, body: string): Promise<unknown> {
-  return request(path, { method, headers: { "Content-Type": "application/json", "X-Studio-Client": CLIENT }, body });
+/** `headers` go with the two of every write. */
+export function send(path: string, method: string, body: string, headers: Record<string, string> = {}): Promise<unknown> {
+  return request(path, { method, headers: { ...headers, "Content-Type": "application/json", "X-Studio-Client": CLIENT }, body });
 }

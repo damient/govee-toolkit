@@ -1,0 +1,90 @@
+.autopilot { display: flex; flex-direction: column; gap: 16px; }
+.autopilot-panel.autopilot-switch { flex-direction: row; align-items: center; gap: 10px; }
+.autopilot-switch .autopilot-name { flex: 0 1 auto; }
+.autopilot-list-title { margin: 8px 0 0; }
+.autopilot-section-head { display: flex; align-items: center; gap: 8px; }
+.autopilot-section-head > .button { margin-left: auto; }
+
+.autopilot-panel { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.autopilot-head { display: flex; align-items: center; gap: 10px; }
+.autopilot-name { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.autopilot-meta { margin: 0; color: var(--muted); font-size: 13px; }
+.autopilot-programs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.autopilot-program { position: relative; flex-direction: row; align-items: center; gap: 12px; }
+.autopilot-program:hover { border-color: color-mix(in oklab, var(--text) 25%, transparent); }
+.autopilot-open { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
+.autopilot-open::after { position: absolute; inset: 0; border-radius: inherit; content: ""; }
+.autopilot-open:focus-visible { outline: none; }
+.autopilot-program:has(> .autopilot-open:focus-visible) { outline: 2px solid var(--ember); outline-offset: 2px; }
+.autopilot-open .autopilot-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.autopilot-play { position: relative; z-index: 1; flex: none; }
+.icon-button.round.autopilot-play { border-color: var(--ember); background: var(--ember); color: #fff; }
+.icon-button.round.autopilot-play:hover { color: #fff; filter: brightness(1.1); }
+.icon-button.round.autopilot-play:disabled { filter: none; opacity: .4; cursor: default; }
+
+.autopilot-now { position: relative; border-color: color-mix(in oklab, var(--ember) 45%, var(--line)); }
+.autopilot-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 4px rgb(255 61 0 / 18%); }
+.autopilot-now:hover { border-color: var(--ember); }
+.autopilot-now .autopilot-name { flex: 0 1 auto; }
+.autopilot-now-link { color: inherit; text-decoration: none; }
+.autopilot-now-link::after { position: absolute; inset: 0; border-radius: inherit; content: ""; }
+.autopilot-now-link:focus-visible { outline: none; }
+.autopilot-now:has(.autopilot-now-link:focus-visible) { outline: 2px solid var(--ember); outline-offset: 2px; }
+.autopilot-now .button, .autopilot-now .help { position: relative; z-index: 1; }
+.autopilot-now-line { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 14px; }
+.autopilot-tag { padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); font-size: 12px; }
+.autopilot-waiting { color: var(--muted); font-size: 12px; }
+
+.autopilot-hands { margin-bottom: 24px; }
+.autopilot-hands[hidden] { display: none; }
+.autopilot-hands-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.autopilot-hand { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.autopilot-hand-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.autopilot-hand-what { font-size: 14px; font-weight: 600; }
+.autopilot-level { display: flex; align-items: center; gap: 10px; }
+.autopilot-level-slider { flex: 1; max-width: 320px; accent-color: var(--ember); }
+
+.autopilot-playing { margin-bottom: 24px; }
+.autopilot-playing[hidden] { display: none; }
+.autopilot-form { display: flex; flex-direction: column; gap: 24px; }
+.autopilot-main {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel);
+}
+.autopilot-field, .autopilot-small { display: flex; flex-direction: column; gap: 6px; }
+.autopilot-label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.autopilot-input, .autopilot-select {
+  width: 100%; height: var(--control-h); padding: 0 10px; border: 1px solid var(--line); border-radius: 10px;
+  background-color: transparent; color: var(--text); font: 500 14px/1.3 var(--sans);
+}
+.autopilot-select { padding-right: 32px; background-position: right 10px center; }
+.autopilot-input[aria-invalid="true"] { border-color: var(--ember); }
+.autopilot-input:focus, .autopilot-select:focus { border-color: var(--accent-ember); outline: none; }
+.autopilot-section { display: flex; flex-direction: column; gap: 10px; }
+.autopilot-section-title { margin: 0; font-size: 14px; font-weight: 600; }
+.autopilot-section .autopilot-section-head { margin-top: 0; }
+.autopilot-rows { display: flex; flex-direction: column; gap: 8px; }
+.autopilot-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 10px; border-radius: 10px; background: var(--panel-2); }
+.autopilot-row .autopilot-small { flex: 1 1 90px; }
+.autopilot-row .autopilot-small:first-child { flex: 3 1 180px; }
+/* The row aligns to the bottom of the fields (40px high): the margin puts the center of a button on their center. */
+.autopilot-row .icon-button { flex: none; margin-bottom: 4px; }
+.autopilot-row .icon-button.round { margin-bottom: 3px; }
+/* Fixed widths: a field that a Stage scene hides leaves the row, and the others keep their width. The schedule shares them. */
+.autopilot-fixed { flex-wrap: nowrap; }
+.autopilot-fixed .autopilot-small { flex: none; width: 14%; }
+.autopilot-fixed .autopilot-small:first-child { flex: none; width: 30%; }
+.autopilot-fixed > .icon-button:not(.autopilot-play) { margin-left: auto; }
+
+@media (max-width: 700px) {
+  .autopilot-fixed { flex-wrap: wrap; }
+  .autopilot-fixed .autopilot-small { flex: 1 1 90px; width: auto; }
+  .autopilot-fixed .autopilot-small:first-child { flex: 1 1 100%; }
+}
+.autopilot-days { display: flex; flex: 3 1 260px; flex-wrap: wrap; gap: 4px; }
+.autopilot-day {
+  min-width: 40px; min-height: 36px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  color: var(--muted); font-size: 12px; cursor: pointer;
+}
+.autopilot-day[aria-pressed="true"] { border-color: var(--ember); background: rgb(255 61 0 / 12%); color: var(--text); }
+

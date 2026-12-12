@@ -38,7 +38,7 @@ function lightCard(found: Light, joined: () => void): HTMLElement {
   top.append(shape, name);
   if (found.identify) top.append(identifyButton(() => identifyNearby(found.endpoint), found.sku, () => [icon(SEARCH)]));
   const state = element("p", "nearby-state");
-  const connect = button(t("nearby.connect"), { small: true, before: WIFI });
+  const connect = button(t("nearby.connect"), { before: WIFI });
   let retype = false;
   let network: string | null = null;
   connect.addEventListener("click", () => {
@@ -88,7 +88,7 @@ export function nearbyStep(joined: () => void): Nearby {
   let result: Scan = { kind: "scanning" };
   const h2 = element("h2", "section-title", t("nearby.title"));
   h2.append(help(t("nearby.help")));
-  const again = button(t("setup.again"), { small: true, before: REFRESH });
+  const again = button(t("setup.again"), { before: REFRESH });
   const head = element("div", "group-head");
   head.append(h2, again);
   const draw = (): void => {

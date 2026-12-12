@@ -1,0 +1,8 @@
+/* The wrapper takes no box: the segments or the select are the child of the parent layout. */
+.seg-pick { display: contents; }
+.seg-pick > .seg-select { display: none; }
+
+@media (max-width: 700px) {
+  .seg-pick > .seg { display: none; }
+  .seg-pick > .seg-select { display: block; }
+}

@@ -9,7 +9,7 @@ use govee_toolkit::{DeviceId, Govee, Verb};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use super::deliver::{fault, lock, restore_verbs, send};
-use super::engine::Fault;
+use super::engine::{Fault, Hold, Holds};
 use crate::change::Set;
 use crate::devices::{MODE, Sdk};
 
@@ -21,14 +21,15 @@ pub(crate) trait Commands: Send + fmt::Debug {
     /// Reads the state of each light, to put it back at the stop.
     fn open(&mut self);
     fn send(&mut self, device: &str, set: Set);
-    /// A light of `stored` also gets a native color command.
-    fn stop(&mut self, stored: &[String]);
+    /// A light of `stored` also gets a native color command. A light of
+    /// `holds` keeps what the user gave it.
+    fn stop(&mut self, stored: &[String], holds: &Holds);
     fn faults(&mut self) -> Vec<Fault>;
 }
 
 enum Job {
     Send(Set),
-    Restore { stored: bool },
+    Restore { stored: bool, hold: Option<Hold> },
 }
 
 type Faults = Arc<Mutex<Vec<Fault>>>;
@@ -95,8 +96,14 @@ async fn worker(sdk: Arc<Sdk>, device: DeviceId, faults: Faults, mut jobs: Unbou
                 let colors = set.colors();
                 send(&govee, &device, &faults, set.verbs(), colors.as_deref()).await;
             }
-            Job::Restore { stored } => {
-                let verbs = restore(before.take(), stored);
+            Job::Restore { stored, hold } => {
+                let mut verbs = match hold {
+                    Some(Hold::Out) => return,
+                    Some(Hold::Level) | None => restore(before.take(), stored),
+                };
+                if hold == Some(Hold::Level) {
+                    verbs.retain(|verb| !matches!(verb, Verb::Brightness(_)));
+                }
                 if !verbs.is_empty() {
                     send(&govee, &device, &faults, verbs, None).await;
                 }
@@ -122,10 +129,11 @@ impl Commands for LanCommands {
         }
     }
 
-    fn stop(&mut self, stored: &[String]) {
+    fn stop(&mut self, stored: &[String], holds: &Holds) {
         for (device, queue) in std::mem::take(&mut self.queues) {
+            let hold = holds.get(&DeviceId::new(&device)).copied();
             let stored = stored.contains(&device);
-            queue.send(Job::Restore { stored }).ok();
+            queue.send(Job::Restore { stored, hold }).ok();
         }
     }
 

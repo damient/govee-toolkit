@@ -13,6 +13,6 @@ export function range(className: string, label: string): HTMLInputElement {
 export function fill(input: HTMLInputElement): void {
   const low = Number(input.min || 0);
   const high = Number(input.max || 100);
-  const share = high > low ? ((Number(input.value) - low) / (high - low)) * 100 : 0;
-  input.style.setProperty("--fill", `${share}%`);
+  const share = high > low ? (Number(input.value) - low) / (high - low) : 0;
+  input.style.setProperty("--fill", String(share));
 }

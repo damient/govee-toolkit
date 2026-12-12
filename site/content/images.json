@@ -234,6 +234,12 @@
           "width": 800
         }
       ]
+    },
+    {
+      "src": "https://mds.gvetk.com/h6056/govee-h6056-light-bars.jpg",
+      "width": 680,
+      "height": 680,
+      "skus": ["H6056"]
     }
   ]
 }

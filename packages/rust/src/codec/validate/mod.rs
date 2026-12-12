@@ -9,6 +9,7 @@ use self::modes::check_mode_capabilities;
 use self::roles::check_role_args;
 use crate::codec::capabilities::groups_fit;
 use crate::codec::catalog::{Command, Device, Mode, Role};
+use crate::codec::measurements::REACTIVE_ZONES;
 
 mod cloud;
 mod command;
@@ -133,6 +134,15 @@ pub fn device(device: &Device) -> Vec<Problem> {
             format!(
                 "is {declared}, but `measurements.native_pixels` records {measured} on the unit measured"
             ),
+        ));
+    }
+
+    if device.measurements.extra.contains_key(REACTIVE_ZONES)
+        && device.measurements.reactive_zones().is_none()
+    {
+        problems.push(at(
+            &format!("measurements.{REACTIVE_ZONES}"),
+            "must be a zone count above zero".to_owned(),
         ));
     }
 

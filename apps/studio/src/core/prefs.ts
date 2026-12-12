@@ -81,8 +81,15 @@ function isServer(value: unknown): value is Server {
   );
 }
 
+/** The length of a transition, in milliseconds. `server.json` keeps it: it changes what the server sends to the lights. */
+let transitionMs = 0;
+
+/** The longest transition that the server takes, in milliseconds. */
+export const TRANSITION_MAX = 3000;
+
 function answer(body: unknown): void {
   if (!isPrefs(body)) throw new Failure("unreadable");
+  if ("transition_ms" in body && typeof body.transition_ms === "number") transitionMs = body.transition_ms;
   current = { theme: body.theme, language: body.language, advanced: body.advanced, favorites: body.favorites };
   if ("server" in body && isServer(body.server)) facts = body.server;
   keep("theme", current.theme);
@@ -108,6 +115,16 @@ export async function save(change: Partial<Prefs>): Promise<void> {
   current = { ...current, ...change };
   keep("theme", current.theme);
   answer(await send("/api/settings", "PUT", JSON.stringify(change)));
+}
+
+export function transition(): number {
+  return transitionMs;
+}
+
+/** `PUT /api/settings` with the length of a transition. `transition()` gives it at once. */
+export async function saveTransition(ms: number): Promise<void> {
+  transitionMs = ms;
+  answer(await send("/api/settings", "PUT", JSON.stringify({ transition_ms: ms })));
 }
 
 /** A layout choice of this screen, which stays in this browser: `fallback` when it is missing or unknown. */

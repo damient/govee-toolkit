@@ -19,6 +19,7 @@ import { element } from "../../core/dom.ts";
 import { latest } from "../../core/latest.ts";
 import { AVAILABLE, available } from "../../core/update.ts";
 import { updateAlert } from "../../shell/update.ts";
+import { runningAlert } from "./running.ts";
 import { saveScene } from "./save-scene.ts";
 import { type Favorites, favorites } from "./favorites.ts";
 import type { Context } from "../library/cards.ts";
@@ -117,13 +118,14 @@ async function pressPower(cards: HomeCard[], shown: HomeCard[]): Promise<void> {
   await switchAll(shown.filter((card) => card.on() === false), true);
 }
 
-function newer(grid: HTMLElement, signal: AbortSignal): void {
+/** The banner goes before `anchor`: the favorites, under the bar. */
+function newer(anchor: HTMLElement, signal: AbortSignal): void {
   const show = (): boolean => {
-    if (!grid.isConnected) return true;
+    if (!anchor.isConnected) return true;
     const update = available();
     if (!update) return false;
-    grid.parentElement?.querySelector(".update-alert")?.remove();
-    grid.before(updateAlert(update));
+    anchor.parentElement?.querySelector(".update-alert")?.remove();
+    anchor.before(updateAlert(update));
     return true;
   };
   if (show()) return;
@@ -147,8 +149,12 @@ function follow(cards: HomeCard[], event: Applied): void {
     if (event.scene !== undefined) change.scene = event.scene;
     if (event.hue !== undefined) change.hue = event.hue;
     if (event.music !== undefined) change.music = event.music;
+    if (event.musicChange !== undefined) change.musicChange = event.musicChange;
+    // A change of look carries `drawing`: it replaces the zones.
+    if (event.drawing !== undefined) change.zones = null;
     if (Object.keys(change).length > 0) card.update(change);
     if (event.drawing !== undefined) card.drawn(event.drawing);
+    if (event.segment) void card.read();
   }
 }
 
@@ -167,9 +173,13 @@ function appliedOf(light: LightState): Applied {
   if (light.on !== undefined) event.power = light.on;
   if (light.on !== true) return event;
   if (light.brightness !== undefined) event.brightness = light.brightness;
-  if (light.drawing !== undefined) Object.assign(event, { drawing: light.drawing, scene: null });
-  else if (light.kelvin !== undefined) Object.assign(event, { colorTemp: light.kelvin, drawing: null, scene: null });
-  else if (light.color !== undefined) Object.assign(event, { color: light.color, drawing: null, scene: null });
+  const none = { drawing: null, scene: null, hue: null, music: null, musicChange: null };
+  if (light.drawing !== undefined) Object.assign(event, none, { drawing: light.drawing });
+  else if (light.zones !== undefined) Object.assign(event, none, { segment: true });
+  else if (light.scene !== undefined) Object.assign(event, none, { scene: light.scene, hue: light.hue ?? 0 });
+  else if (light.music !== undefined) Object.assign(event, none, { music: light.music.effect, musicChange: light.music });
+  else if (light.kelvin !== undefined) Object.assign(event, none, { colorTemp: light.kelvin });
+  else if (light.color !== undefined) Object.assign(event, none, { color: light.color });
   return event;
 }
 
@@ -183,7 +193,7 @@ function namesOf(cards: HomeCard[]): Omit<Context, "reload"> {
 }
 
 /** Fill `cards`, which `follow` reads. Answer the function that shows a new list of rooms. */
-function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal, row: HTMLElement): (next: Room[]) => void {
+function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal, row: HTMLElement, running: HTMLElement): (next: Room[]) => void {
   let list = start;
   const grid = element("div", "light-grid");
   const none = element("p", "home-none", t("home.none"));
@@ -222,8 +232,8 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
   };
   for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn, signal }));
   grid.append(...cards.map((card) => card.node), addCard());
-  box.append(top.node, row, lightsSection(grid, none));
-  newer(grid.parentElement ?? grid, signal);
+  box.append(top.node, running, row, lightsSection(grid, none));
+  newer(row, signal);
   filter(picked(list), "");
   return (next) => {
     list = next;
@@ -239,6 +249,8 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
   const box = document.createElement("div");
   box.className = "home";
   view.append(box);
+  // The alerts of the programs that run show under the rooms and the actions.
+  const running = runningAlert(signal);
   const cards: HomeCard[] = [];
   let setRooms: ((next: Room[]) => void) | null = null;
   const row: Favorites = favorites(namesOf(cards));
@@ -252,7 +264,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
         box.replaceChildren();
         cards.length = 0;
         setRooms = null;
-        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal, row.node);
+        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal, row.node, running);
         else {
           stop();
           box.remove();
@@ -265,7 +277,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
     );
   };
   const stop = listen((event) => {
-    if (event.kind === "player") return;
+    if (event.kind === "player" || event.kind === "remote" || event.kind === "autopilot" || event.kind === "dreamview") return;
     if (event.kind === "applied") follow(cards, event);
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
     // An open light panel shows the new list through `onPresets`.

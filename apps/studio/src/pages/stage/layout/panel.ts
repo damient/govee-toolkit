@@ -1,10 +1,14 @@
-import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
-import { changed, checkpoint, device, label, round, selected, shape, state } from "./model.ts";
+import type { Block, Fixture, Placed, Vec3 } from "../../../core/stage.ts";
+import { changed, checkpoint, device, label, round, select, selected, shape, state } from "./model.ts";
+import { choose, lightList } from "./pick.ts";
 import { count, links, rotateChain, straight, tilt } from "./strip.ts";
 import { erase, tool } from "./keys.ts";
 import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
-import { TRASH } from "../../../components/icon/icon.ts";
+import { isScreen, screenSection, screenSize } from "./screen.ts";
+import { turnFacing } from "./tv.ts";
+import { soundSection } from "./audio.ts";
+import { BACK, CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
@@ -22,14 +26,28 @@ function section(title: string, ...nodes: (Node | null)[]): HTMLElement {
   return box;
 }
 
-/** The lights of the room with no position. A click picks one, a click in the view puts it there. */
-function toPlace(): HTMLElement {
+/** The lights of the room with no position. A click picks one, a click in the view puts it there. The plus opens the list of the lights of the room. */
+function toPlace(all: Fixture[]): HTMLElement {
   const placed = new Set(state.lights.map((l) => l.device));
   const loose = state.devices.filter((d) => !placed.has(d.id));
-  const head = element("h2", "stage-section-title", t("stage.place.title"));
-  head.append(help(t("stage.place.help")));
-  const box = element("section", "stage-section");
+  const head = element("h2", "stage-section-title", t(state.choosing ? "stage.lights" : "stage.place.title"));
+  const add = state.choosing ? iconButton(CLOSE, t("modal.close")) : iconButton(PLUS, t("stage.lights.add"));
+  add.classList.add("stage-section-action");
+  add.addEventListener("click", () => {
+    choose(!state.choosing);
+  });
+  if (!state.choosing) head.append(help(t("stage.place.help")));
+  head.append(add);
+  const box = element("section", state.choosing ? "stage-section stage-pick-card choosing" : "stage-section stage-pick-card");
   box.append(head);
+  if (state.choosing) {
+    box.append(lightList(all));
+    return box;
+  }
+  if (state.devices.length === 0) {
+    box.append(element("p", "stage-quiet", t("stage.place.empty")));
+    return box;
+  }
   if (loose.length === 0) {
     box.append(element("p", "stage-quiet", t("stage.place.done")));
     return box;
@@ -55,6 +73,7 @@ function toPlace(): HTMLElement {
 /** A block turns about its center on the floor, or tips onto its side. */
 function turnBlock(o: Block, vertical: boolean): void {
   const s: Vec3 = [...o.size];
+  if (isScreen(o) && !vertical) turnFacing(o);
   if (vertical) {
     o.size = [s[0], s[2], s[1]];
     return;
@@ -91,7 +110,9 @@ function actions(item: Block | Placed): HTMLElement {
       if (isLight) turnLight(item, vertical);
       else turnBlock(item, vertical);
     };
-    row.append(act(SPIN, t("stage.turn.flat"), run(false)), act(TIP, t("stage.turn.up"), run(true)));
+    row.append(act(SPIN, t("stage.turn.flat"), run(false)));
+    // A screen stands upright.
+    if (isLight || !isScreen(item)) row.append(act(TIP, t("stage.turn.up"), run(true)));
   }
   const length = isLight ? device(item.device)?.length : null;
   if (isLight && item.path && typeof length === "number") {
@@ -110,6 +131,13 @@ function actions(item: Block | Placed): HTMLElement {
 }
 
 function blockFields(o: Block): HTMLElement[] {
+  if (isScreen(o))
+    return [
+      triple(t("stage.position"), XYZ, o.position, (i, v) => {
+        o.position[i] = Math.max(0, v);
+      }),
+      screenSize(o),
+    ];
   return [
     textField(t("stage.block.label"), o.label, "text", (v) => {
       o.label = v;
@@ -142,12 +170,25 @@ function lightFields(l: Placed): HTMLElement {
   });
 }
 
+/** The section of the selection: Back, its name and its actions, then its fields. */
 function inspector(): HTMLElement | null {
   const item = selected();
   if (!item) return null;
   const isLight = "device" in item;
   const fields = isLight ? [lightFields(item)] : blockFields(item);
-  return section(isLight ? label(item.device) : t("stage.block"), ...fields, actions(item));
+  const head = element("div", "stage-section-head");
+  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : t(isScreen(item) ? "stage.screen" : "stage.block")), actions(item));
+  const box = element("section", "stage-section");
+  box.append(head, ...fields);
+  return box;
+}
+
+function backToRoom(): HTMLButtonElement {
+  const back = iconButton(BACK, t("stage.back"));
+  back.addEventListener("click", () => {
+    select(null);
+  });
+  return back;
 }
 
 function room(): HTMLElement {
@@ -166,7 +207,8 @@ function room(): HTMLElement {
 }
 
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
-export function refresh(side: HTMLElement): void {
+export function refresh(side: HTMLElement, all: Fixture[]): void {
   if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
-  side.replaceChildren(...[toPlace(), inspector(), state.selection ? null : room()].filter((node) => node !== null));
+  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : [toPlace(all), room(), screenSection(), soundSection()];
+  side.replaceChildren(...content.filter((node) => node !== null));
 }

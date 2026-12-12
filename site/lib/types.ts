@@ -47,6 +47,8 @@ export interface Device {
   category?: string;
   /** Set from `content/images.json`. */
   image?: Image;
+  /** Set from `content/names.json`: the name without its size, by language. */
+  names?: Record<string, string>;
 }
 
 /** A photo of a model. The sizes are in pixels. */

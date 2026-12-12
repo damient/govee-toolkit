@@ -47,7 +47,8 @@ function glow(ctx: CanvasRenderingContext2D, [x, y]: Pt, id: string, radius: num
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-function drop(ctx: CanvasRenderingContext2D, pt: Vec3, p: Paint): void {
+/** A dashed line from `pt` down to the floor, and a ring where it meets the floor. The view draws it for the selection. */
+export function drop(ctx: CanvasRenderingContext2D, pt: Vec3, p: Paint): void {
   if (pt[2] <= 0) return;
   const top = project(pt, state.view);
   const floor = project([pt[0], pt[1], 0], state.view);
@@ -112,7 +113,7 @@ function drawIcon(ctx: CanvasRenderingContext2D, l: Placed, kind: Icon, selected
   const [ux = 0, uy = 0] = u;
   const map = ([x, y]: Pt): Pt => [at[0] + (x - 12) * wx + (icon.base - y) * ux, at[1] + (x - 12) * wy + (icon.base - y) * uy];
   const origin = map([0, 0]);
-  drop(ctx, position, p);
+  if (selected) drop(ctx, position, p);
   glow(ctx, map([12, icon.base * 0.45]), l.device, 20 * m * state.view.scale);
   ctx.save();
   ctx.transform(wx, wy, -ux, -uy, origin[0], origin[1]);
@@ -138,7 +139,7 @@ function drawIcon(ctx: CanvasRenderingContext2D, l: Placed, kind: Icon, selected
 function drawPoint(ctx: CanvasRenderingContext2D, l: Placed, selected: boolean, p: Paint): LightHit {
   const position = l.position ?? [0, 0, 0];
   const at = project(position, state.view);
-  drop(ctx, position, p);
+  if (selected) drop(ctx, position, p);
   glow(ctx, at, l.device, 30);
   ctx.beginPath();
   ctx.arc(at[0], at[1], selected ? 7 : 5, 0, Math.PI * 2);
@@ -158,8 +159,8 @@ function drawStrip(ctx: CanvasRenderingContext2D, l: Placed, selected: boolean, 
   const [k0, k1] = part === undefined ? [0, pts.length - 1] : [part, part + 1];
   const span = screen.slice(k0, k1 + 1);
   const [first, last] = [pts[0], pts.at(-1)];
-  if (k0 === 0 && first) drop(ctx, first, p);
-  if (k1 === pts.length - 1 && last) drop(ctx, last, p);
+  if (selected && k0 === 0 && first) drop(ctx, first, p);
+  if (selected && k1 === pts.length - 1 && last) drop(ctx, last, p);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   const line = (width: number, color: string): void => {

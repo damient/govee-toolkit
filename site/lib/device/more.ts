@@ -1,6 +1,7 @@
 import { categoryUrl } from "../categories.ts";
 import { similarSkus } from "./facts.ts";
 import { dmx } from "../device-dmx.ts";
+import { localName } from "../device-names.ts";
 import { usage } from "../device-usage.ts";
 import { setupPane } from "./sections.ts";
 import { hasDmx, thumb } from "../devices.ts";
@@ -61,7 +62,7 @@ export function similar(d: Device, skus: string[], pages: Device[], t: T): strin
     const page = pages.find((o) => o.sku === sku);
     return page === undefined
       ? linkCard(shapeIcon(d.shape ?? d.family), sku, sku)
-      : linkCard(thumb(page), filled(page.name) ? page.name : sku, sku, `{{base}}devices/${sku}/`);
+      : linkCard(thumb(page), filled(page.name) ? localName(page, t) : sku, sku, `{{base}}devices/${sku}/`);
   });
   return `<section class="device-block device-similar">
       <h2>${escapeHtml(t("model.similar"))}</h2>
@@ -95,7 +96,7 @@ function kin(d: Device, near: string[], pages: Device[]): Device[] {
 
 /** Empty where no other model shares the category. */
 export function related(d: Device, near: string[], pages: Device[], t: T): string {
-  const others = kin(d, near, pages).map((o) => linkCard(thumb(o), filled(o.name) ? o.name : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
+  const others = kin(d, near, pages).map((o) => linkCard(thumb(o), filled(o.name) ? localName(o, t) : o.sku, o.sku, `{{base}}devices/${o.sku}/`));
   if (others.length === 0) return "";
   if (d.category !== undefined) {
     others.push(linkCard(shapeIcon(d.shape ?? d.family), t("model.browse"), t.category(d.category), `{{base}}${categoryUrl(d.category)}`));

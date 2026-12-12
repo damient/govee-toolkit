@@ -115,6 +115,22 @@ The only credential this project handles is the Govee cloud API key, used by
 A key that has leaked is revoked and reissued in the Govee Home app; the SDK
 holds nothing that can invalidate it.
 
+## Remote access
+
+Remote access is off by default. When it is on, `govee-server` opens a link
+to a relay, and a web page outside the LAN can run the actions that Studio
+lists. [`remote.md`](remote.md) gives the protocol.
+
+- **The ID of an action is a bearer secret.** Anyone who holds it can run the
+  action. Delete the action to cut off a page that holds its ID.
+- **The server runs only the actions that it lists.** The relay passes a
+  request and decides nothing.
+- **The answer carries no name, address or error text of a light.**
+- **The key of the link is a secret.** No route answers it, the server writes
+  `server.json` with the permissions `0600`, and a backup holds it.
+- **Only a client on the computer of the server can read or change remote
+  access.**
+
 ## Reverse engineering
 
 The undocumented commands here were found through reverse engineering, for

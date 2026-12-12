@@ -1,16 +1,18 @@
-import { iconButton } from "../../components/button/button.ts";
 import "../home/scene-form.css";
 import { type Library, type SceneMode, type Track, createScene, library } from "../../core/stage.ts";
 import { field, nameInput, pickAudio } from "../home/scene-form.ts";
 import { DURATION } from "./scene/inspector.ts";
-import { PLUS } from "../../components/icon/icon.ts";
+import { PADS, PLUS } from "../../components/icon/icon.ts";
 import type { Room } from "../../core/api.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
+import { menu } from "../../components/menu/menu.ts";
+import { ROOM, SCENE } from "./index.ts";
 import { importTrack } from "../../core/library.ts";
-import { liveHref } from "./paths.ts";
+import { NEW_GRID, padsHref } from "../pads/paths.ts";
+import { NEW_ROOM, liveHref, stageHref } from "./paths.ts";
 import { freeName, t } from "../../core/i18n.ts";
 
 const ADD = "+add";
@@ -138,8 +140,20 @@ async function createDialog(rooms: Room[]): Promise<void> {
   }
 }
 
-export function addButton(rooms: Room[]): HTMLButtonElement {
-  const add = iconButton(PLUS, t("stage.create"), { round: true });
-  add.addEventListener("click", () => void createDialog(rooms));
-  return add;
+/** The plus of the title: a new scene, a new empty room or a new pad grid. */
+export function addMenu(rooms: Room[]): HTMLElement {
+  return menu({
+    label: t("stage.add"),
+    icon: PLUS,
+    round: true,
+    items: [
+      { text: t("stage.add.scene"), icon: SCENE, run: () => void createDialog(rooms) },
+      { text: t("stage.add.room"), icon: ROOM, run: () => {
+          go(stageHref(NEW_ROOM));
+        }, },
+      { text: t("stage.add.pads"), icon: PADS, run: () => {
+          go(padsHref(NEW_GRID));
+        }, },
+    ],
+  });
 }

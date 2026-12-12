@@ -3,20 +3,30 @@ import { element } from "../../core/dom.ts";
 import { fill, range } from "../../components/range/range.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
+import { bubble, unpop } from "../../components/popover/popover.ts";
 
+/** The bar of a phone puts the tools in a list of options. */
+const PHONE = matchMedia("(max-width: 700px)");
+
+/** A bubble at `anchor` goes in the list of options, when that list is open. */
+export const inList = (anchor: HTMLElement): boolean => PHONE.matches && anchor.closest(".home-end.open") !== null;
+
+/** The list of options of a phone shows `label` beside the icon: the tooltip shows on a wider screen only. */
 export function toolButton(path: string, label: string): HTMLButtonElement {
   const button = element("button", "icon-button home-tool");
   button.type = "button";
   button.setAttribute("aria-label", label);
-  button.append(icon(path));
-  tooltip(button, label);
+  button.append(icon(path), element("span", "home-tool-text", label));
+  tooltip(button, label, () => !PHONE.matches);
   return button;
 }
 
-/** Esc and a click outside `wrap` run `close`. The function that it returns stops the watch. */
-function dismiss(wrap: HTMLElement, close: () => void): () => void {
+/** Esc and a click outside `wrap` and outside a popover run `close`. The function that it returns stops the watch. */
+export function dismiss(wrap: HTMLElement, close: () => void): () => void {
   const outside = (event: Event): void => {
-    if (event.target instanceof Node && !wrap.contains(event.target)) close();
+    const target = event.target;
+    if (!(target instanceof Element) || wrap.contains(target) || target.closest(".popover") !== null) return;
+    close();
   };
   const key = (event: KeyboardEvent): void => {
     if (event.key === "Escape") close();
@@ -29,82 +39,80 @@ function dismiss(wrap: HTMLElement, close: () => void): () => void {
   };
 }
 
-/** The field stays open while it holds a query. */
-export function search(find: (query: string) => void): HTMLElement {
-  const wrap = element("div", "home-search");
+/** The field opens in a bubble. The query stays when the bubble closes, and the button stays lit while it holds one. */
+export function search(find: (query: string) => void): HTMLButtonElement {
   const button = toolButton(SEARCH, t("home.search.open"));
+  button.setAttribute("aria-expanded", "false");
+  const node = element("div", "home-search");
   const input = element("input", "");
   input.type = "search";
   input.placeholder = t("home.search");
   input.setAttribute("aria-label", t("home.search"));
-  input.hidden = true;
-  let stop: (() => void) | null = null;
-  const open = (on: boolean): void => {
-    input.hidden = !on;
-    button.hidden = on;
-    wrap.classList.toggle("open", on);
-    stop?.();
-    stop = null;
-    if (!on) return;
-    input.focus();
-    stop = dismiss(wrap, () => {
-      if (input.value === "") open(false);
-    });
-  };
-  button.addEventListener("click", () => {
-    open(true);
-  });
   input.addEventListener("input", () => {
-    find(input.value.trim().toLowerCase());
+    const query = input.value.trim().toLowerCase();
+    button.classList.toggle("on", query !== "");
+    find(query);
   });
   input.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    input.value = "";
-    find("");
-    open(false);
-    button.focus();
+    if (event.key === "Enter") unpop(button);
   });
-  wrap.append(button, input);
-  return wrap;
+  node.append(input);
+  button.addEventListener("click", () => {
+    if (unpop(button)) return;
+    bubble({ anchor: button, node, inline: inList(button) });
+    input.focus();
+  });
+  return button;
 }
 
-/** `level` gives the start value, in percent. */
-export function brightness(level: () => number, dim: (percent: number) => void): HTMLElement {
-  const wrap = element("div", "home-bright");
-  const button = toolButton(SUN, t("home.level"));
+/** A button that opens a slider in a bubble. */
+export interface Slide {
+  icon: string;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  /** The value when the slider opens. */
+  read: () => number;
+  /** The text beside the slider. */
+  text: (value: number) => string;
+  /** At each move of the knob. */
+  input?: (value: number) => void;
+  /** When the knob is let go. */
+  change?: (value: number) => void;
+}
+
+export function slide(spec: Slide): HTMLButtonElement {
+  const button = toolButton(spec.icon, spec.label);
   button.setAttribute("aria-expanded", "false");
-  const pop = element("div", "home-bright-pop");
-  pop.hidden = true;
-  const slider = range("home-bright-range", t("home.level"));
-  slider.min = "1";
-  slider.max = "100";
-  const value = element("span", "home-bright-value");
+  const node = element("div", "home-slide");
+  const slider = range("home-slide-range", spec.label);
+  slider.min = String(spec.min);
+  slider.max = String(spec.max);
+  slider.step = String(spec.step);
+  const value = element("span", "home-slide-value");
   const draw = (): void => {
-    value.textContent = `${slider.value}%`;
+    value.textContent = spec.text(Number(slider.value));
     fill(slider);
   };
   slider.addEventListener("input", () => {
     draw();
-    dim(Number(slider.value));
+    spec.input?.(Number(slider.value));
   });
-  let stop: (() => void) | null = null;
-  const open = (on: boolean): void => {
-    pop.hidden = !on;
-    button.setAttribute("aria-expanded", String(on));
-    stop?.();
-    stop = null;
-    if (!on) return;
-    slider.value = String(level());
-    draw();
-    slider.focus();
-    stop = dismiss(wrap, () => {
-      open(false);
-    });
-  };
+  slider.addEventListener("change", () => {
+    spec.change?.(Number(slider.value));
+  });
+  node.append(slider, value);
   button.addEventListener("click", () => {
-    open(button.getAttribute("aria-expanded") !== "true");
+    if (unpop(button)) return;
+    slider.value = String(spec.read());
+    draw();
+    bubble({ anchor: button, node, inline: inList(button) });
+    slider.focus();
   });
-  pop.append(slider, value);
-  wrap.append(button, pop);
-  return wrap;
+  return button;
+}
+
+export function brightness(level: () => number, dim: (percent: number) => void): HTMLButtonElement {
+  return slide({ icon: SUN, label: t("home.tool.level"), min: 1, max: 100, step: 1, read: level, text: (value) => `${value}%`, input: dim });
 }

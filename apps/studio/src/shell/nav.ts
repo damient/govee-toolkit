@@ -1,8 +1,10 @@
 import "./shell.css";
-import { MAXIMIZE, icon } from "../components/icon/icon.ts";
-import { notice } from "../components/notice/notice.ts";
+import { type Glyph, glyph } from "../components/icon/pages.ts";
 import { type Key, t } from "../core/i18n.ts";
+import { MAXIMIZE } from "../components/icon/icon.ts";
+import { notice } from "../components/notice/notice.ts";
 import { currentId, go, listen, pathOf } from "../core/router.ts";
+import { viewed } from "../core/stats.ts";
 
 /** A view at the path `/<id>`. */
 export interface Route {
@@ -10,7 +12,7 @@ export interface Route {
   label: Key;
   /**
    * The smallest screen that shows the view. The navigation of a smaller
-   * screen leaves it out, and the view says that it needs a larger screen.
+   * screen leaves it out, and the view says that it is not available there.
    */
   min?: "tablet" | "desktop";
   /** `narrow` centers the content at one width. A view is full width otherwise. */
@@ -21,20 +23,15 @@ export interface Route {
   under?: string;
   /** `signal` aborts when the view goes. */
   render(view: HTMLElement, signal: AbortSignal): void;
+  /** Runs when the user picks the entry of the view on the screen, before the view draws again. */
+  reset?: () => void;
 }
 
 export interface Page extends Route {
-  /** The `d` attribute of a 24 × 24 stroked path. */
-  icon: string;
-  /** A path of the icon that is filled too. */
-  solid?: string;
+  icon: Glyph;
+  /** `false` leaves the page out of the tab bar of a phone. The view still shows there. */
+  tab?: false;
 }
-
-/** The phone tab bar holds this many pages. The rest go to "More". */
-const TABS = 4;
-
-const MORE_ICON =
-  "M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0";
 
 
 function label(text: string): HTMLSpanElement {
@@ -48,33 +45,14 @@ function link(page: Page): HTMLAnchorElement {
   a.href = pathOf(page.id);
   a.dataset["page"] = page.id;
   if (page.min) a.dataset["min"] = page.min;
+  if (page.tab === false) a.dataset["tab"] = "no";
   // The name of the link when the rail hides the labels.
   a.title = t(page.label);
-  a.append(icon(page.icon, page.solid), label(t(page.label)));
+  a.append(glyph(page.icon), label(t(page.label)));
+  a.addEventListener("click", () => {
+    if (currentId() === page.id) page.reset?.();
+  });
   return a;
-}
-
-function more(pages: Page[]): { button: HTMLButtonElement; menu: HTMLDivElement } {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "more";
-  button.setAttribute("aria-expanded", "false");
-  button.append(icon(MORE_ICON), label(t("nav.more")));
-  const menu = document.createElement("div");
-  menu.className = "more-menu";
-  menu.hidden = true;
-  menu.append(...pages.map((page) => link(page)));
-  const toggle = (open: boolean): void => {
-    menu.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-  };
-  button.addEventListener("click", () => {
-    toggle(Boolean(menu.hidden));
-  });
-  menu.addEventListener("click", () => {
-    toggle(false);
-  });
-  return { button, menu };
 }
 
 /** The note that replaces a view on a screen smaller than `min`. CSS shows it. */
@@ -87,6 +65,8 @@ function tooSmall(min: NonNullable<Route["min"]>): HTMLElement {
 function clear(view: HTMLElement, route: Route): void {
   view.replaceChildren();
   view.className = route.width === "narrow" ? "view narrow" : "view";
+  // The cover of DreamView reads it.
+  view.dataset["page"] = route.under ?? route.id;
   view.scrollTop = 0;
   view.setAttribute("aria-label", t(route.label));
   document.title = route.id === "home" ? "Govee Toolkit Studio" : `${t(route.label)} · Studio`;
@@ -98,25 +78,27 @@ function clear(view: HTMLElement, route: Route): void {
   }
 }
 
+/** The rail: the top group, a gap, the middle group, a spacer, the foot group. */
+function drawNav(nav: HTMLElement, groups: [Page[], Page[], Page[]]): void {
+  nav.setAttribute("aria-label", t("nav.main"));
+  const [top, middle, foot] = groups.map((group) => group.map((page) => link(page)));
+  const gap = document.createElement("div");
+  gap.className = "gap";
+  const spacer = document.createElement("div");
+  spacer.className = "spacer";
+  nav.replaceChildren(...(top ?? []), gap, ...(middle ?? []), spacer, ...(foot ?? []));
+}
+
 /**
- * `bottom` goes at the foot of the side rail. `hidden` are views with no entry in the
- * navigation. Call the function that it returns after a change of language.
+ * `groups` are the top, the middle and the foot of the side rail. `hidden` are views with
+ * no entry in the navigation. Call the function that it returns after a change of language.
  */
-export function mount(nav: HTMLElement, view: HTMLElement, top: Page[], bottom: Page[], hidden: Route[] = []): () => void {
-  const pages = [...top, ...bottom];
+export function mount(nav: HTMLElement, view: HTMLElement, groups: [Page[], Page[], Page[]], hidden: Route[] = []): () => void {
+  const pages = groups.flat();
   const routes: Route[] = [...pages, ...hidden];
 
   const draw = (): void => {
-    nav.setAttribute("aria-label", t("nav.main"));
-    const spacer = document.createElement("div");
-    spacer.className = "spacer";
-    const links = pages.map((page) => link(page));
-    for (const a of links.slice(TABS)) a.classList.add("overflow");
-    nav.replaceChildren(...links.slice(0, top.length), spacer, ...links.slice(top.length));
-    if (pages.length > TABS) {
-      const { button, menu } = more(pages.slice(TABS).filter((page) => page.min === undefined));
-      nav.append(button, menu);
-    }
+    drawNav(nav, groups);
   };
 
   let shown = new AbortController();
@@ -131,11 +113,11 @@ export function mount(nav: HTMLElement, view: HTMLElement, top: Page[], bottom: 
       if (a.dataset["page"] === (page.under ?? page.id)) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     }
-    const inMore = pages.findIndex((p) => p.id === page.id) >= TABS && page.min === undefined;
-    nav.querySelector(".more")?.classList.toggle("current", inMore);
     shown.abort();
     shown = new AbortController();
     clear(view, page);
+    // The rest of a nested path names a room or a light: the statistics keep the route alone.
+    viewed(id === page.id ? pathOf(id) : `${pathOf(page.id)}/:id`);
     page.render(view, shown.signal);
   };
 

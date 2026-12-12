@@ -12,6 +12,7 @@ use govee_toolkit::{Config, DeviceConfig, DeviceId, Govee, Mode, Walk};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
 
+use crate::fade::Fades;
 use crate::fault::failed;
 use crate::shown::Shown;
 use crate::storage::Storage;
@@ -29,6 +30,7 @@ pub(crate) struct Sdk {
     rooms: Arc<rooms::Store>,
     govee: Mutex<Option<Arc<Govee>>>,
     shown: Shown,
+    fades: Fades,
 }
 
 impl Sdk {
@@ -38,6 +40,7 @@ impl Sdk {
             rooms,
             govee: Mutex::default(),
             shown: Shown::default(),
+            fades: Fades::default(),
         }
     }
 
@@ -73,6 +76,10 @@ impl Sdk {
 
     pub(crate) fn shown(&self) -> &Shown {
         &self.shown
+    }
+
+    pub(crate) fn fades(&self) -> &Fades {
+        &self.fades
     }
 
     pub(crate) fn rooms(&self) -> Arc<rooms::Store> {
@@ -145,6 +152,13 @@ fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config
 
 fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
     let (family, category) = kind(govee, entry.sku.as_deref());
+    // Read from recorded state, with no packet: a change to a device that is
+    // not known waits for a scan, and so does every other device of the change.
+    let reachable = govee
+        .device(id, Some(MODE))
+        .ok()
+        .and_then(|handle| handle.health(MODE))
+        .is_some_and(|health| health.available);
     json!({
         "id": id.to_string(),
         "sku": entry.sku,
@@ -152,6 +166,7 @@ fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
         "family": family,
         "category": category,
         "length_m": crate::facts::length_m(entry.sku.as_deref()),
+        "reachable": reachable,
     })
 }
 

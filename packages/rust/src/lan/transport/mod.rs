@@ -299,6 +299,9 @@ impl Transport {
 
         self.reopen().await?;
         let out = self.shared.socket.send_to(&bytes, addr).await;
+        if let Err(error) = &out {
+            self.shared.record_no_host(id, error);
+        }
         self.release_if_refused(out).await?;
 
         let sent = Sent {

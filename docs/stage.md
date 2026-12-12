@@ -111,6 +111,11 @@ along the depth, `z` up. `position` of an object is its corner nearest to the
 origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
 of its chain, 25 cm apart, and the first joint is segment 1.
 
+An object with `"kind": "screen"` is the screen that DreamView maps
+(`dreamview.md`, "Room"). A stage holds one screen at most. Its `facing` is
+the direction of its front on the floor, for example `[0, 1, 0]`. Without
+`facing`, the screen faces the middle of the room across its thinner side.
+
 ### Pixels
 
 The `stage` module turns a layout into pixels, one per zone that the device
@@ -312,8 +317,12 @@ gives its value.
 
 The preview paints the state at `t`: `power` off is black, `brightness`
 scales the color, `color` fills the light, `color_temp` is the RGB of the
-kelvin, `segment` and `draw` paint their zones, and `scene` paints grey:
-the firmware plays the animation.
+kelvin, `segment` and `draw` paint their zones. `scene` paints the palette
+of the scene, turned by `hue`, in equal parts along the light. The colors
+stay still because the firmware plays the animation. The palette comes from
+the cached scene library of the model ([`protocol/ble.md`](protocol/ble.md)
+6.5). A scene with no palette, or a model with no cached library, paints
+grey.
 
 ### Render
 
@@ -622,16 +631,31 @@ Bluetooth output adds about 200 ms.
    its brightness (100 when the scene gives none), and
    opens one `SegmentStream` per light that has segments, at the zone count
    and the rate of the scene (the clean rate of the device file when it is
-   lower). Paints black at once, holds black for the lead-in, then starts the
-   audio.
+   lower). Holds the lead-in, then starts the audio. With `blackout` (the
+   editor of the scene asks for it), the lights show black for the lead-in.
+   Without it, they show the first frame of the scene: a light that is on
+   gets no power command, and the brightness goes after the first frame
+   (with the first color for a bulb), so that the previous look of the
+   light does not light up. With a transition in the settings of the
+   server (`transition_ms`), the scene comes in from the look of each light
+   over that time: its solid color or white, the drawing or the paint of
+   zones that the server sent last, or the palette of a scene of the device
+   in equal parts along the light. A light that is off starts from black. A
+   music effect starts from the color of the light. The brightness ramps
+   from its value before the scene to the one of the scene over the same
+   time.
 3. Each tick renders the frame for the audio position minus `offset_ms`,
    so that a positive offset moves the lights later, and sends it. A bulb
    receives a color `bulbs.lead` before each beat, so that its own fade
    lands on the beat, at most one each 0.45 s. After the last beat of the
    music, a bulb receives a color each 0.45 s.
-4. `stop`: holds black, closes the streams, and puts each light back in the
-   state that it had before `play`. A light that streams gets back its
-   brightness and its power, and the close of the stream gives back its color.
+4. `stop`: holds black with `blackout`, closes the streams, and puts each
+   light back in the state that it had before `play`. A light that streams
+   gets back its brightness and its power, and the close of the stream gives
+   back its color. Without `blackout` and with a transition, each light
+   first goes from the last frame back to its look before the scene over
+   that time. A change of the light, or another scene, stops that
+   transition.
 
 A scene with no track plays on the system clock for its `duration`, with no
 audio. Its music has no beat, no event, no note and no word, and every band

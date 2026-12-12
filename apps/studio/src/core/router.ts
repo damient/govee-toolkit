@@ -33,9 +33,12 @@ function show(): void {
   changed();
 }
 
-/** Show the page at `path`, which can carry a query. `replace` changes the current entry of the history. */
-export function go(path: string, replace = false): void {
-  void allowed(path).then((yes) => {
+/**
+ * Show the page at `path`, which can carry a query. `replace` changes the current entry of the history.
+ * `force` skips the guard: use it when the page has nothing left to save.
+ */
+export function go(path: string, replace = false, force = false): void {
+  void (force ? Promise.resolve(true) : allowed(path)).then((yes) => {
     if (!yes) return;
     if (replace) history.replaceState(null, "", path);
     else if (path !== where()) history.pushState(null, "", path);

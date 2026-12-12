@@ -46,8 +46,8 @@ model in.
 | SKU | Model | Category | Definition |
 | --- | ----- | -------- | ---------- |
 | `H1141` | Govee Linear Pendant Light | Pendant Light | listed, not verified |
-| `H1232` | Govee Ceiling Light Pro | Ceiling Light | listed, not verified |
-| `H1252` | Govee Ceiling Light Pro | Ceiling Light | listed, not verified |
+| `H1232` | Govee Ceiling Light Pro (38cm, square) | Ceiling Light | listed, not verified |
+| `H1252` | Govee Ceiling Light Pro (46cm, square) | Ceiling Light | listed, not verified |
 | `H1270` | Govee Ceiling Light Ultra | Ceiling Light | listed, not verified |
 | `H12D0` | Govee Sky Ceiling Light | Ceiling Light | listed, not verified |
 | `H1310` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
@@ -68,11 +68,11 @@ model in.
 | `H1A43` | Govee LED Strip Light 2 (5m) | RGBIC Strip Lights | listed, not verified |
 | `H1A44` | Govee LED Strip Light 2 (10m) | RGBIC Strip Lights | listed, not verified |
 | `H1A45` | Govee LED Strip Light 2 (20m) | RGBIC Strip Lights | listed, not verified |
-| `H1AA2` | Govee COB Strip Light 2 Pro | RGBIC Strip Lights | listed, not verified |
-| `H1AA5` | Govee COB Strip Light 2 Pro | RGBIC Strip Lights | listed, not verified |
-| `H1AB1` | Govee COB Strip Light 2 | RGBIC Strip Lights | listed, not verified |
-| `H1AB2` | Govee COB Strip Light 2 | RGBIC Strip Lights | listed, not verified |
-| `H1AB3` | Govee COB Strip Light 2 | RGBIC Strip Lights | listed, not verified |
+| `H1AA2` | Govee COB Strip Light 2 Pro (2m) | RGBIC Strip Lights | listed, not verified |
+| `H1AA5` | Govee COB Strip Light 2 Pro (5m) | RGBIC Strip Lights | listed, not verified |
+| `H1AB1` | Govee COB Strip Light 2 (3m) | RGBIC Strip Lights | listed, not verified |
+| `H1AB2` | Govee COB Strip Light 2 (5m) | RGBIC Strip Lights | listed, not verified |
+| `H1AB3` | Govee COB Strip Light 2 (10m) | RGBIC Strip Lights | listed, not verified |
 | `H1B6A` | Govee Strip Light with Tower Kit | RGBIC Strip Lights | listed, not verified |
 | `H2800` | Govee Monitor Light Bar | Monitor Lights | listed, not verified |
 | `H3010` | Govee Outdoor String Lights 3 | String Lights | listed, not verified |
@@ -110,12 +110,12 @@ model in.
 | `H6039` | Govee Wall Sconce | Wall Lights | listed, not verified |
 | `H6042` | Govee TV Light Bar 2 | Table Lamps | listed, not verified |
 | `H6043` | Govee TV Light Bars 2 | Table Lamps | listed, not verified |
-| `H6046` | Govee RGBIC TV Light Bars | Table Lamps | listed, not verified |
-| `H6047` | Govee RGBIC Gaming Light Bars | Table Lamps | listed, not verified |
-| `H6048` | Govee RGBIC Gaming Light Bars Pro | Table Lamps | listed, not verified |
+| `H6046` | Govee TV Light Bars RGBIC | Table Lamps | listed, not verified |
+| `H6047` | Govee Gaming Light Bars RGBIC | Table Lamps | listed, not verified |
+| `H6048` | Govee Gaming Light Bars Pro RGBIC | Table Lamps | listed, not verified |
 | `H6051` | Govee Table Lamp Lite | Table Lamps | listed, not verified |
-| `H6052` | Govee RGBICWW Table Lamp | Table Lamps | listed, not verified |
-| `H6056` | Govee RGBICWW Light Bars | Table Lamps | listed, not verified |
+| `H6052` | Govee Table Lamp RGBICWW | Table Lamps | listed, not verified |
+| `H6056` | Govee Light Bars RGBICWW | Table Lamps | [`H6056`](../devices/H6056.yaml) |
 | `H6059` | Govee Night Light Mini | Discontinued | listed, not verified |
 | `H6061` | Govee Glide Hexa Light Panels | Wall Lights | listed, not verified |
 | `H6062` | Govee Glide Wall Light | Wall Lights | listed, not verified |
@@ -125,13 +125,13 @@ model in.
 | `H6067` | Govee Glide Tri Light Panels | Wall Lights | listed, not verified |
 | `H6069` | Govee Mini Panel Lights | Wall Lights | listed, not verified |
 | `H606A` | Govee Glide Hexa Light Panel Ultra | Wall Lights | listed, not verified |
-| `H6072` | Govee RGBICWW Floor Lamp | Floor Lamps | listed, not verified |
+| `H6072` | Govee Floor Lamp RGBICWW | Floor Lamps | listed, not verified |
 | `H6073` | Smart RGB LED Floor Lamp | Floor Lamps | listed, not verified |
 | `H6076` | Govee Floor Lamp | Floor Lamps | listed, not verified |
-| `H6078` | Govee RGBICWW Cylinder Floor Lamp | Floor Lamps | listed, not verified |
-| `H607C` | Govee RGBICWW Floor Lamp 2 | Floor Lamps | listed, not verified |
-| `H6087` | Govee RGBIC Fixture Lights | Discontinued | listed, not verified |
-| `H6088` | Govee RGBIC Cube Wall Sconces | Wall Lights | listed, not verified |
+| `H6078` | Govee Cylinder Floor Lamp RGBICWW | Floor Lamps | listed, not verified |
+| `H607C` | Govee Floor Lamp 2 RGBICWW | Floor Lamps | listed, not verified |
+| `H6087` | Govee Fixture Lights RGBIC | Discontinued | listed, not verified |
+| `H6088` | Govee Cube Wall Sconces RGBIC | Wall Lights | listed, not verified |
 | `H608A` | String Downlights (5m) | Wall Lights | listed, not verified |
 | `H6093` | Star Light Projector (Aurora) | Projector Light | listed, not verified |
 | `H6094` | Star Light Projector (Ocean Wave) | Projector Light | listed, not verified |
@@ -140,7 +140,7 @@ model in.
 | `H60A0` | Ceiling Light (30cm) | Ceiling Light | listed, not verified |
 | `H60A1` | Ceiling Light (30cm) | Ceiling Light | listed, not verified |
 | `H60A4` | Govee Square Ceiling Light | Ceiling Light | listed, not verified |
-| `H60A6` | Govee Ceiling Light Pro | Ceiling Light | listed, not verified |
+| `H60A6` | Govee Ceiling Light Pro (38cm, round) | Ceiling Light | listed, not verified |
 | `H60B0` | Govee Uplighter Floor Lamp | Floor Lamps | listed, not verified |
 | `H60B1` | Govee Torchiere Floor Lamp | Floor Lamps | listed, not verified |
 | `H60B2` | Govee Tree Floor Lamp | Floor Lamps | listed, not verified |
@@ -151,8 +151,8 @@ model in.
 | `H6110` | MultiColor with Alexa (2*5m) | RGB Strip Lights | listed, not verified |
 | `H6117` | RGBIC with Alexa (2*5m) | RGBIC Strip Lights | listed, not verified |
 | `H6141` | Smart MultiColor Strip Light (5m) | Strip Lights | listed, not verified |
-| `H6143` | RGBIC Strip Light (5m) | RGBIC Strip Lights | listed, not verified |
-| `H6144` | RGBIC Strip Light (2*5m) | RGBIC Strip Lights | listed, not verified |
+| `H6143` | Strip Light RGBIC (5m) | RGBIC Strip Lights | listed, not verified |
+| `H6144` | Strip Light RGBIC (2*5m) | RGBIC Strip Lights | listed, not verified |
 | `H6159` | MultiColor with Alexa (5m) | RGB Strip Lights | listed, not verified |
 | `H615A` | RGB Strip Light with Alexa (5m) | RGB Strip Lights | listed, not verified |
 | `H615B` | RGB Strip Light with Alexa (10m) | RGB Strip Lights | listed, not verified |
@@ -160,42 +160,42 @@ model in.
 | `H615D` | RGB Strip Light with Alexa (20m) | RGB Strip Lights | listed, not verified |
 | `H615E` | RGB Strip Light with Alexa (30m) | RGB Strip Lights | listed, not verified |
 | `H6163` | RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
-| `H6167` | RGBIC TV Backlight (2.4m) | TV Backlights | listed, not verified |
-| `H616C` | RGBIC Outdoor Strip Lights 2 (10m) | Strip Lights | listed, not verified |
-| `H616D` | RGBIC Outdoor Strip Lights 2 (2*7.5m) | Strip Lights | listed, not verified |
-| `H616E` | RGBIC Outdoor Strip Lights 2 (2*10m) | Strip Lights | listed, not verified |
-| `H6173` | Outdoor RGBIC LED Strip Lights (2*10m) | Strip Lights | listed, not verified |
-| `H6176` | RGBIC Outdoor Strip Lights (30m) | Strip Lights | listed, not verified |
+| `H6167` | TV Backlight RGBIC (2.4m) | TV Backlights | listed, not verified |
+| `H616C` | Outdoor Strip Lights 2 RGBIC (10m) | Strip Lights | listed, not verified |
+| `H616D` | Outdoor Strip Lights 2 RGBIC (2*7.5m) | Strip Lights | listed, not verified |
+| `H616E` | Outdoor Strip Lights 2 RGBIC (2*10m) | Strip Lights | listed, not verified |
+| `H6173` | Outdoor LED Strip Lights RGBIC (2*10m) | Strip Lights | listed, not verified |
+| `H6176` | Outdoor Strip Lights RGBIC (30m) | Strip Lights | listed, not verified |
 | `H6182` | Wi-Fi MultiColor TV Strip Light | TV Backlights | listed, not verified |
-| `H618A` | RGBIC Basic Strip Lights with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
-| `H618C` | RGBIC Basic Strip Lights with Alexa (10m) | RGBIC Strip Lights | listed, not verified |
-| `H618E` | RGBIC Strip Lights with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
-| `H618F` | RGBIC LED Strip Light With Alexa (2*15m) | RGBIC Strip Lights | listed, not verified |
-| `H618G` | RGBIC LED Strip Light with Alexa (2*20m) | RGBIC Strip Lights | listed, not verified |
-| `H619A` | RGBIC Pro Strip Lights with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
-| `H619B` | RGBIC Pro Strip Lights with Alexa (7.5m) | RGBIC Strip Lights | listed, not verified |
-| `H619C` | RGBIC Pro Strip Lights with Alexa (10m) | RGBIC Strip Lights | listed, not verified |
-| `H619D` | RGBIC Pro Strip Lights with Alexa (2*7.5m) | RGBIC Strip Lights | listed, not verified |
-| `H619E` | RGBIC Pro Strip Lights with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
-| `H619Z` | RGBIC Pro Strip Lights with Alexa (3m) | RGBIC Strip Lights | listed, not verified |
-| `H61A0` | RGBIC LED Neon Rope Lights (3m) | Neon Rope Light | [`H61A0`](../devices/H61A0.yaml) |
-| `H61A1` | RGBIC LED Neon Rope Lights (2m) | Neon Rope Light | [`H61A1`](../devices/H61A1.yaml) |
-| `H61A2` | RGBIC LED Neon Rope Lights (5m) | Neon Rope Light | [`H61A2`](../devices/H61A2.yaml) |
-| `H61A3` | RGBIC LED Neon Rope Lights (4m) | Neon Rope Light | [`H61A3`](../devices/H61A3.yaml) |
-| `H61A5` | RGBIC LED Neon Rope Lights (10m) | Neon Rope Light | [`H61A5`](../devices/H61A5.yaml) |
-| `H61A8` | RGBIC Outdoor Neon Rope Light (10m) | Neon Rope Light | listed, not verified |
-| `H61A9` | RGBIC Outdoor Neon Rope Light (20m) | Neon Rope Light | listed, not verified |
-| `H61B1` | RGBICW LED Strip Light with cover (5m) | RGBIC Strip Lights | listed, not verified |
-| `H61B3` | RGBIC LED Strip Light with Cover (5m) | RGBIC Strip Lights | listed, not verified |
-| `H61B6` | RGBIC LED Strip Light with Cover (10m) | RGBIC Strip Lights | listed, not verified |
+| `H618A` | Basic Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
+| `H618C` | Basic Strip Lights RGBIC with Alexa (10m) | RGBIC Strip Lights | listed, not verified |
+| `H618E` | Strip Lights RGBIC with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
+| `H618F` | LED Strip Light RGBIC with Alexa (2*15m) | RGBIC Strip Lights | listed, not verified |
+| `H618G` | LED Strip Light RGBIC with Alexa (2*20m) | RGBIC Strip Lights | listed, not verified |
+| `H619A` | Pro Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
+| `H619B` | Pro Strip Lights RGBIC with Alexa (7.5m) | RGBIC Strip Lights | listed, not verified |
+| `H619C` | Pro Strip Lights RGBIC with Alexa (10m) | RGBIC Strip Lights | listed, not verified |
+| `H619D` | Pro Strip Lights RGBIC with Alexa (2*7.5m) | RGBIC Strip Lights | listed, not verified |
+| `H619E` | Pro Strip Lights RGBIC with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
+| `H619Z` | Pro Strip Lights RGBIC with Alexa (3m) | RGBIC Strip Lights | listed, not verified |
+| `H61A0` | LED Neon Rope Lights RGBIC (3m) | Neon Rope Light | [`H61A0`](../devices/H61A0.yaml) |
+| `H61A1` | LED Neon Rope Lights RGBIC (2m) | Neon Rope Light | [`H61A1`](../devices/H61A1.yaml) |
+| `H61A2` | LED Neon Rope Lights RGBIC (5m) | Neon Rope Light | [`H61A2`](../devices/H61A2.yaml) |
+| `H61A3` | LED Neon Rope Lights RGBIC (4m) | Neon Rope Light | [`H61A3`](../devices/H61A3.yaml) |
+| `H61A5` | LED Neon Rope Lights RGBIC (10m) | Neon Rope Light | [`H61A5`](../devices/H61A5.yaml) |
+| `H61A8` | Outdoor Neon Rope Light RGBIC (10m) | Neon Rope Light | listed, not verified |
+| `H61A9` | Outdoor Neon Rope Light RGBIC (20m) | Neon Rope Light | listed, not verified |
+| `H61B1` | LED Strip Light RGBICW with Cover (5m) | RGBIC Strip Lights | listed, not verified |
+| `H61B3` | LED Strip Light RGBIC with Cover (5m) | RGBIC Strip Lights | listed, not verified |
+| `H61B6` | LED Strip Light RGBIC with Cover (10m) | RGBIC Strip Lights | listed, not verified |
 | `H61B8` | Govee Strip Light with Skyline Kit | RGBIC Strip Lights | listed, not verified |
 | `H61B9` | Govee Strip Light with Skyline Kit | RGBIC Strip Lights | listed, not verified |
-| `H61BA` | RGBICW LED Strip Light (5m) | RGBIC Strip Lights | listed, not verified |
-| `H61BC` | RGBICW LED Strip Light (10m) | RGBIC Strip Lights | listed, not verified |
-| `H61BE` | RGBICW LED Strip Light (2*10m) | RGBIC Strip Lights | listed, not verified |
-| `H61C2` | RGBIC Neon Rope Light for desks (2m) | Neon Rope Light | listed, not verified |
-| `H61C3` | RGBIC Neon Rope Light for gaming desk (3m) | Neon Rope Light | listed, not verified |
-| `H61C5` | RGBIC Neon Rope Light for desks (5m) | Neon Rope Light | listed, not verified |
+| `H61BA` | LED Strip Light RGBICW (5m) | RGBIC Strip Lights | listed, not verified |
+| `H61BC` | LED Strip Light RGBICW (10m) | RGBIC Strip Lights | listed, not verified |
+| `H61BE` | LED Strip Light RGBICW (2*10m) | RGBIC Strip Lights | listed, not verified |
+| `H61C2` | Neon Rope Light RGBIC for desks (2m) | Neon Rope Light | listed, not verified |
+| `H61C3` | Neon Rope Light RGBIC for gaming desk (3m) | Neon Rope Light | listed, not verified |
+| `H61C5` | Neon Rope Light RGBIC for desks (5m) | Neon Rope Light | listed, not verified |
 | `H61D2` | Govee Neon Rope Light 2 (2m) | Neon Rope Light | listed, not verified |
 | `H61D3` | Govee Neon Rope Light 2 (3m) | Neon Rope Light | listed, not verified |
 | `H61D4` | Govee Neon Rope Light 2 (4m) | Neon Rope Light | listed, not verified |
@@ -203,15 +203,15 @@ model in.
 | `H61D6` | Govee Neon Rope Light 2 (10m) | Neon Rope Light | listed, not verified |
 | `H61E0` | Govee LED Strip Light M1 | RGBIC Strip Lights | listed, not verified |
 | `H61E1` | Govee LED Strip Light M1 | RGBIC Strip Lights | listed, not verified |
-| `H61F2` | Govee Strip Light 2 Pro | RGBIC Strip Lights | listed, not verified |
-| `H61F5` | Govee Strip Light 2 Pro | RGBIC Strip Lights | listed, not verified |
-| `H61F6` | Govee Strip Light 2 Pro | RGBIC Strip Lights | listed, not verified |
+| `H61F2` | Govee Strip Light 2 Pro (2m) | RGBIC Strip Lights | [`H61F2`](../devices/H61F2.yaml) |
+| `H61F5` | Govee Strip Light 2 Pro (5m) | RGBIC Strip Lights | listed, not verified |
+| `H61F6` | Govee Strip Light 2 Pro (10m) | RGBIC Strip Lights | listed, not verified |
 | `H6350` | Sphere Net Lights | Holiday Lights | listed, not verified |
 | `H6351` | Sphere Net Lights | Holiday Lights | listed, not verified |
 | `H6630` | Govee Gaming Pixel Light | Pixel Light | listed, not verified |
 | `H6631` | Govee Gaming Pixel Light | Pixel Light | listed, not verified |
-| `H6671` | Govee RGBWIC TV Backlight 2 | TV Backlights | listed, not verified |
-| `H6672` | Govee RGBWIC TV Backlight 2 | TV Backlights | listed, not verified |
+| `H6671` | Govee TV Backlight 2 RGBWIC | TV Backlights | listed, not verified |
+| `H6672` | Govee TV Backlight 2 RGBWIC | TV Backlights | listed, not verified |
 | `H6800` | Christmas Tree Lights | Holiday Lights | listed, not verified |
 | `H6810` | Net Lights (240 LED) | Holiday Lights | listed, not verified |
 | `H6811` | Net Lights (480 LED) | Holiday Lights | listed, not verified |
@@ -247,7 +247,7 @@ model in.
 | `H7046` | Govee Outdoor Chromatic String Lights | String Lights | listed, not verified |
 | `H7050` | Smart Ground Lights | Landscape Lighting | listed, not verified |
 | `H7051` | Smart Ground Lights | Landscape Lighting | listed, not verified |
-| `H7055` | Govee RGBIC Path Lights | Landscape Lighting | listed, not verified |
+| `H7055` | Govee Path Lights RGBIC | Landscape Lighting | listed, not verified |
 | `H7056` | Govee Outdoor Pathway Lights 2 | Landscape Lighting | listed, not verified |
 | `H7057` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
 | `H7058` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
@@ -256,12 +256,12 @@ model in.
 | `H705D` | Permanent Outdoor Lights 2 (15m) | Landscape Lighting | listed, not verified |
 | `H705E` | Permanent Outdoor Lights 2 (30m) | Landscape Lighting | listed, not verified |
 | `H705F` | Permanent Outdoor Lights 2 (45m) | Landscape Lighting | listed, not verified |
-| `H7060` | Govee RGBIC Flood Lights | Landscape Lighting | listed, not verified |
-| `H7061` | RGBIC Flood Lights (2 Pack) | Landscape Lighting | listed, not verified |
-| `H7062` | RGBIC Flood Lights (6 Pack) | Landscape Lighting | listed, not verified |
+| `H7060` | Govee Flood Lights RGBIC | Landscape Lighting | listed, not verified |
+| `H7061` | Flood Lights RGBIC (2 Pack) | Landscape Lighting | listed, not verified |
+| `H7062` | Flood Lights RGBIC (6 Pack) | Landscape Lighting | listed, not verified |
 | `H7063` | Govee Outdoor Flood Light | Landscape Lighting | listed, not verified |
-| `H7065` | Govee RGBIC Spotlights | Landscape Lighting | listed, not verified |
-| `H7066` | Govee RGBIC Spotlights | Landscape Lighting | listed, not verified |
+| `H7065` | Govee Spotlights RGBIC | Landscape Lighting | listed, not verified |
+| `H7066` | Govee Spotlights RGBIC | Landscape Lighting | listed, not verified |
 | `H706A` | Permanent Outdoor Lights Pro (30m) | Landscape Lighting | listed, not verified |
 | `H706B` | Permanent Outdoor Lights Pro (45m) | Landscape Lighting | listed, not verified |
 | `H706C` | Permanent Outdoor Lights Pro (60m) | Landscape Lighting | listed, not verified |
@@ -281,15 +281,15 @@ model in.
 | `H70B6` | Govee Curtain Lights Pro | Curtain Lights | listed, not verified |
 | `H70B8` | Govee Lightwall | Holiday Lights | listed, not verified |
 | `H70BC` | Curtain Lights (400 LED) | Curtain Lights | listed, not verified |
-| `H70C1` | RGBIC String Light (10m) | Strip Lights | listed, not verified |
-| `H70C2` | RGBIC String Light (20m) | Strip Lights | listed, not verified |
+| `H70C1` | String Light RGBIC (10m) | Strip Lights | listed, not verified |
+| `H70C2` | String Light RGBIC (20m) | Strip Lights | listed, not verified |
 | `H70C4` | Christmas String Lights 2 (20m) | Holiday Lights | listed, not verified |
 | `H70C5` | Christmas String Lights 2 (30m) | Holiday Lights | listed, not verified |
 | `H70C7` | Christmas String Lights 2 (50m) | Holiday Lights | listed, not verified |
 | `H70C9` | Christmas String Lights 2 (100m) | Holiday Lights | listed, not verified |
-| `H70D1` | RGBIC Outdoor Icicle Lights (10m) | Holiday Lights | listed, not verified |
-| `H70D2` | RGBIC Outdoor Icicle Lights (20m) | Holiday Lights | listed, not verified |
-| `H70D3` | RGBIC Outdoor Icicle Lights (30m) | Holiday Lights | listed, not verified |
+| `H70D1` | Outdoor Icicle Lights RGBIC (10m) | Holiday Lights | listed, not verified |
+| `H70D2` | Outdoor Icicle Lights RGBIC (20m) | Holiday Lights | listed, not verified |
+| `H70D3` | Outdoor Icicle Lights RGBIC (30m) | Holiday Lights | listed, not verified |
 | `H8015` | Govee Smart Bulb | LED Bulbs | listed, not verified |
 | `H801A` | Govee Recessed Downlight | Downlight | listed, not verified |
 | `H801B` | Permanent Outdoor Lights (15m) | Landscape Lighting | listed, not verified |
@@ -297,8 +297,8 @@ model in.
 | `H8022` | Govee Table Lamp 2S | Table Lamps | listed, not verified |
 | `H8025` | Govee Outdoor Clear Bulb String Lights | String Lights | listed, not verified |
 | `H8026` | Govee Outdoor Clear Bulb String Lights | String Lights | listed, not verified |
-| `H802A` | RGBIC Basic Strip Lights with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
-| `H8048` | Govee RGBIC Gaming Light Bars Pro | Table Lamps | listed, not verified |
+| `H802A` | Basic Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
+| `H8048` | Govee Gaming Light Bars Pro RGBIC | Table Lamps | listed, not verified |
 | `H8057` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
 | `H805A` | Permanent Outdoor Lights Elite (30m) | Landscape Lighting | listed, not verified |
 | `H805B` | Permanent Outdoor Lights Elite (15m) | Landscape Lighting | listed, not verified |
@@ -313,12 +313,12 @@ model in.
 | `H80A4` | Govee Square Ceiling Light | Ceiling Light | listed, not verified |
 | `H80C4` | Christmas String Lights 2 (20m) | Holiday Lights | listed, not verified |
 | `H80C5` | Christmas String Lights 2 (30m) | Holiday Lights | listed, not verified |
-| `H80D1` | RGBIC Outdoor Icicle Lights (10m) | Holiday Lights | listed, not verified |
+| `H80D1` | Outdoor Icicle Lights RGBIC (10m) | Holiday Lights | listed, not verified |
 | `H8630` | Govee Gaming Pixel Light | Pixel Light | listed, not verified |
 | `H8811` | Net Lights (480 LED) | Holiday Lights | listed, not verified |
 | `H8840` | Cone Tree Lights | Holiday Lights | listed, not verified |
 | `H8841` | Cone Tree Lights | Holiday Lights | listed, not verified |
-| `R1250` | Govee Ceiling Light Pro | Ceiling Light | listed, not verified |
+| `R1250` | Govee Ceiling Light Pro (46cm, round) | Ceiling Light | listed, not verified |
 | `R1310` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R1311` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
 | `R1312` | Govee Ceiling Fan with Lights | Ceiling Fan Light | listed, not verified |
@@ -328,7 +328,7 @@ model in.
 | `R1810` | Govee Star Light Projector (Cosmos) | Projector Light | listed, not verified |
 | `R3A51` | Permanent Outdoor Lights Pro Dual (30m) | Landscape Lighting | listed, not verified |
 | `R60B3` | Govee Uplighter Floor Lamp | Floor Lamps | listed, not verified |
-| `R618D` | RGBIC LED Strip Light (15m) | RGBIC Strip Lights | listed, not verified |
+| `R618D` | LED Strip Light RGBIC (15m) | RGBIC Strip Lights | listed, not verified |
 | `R6842` | Cone Tree Lights | Holiday Lights | listed, not verified |
 | `R6861` | C9 String Lights | Holiday Lights | listed, not verified |
 <!-- /generated -->

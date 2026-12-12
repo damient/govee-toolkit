@@ -4,6 +4,16 @@
 .list li + li { border-top: 1px solid var(--line); }
 .list .grow { flex: 1; min-width: 120px; }
 .settings-versions { margin: 24px 0 0; text-align: center; font: 500 12px/1.5 var(--mono); color: var(--muted); }
+.settings-contact { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; margin: 24px 0 0; color: var(--muted); }
+.settings-contact a { color: var(--text); }
+.settings-contact + .settings-versions { margin-top: 12px; }
 .settings-note { margin: 12px 0 0; font: 500 12px/1.5 var(--mono); color: var(--muted); }
 .wifi-control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .wifi-control .muted { color: var(--muted); font: 500 13px/1.3 var(--mono); }
+.wifi-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Phone: the network name stays beside the title, the buttons go to a line of their own. */
+@media (max-width: 700px) {
+  .wifi-control { display: contents; }
+  .wifi-actions { flex-basis: 100%; justify-content: flex-end; }
+}

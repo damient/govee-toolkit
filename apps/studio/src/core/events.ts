@@ -1,6 +1,10 @@
 import { type Status, isStrings, readStatus } from "./control.ts";
+import { type MusicChange, readMusicChange } from "./music.ts";
 import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
+import { type LinkStatus, readStatus as readLink } from "./remote.ts";
+import { type Status as AutopilotStatus, readStatus as readAutopilot } from "./autopilot.ts";
+import { type Status as DreamviewStatus, readStatus as readDreamview } from "./dreamview.ts";
 
 /** What `POST /api/apply` changed on the lights in `ids`. A key that is missing did not change. */
 export interface Applied {
@@ -18,11 +22,15 @@ export interface Applied {
   hue?: number | null;
   /** The code of a music effect, or `null` when another change replaced it. */
   music?: number | null;
+  /** The music effect with its controls, or `null` as `music`. */
+  musicChange?: MusicChange | null;
+  /** The change painted zones: each light holds its own colors, which its status gives. */
+  segment?: true;
 }
 
 export interface Changed {
   kind: "changed";
-  what: "devices" | "rooms" | "presets" | "basic-scenes" | "live" | "stages" | "library" | "all";
+  what: "devices" | "rooms" | "presets" | "basic-scenes" | "pads" | "stages" | "library" | "remote" | "autopilot" | "all";
 }
 
 export interface Read {
@@ -31,15 +39,36 @@ export interface Read {
   state: Status;
 }
 
-/** A change of state of the player: load, play, pause, stop, seek, output, a fault, the end of the track. */
+/** A change of state of one player: load, play, pause, stop, seek, output, a fault, the end of the track. `state.device` names the player. */
 export interface PlayerEvent {
   kind: "player";
   state: Player;
 }
 
-export type ServerEvent = Applied | Changed | Read | PlayerEvent;
+/** A change of state of the link to the relay of remote access. */
+export interface RemoteEvent {
+  kind: "remote";
+  status: LinkStatus;
+}
 
-const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "live", "stages", "library", "all"] satisfies Changed["what"][];
+/** A change of state of Autopilot. `stopped` says why `program` stopped. */
+export interface AutopilotEvent {
+  kind: "autopilot";
+  status: AutopilotStatus;
+  stopped: "stopped" | "end" | "off" | null;
+  /** The program that the change is about, or `null`. */
+  program: string | null;
+}
+
+/** A change of state of DreamView. */
+export interface DreamviewEvent {
+  kind: "dreamview";
+  status: DreamviewStatus;
+}
+
+export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent | AutopilotEvent | DreamviewEvent;
+
+const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "pads", "stages", "library", "remote", "autopilot", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
 
 function applied(body: object): Applied | null {
@@ -65,7 +94,21 @@ function applied(body: object): Applied | null {
   if (scene === null || typeof scene === "string") event.scene = scene;
   if (hue === null || typeof hue === "number") event.hue = hue;
   if (music === null || typeof music === "number") event.music = music;
+  const musicChange = field("music_change");
+  const read = readMusicChange(musicChange);
+  if (musicChange === null || read !== null) event.musicChange = read;
+  if (field("segment") !== undefined) event.segment = true;
   return event;
+}
+
+const STOPS: readonly string[] = ["stopped", "end", "off"] satisfies NonNullable<AutopilotEvent["stopped"]>[];
+const isStop = (value: unknown): value is NonNullable<AutopilotEvent["stopped"]> => typeof value === "string" && STOPS.includes(value);
+
+function autopilotEvent(field: (key: string) => unknown): AutopilotEvent | null {
+  const status = readAutopilot(field("status"));
+  if (status === null) return null;
+  const [stopped, program] = [field("stopped"), field("program")];
+  return { kind: "autopilot", status, stopped: isStop(stopped) ? stopped : null, program: typeof program === "string" ? program : null };
 }
 
 /** `null` for an event of this page, of another version, or that does not parse. */
@@ -87,6 +130,16 @@ function parse(data: string): ServerEvent | null {
   if (field("kind") === "player") {
     const state = readPlayer(body);
     return state === null ? null : { kind: "player", state };
+  }
+  if (field("kind") === "remote") {
+    const status = readLink(field("status"));
+    return status === null ? null : { kind: "remote", status };
+  }
+  if (field("kind") === "autopilot") return autopilotEvent(field);
+  if (field("kind") === "dreamview") {
+    // The status comes as the event itself, or under `status`.
+    const status = readDreamview(field("status") ?? body);
+    return status === null ? null : { kind: "dreamview", status };
   }
   const what = field("what");
   return field("kind") === "changed" && isArea(what) ? { kind: "changed", what } : null;

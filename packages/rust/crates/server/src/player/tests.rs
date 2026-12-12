@@ -141,7 +141,7 @@ impl Session for FakeSession {
     }
 }
 
-pub(super) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
+pub(crate) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
     let dir = std::env::temp_dir().join(format!("govee-player-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let track = dir.join("Govee Studio/tracks/song");
@@ -183,13 +183,18 @@ pub(super) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, L
         storage: Some(Storage::in_dir(&dir)),
         ..Options::default()
     };
-    let app = crate::routes(&options, None, move |_| engine as Arc<dyn Engine>, None)
-        .unwrap()
-        .0;
+    let (app, ..) = crate::routes(
+        &options,
+        None,
+        move |_| engine as Arc<dyn Engine>,
+        None,
+        crate::Capture::system(),
+    )
+    .unwrap();
     (dir, app, log)
 }
 
-pub(super) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
+pub(crate) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
     let request = Request::builder()
         .method(method)
         .uri(uri)
@@ -219,7 +224,8 @@ async fn the_player_loads_plays_pauses_seeks_and_stops() {
         state,
         json!({ "state": "stopped", "t": 0.0, "duration": 60.0, "track": "song",
             "scene": "calm", "room": "room-1", "repeat": false,
-            "output": { "lights": true, "audio": true }, "faults": [], "under": null })
+            "output": { "lights": true, "audio": true }, "faults": [], "under": null,
+            "device": null })
     );
     let (_, state) = call(&app, "POST", "/api/player/play", "").await;
     assert_eq!(state["state"], "playing");

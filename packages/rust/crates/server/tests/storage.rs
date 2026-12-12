@@ -63,7 +63,7 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
     let work = json!(dir.join("Govee Studio"));
     assert_eq!(
         settings,
-        json!({ "theme": "dark", "language": null, "advanced": false, "favorites": [], "work_folder": work, "server": server })
+        json!({ "theme": "dark", "language": null, "advanced": false, "favorites": [], "work_folder": work, "transition_ms": 0, "server": server })
     );
 
     let change = json!({ "theme": "light", "language": "en" }).to_string();
@@ -71,7 +71,7 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         settings,
-        json!({ "theme": "light", "language": "en", "advanced": false, "favorites": [], "work_folder": work, "server": server })
+        json!({ "theme": "light", "language": "en", "advanced": false, "favorites": [], "work_folder": work, "transition_ms": 0, "server": server })
     );
 
     // A new router reads the file again, as a restart does.
@@ -83,6 +83,16 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
     assert_eq!(file["studio"]["version"], "0.1.0");
     assert_eq!(file["studio"]["settings"]["language"], "en");
     std::fs::remove_dir_all(&dir).unwrap();
+
+    let change = json!({ "transition_ms": 1500 }).to_string();
+    let (status, settings) = call(&options(&dir), send("PUT", "/api/settings", &change)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(settings["transition_ms"], 1500);
+    let (_, settings) = call(&options(&dir), get("/api/settings")).await;
+    assert_eq!(settings["transition_ms"], 1500);
+    let over = json!({ "transition_ms": 3100 }).to_string();
+    let (status, _) = call(&options(&dir), send("PUT", "/api/settings", &over)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]

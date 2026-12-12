@@ -196,12 +196,20 @@ impl<'a> Resolved<'a> {
     /// Ask the device for its state and wait for the answer.
     ///
     /// Waits the mode's `status_settle_ms` after a command from this process.
+    /// While a segment channel is armed on the device, returns the last status
+    /// heard and sends no request: the device can answer none until the disarm.
     ///
     /// # Errors
     ///
     /// As for [`Resolved::send`], plus
     /// [`crate::transport::Error::Unreachable`] if nothing answers in time.
     pub async fn status(&self) -> Result<DeviceStatus> {
+        let id = self.handle.id();
+        if self.handle.govee.stream_armed(id, self.mode)
+            && let Some(heard) = self.handle.govee.transport(id, self.mode)?.last_status(id)
+        {
+            return Ok(heard);
+        }
         let request = self.handle.govee.status_request(&self.sku, self.mode)?;
         self.handle.govee.settled(self.handle.id(), self.mode).await;
         Ok(self

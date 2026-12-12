@@ -1,224 +1,103 @@
 import "./player.css";
-import { PAUSE, PLAY, STOP, icon } from "../components/icon/icon.ts";
-import { type Library, type Player, library, pause, play, readState, running, seek, stop, timeOf } from "../core/library.ts";
-import { fill, range } from "../components/range/range.ts";
-import { clock } from "../core/time.ts";
+import { type Player, readPlayers, running } from "../core/library.ts";
+import { Row } from "./player-row.ts";
 import { element, typing } from "../core/dom.ts";
-import { faultToast } from "../components/toast/toast.ts";
 import { listen } from "../core/events.ts";
+import { loadBasicScenes } from "../core/basic-scenes.ts";
 import { loadStageFavorites } from "../core/stage-favorites.ts";
-import { t } from "../core/i18n.ts";
-import { type BasicScene, activeScene, basicScenes, loadBasicScenes, onActiveScene, onBasicScenes } from "../core/basic-scenes.ts";
+import { rooms } from "../core/api.ts";
 
-const TICK_MS = 250;
-
-function button(path: string): HTMLButtonElement {
-  const node = element("button", "icon-button");
-  node.type = "button";
-  node.append(icon(path));
-  return node;
-}
-
-function label(node: HTMLElement, text: string): void {
-  node.setAttribute("aria-label", text);
-  node.title = text;
-}
-
-function loaded(state: Player | null): state is Player {
-  return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
-}
-
-function homeScene(state: Player): BasicScene | undefined {
-  if (state.track === null || state.scene !== null) return undefined;
-  const id = activeScene();
-  return basicScenes().find((scene) => scene.id === id && scene.track === state.track);
-}
-
+/** One line per player, by audio output (`""` for the default). A room that has its own output plays at the same time as the others. */
 class Bar {
-  readonly root = element("section", "player");
-  private readonly name = element("span", "player-name");
-  private readonly meta = element("span", "player-meta");
-  private readonly seeker = range("player-seek", "");
-  private readonly time = element("span", "player-time");
-  private readonly toggle = button(PLAY);
-  private readonly halt = button(STOP);
-  private state: Player | null = null;
-  private names: Library | null = null;
-  private asked: string | null = null;
-  private timer = 0;
-  /** True from the first move of the knob to its release: the tick leaves the knob to the user. */
-  private dragging = false;
+  readonly root = element("div", "players");
+  private readonly rows = new Map<string, Row>();
+  /** The keys of the players, the last change at the end. */
+  private order: string[] = [];
+  private names = new Map<string, string>();
 
   constructor() {
-    const text = element("div", "player-text");
-    text.append(this.name, this.meta);
-    this.seeker.step = "any";
+    // Each line is a region named Player: the box around them carries no name.
     this.root.hidden = true;
-    this.root.setAttribute("aria-label", t("player.label"));
-    label(this.halt, t("player.stop"));
-    this.seeker.setAttribute("aria-label", t("player.seek"));
-    this.root.append(text, this.seeker, this.time, this.toggle, this.halt);
-    this.seeker.addEventListener("input", () => {
-      this.dragging = true;
-      fill(this.seeker);
-      this.showTime(Number(this.seeker.value), this.duration());
-    });
-    // The player seeks once, on release: a seek per move would flood the server.
-    this.seeker.addEventListener("change", () => {
-      const at = Number(this.seeker.value);
-      seek(at).then(
-        (state) => {
-          this.dragging = false;
-          this.show(state);
-        },
-        (failure: unknown) => {
-          this.dragging = false;
-          this.tick();
-          faultToast(failure, t("player.label"));
-        },
-      );
-    });
-    this.toggle.addEventListener("click", () => {
-      this.run(this.state?.state === "playing" ? pause : play);
-    });
-    this.halt.addEventListener("click", () => {
-      this.run(stop);
-    });
-    onBasicScenes(() => {
-      this.paint();
-    });
-    onActiveScene(() => {
-      this.paint();
-    });
   }
 
   show(state: Player): void {
-    this.state = state;
-    latest = state;
-    states.dispatchEvent(new Event("state"));
-    this.paint();
-    // A track or a scene that the names do not hold is new: read the names again, once for it.
-    if (!loaded(state)) return;
-    const key = `${state.track ?? ""}/${state.scene ?? ""}`;
-    if (this.names === null || (this.asked !== key && !this.knows(state))) {
-      this.asked = key;
-      this.readNames();
+    const key = state.device ?? "";
+    let row = this.rows.get(key);
+    if (row === undefined) {
+      row = new Row();
+      this.rows.set(key, row);
+      // The default output comes first.
+      if (key === "") this.root.prepend(row.root);
+      else this.root.append(row.root);
     }
+    row.show(state);
+    this.order = [...this.order.filter((item) => item !== key), key];
+    this.paint();
+  }
+
+  /** The state that the bar shows first: the player that changed last and plays or pauses, else the default player. */
+  latest(): Player | null {
+    const key = this.last((item) => running(this.rows.get(item)?.state ?? null));
+    return this.rows.get(key ?? "")?.state ?? null;
+  }
+
+  /** Play or pause the player that changed last. Answer false when no line shows. */
+  toggleState(): boolean {
+    const key = this.last((item) => this.rows.get(item)?.shown === true);
+    return key !== undefined && (this.rows.get(key)?.toggleState() ?? false);
+  }
+
+  /** The player that changed last among those that pass `test`. */
+  private last(test: (key: string) => boolean): string | undefined {
+    for (let at = this.order.length - 1; at >= 0; at -= 1) {
+      const key = this.order[at];
+      if (key !== undefined && test(key)) return key;
+    }
+    return undefined;
   }
 
   read(): void {
     // A server without the player answers `outdated`: the bar stays hidden.
-    readState().then(
-      (state) => {
-        this.show(state);
+    readPlayers().then(
+      (all) => {
+        for (const state of all) this.show(state);
       },
       () => null,
     );
   }
 
-  private knows(state: Player): boolean {
-    const names = this.names;
-    if (names === null) return false;
-    const track = names.tracks.find((item) => item.id === state.track);
-    if (state.track !== null && track === undefined) return false;
-    if (state.scene === null) return true;
-    const scenes = track?.scenes ?? names.scenes;
-    return scenes.some((item) => item.id === state.scene);
-  }
-
-  readNames(): void {
-    library().then(
-      (names) => {
-        this.names = names;
+  readRooms(): void {
+    rooms().then(
+      (list) => {
+        this.names = new Map(list.map((room) => [room.id, room.name]));
         this.paint();
       },
       () => null,
     );
   }
 
-  get named(): boolean {
-    return this.names !== null;
-  }
-
-  /** Play or pause. Answer false when the bar is hidden. */
-  toggleState(): boolean {
-    const state = this.state;
-    if (!running(state)) return false;
-    this.run(state.state === "playing" ? pause : play);
-    return true;
-  }
-
-  private run(command: () => Promise<Player>): void {
-    command().then(
-      (state) => {
-        this.show(state);
-      },
-      (failure: unknown) => {
-        faultToast(failure, t("player.label"));
-      },
-    );
-  }
-
-  private duration(): number {
-    return this.state?.duration ?? this.names?.tracks.find((item) => item.id === this.state?.track)?.duration ?? 0;
-  }
-
-  private tick(): void {
-    if (this.state === null) return;
-    const total = this.duration();
-    const now = Math.min(timeOf(this.state), total > 0 ? total : Infinity);
-    this.seeker.disabled = total <= 0;
-    if (this.dragging) return;
-    this.seeker.max = String(total);
-    this.seeker.value = String(now);
-    fill(this.seeker);
-    this.showTime(now, total);
-  }
-
-  private showTime(now: number, total: number): void {
-    this.time.textContent = total > 0 ? `${clock(now)} / ${clock(total)}` : clock(now);
+  readNames(): void {
+    for (const row of this.rows.values()) if (row.named) row.readNames();
   }
 
   private paint(): void {
-    const state = this.state;
-    clearInterval(this.timer);
-    // A stop ends the scene: the bar shows while the player plays or pauses.
-    this.root.hidden = !running(state) || !loaded(state);
-    if (!running(state) || !loaded(state)) return;
-    // The menu bar panel shows the bar only while music plays or waits.
-    this.root.toggleAttribute("data-music", state.track !== null || state.under !== null);
-    const owner = this.names?.tracks.find((item) => item.id === state.track);
-    const title = owner?.title ?? state.track ?? "";
-    if (state.track === null && state.scene !== null) {
-      this.name.textContent = this.names?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
-      this.meta.textContent = t("stage.nomusic");
-    } else if (state.scene === null) {
-      // A scene of Home plays its track alone: the bar names the scene, as for a scene of Stage.
-      const scene = homeScene(state);
-      this.name.textContent = scene?.name ?? title;
-      this.meta.textContent = scene === undefined ? t("player.alone") : title;
-    } else {
-      this.name.textContent = owner?.scenes.find((item) => item.id === state.scene)?.name ?? state.scene;
-      this.meta.textContent = title;
+    const shown = [...this.rows.values()].filter((row) => row.shown);
+    this.root.hidden = shown.length === 0;
+    // One line needs no room: the room shows when two players play at the same time.
+    for (const row of this.rows.values()) {
+      const room = row.state?.room ?? null;
+      row.room(shown.length > 1 && room !== null ? (this.names.get(room) ?? room) : null);
     }
-    const playing = state.state === "playing";
-    this.toggle.replaceChildren(icon(playing ? PAUSE : PLAY));
-    label(this.toggle, t(playing ? "player.pause" : "player.play"));
-    this.tick();
-    if (playing) {
-      this.timer = window.setInterval(() => {
-        this.tick();
-      }, TICK_MS);
-    }
+    states.dispatchEvent(new Event("state"));
   }
 }
 
 let bar: Bar | null = null;
-let latest: Player | null = null;
 const states = new EventTarget();
 
+/** The state that the bar shows first: the player that changed last and plays or pauses, else the default player. */
 export function playerState(): Player | null {
-  return latest;
+  return bar?.latest() ?? null;
 }
 
 /** `listener` runs after each state that the bar shows. Answer the function that stops it. */
@@ -234,7 +113,7 @@ export function notifyPlayer(state: Player): void {
   bar?.show(state);
 }
 
-/** The bar at the foot of the shell. It shows while the player holds a track. Space plays or pauses it. */
+/** The bar at the foot of the shell. It shows while a player holds a track or a scene. Space plays or pauses the player that changed last. */
 export function playerBar(app: HTMLElement): void {
   const mine = new Bar();
   bar = mine;
@@ -246,7 +125,8 @@ export function playerBar(app: HTMLElement): void {
     if (event.what === "basic-scenes" || event.what === "all") loadBasicScenes().catch(() => null);
     if (event.what === "library" || event.what === "all") loadStageFavorites().catch(() => null);
     if (event.what === "all") mine.read();
-    if ((event.what === "library" || event.what === "all") && mine.named) mine.readNames();
+    if (event.what === "rooms" || event.what === "all") mine.readRooms();
+    if (event.what === "library" || event.what === "all") mine.readNames();
   });
   // On `window`: a page that gives Space its own meaning listens on `document` and prevents the default.
   // Out of a text field, Space presses no button, scrolls nothing and leaves no focus ring.
@@ -263,5 +143,6 @@ export function playerBar(app: HTMLElement): void {
     if (event.key === " " && !typing(event)) event.preventDefault();
   });
   mine.read();
+  mine.readRooms();
   loadBasicScenes().catch(() => null);
 }

@@ -93,7 +93,7 @@ export async function checkNow(): Promise<void> {
 export function updateAlert(update: Update): HTMLElement {
   const more = document.createElement("button");
   more.type = "button";
-  more.className = "button xs";
+  more.className = "button";
   more.textContent = t("update.download");
   // govee-server has no file to download: the modal gives the command.
   more.addEventListener("click", () => {

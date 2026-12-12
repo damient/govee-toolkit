@@ -32,11 +32,13 @@ is never truncated to fit.
 | [H600A](../devices/H600A.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6010](../devices/H6010.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6022](../devices/H6022.yaml) | Table Lamp 2 | 6 | 48 | 399 |
-| [H61A0](../devices/H61A0.yaml) | RGBIC LED Neon Rope Lights (3m) | 6 | 48 | 129 |
-| [H61A1](../devices/H61A1.yaml) | RGBIC LED Neon Rope Lights (2m) | 6 | 48 | 87 |
-| [H61A2](../devices/H61A2.yaml) | RGBIC LED Neon Rope Lights (5m) | 6 | 48 | 213 |
-| [H61A3](../devices/H61A3.yaml) | RGBIC LED Neon Rope Lights (4m) | 6 | 48 | 171 |
-| [H61A5](../devices/H61A5.yaml) | RGBIC LED Neon Rope Lights (10m) | 6 | 48 | 423 |
+| [H6056](../devices/H6056.yaml) | Light Bars RGBICWW | 6 | 21 | 39 |
+| [H61A0](../devices/H61A0.yaml) | LED Neon Rope Lights RGBIC (3m) | 6 | 48 | 129 |
+| [H61A1](../devices/H61A1.yaml) | LED Neon Rope Lights RGBIC (2m) | 6 | 48 | 87 |
+| [H61A2](../devices/H61A2.yaml) | LED Neon Rope Lights RGBIC (5m) | 6 | 48 | 213 |
+| [H61A3](../devices/H61A3.yaml) | LED Neon Rope Lights RGBIC (4m) | 6 | 48 | 171 |
+| [H61A5](../devices/H61A5.yaml) | LED Neon Rope Lights RGBIC (10m) | 6 | 48 | 423 |
+| [H61F2](../devices/H61F2.yaml) | Strip Light 2 Pro (2m) | 6 | 33 | 63 |
 | [R14B1](../devices/R14B1.yaml) | Smart Bulb | 6 | - | - |
 <!-- /generated -->
 
@@ -73,11 +75,13 @@ know it before the show.
 | H600A | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6010 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6022 | 0 to 100 | 101 | 2700 to 6500 | 255 |
+| H6056 | 1 to 100 | 100 | - | - |
 | H61A0 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A1 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A2 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A3 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A5 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H61F2 | 1 to 100 | 100 | - | - |
 | R14B1 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 <!-- /generated -->
 

@@ -1,11 +1,14 @@
 //! The session that plays a `cues` scene: the clock of the audio leads, and
 //! each light takes the native commands of its cues. No stream opens.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+
+use govee_toolkit::DeviceId;
 
 use super::audio::Clock;
 use super::commands::Commands;
-use super::engine::{Fault, Frame, Load, Output, Session};
+use super::engine::{FULL, Fault, Frame, Hold, Holds, Load, Output, Session, scaled};
+use super::palettes::{Palettes, SceneLibrary};
 use super::timeline::{Lead, Switch, Timeline, music_time};
 use crate::change::Set;
 use crate::stage::{Cues, Mode, Scene, paint};
@@ -22,10 +25,29 @@ struct Out {
     commands: Box<dyn Commands>,
     /// The lights whose last look was a scene of the device or a drawing.
     stored: BTreeSet<String>,
+    holds: Holds,
+    level: u8,
 }
 
 impl Out {
-    fn send(&mut self, device: &str, set: Set) {
+    fn held(&self, device: &str) -> Option<Hold> {
+        self.holds.get(&DeviceId::new(device)).copied()
+    }
+
+    fn send(&mut self, device: &str, mut set: Set) {
+        match self.held(device) {
+            Some(Hold::Out) => return,
+            Some(Hold::Level) => set.brightness = None,
+            None => {
+                set.brightness = set.brightness.map(|value| match u8::try_from(value) {
+                    Ok(value) => i64::from(scaled(value, self.level)),
+                    Err(_) => value,
+                });
+            }
+        }
+        if set.is_empty() {
+            return;
+        }
         if set.looks() > 0 {
             if set.stored() {
                 self.stored.insert(device.to_owned());
@@ -45,6 +67,8 @@ pub(crate) struct Cueing {
     /// Every light of the room, placed or not. `lights` keeps the pixel order.
     devices: Vec<String>,
     timeline: Timeline,
+    libraries: BTreeMap<String, SceneLibrary>,
+    palettes: Palettes,
     out: Out,
     open: bool,
     sent: f64,
@@ -67,6 +91,8 @@ impl Cueing {
             })
             .collect();
         Self {
+            palettes: Palettes::new(&load.scene.cues, &load.scenes),
+            libraries: load.scenes,
             cues: Cues::new(&load.scene.cues),
             scene: load.scene,
             lights,
@@ -75,6 +101,8 @@ impl Cueing {
             out: Out {
                 commands,
                 stored: BTreeSet::new(),
+                holds: Holds::new(),
+                level: FULL,
             },
             open: false,
             sent: 0.0,
@@ -121,7 +149,7 @@ impl Cueing {
             Switch::Close => {
                 let stored: Vec<String> =
                     std::mem::take(&mut self.out.stored).into_iter().collect();
-                self.out.commands.stop(&stored);
+                self.out.commands.stop(&stored, &self.out.holds);
                 self.open = false;
             }
             Switch::Keep => {}
@@ -133,7 +161,11 @@ impl Cueing {
             .iter()
             .flat_map(|light| {
                 let state = self.cues.state_at(&light.device, at);
-                paint(&state, light.pixels, light.segments)
+                let palette = state.look.as_ref().and_then(|look| {
+                    let scene = look.scene.as_deref()?;
+                    self.palettes.get(&light.device, scene, look.hue)
+                });
+                paint(&state, light.pixels, light.segments, palette)
             })
             .flatten()
             .collect()
@@ -187,6 +219,7 @@ impl Session for Cueing {
         }
         let old = std::mem::replace(&mut self.scene, scene);
         let old_cues = std::mem::replace(&mut self.cues, Cues::new(&self.scene.cues));
+        self.palettes = Palettes::new(&self.scene.cues, &self.libraries);
         if !self.open {
             return Ok(());
         }
@@ -221,6 +254,32 @@ impl Session for Cueing {
         let mut faults = self.timeline.faults();
         faults.extend(self.out.commands.faults());
         faults
+    }
+
+    /// A light that comes back, and each light at a new level, takes its
+    /// state at the time of the last send.
+    fn hold(&mut self, holds: &Holds, level: u8) -> Option<tokio::task::JoinHandle<()>> {
+        let back: Vec<String> = self
+            .devices
+            .iter()
+            .filter(|device| {
+                let id = DeviceId::new(device.as_str());
+                self.out.holds.get(&id) == Some(&Hold::Out) && holds.get(&id) != Some(&Hold::Out)
+            })
+            .cloned()
+            .collect();
+        let relevel = level != self.out.level;
+        self.out.holds.clone_from(holds);
+        self.out.level = level;
+        if self.open {
+            for device in &self.devices {
+                if back.contains(device) || relevel {
+                    let set = Self::state(&self.scene, &self.cues, device, self.sent);
+                    self.out.send(device, set);
+                }
+            }
+        }
+        None
     }
 }
 

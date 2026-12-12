@@ -5,6 +5,252 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- DreamView, a new page in the sidebar above Stage, sends the colors of
+  the screen or of the sound to the lights over `lan`. The view is on the
+  left, and the settings and the lights in a panel on the right. Each
+  block of the panel opens and closes by its title. Lights is closed at
+  first, and its title gives the lights that answer over the lights
+  that DreamView can take. Before the start, the page reads the state of
+  each light, as Home does, and a green or gray dot on the right shows if it answers. The
+  tooltip of the dot gives the state. The first block picks the
+  room: all rooms, or one room whose lights DreamView takes. The room
+  mapping of Screen uses this room, and all rooms keeps the grid. Each light shows its SKU.
+  A Settings block holds the effect, the palette, sensitivity, speed and
+  brightness in Music, and frame rate, saturation, smoothing,
+  brightness and black borders in Screen. The title names the mode:
+  DreamView Music or DreamView Screen. Large Music and Screen tabs sit
+  above the panel, with a round play button that turns to stop. Music takes the system
+  audio, listed once, or a microphone, one of twelve effects (Pulse,
+  Level, Flash, Keys, Sweep, Bloom, Glide, Mosaic, Orbit, Sparks, Ripple,
+  Bounce), a palette of 1 to 8 colors, sensitivity and speed, and shows
+  the bands that it hears while it runs
+  (before the start, a block says where they show).
+  Screen takes a display and maps it with a grid that the user paints
+  over a live thumbnail (paint, box fill, erase), or with a room of
+  Stage and the TV placed in it. A room with no TV shows a button that
+  opens the room in Stage. The room, the audio source, the mapping and
+  the display sit on the line of their block title. Edit opens the room
+  in Stage, and the back arrow there returns to DreamView. Frame rate, saturation, smoothing and black
+  borders tune the colors. Each light shows its state. While DreamView
+  runs, a card for each light shows its live colors and its SKU under
+  the view on the left. While DreamView is on, the pages
+  that send to the lights show a cover with Stop, and a refused change
+  gives a toast with Stop.
+- The room editor of Stage takes a TV: a black block with its screen on
+  one side. Its size is a diagonal in inches and a ratio, its depth is
+  fixed, and a turn moves its front a quarter of a turn.
+- The desktop app on macOS asks for Screen Recording, System audio
+  recording and Microphone at the first visit of DreamView, one step
+  each, and the page shows a line when the mode needs a permission
+  that is off.
+- Studio sends anonymous statistics: the screens opened and the errors met.
+  The switch is in Settings: see [`stats.md`](../../docs/stats.md).
+- Settings has a contact line, under the cards and above the versions.
+  The address opens the mail app.
+- Stage: the room editor has an Audio output section, after Room, with a
+  select that lists the audio outputs of the computer. A room
+  with its own output plays its show at the same time as the other
+  rooms. The rooms on the default output take turns.
+- Autopilot: programs in different rooms run at the same time. The list
+  shows one line per program that runs, each with its own Stop, and the
+  page of a program acts on that program alone: Play of a scene, Give
+  back and the Room level. A line shows the lights that a program started
+  later holds, and when another program holds the shared audio output.
+  Home shows one alert per program that runs, under the rooms and the
+  actions. Start on a program asks first when another program runs in
+  its room, and names the program that stops.
+- The player bar shows one line per player that plays or pauses, each
+  with its own buttons. With more than one line, each line names its
+  room. Space plays or pauses the player that changed last. The Stage
+  editor, Home scenes with music, Stage favorites and pads play on the
+  player of the room of the scene.
+- Stage: the page of a room has a Delete button, before Save. It asks
+  first and lists what goes with the room: its Stage scenes, its Home
+  scenes, its Autopilot programs and the pads of those scenes. A program
+  or a scene of the room that plays stops. Delete in the menu of a room
+  on the Rooms step of Setup does the same, at once.
+- Autopilot: a page that lists the programs, with New program in the
+  title, a card for the switch of the schedules, and one line for the
+  program that runs, with what shows now and Stop. Play, on the right of
+  a program, starts it with the switch on or off, and a click on the
+  program opens its page, at the full width of the view. That page shows
+  the name, the room, the base scene and the transition in a card, then
+  the schedules, the random scenes, each field with a help badge, and the
+  timed scenes. Each scene has Remove, which asks first, and Play, which
+  plays it to test it: while the program runs, the program shows it for
+  the length of the row and goes on, also before a save. An alert with Stop says when the program runs. Delete is in
+  the title.
+  While the program runs, its page lists what was taken over, by hand or
+  by remote access, with its lights and Give back, and a Room level
+  slider. The program goes on with the other lights. The line of the
+  program that runs shows how many changes hold lights.
+- A basic scene from Home, Pads or remote access leaves the Stage scene of
+  an Autopilot program on the other lights.
+- Remote: the card of an On, Off, Brightness, Track, Stop or Pause action
+  has a Room select, beside Pause. All rooms is the default. A track with
+  no room plays on the default output.
+- Remote: on a narrow card, the ID and the trash go to a line under the
+  name of the action.
+- Home: the form of a new scene lists the lights shown that answer, with
+  their SKU, each checked, so a scene can hold some of the lights only.
+  Update opens the same form, with the lights of the scene checked. A light of the scene
+  that does not answer keeps its saved state. A play changes the checked
+  lights only.
+- Home shows an alert while an Autopilot program plays, with a link to
+  Autopilot and Stop.
+- Remote, a full-width page of the navigation, for remote access. Until
+  the relay accepts the studio ID and the key, the page says what remote access is for, how to ask for early
+  access, and takes the ID and the key. Then it shows the switch of the
+  link on one line, with Edit, Cancel and Reset for the ID and the key, its
+  state, and one card for each action that a web page can run, two to a
+  row on a wider screen. A modal
+  adds an action. Each card shows the end of the ID to copy, one run at a
+  time, and a pause in minutes.
+- Remote access: an action can pause the player. It works while a track
+  or a scene plays. Stop and Pause show "One at a time",
+  off by default.
+- Remote access: "All actions" holds "One action at a time", on by
+  default, and a pause in minutes. The limits of an action win over them.
+- Settings > Reset also resets remote access: the studio ID, the key and
+  the actions.
+- On Home, a transition button after the save button opens a slider from
+  none to 3 s. A change of a scene, of the brightness of the lights shown,
+  of the power, or of a light from Home, the Library or the panel of the
+  desktop app runs over that time. Pads and Stage stay at once.
+- On Home, while a basic scene of the room shown is active, the save button
+  asks whether to update that scene with the lights shown or to save a new
+  scene. A new scene opens the form.
+
+### Changed
+
+- The filled part of every slider, and a switch that is on, take a
+  softer tone of the accent color. A switch and its label share one
+  line on every page, the DreamView settings included.
+- Every select, field of one line and button is 34 px high, on every
+  page. The fields of Remote and Autopilot are smaller, and the selects
+  are taller. Selects and fields have no fill, only their border, like
+  the buttons.
+- The room editor of Stage draws the dashed line down to the floor for
+  the selected light or block only.
+- Pads moves into Stage and leaves the sidebar. The Stage list shows the
+  grids in a Pads section, between Stages and Scenes, and the plus of the
+  title adds a grid. A grid opens at `/stage-pads/<grid>`, and its back
+  link goes to Stage.
+- Stage: in the room editor, a selected light or block shows a back
+  arrow on the left of its name in place of To place. Its actions are on
+  the right of its name, and the fields of Position and Size are under
+  their title.
+  The side panel is wider.
+- Stage, Remote and Mobile show at any window width on a computer. On a
+  phone, and for Stage and Mobile on a touch tablet, the page says that
+  it is not available on mobile.
+- Settings has a page title with its icon, as the other screens do.
+- Every switch with a label shows the switch first and the label after
+  it: the forms, the panel of a light, Autopilot, Remote, Mobile and the
+  rejoin page.
+- Stage: the plus of the title opens a menu with New scene and New room.
+  New room opens an empty room, and Save creates it. In the editor of a
+  room, the plus of To place opens the list of the lights of the room in
+  the card, and the name in the title is a field, as in Pads. Save
+  keeps the name, the lights and the layout together. The cards of the
+  rooms lose their menu.
+- The question before a leave with changes that are not saved is one for
+  every page, and Stay is its main button.
+- The title of a page shows the same icon as its entry in the navigation.
+  The cards of the Pads list show it too.
+- The title of a page shows at once and keeps its place while the page
+  loads, with or without buttons.
+- In every modal and every bubble, the main button comes last. With no
+  field, the focus goes to the button that Esc answers.
+- The Live page is now Pads, at `/pads`. Its grids stay.
+- Pads lists the grids as cards, and a click opens one at `/pads/<grid>`.
+  The page of a grid has a back link and Edit in place of the tabs. Add
+  opens a new grid in Edit mode, and Save creates it. Delete goes back to
+  the list.
+- A Stage scene shows black at its start and at its stop only in the editor
+  of the scene. From Home, Pads or remote access, the lights go from their
+  look to the scene and back. With a transition set on Home, the scene
+  comes in from the look of each light over that time, and at the stop the
+  lights go back to it over the same time.
+- The track of every slider has the height of its knob.
+- On Home, the search comes before the save button in the bar.
+- On Home, the banner of a new version sits under the bar, before the
+  favorite scenes.
+- The rail has larger icons and labels. After Stage, a gap comes before
+  Autopilot, Remote and Mobile. Settings stays at the foot. The tab bar
+  of a phone shows Home, Library, Autopilot and Settings, with no More
+  menu. Pads still opens on a phone from its address. The title of a
+  page that shows its own name starts with the icon of the page, and
+  Mobile has a title.
+- Every button has the small size. A button that needs more weight takes
+  the new large size.
+- On a phone, every row of tabs is a select: the rooms of Home, the
+  sections of the Library and of Stage, the grids of Pads, the theme, the
+  choices of a music effect and the tabs of the panel of a light.
+- A click on the tab of the Library section that is shown, or on Library
+  in the navigation, goes back to All.
+- Pads shows the columns of the grid on every screen. On a phone, upright
+  or on its side, the grid takes the width of the screen, and a pad shows
+  its art and the badge of its kind, without its name.
+- On a phone, Home shows the favorite scenes in one row that scrolls
+  sideways, and the Library shows one such row for each section, with
+  6 cards before See all. A play keeps the scroll of the row. The tools
+  of the bar go to a list under an Options button, beside the power
+  button, with short names and no tooltip. In that list, the search
+  field and the sliders open under their row, with no frame of their
+  own.
+- The tools of the Home bar show the short names in their tooltips
+  ("Save as scene", "Brightness", "Refresh"). The search field and the
+  sliders of Brightness and Transition open in one kind of bubble, and
+  the Search button stays lit while a search filters the lights. The
+  form of a new scene opens in a modal.
+- On a phone, Settings shows the name of the Wi-Fi network beside its
+  title, and the buttons on a line of their own, on the right.
+
+### Fixed
+
+- Remote: in French, the name of an action puts a space before the colon.
+- A tooltip near the right edge of the window no longer shows as a
+  narrow column: it takes its full width and moves left.
+- A page that opens after Pads shows at once. Pads reads no state of
+  the lights: a light that did not answer held up the next page for
+  about two seconds. The On and Off pads ask the server in one request
+  which lights it reaches, and send to those, as fast as Home.
+- A basic scene starts faster from every page. The lights that take the
+  same change share one request, and a light that the server does not
+  reach waits for no read of its state.
+- The tray panel shows each light as it answers, and a new opening
+  cancels the reads of the last one.
+- A light that fails a change from the Pads On and Off pads, or from the
+  power and brightness of the tray panel, gets a toast, as on Home.
+- Library, Home, Pads and the tray panel mark a scene or a track with the
+  same rules. A Pads scene with music stops being active when its track
+  stops. A track under a Stage scene with no music is active in the
+  Library too, and a press pauses it. The tray panel shows Pause on a
+  scene that waits.
+- A second press on a pad or on a scene of the tray panel waits for the
+  first, as on a card of the Library.
+- A failed reload keeps Remote and Autopilot on the screen, as the
+  Library. The next change reads them again.
+- Stage shows the scenes that another window adds, renames or stars.
+- A basic scene from Pads changes the lights at once, with no
+  transition, as the On and Off pads.
+- On a touch screen, one tap plays a card of the Library or of the
+  favorites, and one tap searches a light in the setup. The play icon and
+  the menu of a card show on hover only. A card that plays shows Pause.
+- A phone or another computer that opens Studio from `govee-server` goes
+  straight to Home. The welcome shows only on the computer that runs the
+  server, as with the desktop app.
+- The color of a slider stops at the center of its knob at every value.
+- A basic scene keeps the scene of the device, the music effect with its
+  settings, and the paint of zones that each light shows at the save, and
+  plays them again. A scene saved before keeps the color of the light only:
+  save it again.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

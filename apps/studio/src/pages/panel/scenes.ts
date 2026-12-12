@@ -1,17 +1,9 @@
-import {
-  type BasicScene,
-  activeScene,
-  holdsTrack,
-  onActiveScene,
-  onBasicScenes,
-  pressBasicScene,
-  showsScene,
-} from "../../core/basic-scenes.ts";
-import { type StageFavorite, favoriteScenes, holdsStage, loadFavorites, onStageFavorites, pressStageScene, stageFavorites } from "../../core/stage-favorites.ts";
+import { type BasicScene, onActiveScene, onBasicScenes, pressBasicScene } from "../../core/basic-scenes.ts";
+import { type StageFavorite, favoriteScenes, loadFavorites, onStageFavorites, pressStageScene, stageFavorites } from "../../core/stage-favorites.ts";
+import { type Mark, basicMark, stageMark } from "../../core/marks.ts";
 import { MUSIC, PAUSE, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
-import { faultToast } from "../../components/toast/toast.ts";
-import { lightFault } from "../../components/fault/fault.ts";
+import { failedToasts, faultToast } from "../../components/toast/toast.ts";
 import { notifyPlayer, onPlayerState, playerState } from "../../shell/player.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
@@ -22,30 +14,13 @@ export interface PanelScenes {
   load: () => void;
 }
 
-interface Mark {
-  active: boolean;
-  playing: boolean;
-}
-
 interface Row {
   node: HTMLButtonElement;
   mark: () => Mark;
 }
 
-function basicMark(scene: BasicScene): Mark {
-  const player = playerState();
-  const active = showsScene(scene, player);
-  return { active, playing: active && holdsTrack(scene, player) && player.state === "playing" };
-}
-
-/** A scene of Home that plays takes the mark from the scene of Stage. */
-function stageMark(item: StageFavorite): Mark {
-  const player = playerState();
-  const active = activeScene() === null && holdsStage(player, item);
-  return { active, playing: active && player?.state === "playing" };
-}
-
-function button(art: HTMLElement, name: string, music: boolean, run: () => void): HTMLButtonElement {
+/** As a card of the Library, the button waits for its press: a second click would pause what the first one loads. */
+function button(art: HTMLElement, name: string, music: boolean, run: () => Promise<unknown>): HTMLButtonElement {
   const node = element("button", "tray-scene");
   node.type = "button";
   node.setAttribute("aria-label", t("library.play.name", { name }));
@@ -58,33 +33,36 @@ function button(art: HTMLElement, name: string, music: boolean, run: () => void)
     note.setAttribute("aria-label", t("scene.music"));
     node.append(note);
   }
-  node.addEventListener("click", run);
+  node.addEventListener("click", () => {
+    node.disabled = true;
+    void run().finally(() => {
+      node.disabled = false;
+    });
+  });
   return node;
 }
 
 function basicRow(scene: BasicScene, light: (id: string) => string): Row {
-  const run = (): void => {
+  const run = (): Promise<void> =>
     pressBasicScene(scene).then(
       ({ player, failed }) => {
         notifyPlayer(player);
-        for (const outcome of failed) faultToast(lightFault(outcome.error), light(outcome.id));
+        failedToasts(failed, light);
       },
       (failure: unknown) => {
         faultToast(failure, scene.name);
       },
     );
-  };
-  return { node: button(sceneArt(scene), scene.name, scene.track !== undefined, run), mark: () => basicMark(scene) };
+  return { node: button(sceneArt(scene), scene.name, scene.track !== undefined, run), mark: () => basicMark(scene, playerState()) };
 }
 
 function stageRow(item: StageFavorite): Row {
-  const run = (): void => {
+  const run = (): Promise<void> =>
     pressStageScene(item).then(notifyPlayer, (failure: unknown) => {
       faultToast(failure, item.name);
     });
-  };
   const art = seededArt((item.track ?? "") + item.id);
-  return { node: button(art, item.name, item.track !== null, run), mark: () => stageMark(item) };
+  return { node: button(art, item.name, item.track !== null, run), mark: () => stageMark(playerState(), item.track, item.id) };
 }
 
 export function panelScenes(light: (id: string) => string): PanelScenes {
@@ -95,9 +73,10 @@ export function panelScenes(light: (id: string) => string): PanelScenes {
   let rows: Row[] = [];
   const paint = (): void => {
     for (const row of rows) {
-      const { active, playing } = row.mark();
+      const { active, playing, paused } = row.mark();
       row.node.classList.toggle("active", active);
       row.node.classList.toggle("playing", playing);
+      row.node.classList.toggle("paused", paused);
     }
   };
   const draw = (): void => {

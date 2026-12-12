@@ -60,3 +60,6 @@ body:not(:has(.rail)) .toasts { inset-block-end: max(8px, env(safe-area-inset-bo
   .toast { animation: none; }
   .toast.leaving { transition: none; }
 }
+/* A toast is narrow: its buttons go under the text. */
+.alert.toast:has(> .alert-actions) { flex-wrap: wrap; }
+.toast > .alert-actions { flex-basis: 100%; justify-content: flex-end; }

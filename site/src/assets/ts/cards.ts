@@ -10,8 +10,10 @@ interface Card {
 // The count names the models that match, not the cards.
 function show(cards: Card[], needle: string): number {
   let shown = 0;
+  // Each word matches on its own, so the words of a name can come in any order.
+  const words = needle.split(/\s+/u).filter(Boolean);
   for (const { node, models } of cards) {
-    const hits = needle ? models.filter((m) => m.includes(needle)).length : models.length;
+    const hits = models.filter((m) => words.every((w) => m.includes(w))).length;
     if (node.hidden === hits > 0) node.hidden = hits === 0;
     shown += hits;
   }
@@ -37,9 +39,21 @@ export function cardsFilter(input: HTMLInputElement): void {
     }
   };
 
+  // The query lives in the URL, so the back button returns to the same list.
+  const remember = () => {
+    const url = new URL(location.href);
+    const needle = input.value.trim();
+    if (needle) url.searchParams.set("q", needle);
+    else url.searchParams.delete("q");
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  };
+
   const query = new URLSearchParams(location.search).get("q");
   if (query !== null) input.value = query;
-  input.addEventListener("input", apply);
+  input.addEventListener("input", () => {
+    apply();
+    remember();
+  });
   if (category) {
     category.hidden = false;
     category.addEventListener("change", () => {

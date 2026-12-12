@@ -1,7 +1,8 @@
 // A model name ends with its size. The models of one name in other sizes are one product.
 
 const LENGTH = /\s*\((?:(\d+(?:\.\d+)?)\*)?(\d+(?:\.\d+)?)m\)$/u;
-const CENTIMETERS = /\s*\((\d+(?:\.\d+)?)cm\)$/u;
+// A shape can follow the centimeters: "(38cm, round)".
+const CENTIMETERS = /\s*\((\d+(?:\.\d+)?)cm(?:, (round|square))?\)$/u;
 const LEDS = /\s*\((\d+) LED\)$/u;
 const PACK = /\s*\((\d+) Pack\)$/u;
 
@@ -32,6 +33,9 @@ export function sizeText(name: string): string {
   const pack = PACK.exec(name);
   return pack === null ? "" : `${pack[1]} Pack`;
 }
+
+/** The shape that the name gives after its centimeters. Empty where it gives none. */
+export const shapeText = (name: string): string => CENTIMETERS.exec(name)?.[2] ?? "";
 
 /** The sort rank of the size: the length in meters, else the LED count or the pack count, else 0. */
 export function size(name: string): number {

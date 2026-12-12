@@ -9,6 +9,7 @@ use std::sync::Arc;
 mod apply;
 #[cfg(feature = "ble")]
 mod arp;
+mod autopilot;
 mod backup;
 mod basic_scenes;
 mod catalog;
@@ -16,19 +17,24 @@ mod change;
 mod compat;
 mod control;
 mod devices;
+mod dreamview;
 mod entries;
 mod events;
 mod facts;
+mod fade;
 mod fault;
+mod inproc;
 mod library;
-mod live;
+mod looks;
 mod music;
 #[cfg(feature = "ble")]
 mod nearby;
+mod pads;
 mod player;
 mod presets;
 #[cfg(feature = "ble")]
 mod rejoin;
+mod remote;
 mod reset;
 mod restore;
 mod rooms;
@@ -41,8 +47,10 @@ mod settings;
 mod setup;
 mod share;
 mod shown;
+mod signals;
 pub mod stage;
 mod stages;
+mod stats;
 mod storage;
 mod store;
 mod studio;
@@ -52,16 +60,24 @@ mod work;
 
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post, put};
+use axum::routing::{get, post};
 use axum::{Extension, Json, Router, middleware};
 use tower_http::services::ServeDir;
 
+pub(crate) use crate::dreamview::Capture;
+pub use crate::signals::{Awake, Welcomed};
 pub use crate::storage::{Storage, Trash};
 
+/// An answer 500 enters the statistics of the server: `stats/mod.rs`.
+#[track_caller]
 pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
+    if status == StatusCode::INTERNAL_SERVER_ERROR {
+        stats::fault(error, std::panic::Location::caller());
+    }
     (status, Json(serde_json::json!({ "error": error }))).into_response()
 }
 
+#[track_caller]
 pub(crate) fn refuse_io(error: &io::Error) -> Response {
     let status = if error.kind() == io::ErrorKind::InvalidData {
         StatusCode::CONFLICT
@@ -88,6 +104,8 @@ pub struct Options {
     pub desktop: Option<String>,
     /// Signals when Studio is past its welcome.
     pub welcomed: Welcomed,
+    /// Signals while an Autopilot program runs.
+    pub awake: Awake,
 }
 
 /// `None` opens the adapter of the system at the first request.
@@ -95,26 +113,6 @@ pub struct Options {
 type SetupBle = Option<govee_toolkit::ble::Transport>;
 #[cfg(not(feature = "ble"))]
 type SetupBle = Option<std::convert::Infallible>;
-
-/// Studio is past its welcome: `POST /api/welcomed`. The desktop app waits
-/// for it before it shows the menu bar icon.
-#[derive(Debug, Clone, Default)]
-pub struct Welcomed(Arc<tokio::sync::watch::Sender<bool>>);
-
-impl Welcomed {
-    /// Returns at once when the signal came before the call.
-    pub async fn wait(&self) {
-        // The sender lives in `self`, so the wait cannot fail.
-        let _ = self.0.subscribe().wait_for(|done| *done).await;
-    }
-
-    // An axum handler is async.
-    #[allow(clippy::unused_async, clippy::unused_async_trait_impl)]
-    async fn signal(Extension(welcomed): Extension<Self>) -> Json<serde_json::Value> {
-        welcomed.0.send_replace(true);
-        Json(serde_json::json!({ "welcomed": true }))
-    }
-}
 
 /// The source of the web UI.
 #[derive(Debug, Clone, Default)]
@@ -135,7 +133,7 @@ pub enum Web {
 /// `InvalidData` when a JSON file of the settings does not parse, or the read
 /// error.
 pub fn router(options: &Options) -> io::Result<Router> {
-    Ok(routes(options, None, hardware, None)?.0)
+    Ok(routes(options, None, hardware, None, Capture::system())?.0)
 }
 
 fn stage(
@@ -144,70 +142,36 @@ fn stage(
     rooms: &Arc<rooms::Store>,
     stages: &Arc<stages::Store>,
     events: &events::Events,
+    server: &Arc<server::Store>,
     engine: Arc<dyn player::Engine>,
-) -> Router {
+) -> (Router, Arc<library::Library>, Arc<player::Players>) {
     let library = Arc::new(library::Library::new(
         Arc::clone(folder),
         Arc::clone(rooms),
         Arc::clone(sdk),
     ));
-    let player = Arc::new(player::Player::new(engine, events.clone()));
-    let held = Arc::downgrade(&player);
+    let players = Arc::new(player::Players::new(
+        engine,
+        events.clone(),
+        Arc::clone(rooms),
+    ));
+    let held = Arc::downgrade(&players);
     library.on_save(Box::new(move |track, id, scene| {
-        if let Some(player) = held.upgrade() {
-            player.saved(track, id, scene);
+        if let Some(players) = held.upgrade() {
+            players.saved(track, id, scene);
         }
     }));
     let sources = player::Sources {
-        player,
+        players: Arc::clone(&players),
         library: Arc::clone(&library),
         rooms: Arc::clone(rooms),
         stages: Arc::clone(stages),
+        server: Arc::clone(server),
     };
-    stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
-        .merge(library::routes(library))
-        .merge(player::routes(sources))
-}
-
-fn looks(
-    presets: Arc<presets::Store>,
-    basic: Arc<basic_scenes::Store>,
-    live: Arc<live::Store>,
-) -> Router {
-    use basic_scenes::BasicScenes;
-    use live::Live;
-    use presets::Presets;
-    use store::{add, get as list, remove, replace};
-    Router::new()
-        .route("/presets", get(list::<Presets>).post(add::<Presets>))
-        .route(
-            "/presets/{id}",
-            put(replace::<Presets>).delete(remove::<Presets>),
-        )
-        .with_state(presets)
-        .merge(
-            Router::new()
-                .route(
-                    "/basic-scenes",
-                    get(list::<BasicScenes>).post(add::<BasicScenes>),
-                )
-                .route("/basic-scenes/active", put(basic_scenes::activate))
-                .route(
-                    "/basic-scenes/{id}",
-                    put(replace::<BasicScenes>).delete(remove::<BasicScenes>),
-                )
-                .with_state(basic),
-        )
-        .merge(
-            Router::new()
-                .route("/live", get(list::<Live>))
-                .route("/live/grids", post(add::<Live>))
-                .route(
-                    "/live/grids/{id}",
-                    put(replace::<Live>).delete(remove::<Live>),
-                )
-                .with_state(live),
-        )
+    let routes = stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
+        .merge(library::routes(Arc::clone(&library)))
+        .merge(player::routes(sources));
+    (routes, library, players)
 }
 
 fn hardware(sdk: &Arc<devices::Sdk>) -> Arc<dyn player::Engine> {
@@ -227,15 +191,23 @@ pub fn router_with_ble(
     options: &Options,
     ble: govee_toolkit::ble::Transport,
 ) -> io::Result<Router> {
-    Ok(routes(options, None, hardware, Some(ble))?.0)
+    Ok(routes(options, None, hardware, Some(ble), Capture::system())?.0)
 }
+
+type Routes = (
+    Router,
+    Arc<share::Share>,
+    Arc<remote::Remote>,
+    Arc<autopilot::Autopilot>,
+);
 
 fn routes(
     options: &Options,
     listen: Option<SocketAddr>,
     engine: impl FnOnce(&Arc<devices::Sdk>) -> Arc<dyn player::Engine>,
     ble: SetupBle,
-) -> io::Result<(Router, Arc<share::Share>)> {
+    capture: Capture,
+) -> io::Result<Routes> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
     let server_path = storage.as_ref().map(Storage::server);
@@ -249,11 +221,21 @@ fn routes(
     let basic = Arc::new(basic_scenes::Store::open(
         storage.as_ref().map(Storage::basic_scenes),
     )?);
-    let live = Arc::new(live::Store::open(storage.as_ref().map(Storage::live))?);
+    let pads = Arc::new(pads::open(storage.as_ref())?);
     let folder = Arc::new(work::Folder::new(storage.clone(), Arc::clone(&server)));
     let sdk = Arc::new(devices::Sdk::new(storage.clone(), Arc::clone(&rooms)));
     let engine = engine(&sdk);
     let share = Arc::new(share::Share::new(listen, Arc::clone(&server)));
+    let events = events::Events::new();
+    let remote = Arc::new(remote::Remote::new(
+        Arc::clone(&server),
+        events.clone(),
+        listen.is_some(),
+    ));
+    let autopilot = autopilot::engine(storage.as_ref(), &server, &rooms, &events, options)?;
+    let dreamview_settings = Arc::new(dreamview::Store::open(
+        storage.as_ref().map(Storage::dreamview),
+    )?);
     let backup = Arc::new(backup::Backup {
         storage,
         store: Arc::clone(&store),
@@ -263,8 +245,21 @@ fn routes(
         rooms: Arc::clone(&rooms),
         stages: Arc::clone(&stages),
         presets: Arc::clone(&presets),
+        remote: Arc::clone(&remote),
+        autopilot: autopilot.store(),
+        dreamview: Arc::clone(&dreamview_settings),
     });
-    let events = events::Events::new();
+    let (stage, library, players) = stage(&folder, &sdk, &rooms, &stages, &events, &server, engine);
+    let links = Arc::new(rooms::Links {
+        rooms: Arc::clone(&rooms),
+        stages: Arc::clone(&stages),
+        library,
+        players: Arc::clone(&players),
+        autopilot: Arc::clone(&autopilot),
+        basic: Arc::clone(&basic),
+        pads: Arc::clone(&pads),
+    });
+    let dreamview = dreamview_of(capture, dreamview_settings, &events, &links, &sdk);
     let api = Router::new()
         .route("/devices", get(devices::list).put(entries::put))
         .route("/devices/{id}/identify", post(devices::identify))
@@ -274,7 +269,7 @@ fn routes(
             get(scene_list::list).layer(Extension(Arc::new(scene_list::Fetches::default()))),
         )
         .route("/devices/{id}/scenes/{code}/icon", get(scene_list::icon))
-        .route("/apply", post(apply::apply))
+        .route("/apply", apply::route(&server, &players))
         .route("/scan", get(devices::scan))
         .with_state(Arc::clone(&sdk))
         .merge(
@@ -282,73 +277,79 @@ fn routes(
                 .route("/share", get(share::get).post(share::set))
                 .with_state(Arc::clone(&share)),
         )
-        .merge(
-            Router::new()
-                .route("/rooms", get(rooms::get).put(rooms::put))
-                .layer(Extension(Arc::clone(&stages)))
-                .with_state(Arc::clone(&rooms)),
-        )
-        .merge(stage(&folder, &sdk, &rooms, &stages, &events, engine))
-        .merge(looks(presets, basic, live))
+        .merge(rooms::routes(links))
+        .merge(stage.layer(middleware::from_fn_with_state(
+            Arc::clone(&autopilot),
+            autopilot::watch,
+        )))
+        .merge(looks::looks(presets, basic, pads))
         .route(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),
         )
         .merge(wifi_routes(ble, &sdk, &server))
         .merge(catalog::routes(&sdk, &server, listen.is_some()))
-        .merge(settings_routes(options, &folder, &server, store))
-        .merge(
-            Router::new()
-                .route("/backup", get(backup::export).post(backup::import))
-                .route(
-                    "/backup/restore",
-                    get(restore::restorable).post(restore::restore),
-                )
-                .route("/reset", post(reset::reset))
-                .with_state(backup),
-        )
+        .merge(settings::routes(options, &folder, &server, store))
+        .merge(stats::routes(&server, options, listen.is_some()))
+        .merge(remote::routes(Arc::clone(&remote)))
+        .merge(backup::routes(backup))
+        .merge(autopilot::routes(Arc::clone(&autopilot)))
+        .merge(dreamview::routes(Arc::clone(&dreamview)))
+        .layer(middleware::from_fn_with_state(dreamview, dreamview::guard))
         .layer(middleware::from_fn_with_state(
             events.clone(),
             events::watch,
         ))
         .route("/events", get(events::stream).with_state(events.clone()))
         .layer(Extension(events));
-    let mut app = Router::new().nest("/api", api);
-    match &options.web {
-        Web::Embedded => {
-            app = app
-                .fallback(|uri: Uri, headers: HeaderMap| async move {
-                    web::respond(web::ASSETS, &uri, &headers)
-                })
-                .layer(middleware::map_request(web::to_index));
-        }
-        Web::Dir(dir) => {
-            app = app
-                .fallback_service(ServeDir::new(dir))
-                .layer(middleware::map_request(web::to_index));
-        }
-        Web::None => {}
-    }
-    let app = app.layer(middleware::from_fn_with_state(
-        Arc::clone(&share),
-        share::guard,
-    ));
+    let app = with_web(Router::new().nest("/api", api), &options.web).layer(
+        middleware::from_fn_with_state(Arc::clone(&share), share::guard),
+    );
     share.set_app(app.clone());
-    Ok((app, share))
+    remote.set_app(app.clone());
+    Ok((app, share, remote, autopilot))
 }
 
-fn settings_routes(
-    options: &Options,
-    folder: &Arc<work::Folder>,
-    server: &Arc<server::Store>,
-    store: Arc<studio::Store>,
-) -> Router {
-    Router::new()
-        .route("/settings", get(settings::get).put(settings::put))
-        .layer(Extension(settings::Desktop(options.desktop.clone())))
-        .layer(Extension(Arc::clone(folder)))
-        .layer(Extension(Arc::clone(server)))
-        .with_state(store)
+fn dreamview_of(
+    capture: Capture,
+    settings: Arc<dreamview::Store>,
+    events: &events::Events,
+    links: &rooms::Links,
+    sdk: &Arc<devices::Sdk>,
+) -> Arc<dreamview::DreamView> {
+    let rig = capture.rig.unwrap_or_else(|| {
+        Arc::new(dreamview::Hardware {
+            sdk: Arc::clone(sdk),
+        })
+    });
+    Arc::new(dreamview::DreamView::new(dreamview::Parts {
+        settings,
+        sources: capture.sources,
+        rig,
+        events: events.clone(),
+        context: dreamview::Context {
+            rooms: Arc::clone(&links.rooms),
+            stages: Arc::clone(&links.stages),
+            sdk: Arc::clone(sdk),
+        },
+        players: Arc::clone(&links.players),
+        autopilot: Arc::clone(&links.autopilot),
+    }))
+}
+
+/// The files of the web UI, outside `/api`.
+fn with_web(app: Router, source: &Web) -> Router {
+    match source {
+        Web::Embedded => app
+            .fallback(|uri: Uri, headers: HeaderMap| async move {
+                web::respond(web::ASSETS, &uri, &headers)
+            })
+            .layer(middleware::map_request(web::to_index)),
+        Web::Dir(dir) => app
+            .fallback_service(ServeDir::new(dir))
+            .layer(middleware::map_request(web::to_index)),
+        Web::None => app,
+    }
 }
 
 fn wifi_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<server::Store>) -> Router {
@@ -381,8 +382,16 @@ fn setup_routes(_: SetupBle, _: &Arc<devices::Sdk>, _: &Arc<server::Store>) -> R
 ///
 /// As for [`router`], or the listener error.
 pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Result<()> {
-    let (app, share) = routes(options, Some(listener.local_addr()?), hardware, None)?;
+    let (app, share, remote, autopilot) = routes(
+        options,
+        Some(listener.local_addr()?),
+        hardware,
+        None,
+        Capture::system(),
+    )?;
     share.restore();
+    remote.restart();
+    autopilot.launch(app.clone());
     listener.set_nonblocking(true)?;
     let service = app.into_make_service_with_connect_info::<SocketAddr>();
     axum::serve(tokio::net::TcpListener::from_std(listener)?, service).await
