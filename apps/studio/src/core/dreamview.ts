@@ -12,6 +12,8 @@ export interface Light {
   state: LightState;
   /** The frames per second that reach the light, or `null` while it gets none. */
   rate: number | null;
+  /** The zone count of the stream, or of the device file before a start. */
+  zones: number | null;
 }
 
 /** `code` is `permission`, `unsupported` or another code of the server. */
@@ -98,11 +100,13 @@ function readLight(value: unknown): Light | null {
   if (field === null || typeof field("device") !== "string") return null;
   const device = String(field("device"));
   const rate = field("rate_hz");
+  const zones = field("zones");
   return {
     device,
     name: stringOr(field("name"), null) ?? device,
     state: oneOf(field("state"), ["ok", "unreachable", "no_lan", "no_segments"], "unreachable"),
     rate: typeof rate === "number" ? rate : null,
+    zones: typeof zones === "number" && zones > 0 ? zones : null,
   };
 }
 

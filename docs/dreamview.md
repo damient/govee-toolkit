@@ -23,9 +23,17 @@ crates/capture         screen and audio capture, analysis, permissions
 ```
 
 The server reads the capture through the `Sources` trait of
-`src/dreamview/source.rs`. One adapter connects the capture crate to it, in
-`source::system()`. A build with no capture answers `unsupported` on each
-start.
+`src/dreamview/source.rs`. The adapter `src/dreamview/capture.rs` connects
+the capture crate to it when the `capture` feature is on (the default). A
+build without the feature answers `unsupported` on each start.
+
+The screen capture of Windows and the audio analysis come from
+[govee-mirror](https://github.com/Replica-/govee-mirror) by Replica-, under
+the MIT license. `crates/capture/README.md` gives the files.
+
+On macOS, the system audio comes with the Screen Recording permission, and
+the app must restart after the user gives it. The minimum version is macOS
+14.2.
 
 The server sends over `lan` alone. A light that does not enable `lan`, or
 that has no segment channel over `lan`, shows in the status with its reason

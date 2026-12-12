@@ -1050,6 +1050,7 @@ dependencies = [
  "clap",
  "dirs",
  "futures-util",
+ "govee-capture",
  "govee-toolkit",
  "govee-toolkit-sim",
  "http-body-util",

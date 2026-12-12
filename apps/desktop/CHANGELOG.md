@@ -15,6 +15,8 @@ Changes to the desktop app in `apps/desktop`. It releases under
   can sleep.
 - On macOS, the app declares `NSMicrophoneUsageDescription`, so the music
   mode of DreamView can open a microphone.
+- On macOS, the window opens the Screen Recording and Microphone pages of
+  System Settings, for DreamView in Studio.
 - The `govee-capture` crate, the screen and audio capture of DreamView. Screen
   capture code from govee-mirror by Replica-, MIT.
 

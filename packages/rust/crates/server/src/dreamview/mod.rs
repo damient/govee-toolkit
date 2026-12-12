@@ -13,6 +13,8 @@ use crate::events::Events;
 use crate::stage::RoomPixels;
 use crate::{autopilot, devices, facts, player, rooms, stages};
 
+#[cfg(feature = "capture")]
+mod capture;
 mod color;
 mod effects;
 mod engine;

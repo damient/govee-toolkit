@@ -39,6 +39,7 @@ function line(light: Light): HTMLLIElement {
 /** The section of the lights. Empty `lights` gives the text of a DreamView that has not started. */
 export function lightsSection(lights: Light[]): HTMLElement {
   strips.clear();
+  for (const light of lights) countZones(light.device, light.zones);
   const level = model();
   const brightness = row({
     label: t("dreamview.brightness"),
@@ -63,25 +64,27 @@ export function lightsSection(lights: Light[]): HTMLElement {
   return section(t("dreamview.lights"), list(...rows, brightness));
 }
 
-/** The zone count of each light that the preview gave. */
+/** The zone count of each light, from the status or from the preview. */
 const counts = new Map<string, number>();
 
 export const zoneCount = (id: string): number | undefined => counts.get(id);
 
 let counted = (_id: string): void => {};
 
-/** Call `listener` when the preview gives the zone count of a light for the first time. One listener at a time. */
+/** Call `listener` when the status or the preview gives the zone count of a light for the first time. One listener at a time. */
 export function onCount(listener: (id: string) => void): void {
   counted = listener;
 }
 
+function countZones(id: string, zones: number | null): void {
+  if (zones === null || zones === 0 || counts.get(id) === zones) return;
+  counts.set(id, zones);
+  counted(id);
+}
+
 /** Paint the strip of each light with the colors of its zones. */
 export function showColors(colors: Record<string, string[]>): void {
-  for (const [id, zones] of Object.entries(colors)) {
-    if (zones.length === 0 || counts.get(id) === zones.length) continue;
-    counts.set(id, zones.length);
-    counted(id);
-  }
+  for (const [id, zones] of Object.entries(colors)) countZones(id, zones.length);
   for (const [id, strip] of strips) {
     const zones = colors[id] ?? [];
     if (strip.childElementCount !== zones.length) strip.replaceChildren(...zones.map(() => element("i", "")));

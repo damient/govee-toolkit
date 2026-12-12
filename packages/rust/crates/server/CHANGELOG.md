@@ -24,7 +24,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   with `"code": "dreamview"`. A stop puts each light back.
 - A backup and a restore carry `dreamview.json`, and a reset of the devices
   removes it.
-
+- The `capture` feature, on by default, connects DreamView to the screen
+  and the sound of the computer through the `govee-capture` crate. Screen
+  capture code from govee-mirror by Replica-, MIT. On macOS, the build
+  needs the Xcode command line tools.
 - Anonymous statistics: `/api/stats`, `/api/stats/events` and a queue in
   `stats.json` ([`stats.md`](../../../../docs/stats.md)).
 - `stats` in `server.json` (on by default), `GOVEE_STATS=off` and

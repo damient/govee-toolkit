@@ -183,15 +183,14 @@ pub(crate) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, L
         storage: Some(Storage::in_dir(&dir)),
         ..Options::default()
     };
-    let app = crate::routes(
+    let (app, ..) = crate::routes(
         &options,
         None,
         move |_| engine as Arc<dyn Engine>,
         None,
         crate::Capture::system(),
     )
-    .unwrap()
-    .0;
+    .unwrap();
     (dir, app, log)
 }
 

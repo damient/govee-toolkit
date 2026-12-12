@@ -169,15 +169,21 @@ pub(crate) trait Sources: Send + Sync + fmt::Debug {
     fn start_audio(&self, source: AudioSource) -> Result<Box<dyn AudioFeed>, CaptureError>;
 }
 
-/// The sources of the server. The capture adapter replaces [`Absent`] here.
+/// The capture of this computer, or `Absent` in a build without the
+/// `capture` feature.
 pub(crate) fn system() -> Arc<dyn Sources> {
+    #[cfg(feature = "capture")]
+    return Arc::new(super::capture::System);
+    #[cfg(not(feature = "capture"))]
     Arc::new(Absent)
 }
 
 /// A build with no capture: every start fails with `unsupported`.
+#[cfg(not(feature = "capture"))]
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Absent;
 
+#[cfg(not(feature = "capture"))]
 fn absent() -> CaptureError {
     CaptureError::new(
         FaultKind::Unsupported,
@@ -185,6 +191,7 @@ fn absent() -> CaptureError {
     )
 }
 
+#[cfg(not(feature = "capture"))]
 impl Sources for Absent {
     fn screen_access(&self) -> Access {
         Access::NotRequired

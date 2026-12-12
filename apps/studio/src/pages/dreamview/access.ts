@@ -38,7 +38,8 @@ const ITEMS: Record<Permission, Item> = {
     title: "dreamview.access.audio",
     ask: "dreamview.access.audio.ask",
     fix: "dreamview.access.audio.fix",
-    pane: `${PANE}Privacy_AudioCapture`,
+    // On macOS the system audio comes with the Screen Recording permission.
+    pane: `${PANE}Privacy_ScreenCapture`,
   },
   microphone: {
     icon: MIC,
@@ -49,7 +50,8 @@ const ITEMS: Record<Permission, Item> = {
   },
 };
 
-const ORDER: readonly Permission[] = ["screen", "system_audio", "microphone"];
+/** `system_audio` follows `screen` on macOS: one step asks for both. */
+const ORDER: readonly Permission[] = ["screen", "microphone"];
 
 /** The desktop app on macOS, on the computer of the server. Elsewhere the system asks for nothing. */
 function macos(): boolean {
@@ -160,10 +162,15 @@ export function needs(mode: Mode, settings: Settings): Permission[] {
   return [settings.music.source.kind === "input" ? "microphone" : "system_audio"];
 }
 
+/** macOS gives `undetermined`, never `denied`, for a Screen Recording permission that is off. */
+function off(kind: Permission, access: Permissions[Permission]): boolean {
+  return access === "denied" || (kind !== "microphone" && access === "undetermined" && readText(SEEN) !== null);
+}
+
 /** A line for each permission of `kinds` that the system denies, with the link to its pane. */
 export function deniedLines(found: Permissions, kinds: Permission[]): HTMLElement[] {
   return kinds
-    .filter((kind) => found[kind] === "denied")
+    .filter((kind) => off(kind, found[kind]))
     .map((kind) => {
       const link = button(t("welcome.open.macos"));
       link.addEventListener("click", open(ITEMS[kind].pane));

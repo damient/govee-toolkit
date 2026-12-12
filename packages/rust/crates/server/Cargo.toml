@@ -18,10 +18,13 @@ name = "govee-server"
 path = "src/main.rs"
 
 [features]
-default = ["lan", "ble", "cloud", "audio"]
+default = ["lan", "ble", "cloud", "audio", "capture"]
 # The audio output of the player. Without it, the player keeps the time on a
 # silent clock. On Linux it needs the ALSA headers.
 audio = ["dep:rodio"]
+# The screen and sound capture of DreamView. Without it, DreamView answers
+# `unsupported`. On macOS its build needs the Xcode command line tools.
+capture = ["dep:govee-capture"]
 lan = ["govee-toolkit/lan"]
 ble = ["govee-toolkit/ble"]
 cloud = ["govee-toolkit/cloud"]
@@ -39,6 +42,7 @@ clap = { version = "4", features = ["derive"] }
 dirs = "7"
 futures-util = { version = "0.3", default-features = false }
 # `catalog-update` is what the server installs catalog releases with.
+govee-capture = { path = "../capture", version = "0.1", optional = true }
 govee-toolkit = { path = "../..", version = "1.21", default-features = false, features = [
   "catalog-update",
 ] }
