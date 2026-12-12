@@ -6,6 +6,16 @@ import { ENGLISH, type Locale, type Sitemap, type T, alternates, homeRedirect, l
 import { jsonLd } from "./seo.ts";
 
 /** One page, ready for the layout. `url` is the path inside its language. */
+/** The most characters of a title that a search engine shows. */
+const TITLE_MAX = 70;
+
+/** The page title with the site name after it, or alone when the two pass {@link TITLE_MAX}. */
+function headTitle(title: string | null, t: T): string {
+  if (title === null || title === "") return t("meta.title");
+  const named = t("meta.title_page", { title });
+  return named.length <= TITLE_MAX ? named : title;
+}
+
 export interface Page {
   locale: Locale;
   url: string;
@@ -56,7 +66,7 @@ export async function emit(
     repo: repoUrl,
     lang: page.locale.id,
     og_locale: page.locale.og,
-    title: page.title !== null && page.title !== "" ? t("meta.title_page", { title: page.title }) : t("meta.title"),
+    title: headTitle(page.title, t),
     description: page.description ?? t("meta.description"),
     bodyclass: page.klass ?? "",
     canonical: `${SITE_URL}${base}${at}`,
