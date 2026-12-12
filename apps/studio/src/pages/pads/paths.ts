@@ -1,13 +1,14 @@
-import { pathOf } from "../../core/router.ts";
-
 /** The grid part of the path of a grid that the server does not have yet. Server IDs are `grid-<n>`. */
 export const NEW_GRID = "new";
 
-export const padsHref = (grid: string): string => `${pathOf("pads")}/${encodeURIComponent(grid)}`;
+/** The Stage page lists the grids: a grid opens under it. */
+export const PADS_BASE = "stage-pads";
 
-/** The grid of the address under `/pads/`, or `null` on `/pads`. */
+export const padsHref = (grid: string): string => `/${PADS_BASE}/${encodeURIComponent(grid)}`;
+
+/** The grid of the address under `/stage-pads/`, or `null` on `/stage-pads`. */
 export function gridOfPath(): string | null {
-  const part = /^\/pads\/([^/]+)\/?$/u.exec(location.pathname)?.[1];
+  const part = /^\/stage-pads\/([^/]+)\/?$/u.exec(location.pathname)?.[1];
   if (part === undefined) return null;
   try {
     return decodeURIComponent(part);

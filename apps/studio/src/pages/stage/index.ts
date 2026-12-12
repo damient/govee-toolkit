@@ -1,6 +1,8 @@
 import "../library/library.css";
 import "./index.css";
 import { type Effects, watchEffects } from "./effects.ts";
+import { type Pads, watchPads } from "./pads.ts";
+import type { Grid } from "../../core/pads.ts";
 import { type Library, type SceneRef, type Stage, createScene, deleteScene } from "../../core/stage.ts";
 import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
 import { liveHref, stageHref } from "./paths.ts";
@@ -25,15 +27,22 @@ export interface IndexData {
   stages: Map<string, Stage>;
   /** The error in place of the library, for a server that has none. */
   library: Library | { failure: unknown };
+  /** The error in place of the pad grids, for a read that failed. */
+  grids: Grid[] | { failure: unknown };
 }
 
-type Segment = "stages" | "scenes" | "effects";
+type Segment = "stages" | "pads" | "scenes" | "effects";
 
 const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
-  order: ["stages", "scenes", "effects"],
-  labels: { all: "library.all", stages: "stage.stages", scenes: "stage.scenes", effects: "library.effects" },
+  order: ["stages", "pads", "scenes", "effects"],
+  labels: { all: "library.all", stages: "stage.stages", pads: "stage.pads", scenes: "stage.scenes", effects: "library.effects" },
   memory: { segment: "all" },
 };
+
+/** A click on Stage in the navigation, on the Stage page, shows All again. */
+export function resetStage(): void {
+  SPEC.memory.segment = "all";
+}
 
 function stageCards(data: IndexData): HTMLLIElement[] {
   return data.rooms.map((room) => linkCard(ROOM, room.name, "", stageHref(room.id)));
@@ -88,13 +97,21 @@ export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLE
   const { group, body, draw } = shelf({ ...SPEC, label: t("nav.stage") }, signal);
   const stages: Section<Segment> = { segment: "stages", cards: stageCards(data) };
   let scenes = sceneSection(data);
-  // A change of the library from another window redraws the scenes, as on the Library page.
-  const show = (effects: Effects, read: Library | null): void => {
-    if (read !== null) scenes = sceneSection({ ...data, library: read });
-    const effect: Section<Segment> = typeof effects === "string" ? { segment: "effects", cards: [], none: effects } : { segment: "effects", cards: effects };
-    draw([stages, scenes, effect]);
+  let pads: Section<Segment> = { segment: "pads", cards: [] };
+  let effect: Section<Segment> = { segment: "effects", cards: [] };
+  const redraw = (): void => {
+    draw([stages, pads, scenes, effect]);
   };
-  watchEffects(data.library, signal, show);
+  watchPads(data.grids, signal, (read: Pads) => {
+    pads = typeof read === "string" ? { segment: "pads", cards: [], none: read } : { segment: "pads", cards: read, none: t("stage.index.pads.none") };
+    redraw();
+  });
+  // A change of the library from another window redraws the scenes, as on the Library page.
+  watchEffects(data.library, signal, (effects: Effects, read: Library | null) => {
+    if (read !== null) scenes = sceneSection({ ...data, library: read });
+    effect = typeof effects === "string" ? { segment: "effects", cards: [], none: effects } : { segment: "effects", cards: effects };
+    redraw();
+  });
   body.classList.add("stage-index");
   return { group, body };
 }

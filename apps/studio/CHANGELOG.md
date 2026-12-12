@@ -104,6 +104,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Pads moves into Stage and leaves the sidebar. The Stage list shows the
+  grids in a Pads section, between Stages and Scenes, and the plus of the
+  title adds a grid. A grid opens at `/stage-pads/<grid>`, and its back
+  link goes to Stage.
 - Stage: in the room editor, a selected light or block shows a back
   arrow on the left of its name in place of To place. Its actions are on
   the right of its name, and the fields of Position and Size are under

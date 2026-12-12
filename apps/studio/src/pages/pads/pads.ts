@@ -10,9 +10,8 @@ import { explain, t } from "../../core/i18n.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { confirmLeave } from "../../components/modal/modal.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { go, guard, pathOf } from "../../core/router.ts";
+import { go, guard } from "../../core/router.ts";
 import { NEW_GRID, gridOfPath, padsHref } from "./paths.ts";
-import { gridList } from "./list.ts";
 import { head } from "./toolbar.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
@@ -22,11 +21,14 @@ import { itemPanel } from "./panel.ts";
 import { pressKey, pressPad } from "./play.ts";
 import { title } from "../../components/title/title.ts";
 
+/** The Stage page lists the grids. */
+const BACK = "/stage";
+
 class PadsView {
   private grids: Grid[] | null = null;
   private catalog: Catalog | null = null;
-  /** The grid of the address, or `null` on the list of the grids. */
-  private readonly id = gridOfPath();
+  /** The grid of the address. */
+  private readonly id: string;
   /** The grid in Edit mode. Save writes it, Cancel drops it. `null` in Play mode. */
   private draft: Grid | null = null;
   private base = "";
@@ -56,17 +58,16 @@ class PadsView {
   private readonly view: HTMLElement;
   private readonly signal: AbortSignal;
 
-  constructor(view: HTMLElement, signal: AbortSignal) {
+  constructor(view: HTMLElement, signal: AbortSignal, id: string) {
     this.view = view;
     this.signal = signal;
+    this.id = id;
     // The title of a grid gets its name with the grids. Until then, the back link holds its place.
-    const first = this.id === null ? title({ text: t("nav.pads"), page: "pads" }) : title({ text: "", back: pathOf("pads") });
-    view.append(first, this.body);
+    view.append(title({ text: "", back: BACK }), this.body);
     this.body.append(loading({ block: true }));
   }
 
   current(): Grid | null {
-    if (this.id === null) return null;
     if (this.id === NEW_GRID) return this.draft;
     return this.draft ?? this.grids?.find((grid) => grid.id === this.id) ?? null;
   }
@@ -128,7 +129,7 @@ class PadsView {
       const grids = await addGrid(rest);
       const made = grids.at(-1);
       this.draft = null;
-      go(made ? padsHref(made.id) : pathOf("pads"), true);
+      go(made ? padsHref(made.id) : BACK, true);
     } catch (failure) {
       faultToast(failure, grid.name);
     }
@@ -150,7 +151,7 @@ class PadsView {
     deleteGrid(grid.id).then(
       () => {
         this.draft = null;
-        go(pathOf("pads"), true);
+        go(BACK, true);
       },
       (failure: unknown) => { faultToast(failure, grid.name); },
     );
@@ -194,29 +195,23 @@ class PadsView {
   draw(): void {
     if (this.signal.aborted || this.grids === null || this.catalog === null) return;
     const grid = this.current();
-    if (this.id !== null && grid === null) {
-      go(pathOf("pads"), true);
+    if (grid === null) {
+      go(BACK, true);
       return;
     }
     const row = head({
       current: grid,
-      empty: this.grids.length === 0,
       editing: this.draft !== null,
       fresh: this.draft?.id === "",
       edit: () => { this.edit(); },
-      create: () => {
-        go(padsHref(NEW_GRID));
-      },
       rename: (name) => { if (this.draft !== null) this.draft.name = name; },
       resize: () => void this.resize(),
       remove: () => void this.remove(),
       save: () => { this.save(); },
     });
     this.view.replaceChildren(row, this.body);
-    this.body.classList.toggle("editing", this.draft !== null && grid !== null);
-    this.body.replaceChildren(...(grid === null ? [gridList(this.grids, () => {
-      go(padsHref(NEW_GRID));
-    })] : this.content(grid, this.catalog)));
+    this.body.classList.toggle("editing", this.draft !== null);
+    this.body.replaceChildren(...this.content(grid, this.catalog));
   }
 
   paint(): void {
@@ -270,8 +265,14 @@ class PadsView {
   }
 }
 
+/** One grid at `/stage-pads/<grid>`. The Stage page lists the grids, so `/stage-pads` goes there. */
 export function padsPage(view: HTMLElement, signal: AbortSignal): void {
-  const page = new PadsView(view, signal);
+  const id = gridOfPath();
+  if (id === null) {
+    go(BACK, true, true);
+    return;
+  }
+  const page = new PadsView(view, signal, id);
   document.addEventListener("keydown", (event) => { page.key(event); }, { signal });
   guard(() => (page.dirty() ? confirmLeave(t("pads.leave.body")) : Promise.resolve(true)), signal);
   const paint = (): void => { page.paint(); };

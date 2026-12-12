@@ -1,25 +1,21 @@
-// The list: the title and Add. Play mode: the name of the grid and Edit. Edit mode: the name field, Size, Delete and Save.
+// Play mode: the name of the grid and Edit. Edit mode: the name field, Size, Delete and Save.
 
 import { iconButton } from "../../components/button/button.ts";
-import { EDIT, PLUS, TRASH } from "../../components/icon/icon.ts";
+import { EDIT, TRASH } from "../../components/icon/icon.ts";
 import { type Grid, NAME_MAX } from "../../core/pads.ts";
 import { button } from "../../components/button/button.ts";
-import { pathOf } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
 
 const SIZE = "M4 4h16v16H4zM4 12h16M12 4v16";
 
 export interface Toolbar {
-  /** The grid on the screen: in Edit mode, the draft. `null` on the list of the grids. */
-  current: Grid | null;
-  /** The list shows Add when it has a grid: with none, the intro shows it. */
-  empty: boolean;
+  /** The grid on the screen: in Edit mode, the draft. */
+  current: Grid;
   editing: boolean;
   /** A grid that Save creates: it has no Delete. */
   fresh: boolean;
   edit: () => void;
-  create: () => void;
   rename: (name: string) => void;
   resize: () => void;
   remove: () => void;
@@ -43,14 +39,13 @@ function editEnd(bar: Toolbar): Node[] {
 
 export function head(bar: Toolbar): HTMLElement {
   const grid = bar.current;
-  if (grid === null) return title({ text: t("nav.pads"), page: "pads", end: bar.empty ? [] : [roundButton(PLUS, t("pads.grid.new"), bar.create)] });
   if (!bar.editing) {
-    const row = title({ text: grid.name, back: pathOf("pads"), end: [roundButton(EDIT, t("pads.grid.edit"), bar.edit)] });
+    const row = title({ text: grid.name, back: "/stage", end: [roundButton(EDIT, t("pads.grid.edit"), bar.edit)] });
     row.classList.add("pads-head");
     return row;
   }
   const edit = { label: t("pads.grid.name"), maxLength: NAME_MAX, input: bar.rename };
-  const row = title({ text: grid.name, back: pathOf("pads"), end: editEnd(bar), edit });
+  const row = title({ text: grid.name, back: "/stage", end: editEnd(bar), edit });
   row.classList.add("pads-head", "editing");
   return row;
 }

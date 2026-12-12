@@ -1,5 +1,6 @@
 import { type Fixture, type Stage, fixtures, library, stages } from "../../core/stage.ts";
 import { type Room, rooms } from "../../core/api.ts";
+import { loadGrids } from "../../core/pads.ts";
 import { alert } from "../../components/alert/alert.ts";
 import type { IndexData } from "./index.ts";
 import { element } from "../../core/dom.ts";
@@ -15,13 +16,14 @@ export interface Data extends IndexData {
 }
 
 async function read(): Promise<Data> {
-  const [list, all, saved, shelf] = await Promise.all([
+  const [list, all, saved, shelf, grids] = await Promise.all([
     rooms(),
     fixtures(),
     stages(),
     library().catch((failure: unknown) => ({ failure })),
+    loadGrids().catch((failure: unknown) => ({ failure })),
   ]);
-  return { rooms: list, fixtures: all, stages: new Map(saved.map((s) => [s.room, s])), library: shelf };
+  return { rooms: list, fixtures: all, stages: new Map(saved.map((s) => [s.room, s])), library: shelf, grids };
 }
 
 export const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
@@ -44,7 +46,9 @@ export function boot(view: HTMLElement, signal: AbortSignal, head: HTMLElement, 
   read()
     .then((data) => {
       if (signal.aborted) return;
-      if (data.rooms.length === 0 && roomOfPath("stage") !== NEW_ROOM) empty(root);
+      // A pad grid needs no room: with one, the list shows.
+      const grids = "failure" in data.grids ? 0 : data.grids.length;
+      if (data.rooms.length === 0 && grids === 0 && roomOfPath("stage") !== NEW_ROOM) empty(root);
       else show(root, data);
     })
     .catch((error: unknown) => {

@@ -10,6 +10,8 @@ import { readState } from "../../core/library.ts";
 import { NEW_ROOM, roomOfPath, stageHref } from "./paths.ts";
 import { element } from "../../core/dom.ts";
 import { stageIndex } from "./index.ts";
+
+export { resetStage } from "./index.ts";
 import { freeName, t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
 import { trashButton } from "./room-delete.ts";

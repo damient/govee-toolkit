@@ -22,7 +22,7 @@ import { rooms, setup } from "./pages/setup/setup.ts";
 import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
 import { padsPage } from "./pages/pads/pads.ts";
 import { autopilotPage } from "./pages/autopilot/autopilot.ts";
-import { stagePage } from "./pages/stage/stage.ts";
+import { resetStage, stagePage } from "./pages/stage/stage.ts";
 import { dreamviewPage } from "./pages/dreamview/dreamview.ts";
 import { dreamviewShell } from "./shell/dreamview.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
@@ -49,20 +49,13 @@ const top: Page[] = [
     reset: resetLibrary,
   },
   {
-    id: "pads",
-    label: "nav.pads",
-    icon: PAGE_ICONS.pads,
-    tab: false,
-    nested: true,
-    render: padsPage,
-  },
-  {
     id: "stage",
     label: "nav.stage",
     icon: PAGE_ICONS.stage,
     min: "desktop",
     nested: true,
     render: stagePage,
+    reset: resetStage,
   },
   {
     id: "dreamview",
@@ -109,6 +102,7 @@ const hidden: Route[] = [
   { id: "setup/rooms", label: "nav.setup", render: rooms },
   { id: "wifi", label: "nav.settings", under: "settings", render: rejoinNetwork },
   { id: "wifi/lights", label: "nav.settings", under: "settings", render: rejoinLights },
+  { id: "stage-pads", label: "nav.stage", nested: true, under: "stage", render: padsPage },
   { id: "stage-live", label: "nav.stage", min: "desktop", nested: true, under: "stage", render: stageLivePage },
 ];
 
