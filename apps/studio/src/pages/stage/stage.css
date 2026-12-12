@@ -13,7 +13,7 @@
 
 /* The room editor takes the height of the player bar. */
 .app:has(.stage-layout) > .players { display: none; }
-.stage-layout { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; min-height: 0; }
+.stage-layout { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; min-height: 0; }
 .stage-area { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--stage-canvas); }
 .stage-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 /* The toolbar takes the shape of `.seg`, the other control of a title row. */
@@ -33,6 +33,9 @@
 .stage-section + .stage-section { padding-top: 12px; border-top: 1px solid var(--line); }
 .stage-section-title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; overflow: hidden; font: 600 15px/1.3 var(--sans); text-overflow: ellipsis; }
 .stage-section-action { margin-left: auto; }
+.stage-section-head { display: flex; align-items: center; gap: 4px; }
+.stage-section-head .stage-section-title { display: block; white-space: nowrap; }
+.stage-section-head .stage-actions { flex: none; }
 .stage-pick-card.choosing { flex: 1; min-height: 0; }
 .stage-pick-card.choosing > .stage-section-title { flex: none; }
 .stage-pick { display: flex; flex: 1; flex-direction: column; gap: 2px; min-height: 0; margin: 0; padding: 0; overflow-y: auto; border: 0; }
@@ -42,8 +45,8 @@
 .stage-quiet { margin: 0; color: var(--muted); font: 500 12px/1.5 var(--mono); }
 .stage-chips { display: flex; flex-direction: column; gap: 6px; }
 .stage-chip { width: 100%; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.stage-row { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
-.stage-row-title { padding-bottom: 8px; color: var(--muted); font: 500 11px/1.2 var(--mono); }
+.stage-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.stage-row-title { grid-column: 1 / -1; color: var(--muted); font: 500 11px/1.2 var(--mono); }
 .stage-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stage-field-name { overflow: hidden; color: var(--muted); font: 500 11px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
 .stage-input {

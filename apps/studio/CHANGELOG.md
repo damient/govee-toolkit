@@ -85,6 +85,14 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Stage: in the room editor, a selected light or block shows a back
+  arrow on the left of its name in place of To place. Its actions are on
+  the right of its name, and the fields of Position and Size are under
+  their title.
+  The side panel is wider.
+- Stage, Remote and Mobile show at any window width on a computer. On a
+  phone, and for Stage and Mobile on a touch tablet, the page says that
+  it is not available on mobile.
 - Settings has a page title with its icon, as the other screens do.
 - Every switch with a label shows the switch first and the label after
   it: the forms, the panel of a light, Autopilot, Remote, Mobile and the

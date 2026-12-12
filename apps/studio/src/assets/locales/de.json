@@ -339,6 +339,7 @@
   "stage.view.fit": "Raum einpassen (F)",
   "stage.undo": "Rückgängig",
   "stage.redo": "Wiederholen",
+  "stage.back": "Zurück zum Raum",
   "stage.place.title": "Zu platzieren",
   "stage.place.help": "Wähle ein Licht und klicke auf den Boden oder die Oberseite eines Blocks, um es dort abzulegen. Ziehen verschiebt es, Umschalt und Ziehen hebt es an, Alt bewegt es frei neben dem 5-cm-Raster. Ziehe ein Gelenk eines Streifens, um ihn zu biegen.",
   "stage.place.done": "Jedes Licht des Raums hat seinen Platz.",

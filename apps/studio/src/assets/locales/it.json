@@ -339,6 +339,7 @@
   "stage.view.fit": "Adatta alla stanza (F)",
   "stage.undo": "Annulla",
   "stage.redo": "Ripeti",
+  "stage.back": "Torna alla stanza",
   "stage.place.title": "Da posizionare",
   "stage.place.help": "Scegli una luce, poi fai clic sul pavimento o sulla parte superiore di un blocco per posarla. Trascina per spostarla, Maiusc e trascina per alzarla, Alt per spostarla libera dalla griglia di 5 cm. Trascina un giunto di una striscia per piegarla.",
   "stage.place.done": "Ogni luce della stanza ha il suo posto.",

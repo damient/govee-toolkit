@@ -339,6 +339,7 @@
   "stage.view.fit": "Fit the room (F)",
   "stage.undo": "Undo",
   "stage.redo": "Redo",
+  "stage.back": "Back to the room",
   "stage.place.title": "To place",
   "stage.place.help": "Pick a light, then click the floor or the top of a block to put it there. Drag to move it, Shift and drag to lift it, hold Alt for a free move off the 5 cm grid. Drag a joint of a strip to bend it.",
   "stage.place.done": "Every light of the room has its place.",

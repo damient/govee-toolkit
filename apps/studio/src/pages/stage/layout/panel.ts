@@ -1,12 +1,12 @@
 import type { Block, Fixture, Placed, Vec3 } from "../../../core/stage.ts";
-import { changed, checkpoint, device, label, round, selected, shape, state } from "./model.ts";
+import { changed, checkpoint, device, label, round, select, selected, shape, state } from "./model.ts";
 import { choose, lightList } from "./pick.ts";
 import { count, links, rotateChain, straight, tilt } from "./strip.ts";
 import { erase, tool } from "./keys.ts";
 import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
 import { soundSection } from "./audio.ts";
-import { CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
+import { BACK, CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
@@ -158,12 +158,25 @@ function lightFields(l: Placed): HTMLElement {
   });
 }
 
+/** The section of the selection: Back, its name and its actions, then its fields. */
 function inspector(): HTMLElement | null {
   const item = selected();
   if (!item) return null;
   const isLight = "device" in item;
   const fields = isLight ? [lightFields(item)] : blockFields(item);
-  return section(isLight ? label(item.device) : t("stage.block"), ...fields, actions(item));
+  const head = element("div", "stage-section-head");
+  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : t("stage.block")), actions(item));
+  const box = element("section", "stage-section");
+  box.append(head, ...fields);
+  return box;
+}
+
+function backToRoom(): HTMLButtonElement {
+  const back = iconButton(BACK, t("stage.back"));
+  back.addEventListener("click", () => {
+    select(null);
+  });
+  return back;
 }
 
 function room(): HTMLElement {
@@ -184,6 +197,6 @@ function room(): HTMLElement {
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
 export function refresh(side: HTMLElement, all: Fixture[]): void {
   if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
-  const rest = state.choosing ? [] : [inspector(), ...(state.selection ? [] : [room(), soundSection()])];
-  side.replaceChildren(...[toPlace(all), ...rest].filter((node) => node !== null));
+  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : [toPlace(all), room(), soundSection()];
+  side.replaceChildren(...content.filter((node) => node !== null));
 }

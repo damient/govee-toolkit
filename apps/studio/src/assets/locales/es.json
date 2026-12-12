@@ -339,6 +339,7 @@
   "stage.view.fit": "Ajustar a la habitación (F)",
   "stage.undo": "Deshacer",
   "stage.redo": "Rehacer",
+  "stage.back": "Volver a la habitación",
   "stage.place.title": "Por colocar",
   "stage.place.help": "Elige una luz y haz clic en el suelo o en la parte de arriba de un bloque para ponerla ahí. Arrastra para moverla, Mayús y arrastrar para subirla, Alt para moverla libre de la cuadrícula de 5 cm. Arrastra una junta de una tira para doblarla.",
   "stage.place.done": "Cada luz de la habitación tiene su sitio.",

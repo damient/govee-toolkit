@@ -339,6 +339,7 @@
   "stage.view.fit": "Ajuster à la pièce (F)",
   "stage.undo": "Annuler",
   "stage.redo": "Rétablir",
+  "stage.back": "Retour à la pièce",
   "stage.place.title": "À placer",
   "stage.place.help": "Choisissez une lumière, puis cliquez sur le sol ou le dessus d'un bloc pour la poser. Faites glisser pour la déplacer, Maj et glisser pour la monter, Alt pour un déplacement libre hors de la grille de 5 cm. Faites glisser une jointure d'un ruban pour le plier.",
   "stage.place.done": "Chaque lumière de la pièce a sa place.",
