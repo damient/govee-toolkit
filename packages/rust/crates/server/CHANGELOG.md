@@ -8,6 +8,26 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- DreamView: the server streams colors to the zones of the lights over
+  `lan`, at the measured rate of each light. The `screen` mode maps a
+  display on a grid of cells or on the 3D layout of a room, with black
+  bar detection, saturation and smoothing. The `music` mode runs one of
+  five effects (`spectrum`, `pulse`, `energy`, `wave`, `flash`) on the
+  analysis of an audio output or input. `docs/dreamview.md` gives the
+  contract.
+- `/api/dreamview`: the status, the settings in `dreamview.json`, start and
+  stop, the displays and audio devices, the permissions of the system, and
+  a WebSocket preview. `GET /api/events` sends `dreamview` at each change
+  of the status, and `changed` with `dreamview`.
+- While DreamView is on, it owns every light: a start stops Autopilot and
+  the players of Stage, and each route that sends to a light answers 409
+  with `"code": "dreamview"`. A stop puts each light back.
+- A backup and a restore carry `dreamview.json`, and a reset of the devices
+  removes it.
+- The `capture` feature, on by default, connects DreamView to the screen
+  and the sound of the computer through the `govee-capture` crate. Screen
+  capture code from govee-mirror by Replica-, MIT. On macOS, the build
+  needs the Xcode command line tools.
 - Anonymous statistics: `/api/stats`, `/api/stats/events` and a queue in
   `stats.json` ([`stats.md`](../../../../docs/stats.md)).
 - `stats` in `server.json` (on by default), `GOVEE_STATS=off` and

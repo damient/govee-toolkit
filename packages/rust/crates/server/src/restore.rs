@@ -16,7 +16,7 @@ use crate::storage::{self, Storage};
 use crate::studio::Studio;
 use crate::{events, refuse, store};
 
-fn copies(storage: &Storage) -> [std::path::PathBuf; 8] {
+fn copies(storage: &Storage) -> [std::path::PathBuf; 9] {
     [
         storage.credentials(),
         storage.config.clone(),
@@ -26,6 +26,7 @@ fn copies(storage: &Storage) -> [std::path::PathBuf; 8] {
         storage.presets(),
         storage.stages(),
         storage.autopilot(),
+        storage.dreamview(),
     ]
 }
 
@@ -80,6 +81,7 @@ fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
         presets: store::read(&storage::bak(&storage.presets()))?,
         stages: store::read(&storage::bak(&storage.stages()))?,
         autopilot: store::read(&storage::bak(&storage.autopilot()))?,
+        dreamview: store::read(&storage::bak(&storage.dreamview()))?,
     }))
 }
 

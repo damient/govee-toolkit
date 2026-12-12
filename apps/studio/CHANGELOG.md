@@ -9,6 +9,21 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- DreamView, a new page in the sidebar, sends the colors of the screen
+  or of the sound to the lights over `lan`. Music takes a system audio
+  output or a microphone, an effect, a palette of 1 to 8 colors,
+  sensitivity and speed, and shows the bands that it hears. Screen takes
+  a display and maps it with a grid that the user paints over a live
+  thumbnail (paint, box fill, erase), or with a room of Stage and the
+  wall of the screen. Frame rate, saturation, smoothing and black
+  borders tune the colors. Each light shows its state and a strip of
+  its live colors. While DreamView is on, the pages that send to the
+  lights show a cover with Stop, and a refused change gives a toast
+  with Stop.
+- The desktop app on macOS asks for Screen Recording, System audio
+  recording and Microphone at the first visit of DreamView, one step
+  each, and the page shows a line when the mode needs a permission
+  that is off.
 - Studio sends anonymous statistics: the screens opened and the errors met.
   The switch is in Settings: see [`stats.md`](../../docs/stats.md).
 - Settings has a contact line, under the cards and above the versions.

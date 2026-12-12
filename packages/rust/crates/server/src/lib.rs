@@ -17,6 +17,7 @@ mod change;
 mod compat;
 mod control;
 mod devices;
+mod dreamview;
 mod entries;
 mod events;
 mod facts;
@@ -63,6 +64,7 @@ use axum::routing::{get, post};
 use axum::{Extension, Json, Router, middleware};
 use tower_http::services::ServeDir;
 
+pub(crate) use crate::dreamview::Capture;
 pub use crate::signals::{Awake, Welcomed};
 pub use crate::storage::{Storage, Trash};
 
@@ -131,7 +133,7 @@ pub enum Web {
 /// `InvalidData` when a JSON file of the settings does not parse, or the read
 /// error.
 pub fn router(options: &Options) -> io::Result<Router> {
-    Ok(routes(options, None, hardware, None)?.0)
+    Ok(routes(options, None, hardware, None, Capture::system())?.0)
 }
 
 fn stage(
@@ -189,7 +191,7 @@ pub fn router_with_ble(
     options: &Options,
     ble: govee_toolkit::ble::Transport,
 ) -> io::Result<Router> {
-    Ok(routes(options, None, hardware, Some(ble))?.0)
+    Ok(routes(options, None, hardware, Some(ble), Capture::system())?.0)
 }
 
 type Routes = (
@@ -204,6 +206,7 @@ fn routes(
     listen: Option<SocketAddr>,
     engine: impl FnOnce(&Arc<devices::Sdk>) -> Arc<dyn player::Engine>,
     ble: SetupBle,
+    capture: Capture,
 ) -> io::Result<Routes> {
     let storage = options.storage.clone();
     let store = Arc::new(studio::Store::open(storage.as_ref().map(Storage::studio))?);
@@ -230,6 +233,9 @@ fn routes(
         listen.is_some(),
     ));
     let autopilot = autopilot::engine(storage.as_ref(), &server, &rooms, &events, options)?;
+    let dreamview_settings = Arc::new(dreamview::Store::open(
+        storage.as_ref().map(Storage::dreamview),
+    )?);
     let backup = Arc::new(backup::Backup {
         storage,
         store: Arc::clone(&store),
@@ -241,6 +247,7 @@ fn routes(
         presets: Arc::clone(&presets),
         remote: Arc::clone(&remote),
         autopilot: autopilot.store(),
+        dreamview: Arc::clone(&dreamview_settings),
     });
     let (stage, library, players) = stage(&folder, &sdk, &rooms, &stages, &events, &server, engine);
     let links = Arc::new(rooms::Links {
@@ -252,6 +259,7 @@ fn routes(
         basic: Arc::clone(&basic),
         pads: Arc::clone(&pads),
     });
+    let dreamview = dreamview_of(capture, dreamview_settings, &events, &links, &sdk);
     let api = Router::new()
         .route("/devices", get(devices::list).put(entries::put))
         .route("/devices/{id}/identify", post(devices::identify))
@@ -286,6 +294,8 @@ fn routes(
         .merge(remote::routes(Arc::clone(&remote)))
         .merge(backup::routes(backup))
         .merge(autopilot::routes(Arc::clone(&autopilot)))
+        .merge(dreamview::routes(Arc::clone(&dreamview)))
+        .layer(middleware::from_fn_with_state(dreamview, dreamview::guard))
         .layer(middleware::from_fn_with_state(
             events.clone(),
             events::watch,
@@ -298,6 +308,33 @@ fn routes(
     share.set_app(app.clone());
     remote.set_app(app.clone());
     Ok((app, share, remote, autopilot))
+}
+
+fn dreamview_of(
+    capture: Capture,
+    settings: Arc<dreamview::Store>,
+    events: &events::Events,
+    links: &rooms::Links,
+    sdk: &Arc<devices::Sdk>,
+) -> Arc<dreamview::DreamView> {
+    let rig = capture.rig.unwrap_or_else(|| {
+        Arc::new(dreamview::Hardware {
+            sdk: Arc::clone(sdk),
+        })
+    });
+    Arc::new(dreamview::DreamView::new(dreamview::Parts {
+        settings,
+        sources: capture.sources,
+        rig,
+        events: events.clone(),
+        context: dreamview::Context {
+            rooms: Arc::clone(&links.rooms),
+            stages: Arc::clone(&links.stages),
+            sdk: Arc::clone(sdk),
+        },
+        players: Arc::clone(&links.players),
+        autopilot: Arc::clone(&links.autopilot),
+    }))
 }
 
 /// The files of the web UI, outside `/api`.
@@ -345,8 +382,13 @@ fn setup_routes(_: SetupBle, _: &Arc<devices::Sdk>, _: &Arc<server::Store>) -> R
 ///
 /// As for [`router`], or the listener error.
 pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Result<()> {
-    let (app, share, remote, autopilot) =
-        routes(options, Some(listener.local_addr()?), hardware, None)?;
+    let (app, share, remote, autopilot) = routes(
+        options,
+        Some(listener.local_addr()?),
+        hardware,
+        None,
+        Capture::system(),
+    )?;
     share.restore();
     remote.restart();
     autopilot.launch(app.clone());

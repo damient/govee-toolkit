@@ -5,8 +5,9 @@ import { detail, explain, t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
 import type { Outcome } from "../../core/control.ts";
 import { lightFault } from "../fault/fault.ts";
+import { Failure } from "../../core/http.ts";
 
-export type Toast = Omit<Alert, "actions">;
+export type Toast = Alert;
 
 const STAY_MS = { success: 4000, info: 5000, warning: 7000, error: null } as const;
 
@@ -106,8 +107,16 @@ export function toast(box: Toast): () => void {
   return close;
 }
 
+let busy: (() => () => void) | null = null;
+
+/** The toast for a change that the server refused while DreamView holds the lights. The shell sets it. */
+export function onBusy(show: () => () => void): void {
+  busy = show;
+}
+
 /** An error toast. `title` names what failed, and the plain sentence for `failure` follows. */
 export function faultToast(failure: unknown, title?: string): () => void {
+  if (busy !== null && failure instanceof Failure && failure.kind === "dreamview") return busy();
   const sentence = explain(failure);
   return toast(title === undefined ? { tone: "error", title: sentence, failure } : { tone: "error", title, body: sentence, failure });
 }

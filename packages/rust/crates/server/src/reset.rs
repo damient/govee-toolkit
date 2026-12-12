@@ -59,6 +59,7 @@ pub(crate) async fn reset(
     let path = storage.config.clone();
     let rooms = Arc::clone(&backup.rooms);
     let layouts = Arc::clone(&backup.stages);
+    let dreamview = Arc::clone(&backup.dreamview);
     let store = Arc::clone(&backup.store);
     let server = Arc::clone(&backup.server);
     let saved = Arc::clone(&backup.presets);
@@ -76,6 +77,7 @@ pub(crate) async fn reset(
             storage::edit_config(&path, &[DeviceEdit::RemoveAll])?;
             rooms.set(None, false)?;
             layouts.set(None, false)?;
+            dreamview.set(None, false)?;
         }
         if prefs {
             store.update(|studio| studio.studio.settings = StudioSettings::default())?;
@@ -116,6 +118,7 @@ pub(crate) async fn reset(
         (devices, "devices"),
         (devices, "rooms"),
         (devices, "stages"),
+        (devices, "dreamview"),
         (presets, "presets"),
         (wifi, "wifi"),
         (remote, "remote"),

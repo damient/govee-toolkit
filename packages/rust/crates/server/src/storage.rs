@@ -94,6 +94,10 @@ impl Storage {
         self.dir.join("autopilot.json")
     }
 
+    pub(crate) fn dreamview(&self) -> PathBuf {
+        self.dir.join("dreamview.json")
+    }
+
     /// The pad grids of an older server. [`crate::pads::open`] moves the file.
     pub(crate) fn old_pads(&self) -> PathBuf {
         self.dir.join("live.json")

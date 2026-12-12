@@ -1,5 +1,5 @@
-/** Why a request failed. `explain` in i18n.ts gives the text. */
-export type Kind = "offline" | "outdated" | "unreadable" | "refused" | "light";
+/** Why a request failed. `explain` in i18n.ts gives the text. `dreamview`: DreamView holds the lights. */
+export type Kind = "offline" | "outdated" | "unreadable" | "refused" | "light" | "dreamview";
 
 export class Failure extends Error {
   readonly kind: Kind;
@@ -31,6 +31,9 @@ export async function request(path: string, init: RequestInit = {}): Promise<unk
   } catch {
     if (missing) throw new Failure("outdated");
     throw new Failure(response.ok ? "unreadable" : "refused", response.ok ? "" : `HTTP ${response.status}`);
+  }
+  if (response.status === 409 && typeof body === "object" && body !== null && "code" in body && body.code === "dreamview") {
+    throw new Failure("dreamview", errorOf(body));
   }
   if (!response.ok) throw new Failure("refused", errorOf(body) || `HTTP ${response.status}`);
   return body;

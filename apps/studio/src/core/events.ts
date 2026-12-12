@@ -4,6 +4,7 @@ import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
 import { type LinkStatus, readStatus as readLink } from "./remote.ts";
 import { type Status as AutopilotStatus, readStatus as readAutopilot } from "./autopilot.ts";
+import { type Status as DreamviewStatus, readStatus as readDreamview } from "./dreamview.ts";
 
 /** What `POST /api/apply` changed on the lights in `ids`. A key that is missing did not change. */
 export interface Applied {
@@ -59,7 +60,13 @@ export interface AutopilotEvent {
   program: string | null;
 }
 
-export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent | AutopilotEvent;
+/** A change of state of DreamView. */
+export interface DreamviewEvent {
+  kind: "dreamview";
+  status: DreamviewStatus;
+}
+
+export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent | AutopilotEvent | DreamviewEvent;
 
 const AREAS: readonly string[] = ["devices", "rooms", "presets", "basic-scenes", "pads", "stages", "library", "remote", "autopilot", "all"] satisfies Changed["what"][];
 const isArea = (value: unknown): value is Changed["what"] => typeof value === "string" && AREAS.includes(value);
@@ -129,6 +136,11 @@ function parse(data: string): ServerEvent | null {
     return status === null ? null : { kind: "remote", status };
   }
   if (field("kind") === "autopilot") return autopilotEvent(field);
+  if (field("kind") === "dreamview") {
+    // The status comes as the event itself, or under `status`.
+    const status = readDreamview(field("status") ?? body);
+    return status === null ? null : { kind: "dreamview", status };
+  }
   const what = field("what");
   return field("kind") === "changed" && isArea(what) ? { kind: "changed", what } : null;
 }

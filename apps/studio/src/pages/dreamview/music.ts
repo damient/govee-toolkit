@@ -1,0 +1,170 @@
+// The Music mode: the audio source, the effect, the palette, and the bands that the server hears.
+
+import { EFFECTS, type Effect, LIMITS } from "../../core/dreamview.ts";
+import type { Sources } from "../../core/dreamview-sources.ts";
+import { type Key, t } from "../../core/i18n.ts";
+import { changed, model } from "./model.ts";
+import { list, option, percent, row, section, select, slider } from "./fields.ts";
+import { CLOSE, PLUS } from "../../components/icon/icon.ts";
+import { element } from "../../core/dom.ts";
+import { iconButton } from "../../components/button/button.ts";
+import { seg } from "../../components/seg/seg.ts";
+
+const BANDS = 48;
+
+const EFFECT_LABELS: Record<Effect, Key> = {
+  spectrum: "dreamview.effect.spectrum",
+  pulse: "dreamview.effect.pulse",
+  energy: "dreamview.effect.energy",
+  wave: "dreamview.effect.wave",
+  flash: "dreamview.effect.flash",
+};
+
+function group(label: string, kind: "output" | "input", devices: Sources["outputs"]): HTMLOptGroupElement {
+  const node = element("optgroup", "");
+  node.label = label;
+  const fallback = devices.find((item) => item.default);
+  const first =
+    fallback === undefined ? t("dreamview.source.default") : `${t("dreamview.source.default")} (${fallback.name})`;
+  node.append(option(`${kind}:`, first), ...devices.map((item) => option(`${kind}:${item.id}`, item.name)));
+  return node;
+}
+
+/** The value of a source in the select: `kind:id`, with an empty ID for the default device. */
+function sourcePicker(found: Sources): HTMLSelectElement {
+  const music = model().music;
+  const groups = [
+    group(t("dreamview.source.outputs"), "output", found.outputs),
+    group(t("dreamview.source.inputs"), "input", found.inputs),
+  ];
+  const value = `${music.source.kind}:${music.source.id ?? ""}`;
+  const node = select(t("dreamview.source"), groups, value, (next) => {
+    const at = next.indexOf(":");
+    const kind = next.slice(0, at) === "input" ? "input" : "output";
+    const id = next.slice(at + 1);
+    model().music.source = { kind, id: id === "" ? null : id };
+    changed();
+    node.dispatchEvent(new CustomEvent("source", { bubbles: true }));
+  });
+  // A device that the computer does not list now stays the choice.
+  if (node.value !== value) {
+    node.append(option(value, music.source.id ?? value));
+    node.value = value;
+  }
+  return node;
+}
+
+function swatch(index: number, draw: () => void): HTMLElement {
+  const palette = model().music.palette;
+  const box = element("span", "dreamview-swatch");
+  const input = element("input", "");
+  input.type = "color";
+  input.value = palette[index] ?? "#ffffff";
+  input.setAttribute("aria-label", t("dreamview.palette.color", { n: String(index + 1) }));
+  input.addEventListener("input", () => {
+    model().music.palette[index] = input.value;
+    changed();
+  });
+  box.append(input);
+  if (palette.length > LIMITS.palette[0]) {
+    const remove = iconButton(CLOSE, t("dreamview.palette.remove"));
+    remove.addEventListener("click", () => {
+      model().music.palette.splice(index, 1);
+      changed();
+      draw();
+    });
+    box.append(remove);
+  }
+  return box;
+}
+
+function paletteEditor(): HTMLElement {
+  const box = element("span", "dreamview-palette");
+  const draw = (): void => {
+    const palette = model().music.palette;
+    const parts: HTMLElement[] = palette.map((_, index) => swatch(index, draw));
+    if (palette.length < LIMITS.palette[1]) {
+      const add = iconButton(PLUS, t("dreamview.palette.add"), { round: true });
+      add.addEventListener("click", () => {
+        palette.push(palette.at(-1) ?? "#ffffff");
+        changed();
+        draw();
+      });
+      parts.push(add);
+    }
+    box.replaceChildren(...parts);
+  };
+  draw();
+  return box;
+}
+
+const meter = element("div", "dreamview-bands");
+
+/** Draw the bands of the preview. `null` empties the meter. */
+export function showBands(bands: number[] | null): void {
+  if (meter.childElementCount !== BANDS)
+    meter.replaceChildren(...Array.from({ length: BANDS }, () => element("i", "")));
+  for (let index = 0; index < BANDS; index += 1) {
+    const bar = meter.children[index];
+    if (bar instanceof HTMLElement)
+      bar.style.setProperty("--level", String(Math.max(0, Math.min(1, bands?.[index] ?? 0))));
+  }
+}
+
+function level(key: "sensitivity" | "speed", label: Key, hint: Key): HTMLLIElement {
+  return row({
+    label: t(label),
+    hint: t(hint),
+    name: key,
+    control: slider({
+      label: t(label),
+      min: 0,
+      max: 100,
+      step: 1,
+      value: model().music[key],
+      show: percent,
+      change: (value) => {
+        model().music[key] = value;
+        changed();
+      },
+    }),
+  });
+}
+
+export function musicSection(found: Sources): HTMLElement {
+  const music = model().music;
+  showBands(null);
+  meter.setAttribute("role", "img");
+  meter.setAttribute("aria-label", t("dreamview.bands"));
+  const effect = seg<Effect>({
+    label: t("dreamview.effect"),
+    choices: EFFECTS.map((value) => ({ value, label: t(EFFECT_LABELS[value]) })),
+    value: music.effect,
+    change: (value) => {
+      model().music.effect = value;
+      changed();
+    },
+  });
+  const sourceFault = found.faults.outputs ?? found.faults.inputs;
+  return section(
+    t("dreamview.music"),
+    meter,
+    list(
+      row({
+        label: t("dreamview.source"),
+        hint: t(sourceFault === undefined ? "dreamview.source.help" : "dreamview.source.fault"),
+        control: sourcePicker(found),
+        name: "source",
+      }),
+      row({ label: t("dreamview.effect"), control: effect.node, name: "effect" }),
+      row({
+        label: t("dreamview.palette"),
+        hint: t("dreamview.palette.help"),
+        control: paletteEditor(),
+        name: "palette",
+      }),
+      level("sensitivity", "dreamview.sensitivity", "dreamview.sensitivity.help"),
+      level("speed", "dreamview.speed", "dreamview.speed.help"),
+    ),
+  );
+}
