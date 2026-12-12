@@ -11,7 +11,7 @@ use tokio::task::JoinSet;
 
 use super::action::{Action, Kind};
 use super::guard::{Guard, Limits, Load, Refusal};
-use crate::inproc::{Api, Refused, at, basic, changes, play, running, segment};
+use crate::inproc::{Api, Refused, at, basic, changes, of_player, of_room, play, running, segment};
 
 /// The `data` of the events before the end.
 pub(crate) type Progress = mpsc::UnboundedSender<Value>;
@@ -39,7 +39,10 @@ fn playing(run: &Kind, player: &Value, scene: Option<&Value>, active: Option<&st
                 let want = scene.and_then(|scene| at(scene, "track").as_str());
                 alone && want.is_some() && track == want && active == Some(id)
             }
-            Kind::Stop | Kind::Pause | Kind::Power { .. } | Kind::Brightness { .. } => false,
+            Kind::Stop { .. }
+            | Kind::Pause { .. }
+            | Kind::Power { .. }
+            | Kind::Brightness { .. } => false,
         }
 }
 
@@ -70,23 +73,28 @@ async fn start(
     all: Limits,
     out: &Progress,
 ) -> Result<Value, Value> {
-    let player = api.get("/player").await.map_err(|e| failed(&e))?;
+    let room = match &action.run {
+        Kind::Track { room, .. } | Kind::Stop { room } | Kind::Pause { room } => room.as_deref(),
+        _ => None,
+    };
+    if let Some(room) = room {
+        find_room(api, room).await?;
+    }
+    let player = api
+        .get(&of_room("/player", room))
+        .await
+        .map_err(|e| failed(&e))?;
+    let reached = match &action.run {
+        Kind::Stop { .. } | Kind::Pause { .. } => reach(api, room, &player).await?,
+        _ => Vec::new(),
+    };
     let (scene, active) = match &action.run {
         Kind::BasicScene { scene } => {
-            let list = api.get("/basic-scenes").await.map_err(|e| failed(&e))?;
-            let found = at(&list, "scenes")
-                .as_array()
-                .and_then(|scenes| {
-                    scenes
-                        .iter()
-                        .find(|item| at(item, "id").as_str() == Some(scene.as_str()))
-                })
-                .cloned()
-                .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))?;
-            (Some(found), at(&list, "active").as_str().map(str::to_owned))
+            let (found, active) = basic_scene(api, scene).await?;
+            (Some(found), active)
         }
         // Before the admission: a pause with no show takes no turn.
-        Kind::Pause if !running(&player) => {
+        Kind::Pause { .. } if !reached.iter().any(|one| running(&one.state)) => {
             return Err(json!({ "state": "failed", "reason": "idle" }));
         }
         _ => (None, None),
@@ -94,13 +102,16 @@ async fn start(
     let timed = match &action.run {
         Kind::BasicScene { .. } => scene.as_ref().is_some_and(|s| at(s, "track").is_string()),
         Kind::StageScene { .. } | Kind::Track { .. } => true,
-        Kind::Stop | Kind::Pause | Kind::Power { .. } | Kind::Brightness { .. } => false,
+        Kind::Stop { .. } | Kind::Pause { .. } | Kind::Power { .. } | Kind::Brightness { .. } => {
+            false
+        }
     };
+    let shows = running(&player) || reached.iter().any(|one| running(&one.state));
     let load = Load {
         timed,
         playing: playing(&action.run, &player, scene.as_ref(), active.as_deref()),
         // With the setting of all the actions, any show of the player counts.
-        busy: all.single && running(&player),
+        busy: all.single && shows,
         all,
     };
     let _ticket = guard
@@ -126,28 +137,63 @@ async fn start(
             play(api, load, None).await.map_err(|e| failed(&e))?;
             Ok(done)
         }
-        Kind::Track { track, repeat } => {
+        Kind::Track {
+            track,
+            repeat,
+            room,
+        } => {
             clear(api).await;
-            play(api, json!({ "track": track, "repeat": repeat }), None)
-                .await
-                .map_err(|e| failed(&e))?;
+            play(
+                api,
+                json!({ "track": track, "repeat": repeat }),
+                room.as_deref(),
+            )
+            .await
+            .map_err(|e| failed(&e))?;
             Ok(done)
         }
-        Kind::Stop => match api.post("/player/stop", json!({})).await {
-            // Nothing is loaded: nothing plays.
-            Ok(_) | Err(Refused(StatusCode::CONFLICT, _)) => Ok(done),
-            Err(e) => Err(failed(&e)),
-        },
-        Kind::Pause if at(&player, "state") == "paused" => Ok(done),
-        Kind::Pause => match api.post("/player/pause", json!({})).await {
-            Ok(_) => Ok(done),
-            Err(e) => Err(failed(&e)),
-        },
+        Kind::Stop { .. } => halt(api, &reached, false).await.map(|()| done),
+        Kind::Pause { .. } => halt(api, &reached, true).await.map(|()| done),
         Kind::Power { on, room } => every(api, room.as_deref(), &json!({ "power": on }), out).await,
         Kind::Brightness { level, room } => {
             every(api, room.as_deref(), &json!({ "brightness": level }), out).await
         }
     }
+}
+
+/// The basic scene `id`, and the id of the active basic scene.
+async fn basic_scene(api: &Api, id: &str) -> Result<(Value, Option<String>), Value> {
+    let list = api.get("/basic-scenes").await.map_err(|e| failed(&e))?;
+    let found = at(&list, "scenes")
+        .as_array()
+        .and_then(|scenes| {
+            scenes
+                .iter()
+                .find(|item| at(item, "id").as_str() == Some(id))
+        })
+        .cloned()
+        .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))?;
+    Ok((found, at(&list, "active").as_str().map(str::to_owned)))
+}
+
+/// Stops each player of `reached`, or pauses each one that plays.
+async fn halt(api: &Api, reached: &[Reached], pause: bool) -> Result<(), Value> {
+    for one in reached {
+        let result = if pause {
+            if at(&one.state, "state") != "playing" {
+                continue;
+            }
+            api.post(&one.path("/player/pause"), json!({})).await
+        } else {
+            api.post(&one.path("/player/stop"), json!({})).await
+        };
+        match result {
+            // Nothing is loaded: nothing plays.
+            Ok(_) | Err(Refused(StatusCode::CONFLICT, _)) => {}
+            Err(e) => return Err(failed(&e)),
+        }
+    }
+    Ok(())
 }
 
 /// A program of Autopilot plays its show: a basic scene goes on its lights
@@ -190,12 +236,8 @@ async fn every(
             ids_of(at(&list, "devices"), "id")
         }
         Some(room) => {
-            let list = api.get("/rooms").await.map_err(|e| failed(&e))?;
-            let found = at(&list, "rooms")
-                .as_array()
-                .and_then(|rooms| rooms.iter().find(|item| at(item, "id") == room))
-                .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))?;
-            at(found, "devices")
+            let found = find_room(api, room).await?;
+            at(&found, "devices")
                 .as_array()
                 .map(Vec::as_slice)
                 .unwrap_or_default()
@@ -206,6 +248,51 @@ async fn every(
     };
     let targets = ids.into_iter().map(|id| (id, change.clone())).collect();
     Ok(lights(api, targets, out).await)
+}
+
+/// A room that is gone fails with `missing`.
+async fn find_room(api: &Api, room: &str) -> Result<Value, Value> {
+    let list = api.get("/rooms").await.map_err(|e| failed(&e))?;
+    at(&list, "rooms")
+        .as_array()
+        .and_then(|rooms| rooms.iter().find(|item| at(item, "id") == room))
+        .cloned()
+        .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))
+}
+
+/// A player that a stop or a pause reaches, and its state.
+struct Reached {
+    key: &'static str,
+    value: Option<String>,
+    state: Value,
+}
+
+impl Reached {
+    fn path(&self, path: &str) -> String {
+        of_player(path, self.key, self.value.as_deref())
+    }
+}
+
+/// The player of `room`, whose state is `player`, or every player.
+async fn reach(api: &Api, room: Option<&str>, player: &Value) -> Result<Vec<Reached>, Value> {
+    if let Some(room) = room {
+        return Ok(vec![Reached {
+            key: "room",
+            value: Some(room.to_owned()),
+            state: player.clone(),
+        }]);
+    }
+    let list = api.get("/players").await.map_err(|e| failed(&e))?;
+    let players = at(&list, "players").as_array().map(Vec::as_slice);
+    Ok(players
+        .unwrap_or_default()
+        .iter()
+        .map(|state| Reached {
+            key: "device",
+            value: at(state, "device").as_str().map(str::to_owned),
+            state: state.clone(),
+        })
+        .collect())
 }
 
 fn ids_of(list: &Value, key: &str) -> Vec<String> {

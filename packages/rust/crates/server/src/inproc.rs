@@ -91,10 +91,15 @@ pub(crate) fn running(player: &Value) -> bool {
 
 /// `path` on the player of `room`. `None`: the player of the default output.
 pub(crate) fn of_room(path: &str, room: Option<&str>) -> String {
-    match room {
-        Some(room) => {
-            let mut text = format!("{path}?room=");
-            for byte in room.bytes() {
+    of_player(path, "room", room)
+}
+
+/// `path` with the query `key=value`, or `path` alone for `None`.
+pub(crate) fn of_player(path: &str, key: &str, value: Option<&str>) -> String {
+    match value {
+        Some(value) => {
+            let mut text = format!("{path}?{key}=");
+            for byte in value.bytes() {
                 if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
                     text.push(char::from(byte));
                 } else {

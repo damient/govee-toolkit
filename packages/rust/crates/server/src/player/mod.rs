@@ -43,7 +43,7 @@ mod stage;
 mod start;
 mod state;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 #[cfg(test)]
 mod timed_tests;
 mod timeline;

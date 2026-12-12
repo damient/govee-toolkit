@@ -19,6 +19,8 @@ mod guard;
 #[cfg(test)]
 mod guard_tests;
 mod link;
+#[cfg(test)]
+mod players_tests;
 mod routes;
 mod run;
 #[cfg(test)]

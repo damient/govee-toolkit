@@ -141,7 +141,7 @@ impl Session for FakeSession {
     }
 }
 
-pub(super) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
+pub(crate) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, Log) {
     let dir = std::env::temp_dir().join(format!("govee-player-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let track = dir.join("Govee Studio/tracks/song");
@@ -189,7 +189,7 @@ pub(super) fn setup(name: &str, duration: f64) -> (std::path::PathBuf, Router, L
     (dir, app, log)
 }
 
-pub(super) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
+pub(crate) async fn call(app: &Router, method: &str, uri: &str, body: &str) -> (StatusCode, Value) {
     let request = Request::builder()
         .method(method)
         .uri(uri)

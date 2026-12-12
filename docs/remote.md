@@ -62,15 +62,16 @@ run the action. Delete the action to cut off a page that holds its ID.
 | ---------- | ------ | ------------ |
 | `basic_scene` | `scene` | Plays the basic scene, as a click on its card does. |
 | `stage_scene` | `scene`, optional `track` | Loads and plays the Stage scene. |
-| `track` | `track`, `repeat` | Plays the track alone. |
-| `stop` | none | Stops the player of the default audio output. |
-| `pause` | none | Pauses the show of the player of the default audio output. When no show plays or pauses there, the run fails with `idle`. |
+| `track` | `track`, `repeat`, optional `room` | Plays the track alone on the player of `room`, or of the default audio output. |
+| `stop` | optional `room` | Stops each player, or the player of `room`. |
+| `pause` | optional `room` | Pauses each show that plays, or the show of the player of `room`. When no show plays or pauses there, the run fails with `idle`. |
 | `power` | `on`, optional `room` | Turns on or off each light that answers, or each light of `room`. |
 | `brightness` | `level`, 1 to 100, optional `room` | Sets the brightness of each light that answers, or of each light of `room`. |
 
 A light that does not answer gets nothing. The firmware value range of a
 light applies: a level out of its range is a failure of that light. A
-`room` that is gone fails the run with `missing`.
+`room` that is gone fails the run with `missing`. The player of a room is
+the player of its audio output: the rooms on one output share it.
 
 While an Autopilot program runs, an action takes what it changes, as a
 change from Studio does: see

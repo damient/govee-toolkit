@@ -24,6 +24,7 @@ fn one_timed_action_at_a_time_across_all_the_actions() {
             Kind::Track {
                 track: track.to_owned(),
                 repeat: false,
+                room: None,
             },
             0,
         )
@@ -79,7 +80,7 @@ fn one_timed_action_at_a_time_across_all_the_actions() {
 #[test]
 fn the_pause_of_all_the_actions_counts_from_any_start() {
     let guard = Guard::default();
-    let one = action(Kind::Stop, 0);
+    let one = action(Kind::Stop { room: None }, 0);
     let two = Action {
         id: "2f3a0b3f-0000-4000-8000-000000000002".to_owned(),
         ..action(
@@ -122,14 +123,14 @@ fn the_limits_of_an_action_win_over_the_limits_of_all() {
         },
         ..Load::default()
     };
-    let held = action(Kind::Pause, 0);
+    let held = action(Kind::Pause { room: None }, 0);
     assert_eq!(
         guard.admit(&held, all, Instant::now()).unwrap_err(),
         Refusal::Busy
     );
     let free = Action {
         single: false,
-        ..action(Kind::Pause, 2)
+        ..action(Kind::Pause { room: None }, 2)
     };
     let now = Instant::now();
     drop(guard.admit(&free, all, now).unwrap());
@@ -138,7 +139,7 @@ fn the_limits_of_an_action_win_over_the_limits_of_all() {
     let other = Action {
         id: "2f3a0b3f-0000-4000-8000-000000000005".to_owned(),
         single: false,
-        ..action(Kind::Stop, 0)
+        ..action(Kind::Stop { room: None }, 0)
     };
     let pause = later + Duration::from_secs(60);
     assert_eq!(
@@ -151,7 +152,7 @@ fn the_limits_of_an_action_win_over_the_limits_of_all() {
 #[test]
 fn a_pause_counts_from_the_start_of_the_last_run() {
     let guard = Guard::default();
-    let paused = action(Kind::Stop, 2);
+    let paused = action(Kind::Stop { room: None }, 2);
     let now = Instant::now();
     drop(guard.admit(&paused, load(false, false), now).unwrap());
     let later = now + Duration::from_secs(30);
@@ -173,6 +174,7 @@ fn one_run_at_a_time_holds_a_timed_action_only() {
         Kind::Track {
             track: "rain".to_owned(),
             repeat: false,
+            room: None,
         },
         0,
     );

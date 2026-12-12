@@ -128,15 +128,25 @@ pub(crate) enum Kind {
         track: Option<String>,
         scene: String,
     },
+    /// On the player of `room`, or of the default output.
     Track {
         track: String,
         #[serde(default)]
         repeat: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        room: Option<String>,
     },
-    /// Stops the player.
-    Stop,
-    /// Pauses the show of the player. Fails with `idle` when no show plays.
-    Pause,
+    /// Stops every player, or the player of `room`.
+    Stop {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        room: Option<String>,
+    },
+    /// Pauses every show that plays, or the show of the player of `room`.
+    /// Fails with `idle` when no show plays there.
+    Pause {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        room: Option<String>,
+    },
     /// Every light that answers, or the lights of `room`.
     Power {
         on: bool,
@@ -149,6 +159,20 @@ pub(crate) enum Kind {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         room: Option<String>,
     },
+}
+
+impl Kind {
+    /// The room that the action names. `None` for every room.
+    pub(crate) fn room(&self) -> Option<&str> {
+        match self {
+            Self::Track { room, .. }
+            | Self::Stop { room }
+            | Self::Pause { room }
+            | Self::Power { room, .. }
+            | Self::Brightness { room, .. } => room.as_deref(),
+            Self::BasicScene { .. } | Self::StageScene { .. } => None,
+        }
+    }
 }
 
 impl Action {
@@ -172,13 +196,10 @@ impl Action {
             Kind::Brightness { level, .. } if !(1..=100).contains(level) => {
                 Err("`level` takes 1 to 100".to_owned())
             }
-            Kind::Power {
-                room: Some(room), ..
-            }
-            | Kind::Brightness {
-                room: Some(room), ..
-            } if !is_id(room) => Err(format!("`{room}` is not a room id")),
-            _ => Ok(()),
+            kind => match kind.room() {
+                Some(room) if !is_id(room) => Err(format!("`{room}` is not a room id")),
+                _ => Ok(()),
+            },
         }
     }
 }

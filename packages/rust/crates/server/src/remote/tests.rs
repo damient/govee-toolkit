@@ -51,9 +51,22 @@ fn an_action_has_a_kind_and_its_limits() {
     .unwrap();
     assert!(read.single, "one run at a time is the default");
     assert_eq!(read.pause, 0);
-    let written = serde_json::to_value(action(Kind::Stop, 5)).unwrap();
+    let written = serde_json::to_value(action(Kind::Stop { room: None }, 5)).unwrap();
     assert_eq!(written["run"], json!({ "kind": "stop" }));
+    let room = |run: Kind| serde_json::to_value(action(run, 0)).unwrap()["run"].clone();
+    assert_eq!(
+        room(Kind::Pause {
+            room: Some("hall".to_owned())
+        }),
+        json!({ "kind": "pause", "room": "hall" })
+    );
     let bad = |run: Kind, pause: u32| action(run, pause).check().is_err();
+    assert!(bad(
+        Kind::Stop {
+            room: Some("../x".to_owned())
+        },
+        0
+    ));
     assert!(bad(
         Kind::Brightness {
             level: 0,
@@ -85,11 +98,12 @@ fn an_action_has_a_kind_and_its_limits() {
     assert!(bad(
         Kind::Track {
             track: "../x".to_owned(),
-            repeat: false
+            repeat: false,
+            room: None
         },
         0
     ));
-    assert!(bad(Kind::Stop, 1441));
+    assert!(bad(Kind::Stop { room: None }, 1441));
     assert!(!bad(
         Kind::Power {
             on: true,
@@ -99,10 +113,16 @@ fn an_action_has_a_kind_and_its_limits() {
     ));
     let wrong = Action {
         id: "42".to_owned(),
-        ..action(Kind::Stop, 0)
+        ..action(Kind::Stop { room: None }, 0)
     };
     assert!(action::check_list(&[wrong]).is_err());
-    assert!(action::check_list(&[action(Kind::Stop, 0), action(Kind::Stop, 0)]).is_err());
+    assert!(
+        action::check_list(&[
+            action(Kind::Stop { room: None }, 0),
+            action(Kind::Stop { room: None }, 0)
+        ])
+        .is_err()
+    );
 }
 
 #[test]
@@ -153,7 +173,7 @@ async fn a_run_answers_a_reason_and_no_detail() {
     let (api, guard) = (api(), Guard::default());
     let (_, end) = ran(&api, &guard, None).await;
     assert_eq!(end, json!({ "state": "refused", "reason": "unknown" }));
-    let stop = action(Kind::Stop, 1);
+    let stop = action(Kind::Stop { room: None }, 1);
     let (events, end) = ran(&api, &guard, Some(stop.clone())).await;
     assert_eq!(events, vec![json!({ "state": "started" })]);
     assert_eq!(end, json!({ "state": "done", "ok": true }));
@@ -168,9 +188,14 @@ async fn a_run_answers_a_reason_and_no_detail() {
     );
     let (_, end) = ran(&api, &guard, Some(gone)).await;
     assert_eq!(end, json!({ "state": "failed", "reason": "missing" }));
-    let (events, end) = ran(&api, &guard, Some(action(Kind::Pause, 1))).await;
+    let (events, end) = ran(&api, &guard, Some(action(Kind::Pause { room: None }, 1))).await;
     assert_eq!(events, Vec::<Value>::new());
     assert_eq!(end, json!({ "state": "failed", "reason": "idle" }));
+    let gone = Kind::Stop {
+        room: Some("room-9".to_owned()),
+    };
+    let (_, end) = ran(&api, &guard, Some(action(gone, 0))).await;
+    assert_eq!(end, json!({ "state": "failed", "reason": "missing" }));
 }
 
 /// A relay of one connection: it closes with `close`, or runs `ID` once and
@@ -220,7 +245,7 @@ fn linked(url: String) -> Arc<Remote> {
                 studio_id: Some("st_abcdefghijklmnop2345".to_owned()),
                 key: Some(format!("sk_{}", "a1".repeat(32))),
                 relay: Some(url),
-                actions: vec![action(Kind::Stop, 0)],
+                actions: vec![action(Kind::Stop { room: None }, 0)],
                 ..Settings::default()
             };
         })

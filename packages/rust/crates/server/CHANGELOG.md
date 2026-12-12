@@ -65,8 +65,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   `POST /api/apply` takes a light of the show out of it before it sends.
 - `X-Studio-Origin` on `POST /api/apply` names what a change comes from,
   and the `applied` event carries it as `origin`.
-- Remote access: `power` and `brightness` take an optional `room`. A basic
-  scene leaves the Stage scene of an Autopilot program on its other
+- Remote access: `power`, `brightness`, `track`, `stop` and `pause` take
+  an optional `room`. With no room, `stop` and `pause` reach every player,
+  and `track` plays on the default output. A basic scene leaves the Stage
+  scene of an Autopilot program on its other
   lights.
 - A backup carries the programs, and `POST /api/reset` takes `autopilot`.
 - `transition` of `POST /api/apply` takes a number of milliseconds, 0 to
