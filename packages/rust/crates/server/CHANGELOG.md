@@ -21,7 +21,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   the segment channel in the device file sets the gradient of the stream.
   The status of a light carries the error of a failed start. A `room`
   in the settings keeps the lights of one room in both modes, and is the
-  room of the room mapping. `docs/dreamview.md` gives the contract.
+  room of the room mapping. The bands of the preview take the gain of
+  `music.sensitivity`, as the effects do. `docs/dreamview.md` gives the
+  contract.
 - An object of a stage layout takes `"kind": "screen"` and a `facing`:
   the screen that DreamView maps. A stage holds one screen at most.
 - `/api/dreamview`: the status, the settings in `dreamview.json`, start and

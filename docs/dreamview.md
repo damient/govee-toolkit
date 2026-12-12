@@ -293,4 +293,6 @@ same mode, the preview shows what the engine reads. Else the server starts a
 capture of its own for the connection, and stops it when the client leaves.
 A capture that fails gives `null` until the next `watch`. `lights` gives the
 last colors of each light while DreamView is on, and is empty while it is
-off. The screen is at most 160 pixels wide.
+off. The screen is at most 160 pixels wide. `bands` are the bands times
+the gain of `music.sensitivity`, at most 1: the input that the effects
+take.

@@ -4,12 +4,17 @@ use super::color::{BLACK, Rgb, from_bytes, mix, scale};
 use super::settings::{Effect, Music};
 use super::source::{Analysis, BANDS};
 
+/// The factor on the input: 0.25 at sensitivity 0, 1 at 50, 4 at 100.
+pub(crate) fn gain(sensitivity: u8) -> f32 {
+    2f32.powf((f32::from(sensitivity) - 50.0) / 25.0)
+}
+
 /// What every light of an effect shares.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Look {
     pub(crate) effect: Effect,
     pub(crate) palette: Vec<Rgb>,
-    /// The factor on the input: 0.25 at sensitivity 0, 1 at 50, 4 at 100.
+    /// [`gain`] of the sensitivity.
     pub(crate) gain: f32,
     /// 0.1 at speed 0, 1 at 50, 1.9 at 100.
     pub(crate) speed: f32,
@@ -25,7 +30,7 @@ impl Look {
             } else {
                 palette
             },
-            gain: 2f32.powf((f32::from(music.sensitivity) - 50.0) / 25.0),
+            gain: gain(music.sensitivity),
             speed: 0.1 + f32::from(music.speed) * 0.018,
         }
     }

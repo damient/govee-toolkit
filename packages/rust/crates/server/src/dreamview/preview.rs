@@ -126,6 +126,7 @@ async fn frame(dreamview: &DreamView, watch: &[Watched], own: &mut Own) -> Value
             analysis = Some(feed.latest());
         }
     }
+    let gain = super::effects::gain(dreamview.settings.get().music.sensitivity);
     let lights: serde_json::Map<String, Value> = if on {
         view.lights
             .iter()
@@ -141,11 +142,21 @@ async fn frame(dreamview: &DreamView, watch: &[Watched], own: &mut Own) -> Value
     };
     json!({
         "screen": screen.map(|image| picture(&image)),
-        "bands": analysis.as_ref().map(|a: &Analysis| a.bands.to_vec()),
+        "bands": analysis.as_ref().map(|a: &Analysis| heard(a, gain)),
         "level": analysis.as_ref().map(|a| a.level),
         "beats": analysis.as_ref().map(|a| a.beats),
         "lights": lights,
     })
+}
+
+/// The bands as the effects take them: times the gain of the sensitivity,
+/// at most 1.
+fn heard(analysis: &Analysis, gain: f32) -> Vec<f32> {
+    analysis
+        .bands
+        .iter()
+        .map(|band| (band * gain).clamp(0.0, 1.0))
+        .collect()
 }
 
 /// At most [`WIDTH`] pixels wide, nearest pixel.
@@ -187,4 +198,23 @@ pub(crate) fn base64(bytes: &[u8]) -> String {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Analysis, heard};
+    use crate::dreamview::effects::gain;
+
+    #[test]
+    fn the_bands_follow_the_sensitivity() {
+        let mut analysis = Analysis::default();
+        if let Some(band) = analysis.bands.first_mut() {
+            *band = 0.4;
+        }
+        let first = |sensitivity| heard(&analysis, gain(sensitivity)).first().copied();
+        for (sensitivity, expected) in [(0, 0.1), (50, 0.4), (100, 1.0)] {
+            let got = first(sensitivity).unwrap_or(f32::NAN);
+            assert!((got - expected).abs() < 1e-6, "{sensitivity}: {got}");
+        }
+    }
 }
