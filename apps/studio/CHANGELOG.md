@@ -36,8 +36,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   the display sit on the line of their block title. Edit opens the room
   in Stage, and the back arrow there returns to DreamView. Saturation, smoothing and black
   borders tune the colors. Each light shows its state, and a light that
-  takes power and brightness alone over the network shows No color. While
-  DreamView
+  takes power and brightness alone over the network shows No color. Before
+  the start, a box beside each light adds it to the run or takes it out,
+  and the grid shows the lights picked. A change of room picks every light
+  of the room. While DreamView
   runs, a card for each light shows its live colors and its SKU under
   the view on the left. While DreamView is on, the pages
   that send to the lights show a cover with Stop, and a refused change

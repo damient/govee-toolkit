@@ -76,6 +76,9 @@
 
 .dreamview-sku { color: var(--muted); font: 500 12px/1 var(--mono); }
 .dreamview-light .dreamview-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dreamview-pick { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.dreamview-pick input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--control-fill); }
+.dreamview-pick span { overflow: hidden; text-overflow: ellipsis; }
 .dreamview-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); cursor: help; }
 .dreamview-dot.checking { opacity: .4; }
 .dreamview-dot:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }

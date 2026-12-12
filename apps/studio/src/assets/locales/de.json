@@ -723,7 +723,7 @@
   "dreamview.busy.body": "DreamView hält die Lichter. Stoppe es, um sie von hier zu steuern.",
   "dreamview.lights": "Lichter",
   "dreamview.lights.empty": "Deine Lichter erscheinen hier, wenn DreamView startet",
-  "dreamview.lights.help": "DreamView nutzt jedes Licht, das seine Zonen über das lokale Netzwerk malt.",
+  "dreamview.lights.help": "DreamView nutzt jedes Licht, das Farben über das lokale Netzwerk annimmt.",
   "dreamview.light.ok": "Live",
   "dreamview.light.ready": "Bereit",
   "dreamview.light.checking": "Prüfung",

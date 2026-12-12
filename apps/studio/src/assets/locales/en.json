@@ -723,7 +723,7 @@
   "dreamview.busy.body": "DreamView holds the lights. Stop it to control them from here.",
   "dreamview.lights": "Lights",
   "dreamview.lights.empty": "Your lights show here when DreamView starts",
-  "dreamview.lights.help": "DreamView uses every light that paints its zones over the local network.",
+  "dreamview.lights.help": "DreamView uses every light that takes colors over the local network.",
   "dreamview.light.ok": "Live",
   "dreamview.light.ready": "Ready",
   "dreamview.light.checking": "Checking",

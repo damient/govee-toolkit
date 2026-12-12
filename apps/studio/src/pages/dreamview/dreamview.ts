@@ -10,6 +10,7 @@ import { type Lamp, screenPanel } from "./screen.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { type Reach, lightsSection, liveView, probe, showColors } from "./lights.ts";
 import { model, setModel } from "./model.ts";
+import { chosen as isChosen, pickable } from "./pick.ts";
 import { bandsView, musicSection, showBands } from "./music.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { notice } from "../../components/notice/notice.ts";
@@ -36,15 +37,13 @@ interface Found {
 const NO_SOURCES: Sources = { displays: [], outputs: [], inputs: [], faults: {} };
 
 /**
- * The lights that the grid can name: the lights of DreamView that have zones over `lan`. Without a status, every
- * light of the configuration.
+ * The lights that the grid can name: the lights that DreamView can send colors to. Without a status, every light of
+ * the configuration. The grid shows the chosen ones.
  */
 function lampsOf(status: Status | null, known: { id: string; name: string }[]): Lamp[] {
   const lights = status?.lights ?? [];
   if (lights.length === 0) return known;
-  return lights
-    .filter((light) => light.state !== "no_lan" && light.state !== "no_color")
-    .map((light) => ({ id: light.device, name: light.name }));
+  return lights.filter((light) => pickable(light)).map((light) => ({ id: light.device, name: light.name }));
 }
 
 async function read(): Promise<Found> {
@@ -90,7 +89,7 @@ function visualOf(found: Found, on: boolean, signal: AbortSignal): HTMLElement[]
   const chosen = model();
   if (chosen.mode === "music")
     return [on ? bandsView() : notice({ icon: MUSIC, title: t("dreamview.bands.idle"), tone: "dashed" })];
-  if (chosen.screen.mapping === "grid") return [gridEditor(found.lamps, signal)];
+  if (chosen.screen.mapping === "grid") return [gridEditor(found.lamps.filter((lamp) => isChosen(lamp.id)), signal)];
   const room = found.rooms.find((item) => item.id === chosen.room);
   return room === undefined ? [] : [roomView(room, found.layouts, signal)];
 }
@@ -132,7 +131,7 @@ function paintFrame(frame: Frame): void {
 }
 
 /** The Lights block of the panel and the live colors of the lights. */
-function lightsView(panel: HTMLElement, colors: HTMLElement, found: Found, signal: AbortSignal) {
+function lightsView(panel: HTMLElement, colors: HTMLElement, found: Found, signal: AbortSignal, picked: () => void) {
   let node: HTMLElement = element("div", "");
   panel.append(node);
   const reach: Reach = new Map();
@@ -140,7 +139,10 @@ function lightsView(panel: HTMLElement, colors: HTMLElement, found: Found, signa
   const show = (): void => {
     const lights = shown?.lights ?? [];
     const live = shown?.state === "on";
-    const next = lightsSection(lights, live, found.skus, reach);
+    const next = lightsSection(lights, live, found.skus, reach, () => {
+      show();
+      picked();
+    });
     node.replaceWith(next);
     node = next;
     colors.replaceChildren(...(live ? [liveView(lights, found.skus)] : []));
@@ -192,7 +194,7 @@ function nameMode(heading: HTMLElement, mode: Mode): void {
 
 function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const { layout, bar, notes, visual, live: colors, panel } = parts();
-  const lights = lightsView(panel, colors, found, signal);
+  const lights = lightsView(panel, colors, found, signal, () => { showVisual(); });
   let on = running(current());
   let lastState: Status["state"] | null = current()?.state ?? null;
   const renewVisual = scoped(signal);

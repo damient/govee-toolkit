@@ -146,7 +146,11 @@ The status:
 | `lights[].zones` | The zone count of the stream, from the device file as [Streams](#streams) gives it, before and during a run. 1 for a light that takes `color` commands. `null` with `no_color` |
 | `fault` | `{ "code", "message" }` while `failed`, else `null` |
 
-While `off`, `lights` gives the lights that a start would take. The codes of
+While `off`, `lights` gives the lights that the `lights` setting can pick:
+every light that takes colors over `lan`, and each light that the setting
+names, in the room of `room` where it gives one. A start takes the lights
+that the setting names, or all of them when it is empty. Studio saves an
+empty list when every light is picked, and when the room changes. The codes of
 `fault`:
 
 | `code` | When |

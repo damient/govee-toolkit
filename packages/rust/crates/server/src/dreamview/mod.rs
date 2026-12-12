@@ -260,13 +260,20 @@ impl DreamView {
         }
     }
 
-    /// While off, the lights are the ones that a start would take.
+    /// While off, the lights are the ones that `settings.lights` can pick:
+    /// every light that takes colors over `lan`, and each light that
+    /// `settings.lights` names.
     pub(crate) async fn status(&self) -> Status {
         let mut status = self.shared.status();
         if status.state == State::Off {
             let settings = self.settings.get();
             status.mode = settings.mode;
-            let mut lights = self.rig.lights(&settings.lights).await.unwrap_or_default();
+            let mut lights = self.rig.lights(&[]).await.unwrap_or_default();
+            for light in self.rig.lights(&settings.lights).await.unwrap_or_default() {
+                if !lights.iter().any(|known| known.device == light.device) {
+                    lights.push(light);
+                }
+            }
             if self.context.keep_room(&settings, &mut lights).is_err() {
                 lights.clear();
             }

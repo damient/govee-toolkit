@@ -723,7 +723,7 @@
   "dreamview.busy.body": "DreamView controla las luces. Detenlo para controlarlas desde aquí.",
   "dreamview.lights": "Luces",
   "dreamview.lights.empty": "Tus luces aparecen aquí cuando DreamView se inicia",
-  "dreamview.lights.help": "DreamView usa cada luz que pinta sus zonas por la red local.",
+  "dreamview.lights.help": "DreamView usa cada luz que acepta colores por la red local.",
   "dreamview.light.ok": "En vivo",
   "dreamview.light.ready": "Lista",
   "dreamview.light.checking": "Comprobando",

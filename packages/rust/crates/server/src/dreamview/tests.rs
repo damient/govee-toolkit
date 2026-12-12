@@ -361,3 +361,32 @@ async fn a_room_keeps_its_lights_and_its_mapping_needs_a_layout() {
     assert_eq!(count(&log, "close AA"), 1);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[tokio::test]
+async fn the_status_lists_every_light_and_a_start_takes_the_chosen_ones() {
+    let (dir, app, log) = setup("chosen", Stub::default());
+    let (_, mut settings) = call(&app, "GET", "/api/dreamview/settings", "").await;
+    settings["lights"] = json!(["AA", "BB"]);
+    let (status, _) = call(
+        &app,
+        "PUT",
+        "/api/dreamview/settings",
+        &settings.to_string(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, off) = call(&app, "GET", "/api/dreamview", "").await;
+    let listed: Vec<&str> = off["lights"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|light| light["device"].as_str())
+        .collect();
+    assert_eq!(listed, ["AA", "CC", "BB"], "{off}");
+    let on = start(&app, "screen").await;
+    assert_eq!(on["lights"].as_array().unwrap().len(), 2, "{on}");
+    assert_eq!(count(&log, "open AA"), 1);
+    assert_eq!(count(&log, "open CC"), 0);
+    let _ = call(&app, "POST", "/api/dreamview/stop", "").await;
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -32,6 +32,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   one zone, sent as a `color` command at 2 Hz at most, and gets its color
   back at the stop. A light that takes no color over `lan` shows
   `no_color` in the status.
+  While DreamView is off, the status lists every light that takes colors
+  over `lan` in the room, so a client can pick among them with `lights`.
   The status of a light carries the error of a failed start. A `room`
   in the settings keeps the lights of one room in both modes, and is the
   room of the room mapping. The bands of the preview take a gain of

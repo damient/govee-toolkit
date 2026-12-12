@@ -7,6 +7,7 @@ import { element } from "../../core/dom.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { more } from "../../components/fault/fault.ts";
 import { status } from "../../core/control.ts";
+import { choose, chosen, pickable } from "./pick.ts";
 
 const STATES: Record<LightState, { label: Key; hint: Key | null }> = {
   ok: { label: "dreamview.light.ok", hint: null },
@@ -55,27 +56,56 @@ function state(light: Light, on: boolean, shown: LightState | "checking"): HTMLE
   return box;
 }
 
-function line(light: Light, on: boolean, sku: string, shown: LightState | "checking"): HTMLLIElement {
+/** The name of the light. Before a start, a pickable light gets a box that adds it to the start or takes it out. */
+function nameOf(light: Light, on: boolean, all: string[], picked: () => void): HTMLElement {
+  if (on || !pickable(light)) return element("span", "grow dreamview-name", light.name);
+  const label = element("label", "grow dreamview-name dreamview-pick");
+  const box = element("input", "");
+  Object.assign(box, { type: "checkbox", checked: chosen(light.device) });
+  box.addEventListener("change", () => {
+    if (choose(light.device, box.checked, all)) picked();
+    else box.checked = true;
+  });
+  label.append(box, element("span", "", light.name));
+  return label;
+}
+
+function line(light: Light, on: boolean, sku: string, shown: LightState | "checking", pick: Pick): HTMLLIElement {
   const li = element("li", "dreamview-light");
-  li.append(element("span", "grow dreamview-name", light.name), element("span", "dreamview-sku", sku));
+  li.append(nameOf(light, on, pick.all, pick.picked), element("span", "dreamview-sku", sku));
   li.append(state(light, on, shown));
   return li;
 }
 
+interface Pick {
+  /** The device IDs of the lights that show a box. */
+  all: string[];
+  /** Runs after a change of the lights of a start. */
+  picked: () => void;
+}
+
 /**
- * The section of the lights, closed at the first draw. Its title gives the lights that answer over the lights that
- * DreamView can take. `on` is a running DreamView. Empty `lights` gives the text of a DreamView that has not started.
- * `skus` gives the SKU of each light by device ID.
+ * The section of the lights, closed at the first draw. Its title gives the chosen lights that answer over the chosen
+ * lights that DreamView can take. `on` is a running DreamView. Empty `lights` gives the text of a DreamView that has not started.
+ * `skus` gives the SKU of each light by device ID. `picked` runs after a change of the lights of a start.
  */
-export function lightsSection(lights: Light[], on: boolean, skus: Map<string, string>, reach: Reach): HTMLElement {
+export function lightsSection(
+  lights: Light[],
+  on: boolean,
+  skus: Map<string, string>,
+  reach: Reach,
+  picked: () => void,
+): HTMLElement {
   for (const light of lights) countZones(light.device, light.zones);
+  const pick: Pick = { all: lights.filter((light) => pickable(light)).map((light) => light.device), picked };
   const shown = lights.map((light) => shownState(light, on, reach.get(light.device)));
   const rows =
     lights.length > 0
-      ? lights.map((light, index) => line(light, on, skus.get(light.device) ?? "", shown[index] ?? "checking"))
+      ? lights.map((light, index) => line(light, on, skus.get(light.device) ?? "", shown[index] ?? "checking", pick))
       : [row({ label: t("dreamview.lights.empty"), control: element("span", ""), hint: t("dreamview.lights.help") })];
-  const live = shown.filter((value) => value === "ok").length;
-  const usable = lights.filter((light) => light.state === "ok").length;
+  const taken = (light: Light): boolean => on || chosen(light.device);
+  const live = lights.filter((light, index) => shown[index] === "ok" && taken(light)).length;
+  const usable = lights.filter((light) => light.state === "ok" && taken(light)).length;
   return section("lights", `${t("dreamview.lights")} (${String(live)}/${String(usable)})`, false, list(...rows));
 }
 

@@ -37,6 +37,8 @@ export function roomSection(rooms: Room[], moved: () => void): HTMLElement {
   const picker = select(t("dreamview.room"), [all, ...rooms.map((room) => option(room.id, room.name))], model().room ?? "", (next) => {
     const settings = model();
     settings.room = next === "" ? null : next;
+    // The chosen lights belong to the room before.
+    settings.lights = [];
     if (settings.room === null) settings.screen.mapping = "grid";
     changed();
     moved();
