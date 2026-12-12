@@ -2,7 +2,7 @@
 
 import { type Key, t } from "../../core/i18n.ts";
 import { PAUSE_MAX, type Remote, type RemoteAction, deleteAction, updateAction } from "../../core/remote.ts";
-import { type Targets, isTimed, labelOf } from "./targets.ts";
+import { type Target, type Targets, isTimed, labelOf } from "./targets.ts";
 import {
   BULB,
   BULB_OFF,
@@ -73,6 +73,45 @@ export function pauseLimit(minutes: number, hint: Key, set: (minutes: number) =>
   return box;
 }
 
+/** The room of an action. A track with no room plays on the default output, the other kinds reach every room. */
+function roomLimit(target: Run, rooms: Target[], set: (room: string | undefined) => void): HTMLElement | null {
+  if (target.kind === "basic_scene" || target.kind === "stage_scene") return null;
+  if (rooms.length === 0 && target.room === undefined) return null;
+  const box = element("label", "remote-limit");
+  const select = element("select", "remote-input");
+  select.add(new Option(t(target.kind === "track" ? "stage.room.audio.default" : "remote.room.all"), ""));
+  for (const item of rooms) select.add(new Option(item.name, item.id));
+  // A room that is gone keeps its line: the run fails with `missing` until a change.
+  if (target.room !== undefined && !rooms.some((item) => item.id === target.room)) select.add(new Option(t("remote.missing"), target.room));
+  select.value = target.room ?? "";
+  select.addEventListener("change", () => {
+    set(select.value === "" ? undefined : select.value);
+  });
+  box.append(t("remote.room"), select);
+  return box;
+}
+
+/** `target` on `room`, or on every room for `undefined`. */
+function placed(target: Run, room: string | undefined): Run {
+  const where = room === undefined ? {} : { room };
+  switch (target.kind) {
+    case "basic_scene":
+    case "stage_scene":
+      return target;
+    case "track":
+      return { kind: "track", track: target.track, repeat: target.repeat, ...where };
+    case "power":
+      return { kind: "power", on: target.on, ...where };
+    case "brightness":
+      return { kind: "brightness", level: target.level, ...where };
+    case "stop":
+    case "pause":
+      return { kind: target.kind, ...where };
+    default:
+      return target;
+  }
+}
+
 const ICONS: Record<Run["kind"], string> = {
   basic_scene: SPARKLES,
   stage_scene: STAGE,
@@ -92,7 +131,7 @@ function copyButton(id: string): HTMLButtonElement {
   const node = element("button", "remote-badge");
   node.type = "button";
   node.title = t("remote.copy");
-  node.setAttribute("aria-label", `${t("remote.copy")}: ${id}`);
+  node.setAttribute("aria-label", t("remote.named", { kind: t("remote.copy"), name: id }));
   node.append(element("code", "", id.split("-").at(-1) ?? id), icon(COPY));
   node.addEventListener("click", () => {
     navigator.clipboard.writeText(id).then(
@@ -124,7 +163,9 @@ function actionRow(action: RemoteAction, known: Targets, shown: Shown): HTMLLIEl
   const head = element("div", "remote-head");
   const mark = element("span", "remote-icon");
   mark.append(icon(iconOf(action.run)));
-  head.append(mark, element("span", "remote-name", labelOf(action.run, known)), copyButton(action.id));
+  const tools = element("span", "remote-tools");
+  tools.append(copyButton(action.id));
+  head.append(mark, element("span", "remote-name", labelOf(action.run, known)), tools);
   const remove = iconButton(TRASH, t("remote.delete"));
   remove.addEventListener("click", () => {
     confirmDelete().then(
@@ -136,7 +177,7 @@ function actionRow(action: RemoteAction, known: Targets, shown: Shown): HTMLLIEl
       },
     );
   });
-  head.append(remove);
+  tools.append(remove);
   const limits = element("div", "remote-limits");
   const player = action.run.kind === "stop" || action.run.kind === "pause";
   if (player || isTimed(action.run, known)) {
@@ -151,6 +192,10 @@ function actionRow(action: RemoteAction, known: Targets, shown: Shown): HTMLLIEl
       change({ pause });
     }),
   );
+  const room = roomLimit(action.run, known.rooms, (next) => {
+    change({ run: placed(action.run, next) });
+  });
+  if (room !== null) limits.append(room);
   li.append(head, limits);
   return li;
 }

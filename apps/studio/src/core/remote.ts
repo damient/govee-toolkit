@@ -5,9 +5,9 @@ import { Failure, request, send } from "./http.ts";
 export type Run =
   | { kind: "basic_scene"; scene: string }
   | { kind: "stage_scene"; track?: string; scene: string }
-  | { kind: "track"; track: string; repeat: boolean }
-  | { kind: "stop" }
-  | { kind: "pause" }
+  | { kind: "track"; track: string; repeat: boolean; room?: string }
+  | { kind: "stop"; room?: string }
+  | { kind: "pause"; room?: string }
   | { kind: "power"; on: boolean; room?: string }
   | { kind: "brightness"; level: number; room?: string };
 
@@ -60,6 +60,8 @@ export function readStatus(value: unknown): LinkStatus | null {
   return isState(state) ? { state, error: text(value, "error") } : null;
 }
 
+const hasRoom = (value: Record<string, unknown>): boolean => value["room"] === undefined || typeof value["room"] === "string";
+
 function isRun(value: unknown): value is Run {
   if (!isObject(value)) return false;
   switch (value["kind"]) {
@@ -68,14 +70,14 @@ function isRun(value: unknown): value is Run {
     case "stage_scene":
       return typeof value["scene"] === "string" && (value["track"] === undefined || typeof value["track"] === "string");
     case "track":
-      return typeof value["track"] === "string";
+      return typeof value["track"] === "string" && hasRoom(value);
     case "stop":
     case "pause":
-      return true;
+      return hasRoom(value);
     case "power":
-      return typeof value["on"] === "boolean" && (value["room"] === undefined || typeof value["room"] === "string");
+      return typeof value["on"] === "boolean" && hasRoom(value);
     case "brightness":
-      return typeof value["level"] === "number" && (value["room"] === undefined || typeof value["room"] === "string");
+      return typeof value["level"] === "number" && hasRoom(value);
     default:
       return false;
   }

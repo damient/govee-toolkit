@@ -52,7 +52,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   program that runs shows how many changes hold lights.
 - A basic scene from Home, Pads or remote access leaves the Stage scene of
   an Autopilot program on the other lights.
-- Remote: On, Off and Brightness can name a room.
+- Remote: the card of an On, Off, Brightness, Track, Stop or Pause action
+  has a Room select, beside Pause. All rooms is the default. A track with
+  no room plays on the default output.
+- Remote: on a narrow card, the ID and the trash go to a line under the
+  name of the action.
 - Home: the form of a new scene lists the lights shown that answer, with
   their SKU, each checked, so a scene can hold some of the lights only.
   Update opens the same form, with the lights of the scene checked. A light of the scene
@@ -158,6 +162,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- Remote: in French, the name of an action puts a space before the colon.
 - A tooltip near the right edge of the window no longer shows as a
   narrow column: it takes its full width and moves left.
 - A page that opens after Pads shows at once. Pads reads no state of

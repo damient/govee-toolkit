@@ -18,7 +18,7 @@ export interface Targets {
   basic: (Target & { timed: boolean })[];
   stage: Target[];
   tracks: Target[];
-  /** The rooms that a power or a brightness can name. */
+  /** The rooms that an action can name. */
   rooms: Target[];
 }
 
@@ -34,7 +34,7 @@ export async function targets(): Promise<Targets> {
     basic,
     rooms: roomList,
     stage: [
-      ...names.tracks.flatMap((track) => track.scenes.map((scene) => ({ track: track.id, id: scene.id, name: `${track.title}: ${scene.name}` }))),
+      ...names.tracks.flatMap((track) => track.scenes.map((scene) => ({ track: track.id, id: scene.id, name: t("remote.named", { kind: track.title, name: scene.name }) }))),
       ...names.scenes.map((scene) => ({ track: null, id: scene.id, name: scene.name })),
     ],
     tracks: names.tracks.map((track) => ({ track: track.id, id: track.id, name: track.title })),
@@ -66,12 +66,11 @@ const named = (list: Target[], match: (item: Target) => boolean): string => list
 /** The kind, then the name of the scene or the track, or the level. */
 export function labelOf(run: Run, known: Targets): string {
   const kind = t(KINDS[choiceOf(run)]);
-  if (run.kind === "basic_scene") return `${kind}: ${named(known.basic, (item) => item.id === run.scene)}`;
-  if (run.kind === "stage_scene") return `${kind}: ${named(known.stage, (item) => item.id === run.scene && item.track === (run.track ?? null))}`;
-  if (run.kind === "track") return `${kind}: ${named(known.tracks, (item) => item.id === run.track)}`;
-  const label = run.kind === "brightness" ? `${kind}: ${String(run.level)} %` : kind;
-  if ((run.kind !== "power" && run.kind !== "brightness") || run.room === undefined) return label;
-  return `${label} · ${named(known.rooms, (item) => item.id === run.room)}`;
+  const titled = (name: string): string => t("remote.named", { kind, name });
+  if (run.kind === "basic_scene") return titled(named(known.basic, (item) => item.id === run.scene));
+  if (run.kind === "stage_scene") return titled(named(known.stage, (item) => item.id === run.scene && item.track === (run.track ?? null)));
+  if (run.kind === "track") return titled(named(known.tracks, (item) => item.id === run.track));
+  return run.kind === "brightness" ? titled(`${String(run.level)} %`) : kind;
 }
 
 /** `false` for an action that ends when the lights answer. */
