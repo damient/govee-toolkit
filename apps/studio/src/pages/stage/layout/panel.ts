@@ -5,6 +5,8 @@ import { count, links, rotateChain, straight, tilt } from "./strip.ts";
 import { erase, tool } from "./keys.ts";
 import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
+import { isScreen, screenSection, screenSize } from "./screen.ts";
+import { turnFacing } from "./tv.ts";
 import { soundSection } from "./audio.ts";
 import { BACK, CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
@@ -71,6 +73,7 @@ function toPlace(all: Fixture[]): HTMLElement {
 /** A block turns about its center on the floor, or tips onto its side. */
 function turnBlock(o: Block, vertical: boolean): void {
   const s: Vec3 = [...o.size];
+  if (isScreen(o) && !vertical) turnFacing(o);
   if (vertical) {
     o.size = [s[0], s[2], s[1]];
     return;
@@ -107,7 +110,9 @@ function actions(item: Block | Placed): HTMLElement {
       if (isLight) turnLight(item, vertical);
       else turnBlock(item, vertical);
     };
-    row.append(act(SPIN, t("stage.turn.flat"), run(false)), act(TIP, t("stage.turn.up"), run(true)));
+    row.append(act(SPIN, t("stage.turn.flat"), run(false)));
+    // A screen stands upright.
+    if (isLight || !isScreen(item)) row.append(act(TIP, t("stage.turn.up"), run(true)));
   }
   const length = isLight ? device(item.device)?.length : null;
   if (isLight && item.path && typeof length === "number") {
@@ -126,6 +131,13 @@ function actions(item: Block | Placed): HTMLElement {
 }
 
 function blockFields(o: Block): HTMLElement[] {
+  if (isScreen(o))
+    return [
+      triple(t("stage.position"), XYZ, o.position, (i, v) => {
+        o.position[i] = Math.max(0, v);
+      }),
+      screenSize(o),
+    ];
   return [
     textField(t("stage.block.label"), o.label, "text", (v) => {
       o.label = v;
@@ -165,7 +177,7 @@ function inspector(): HTMLElement | null {
   const isLight = "device" in item;
   const fields = isLight ? [lightFields(item)] : blockFields(item);
   const head = element("div", "stage-section-head");
-  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : t("stage.block")), actions(item));
+  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : t(isScreen(item) ? "stage.screen" : "stage.block")), actions(item));
   const box = element("section", "stage-section");
   box.append(head, ...fields);
   return box;
@@ -197,6 +209,6 @@ function room(): HTMLElement {
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
 export function refresh(side: HTMLElement, all: Fixture[]): void {
   if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
-  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : [toPlace(all), room(), soundSection()];
+  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : [toPlace(all), room(), screenSection(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
 }

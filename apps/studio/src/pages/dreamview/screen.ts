@@ -1,23 +1,17 @@
 // The Screen mode: the display, how the screen maps to the lights, and how the colors are read.
 
-import { LIMITS, type Settings, WALLS, type Wall } from "../../core/dreamview.ts";
+import { LIMITS, type Settings } from "../../core/dreamview.ts";
 import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { changed, model } from "./model.ts";
 import { list, option, row, section, select, slider, toggle } from "./fields.ts";
+import type { Layouts } from "./room.ts";
+import { roomFields } from "./room-fields.ts";
 import type { Room } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
-import { gridEditor } from "./grid.ts";
 import { seg } from "../../components/seg/seg.ts";
 
-type Mapping = Settings["screen"]["mapping"];
-
-const WALL_LABELS: Record<Wall, Key> = {
-  north: "dreamview.wall.north",
-  east: "dreamview.wall.east",
-  south: "dreamview.wall.south",
-  west: "dreamview.wall.west",
-};
+export type Mapping = Settings["screen"]["mapping"];
 
 function displayPicker(found: Sources): HTMLSelectElement {
   const screen = model().screen;
@@ -36,46 +30,6 @@ function displayPicker(found: Sources): HTMLSelectElement {
     node.value = value;
   }
   return node;
-}
-
-function roomList(rooms: Room[]): HTMLUListElement {
-  const screen = model().screen;
-  const place = screen.room ?? { room: rooms[0]?.id ?? "", wall: "north", mirror: false };
-  const keep = (): void => {
-    model().screen.room = place;
-    changed();
-  };
-  const picker = select(
-    t("dreamview.room"),
-    rooms.map((room) => option(room.id, room.name)),
-    place.room,
-    (next) => {
-      place.room = next;
-      keep();
-    },
-  );
-  const wall = seg<Wall>({
-    label: t("dreamview.wall"),
-    choices: WALLS.map((value) => ({ value, label: t(WALL_LABELS[value]) })),
-    value: place.wall,
-    change: (value) => {
-      place.wall = value;
-      keep();
-    },
-  });
-  const mirror = toggle(t("dreamview.mirror"), place.mirror, (on) => {
-    place.mirror = on;
-    keep();
-  });
-  if (rooms.length === 0)
-    return list(
-      row({ label: t("dreamview.room.none"), control: element("span", ""), hint: t("dreamview.room.none.help") }),
-    );
-  return list(
-    row({ label: t("dreamview.room"), control: picker, name: "room" }),
-    row({ label: t("dreamview.wall"), hint: t("dreamview.wall.help"), control: wall.node, name: "wall" }),
-    row({ label: t("dreamview.mirror"), hint: t("dreamview.mirror.help"), control: mirror, name: "mirror" }),
-  );
 }
 
 function tuning(): HTMLUListElement {
@@ -131,11 +85,17 @@ export interface Lamp {
   name: string;
 }
 
-export function screenSection(found: Sources, rooms: Room[], lamps: Lamp[]): HTMLElement {
+/** The settings of the Screen mode. `mapped` runs after a change of mapping or of room, and draws the panel again. */
+export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, mapped: () => void): HTMLElement {
   const screen = model().screen;
   const place = element("div", "dreamview-mapping");
   const draw = (mapping: Mapping): void => {
-    place.replaceChildren(mapping === "grid" ? gridEditor(lamps) : roomList(rooms));
+    if (mapping === "grid") {
+      place.replaceChildren();
+      return;
+    }
+    if (model().screen.room === null && rooms[0] !== undefined) model().screen.room = { room: rooms[0].id };
+    place.replaceChildren(roomFields(rooms, layouts, mapped));
   };
   const mapping = seg<Mapping>({
     label: t("dreamview.mapping"),
@@ -146,8 +106,9 @@ export function screenSection(found: Sources, rooms: Room[], lamps: Lamp[]): HTM
     value: screen.mapping,
     change: (value) => {
       model().screen.mapping = value;
-      changed();
       draw(value);
+      changed();
+      mapped();
     },
   });
   draw(screen.mapping);

@@ -2,7 +2,7 @@
 
 import { type Key, t } from "../../core/i18n.ts";
 import { type Mode, type Settings } from "../../core/dreamview.ts";
-import { type Permission, type Permissions, ask, permissions } from "../../core/dreamview-sources.ts";
+import { type Permission, type Permissions, type Sources, ask, permissions } from "../../core/dreamview-sources.ts";
 import { PANE, badge, text, waiting } from "../../shell/permissions.ts";
 import { type Step, covered } from "../../shell/welcome.ts";
 import { readText, server, writeLocal } from "../../core/prefs.ts";
@@ -180,4 +180,27 @@ export function deniedLines(found: Permissions, kinds: Permission[]): HTMLElemen
         actions: [link],
       });
     });
+}
+
+/**
+ * A line when the source that `mode` reads did not open: the screen, or the audio device of the chosen kind. The
+ * fix of the permission shows when the system did not give it.
+ */
+export function sourceLines(found: Sources, access: Permissions | null, mode: Mode, settings: Settings): HTMLElement[] {
+  const kind = settings.music.source.kind;
+  const fault = mode === "screen" ? found.faults.displays : kind === "input" ? found.faults.inputs : found.faults.outputs;
+  if (fault === undefined) return [];
+  const [permission] = needs(mode, settings);
+  const given = access === null || permission === undefined || ["granted", "not_required"].includes(access[permission]);
+  const link = button(t("welcome.open.macos"));
+  if (permission !== undefined) link.addEventListener("click", open(ITEMS[permission].pane));
+  return [
+    alert({
+      tone: "warning",
+      title: t(mode === "screen" ? "dreamview.fault.screen" : "dreamview.fault.audio"),
+      ...(given || permission === undefined ? {} : { body: t(ITEMS[permission].fix) }),
+      failure: new Error(fault),
+      ...(given || !macos() ? {} : { actions: [link] }),
+    }),
+  ];
 }

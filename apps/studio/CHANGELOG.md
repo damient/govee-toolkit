@@ -9,17 +9,22 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
-- DreamView, a new page in the sidebar, sends the colors of the screen
-  or of the sound to the lights over `lan`. Music takes a system audio
-  output or a microphone, an effect, a palette of 1 to 8 colors,
-  sensitivity and speed, and shows the bands that it hears. Screen takes
-  a display and maps it with a grid that the user paints over a live
-  thumbnail (paint, box fill, erase), or with a room of Stage and the
-  wall of the screen. Frame rate, saturation, smoothing and black
-  borders tune the colors. Each light shows its state and a strip of
-  its live colors. While DreamView is on, the pages that send to the
-  lights show a cover with Stop, and a refused change gives a toast
-  with Stop.
+- DreamView, a new page in the sidebar above Stage, sends the colors of
+  the screen or of the sound to the lights over `lan`. The view is on the
+  left and the settings in a panel on the right. Music takes a system
+  audio output or a microphone, an effect, a palette of 1 to 8 colors,
+  sensitivity and speed, and shows the bands that it hears while it runs.
+  Screen takes a display and maps it with a grid that the user paints
+  over a live thumbnail (paint, box fill, erase), or with a room of
+  Stage and the TV placed in it. A room with no TV shows a button that
+  opens the room in Stage. Frame rate, saturation, smoothing and black
+  borders tune the colors. Each light shows its state, and a strip of
+  its live colors while DreamView runs. While DreamView is on, the pages
+  that send to the lights show a cover with Stop, and a refused change
+  gives a toast with Stop.
+- The room editor of Stage takes a TV: a black block with its screen on
+  one side. Its size is a diagonal in inches and a ratio, its depth is
+  fixed, and a turn moves its front a quarter of a turn.
 - The desktop app on macOS asks for Screen Recording, System audio
   recording and Microphone at the first visit of DreamView, one step
   each, and the page shows a line when the mode needs a permission
@@ -104,6 +109,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The room editor of Stage draws the dashed line down to the floor for
+  the selected light or block only.
 - Pads moves into Stage and leaves the sidebar. The Stage list shows the
   grids in a Pads section, between Stages and Scenes, and the plus of the
   title adds a grid. A grid opens at `/stage-pads/<grid>`, and its back

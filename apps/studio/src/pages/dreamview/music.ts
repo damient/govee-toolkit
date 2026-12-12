@@ -131,11 +131,16 @@ function level(key: "sensitivity" | "speed", label: Key, hint: Key): HTMLLIEleme
   });
 }
 
-export function musicSection(found: Sources): HTMLElement {
-  const music = model().music;
+/** The bands that the server hears. */
+export function bandsView(): HTMLElement {
   showBands(null);
   meter.setAttribute("role", "img");
   meter.setAttribute("aria-label", t("dreamview.bands"));
+  return meter;
+}
+
+export function musicSection(found: Sources): HTMLElement {
+  const music = model().music;
   const effect = seg<Effect>({
     label: t("dreamview.effect"),
     choices: EFFECTS.map((value) => ({ value, label: t(EFFECT_LABELS[value]) })),
@@ -148,7 +153,6 @@ export function musicSection(found: Sources): HTMLElement {
   const sourceFault = found.faults.outputs ?? found.faults.inputs;
   return section(
     t("dreamview.music"),
-    meter,
     list(
       row({
         label: t("dreamview.source"),

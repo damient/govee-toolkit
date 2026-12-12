@@ -6,6 +6,7 @@ import { changed, model } from "./model.ts";
 import { list, percent, row, section, slider } from "./fields.ts";
 import { element } from "../../core/dom.ts";
 import { help } from "../../components/help/help.ts";
+import { more } from "../../components/fault/fault.ts";
 
 const STATES: Record<LightState, { label: Key; hint: Key | null }> = {
   ok: { label: "dreamview.light.ok", hint: null },
@@ -17,27 +18,33 @@ const STATES: Record<LightState, { label: Key; hint: Key | null }> = {
 /** The strips of the lights on the screen, by device ID. */
 const strips = new Map<string, HTMLElement>();
 
-function state(light: Light): HTMLElement {
+function state(light: Light, on: boolean): HTMLElement {
   const box = element("span", `dreamview-state ${light.state}`);
   const words = STATES[light.state];
-  box.append(t(words.label));
+  box.append(t(light.state === "ok" && !on ? "dreamview.light.ready" : words.label));
   if (light.state === "ok" && light.rate !== null)
     box.append(` · ${t("dreamview.light.rate", { rate: String(Math.round(light.rate)) })}`);
   if (words.hint !== null) box.append(help(t(words.hint)));
+  const details = light.error === null ? null : more(new Error(light.error));
+  if (details !== null) box.append(details);
   return box;
 }
 
-function line(light: Light): HTMLLIElement {
+function line(light: Light, on: boolean): HTMLLIElement {
   const li = element("li", "dreamview-light");
-  const strip = element("span", "dreamview-strip");
-  strip.setAttribute("aria-hidden", "true");
-  strips.set(light.device, strip);
-  li.append(element("span", "grow dreamview-name", light.name), strip, state(light));
+  li.append(element("span", "grow dreamview-name", light.name));
+  if (on) {
+    const strip = element("span", "dreamview-strip");
+    strip.setAttribute("aria-hidden", "true");
+    strips.set(light.device, strip);
+    li.append(strip);
+  }
+  li.append(state(light, on));
   return li;
 }
 
-/** The section of the lights. Empty `lights` gives the text of a DreamView that has not started. */
-export function lightsSection(lights: Light[]): HTMLElement {
+/** The section of the lights. `on` is a running DreamView. Empty `lights` gives the text of a DreamView that has not started. */
+export function lightsSection(lights: Light[], on: boolean): HTMLElement {
   strips.clear();
   for (const light of lights) countZones(light.device, light.zones);
   const level = model();
@@ -59,7 +66,7 @@ export function lightsSection(lights: Light[]): HTMLElement {
   });
   const rows =
     lights.length > 0
-      ? lights.map((light) => line(light))
+      ? lights.map((light) => line(light, on))
       : [row({ label: t("dreamview.lights.empty"), control: element("span", ""), hint: t("dreamview.lights.help") })];
   return section(t("dreamview.lights"), list(...rows, brightness));
 }

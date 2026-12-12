@@ -14,6 +14,8 @@ export interface Light {
   rate: number | null;
   /** The zone count of the stream, or of the device file before a start. */
   zones: number | null;
+  /** Why the light did not open: the raw text for "More details". */
+  error: string | null;
 }
 
 /** `code` is `permission`, `unsupported` or another code of the server. */
@@ -38,8 +40,6 @@ export interface Cell {
   to: number;
 }
 
-export const WALLS = ["north", "east", "south", "west"] as const;
-export type Wall = (typeof WALLS)[number];
 export const EFFECTS = ["spectrum", "pulse", "energy", "wave", "flash"] as const;
 export type Effect = (typeof EFFECTS)[number];
 
@@ -60,7 +60,8 @@ export interface Settings {
     display: string | null;
     mapping: "grid" | "room";
     grid: { cols: number; rows: number; cells: Cell[] };
-    room: { room: string; wall: Wall; mirror: boolean } | null;
+    /** The screen is the block of kind `screen` in the 3D layout of the room, in Stage. */
+    room: { room: string } | null;
     fps: number;
     saturation: number;
     smoothing: number;
@@ -107,6 +108,7 @@ function readLight(value: unknown): Light | null {
     state: oneOf(field("state"), ["ok", "unreachable", "no_lan", "no_segments"], "unreachable"),
     rate: typeof rate === "number" ? rate : null,
     zones: typeof zones === "number" && zones > 0 ? zones : null,
+    error: stringOr(field("error"), null),
   };
 }
 
@@ -148,8 +150,6 @@ function readRoom(value: unknown): Settings["screen"]["room"] {
   if (field === null) return null;
   return {
     room: stringOr(field("room"), "") ?? "",
-    wall: oneOf(field("wall"), WALLS, "north"),
-    mirror: field("mirror") === true,
   };
 }
 

@@ -49,6 +49,13 @@ const top: Page[] = [
     reset: resetLibrary,
   },
   {
+    id: "dreamview",
+    label: "nav.dreamview",
+    icon: PAGE_ICONS.dreamview,
+    min: "desktop",
+    render: dreamviewPage,
+  },
+  {
     id: "stage",
     label: "nav.stage",
     icon: PAGE_ICONS.stage,
@@ -56,13 +63,6 @@ const top: Page[] = [
     nested: true,
     render: stagePage,
     reset: resetStage,
-  },
-  {
-    id: "dreamview",
-    label: "nav.dreamview",
-    icon: PAGE_ICONS.dreamview,
-    min: "desktop",
-    render: dreamviewPage,
   },
 ];
 
