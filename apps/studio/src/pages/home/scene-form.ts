@@ -179,7 +179,7 @@ function listenButton(music: HTMLSelectElement): { node: HTMLButtonElement; stop
 }
 
 function favoriteSwitch(on: boolean): { node: HTMLElement; value: () => boolean } {
-  const row = element("div", "scene-switch");
+  const row = element("div", "switch-row");
   const label = element("span", "scene-label", t("scene.favorite.add"));
   label.id = "scene-favorite";
   const toggle = element("button", "switch");

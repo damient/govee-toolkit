@@ -20,7 +20,7 @@
 .share-url { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
 .share-url a { flex: 1; overflow: hidden; color: var(--text); font: 500 14px/1 var(--mono); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .share-url a:hover { color: var(--ember); }
-.share-switch { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.share-switch { padding-top: 14px; border-top: 1px solid var(--line); }
 .share-note { margin: 0; font: 500 12px/1.5 var(--mono); color: var(--muted); }
 
 @keyframes reveal {

@@ -73,7 +73,7 @@ function problem(value: string, shape: RegExp, required: boolean, empty: Key, wr
 
 /** One line: the switch of the link, the studio ID, and `edit`, which opens the fields. */
 function switchRow(state: Remote, edit: () => void): { head: HTMLElement; toggle: HTMLButtonElement } {
-  const head = element("div", "remote-switch");
+  const head = element("div", "switch-row");
   const label = element("span", "remote-switch-label", t("remote.enabled"));
   label.id = "remote-enabled";
   const id = element("code", "remote-studio", state.studioId ?? "");

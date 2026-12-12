@@ -33,8 +33,8 @@
 .light-name .icon-button:hover, .light-name .icon-button:focus-visible { opacity: 1; }
 .light-name .icon-button svg { width: 15px; height: 15px; }
 .light-input {
-  width: 100%; padding: 6px 10px; border: 1px solid var(--accent-ember); border-radius: 8px;
-  background: var(--panel-2); color: var(--text); font: 600 15px/1.3 var(--sans);
+  width: 100%; height: var(--control-h); padding: 0 10px; border: 1px solid var(--accent-ember); border-radius: 8px;
+  background: none; color: var(--text); font: 600 15px/1.3 var(--sans);
 }
 .light-input:focus { outline: none; }
 .light-sku { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font: 500 15px/1.5 var(--mono); text-overflow: ellipsis; white-space: nowrap; }

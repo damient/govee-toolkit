@@ -11,10 +11,10 @@
   height: var(--range-track); border-radius: calc(var(--range-track) / 2);
   /* The center of the knob runs from half a knob to the end minus half a knob: the color stops there. */
   --stop: calc(var(--knob-w) / 2 + (100% - var(--knob-w)) * var(--fill, 0));
-  background: linear-gradient(90deg, var(--accent-ember) var(--stop), var(--track) var(--stop));
+  background: linear-gradient(90deg, var(--control-fill) var(--stop), var(--track) var(--stop));
 }
 .range::-moz-range-track { height: var(--range-track); border-radius: calc(var(--range-track) / 2); background: var(--track); }
-.range::-moz-range-progress { height: var(--range-track); border-radius: calc(var(--range-track) / 2); background: var(--accent-ember); }
+.range::-moz-range-progress { height: var(--range-track); border-radius: calc(var(--range-track) / 2); background: var(--control-fill); }
 .range::-webkit-slider-thumb {
   width: var(--knob-w); height: var(--knob-h); margin-top: calc((var(--range-track) - var(--knob-h)) / 2);
   border: 0; border-radius: calc(var(--knob-h) / 2);

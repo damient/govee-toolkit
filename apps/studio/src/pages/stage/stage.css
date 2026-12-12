@@ -50,19 +50,19 @@
 .stage-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stage-field-name { overflow: hidden; color: var(--muted); font: 500 11px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
 .stage-input {
-  width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel-2); color: var(--text); font: 500 12px/1.3 var(--mono);
+  width: 100%; min-width: 0; height: var(--control-h); padding: 0 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--text); font: 500 12px/1.3 var(--mono);
 }
 .stage-input:focus { border-color: var(--ember); outline: none; }
-.stage-input[type="color"] { height: 30px; padding: 2px; }
+.stage-input[type="color"] { padding: 2px; }
 .stage-field-error { margin: 0; color: var(--ember); font-size: 12px; }
-.stage-code { resize: vertical; }
+.stage-code { height: auto; padding-block: 6px; resize: vertical; }
 .stage-actions { display: flex; gap: 4px; }
 .stage-danger:hover { color: var(--ember); }
 .stage-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .stage-select { width: 100%; }
 .stage-color { display: flex; gap: 6px; }
-.stage-swatch { flex: none; width: 40px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.stage-swatch { flex: none; width: 40px; height: var(--control-h); padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }
 .stage-color:not(.palette) .stage-input, .stage-color.palette .stage-swatch { opacity: .5; }
 .stage-vector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .stage-params { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -148,7 +148,7 @@ body.tl-scrubbing, body.tl-scrubbing * { cursor: ew-resize !important; user-sele
 .tl-add:hover { color: var(--text); }
 .tl-add svg { width: 14px; height: 14px; }
 .tl-row-name { cursor: grab; user-select: none; }
-.tl-row-name .room-input { width: 100%; margin: -4px 0; padding: 3px 6px; font: inherit; }
+.tl-row-name .room-input { width: 100%; height: auto; margin: -4px 0; padding: 3px 6px; font: inherit; }
 body.tl-row-dragging, body.tl-row-dragging * { cursor: grabbing !important; user-select: none; }
 .tl-drop-before, .tl-drop-after { position: relative; }
 .tl-drop-before::after, .tl-drop-after::after { position: absolute; right: 0; left: 0; z-index: 4; height: 2px; background: var(--ember); content: ""; }

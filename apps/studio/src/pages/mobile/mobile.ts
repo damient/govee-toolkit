@@ -63,7 +63,7 @@ function draw(box: HTMLElement, state: Share): void {
   if (state.url !== null) body.append(address(state.url));
 
   if (!state.fixed) {
-    const row = element("div", "share-switch");
+    const row = element("div", "switch-row share-switch");
     const toggle = element("button", "switch");
     toggle.type = "button";
     toggle.setAttribute("role", "switch");
