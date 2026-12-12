@@ -36,7 +36,6 @@
 .dreamview-side .dreamview-row.inline > .button { flex: none; width: auto; margin-left: auto; }
 .dreamview-side .list .switch-row { flex-flow: row wrap; align-items: center; gap: 10px; }
 .dreamview-side .list .dreamview-light { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 6px 10px; }
-.dreamview-side .dreamview-light .dreamview-strip { grid-column: 1 / -1; order: 1; width: 100%; }
 .dreamview-side .dreamview-light .dreamview-state { justify-self: end; }
 .dreamview-side .seg label { padding: 7px 9px; }
 .dreamview-visual { margin-bottom: 28px; }
@@ -82,6 +81,15 @@
 .dreamview-dot:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .dreamview-dot.online { background: var(--accent-green); }
 .dreamview-state { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font: 500 12px/1 var(--mono); }
+.dreamview-colors:empty { display: none; }
+.dreamview-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dreamview-live-light {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+}
+.dreamview-live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.dreamview-live-head .dreamview-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dreamview-live .dreamview-strip { width: 100%; }
 .dreamview-strip { display: flex; width: min(240px, 40%); height: 10px; overflow: hidden; border-radius: 999px; background: var(--panel-2); }
 .dreamview-strip i { flex: 1; transition: background .1s linear; }
 

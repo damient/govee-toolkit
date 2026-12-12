@@ -23,8 +23,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   brightness in Music, and frame rate, saturation, smoothing,
   brightness and black borders in Screen. The title names the mode:
   DreamView Music or DreamView Screen. Large Music and Screen tabs sit
-  above the panel, with a round play button that turns to stop. Music takes a system
-  audio output or a microphone, an effect, a palette of 1 to 8 colors,
+  above the panel, with a round play button that turns to stop. Music takes the system
+  audio, listed once, or a microphone, an effect, a palette of 1 to 8 colors,
   sensitivity and speed, and shows the bands that it hears while it runs
   (before the start, a block says where they show).
   Screen takes a display and maps it with a grid that the user paints
@@ -33,8 +33,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   opens the room in Stage. The room, the audio source, the mapping and
   the display sit on the line of their block title. Edit opens the room
   in Stage, and the back arrow there returns to DreamView. Frame rate, saturation, smoothing and black
-  borders tune the colors. Each light shows its state, and a strip of
-  its live colors while DreamView runs. While DreamView is on, the pages
+  borders tune the colors. Each light shows its state. While DreamView
+  runs, a card for each light shows its live colors and its SKU under
+  the view on the left. While DreamView is on, the pages
   that send to the lights show a cover with Stop, and a refused change
   gives a toast with Stop.
 - The room editor of Stage takes a TV: a black block with its screen on

@@ -19,24 +19,29 @@ const EFFECT_LABELS: Record<Effect, Key> = {
   flash: "dreamview.effect.flash",
 };
 
-function group(label: string, kind: "output" | "input", devices: Sources["outputs"]): HTMLOptGroupElement {
+function microphones(devices: Sources["inputs"]): HTMLOptGroupElement {
   const node = element("optgroup", "");
-  node.label = label;
+  node.label = t("dreamview.source.inputs");
   const fallback = devices.find((item) => item.default);
   const first =
     fallback === undefined ? t("dreamview.source.default") : `${t("dreamview.source.default")} (${fallback.name})`;
-  node.append(option(`${kind}:`, first), ...devices.map((item) => option(`${kind}:${item.id}`, item.name)));
+  node.append(option("input:", first), ...devices.map((item) => option(`input:${item.id}`, item.name)));
   return node;
+}
+
+/** The default output is the audio that the computer plays: one option, then the other outputs by name. */
+function outputs(devices: Sources["outputs"]): HTMLOptionElement[] {
+  const others = devices.filter((item) => !item.default);
+  return [option("output:", t("dreamview.source.outputs")), ...others.map((item) => option(`output:${item.id}`, item.name))];
 }
 
 /** The value of a source in the select: `kind:id`, with an empty ID for the default device. */
 function sourcePicker(found: Sources): HTMLSelectElement {
   const music = model().music;
-  const groups = [
-    group(t("dreamview.source.outputs"), "output", found.outputs),
-    group(t("dreamview.source.inputs"), "input", found.inputs),
-  ];
-  const value = `${music.source.kind}:${music.source.id ?? ""}`;
+  const groups = [...outputs(found.outputs), microphones(found.inputs)];
+  const fallback = found.outputs.find((item) => item.default)?.id;
+  const id = music.source.kind === "output" && music.source.id === fallback ? null : music.source.id;
+  const value = `${music.source.kind}:${id ?? ""}`;
   const node = select(t("dreamview.source"), groups, value, (next) => {
     const at = next.indexOf(":");
     const kind = next.slice(0, at) === "input" ? "input" : "output";

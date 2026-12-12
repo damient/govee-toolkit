@@ -8,7 +8,7 @@ import { type Frame, type Watch, current, follow, preview } from "../../core/dre
 import { deniedLines, introduce, needs, sourceLines } from "./access.ts";
 import { type Lamp, screenPanel } from "./screen.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { type Reach, lightsSection, probe, showColors } from "./lights.ts";
+import { type Reach, lightsSection, liveView, probe, showColors } from "./lights.ts";
 import { model, setModel } from "./model.ts";
 import { bandsView, musicSection, showBands } from "./music.ts";
 import { alert } from "../../components/alert/alert.ts";
@@ -100,6 +100,7 @@ interface Parts {
   bar: HTMLElement;
   notes: HTMLElement;
   visual: HTMLElement;
+  live: HTMLElement;
   panel: HTMLElement;
 }
 
@@ -109,13 +110,14 @@ function parts(): Parts {
   const visual = element("div", "dreamview-visual");
   const panel = element("aside", "dreamview-side");
   const main = element("div", "dreamview-main");
-  main.append(notes, visual);
+  const live = element("div", "dreamview-colors");
+  main.append(notes, visual, live);
   const bar = element("div", "dreamview-bar");
   const column = element("div", "dreamview-column");
   column.append(bar, panel);
   const layout = element("div", "dreamview-layout");
   layout.append(main, column);
-  return { layout, bar, notes, visual, panel };
+  return { layout, bar, notes, visual, live, panel };
 }
 
 function notesOf(found: Found, mode: Mode): HTMLElement[] {
@@ -130,7 +132,7 @@ function paintFrame(frame: Frame): void {
 }
 
 function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
-  const { layout, bar, notes, visual, panel } = parts();
+  const { layout, bar, notes, visual, live: colors, panel } = parts();
   let settingsNodes: HTMLElement[] = [];
   let lightsNode: HTMLElement = element("div", "");
   panel.append(lightsNode);
@@ -178,9 +180,12 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const reach: Reach = new Map();
   let shownStatus: Status | null = null;
   const showLights = (): void => {
-    const next = lightsSection(shownStatus?.lights ?? [], shownStatus?.state === "on", found.skus, reach);
+    const lights = shownStatus?.lights ?? [];
+    const live = shownStatus?.state === "on";
+    const next = lightsSection(lights, live, found.skus, reach);
     lightsNode.replaceWith(next);
     lightsNode = next;
+    colors.replaceChildren(...(live ? [liveView(lights, found.skus)] : []));
   };
   const showStatus = (status: Status | null): void => {
     top.show(status);

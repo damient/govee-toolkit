@@ -58,12 +58,6 @@ function state(light: Light, on: boolean, shown: LightState | "checking"): HTMLE
 function line(light: Light, on: boolean, sku: string, shown: LightState | "checking"): HTMLLIElement {
   const li = element("li", "dreamview-light");
   li.append(element("span", "grow dreamview-name", light.name), element("span", "dreamview-sku", sku));
-  if (on) {
-    const strip = element("span", "dreamview-strip");
-    strip.setAttribute("aria-hidden", "true");
-    strips.set(light.device, strip);
-    li.append(strip);
-  }
   li.append(state(light, on, shown));
   return li;
 }
@@ -74,7 +68,6 @@ function line(light: Light, on: boolean, sku: string, shown: LightState | "check
  * `skus` gives the SKU of each light by device ID.
  */
 export function lightsSection(lights: Light[], on: boolean, skus: Map<string, string>, reach: Reach): HTMLElement {
-  strips.clear();
   for (const light of lights) countZones(light.device, light.zones);
   const shown = lights.map((light) => shownState(light, on, reach.get(light.device)));
   const rows =
@@ -84,6 +77,29 @@ export function lightsSection(lights: Light[], on: boolean, skus: Map<string, st
   const live = shown.filter((value) => value === "ok").length;
   const usable = lights.filter((light) => light.state === "ok").length;
   return section("lights", `${t("dreamview.lights")} (${String(live)}/${String(usable)})`, false, list(...rows));
+}
+
+/**
+ * The colors that each live light shows now, one card per light under the view on the left. `showColors` paints them.
+ * `skus` gives the SKU of each light by device ID.
+ */
+export function liveView(lights: Light[], skus: Map<string, string>): HTMLElement {
+  strips.clear();
+  const box = element("ul", "dreamview-live");
+  const rows = lights
+    .filter((light) => light.state === "ok")
+    .map((light) => {
+      const li = element("li", "dreamview-live-light");
+      const strip = element("span", "dreamview-strip");
+      strip.setAttribute("aria-hidden", "true");
+      strips.set(light.device, strip);
+      const top = element("div", "dreamview-live-head");
+      top.append(element("span", "dreamview-name", light.name), element("span", "dreamview-sku", skus.get(light.device) ?? ""));
+      li.append(top, strip);
+      return li;
+    });
+  box.append(...rows);
+  return box;
 }
 
 /** Read the state of each light that `reach` does not hold, and call `answered` after each answer. */

@@ -140,7 +140,7 @@ export function toggle(label: string, on: boolean, change: (on: boolean) => void
 
 export function select(
   label: string,
-  options: HTMLOptionElement[] | HTMLOptGroupElement[],
+  options: (HTMLOptionElement | HTMLOptGroupElement)[],
   value: string,
   change: (value: string) => void,
 ): HTMLSelectElement {
