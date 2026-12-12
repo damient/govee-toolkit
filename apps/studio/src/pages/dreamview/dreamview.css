@@ -120,9 +120,13 @@
 .dreamview-mapping:empty { display: none; }
 /* The grid and its lights fill the height of the window: the list of the lights scrolls. */
 .dreamview-grid { --grid-h: max(420px, calc(100dvh - 150px)); display: flex; flex-direction: column; gap: 10px; height: var(--grid-h); }
+.dreamview-grid-card {
+  display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
 .dreamview-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; }
 /* While Live runs, the grid shows the screen alone. */
-.app[data-dreamview="on"] .dreamview-grid > :is(.dreamview-tools, .dreamview-lamps) { display: none; }
+.app[data-dreamview="on"] .dreamview-grid-card { display: none; }
 .app[data-dreamview="on"] .dreamview-grid { height: auto; }
 .dreamview-history, .dreamview-sides, .dreamview-size { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); }
 .dreamview-history .icon-button:disabled { opacity: .35; cursor: default; }
@@ -132,12 +136,12 @@
 .dreamview-side-left svg { rotate: 180deg; }
 .dreamview-side-bottom svg { rotate: 90deg; }
 .dreamview-side .dreamview-row.inline > .dreamview-size { margin-left: auto; }
-.dreamview-canvas { display: block; flex: none; width: 100%; max-width: calc((var(--grid-h) - 200px) * var(--aspect, 1.78)); align-self: center; border: 1px solid var(--line); border-radius: 14px; background: light-dark(#fff, #0a0d14); color: light-dark(#16151a, #fff); cursor: crosshair; touch-action: none; }
+.dreamview-canvas { display: block; flex: none; width: 100%; max-width: calc((var(--grid-h) - 240px) * var(--aspect, 1.78)); align-self: center; border: 1px solid var(--line); border-radius: 14px; background: light-dark(#fff, #0a0d14); color: light-dark(#16151a, #fff); cursor: crosshair; touch-action: none; }
 
 /* The rows share the columns, so that the strips line up. */
 .dreamview-lamps { display: grid; flex: 1; grid-template-columns: minmax(80px, 180px) minmax(0, 1fr) max-content; align-content: start; gap: 4px; min-height: 140px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .dreamview-lamp { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; grid-template-areas: "name zones count"; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; }
-.dreamview-lamp.on { border-color: var(--line); background: var(--panel); }
+.dreamview-lamp.on { border-color: var(--line); background: var(--panel-2); }
 .dreamview-lamp-name { grid-area: name; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: 500 13px/1.2 var(--sans); text-align: left; cursor: pointer; }
 .dreamview-lamp-name .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dreamview-lamp-name:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }

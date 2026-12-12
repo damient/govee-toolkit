@@ -52,6 +52,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   pills of the modal take the look of the scene color choices of Home.
 - The grid of Live Screen follows the theme: white with dark lines and
   numbers in the light theme, dark in the dark theme.
+- The tools and the list of the lights under the grid of Live Screen
+  sit in a card.
 - The grid of Live Screen lists the lights under the screen, each
   with a color of its own and a strip of its zones that shows the zones
   placed. A click on a light picks it with all its zones, and a drag on

@@ -286,7 +286,9 @@ export function gridEditor(lamps: Lamp[], signal: AbortSignal): HTMLElement {
     else editor.list?.update();
   });
   const box = element("div", "dreamview-grid");
-  box.append(canvas, toolbar(editor), errorLine("cells"), editor.list.node);
+  const card = element("div", "dreamview-grid-card");
+  card.append(toolbar(editor), errorLine("cells"), editor.list.node);
+  box.append(canvas, card);
   show(editor);
   return box;
 }
