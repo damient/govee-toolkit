@@ -37,6 +37,7 @@ fn light(device: &str, state: LightState) -> Light {
         state,
         rate_hz: None,
         zones: Some(4),
+        error: None,
     }
 }
 
@@ -336,8 +337,6 @@ async fn the_room_mapping_of_a_room_with_no_layout_fails_and_closes_the_lights()
     settings.screen.mapping = super::settings::Mapping::Room;
     settings.screen.room = Some(super::settings::RoomMap {
         room: "nope".to_owned(),
-        wall: super::settings::Wall::North,
-        mirror: false,
     });
     let body = serde_json::to_string(&settings).unwrap();
     call(&app, "PUT", "/api/dreamview/settings", &body).await;
@@ -345,4 +344,29 @@ async fn the_room_mapping_of_a_room_with_no_layout_fails_and_closes_the_lights()
     assert_eq!(failed["fault"]["code"], "room", "{failed}");
     assert_eq!(count(&log, "close AA"), 1);
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_stream_keeps_the_largest_measured_row_at_10_hz() {
+    use govee_toolkit::codec::FrameRate;
+
+    use super::rig::stream_zones;
+    let row = |zones, clean_hz| FrameRate {
+        zones,
+        clean_hz,
+        ..FrameRate::default()
+    };
+    let rows = [row(12, 25.0), row(33, 20.0), row(44, 8.0), row(132, 3.0)];
+    assert_eq!(stream_zones(&rows, 132), 33);
+    assert_eq!(stream_zones(&[row(44, 8.0), row(132, 3.0)], 132), 44);
+    assert_eq!(stream_zones(&[], 15), 15);
+    assert_eq!(stream_zones(&[row(20, 40.0)], 15), 15);
+}
+
+#[test]
+fn a_resample_averages_each_run() {
+    use super::rig::resample;
+    let colors = [[0, 0, 0], [200, 100, 0], [10, 10, 10], [30, 30, 30]];
+    assert_eq!(resample(&colors, 2), vec![[100, 50, 0], [20, 20, 20]]);
+    assert_eq!(resample(&colors, 4), colors.to_vec());
 }

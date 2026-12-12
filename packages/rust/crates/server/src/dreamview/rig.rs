@@ -5,6 +5,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
+use govee_toolkit::codec::FrameRate;
 use govee_toolkit::stream::{Rate, Resolution, SegmentStream, StreamOptions, reach};
 use govee_toolkit::{Config, DeviceId, DeviceStatus, Govee, Verb};
 use serde::Serialize;
@@ -33,8 +34,63 @@ pub(crate) struct Light {
     pub(crate) state: LightState,
     /// The rate of the open stream.
     pub(crate) rate_hz: Option<f64>,
-    /// The zone count of the stream, or of the device file before the open.
+    /// The zones that the mapping and the effects paint. The stream can send
+    /// fewer: see [`stream_zones`].
     pub(crate) zones: Option<usize>,
+    /// Why the light did not open, for the "More details" of Studio.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) error: Option<String>,
+}
+
+/// The lowest rate that `DreamView` accepts when a measured row gives a choice.
+const MIN_HZ: f64 = 10.0;
+
+/// The zones that the stream sends: the largest measured row that keeps
+/// [`MIN_HZ`], else the smallest row. Without a row, `logical`. A lamp that
+/// shows 132 zones at 3 Hz shows 33 at 20 Hz.
+pub(crate) fn stream_zones(rows: &[FrameRate], logical: usize) -> usize {
+    let fits = rows
+        .iter()
+        .filter_map(|row| {
+            usize::try_from(row.zones)
+                .ok()
+                .map(|zones| (zones, row.clean_hz))
+        })
+        .filter(|&(zones, _)| zones <= logical);
+    let fitting: Vec<(usize, f64)> = fits.collect();
+    if fitting.is_empty() {
+        return logical;
+    }
+    fitting
+        .iter()
+        .filter(|&&(_, hz)| hz >= MIN_HZ)
+        .map(|&(zones, _)| zones)
+        .max()
+        .or_else(|| fitting.iter().map(|&(zones, _)| zones).min())
+        .unwrap_or(logical)
+}
+
+/// The mean of each run of `colors` that falls in one of `out` zones.
+pub(crate) fn resample(colors: &[[u8; 3]], out: usize) -> Vec<[u8; 3]> {
+    let len = colors.len();
+    if out == 0 || len == out {
+        return colors.to_vec();
+    }
+    (0..out)
+        .map(|zone| {
+            let start = zone * len / out;
+            let end = ((zone + 1) * len / out).max(start + 1).min(len);
+            let run = colors.get(start..end).unwrap_or(&[]);
+            let mut sum = [0u32; 3];
+            for color in run {
+                for (total, channel) in sum.iter_mut().zip(color) {
+                    *total += u32::from(*channel);
+                }
+            }
+            let count = u32::try_from(run.len().max(1)).unwrap_or(1);
+            sum.map(|total| u8::try_from(total / count).unwrap_or(u8::MAX))
+        })
+        .collect()
 }
 
 /// Every call returns at once or awaits the network. A light that fails
@@ -92,6 +148,7 @@ fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
         state,
         rate_hz: None,
         zones,
+        error: None,
     }
 }
 
@@ -117,9 +174,23 @@ fn text(error: govee_toolkit::Error) -> String {
 async fn open(sdk: &Sdk, light: &Light) -> Result<Box<dyn Sink>, String> {
     let govee = sdk.get().await.map_err(text)?;
     let id = DeviceId::new(&light.device);
-    let Some(zones) = light.zones.and_then(|z| u16::try_from(z).ok()) else {
+    let Some(logical) = light.zones else {
         return Err("the light has no segment channel over lan".to_owned());
     };
+    let measurements = sdk
+        .config(&govee)
+        .and_then(|config| config.devices.get(&DeviceId::new(&light.device)))
+        .and_then(|entry| entry.sku.as_deref())
+        .and_then(|sku| govee.catalog().device(sku).ok())
+        .map(|file| file.measurements.clone())
+        .unwrap_or_default();
+    let zones = stream_zones(measurements.frame_rate.rows(MODE), logical);
+    // A unit that renders this count as a smaller one refuses the stream.
+    let zones = u32::try_from(zones)
+        .ok()
+        .and_then(|zones| measurements.renders_as(zones))
+        .map_or(zones, |shown| usize::try_from(shown).unwrap_or(zones));
+    let zones = u16::try_from(zones).map_err(|e| e.to_string())?;
     sdk.fades().stop(&id);
     let handle = govee.device(&id, Some(MODE)).map_err(text)?;
     // Before the arm: a lamp answers no status while its channel is armed.
@@ -146,6 +217,7 @@ async fn open(sdk: &Sdk, light: &Light) -> Result<Box<dyn Sink>, String> {
         govee,
         device: id,
         restore: restore(&status),
+        logical,
     }))
 }
 
@@ -178,11 +250,13 @@ struct Stream {
     govee: Arc<Govee>,
     device: DeviceId,
     restore: Vec<Verb>,
+    /// The zones of [`Light::zones`]. `send` averages them to the stream.
+    logical: usize,
 }
 
 impl Sink for Stream {
     fn zones(&self) -> usize {
-        self.channel.zones()
+        self.logical
     }
 
     fn rate_hz(&self) -> f64 {
@@ -190,7 +264,8 @@ impl Sink for Stream {
     }
 
     fn send(&self, colors: &[[u8; 3]]) -> Result<(), String> {
-        self.channel.set_all(colors).map_err(|e| e.to_string())?;
+        let colors = resample(colors, self.channel.zones());
+        self.channel.set_all(&colors).map_err(|e| e.to_string())?;
         self.channel.error().map_or(Ok(()), |e| Err(e.to_string()))
     }
 
@@ -200,6 +275,7 @@ impl Sink for Stream {
             govee,
             device,
             restore,
+            ..
         } = *self;
         Box::pin(async move {
             let _ = channel.close().await;

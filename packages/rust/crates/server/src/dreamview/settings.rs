@@ -77,22 +77,11 @@ pub(crate) struct Cell {
     pub(crate) to: u32,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub(crate) enum Wall {
-    #[default]
-    North,
-    East,
-    South,
-    West,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+/// A file of an earlier build can carry other keys: they are dropped.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(crate) struct RoomMap {
+    /// The screen is the block of kind `screen` in the 3D layout of the room.
     pub(crate) room: String,
-    pub(crate) wall: Wall,
-    pub(crate) mirror: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

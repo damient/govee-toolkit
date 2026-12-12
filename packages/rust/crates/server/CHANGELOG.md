@@ -10,11 +10,15 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 - DreamView: the server streams colors to the zones of the lights over
   `lan`, at the measured rate of each light. The `screen` mode maps a
-  display on a grid of cells or on the 3D layout of a room, with black
-  bar detection, saturation and smoothing. The `music` mode runs one of
-  five effects (`spectrum`, `pulse`, `energy`, `wave`, `flash`) on the
-  analysis of an audio output or input. `docs/dreamview.md` gives the
-  contract.
+  display on a grid of cells or on the 3D layout of a room and its
+  screen, with black bar detection, saturation and smoothing. The `music`
+  mode runs one of five effects (`spectrum`, `pulse`, `energy`, `wave`,
+  `flash`) on the analysis of an audio output or input. A light streams
+  at the largest resolution that its device file measured at 10 Hz or
+  more, and its status carries the error of a failed start.
+  `docs/dreamview.md` gives the contract.
+- An object of a stage layout takes `"kind": "screen"` and a `facing`:
+  the screen that DreamView maps. A stage holds one screen at most.
 - `/api/dreamview`: the status, the settings in `dreamview.json`, start and
   stop, the displays and audio devices, the permissions of the system, and
   a WebSocket preview. `GET /api/events` sends `dreamview` at each change

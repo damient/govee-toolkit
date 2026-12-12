@@ -111,6 +111,11 @@ along the depth, `z` up. `position` of an object is its corner nearest to the
 origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
 of its chain, 25 cm apart, and the first joint is segment 1.
 
+An object with `"kind": "screen"` is the screen that DreamView maps
+(`dreamview.md`, "Room"). A stage holds one screen at most. Its `facing` is
+the direction of its front on the floor, for example `[0, 1, 0]`. Without
+`facing`, the screen faces the middle of the room across its thinner side.
+
 ### Pixels
 
 The `stage` module turns a layout into pixels, one per zone that the device

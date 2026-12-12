@@ -60,7 +60,7 @@ folder. `GET /api/dreamview/settings` reads them, and
       "rows": 9,
       "cells": [{ "col": 0, "row": 0, "device": "AA:BB:CC:DD:EE:FF:00:11", "from": 0, "to": 3 }]
     },
-    "room": { "room": "room-1", "wall": "north", "mirror": false },
+    "room": { "room": "room-1" },
     "fps": 30,
     "saturation": 1.3,
     "smoothing": 0.4,
@@ -88,7 +88,7 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `screen.grid.cols` | 1 to 96 |
 | `screen.grid.rows` | 1 to 54 |
 | `screen.grid.cells` | Each cell is `{ "col", "row", "device", "from", "to" }`. `col` and `row` count from 0 and stay inside the grid. `from` and `to` are zone indexes from 0, inclusive, and `from` is at most `to` |
-| `screen.room` | `{ "room", "wall", "mirror" }`, or `null` while `mapping` is `grid`. `wall` is `north`, `east`, `south` or `west` |
+| `screen.room` | `{ "room" }`, or `null` while `mapping` is `grid`. The screen is the object of kind `screen` in the 3D layout of the room. A key of an earlier build, such as `wall`, is dropped |
 | `screen.fps` | 5 to 60 frames per second |
 | `screen.saturation` | 1.0 to 2.0. 1.0 keeps the colors |
 | `screen.smoothing` | 0 to 0.95: the share of the last color that a zone keeps at each frame |
@@ -221,15 +221,18 @@ those cells.
 
 ### Room
 
-The room mapping uses the 3D layout of the room in Stage (`stages.json`). The
-viewer stands in the room and faces `wall`. North is the wall at the far end
-of `y`, east the wall at the far end of `x`.
+The room mapping uses the 3D layout of the room in Stage (`stages.json`) and
+its object of kind `screen` (`stage.md`). The width of the screen runs across
+its `facing`, and the viewer stands in front of it. A room with no screen
+takes a screen of 1.2 m by 0.7 m at the middle of the wall at `y` = 0, which
+faces the middle of the lights.
 
-1. Each pixel of the room goes onto the wall: `u` runs from the left to the
-   right of the viewer, `v` from the ceiling to the floor.
-2. `u` and `v` are scaled to the box around every pixel of the room. An axis
-   with no extent gives 0.5.
-3. `mirror` flips `u`.
+1. Each pixel of the room goes onto the plane of the screen: `u` runs from
+   the left to the right of the viewer, `v` from the top to the bottom of
+   the screen.
+2. `u` and `v` are measured from the center of the screen, in shares of its
+   width and height.
+3. A pixel past an edge of the screen takes that edge.
 4. The pixel samples a square of 8 % of the width and of the height around
    its point.
 

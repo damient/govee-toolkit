@@ -42,7 +42,7 @@ pub(crate) use guard::guard;
 use rig::Light;
 pub(crate) use rig::{Hardware, Rig};
 pub(crate) use routes::routes;
-use screen::{Mapper, Target};
+use screen::{Mapper, ScreenBox, Target};
 pub(crate) use settings::Settings;
 use settings::{Mapping, Mode, RoomMap};
 use source::{Analysis, Image};
@@ -163,7 +163,7 @@ pub(crate) struct Context {
 }
 
 impl Context {
-    fn room(&self, map: &RoomMap) -> Result<RoomPixels, Fault> {
+    fn room(&self, map: &RoomMap) -> Result<(RoomPixels, Option<ScreenBox>), Fault> {
         let devices = self
             .rooms
             .get()
@@ -174,7 +174,7 @@ impl Context {
             .stage(&map.room)
             .ok_or_else(|| Fault::new("room", "this room has no 3D layout"))?;
         let lights = facts::room(&devices, &self.sdk.skus());
-        Ok(RoomPixels::build(stage, &lights))
+        Ok((RoomPixels::build(stage, &lights), ScreenBox::of(stage)))
     }
 
     /// The mapping of the screen mode.
@@ -182,7 +182,10 @@ impl Context {
         let screen = &settings.screen;
         match (screen.mapping, &screen.room) {
             (Mapping::Grid, _) => Ok(Mapper::grid(&screen.grid, targets)),
-            (Mapping::Room, Some(map)) => Ok(Mapper::room(&self.room(map)?, map, targets)),
+            (Mapping::Room, Some(map)) => {
+                let (pixels, screen) = self.room(map)?;
+                Ok(Mapper::room(&pixels, screen, targets))
+            }
             (Mapping::Room, None) => Err(Fault::new("room", "choose a room for the mapping")),
         }
     }

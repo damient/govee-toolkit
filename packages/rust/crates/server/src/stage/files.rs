@@ -58,6 +58,32 @@ pub struct StageObject {
     pub position: [f64; 3],
     /// `[width, depth, height]`.
     pub size: [f64; 3],
+    /// What the block stands for.
+    #[serde(default, skip_serializing_if = "ObjectKind::is_block")]
+    pub kind: ObjectKind,
+    /// The direction of the front of a screen, on the floor. `None` faces
+    /// the middle of the room.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facing: Option<[f64; 3]>,
+}
+
+/// What a block of the stage stands for.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ObjectKind {
+    /// Furniture.
+    #[default]
+    Block,
+    /// The screen that `DreamView` maps. A stage holds one at most.
+    Screen,
+}
+
+impl ObjectKind {
+    // `skip_serializing_if` passes a reference.
+    #[allow(clippy::trivially_copy_pass_by_ref)]
+    fn is_block(&self) -> bool {
+        *self == Self::Block
+    }
 }
 
 /// The place of one light.

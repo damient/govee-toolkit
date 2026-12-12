@@ -133,6 +133,7 @@ impl DreamView {
                 Some(Err(error)) => {
                     tracing::warn!(device = %light.device, %error, "DreamView cannot open the light");
                     light.state = LightState::Unreachable;
+                    light.error = Some(error);
                 }
                 None => {}
             }

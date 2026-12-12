@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::float_cmp)]
 
 use super::color::{Content, content, saturate, smooth, to_bytes};
-use super::screen::{Mapper, Target, project};
-use super::settings::{Cell, Grid, RoomMap, Wall};
+use super::screen::{Axis, Mapper, ScreenBox, Target, default_screen, project};
+use super::settings::{Cell, Grid};
 use super::source::Image;
 use super::stub::gradient;
 use crate::stage::fx::{Bounds, Kind, Pixel};
@@ -139,8 +139,23 @@ fn bounds() -> Bounds {
     }
 }
 
+/// A screen that faces the middle of `bounds()`.
+fn screen(position: [f64; 3], size: [f64; 2], axis: Axis) -> ScreenBox {
+    let [cx, cy, _] = bounds().center;
+    let (middle, at) = match axis {
+        Axis::X => (cy, position[1]),
+        Axis::Y => (cx, position[0]),
+    };
+    ScreenBox {
+        position,
+        size,
+        axis,
+        front: if middle >= at { 1.0 } else { -1.0 },
+    }
+}
+
 #[test]
-fn a_point_projects_on_the_wall_that_the_viewer_faces() {
+fn a_point_projects_on_the_screen_that_the_viewer_faces() {
     let pos = [1.0, 0.5, 1.5];
     let close = |(u, v): (f32, f32), want: (f32, f32)| {
         assert!(
@@ -148,19 +163,59 @@ fn a_point_projects_on_the_wall_that_the_viewer_faces() {
             "{u} {v}"
         );
     };
-    close(project(pos, &bounds(), Wall::North, false), (0.25, 0.25));
-    close(project(pos, &bounds(), Wall::South, false), (0.75, 0.25));
-    close(project(pos, &bounds(), Wall::East, false), (0.75, 0.25));
-    close(project(pos, &bounds(), Wall::West, false), (0.25, 0.25));
-    close(project(pos, &bounds(), Wall::North, true), (0.75, 0.25));
-    let flat = Bounds {
-        hi: [4.0, 2.0, 0.0],
-        ..bounds()
+    let north = screen([2.0, 2.0, 1.0], [4.0, 2.0], Axis::X);
+    close(project(pos, &north), (0.25, 0.25));
+    let south = screen([2.0, 0.0, 1.0], [4.0, 2.0], Axis::X);
+    close(project(pos, &south), (0.75, 0.25));
+    let east = screen([4.0, 1.0, 1.0], [2.0, 2.0], Axis::Y);
+    close(project(pos, &east), (0.75, 0.25));
+    let west = screen([0.0, 1.0, 1.0], [2.0, 2.0], Axis::Y);
+    close(project(pos, &west), (0.25, 0.25));
+    // Past an edge, the point takes the edge.
+    close(project([-9.0, 0.5, 9.0], &north), (0.0, 0.0));
+}
+
+#[test]
+fn the_screen_block_of_a_stage_gives_its_center_and_width() {
+    use crate::stage::{ObjectKind, Stage, StageObject};
+    let block = |kind, size| StageObject {
+        id: "tv".to_owned(),
+        label: String::new(),
+        color: String::new(),
+        position: [1.0, 0.0, 1.0],
+        size,
+        kind,
+        facing: None,
     };
-    close(
-        project([1.0, 0.5, 0.0], &flat, Wall::North, false),
-        (0.25, 0.5),
-    );
+    let mut stage = Stage {
+        room: "room-1".to_owned(),
+        size: [4.0, 3.0, 2.5],
+        objects: vec![block(ObjectKind::Block, [1.2, 0.04, 0.7])],
+        lights: Vec::new(),
+    };
+    assert_eq!(ScreenBox::of(&stage), None);
+    stage.objects = vec![block(ObjectKind::Screen, [1.2, 0.04, 0.7])];
+    let found = ScreenBox::of(&stage).unwrap();
+    assert_eq!(found.axis, Axis::X);
+    assert_eq!(found.size, [1.2, 0.7]);
+    assert!((found.position[0] - 1.6).abs() < 1e-9 && (found.position[2] - 1.35).abs() < 1e-9);
+    // On the wall at y = 0, the front faces the far end of y.
+    assert_eq!(found.front, 1.0);
+    stage.objects = vec![block(ObjectKind::Screen, [0.04, 1.2, 0.7])];
+    let turned = ScreenBox::of(&stage).unwrap();
+    assert_eq!(turned.axis, Axis::Y);
+    // At x = 1.02, before the middle of the room at x = 2: the front faces the
+    // far end of x.
+    assert_eq!(turned.front, 1.0);
+}
+
+#[test]
+fn the_default_screen_stands_on_the_wall_at_y_0() {
+    let found = default_screen(&bounds());
+    assert_eq!(found.position, [2.0, 0.0, 1.0]);
+    assert_eq!(found.size, [1.2, 0.7]);
+    assert_eq!(found.axis, Axis::X);
+    assert_eq!(found.front, 1.0);
 }
 
 fn strip(device: &str, points: &[[f64; 3]]) -> LightPixels {
@@ -196,23 +251,17 @@ fn a_room_zone_samples_the_screen_where_its_pixels_project() {
             [4.0, 1.0, 2.0],
         ],
     )]);
-    let map = RoomMap {
-        room: "room-1".to_owned(),
-        wall: Wall::North,
-        mirror: false,
-    };
+    let map = Some(screen([2.0, 2.0, 1.0], [4.0, 2.0], Axis::X));
     let image = gradient(160, 90);
     let whole = Content::whole(&image);
-    let mapper = Mapper::room(&room, &map, &[target("AA", 2), target("CC", 3)]);
+    let mapper = Mapper::room(&room, map, &[target("AA", 2), target("CC", 3)]);
     let zones = mapper.colors(&image, whole, 0);
     assert!(zones[0][0] < 60.0 && zones[0][2] > 200.0, "{:?}", zones[0]);
     assert!(zones[1][0] > 200.0 && zones[1][2] < 60.0, "{:?}", zones[1]);
     assert_eq!(mapper.colors(&image, whole, 1), vec![[0.0; 3]; 3]);
-    let mirrored = RoomMap {
-        mirror: true,
-        ..map
-    };
-    let flipped = Mapper::room(&room, &mirrored, &[target("AA", 2)]);
+    // A screen on the other wall: the viewer turns round.
+    let mirrored = Some(screen([2.0, 0.0, 1.0], [4.0, 2.0], Axis::X));
+    let flipped = Mapper::room(&room, mirrored, &[target("AA", 2)]);
     let zones = flipped.colors(&image, whole, 0);
     assert!(zones[0][0] > 200.0 && zones[1][0] < 60.0);
 }
@@ -220,14 +269,10 @@ fn a_room_zone_samples_the_screen_where_its_pixels_project() {
 #[test]
 fn a_light_with_more_zones_than_pixels_repeats_its_pixels() {
     let room = RoomPixels::from_lights(vec![strip("AA", &[[0.0, 0.0, 0.0], [4.0, 0.0, 2.0]])]);
-    let map = RoomMap {
-        room: "room-1".to_owned(),
-        wall: Wall::North,
-        mirror: false,
-    };
+    let map = Some(screen([2.0, 2.0, 1.0], [4.0, 2.0], Axis::X));
     let image = gradient(160, 90);
     let zones =
-        Mapper::room(&room, &map, &[target("AA", 4)]).colors(&image, Content::whole(&image), 0);
+        Mapper::room(&room, map, &[target("AA", 4)]).colors(&image, Content::whole(&image), 0);
     assert_eq!(zones[0], zones[1]);
     assert_eq!(zones[2], zones[3]);
     assert_ne!(zones[0], zones[3]);

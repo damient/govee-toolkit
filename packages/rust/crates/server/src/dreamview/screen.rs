@@ -2,14 +2,81 @@
 //! `docs/dreamview.md`, "Mapping".
 
 use super::color::{Area, BLACK, Content, Rgb, mean};
-use super::settings::{Grid, RoomMap, Wall};
+use super::settings::Grid;
 use super::source::Image;
-use crate::stage::RoomPixels;
 use crate::stage::fx::Bounds;
+use crate::stage::{ObjectKind, RoomPixels, Stage};
 
 /// Half the side of the area around the point of a room pixel, in shares
 /// of the image.
 const ROOM_RADIUS: f32 = 0.04;
+
+/// The direction of the width of the screen in the room.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Axis {
+    X,
+    Y,
+}
+
+/// The screen in the room, in metres.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ScreenBox {
+    /// The center of the screen.
+    pub(crate) position: [f64; 3],
+    /// Width, then height.
+    pub(crate) size: [f64; 2],
+    pub(crate) axis: Axis,
+    /// 1.0 when the front faces the far end of the axis across the width
+    /// (`y` for `Axis::X`), -1.0 when it faces the origin.
+    pub(crate) front: f64,
+}
+
+/// 1.0 when `middle` is past `at`.
+fn toward(middle: f64, at: f64) -> f64 {
+    if middle >= at { 1.0 } else { -1.0 }
+}
+
+impl ScreenBox {
+    /// The block of kind `screen` of `stage`. Its front takes `facing`, or
+    /// faces the middle of the room across its thinner side on the floor.
+    /// The room editor of Studio draws the front with the same rule.
+    pub(crate) fn of(stage: &Stage) -> Option<Self> {
+        let block = stage
+            .objects
+            .iter()
+            .find(|o| o.kind == ObjectKind::Screen)?;
+        let [wide, deep, high] = block.size;
+        let corner = block.position;
+        let position = [
+            corner[0] + wide / 2.0,
+            corner[1] + deep / 2.0,
+            corner[2] + high / 2.0,
+        ];
+        let [room_x, room_y, _] = stage.size;
+        let [fx, fy, _] = block.facing.unwrap_or([0.0; 3]);
+        // The width runs across the facing. With no facing, along the longer
+        // side on the floor.
+        let (axis, front) = if fx.abs() > fy.abs() {
+            (Axis::Y, fx.signum())
+        } else if fy.abs() > 0.0 {
+            (Axis::X, fy.signum())
+        } else if wide >= deep {
+            (Axis::X, toward(room_y / 2.0, position[1]))
+        } else {
+            (Axis::Y, toward(room_x / 2.0, position[0]))
+        };
+        let width = match axis {
+            Axis::X => wide,
+            Axis::Y => deep,
+        };
+        Some(Self {
+            position,
+            size: [width, high],
+            axis,
+            front,
+        })
+    }
+}
 
 /// A light that receives a frame.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,9 +131,11 @@ impl Mapper {
         Self { lights }
     }
 
-    /// Each pixel of the room goes onto `map.wall`. A zone takes the areas of
-    /// the pixels it covers. A light with no pixel in the room stays black.
-    pub(crate) fn room(room: &RoomPixels, map: &RoomMap, targets: &[Target]) -> Self {
+    /// Each pixel of the room goes onto `screen`, or onto the default screen
+    /// when the room has none. A zone takes the areas of the pixels it
+    /// covers. A light with no pixel in the room stays black.
+    pub(crate) fn room(room: &RoomPixels, screen: Option<ScreenBox>, targets: &[Target]) -> Self {
+        let screen = screen.unwrap_or_else(|| default_screen(&room.bounds));
         let mut lights = empty(targets);
         for (target, zones) in targets.iter().zip(&mut lights) {
             let Some(light) = room.lights.iter().find(|l| l.device == target.device) else {
@@ -81,7 +150,7 @@ impl Mapper {
                 let from = zone * count / total;
                 let to = ((zone + 1) * count / total).max(from + 1).min(count);
                 for pixel in light.pixels.get(from..to).unwrap_or_default() {
-                    let (u, v) = project(pixel.pos, &room.bounds, map.wall, map.mirror);
+                    let (u, v) = project(pixel.pos, &screen);
                     areas.push(Area {
                         x0: (u - ROOM_RADIUS).max(0.0),
                         y0: (v - ROOM_RADIUS).max(0.0),
@@ -119,29 +188,33 @@ impl Mapper {
     }
 }
 
-fn along(p: f64, lo: f64, hi: f64) -> f64 {
-    if hi - lo < 1e-6 {
-        0.5
-    } else {
-        ((p - lo) / (hi - lo)).clamp(0.0, 1.0)
+/// A screen of 1.2 m by 0.7 m at the middle of the wall at `y` = 0, its center
+/// 1.2 m up or at the middle of a lower room.
+pub(crate) fn default_screen(bounds: &Bounds) -> ScreenBox {
+    let [x, y, z] = bounds.center;
+    let [_, near, _] = bounds.lo;
+    ScreenBox {
+        position: [x, near, 1.2_f64.min(z)],
+        size: [1.2, 0.7],
+        axis: Axis::X,
+        front: toward(y, near),
     }
 }
 
 /// The point of the image for `pos`, `(u, v)` from the top left. The viewer
-/// stands in the room and faces `wall`. North is the wall at the far end of
-/// `y`, east the one at the far end of `x`.
+/// stands in front of the screen. A point past an edge of the screen takes
+/// that edge.
 #[allow(clippy::cast_possible_truncation)]
-pub(crate) fn project(pos: [f64; 3], bounds: &Bounds, wall: Wall, mirror: bool) -> (f32, f32) {
-    let [x, y, z] = pos;
-    let nx = along(x, bounds.lo[0], bounds.hi[0]);
-    let ny = along(y, bounds.lo[1], bounds.hi[1]);
-    let nz = along(z, bounds.lo[2], bounds.hi[2]);
-    let u = match wall {
-        Wall::North => nx,
-        Wall::South => 1.0 - nx,
-        Wall::East => 1.0 - ny,
-        Wall::West => ny,
+pub(crate) fn project(pos: [f64; 3], screen: &ScreenBox) -> (f32, f32) {
+    let [sx, sy, sz] = screen.position;
+    let [px, py, pz] = pos;
+    // The right of a viewer who faces the screen.
+    let right = match screen.axis {
+        Axis::X => (px - sx) * -screen.front,
+        Axis::Y => (py - sy) * screen.front,
     };
-    let u = if mirror { 1.0 - u } else { u };
-    (u as f32, (1.0 - nz) as f32)
+    let [width, height] = screen.size;
+    let u = (0.5 + right / width).clamp(0.0, 1.0);
+    let v = (0.5 - (pz - sz) / height).clamp(0.0, 1.0);
+    (u as f32, v as f32)
 }
