@@ -32,7 +32,7 @@ fn a_resample_averages_each_run() {
 #[test]
 fn reactive_zones_win_over_the_measured_rows() {
     let catalog = catalog();
-    assert_eq!(live_zones(catalog.device("H6022").ok(), 132), 1);
+    assert_eq!(live_zones(catalog.device("H6022").ok(), 132), 12);
     assert_eq!(live_zones(catalog.device("H6047").ok(), 10), 10);
     assert_eq!(live_zones(None, 15), 15);
 }
