@@ -33,6 +33,15 @@ const HISTORY: usize = 20;
 const MINIMUM: f32 = 0.5;
 /// The shortest time between two beats.
 const GAP: Duration = Duration::from_millis(100);
+/// A quiet source, such as a microphone, takes a gain that brings its
+/// loudest recent sum to this level. A loud source keeps its sums: the gain
+/// is 1 at least. A microphone 2 m from the speakers of a laptop measured
+/// sums of 0.76 at most (2026-12-12), below [`MINIMUM`] most of the time.
+const REFERENCE: f32 = 4.0;
+/// The highest gain, so that the noise of a room stays below [`MINIMUM`].
+const MOST_GAIN: f32 = 16.0;
+/// How much the loudest recent sum keeps per second: half in about 5 s.
+const RELEASE_PER_SECOND: f32 = 0.87;
 
 /// What one block gives.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -55,6 +64,8 @@ pub(crate) struct Beats {
     sums: VecDeque<[f32; RANGES]>,
     /// The time since the last beat. `None` before the first beat.
     since: Option<Duration>,
+    /// The loudest recent sum, before the gain.
+    loudest: f32,
 }
 
 impl Beats {
@@ -71,6 +82,7 @@ impl Beats {
             im: vec![0.0; SIZE],
             sums: VecDeque::with_capacity(HISTORY + 1),
             since: None,
+            loudest: REFERENCE / MOST_GAIN,
         }
     }
 
@@ -78,6 +90,11 @@ impl Beats {
     /// block before.
     pub(crate) fn step(&mut self, samples: &[f32; SIZE], rate: u32, elapsed: Duration) -> Block {
         let sums = self.sums(samples, rate);
+        let peak = sums.iter().copied().fold(0.0, f32::max);
+        let release = RELEASE_PER_SECOND.powf(elapsed.as_secs_f32());
+        self.loudest = (self.loudest * release).max(peak);
+        let gain = (REFERENCE / self.loudest.max(f32::MIN_POSITIVE)).clamp(1.0, MOST_GAIN);
+        let sums = sums.map(|sum| sum * gain);
         self.sums.push_back(sums);
         if self.sums.len() > HISTORY {
             self.sums.pop_front();
@@ -236,6 +253,17 @@ mod tests {
             assert!((block.energy * 10.0 - (block.energy * 10.0).round()).abs() < 1e-4);
         }
         assert!(blocks.iter().filter(|b| !b.beat).all(|b| b.energy == 0.0));
+    }
+
+    #[test]
+    fn a_quiet_source_takes_a_gain_and_finds_the_same_beats() {
+        let quiet: Vec<f32> = kicks(4.2, 0.5).iter().map(|s| s * 0.05).collect();
+        let beats = run(&quiet).iter().filter(|b| b.beat).count();
+        assert_eq!(beats, 8, "{beats} beats");
+        let noise: Vec<f32> = (0..RATE as usize)
+            .map(|i| 0.002 * (2.0 * PI * 3_000.0 * time(i)).sin())
+            .collect();
+        assert!(run(&noise)[HISTORY..].iter().all(|b| !b.beat));
     }
 
     #[test]

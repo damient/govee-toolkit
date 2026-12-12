@@ -287,7 +287,9 @@ channel. A Hamming window and a transform give five ranges: 20 to 60 Hz, 60
 to 250 Hz, 250 to 500 Hz, 500 to 2000 Hz and 2000 to 5000 Hz. The value of
 a range is the sum of its magnitudes. The transform is scaled by
 `1 / sqrt(n)` on the length of a 10 ms block, so that the value does not
-change with the window.
+change with the window. A quiet source, such as a microphone, takes a gain
+that brings its loudest value of the last seconds to 4, 16 at most. A loud
+source keeps a gain of 1.
 
 A range hits when all these conditions are true:
 

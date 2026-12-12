@@ -15,7 +15,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   mode runs one of twelve effects (`pulse`, `level`, `flash`, `keys`,
   `sweep`, `bloom`, `glide`, `mosaic`, `orbit`, `sparks`, `ripple`,
   `bounce`) on the beats of an audio output or input. The analysis finds
-  a beat in five frequency ranges, every 10 ms, and gives its energy. An
+  a beat in five frequency ranges, every 10 ms, and gives its energy. A
+  quiet source such as a microphone takes a gain of up to 16. An
   effect animates each beat: `music.sensitivity` sets the step count and
   `music.speed` the waits. Each frame goes
   to each light, at `screen.fps` or 30 Hz in music, unless the device
