@@ -40,21 +40,8 @@
 .view.narrow > .page-head { max-width: none; }
 .view.centered { display: grid; place-items: center; }
 
-/* `margin: auto` centers the note in a view of any display: Stage makes its view a flex box. */
+/* The note of a page that a phone or a touch tablet does not show. `margin: auto` centers it in a view of any display. */
 .notice.too-small { display: none; margin: auto; }
-.too-small .notice-body { white-space: pre-line; }
-
-@media (max-width: 1100px) {
-  .view[data-min="desktop"] > :not(.too-small) { display: none; }
-  .view[data-min="desktop"] > .too-small { display: flex; }
-}
-
-@media (max-width: 700px) {
-  .view[data-min="tablet"] > :not(.too-small) { display: none; }
-  .view[data-min="tablet"] > .too-small { display: flex; }
-}
-
-.view[data-min] { display: grid; place-items: center; }
 
 /*
  * Desktop, rail set to "min": the icons only. The button shows in place of the dots on hover.
@@ -79,9 +66,11 @@
   .nav a span { display: none; }
 }
 
-/* A touch tablet leaves out the desktop pages. A computer keeps them in the rail: the page asks for a wider window. */
+/* A touch tablet leaves out the desktop pages. A computer keeps them in the rail, and the page shows at any width. */
 @media (max-width: 1100px) and (pointer: coarse) {
   .nav a[data-min="desktop"] { display: none; }
+  .view[data-min="desktop"] > :not(.too-small) { display: none; }
+  .view[data-min="desktop"] > .too-small { display: flex; }
 }
 
 /* Phone: no logo, and the navigation is a tab bar at the bottom. */
@@ -114,4 +103,6 @@
   .nav a:hover, .nav a[aria-current="page"] { background: none; }
   /* The tab bar shows every page that a phone shows. */
   .nav a:is([data-min="tablet"], [data-min="desktop"], [data-tab="no"]) { display: none; }
+  .view[data-min] > :not(.too-small) { display: none; }
+  .view[data-min] > .too-small { display: flex; }
 }

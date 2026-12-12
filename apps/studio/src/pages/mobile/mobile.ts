@@ -95,7 +95,7 @@ function draw(box: HTMLElement, state: Share): void {
 }
 
 export function mobile(view: HTMLElement): void {
-  // The view also holds the note for a small screen: draw beside it.
+  view.classList.add("centered");
   const page = element("div", "mobile-page");
   const box = element("div", "mobile-box");
   page.append(title({ text: t("nav.mobile"), page: "mobile" }), box);

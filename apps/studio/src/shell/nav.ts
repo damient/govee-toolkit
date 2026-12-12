@@ -1,8 +1,8 @@
 import "./shell.css";
 import { type Glyph, glyph } from "../components/icon/pages.ts";
+import { type Key, t } from "../core/i18n.ts";
 import { MAXIMIZE } from "../components/icon/icon.ts";
 import { notice } from "../components/notice/notice.ts";
-import { type Key, t } from "../core/i18n.ts";
 import { currentId, go, listen, pathOf } from "../core/router.ts";
 import { viewed } from "../core/stats.ts";
 
@@ -12,7 +12,7 @@ export interface Route {
   label: Key;
   /**
    * The smallest screen that shows the view. The navigation of a smaller
-   * screen leaves it out, and the view says that it needs a larger screen.
+   * screen leaves it out, and the view says that it is not available there.
    */
   min?: "tablet" | "desktop";
   /** `narrow` centers the content at one width. A view is full width otherwise. */
