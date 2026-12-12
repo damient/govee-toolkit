@@ -58,6 +58,7 @@ overrides:
         Zones 0 to 5 are the left bar, and zones 6 to 11 the right bar.
     segment_color:
       args:
+        gradient: { default: 0 }   # the value that the desktop controller sends
         nb_seg: { range: [1, 12] }
         colors: { max_len: 12 }
       notes_append: >-

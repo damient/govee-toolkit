@@ -20,6 +20,10 @@ const DEFAULT_ARM_SETTLE: Duration = Duration::from_millis(50);
 /// [`Measurements::disarm_settle_ms`] wins over it.
 const DEFAULT_DISARM_SETTLE: Duration = Duration::from_millis(50);
 
+/// The key of [`Measurements::reactive_zones`]. It stays in
+/// [`Measurements::extra`], so the struct keeps its fields.
+pub(crate) const REACTIVE_ZONES: &str = "reactive_zones";
+
 /// One row of `measurements.frame_rate`: how fast one physical unit accepts
 /// segment frames at a given zone count.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -242,6 +246,18 @@ impl Measurements {
             .max()
             .copied()
             .or_else(|| self.resolution_changepoints.iter().min().copied())
+    }
+
+    /// `reactive_zones`: the zone count at which the unit follows a live
+    /// source, such as a screen, with no visible lag. `None` where the file
+    /// records none, or records a value that is not a count above zero.
+    #[must_use]
+    pub fn reactive_zones(&self) -> Option<u32> {
+        self.extra
+            .get(REACTIVE_ZONES)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|zones| u32::try_from(zones).ok())
+            .filter(|zones| *zones > 0)
     }
 }
 

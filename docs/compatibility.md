@@ -91,12 +91,30 @@ such in the device file until someone verifies them.
 | [H600A](../devices/H600A.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6010](../devices/H6010.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | capped | full | capped | ✅ 2026-09-22 |
+| [H6046](../devices/H6046.yaml) | rgbic-light-bars | TV Light Bars RGBIC | ? | ? | ? | ? |
+| [H6047](../devices/H6047.yaml) | rgbic-light-bars | Gaming Light Bars RGBIC | ? | ? | ? | ? |
 | [H6056](../devices/H6056.yaml) | rgbic-light-bars | Light Bars RGBICWW | partial | ? | ? | ✅ 2026-11-21 |
+| [H6061](../devices/H6061.yaml) | glide-wall-lights | Glide Hexa Light Panels | ? | ? | ? | ? |
+| [H6062](../devices/H6062.yaml) | glide-wall-lights | Glide Wall Light | ? | ? | ? | ? |
+| [H6065](../devices/H6065.yaml) | glide-wall-lights | Glide Y Lights | ? | ? | ? | ? |
+| [H6066](../devices/H6066.yaml) | glide-wall-lights | Glide Hexa Pro Light Panels | ? | ? | ? | ? |
+| [H6067](../devices/H6067.yaml) | glide-wall-lights | Glide Tri Light Panels | ? | ? | ? | ? |
+| [H6072](../devices/H6072.yaml) | rgbic-floor-lamp | Floor Lamp RGBICWW | ? | ? | ? | ? |
+| [H619A](../devices/H619A.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (5m) | ? | ? | ? | ? |
+| [H619B](../devices/H619B.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (7.5m) | ? | ? | ? | ? |
+| [H619C](../devices/H619C.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (10m) | ? | ? | ? | ? |
+| [H619D](../devices/H619D.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (2*7.5m) | ? | ? | ? | ? |
+| [H619E](../devices/H619E.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (2*10m) | ? | ? | ? | ? |
+| [H619Z](../devices/H619Z.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (3m) | ? | ? | ? | ? |
 | [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (3m) | capped | full | full | ✅ 2026-09-22 |
 | [H61A1](../devices/H61A1.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (2m) | ? | ? | ? | ? |
 | [H61A2](../devices/H61A2.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (5m) | ? | ? | ? | ? |
 | [H61A3](../devices/H61A3.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (4m) | ? | ? | ? | ? |
 | [H61A5](../devices/H61A5.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (10m) | ? | ? | ? | ? |
+| [H61C2](../devices/H61C2.yaml) | rgbic-neon-rope | Neon Rope Light RGBIC for desks (2m) | ? | ? | ? | ? |
+| [H61C3](../devices/H61C3.yaml) | rgbic-neon-rope | Neon Rope Light RGBIC for gaming desk (3m) | ? | ? | ? | ? |
+| [H61E0](../devices/H61E0.yaml) | rgbic-strip | LED Strip Light M1 | ? | ? | ? | ? |
+| [H61E1](../devices/H61E1.yaml) | rgbic-strip | LED Strip Light M1 | ? | ? | ? | ? |
 | [H61F2](../devices/H61F2.yaml) | rgbic-strip | Strip Light 2 Pro (2m) | partial | ? | ? | ✅ 2026-11-21 |
 | [R14B1](../devices/R14B1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 <!-- /generated -->
@@ -116,12 +134,30 @@ such in the device file until someone verifies them.
 | H600A | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6010 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H6046 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H6047 | ✅ | ✅ | - | - | ✅ | - | ✅ |
 | H6056 | ✅ | ✅ | ✅ | ✅ | ✅ | - | ✅ |
+| H6061 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H6062 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H6065 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H6066 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H6067 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H6072 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H619A | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H619B | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H619C | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H619D | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H619E | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H619Z | ✅ | ✅ | - | - | ✅ | - | ✅ |
 | H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61C2 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H61C3 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H61E0 | ✅ | ✅ | - | - | ✅ | - | ✅ |
+| H61E1 | ✅ | ✅ | - | - | ✅ | - | ✅ |
 | H61F2 | ✅ | ✅ | ✅ | ✅ | ✅ | - | ✅ |
 | R14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 <!-- /generated -->

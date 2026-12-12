@@ -1,0 +1,59 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+# The desktop controller lists this model for its screen sync, which it sends
+# over the segment channel of ../docs/protocol/lan.md 2.3. Nobody probed it.
+
+schema_version: 1
+
+sku: "H619D"
+family: "rgbic-strip"
+name: "Pro Strip Lights RGBIC with Alexa (2*7.5m)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - cloud-openapi
+  - ble-wifi-mac
+  - ble-wifi-provision
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  segments:
+    count: 10             # the segment count of the desktop controller for this model
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, segments]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. The documented
+      commands, and the segment channel that the desktop controller paints.
+      Nobody probed this model.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API. The API answers with an error for a
+      capability the model does not carry. Nobody probed this model.
+  ble:
+    support: unknown
+    capabilities: []
+    unreachable: {}
+    notes: >-
+      Reads the Wi-Fi MAC and puts the model on a Wi-Fi network, with
+      the frames of docs/protocol/ble.md 3 and 4. Nobody probed this model.
+
+overrides:
+  lan:
+    colortemp: { drop: true }
+    raw_status: { drop: true }
+    segment_color:
+      args:
+        gradient: { default: 1 }   # the value that the desktop controller sends
+  cloud:
+    colortemp: { drop: true }

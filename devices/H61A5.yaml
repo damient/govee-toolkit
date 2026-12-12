@@ -67,6 +67,9 @@ modes:
 
 overrides:
   lan:
+    segment_color:
+      args:
+        gradient: { default: 1 }   # the value that the desktop controller sends
     draw_cells:
       args:
         effect: { default: 9 }

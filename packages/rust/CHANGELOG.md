@@ -13,6 +13,9 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 - `Measurements::disarm_settle_ms` and `Measurements::disarm_settle`: how
   long a unit needs after the disarming frame, 50 ms by default.
+- `Measurements::reactive_zones`: the `reactive_zones` of a device file, the
+  zone count at which the unit follows a live source with no visible lag.
+  Validation refuses a value that is not a count above zero.
 
 ### Fixed
 

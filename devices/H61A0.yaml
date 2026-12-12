@@ -94,6 +94,9 @@ commands:
 
 overrides:
   lan:
+    segment_color:
+      args:
+        gradient: { default: 1 }   # the value that the desktop controller sends
     music:
       notes_append: >-
         Trap: effect 0 renders nothing, and the rope keeps the effect before
