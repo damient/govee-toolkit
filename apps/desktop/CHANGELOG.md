@@ -4,6 +4,13 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- On macOS, the app declares `NSMicrophoneUsageDescription`, so the music
+  mode of DreamView can open a microphone.
+- The `govee-capture` crate, the screen and audio capture of DreamView. Screen
+  capture code from govee-mirror by Replica-, MIT.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

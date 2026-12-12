@@ -34,6 +34,7 @@ constructible_struct_adds_field = { required-update = "minor" }
 [workspace]
 resolver = "3"
 members = [
+  "crates/capture",
   "crates/cli",
   "crates/dmx",
   "crates/server",
