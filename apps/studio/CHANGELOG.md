@@ -5,6 +5,12 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- Studio sends anonymous statistics: the screens opened and the errors met.
+  The switch is in Settings: see [`stats.md`](../../docs/stats.md).
+- Settings has a contact line that opens the mail app.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

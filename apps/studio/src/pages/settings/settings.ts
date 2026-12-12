@@ -7,6 +7,7 @@ import { share } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
 import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
+import { contactRow, statsRow } from "./stats.ts";
 import { wifiControl } from "./wifi.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
@@ -132,6 +133,6 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   const facts = server();
   line.textContent = t("settings.versions", { studio: VERSION, server: facts?.version ?? "?", sdk: facts?.sdk ?? "?" });
   secret(line);
-  const update = card(row("settings.update", checkButton()));
+  const update = card(row("settings.update", checkButton()), statsRow(local), contactRow());
   view.append(lights, look, update, data, note, line);
 }

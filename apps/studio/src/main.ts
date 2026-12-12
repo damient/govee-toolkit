@@ -28,6 +28,7 @@ import { LIVE, LIVE_LIT, STAGE } from "./components/icon/icon.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
+import { startStats } from "./core/stats.ts";
 
 /** A change of language shows the splash at least this long. */
 const LANGUAGE_MS = 700;
@@ -121,6 +122,7 @@ function start(): void {
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
   if (app) playerBar(app);
+  startStats();
   refresh = mount(byId("nav"), byId("view"), top, bottom, hidden);
   watch();
 }
