@@ -15,6 +15,16 @@ function stageLink(room: string, placed: boolean): HTMLAnchorElement {
   return link;
 }
 
+/** The row of the room mapping of Music: the link to the lights of the room in Stage. */
+export function layoutFields(rooms: Room[]): HTMLUListElement {
+  const room = model().room;
+  if (rooms.length === 0 || room === null)
+    return list(row({ label: t("dreamview.room.none"), control: element("span", ""), hint: t("dreamview.room.none.help") }));
+  return list(
+    row({ label: t("dreamview.room.layout"), hint: t("dreamview.room.music.help"), control: stageLink(room, true), inline: true }),
+  );
+}
+
 /** The row of the room mapping: the link to the screen of the room in Stage. */
 export function roomFields(rooms: Room[], layouts: Layouts): HTMLUListElement {
   const room = model().room;
@@ -39,7 +49,10 @@ export function roomSection(rooms: Room[], moved: () => void): HTMLElement {
     settings.room = next === "" ? null : next;
     // The chosen lights belong to the room before.
     settings.lights = [];
-    if (settings.room === null) settings.screen.mapping = "grid";
+    if (settings.room === null) {
+      settings.screen.mapping = "grid";
+      settings.music.mapping = "lights";
+    }
     changed();
     moved();
   });

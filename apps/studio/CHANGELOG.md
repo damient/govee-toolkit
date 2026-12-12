@@ -9,6 +9,19 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Live: Music has a Mapping block, as Screen has. Per light keeps one effect
+  on each light. Room runs the effect across the 3D room of Stage and
+  links to the room in Stage. With Room, the view shows the 3D room
+  without its screen, with the bands under it while Live runs, and
+  Settings has a Direction select after Effect: Auto, Width, Depth,
+  Height, From the center, Around or Random. While Live runs, the lights
+  of the 3D room show the colors that they receive, as in the Scene view
+  of Stage.
+- Live: three effects of Music step once per beat, from light to light in
+  Room: Chase, Ping-pong and Rotate.
+- Live: the colors under the view show the light of each zone, not its
+  byte. A dim zone that the light shows reads dim on the screen, and not
+  black.
 - Live, a new page in the sidebar above Stage at `/live`, with an icon of
   waves around a point, sends the colors of
   the screen or of the sound to the lights over `lan`. The view is on the

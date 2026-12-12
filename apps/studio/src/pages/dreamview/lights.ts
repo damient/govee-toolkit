@@ -169,6 +169,25 @@ function countZones(id: string, zones: number | null): void {
   counted(id);
 }
 
+/** A byte taken as linear light, encoded in sRGB. */
+function encode(byte: number): number {
+  const linear = byte / 255;
+  const srgb = linear <= 0.003_130_8 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055;
+  return Math.round(srgb * 255);
+}
+
+/**
+ * The color on the screen of a zone that the light shows at `hex`. A byte sets the duty cycle of an LED, which is linear
+ * in light, and a screen byte is gamma encoded: a zone at 12 is visible on the light and black on the screen. The color
+ * takes the byte as linear light and encodes it in sRGB. No device file measures the response of the LEDs: this is a choice.
+ */
+function onScreen(hex: string): string {
+  const value = Number.parseInt(hex.slice(1), 16);
+  if (hex.length !== 7 || Number.isNaN(value)) return hex;
+  const [r, g, b] = [16, 8, 0].map((shift) => encode((value >> shift) & 0xff));
+  return `rgb(${String(r)}, ${String(g)}, ${String(b)})`;
+}
+
 /** Paint the strip of each light with the colors of its zones. */
 export function showColors(colors: Record<string, string[]>): void {
   for (const [id, zones] of Object.entries(colors)) countZones(id, zones.length);
@@ -177,7 +196,7 @@ export function showColors(colors: Record<string, string[]>): void {
     if (strip.childElementCount !== zones.length) strip.replaceChildren(...zones.map(() => element("i", "")));
     zones.forEach((color, index) => {
       const zone = strip.children[index];
-      if (zone instanceof HTMLElement) zone.style.background = color;
+      if (zone instanceof HTMLElement) zone.style.background = onScreen(color);
     });
   }
 }

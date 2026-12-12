@@ -21,6 +21,7 @@ import { loading } from "../../components/loading/loading.ts";
 import { gridEditor, showScreen } from "./grid.ts";
 import { roomSection } from "./room-fields.ts";
 import { type Layouts, roomView } from "./room.ts";
+import { type LitRoom, litRoom } from "./room-live.ts";
 import { fixtures, stages } from "../../core/stage.ts";
 import { title } from "../../components/title/title.ts";
 
@@ -84,13 +85,23 @@ function scoped(signal: AbortSignal): () => AbortSignal {
   };
 }
 
-/** What the left of the page shows: the bands, the grid or the room. The bands need a running DreamView. */
+/** The 3D room of the room mapping of Music, which the preview lights. */
+let lit: LitRoom | null = null;
+
+/** What the left of the page shows: the bands, the grid or the room. The bands need a running DreamView. The room mapping of Music shows the room without its screen. While Live runs, the preview lights the room, and the bands go under it. */
 function visualOf(found: Found, on: boolean, signal: AbortSignal): HTMLElement[] {
   const chosen = model();
-  if (chosen.mode === "music")
-    return [on ? bandsView() : notice({ icon: MUSIC, title: t("dreamview.bands.idle"), tone: "dashed" })];
-  if (chosen.screen.mapping === "grid") return [gridEditor(found.lamps.filter((lamp) => isChosen(lamp.id)), signal)];
   const room = found.rooms.find((item) => item.id === chosen.room);
+  lit = null;
+  if (chosen.mode === "music") {
+    if (chosen.music.mapping !== "room")
+      return [on ? bandsView() : notice({ icon: MUSIC, title: t("dreamview.bands.idle"), tone: "dashed" })];
+    if (room === undefined) return on ? [bandsView()] : [];
+    if (!on) return [roomView(room, found.layouts, signal, false)];
+    lit = litRoom(room, found.layouts, signal);
+    return [lit.node, bandsView()];
+  }
+  if (chosen.screen.mapping === "grid") return [gridEditor(found.lamps.filter((lamp) => isChosen(lamp.id)), signal)];
   return room === undefined ? [] : [roomView(room, found.layouts, signal)];
 }
 
@@ -126,6 +137,7 @@ function notesOf(found: Found, mode: Mode): HTMLElement[] {
 
 function paintFrame(frame: Frame): void {
   showColors(frame.lights);
+  lit?.show(frame.lights);
   showBands(frame.bands);
   showScreen(frame.screen);
 }
@@ -168,6 +180,10 @@ function settingsView(
   const show = (mode: Mode): void => {
     for (const node of nodes) node.remove();
     const before = model().room;
+    const mapped = (): void => {
+      show(model().mode);
+      if (model().room !== before) again();
+    };
     const room = roomSection(found.rooms, () => {
       show(model().mode);
       again();
@@ -175,11 +191,8 @@ function settingsView(
     nodes = [
       room,
       ...(mode === "music"
-        ? musicSection(found.sources)
-        : screenPanel(found.sources, found.rooms, found.layouts, () => {
-            show(model().mode);
-            if (model().room !== before) again();
-          })),
+        ? musicSection(found.sources, found.rooms, mapped)
+        : screenPanel(found.sources, found.rooms, found.layouts, mapped)),
     ];
     anchor().before(...nodes);
     after(mode);

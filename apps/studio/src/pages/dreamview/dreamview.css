@@ -40,6 +40,7 @@
 .dreamview-side .seg label { padding: 7px 9px; }
 .dreamview-visual { margin-bottom: 28px; }
 .dreamview-visual:empty { display: none; }
+.dreamview-room + .dreamview-bands { margin-top: 12px; }
 .dreamview-visual > .notice { box-sizing: border-box; max-width: none; border-radius: 14px; }
 .dreamview-room {
   --stage-canvas: var(--ink);

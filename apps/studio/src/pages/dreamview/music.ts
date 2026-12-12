@@ -1,6 +1,6 @@
 // The Music mode: the audio source, the effect, the palette, and the bands that the server hears.
 
-import { EFFECTS, type Effect, LIMITS } from "../../core/dreamview.ts";
+import { DIRECTIONS, type Direction, EFFECTS, type Effect, LIMITS, type Settings } from "../../core/dreamview.ts";
 import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { changed, model } from "./model.ts";
@@ -9,6 +9,21 @@ import { CLOSE, PALETTE, PLUS } from "../../components/icon/icon.ts";
 import { pickPreset } from "./presets.ts";
 import { element } from "../../core/dom.ts";
 import { iconButton } from "../../components/button/button.ts";
+import type { Room } from "../../core/api.ts";
+import { layoutFields } from "./room-fields.ts";
+import { seg } from "../../components/seg/seg.ts";
+
+type Mapping = Settings["music"]["mapping"];
+
+const DIRECTION_LABELS: Record<Direction, Key> = {
+  auto: "dreamview.direction.auto",
+  width: "dreamview.direction.width",
+  depth: "dreamview.direction.depth",
+  height: "dreamview.direction.height",
+  radius: "dreamview.direction.radius",
+  around: "dreamview.direction.around",
+  random: "dreamview.direction.random",
+};
 
 const BANDS = 48;
 
@@ -25,6 +40,9 @@ const EFFECT_LABELS: Record<Effect, Key> = {
   sparks: "dreamview.effect.sparks",
   ripple: "dreamview.effect.ripple",
   bounce: "dreamview.effect.bounce",
+  chase: "dreamview.effect.chase",
+  ping_pong: "dreamview.effect.ping_pong",
+  rotate: "dreamview.effect.rotate",
 };
 
 function microphones(devices: Sources["inputs"]): HTMLOptGroupElement {
@@ -161,8 +179,51 @@ export function bandsView(): HTMLElement {
   return meter;
 }
 
-/** The source in one block, the effect and the levels in a Settings block. */
-export function musicSection(found: Sources): HTMLElement[] {
+/** The row of the direction of the room mapping. */
+function directionRow(): HTMLLIElement {
+  const direction = select(
+    t("dreamview.direction"),
+    DIRECTIONS.map((value) => option(value, t(DIRECTION_LABELS[value]))),
+    model().music.direction,
+    (value) => {
+      model().music.direction = DIRECTIONS.find((item) => item === value) ?? "auto";
+      changed();
+    },
+  );
+  return row({ label: t("dreamview.direction"), hint: t("dreamview.direction.help"), control: direction, name: "direction", inline: true });
+}
+
+/** The mapping: by light, or over the room. `mapped` runs after a change of mapping, and draws the panel again. */
+function mappingBar(rooms: Room[], mapped: () => void): HTMLElement {
+  const place = element("div", "dreamview-mapping");
+  const draw = (mapping: Mapping): void => {
+    if (mapping === "lights") {
+      place.replaceChildren();
+      return;
+    }
+    if (model().room === null && rooms[0] !== undefined) model().room = rooms[0].id;
+    place.replaceChildren(layoutFields(rooms));
+  };
+  const mapping = seg<Mapping>({
+    label: t("dreamview.mapping"),
+    choices: [
+      { value: "lights", label: t("dreamview.mapping.lights") },
+      { value: "room", label: t("dreamview.mapping.room") },
+    ],
+    value: model().music.mapping,
+    change: (value) => {
+      model().music.mapping = value;
+      draw(value);
+      changed();
+      mapped();
+    },
+  });
+  draw(model().music.mapping);
+  return bar({ text: t("dreamview.mapping"), hint: t("dreamview.music.mapping.help") }, mapping.node, "mapping", place);
+}
+
+/** The mapping and the source in one block each, the effect and the levels in a Settings block. `mapped` runs after a change of mapping. */
+export function musicSection(found: Sources, rooms: Room[], mapped: () => void): HTMLElement[] {
   const music = model().music;
   const effect = select(
     t("dreamview.effect"),
@@ -176,6 +237,7 @@ export function musicSection(found: Sources): HTMLElement[] {
   const sourceFault = found.faults.outputs ?? found.faults.inputs;
   const hint = t(sourceFault === undefined ? "dreamview.source.help" : "dreamview.source.fault");
   return [
+    mappingBar(rooms, mapped),
     bar({ text: t("dreamview.source"), hint }, sourcePicker(found), "source"),
     section(
       "settings",
@@ -183,6 +245,7 @@ export function musicSection(found: Sources): HTMLElement[] {
       true,
       list(
         row({ label: t("dreamview.effect"), control: effect, name: "effect", inline: true }),
+        ...(music.mapping === "room" ? [directionRow()] : []),
         row({
           label: t("dreamview.palette"),
           hint: t("dreamview.palette.help"),

@@ -53,6 +53,9 @@ export const EFFECTS = [
   "sparks",
   "ripple",
   "bounce",
+  "chase",
+  "ping_pong",
+  "rotate",
 ] as const;
 export type Effect = (typeof EFFECTS)[number];
 
@@ -79,8 +82,20 @@ export interface Settings {
     smoothing: number;
     black_borders: boolean;
   };
-  music: { source: Source; effect: Effect; sensitivity: number; palette: string[]; speed: number };
+  music: {
+    source: Source;
+    effect: Effect;
+    sensitivity: number;
+    palette: string[];
+    speed: number;
+    /** `lights`: each light runs the effect. `room`: the effect runs once along `direction` over the 3D room. */
+    mapping: "lights" | "room";
+    direction: Direction;
+  };
 }
+
+export const DIRECTIONS = ["auto", "width", "depth", "height", "radius", "around", "random"] as const;
+export type Direction = (typeof DIRECTIONS)[number];
 
 /** The bounds that the server checks. */
 export const LIMITS = {
@@ -183,6 +198,8 @@ function readMusic(field: Field): Settings["music"] {
     sensitivity: numberOr(field("sensitivity"), 50),
     palette: palette.length > 0 ? palette : ["#ff0044", "#00ccff"],
     speed: numberOr(field("speed"), 50),
+    mapping: oneOf(field("mapping"), ["lights", "room"], "lights"),
+    direction: oneOf(field("direction"), DIRECTIONS, "auto"),
   };
 }
 
