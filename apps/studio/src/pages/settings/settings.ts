@@ -47,10 +47,10 @@ const THEME_LABELS: Record<Theme, Key> = {
 
 function row(name: Key, control: HTMLElement): HTMLLIElement {
   const li = document.createElement("li");
-  const title = document.createElement("span");
-  title.className = "grow";
-  title.textContent = t(name);
-  li.append(title, control);
+  const label = document.createElement("span");
+  label.className = "grow";
+  label.textContent = t(name);
+  li.append(label, control);
   return li;
 }
 
