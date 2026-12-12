@@ -4,7 +4,7 @@ import { escapeAttr, escapeHtml, fill, filled } from "./html.ts";
 import { shapeIcon } from "./icons.ts";
 import { picture, webpByWidth } from "./images.ts";
 import { dmxMark } from "./mode-badge.ts";
-import { bare, bySize, sizeText, stem } from "./names.ts";
+import { bare, bySize, shapeText, sizeText, stem } from "./names.ts";
 import type { T } from "./locales.ts";
 import type { Device } from "./types.ts";
 
@@ -64,17 +64,26 @@ function photo(p: Product, at: number): string {
 }
 
 // One badge per model, a single model included.
-function variants(p: Product): string {
-  const sizes = p.models.map((d) => sizeText(d.name));
+function variants(p: Product, t: T): string {
+  const sizes = p.models.map((d) => sizeText(d.name) + shapeText(d.name));
   const same = new Set(sizes).size === 1;
   const items = p.models
-    .map((d, at) => {
-      const label = same ? "" : (sizes[at] ?? "");
+    .map((d) => {
+      const size = same ? "" : sizeText(d.name);
+      const shape = same ? "" : shapeText(d.name);
+      const icon = shape ? shapeMark(shape, t) : "";
       return `<li><a class="variant" href="{{base}}devices/${escapeAttr(d.sku)}/" data-sku="${escapeAttr(d.sku)}">${escapeHtml(d.sku)}`
-        + `${label ? ` <span>${escapeHtml(label)}</span>` : ""}</a></li>`;
+        + `${size || icon ? ` <span>${escapeHtml(size)}${icon}</span>` : ""}</a></li>`;
     })
     .join("");
   return `<ul class="variants">${items}</ul>`;
+}
+
+// A round or square mark in place of the word: the badge stays short.
+function shapeMark(shape: string, t: T): string {
+  const mark = shape === "round" ? '<circle cx="6" cy="6" r="4.5"/>' : '<rect x="1.5" y="1.5" width="9" height="9" rx="1"/>';
+  const label = escapeAttr(t(`cards.shape_${shape}`));
+  return `<svg class="variant-shape" viewBox="0 0 12 12" role="img" aria-label="${label}"><title>${label}</title>${mark}</svg>`;
 }
 
 function card(p: Product, at: number, t: T): string {
@@ -90,7 +99,7 @@ function card(p: Product, at: number, t: T): string {
             <div class="product-body">
               <p class="product-eyebrow">${escapeHtml(category ? t.category(category) : "")}${tested ? ` <span class="pill pill-full product-tested">${escapeHtml(t("cards.tested"))}</span>` : ""}</p>
               <h2><a href="{{base}}devices/${escapeAttr(first.sku)}/">${escapeHtml(p.name)}</a></h2>
-              ${variants(p)}
+              ${variants(p, t)}
               <div class="product-caps">${caps.length > 0 ? capChips(caps, t) : pill("unknown", t)}${dmx}</div>
             </div>
           </li>`;

@@ -397,6 +397,8 @@
   "devices.more_text": "The list shows what each model answers today. Follow the guide and add what your light does, or a model that is missing, or mail us the light and we add it.",
   "devices.more_cta": "Add what my light does",
   "cards.tested": "Tested",
+  "cards.shape_round": "Round",
+  "cards.shape_square": "Square",
   "add.title": "Your light does more. Let's add it.",
   "add.lede": "A capability or a model joins this list when somebody tests it:<br> you, or us after one email.",
   "add.one_tag": "Lane one · your hands, your light",

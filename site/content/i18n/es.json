@@ -1,5 +1,5 @@
 {
-  "$source": "4790045bb9c6babf655aff373e4622a9323f8f23",
+  "$source": "8877beae4eb1c41872fca8ce7716b0a14050aada",
   "meta.title": "Govee Toolkit: toma el control total de tus luces Govee en local",
   "meta.title_page": "{title} | Govee Toolkit",
   "meta.description": "Toma el control total de tus luces Govee desde tu propio ordenador: cada segmento, en tiempo real, incluso desde una mesa de luces DMX. Desde la línea de comandos, Rust, Python o Node.js.",
@@ -278,6 +278,8 @@
   "devices.more_text": "La lista muestra lo que responde cada modelo hoy. Sigue la guía y añade lo que hace tu luz, o un modelo que falta, o envíanos la luz y la añadimos nosotros.",
   "devices.more_cta": "Añadir lo que hace mi luz",
   "cards.tested": "Probado",
+  "cards.shape_round": "Redondo",
+  "cards.shape_square": "Cuadrado",
   "add.title": "Tu luz hace más. Vamos a añadirlo.",
   "add.lede": "Una función o un modelo entra en esta lista cuando alguien lo prueba:<br> tú, o nosotros tras un solo correo.",
   "add.one_tag": "Vía uno · tus manos, tu luz",

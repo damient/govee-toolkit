@@ -50,7 +50,8 @@
   /* A long press copies the SKU: it must select no text and open no touch menu. */
   user-select: none; -webkit-touch-callout: none;
 }
-.variant span { color: var(--muted); font-weight: 400; }
+.variant span { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; gap: 4px; }
+.variant-shape { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .variant:hover { border-color: var(--ember); color: var(--ember); }
 
 .product-caps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; }
