@@ -53,10 +53,10 @@ export function statsRow(local: Promise<boolean>): HTMLLIElement {
 }
 
 /** Opens the mail app. The desktop app hands a `mailto:` link to the system. */
-export function contactRow(): HTMLLIElement {
-  const link = element("a", "button xs", CONTACT);
+export function contactLine(): HTMLParagraphElement {
+  const link = element("a", "", CONTACT);
   link.href = `mailto:${CONTACT}`;
-  const li = document.createElement("li");
-  li.append(title("settings.contact"), link);
-  return li;
+  const line = element("p", "settings-contact", t("settings.contact"));
+  line.append(link);
+  return line;
 }

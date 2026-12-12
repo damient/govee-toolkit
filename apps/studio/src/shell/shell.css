@@ -37,6 +37,7 @@
 
 :root { --page-narrow: 720px; }
 .view.narrow > * { width: 100%; max-width: var(--page-narrow); margin-inline: auto; }
+.view.narrow > .page-head { max-width: none; }
 .view.centered { display: grid; place-items: center; }
 
 /* `margin: auto` centers the note in a view of any display: Stage makes its view a flex box. */

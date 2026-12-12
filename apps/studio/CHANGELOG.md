@@ -11,7 +11,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - Studio sends anonymous statistics: the screens opened and the errors met.
   The switch is in Settings: see [`stats.md`](../../docs/stats.md).
-- Settings has a contact line that opens the mail app.
+- Settings has a contact line, under the cards and above the versions.
+  The address opens the mail app.
 - Stage: the room editor has a Sound section, after Room, with an Output
   device select that lists the audio outputs of the computer. A room
   with its own output plays its show at the same time as the other
@@ -84,6 +85,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Settings has a page title with its icon, as the other screens do.
 - Every switch with a label shows the switch first and the label after
   it: the forms, the panel of a light, Autopilot, Remote, Mobile and the
   rejoin page.
