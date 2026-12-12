@@ -53,9 +53,10 @@ const SETTINGS: [&str; 3] = [
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth",
 ];
 
-/// `true` lets the window go to `url`.
+/// `true` lets the window go to `url`. The mail app opens a `mailto:` link:
+/// the contact line of Settings.
 fn navigate(url: &Url) -> bool {
-    if !SETTINGS.contains(&url.as_str()) {
+    if url.scheme() != "mailto" && !SETTINGS.contains(&url.as_str()) {
         return true;
     }
     spawn_open(url.as_str());

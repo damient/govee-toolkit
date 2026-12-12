@@ -1729,6 +1729,7 @@ dependencies = [
  "govee-toolkit",
  "mime_guess",
  "mlua",
+ "reqwest",
  "rodio",
  "serde",
  "serde_json",
@@ -1737,6 +1738,7 @@ dependencies = [
  "tokio",
  "tower",
  "tower-http 0.7.1",
+ "tracing",
  "trash",
 ]
 

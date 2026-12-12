@@ -4,6 +4,12 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- The release build sends the anonymous statistics of Studio: see
+  [`stats.md`](../../docs/stats.md).
+- A `mailto:` link opens the mail app of the system.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added
