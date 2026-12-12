@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 
 /// The count of the audio bands, from 30 Hz to 16 kHz.
 pub(crate) const BANDS: usize = 48;
+/// The count of the frequency ranges of the beats, from 20 Hz to 5 kHz.
+pub(crate) const RANGES: usize = 5;
 
 /// The state of one permission of the system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -67,10 +69,12 @@ pub(crate) struct Analysis {
     pub(crate) bands: [f32; BANDS],
     /// 0 to 1.
     pub(crate) level: f32,
-    /// 0 to 1.
-    pub(crate) bass: f32,
-    /// The count of onsets since the start of the capture.
+    /// 0 to 1 in steps of 0.1, each against its last 200 ms.
+    pub(crate) ranges: [f32; RANGES],
+    /// The count of beats since the start of the capture.
     pub(crate) beats: u64,
+    /// The energy of the last beat, 0 to 1 in steps of 0.1.
+    pub(crate) energy: f32,
 }
 
 impl Default for Analysis {
@@ -79,8 +83,9 @@ impl Default for Analysis {
             seq: 0,
             bands: [0.0; BANDS],
             level: 0.0,
-            bass: 0.0,
+            ranges: [0.0; RANGES],
             beats: 0,
+            energy: 0.0,
         }
     }
 }
@@ -156,6 +161,11 @@ pub(crate) trait AudioFeed: Send + Sync {
 /// The capture of the system. A `request_*` call can block until the user
 /// answers the dialog of the system: call it from a blocking task.
 pub(crate) trait Sources: Send + Sync + fmt::Debug {
+    /// Whether the session of the user is locked. The screen mode shows
+    /// black then.
+    fn session_locked(&self) -> bool {
+        false
+    }
     fn screen_access(&self) -> Access;
     fn request_screen_access(&self) -> Access;
     fn microphone_access(&self) -> Access;

@@ -42,6 +42,32 @@ impl Content {
     }
 }
 
+impl Content {
+    /// Each edge moves toward `target` by at most `share` of the image side.
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss
+    )]
+    pub(crate) fn toward(self, target: Self, image: &Image, share: f32) -> Self {
+        let step = |side: u32| ((side as f32 * share) as u32).max(1);
+        let near = |at: u32, to: u32, by: u32| {
+            if at < to {
+                (at + by).min(to)
+            } else {
+                at.saturating_sub(by).max(to)
+            }
+        };
+        let (sx, sy) = (step(image.width), step(image.height));
+        Self {
+            left: near(self.left, target.left, sx),
+            top: near(self.top, target.top, sy),
+            right: near(self.right, target.right, sx),
+            bottom: near(self.bottom, target.bottom, sy),
+        }
+    }
+}
+
 fn pixel(image: &Image, x: u32, y: u32) -> [u8; 3] {
     let at = (y as usize * image.width as usize + x as usize) * 3;
     image

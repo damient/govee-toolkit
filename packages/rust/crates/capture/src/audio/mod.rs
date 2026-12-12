@@ -5,7 +5,7 @@
 //! takes the newest analysis at its own rate.
 
 mod analysis;
-mod detect;
+mod beat;
 mod device;
 mod spectrum;
 #[cfg(target_os = "macos")]
@@ -17,12 +17,13 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use self::analysis::{Analyser, Ring};
+pub use self::beat::RANGES;
 pub use self::device::{inputs, outputs};
 pub use self::spectrum::BANDS;
 use crate::{CaptureError, Result, lock};
 
-/// The time between two analyses. The beat detector counts on it.
-const HOP: Duration = Duration::from_millis(20);
+/// The time between two analyses: the history of the beats counts in hops.
+const HOP: Duration = Duration::from_millis(10);
 
 /// One sound device.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,7 +49,7 @@ pub enum AudioSource {
 /// One analysis of the newest 2048 samples (about 43 ms at 48 kHz).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Analysis {
-    /// Counts the analyses, one every 20 ms. 0 before the first one.
+    /// Counts the analyses, one every 10 ms. 0 before the first one.
     pub seq: u64,
     /// The level of each band from 0 to 1, lowest first: 48 bands on a log
     /// scale from 30 Hz to 16 kHz, -70 dB and lower at 0. A slow gain brings
@@ -56,11 +57,14 @@ pub struct Analysis {
     pub bands: [f32; BANDS],
     /// The RMS level of the window from 0 to 1, with a slow gain of its own.
     pub level: f32,
-    /// The loudest band below 150 Hz, on the scale of [`Self::bands`].
-    pub bass: f32,
-    /// Counts the beats since the start: each jump of the bass above its
-    /// recent average adds 1.
+    /// Five ranges from 20 Hz to 5 kHz, each from 0 to 1 in steps of 0.1
+    /// against its lowest and highest value of the last 200 ms.
+    pub ranges: [f32; RANGES],
+    /// Counts the beats since the start. Two beats are 100 ms apart at least.
     pub beats: u64,
+    /// The energy of the last beat, from 0 to 1 in steps of 0.1. 0 before
+    /// the first beat.
+    pub energy: f32,
 }
 
 impl Default for Analysis {
@@ -69,8 +73,9 @@ impl Default for Analysis {
             seq: 0,
             bands: [0.0; BANDS],
             level: 0.0,
-            bass: 0.0,
+            ranges: [0.0; RANGES],
             beats: 0,
+            energy: 0.0,
         }
     }
 }

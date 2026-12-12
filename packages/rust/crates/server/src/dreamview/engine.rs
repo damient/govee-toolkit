@@ -1,7 +1,7 @@
 //! The engine: one task, one frame per tick for every light.
 
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use futures_util::future::join_all;
 use tokio::sync::oneshot;
@@ -9,11 +9,14 @@ use tokio::time::{Instant, MissedTickBehavior, interval_at};
 
 use super::color::{BLACK, Content, Rgb, content, saturate, smooth, to_bytes};
 use super::effects::{self, Look};
-use super::rig::{Light, LightState, Sink};
+use super::rig::{Light, LightState, Rig, Sink};
 use super::screen::{Mapper, Target};
 use super::settings::{Mode, Settings, SourceKind, Store};
 use super::source::{AudioFeed, AudioSource, ScreenFeed, ScreenOptions, Sources};
 use super::{Context, Fault, Shared, State};
+
+mod mend;
+use mend::{LIGHT_RETRY, Wait};
 
 /// The tick rate of the music mode.
 const MUSIC_HZ: f64 = 30.0;
@@ -29,6 +32,9 @@ pub(crate) fn frame_hz(mode: Mode, settings: &Settings) -> f64 {
 
 /// The longest step of time that an effect takes, in seconds.
 const DT_MAX: f32 = 0.25;
+
+/// The share of the image that a border edge moves at each new frame.
+const BORDER_STEP: f32 = 0.01;
 
 pub(crate) enum Feed {
     Screen(Box<dyn ScreenFeed>),
@@ -88,6 +94,8 @@ pub(crate) struct Out {
     /// The colors of the last tick, before the brightness.
     colors: Vec<Rgb>,
     fx: effects::State,
+    /// Set while the stream is out and the engine tries to open it again.
+    wait: Option<Wait>,
 }
 
 impl Out {
@@ -97,6 +105,7 @@ impl Out {
             sink: Some(sink),
             colors: Vec::new(),
             fx: effects::State::seeded(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15)),
+            wait: None,
         }
     }
 }
@@ -109,6 +118,7 @@ pub(crate) struct Parts {
     pub(crate) store: Arc<Store>,
     pub(crate) context: Arc<Context>,
     pub(crate) sources: Arc<dyn Sources>,
+    pub(crate) rig: Arc<dyn Rig>,
     pub(crate) shared: Arc<Shared>,
 }
 
@@ -117,6 +127,12 @@ pub(crate) struct Engine {
     look: Look,
     content: Option<Content>,
     seq: u64,
+    /// Set while the capture is out and the engine tries to start it again.
+    lost: Option<Wait>,
+    /// The wall clock of the last tick: a jump means a sleep.
+    wall: SystemTime,
+    lock: bool,
+    checked: Instant,
 }
 
 impl Engine {
@@ -127,15 +143,23 @@ impl Engine {
             look,
             content: None,
             seq: 0,
+            lost: None,
+            wall: SystemTime::now(),
+            lock: false,
+            checked: Instant::now(),
         }
     }
 
-    fn period(&self) -> Duration {
+    fn hz(&self) -> f64 {
         let mode = match self.parts.feed {
             Feed::Screen(_) => Mode::Screen,
             Feed::Audio(_) => Mode::Music,
         };
-        Duration::from_secs_f64(1.0 / frame_hz(mode, &self.parts.settings))
+        frame_hz(mode, &self.parts.settings)
+    }
+
+    fn period(&self) -> Duration {
+        Duration::from_secs_f64(1.0 / self.hz())
     }
 
     /// Answers the streams that are still open.
@@ -150,10 +174,18 @@ impl Engine {
                 _ = ticker.tick() => {}
             }
             let now = Instant::now();
+            let wall = SystemTime::now();
+            if mend::slept(self.wall, wall) {
+                self.resume(now).await;
+            }
+            self.wall = wall;
             let dt = now.duration_since(last).as_secs_f32().min(DT_MAX);
             last = now;
-            let result = match self.refresh().await {
-                Ok(()) => self.tick(dt),
+            let result = match self.mend(now).await {
+                Ok(()) => match self.refresh().await {
+                    Ok(()) => self.tick(dt),
+                    Err(fault) => Err(fault),
+                },
                 Err(fault) => Err(fault),
             };
             if let Err(fault) = result {
@@ -213,28 +245,44 @@ impl Engine {
             .iter()
             .map(|out| Target {
                 device: out.light.device.clone(),
-                zones: out.sink.as_ref().map_or(0, |sink| sink.zones()),
+                zones: out
+                    .sink
+                    .as_ref()
+                    .map_or_else(|| out.light.zones.unwrap_or(0), |sink| sink.zones()),
             })
             .collect()
     }
 
     fn tick(&mut self, dt: f32) -> Result<(), Fault> {
+        let locked = matches!(self.parts.feed, Feed::Screen(_)) && self.locked();
         let settings = Arc::clone(&self.parts.settings);
         match &self.parts.feed {
             Feed::Screen(feed) => {
                 if let Some(fault) = feed.fault() {
-                    return Err(fault.into());
+                    if !mend::passes(fault.kind) {
+                        return Err(fault.into());
+                    }
+                    self.lost.get_or_insert_with(|| {
+                        Wait::new(fault.into(), Instant::now(), mend::FEED_RETRY)
+                    });
+                }
+                if locked || self.lost.is_some() {
+                    self.dark();
+                    return Ok(());
                 }
                 let Some(frame) = feed.latest() else {
                     return Ok(());
                 };
                 if self.content.is_none() || frame.seq != self.seq {
                     self.seq = frame.seq;
-                    self.content = Some(if settings.screen.black_borders {
+                    let target = if settings.screen.black_borders {
                         content(&frame.image)
                     } else {
                         Content::whole(&frame.image)
-                    });
+                    };
+                    self.content = Some(self.content.map_or(target, |held| {
+                        held.toward(target, &frame.image, BORDER_STEP)
+                    }));
                 }
                 let area = self.content.unwrap_or_else(|| Content::whole(&frame.image));
                 #[allow(clippy::cast_possible_truncation)]
@@ -255,7 +303,16 @@ impl Engine {
             }
             Feed::Audio(feed) => {
                 if let Some(fault) = feed.fault() {
-                    return Err(fault.into());
+                    if !mend::passes(fault.kind) {
+                        return Err(fault.into());
+                    }
+                    self.lost.get_or_insert_with(|| {
+                        Wait::new(fault.into(), Instant::now(), mend::FEED_RETRY)
+                    });
+                }
+                if self.lost.is_some() {
+                    self.dark();
+                    return Ok(());
                 }
                 let analysis = feed.latest();
                 for out in &mut self.parts.outs {
@@ -267,10 +324,11 @@ impl Engine {
                     .set_view(|view| view.analysis = Some(analysis));
             }
         }
-        self.send(&settings)
+        self.send(&settings);
+        Ok(())
     }
 
-    fn send(&mut self, settings: &Settings) -> Result<(), Fault> {
+    fn send(&mut self, settings: &Settings) {
         let mut lost = Vec::new();
         let mut shown = Vec::with_capacity(self.parts.outs.len());
         for out in &mut self.parts.outs {
@@ -282,6 +340,12 @@ impl Engine {
                 lost.extend(out.sink.take());
                 out.light.state = LightState::Unreachable;
                 out.light.rate_hz = None;
+                out.light.error = Some(error.clone());
+                out.wait = Some(Wait::new(
+                    Fault::new("stream", error),
+                    Instant::now(),
+                    LIGHT_RETRY,
+                ));
                 continue;
             }
             shown.push((out.light.device.clone(), bytes));
@@ -290,21 +354,10 @@ impl Engine {
             .shared
             .set_view(|view| view.lights = shown.into_iter().collect());
         if lost.is_empty() {
-            return Ok(());
+            return;
         }
         tokio::spawn(join_all(lost.into_iter().map(Sink::close)));
-        let lights: Vec<Light> = self.parts.outs.iter().map(|o| o.light.clone()).collect();
-        self.parts.shared.update(|status| {
-            for light in &mut status.lights {
-                if let Some(now) = lights.iter().find(|l| l.device == light.device) {
-                    light.clone_from(now);
-                }
-            }
-        });
-        if self.parts.outs.iter().all(|out| out.sink.is_none()) {
-            return Err(Fault::new("no_lights", "every light stopped answering"));
-        }
-        Ok(())
+        self.publish();
     }
 
     /// Closes every stream, puts each light back, and reports the fault.

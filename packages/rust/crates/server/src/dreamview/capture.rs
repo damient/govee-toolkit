@@ -84,8 +84,9 @@ impl AudioFeed for Audio {
             seq: analysis.seq,
             bands: analysis.bands,
             level: analysis.level,
-            bass: analysis.bass,
+            ranges: analysis.ranges,
             beats: analysis.beats,
+            energy: analysis.energy,
         }
     }
 
@@ -99,6 +100,10 @@ impl AudioFeed for Audio {
 }
 
 impl Sources for System {
+    fn session_locked(&self) -> bool {
+        cap::session_locked()
+    }
+
     fn screen_access(&self) -> Access {
         access(cap::screen_access())
     }

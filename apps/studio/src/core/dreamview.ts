@@ -40,7 +40,20 @@ export interface Cell {
   to: number;
 }
 
-export const EFFECTS = ["spectrum", "pulse", "energy", "wave", "flash"] as const;
+export const EFFECTS = [
+  "pulse",
+  "level",
+  "flash",
+  "keys",
+  "sweep",
+  "bloom",
+  "glide",
+  "mosaic",
+  "orbit",
+  "sparks",
+  "ripple",
+  "bounce",
+] as const;
 export type Effect = (typeof EFFECTS)[number];
 
 export interface Source {
@@ -169,7 +182,7 @@ function readMusic(field: Field): Settings["music"] {
   const palette = strings(field("palette"));
   return {
     source: { kind: oneOf(source?.("kind"), ["output", "input"], "output"), id: stringOr(source?.("id"), null) },
-    effect: oneOf(field("effect"), EFFECTS, "spectrum"),
+    effect: oneOf(field("effect"), EFFECTS, "pulse"),
     sensitivity: numberOr(field("sensitivity"), 50),
     palette: palette.length > 0 ? palette : ["#ff0044", "#00ccff"],
     speed: numberOr(field("speed"), 50),

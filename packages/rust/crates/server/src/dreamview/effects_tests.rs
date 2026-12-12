@@ -3,124 +3,183 @@
 use super::color::Rgb;
 use super::effects::{Look, State, render};
 use super::settings::{Effect, Settings};
-use super::source::{Analysis, BANDS};
-use super::stub::analysis;
+use super::source::Analysis;
 
 const DT: f32 = 1.0 / 30.0;
 
-fn look(effect: Effect) -> Look {
+const ALL: [Effect; 12] = [
+    Effect::Pulse,
+    Effect::Level,
+    Effect::Flash,
+    Effect::Keys,
+    Effect::Sweep,
+    Effect::Bloom,
+    Effect::Glide,
+    Effect::Mosaic,
+    Effect::Orbit,
+    Effect::Sparks,
+    Effect::Ripple,
+    Effect::Bounce,
+];
+
+fn look_with(effect: Effect, sensitivity: u8, speed: u8) -> Look {
     let mut settings = Settings::default();
     settings.music.effect = effect;
+    settings.music.sensitivity = sensitivity;
+    settings.music.speed = speed;
     settings.music.palette = vec!["#ff0000".to_owned(), "#0000ff".to_owned()];
     Look::of(&settings.music, &settings.palette())
+}
+
+fn look(effect: Effect) -> Look {
+    look_with(effect, 50, 50)
 }
 
 fn sum(color: Rgb) -> f32 {
     color.iter().sum()
 }
 
-fn quiet(beats: u64) -> Analysis {
+fn total(zones: &[Rgb]) -> f32 {
+    zones.iter().map(|c| sum(*c)).sum()
+}
+
+fn at(beats: u64, energy: f32) -> Analysis {
     Analysis {
         beats,
+        energy,
         ..Analysis::default()
     }
 }
 
-#[test]
-fn spectrum_spreads_the_bands_over_the_zones_with_the_low_bands_first() {
-    let look = look(Effect::Spectrum);
-    let zones = render(&look, &mut State::default(), &analysis(1), 4, DT);
-    assert_eq!(zones.len(), 4);
-    assert!(sum(zones[0]) > sum(zones[3]));
-    assert!(zones[0][0] > 200.0 && zones[0][2] < 1.0, "{:?}", zones[0]);
-    assert!(zones[3][2] > zones[3][0], "{:?}", zones[3]);
-    let many = render(&look, &mut State::default(), &analysis(1), BANDS * 2, DT);
-    assert_eq!(many.len(), BANDS * 2);
-    assert_eq!(
-        render(&look, &mut State::default(), &quiet(0), 4, DT),
-        vec![[0.0; 3]; 4]
-    );
+/// `ticks` ticks with a beat every `every` ticks (none for 0), and the frames.
+fn run(look: &Look, state: &mut State, zones: usize, ticks: usize, every: usize) -> Vec<Vec<Rgb>> {
+    (0..ticks)
+        .map(|tick| {
+            let beats = tick.checked_div(every).unwrap_or(0) as u64;
+            #[allow(clippy::cast_precision_loss)]
+            let energy = 0.2 + (beats % 8) as f32 * 0.1;
+            render(look, state, &at(beats, energy), zones, DT)
+        })
+        .collect()
 }
 
 #[test]
-fn pulse_flashes_the_whole_light_on_a_beat_then_fades() {
+fn every_effect_draws_every_zone_in_range_and_moves_on_beats() {
+    for effect in ALL {
+        for zones in [1, 3, 12, 20, 50, 120] {
+            let look = look(effect);
+            let mut state = State::seeded(7);
+            let frames = run(&look, &mut state, zones, 300, 9);
+            for frame in &frames {
+                assert_eq!(frame.len(), zones, "{effect:?} {zones}");
+                assert!(
+                    frame.iter().flatten().all(|c| (0.0..=255.01).contains(c)),
+                    "{effect:?} {zones}: {frame:?}"
+                );
+            }
+            let lit = frames.iter().any(|frame| total(frame) > 0.0);
+            assert!(lit, "{effect:?} {zones} never lights");
+            let moves = frames.windows(2).filter(|pair| pair[0] != pair[1]).count();
+            assert!(
+                zones < 3 || moves > 10,
+                "{effect:?} {zones}: {moves} changes"
+            );
+            // A long silence runs the idle animation without a fault.
+            let idle = run(&look, &mut state, zones, 600, 0);
+            assert!(idle.iter().all(|frame| frame.len() == zones));
+        }
+    }
+}
+
+#[test]
+fn pulse_lights_the_whole_light_in_the_next_color_and_falls_to_a_tenth() {
     let look = look(Effect::Pulse);
     let mut state = State::default();
-    let first = render(&look, &mut state, &quiet(5), 3, DT);
-    assert_eq!(first, vec![[0.0; 3]; 3], "the first tick counts no onset");
-    let beat = render(&look, &mut state, &quiet(6), 3, DT);
-    assert!(beat.iter().all(|c| *c == beat[0]));
-    assert!(sum(beat[0]) > 250.0, "{:?}", beat[0]);
-    let after = render(&look, &mut state, &quiet(6), 3, DT);
-    assert!(sum(after[0]) < sum(beat[0]) && sum(after[0]) > 0.0);
-    let next = render(&look, &mut state, &quiet(7), 3, DT);
-    assert_ne!(next[0], beat[0], "each beat takes the next color");
-}
-
-#[test]
-fn energy_fills_from_zone_zero_and_falls_at_the_speed() {
-    let look = look(Effect::Energy);
-    let mut state = State::default();
-    let loud = Analysis {
-        level: 0.5,
-        ..Analysis::default()
-    };
-    let zones = render(&look, &mut state, &loud, 10, DT);
-    assert!(zones[..5].iter().all(|c| sum(*c) > 0.0));
-    assert!(zones[5..].iter().all(|c| sum(*c) == 0.0));
-    let zones = render(&look, &mut state, &quiet(0), 10, DT);
-    assert!(sum(zones[4]) > 0.0, "the meter falls over time");
-    for _ in 0..60 {
-        render(&look, &mut state, &quiet(0), 10, DT);
+    render(&look, &mut state, &at(0, 0.0), 4, DT);
+    let mut frames = Vec::new();
+    for _ in 0..30 {
+        frames.push(render(&look, &mut state, &at(1, 0.5), 4, DT));
     }
-    assert_eq!(
-        render(&look, &mut state, &quiet(0), 10, DT),
-        vec![[0.0; 3]; 10]
+    assert!(
+        frames.iter().all(|f| f.iter().all(|c| *c == f[0])),
+        "one color"
+    );
+    assert!(frames.iter().all(|f| f[0][2] == 0.0), "the first color");
+    assert!(
+        frames.iter().any(|f| f[0][0] > 220.0),
+        "rises to about full"
+    );
+    let last = frames.last().unwrap()[0];
+    assert!(
+        (last[0] - 25.5).abs() < 13.0,
+        "falls to about 10%: {last:?}"
+    );
+    let next = render(&look, &mut state, &at(2, 1.0), 4, DT);
+    assert!(
+        next[0][2] > 0.0 && next[0][0] == 0.0,
+        "the next color: {:?}",
+        next[0]
+    );
+    for _ in 0..90 {
+        render(&look, &mut state, &at(2, 1.0), 4, DT);
+    }
+    let idle = render(&look, &mut state, &at(2, 1.0), 4, DT);
+    assert!(
+        (sum(idle[0]) - 25.5).abs() < 1.0,
+        "idle at 10%: {:?}",
+        idle[0]
     );
 }
 
 #[test]
-fn wave_moves_the_palette_along_the_light_faster_with_the_level() {
-    let look = look(Effect::Wave);
-    let level = |level: f32| Analysis {
-        level,
-        ..Analysis::default()
+fn a_higher_sensitivity_makes_the_rise_shorter() {
+    let rise = |sensitivity| {
+        let look = look_with(Effect::Pulse, sensitivity, 50);
+        let mut state = State::default();
+        render(&look, &mut state, &at(0, 0.0), 1, DT);
+        (1..60)
+            .find(|_| render(&look, &mut state, &at(1, 0.0), 1, DT)[0][0] > 250.0)
+            .unwrap_or(60)
     };
-    let mut slow = State::default();
-    let mut fast = State::default();
-    let start = render(&look, &mut slow, &level(0.0), 8, DT);
-    render(&look, &mut fast, &level(1.0), 8, DT);
-    assert!(start.iter().all(|c| sum(*c) > 0.0), "the wave stays lit");
-    let a = render(&look, &mut slow, &level(0.0), 8, DT);
-    let b = render(&look, &mut fast, &level(1.0), 8, DT);
-    assert_ne!(a, start);
-    assert!(sum(b[0]) > sum(a[0]), "the level makes it brighter");
+    assert!(rise(100) < rise(50) && rise(50) < rise(0));
 }
 
 #[test]
-fn flash_lights_a_group_of_zones_on_each_beat() {
-    let look = look(Effect::Flash);
-    let mut state = State::seeded(42);
-    assert_eq!(
-        render(&look, &mut state, &quiet(0), 8, DT),
-        vec![[0.0; 3]; 8]
-    );
-    let lit = render(&look, &mut state, &quiet(1), 8, DT);
-    assert_eq!(lit.iter().filter(|c| sum(**c) > 200.0).count(), 2);
-    let faded = render(&look, &mut state, &quiet(1), 8, DT);
-    let total = |zones: &[Rgb]| zones.iter().map(|c| sum(*c)).sum::<f32>();
-    assert!(total(&faded) < total(&lit) && total(&faded) > 0.0);
+fn a_higher_speed_makes_the_waits_shorter() {
+    let moves = |speed| {
+        let look = look_with(Effect::Bounce, 50, speed);
+        let frames = run(&look, &mut State::default(), 30, 60, 0);
+        frames.windows(2).filter(|pair| pair[0] != pair[1]).count()
+    };
+    assert!(moves(100) > moves(50) && moves(50) > moves(0));
 }
 
 #[test]
-fn the_sensitivity_scales_the_input() {
-    let mut settings = Settings::default();
-    settings.music.sensitivity = 0;
-    let low = Look::of(&settings.music, &settings.palette());
-    settings.music.sensitivity = 100;
-    let high = Look::of(&settings.music, &settings.palette());
-    let input = analysis(1);
-    let dim = render(&low, &mut State::default(), &input, 4, DT);
-    let bright = render(&high, &mut State::default(), &input, 4, DT);
-    assert!(sum(bright[3]) > sum(dim[3]));
+fn level_fills_from_zone_zero_to_the_energy_of_the_beat() {
+    let look = look(Effect::Level);
+    let mut state = State::default();
+    render(&look, &mut state, &at(0, 0.0), 10, DT);
+    let mut highest = 0;
+    for _ in 0..40 {
+        let frame = render(&look, &mut state, &at(1, 0.5), 10, DT);
+        let lit = frame.iter().take_while(|c| sum(**c) > 0.0).count();
+        assert!(frame[lit..].iter().all(|c| sum(*c) == 0.0), "{frame:?}");
+        highest = highest.max(lit);
+    }
+    assert_eq!(highest, 6, "zones 0 to 5");
+}
+
+#[test]
+fn an_older_effect_name_reads_as_its_replacement() {
+    for (old, new) in [
+        ("pulse", Effect::Pulse),
+        ("flash", Effect::Flash),
+        ("wave", Effect::Glide),
+        ("spectrum", Effect::Sweep),
+        ("energy", Effect::Level),
+    ] {
+        let read: Effect = serde_json::from_str(&format!("\"{old}\"")).unwrap();
+        assert_eq!(read, new);
+    }
+    assert_eq!(serde_json::to_string(&Effect::Sweep).unwrap(), "\"sweep\"");
 }

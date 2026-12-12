@@ -58,7 +58,7 @@ impl ScreenFeed for Screen {
     }
 }
 
-/// One onset per 10 reads.
+/// One beat per 10 reads.
 struct Sound(AtomicU64);
 
 #[allow(clippy::cast_precision_loss)]
@@ -71,8 +71,9 @@ pub(crate) fn analysis(seq: u64) -> Analysis {
         seq,
         bands,
         level: 0.5,
-        bass: 0.8,
+        ranges: [0.8, 0.6, 0.4, 0.2, 0.0],
         beats: seq / 10,
+        energy: 0.5,
     }
 }
 

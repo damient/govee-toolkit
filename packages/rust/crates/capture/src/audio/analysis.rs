@@ -1,15 +1,13 @@
 //! From the newest samples to an [`Analysis`]: the bands with a slow gain,
-//! the level, the bass and the beats.
+//! the level, the ranges and the beats.
 
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use super::Analysis;
-use super::detect::Detector;
-use super::spectrum::{FLOOR_DB, SIZE, Spectrum, within};
+use super::beat::Beats;
+use super::spectrum::{FLOOR_DB, SIZE, Spectrum};
 
-/// The bass ends at this frequency, in Hz.
-const BASS_HZ: f32 = 150.0;
 /// The lowest reference of the gain, on the 0 to 1 scale of the spectrum:
 /// about -49 dB. A quieter source stays dim, so noise does not reach 1.
 const QUIET_REFERENCE: f32 = 0.3;
@@ -95,8 +93,7 @@ pub(crate) struct Analyser {
     spectrum: Spectrum,
     bands: Gain,
     level: Gain,
-    detector: Detector,
-    bass: std::ops::Range<usize>,
+    beats: Beats,
     last: Analysis,
 }
 
@@ -106,8 +103,7 @@ impl Analyser {
             spectrum: Spectrum::new(),
             bands: Gain::new(),
             level: Gain::new(),
-            detector: Detector::default(),
-            bass: within(0.0, BASS_HZ),
+            beats: Beats::new(),
             last: Analysis::default(),
         }
     }
@@ -119,29 +115,21 @@ impl Analyser {
         let scale = self.bands.follow(peak, elapsed);
         let bands = raw.map(|band| (band * scale).min(1.0));
 
-        let raw_bass = raw
-            .get(self.bass.clone())
-            .unwrap_or(&[])
-            .iter()
-            .copied()
-            .fold(0.0, f32::max);
-        let bass = bands
-            .get(self.bass.clone())
-            .unwrap_or(&[])
-            .iter()
-            .copied()
-            .fold(0.0, f32::max);
-
         let level = loudness(window);
         let level = (level * self.level.follow(level, elapsed)).min(1.0);
 
-        let beat = self.detector.step(raw_bass);
+        let block = self.beats.step(window, rate, elapsed);
         self.last = Analysis {
             seq: self.last.seq + 1,
             bands,
             level,
-            bass,
-            beats: self.last.beats + u64::from(beat),
+            ranges: block.ranges,
+            beats: self.last.beats + u64::from(block.beat),
+            energy: if block.beat {
+                block.energy
+            } else {
+                self.last.energy
+            },
         };
         self.last.clone()
     }
@@ -161,13 +149,14 @@ mod tests {
 
     use std::f32::consts::PI;
 
-    use super::super::spectrum::BANDS;
+    use super::super::beat::RANGES;
+    use super::super::spectrum::{BANDS, within};
     use super::*;
 
     const RATE: u32 = 48_000;
-    /// One analysis every 20 ms.
-    const HOP: usize = 960;
-    const STEP: Duration = Duration::from_millis(20);
+    /// One analysis every 10 ms.
+    const HOP: usize = 480;
+    const STEP: Duration = Duration::from_millis(10);
 
     #[allow(clippy::cast_precision_loss)]
     fn time(i: usize) -> f32 {
@@ -206,7 +195,6 @@ mod tests {
         let band = loudest(&last);
         assert!(within(800.0, 1250.0).contains(&band), "band {band}");
         assert!((last.bands[band] - 1.0).abs() < 0.01, "{:?}", last.bands);
-        assert!(last.bass < 0.3, "bass {}", last.bass);
         assert!(last.level > 0.9, "level {}", last.level);
         assert_eq!(last.beats, 0);
     }
@@ -217,8 +205,7 @@ mod tests {
             .map(|i| 0.5 * (2.0 * PI * 60.0 * time(i)).sin())
             .collect();
         let last = analyse(&signal).pop().unwrap_or_default();
-        assert!(within(0.0, BASS_HZ).contains(&loudest(&last)));
-        assert!(last.bass > 0.99, "bass {}", last.bass);
+        assert!(within(0.0, 150.0).contains(&loudest(&last)));
         assert!(last.bands[BANDS - 1] < 0.1);
     }
 
@@ -241,7 +228,8 @@ mod tests {
         let analyses = analyse(&signal);
         let beats = analyses.last().map_or(0, |a| a.beats);
         assert_eq!(beats, 8, "{beats} beats");
-        assert!(analyses.iter().any(|a| a.bass > 0.9));
+        assert!(analyses.iter().any(|a| a.energy > 0.0));
+        assert!(analyses.iter().any(|a| a.ranges[0] >= 0.9));
     }
 
     #[test]
@@ -250,7 +238,8 @@ mod tests {
         assert_eq!(last.bands, [0.0; BANDS]);
         assert!(last.level < f32::EPSILON);
         assert_eq!(last.beats, 0);
-        assert_eq!(last.seq, 50);
+        assert_eq!(last.ranges, [0.0; RANGES]);
+        assert_eq!(last.seq, 100);
     }
 
     #[test]

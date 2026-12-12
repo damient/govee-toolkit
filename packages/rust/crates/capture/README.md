@@ -5,8 +5,10 @@ published: `crates/server` builds it in.
 
 - `ScreenCapture` keeps the newest small copy of one display, as RGB, 64 to
   512 pixels wide. `Frame::seq` grows only when the display changed.
-- `AudioCapture` keeps the newest `Analysis` of one sound source: 48 bands from
-  30 Hz to 16 kHz, the level, the bass below 150 Hz and a count of beats.
+- `AudioCapture` keeps the newest `Analysis` of one sound source, every
+  10 ms: 48 bands from 30 Hz to 16 kHz and the level for a display, five
+  ranges from 20 Hz to 5 kHz, a count of beats and the energy of the last
+  beat. `docs/dreamview.md`, "Analysis", gives the method.
 - `screen_access`, `microphone_access` and `system_audio_access` give the
   state of the permissions on macOS, and the `request_*` functions show the
   prompts.
@@ -62,8 +64,8 @@ cargo run -p govee-capture --example probe -- input
 
 `screen` prints the displays, then the sequence number and the mean color of
 the newest frame. Move a window: `seq` grows. Leave the screen still: it stops.
-`output` and `input` print the level, the bass, the count of beats and a bar
-of the 48 bands. Play music with a clear kick: `beats` grows once per kick.
+`output` and `input` print the level, the energy of the last beat, the count
+of beats and a bar of the 48 bands. Play music with a clear kick: `beats` grows once per kick.
 
 On Windows, `cargo test -p govee-capture -- --ignored` also shrinks a known
 image on the GPU.
@@ -84,7 +86,7 @@ build needs the Xcode command line tools.
 
 Screen capture code from govee-mirror by Replica-, MIT:
 <https://github.com/Replica-/govee-mirror>. The DXGI duplication, the GPU
-downscale shader, and the spectrum and beat detector of the analysis come from
+downscale shader, and the spectrum of the analysis come from
 its `apps/mirror/src/capture/` and `apps/mirror/src/sound/`. Each adapted file
 carries the notice below.
 

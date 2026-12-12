@@ -24,8 +24,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   brightness and black borders in Screen. The title names the mode:
   DreamView Music or DreamView Screen. Large Music and Screen tabs sit
   above the panel, with a round play button that turns to stop. Music takes the system
-  audio, listed once, or a microphone, an effect, a palette of 1 to 8 colors,
-  sensitivity and speed, and shows the bands that it hears while it runs
+  audio, listed once, or a microphone, one of twelve effects (Pulse,
+  Level, Flash, Keys, Sweep, Bloom, Glide, Mosaic, Orbit, Sparks, Ripple,
+  Bounce), a palette of 1 to 8 colors, sensitivity and speed, and shows
+  the bands that it hears while it runs
   (before the start, a block says where they show).
   Screen takes a display and maps it with a grid that the user paints
   over a live thumbnail (paint, box fill, erase), or with a room of

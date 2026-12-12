@@ -12,8 +12,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   `lan`. The `screen` mode maps a
   display on a grid of cells or on the 3D layout of a room and its
   screen, with black bar detection, saturation and smoothing. The `music`
-  mode runs one of five effects (`spectrum`, `pulse`, `energy`, `wave`,
-  `flash`) on the analysis of an audio output or input. Each frame goes
+  mode runs one of twelve effects (`pulse`, `level`, `flash`, `keys`,
+  `sweep`, `bloom`, `glide`, `mosaic`, `orbit`, `sparks`, `ripple`,
+  `bounce`) on the beats of an audio output or input. The analysis finds
+  a beat in five frequency ranges, every 10 ms, and gives its energy. An
+  effect animates each beat: `music.sensitivity` sets the step count and
+  `music.speed` the waits. Each frame goes
   to each light, at `screen.fps` or 30 Hz in music, unless the device
   file measured a lower rate for the light. A light streams the
   `reactive_zones` of its device file, else the largest resolution that
@@ -21,8 +25,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   the segment channel in the device file sets the gradient of the stream.
   The status of a light carries the error of a failed start. A `room`
   in the settings keeps the lights of one room in both modes, and is the
-  room of the room mapping. The bands of the preview take the gain of
-  `music.sensitivity`, as the effects do. `docs/dreamview.md` gives the
+  room of the room mapping. The bands of the preview take a gain of
+  `music.sensitivity`. `docs/dreamview.md` gives the
   contract.
 - An object of a stage layout takes `"kind": "screen"` and a `facing`:
   the screen that DreamView maps. A stage holds one screen at most.
@@ -135,6 +139,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   power on comes back to it. Each change of a light, and a Stage scene,
   stops its transition.
 - Remote access runs its actions with a transition.
+- DreamView recovers from a fault that can pass. A capture that stops puts the
+  lights to black and starts again, and a display that went away gives way
+  to the main display. A stream that fails opens again, and a sleep of the
+  computer restarts the capture and every stream. The server stops after 30
+  seconds without a result. A black border of the screen moves by 1 % of the
+  side at each new frame.
+- DreamView puts the lights to black in the screen mode while the macOS
+  session is locked.
 
 ### Changed
 

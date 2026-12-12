@@ -289,3 +289,23 @@ fn saturation_moves_away_from_gray_and_smoothing_keeps_fractions() {
     assert_eq!(to_bytes(half, 1.0), [1, 0, 0]);
     assert_eq!(to_bytes([200.0, 100.0, 50.0], 0.5), [100, 50, 25]);
 }
+
+#[test]
+fn a_border_edge_moves_one_step_toward_its_target() {
+    let image = gradient(100, 100);
+    let held = Content::whole(&image);
+    let target = Content {
+        left: 0,
+        top: 20,
+        right: 100,
+        bottom: 80,
+    };
+    let once = held.toward(target, &image, 0.05);
+    assert_eq!((once.top, once.bottom, once.left), (5, 95, 0));
+    let mut now = held;
+    for _ in 0..4 {
+        now = now.toward(target, &image, 0.05);
+    }
+    assert_eq!(now, target);
+    assert_eq!(target.toward(held, &image, 1.0), held);
+}

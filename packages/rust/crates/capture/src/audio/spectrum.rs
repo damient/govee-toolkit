@@ -105,6 +105,7 @@ fn edge(band: usize) -> f32 {
 }
 
 /// The bands with their center from `low` up to `high`, in Hz.
+#[cfg(test)]
 pub(crate) fn within(low: f32, high: f32) -> std::ops::Range<usize> {
     let center = |band: usize| (edge(band) * edge(band + 1)).sqrt();
     let first = (0..BANDS).take_while(|&b| center(b) < low).count();
@@ -115,7 +116,7 @@ pub(crate) fn within(low: f32, high: f32) -> std::ops::Range<usize> {
 /// An in-place radix-2 FFT. The length must be a power of two.
 // Every index is below `n`, the length of both slices.
 #[allow(clippy::indexing_slicing)]
-fn fft(re: &mut [f32], im: &mut [f32]) {
+pub(crate) fn fft(re: &mut [f32], im: &mut [f32]) {
     let n = re.len().min(im.len());
     let mut j = 0;
     for i in 1..n {

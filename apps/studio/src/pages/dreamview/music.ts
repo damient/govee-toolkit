@@ -12,11 +12,18 @@ import { iconButton } from "../../components/button/button.ts";
 const BANDS = 48;
 
 const EFFECT_LABELS: Record<Effect, Key> = {
-  spectrum: "dreamview.effect.spectrum",
   pulse: "dreamview.effect.pulse",
-  energy: "dreamview.effect.energy",
-  wave: "dreamview.effect.wave",
+  level: "dreamview.effect.level",
   flash: "dreamview.effect.flash",
+  keys: "dreamview.effect.keys",
+  sweep: "dreamview.effect.sweep",
+  bloom: "dreamview.effect.bloom",
+  glide: "dreamview.effect.glide",
+  mosaic: "dreamview.effect.mosaic",
+  orbit: "dreamview.effect.orbit",
+  sparks: "dreamview.effect.sparks",
+  ripple: "dreamview.effect.ripple",
+  bounce: "dreamview.effect.bounce",
 };
 
 function microphones(devices: Sources["inputs"]): HTMLOptGroupElement {

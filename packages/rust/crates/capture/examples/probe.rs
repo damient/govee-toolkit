@@ -113,8 +113,8 @@ fn audio(source: AudioSource) -> Result<(), String> {
             })
             .collect();
         println!(
-            "seq {:4} level {:.2} bass {:.2} beats {:3} |{bars}|",
-            analysis.seq, analysis.level, analysis.bass, analysis.beats
+            "seq {:5} level {:.2} energy {:.1} beats {:3} |{bars}|",
+            analysis.seq, analysis.level, analysis.energy, analysis.beats
         );
     }
     Ok(())

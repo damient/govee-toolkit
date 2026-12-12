@@ -179,6 +179,7 @@ impl DreamView {
             store: Arc::clone(&self.settings),
             context: Arc::clone(&self.context),
             sources: Arc::clone(&self.sources),
+            rig: Arc::clone(&self.rig),
             shared: Arc::clone(&self.shared),
         });
         // Before the spawn: a fault of the engine sets `failed` after it.

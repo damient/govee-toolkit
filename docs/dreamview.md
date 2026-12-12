@@ -68,7 +68,7 @@ folder. `GET /api/dreamview/settings` reads them, and
   },
   "music": {
     "source": { "kind": "output", "id": null },
-    "effect": "spectrum",
+    "effect": "pulse",
     "sensitivity": 50,
     "palette": ["#ff0044", "#00ccff"],
     "speed": 50
@@ -95,10 +95,10 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `screen.black_borders` | `true` ignores black bars around the picture |
 | `music.source.kind` | `output` (the sound that this computer plays) or `input` (a microphone) |
 | `music.source.id` | A device ID of `GET /api/dreamview/sources`, or `null` for the default device |
-| `music.effect` | `spectrum`, `pulse`, `energy`, `wave` or `flash` |
-| `music.sensitivity` | 0 to 100. 50 keeps the input level, 0 divides it by 4, 100 multiplies it by 4 |
+| `music.effect` | `pulse`, `level`, `flash`, `keys`, `sweep`, `bloom`, `glide`, `mosaic`, `orbit`, `sparks`, `ripple` or `bounce`. A file that holds `spectrum`, `energy` or `wave` reads as `sweep`, `level` or `glide` |
+| `music.sensitivity` | 0 to 100. The factor on the step count of the animation of a beat: 2 at 0, 1 at 50, 0.5 at 100 |
 | `music.palette` | 1 to 8 colors, `#rrggbb` |
-| `music.speed` | 0 to 100 |
+| `music.speed` | 0 to 100. The factor on each wait of an effect: 2 at 0, 1 at 50, 0.5 at 100 |
 
 A value out of range gets 400 with the name of the field. The server does not
 clamp a value. A zone index past the last zone of a light has no effect: the
@@ -219,7 +219,8 @@ At each frame:
 1. With `black_borders`, the server finds the black bars. A line is black
    when each channel of each pixel is at most 20. A bar takes at most a third
    of a side. An image with a black middle row keeps its whole area: it is a
-   dark scene.
+   dark scene. Each edge of the picture moves by 1 % of the side at each new
+   frame, so a flash of a dark scene does not move the zones at once.
 2. Each zone takes the mean of its areas, inside the picture. A zone with no
    area is black.
 3. The saturation moves each channel away from the gray of the same luma.
@@ -255,20 +256,83 @@ A zone takes the mean of the pixels that it covers. A light with more zones
 than pixels gives one pixel to more than one zone. A light that the layout
 does not place stays black.
 
+## Recovery
+
+A fault that can pass does not stop DreamView at once: a sleep of the
+computer, a display that goes away, a capture that stops, a light that
+leaves its channel.
+
+- A capture that stops with a fault other than `permission` or `unsupported`
+  puts every light to black. The server starts the capture again each second.
+- A display that went away gives way to the main display until the next
+  start.
+- A stream that fails closes. The server opens it again every 2 seconds.
+- A gap of 5 seconds or more between two ticks counts as a sleep. The server
+  closes every stream, starts the capture again and opens each stream again,
+  which arms the channel of each light a second time.
+- After 30 seconds without a result, the server stops with the last fault, or
+  with `no_lights` when no light came back.
+
+On macOS, a locked session puts every light to black in the screen mode. The
+server reads the lock state twice a second, and the capture resumes at the
+unlock. Other systems report no lock: a locked Windows desktop stops the
+capture, which the first rule above covers.
+
 ## Music
 
-The music mode runs at 30 frames per second. The capture gives 48 bands
-from 30 Hz to 16 kHz on a log scale, a level, a bass level and a count of
-onsets. `sensitivity` scales each of these inputs. `speed` scales the motion.
-The palette runs along a light from zone 0, or around it for `wave`.
+### Analysis
+
+The capture analyses the newest 2048 samples every 10 ms, as one mono
+channel. A Hamming window and a transform give five ranges: 20 to 60 Hz, 60
+to 250 Hz, 250 to 500 Hz, 500 to 2000 Hz and 2000 to 5000 Hz. The value of
+a range is the sum of its magnitudes. The transform is scaled by
+`1 / sqrt(n)` on the length of a 10 ms block, so that the value does not
+change with the window.
+
+A range hits when all these conditions are true:
+
+- Its value is above 0.5.
+- Its value is above `C * bias * mean`. `mean` is the mean of the range over
+  the last 20 analyses (200 ms), and `C = -0.0025714 * variance +
+  1.5142857` on the same analyses.
+- `bias` is 1.15 for the two low ranges, then 1.1, 1.05 and 1.0.
+
+A beat is an analysis where a range hits, 100 ms after the last beat at
+least. Each range is then scaled from 0 to 1 against its lowest and highest
+value of the last 20 analyses, in steps of 0.1. The energy of a beat starts
+at 0. Each range that hits, low range first, takes the energy to the middle
+of the energy and of its value. The result is in steps of 0.1. The method of
+`C` is from F. Patin, "Beat Detection Algorithms" (2003).
+
+The capture also gives 48 bands from 30 Hz to 16 kHz on a log scale and a
+level, for the preview.
+
+### Effects
+
+An effect is a series of steps. A step draws a frame and waits. A wait is a
+multiple of 1/64 s, 1/64 s at least, times the factor of `speed`. The music
+mode sends the newest frame 30 times per second, so a light shows one step
+in two or three. After 2 s with no beat, most effects show an idle
+animation. A brightness is the value of the color in HSV: the hue and the
+saturation stay, and 10% is the usual floor.
 
 | `effect` | Does |
 | -------- | ---- |
-| `spectrum` | The bands spread over the zones, low bands at zone 0. A zone takes the mean of its bands as its brightness |
-| `pulse` | The whole light flashes at each onset, in the next color of the palette, then fades. The bass keeps a low floor |
-| `energy` | A meter that fills from zone 0 with the level. It rises at once and falls at the speed |
-| `wave` | The palette travels along the zones. The level moves it faster and makes it brighter |
-| `flash` | Each onset lights a group of a quarter of the zones, at random, in a color of the palette. The group fades |
+| `pulse` | Each beat takes the next palette color. The whole light rises to full, then falls to 10% in 1.5 times the steps. A beat during the fall starts the next rise from there. The rise takes `15 * (1 - energy)` steps. Idle: 10% |
+| `level` | A meter from zone 0 along the palette. Each beat fills it to `zones * energy`, one step each 10 ms, then empties it, one step each 30 ms. The rise takes `100 * (1 - energy)` steps. Idle: the first fifth of the light breathes in the next color |
+| `flash` | The zones in groups. Each beat lights some groups of one half of the light, at random, in the next palette color: up in `10 * (1 - energy)` steps, then down. An energy of 0.8 or more lights the whole light. Idle: the last group breathes |
+| `keys` | Each group of zones holds a random palette color, new every 5 s at most. Each beat dips a third of the groups to 10% and back, in `15 * (1 - energy)` steps each way. Idle: the groups stay lit |
+| `sweep` | The light in 1 to 4 groups. Each beat sweeps one group in turn in a random palette color, 60 ms per step. A group that swept keeps a glow for two beats. A beat during a sweep makes it faster. Idle: black |
+| `bloom` | From the center, a main color grows over a background color that peaks at the center. Each beat shrinks the main color and grows the next one. Idle: the same cycle, slow |
+| `glide` | Each step pushes the current palette color in at the start of the light, or at the center above 15 zones. Each beat takes the next color, and a louder beat makes the steps shorter |
+| `mosaic` | Groups of zones in palette colors that differ from their neighbors. Each beat lights two or three groups to the energy, and they fade to a floor. A group takes a new color at the floor. After 1000 steps with no beat (about 16 s), the groups breathe low |
+| `orbit` | A comet runs around the light. Each beat moves it 8 zones, makes its tail longer, and moves its colors one palette color on. With no beat, the tail gets shorter |
+| `sparks` | Each beat lights a blob at a random free place, in the next palette color. The center flashes and the light spreads to the sides. After 1000 steps with no beat (about 16 s), the first five zones breathe in white |
+| `ripple` | Each beat sends a comet from the start, or from the center above 15 zones, in the next palette color. A louder beat makes a longer comet and faster steps |
+| `bounce` | Bright spots bounce from end to end over a gradient of the palette. A beat makes them fast, and they slow down to one zone each 90 ms |
+
+`sensitivity` scales the step count of `pulse`, `level`, `flash` and
+`keys`. The other effects keep fixed step counts.
 
 ## Preview
 
@@ -294,5 +358,4 @@ capture of its own for the connection, and stops it when the client leaves.
 A capture that fails gives `null` until the next `watch`. `lights` gives the
 last colors of each light while DreamView is on, and is empty while it is
 off. The screen is at most 160 pixels wide. `bands` are the bands times
-the gain of `music.sensitivity`, at most 1: the input that the effects
-take.
+a gain of `music.sensitivity`, at most 1: 0.25 at 0, 1 at 50, 4 at 100.

@@ -95,15 +95,27 @@ pub(crate) struct Source {
     pub(crate) id: Option<String>,
 }
 
+/// The music effects. A name of an older file reads as the effect that
+/// replaces it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Effect {
     #[default]
-    Spectrum,
     Pulse,
-    Energy,
-    Wave,
+    #[serde(alias = "energy")]
+    Level,
     Flash,
+    Keys,
+    #[serde(alias = "spectrum")]
+    Sweep,
+    Bloom,
+    #[serde(alias = "wave")]
+    Glide,
+    Mosaic,
+    Orbit,
+    Sparks,
+    Ripple,
+    Bounce,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -111,11 +123,11 @@ pub(crate) enum Effect {
 pub(crate) struct Music {
     pub(crate) source: Source,
     pub(crate) effect: Effect,
-    /// 0 to 100. 50 keeps the input as it is.
+    /// 0 to 100. A higher value makes the animations of a beat shorter.
     pub(crate) sensitivity: u8,
     /// `#rrggbb`, 1 to 8 colors.
     pub(crate) palette: Vec<String>,
-    /// 0 to 100.
+    /// 0 to 100. A higher value makes the waits of an effect shorter.
     pub(crate) speed: u8,
 }
 
@@ -143,7 +155,7 @@ impl Default for Settings {
             },
             music: Music {
                 source: Source::default(),
-                effect: Effect::Spectrum,
+                effect: Effect::Pulse,
                 sensitivity: 50,
                 palette: vec!["#ff0044".to_owned(), "#00ccff".to_owned()],
                 speed: 50,

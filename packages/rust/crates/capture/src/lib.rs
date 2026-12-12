@@ -17,13 +17,15 @@
 mod access;
 mod audio;
 mod screen;
+mod session;
 
 pub use access::{
     Access, microphone_access, request_microphone_access, request_screen_access,
     request_system_audio_access, screen_access, system_audio_access,
 };
-pub use audio::{Analysis, AudioCapture, AudioDevice, AudioSource, BANDS, inputs, outputs};
+pub use audio::{Analysis, AudioCapture, AudioDevice, AudioSource, BANDS, RANGES, inputs, outputs};
 pub use screen::{Display, Frame, Image, ScreenCapture, ScreenOptions, displays};
+pub use session::session_locked;
 
 /// What kind of fault stopped a capture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
