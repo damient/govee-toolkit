@@ -108,6 +108,14 @@
 .dreamview-swatch .icon-button { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--panel-2); opacity: 0; }
 .dreamview-swatch .icon-button svg { width: 12px; height: 12px; }
 .dreamview-swatch:hover .icon-button, .dreamview-swatch .icon-button:focus-visible { opacity: 1; }
+/* The count of colors sits on the line of the title: the content joins the grid of the dialog. */
+.modal[open]:has(.dreamview-presets) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: min(620px, calc(100vw - 32px)); }
+.modal:has(.dreamview-presets) > :not(h2, .dreamview-presets) { grid-column: 1 / -1; }
+.modal:has(.dreamview-presets) h2 { margin: 0; }
+.dreamview-presets { display: contents; }
+.dreamview-preset-count { justify-self: end; }
+/* A column takes the width of a pill: the padding, the number, and 24px for each dot. */
+.dreamview-preset-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(56px + var(--count, 4) * 24px), 1fr)); gap: 10px; max-height: min(420px, 55vh); overflow-y: auto; margin: 16px 0 22px; padding: 2px; }
 
 .dreamview-mapping:empty { display: none; }
 /* The grid and its lights fill the height of the window: the list of the lights scrolls. */

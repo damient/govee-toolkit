@@ -5,7 +5,8 @@ import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { changed, model } from "./model.ts";
 import { bar, brightnessRow, list, option, percent, row, section, select, slider } from "./fields.ts";
-import { CLOSE, PLUS } from "../../components/icon/icon.ts";
+import { CLOSE, PALETTE, PLUS } from "../../components/icon/icon.ts";
+import { pickPreset } from "./presets.ts";
 import { element } from "../../core/dom.ts";
 import { iconButton } from "../../components/button/button.ts";
 
@@ -103,6 +104,16 @@ function paletteEditor(): HTMLElement {
       });
       parts.push(add);
     }
+    const ready = iconButton(PALETTE, t("dreamview.palette.presets"), { round: true });
+    ready.addEventListener("click", () => {
+      void pickPreset(palette.length).then((colors) => {
+        if (colors === null) return;
+        model().music.palette = colors;
+        changed();
+        draw();
+      });
+    });
+    parts.push(ready);
     box.replaceChildren(...parts);
   };
   draw();
