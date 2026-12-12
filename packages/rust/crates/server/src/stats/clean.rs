@@ -1,5 +1,5 @@
 //! What an event loses before it leaves the computer: the name of the user
-//! in a path, the IP addresses and the MAC addresses.
+//! in a path, the IP addresses and the MAC addresses (`docs/stats.md`).
 
 /// The folders that hold the home folder of a user, on each system.
 const ROOTS: [&str; 3] = ["/Users/", "/home/", "\\Users\\"];

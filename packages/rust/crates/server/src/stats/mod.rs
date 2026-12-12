@@ -1,4 +1,4 @@
-//! `/api/stats`: the anonymous statistics of Studio.
+//! `/api/stats`: the anonymous statistics of Studio (`docs/stats.md`).
 //!
 //! The web UI posts its events here. The server keeps them in a queue on
 //! disk, and a task sends them in batches. Nothing here runs on the `lan`
@@ -28,9 +28,14 @@ use crate::share::Local;
 use crate::storage::{self, Storage};
 use crate::{Options, refuse, server};
 
-/// The base URL of the endpoint, set by the release build of the desktop
-/// app. Without it, the server keeps and sends nothing.
-const URL: Option<&str> = option_env!("GOVEE_STATS_URL");
+/// The base URL of the endpoint, in a release build only: `cargo run` and
+/// `npm run dev` build in debug and send nothing. `GOVEE_STATS_URL` at
+/// compile time replaces it, and an empty value turns it off.
+const URL: Option<&str> = match option_env!("GOVEE_STATS_URL") {
+    Some(url) => Some(url),
+    None if cfg!(debug_assertions) => None,
+    None => Some("https://sts.gvetk.com"),
+};
 /// `off` stops the statistics for the run, as `DO_NOT_TRACK=1` does.
 const SWITCH: &str = "GOVEE_STATS";
 /// The first send waits for the start of the server to settle.

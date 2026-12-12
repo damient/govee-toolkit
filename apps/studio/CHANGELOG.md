@@ -9,6 +9,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Studio sends anonymous statistics: the screens opened and the errors met.
+  The switch is in Settings: see [`stats.md`](../../docs/stats.md).
 - Settings has a contact line that opens the mail app.
 - Stage: the room editor has a Sound section, after Room, with an Output
   device select that lists the audio outputs of the computer. A room
