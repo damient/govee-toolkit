@@ -34,6 +34,15 @@ generated artifact, and it carries the schema revision that it was built at.
 - `measurements.disarm_settle_ms`: the delay after the disarming frame before
   a command reaches the unit. A file without it gets a default above zero.
 - `H6022`: `disarm_settle_ms: 400`, measured over `lan`.
+- `H61F2`, Strip Light 2 Pro (2m): the segment channel over `lan`, up to 20
+  zones, measured on one unit. A frame of 21 zones or more leaves the strip
+  dark. The masked zone color over 10 zones, music effects 3 to 6 and the
+  strip drawing over 20 LEDs, in `ptReal`, from the frames that the phone
+  controller sends to this model. These three are not tested on a unit.
+- `H6056`, Light Bars RGBICWW: the segment channel over `lan`, up to 12
+  zones, 6 per bar, measured on one unit. The masked zone color over 12
+  zones, in `ptReal`, from the frame that the phone controller sends to this
+  model. It is not tested on a unit.
 
 ### 2026-12-08
 
