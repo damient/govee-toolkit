@@ -28,7 +28,7 @@ function option(value: string, text: string): HTMLOptionElement {
 }
 
 /**
- * The Sound section: a select of the outputs. The first option is the default output, which the rooms with no output
+ * The audio output section: a select of the outputs. The first option is the default output, which the rooms with no output
  * share. `null` when the server lists no output. A change goes in `state.audio`, with one undo step, and the Save
  * button writes it.
  */
@@ -50,8 +50,9 @@ export function soundSection(): HTMLElement | null {
   });
   const head = element("h2", "stage-section-title", t("stage.sound"));
   head.append(help(t("stage.room.audio.help")));
-  const box = element("label", "stage-field wide");
-  box.append(element("span", "stage-field-name", t("stage.room.audio")), select);
+  select.setAttribute("aria-label", t("stage.sound"));
+  const box = element("div", "stage-field wide");
+  box.append(select);
   const section = element("section", "stage-section");
   section.append(head, box);
   return section;

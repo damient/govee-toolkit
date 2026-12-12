@@ -13,8 +13,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   The switch is in Settings: see [`stats.md`](../../docs/stats.md).
 - Settings has a contact line, under the cards and above the versions.
   The address opens the mail app.
-- Stage: the room editor has a Sound section, after Room, with an Output
-  device select that lists the audio outputs of the computer. A room
+- Stage: the room editor has an Audio output section, after Room, with a
+  select that lists the audio outputs of the computer. A room
   with its own output plays its show at the same time as the other
   rooms. The rooms on the default output take turns.
 - Autopilot: programs in different rooms run at the same time. The list
