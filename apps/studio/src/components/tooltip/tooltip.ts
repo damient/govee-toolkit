@@ -15,6 +15,9 @@ export function tipElement(text: string): HTMLElement {
 export function place(anchor: HTMLElement, tip: HTMLElement): void {
   const margin = 8;
   const box = anchor.getBoundingClientRect();
+  // A fixed box shrinks to the space at its right: near the edge of the window, it measures too narrow.
+  tip.style.left = "0px";
+  tip.style.top = "0px";
   const width = tip.offsetWidth;
   const left = Math.min(Math.max(margin, box.left + box.width / 2 - width / 2), innerWidth - width - margin);
   const below = box.bottom + margin;

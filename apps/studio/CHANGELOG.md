@@ -128,6 +128,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- A tooltip near the right edge of the window no longer shows as a
+  narrow column: it takes its full width and moves left.
 - A page that opens after Pads shows at once. Pads reads no state of
   the lights: a light that did not answer held up the next page for
   about two seconds. The On and Off pads ask the server in one request
