@@ -47,7 +47,7 @@ fn spawn_open(url: &str) {
     }
 }
 
-/// The pages of System Settings that the welcome and DreamView of Studio open.
+/// The pages of System Settings that the welcome and `DreamView` of Studio open.
 const SETTINGS: [&str; 5] = [
     "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork",
     "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders",

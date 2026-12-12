@@ -327,7 +327,7 @@ fn each_change_of_state_publishes_one_dreamview_event() {
 fn base64_pads_the_last_group() {
     assert_eq!(base64(b""), "");
     assert_eq!(base64(b"f"), "Zg==");
-    assert_eq!(base64(b"fo"), "Zm8=");
+    assert_eq!(base64(b"ab"), "YWI=");
     assert_eq!(base64(b"foo"), "Zm9v");
     assert_eq!(base64(&[255, 0, 128, 1]), "/wCAAQ==");
 }

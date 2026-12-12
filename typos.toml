@@ -18,6 +18,8 @@ extend-exclude = [
   "**/apps/studio/src/assets/locales/es.json",
   "**/apps/studio/src/assets/locales/fr.json",
   "**/apps/studio/src/assets/locales/it.json",
+  # The model names in every language of the site.
+  "**/site/content/names.json",
 ]
 
 [default]
@@ -28,3 +30,7 @@ extend-exclude = [
 # `sACN` reads as "ACN", and typos asks for "CAN".
 # `scence` is how the scene library spells its keys.
 extend-ignore-re = ["\\bH[0-9A-Z]{4}\\b", "\\bPNGs\\b", "\\bsACN\\b", "scence"]
+
+[default.extend-words]
+# `MaxLOD` of a Direct3D sampler: the level of detail.
+lod = "lod"
