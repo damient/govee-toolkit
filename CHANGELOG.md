@@ -44,6 +44,19 @@ generated artifact, and it carries the schema revision that it was built at.
   zones, in `ptReal`, from the frame that the phone controller sends to this
   model. It is not tested on a unit.
 
+#### Changed
+
+- The listing names the length of each model of the Strip Light 2 Pro
+  (`H61F2`, `H61F5`, `H61F6`), the COB Strip Light 2 (`H1AB1`, `H1AB2`,
+  `H1AB3`) and the COB Strip Light 2 Pro (`H1AA2`, `H1AA5`).
+- The listing names the size and the shape of each Ceiling Light Pro:
+  `H60A6` 38 cm round, `H1232` 38 cm square, `H1252` 46 cm square and
+  `R1250` 46 cm round.
+- A name that starts with `RGBIC`, `RGBICW`, `RGBICWW` or `RGBWIC` puts the
+  type first and the color format after it: "RGBIC LED Neon Rope Lights (3m)"
+  becomes "LED Neon Rope Lights RGBIC (3m)". This covers the listing and the
+  device files of `H61A0`, `H61A1`, `H61A2`, `H61A3` and `H61A5`.
+
 ### 2026-12-08
 
 #### Added

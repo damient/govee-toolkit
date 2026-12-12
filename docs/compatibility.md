@@ -91,11 +91,13 @@ such in the device file until someone verifies them.
 | [H600A](../devices/H600A.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6010](../devices/H6010.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | capped | full | capped | ✅ 2026-09-22 |
-| [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (3m) | capped | full | full | ✅ 2026-09-22 |
-| [H61A1](../devices/H61A1.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (2m) | ? | ? | ? | ? |
-| [H61A2](../devices/H61A2.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (5m) | ? | ? | ? | ? |
-| [H61A3](../devices/H61A3.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (4m) | ? | ? | ? | ? |
-| [H61A5](../devices/H61A5.yaml) | rgbic-neon-rope | RGBIC LED Neon Rope Lights (10m) | ? | ? | ? | ? |
+| [H6056](../devices/H6056.yaml) | rgbic-light-bars | Light Bars RGBICWW | partial | ? | ? | ✅ 2026-11-21 |
+| [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (3m) | capped | full | full | ✅ 2026-09-22 |
+| [H61A1](../devices/H61A1.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (2m) | ? | ? | ? | ? |
+| [H61A2](../devices/H61A2.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (5m) | ? | ? | ? | ? |
+| [H61A3](../devices/H61A3.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (4m) | ? | ? | ? | ? |
+| [H61A5](../devices/H61A5.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (10m) | ? | ? | ? | ? |
+| [H61F2](../devices/H61F2.yaml) | rgbic-strip | Strip Light 2 Pro (2m) | partial | ? | ? | ✅ 2026-11-21 |
 | [R14B1](../devices/R14B1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 <!-- /generated -->
 
@@ -114,11 +116,13 @@ such in the device file until someone verifies them.
 | H600A | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6010 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 | H6022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H6056 | ✅ | ✅ | ✅ | ✅ | ✅ | - | ✅ |
 | H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61F2 | ✅ | ✅ | ✅ | ✅ | ✅ | - | ✅ |
 | R14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 <!-- /generated -->
 

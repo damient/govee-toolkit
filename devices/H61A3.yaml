@@ -7,7 +7,7 @@ schema_version: 1
 
 sku: "H61A3"
 family: "rgbic-neon-rope"
-name: "RGBIC LED Neon Rope Lights (4m)"
+name: "LED Neon Rope Lights RGBIC (4m)"
 aliases: []
 include:
   - lan-documented

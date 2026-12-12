@@ -51,8 +51,8 @@ device:
 
 models:
   - { sku: "H1141", name: "Linear Pendant Light", category: "Pendant Light" }
-  - { sku: "H1232", name: "Ceiling Light Pro", category: "Ceiling Light" }
-  - { sku: "H1252", name: "Ceiling Light Pro", category: "Ceiling Light" }
+  - { sku: "H1232", name: "Ceiling Light Pro (38cm, square)", category: "Ceiling Light" }
+  - { sku: "H1252", name: "Ceiling Light Pro (46cm, square)", category: "Ceiling Light" }
   - { sku: "H1270", name: "Ceiling Light Ultra", category: "Ceiling Light" }
   - { sku: "H12D0", name: "Sky Ceiling Light", category: "Ceiling Light" }
   - { sku: "H1310", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
@@ -71,11 +71,11 @@ models:
   - { sku: "H1A43", name: "LED Strip Light 2 (5m)", category: "RGBIC Strip Lights" }
   - { sku: "H1A44", name: "LED Strip Light 2 (10m)", category: "RGBIC Strip Lights" }
   - { sku: "H1A45", name: "LED Strip Light 2 (20m)", category: "RGBIC Strip Lights" }
-  - { sku: "H1AA2", name: "COB Strip Light 2 Pro", category: "RGBIC Strip Lights" }
-  - { sku: "H1AA5", name: "COB Strip Light 2 Pro", category: "RGBIC Strip Lights" }
-  - { sku: "H1AB1", name: "COB Strip Light 2", category: "RGBIC Strip Lights" }
-  - { sku: "H1AB2", name: "COB Strip Light 2", category: "RGBIC Strip Lights" }
-  - { sku: "H1AB3", name: "COB Strip Light 2", category: "RGBIC Strip Lights" }
+  - { sku: "H1AA2", name: "COB Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1AA5", name: "COB Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1AB1", name: "COB Strip Light 2 (3m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1AB2", name: "COB Strip Light 2 (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1AB3", name: "COB Strip Light 2 (10m)", category: "RGBIC Strip Lights" }
   - { sku: "H1B6A", name: "Strip Light with Tower Kit", category: "RGBIC Strip Lights" }
   - { sku: "H2800", name: "Monitor Light Bar", category: "Monitor Lights" }
   - { sku: "H3010", name: "Outdoor String Lights 3", category: "String Lights" }
@@ -112,12 +112,12 @@ models:
   - { sku: "H6039", name: "Wall Sconce", category: "Wall Lights" }
   - { sku: "H6042", name: "TV Light Bar 2", category: "Table Lamps" }
   - { sku: "H6043", name: "TV Light Bars 2", category: "Table Lamps" }
-  - { sku: "H6046", name: "RGBIC TV Light Bars", category: "Table Lamps" }
-  - { sku: "H6047", name: "RGBIC Gaming Light Bars", category: "Table Lamps" }
-  - { sku: "H6048", name: "RGBIC Gaming Light Bars Pro", category: "Table Lamps" }
+  - { sku: "H6046", name: "TV Light Bars RGBIC", category: "Table Lamps" }
+  - { sku: "H6047", name: "Gaming Light Bars RGBIC", category: "Table Lamps" }
+  - { sku: "H6048", name: "Gaming Light Bars Pro RGBIC", category: "Table Lamps" }
   - { sku: "H6051", name: "Table Lamp Lite", category: "Table Lamps" }
-  - { sku: "H6052", name: "RGBICWW Table Lamp", category: "Table Lamps" }
-  - { sku: "H6056", name: "RGBICWW Light Bars", category: "Table Lamps" }
+  - { sku: "H6052", name: "Table Lamp RGBICWW", category: "Table Lamps" }
+  - { sku: "H6056", name: "Light Bars RGBICWW", category: "Table Lamps" }
   - { sku: "H6059", name: "Night Light Mini", category: "Discontinued" }
   - { sku: "H6061", name: "Glide Hexa Light Panels", category: "Wall Lights" }
   - { sku: "H6062", name: "Glide Wall Light", category: "Wall Lights" }
@@ -127,18 +127,18 @@ models:
   - { sku: "H6067", name: "Glide Tri Light Panels", category: "Wall Lights" }
   - { sku: "H6069", name: "Mini Panel Lights", category: "Wall Lights" }
   - { sku: "H606A", name: "Glide Hexa Light Panel Ultra", category: "Wall Lights" }
-  - { sku: "H6072", name: "RGBICWW Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H6072", name: "Floor Lamp RGBICWW", category: "Floor Lamps" }
   - { sku: "H6073", name: "Smart RGB LED Floor Lamp", category: "Floor Lamps" }
   - { sku: "H6076", name: "Floor Lamp", category: "Floor Lamps" }
-  - { sku: "H6078", name: "RGBICWW Cylinder Floor Lamp", category: "Floor Lamps" }
-  - { sku: "H607C", name: "RGBICWW Floor Lamp 2", category: "Floor Lamps" }
-  - { sku: "H6087", name: "RGBIC Fixture Lights", category: "Discontinued" }
-  - { sku: "H6088", name: "RGBIC Cube Wall Sconces", category: "Wall Lights" }
+  - { sku: "H6078", name: "Cylinder Floor Lamp RGBICWW", category: "Floor Lamps" }
+  - { sku: "H607C", name: "Floor Lamp 2 RGBICWW", category: "Floor Lamps" }
+  - { sku: "H6087", name: "Fixture Lights RGBIC", category: "Discontinued" }
+  - { sku: "H6088", name: "Cube Wall Sconces RGBIC", category: "Wall Lights" }
   - { sku: "H608A", name: "String Downlights (5m)", category: "Wall Lights" }
   - { sku: "H60A0", name: "Ceiling Light (30cm)", category: "Ceiling Light" }
   - { sku: "H60A1", name: "Ceiling Light (30cm)", category: "Ceiling Light" }
   - { sku: "H60A4", name: "Square Ceiling Light", category: "Ceiling Light" }
-  - { sku: "H60A6", name: "Ceiling Light Pro", category: "Ceiling Light" }
+  - { sku: "H60A6", name: "Ceiling Light Pro (38cm, round)", category: "Ceiling Light" }
   - { sku: "H60B1", name: "Torchiere Floor Lamp", category: "Floor Lamps" }
   - { sku: "H60B2", name: "Tree Floor Lamp", category: "Floor Lamps" }
   - { sku: "H60C1", name: "Pendant Light", category: "Pendant Light" }
@@ -147,8 +147,8 @@ models:
   - { sku: "H6110", name: "MultiColor with Alexa (2*5m)", category: "RGB Strip Lights" }
   - { sku: "H6117", name: "RGBIC with Alexa (2*5m)", category: "RGBIC Strip Lights" }
   - { sku: "H6141", name: "Smart MultiColor Strip Light (5m)", category: "Strip Lights" }
-  - { sku: "H6143", name: "RGBIC Strip Light (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H6144", name: "RGBIC Strip Light (2*5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H6143", name: "Strip Light RGBIC (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H6144", name: "Strip Light RGBIC (2*5m)", category: "RGBIC Strip Lights" }
   - { sku: "H6159", name: "MultiColor with Alexa (5m)", category: "RGB Strip Lights" }
   - { sku: "H615A", name: "RGB Strip Light with Alexa (5m)", category: "RGB Strip Lights" }
   - { sku: "H615B", name: "RGB Strip Light with Alexa (10m)", category: "RGB Strip Lights" }
@@ -156,42 +156,42 @@ models:
   - { sku: "H615D", name: "RGB Strip Light with Alexa (20m)", category: "RGB Strip Lights" }
   - { sku: "H615E", name: "RGB Strip Light with Alexa (30m)", category: "RGB Strip Lights" }
   - { sku: "H6163", name: "RGBIC with Alexa (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H6167", name: "RGBIC TV Backlight (2.4m)", category: "TV Backlights" }
-  - { sku: "H616C", name: "RGBIC Outdoor Strip Lights 2 (10m)", category: "Strip Lights" }
-  - { sku: "H616D", name: "RGBIC Outdoor Strip Lights 2 (2*7.5m)", category: "Strip Lights" }
-  - { sku: "H616E", name: "RGBIC Outdoor Strip Lights 2 (2*10m)", category: "Strip Lights" }
-  - { sku: "H6173", name: "Outdoor RGBIC LED Strip Lights (2*10m)", category: "Strip Lights" }
-  - { sku: "H6176", name: "RGBIC Outdoor Strip Lights (30m)", category: "Strip Lights" }
+  - { sku: "H6167", name: "TV Backlight RGBIC (2.4m)", category: "TV Backlights" }
+  - { sku: "H616C", name: "Outdoor Strip Lights 2 RGBIC (10m)", category: "Strip Lights" }
+  - { sku: "H616D", name: "Outdoor Strip Lights 2 RGBIC (2*7.5m)", category: "Strip Lights" }
+  - { sku: "H616E", name: "Outdoor Strip Lights 2 RGBIC (2*10m)", category: "Strip Lights" }
+  - { sku: "H6173", name: "Outdoor LED Strip Lights RGBIC (2*10m)", category: "Strip Lights" }
+  - { sku: "H6176", name: "Outdoor Strip Lights RGBIC (30m)", category: "Strip Lights" }
   - { sku: "H6182", name: "Wi-Fi MultiColor TV Strip Light", category: "TV Backlights" }
-  - { sku: "H618A", name: "RGBIC Basic Strip Lights with Alexa (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H618C", name: "RGBIC Basic Strip Lights with Alexa (10m)", category: "RGBIC Strip Lights" }
-  - { sku: "H618E", name: "RGBIC Strip Lights with Alexa (2*10m)", category: "RGBIC Strip Lights" }
-  - { sku: "H618F", name: "RGBIC LED Strip Light With Alexa (2*15m)", category: "RGBIC Strip Lights" }
-  - { sku: "H618G", name: "RGBIC LED Strip Light with Alexa (2*20m)", category: "RGBIC Strip Lights" }
-  - { sku: "H619A", name: "RGBIC Pro Strip Lights with Alexa (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H619B", name: "RGBIC Pro Strip Lights with Alexa (7.5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H619C", name: "RGBIC Pro Strip Lights with Alexa (10m)", category: "RGBIC Strip Lights" }
-  - { sku: "H619D", name: "RGBIC Pro Strip Lights with Alexa (2*7.5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H619E", name: "RGBIC Pro Strip Lights with Alexa (2*10m)", category: "RGBIC Strip Lights" }
-  - { sku: "H619Z", name: "RGBIC Pro Strip Lights with Alexa (3m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61A0", name: "RGBIC LED Neon Rope Lights (3m)", category: "Neon Rope Light" }
-  - { sku: "H61A1", name: "RGBIC LED Neon Rope Lights (2m)", category: "Neon Rope Light" }
-  - { sku: "H61A2", name: "RGBIC LED Neon Rope Lights (5m)", category: "Neon Rope Light" }
-  - { sku: "H61A3", name: "RGBIC LED Neon Rope Lights (4m)", category: "Neon Rope Light" }
-  - { sku: "H61A5", name: "RGBIC LED Neon Rope Lights (10m)", category: "Neon Rope Light" }
-  - { sku: "H61A8", name: "RGBIC Outdoor Neon Rope Light (10m)", category: "Neon Rope Light" }
-  - { sku: "H61A9", name: "RGBIC Outdoor Neon Rope Light (20m)", category: "Neon Rope Light" }
-  - { sku: "H61B1", name: "RGBICW LED Strip Light with cover (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61B3", name: "RGBIC LED Strip Light with Cover (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61B6", name: "RGBIC LED Strip Light with Cover (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H618A", name: "Basic Strip Lights RGBIC with Alexa (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H618C", name: "Basic Strip Lights RGBIC with Alexa (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H618E", name: "Strip Lights RGBIC with Alexa (2*10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H618F", name: "LED Strip Light RGBIC with Alexa (2*15m)", category: "RGBIC Strip Lights" }
+  - { sku: "H618G", name: "LED Strip Light RGBIC with Alexa (2*20m)", category: "RGBIC Strip Lights" }
+  - { sku: "H619A", name: "Pro Strip Lights RGBIC with Alexa (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H619B", name: "Pro Strip Lights RGBIC with Alexa (7.5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H619C", name: "Pro Strip Lights RGBIC with Alexa (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H619D", name: "Pro Strip Lights RGBIC with Alexa (2*7.5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H619E", name: "Pro Strip Lights RGBIC with Alexa (2*10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H619Z", name: "Pro Strip Lights RGBIC with Alexa (3m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61A0", name: "LED Neon Rope Lights RGBIC (3m)", category: "Neon Rope Light" }
+  - { sku: "H61A1", name: "LED Neon Rope Lights RGBIC (2m)", category: "Neon Rope Light" }
+  - { sku: "H61A2", name: "LED Neon Rope Lights RGBIC (5m)", category: "Neon Rope Light" }
+  - { sku: "H61A3", name: "LED Neon Rope Lights RGBIC (4m)", category: "Neon Rope Light" }
+  - { sku: "H61A5", name: "LED Neon Rope Lights RGBIC (10m)", category: "Neon Rope Light" }
+  - { sku: "H61A8", name: "Outdoor Neon Rope Light RGBIC (10m)", category: "Neon Rope Light" }
+  - { sku: "H61A9", name: "Outdoor Neon Rope Light RGBIC (20m)", category: "Neon Rope Light" }
+  - { sku: "H61B1", name: "LED Strip Light RGBICW with Cover (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61B3", name: "LED Strip Light RGBIC with Cover (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61B6", name: "LED Strip Light RGBIC with Cover (10m)", category: "RGBIC Strip Lights" }
   - { sku: "H61B8", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
   - { sku: "H61B9", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
-  - { sku: "H61BA", name: "RGBICW LED Strip Light (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61BC", name: "RGBICW LED Strip Light (10m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61BE", name: "RGBICW LED Strip Light (2*10m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61C2", name: "RGBIC Neon Rope Light for desks (2m)", category: "Neon Rope Light" }
-  - { sku: "H61C3", name: "RGBIC Neon Rope Light for gaming desk (3m)", category: "Neon Rope Light" }
-  - { sku: "H61C5", name: "RGBIC Neon Rope Light for desks (5m)", category: "Neon Rope Light" }
+  - { sku: "H61BA", name: "LED Strip Light RGBICW (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61BC", name: "LED Strip Light RGBICW (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61BE", name: "LED Strip Light RGBICW (2*10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61C2", name: "Neon Rope Light RGBIC for desks (2m)", category: "Neon Rope Light" }
+  - { sku: "H61C3", name: "Neon Rope Light RGBIC for gaming desk (3m)", category: "Neon Rope Light" }
+  - { sku: "H61C5", name: "Neon Rope Light RGBIC for desks (5m)", category: "Neon Rope Light" }
   - { sku: "H61D2", name: "Neon Rope Light 2 (2m)", category: "Neon Rope Light" }
   - { sku: "H61D3", name: "Neon Rope Light 2 (3m)", category: "Neon Rope Light" }
   - { sku: "H61D4", name: "Neon Rope Light 2 (4m)", category: "Neon Rope Light" }
@@ -199,13 +199,13 @@ models:
   - { sku: "H61D6", name: "Neon Rope Light 2 (10m)", category: "Neon Rope Light" }
   - { sku: "H61E0", name: "LED Strip Light M1", category: "RGBIC Strip Lights" }
   - { sku: "H61E1", name: "LED Strip Light M1", category: "RGBIC Strip Lights" }
-  - { sku: "H61F2", name: "Strip Light 2 Pro", category: "RGBIC Strip Lights" }
-  - { sku: "H61F5", name: "Strip Light 2 Pro", category: "RGBIC Strip Lights" }
-  - { sku: "H61F6", name: "Strip Light 2 Pro", category: "RGBIC Strip Lights" }
+  - { sku: "H61F2", name: "Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61F5", name: "Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61F6", name: "Strip Light 2 Pro (10m)", category: "RGBIC Strip Lights" }
   - { sku: "H6350", name: "Sphere Net Lights", category: "Holiday Lights" }
   - { sku: "H6351", name: "Sphere Net Lights", category: "Holiday Lights" }
-  - { sku: "H6671", name: "RGBWIC TV Backlight 2", category: "TV Backlights" }
-  - { sku: "H6672", name: "RGBWIC TV Backlight 2", category: "TV Backlights" }
+  - { sku: "H6671", name: "TV Backlight 2 RGBWIC", category: "TV Backlights" }
+  - { sku: "H6672", name: "TV Backlight 2 RGBWIC", category: "TV Backlights" }
   - { sku: "H6800", name: "Christmas Tree Lights", category: "Holiday Lights" }
   - { sku: "H6810", name: "Net Lights (240 LED)", category: "Holiday Lights" }
   - { sku: "H6811", name: "Net Lights (480 LED)", category: "Holiday Lights" }
@@ -239,7 +239,7 @@ models:
   - { sku: "H7046", name: "Outdoor Chromatic String Lights", category: "String Lights" }
   - { sku: "H7050", name: "Smart Ground Lights", category: "Landscape Lighting" }
   - { sku: "H7051", name: "Smart Ground Lights", category: "Landscape Lighting" }
-  - { sku: "H7055", name: "RGBIC Path Lights", category: "Landscape Lighting" }
+  - { sku: "H7055", name: "Path Lights RGBIC", category: "Landscape Lighting" }
   - { sku: "H7056", name: "Outdoor Pathway Lights 2", category: "Landscape Lighting" }
   - { sku: "H7057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
   - { sku: "H7058", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
@@ -248,12 +248,12 @@ models:
   - { sku: "H705D", name: "Permanent Outdoor Lights 2 (15m)", category: "Landscape Lighting" }
   - { sku: "H705E", name: "Permanent Outdoor Lights 2 (30m)", category: "Landscape Lighting" }
   - { sku: "H705F", name: "Permanent Outdoor Lights 2 (45m)", category: "Landscape Lighting" }
-  - { sku: "H7060", name: "RGBIC Flood Lights", category: "Landscape Lighting" }
-  - { sku: "H7061", name: "RGBIC Flood Lights (2 Pack)", category: "Landscape Lighting" }
-  - { sku: "H7062", name: "RGBIC Flood Lights (6 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7060", name: "Flood Lights RGBIC", category: "Landscape Lighting" }
+  - { sku: "H7061", name: "Flood Lights RGBIC (2 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7062", name: "Flood Lights RGBIC (6 Pack)", category: "Landscape Lighting" }
   - { sku: "H7063", name: "Outdoor Flood Light", category: "Landscape Lighting" }
-  - { sku: "H7065", name: "RGBIC Spotlights", category: "Landscape Lighting" }
-  - { sku: "H7066", name: "RGBIC Spotlights", category: "Landscape Lighting" }
+  - { sku: "H7065", name: "Spotlights RGBIC", category: "Landscape Lighting" }
+  - { sku: "H7066", name: "Spotlights RGBIC", category: "Landscape Lighting" }
   - { sku: "H706A", name: "Permanent Outdoor Lights Pro (30m)", category: "Landscape Lighting" }
   - { sku: "H706B", name: "Permanent Outdoor Lights Pro (45m)", category: "Landscape Lighting" }
   - { sku: "H706C", name: "Permanent Outdoor Lights Pro (60m)", category: "Landscape Lighting" }
@@ -270,23 +270,23 @@ models:
   - { sku: "H70B6", name: "Curtain Lights Pro", category: "Curtain Lights" }
   - { sku: "H70B8", name: "Lightwall", category: "Holiday Lights" }
   - { sku: "H70BC", name: "Curtain Lights (400 LED)", category: "Curtain Lights" }
-  - { sku: "H70C1", name: "RGBIC String Light (10m)", category: "Strip Lights" }
-  - { sku: "H70C2", name: "RGBIC String Light (20m)", category: "Strip Lights" }
+  - { sku: "H70C1", name: "String Light RGBIC (10m)", category: "Strip Lights" }
+  - { sku: "H70C2", name: "String Light RGBIC (20m)", category: "Strip Lights" }
   - { sku: "H70C4", name: "Christmas String Lights 2 (20m)", category: "Holiday Lights" }
   - { sku: "H70C5", name: "Christmas String Lights 2 (30m)", category: "Holiday Lights" }
   - { sku: "H70C7", name: "Christmas String Lights 2 (50m)", category: "Holiday Lights" }
   - { sku: "H70C9", name: "Christmas String Lights 2 (100m)", category: "Holiday Lights" }
-  - { sku: "H70D1", name: "RGBIC Outdoor Icicle Lights (10m)", category: "Holiday Lights" }
-  - { sku: "H70D2", name: "RGBIC Outdoor Icicle Lights (20m)", category: "Holiday Lights" }
-  - { sku: "H70D3", name: "RGBIC Outdoor Icicle Lights (30m)", category: "Holiday Lights" }
+  - { sku: "H70D1", name: "Outdoor Icicle Lights RGBIC (10m)", category: "Holiday Lights" }
+  - { sku: "H70D2", name: "Outdoor Icicle Lights RGBIC (20m)", category: "Holiday Lights" }
+  - { sku: "H70D3", name: "Outdoor Icicle Lights RGBIC (30m)", category: "Holiday Lights" }
   - { sku: "H801A", name: "Recessed Downlight", category: "Downlight" }
   - { sku: "H801B", name: "Permanent Outdoor Lights (15m)", category: "Landscape Lighting" }
   - { sku: "H801D", name: "Recessed Downlight", category: "Downlight" }
   - { sku: "H8022", name: "Table Lamp 2S", category: "Table Lamps" }
   - { sku: "H8025", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
   - { sku: "H8026", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
-  - { sku: "H802A", name: "RGBIC Basic Strip Lights with Alexa (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H8048", name: "RGBIC Gaming Light Bars Pro", category: "Table Lamps" }
+  - { sku: "H802A", name: "Basic Strip Lights RGBIC with Alexa (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H8048", name: "Gaming Light Bars Pro RGBIC", category: "Table Lamps" }
   - { sku: "H8057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
   - { sku: "H805A", name: "Permanent Outdoor Lights Elite (30m)", category: "Landscape Lighting" }
   - { sku: "H805B", name: "Permanent Outdoor Lights Elite (15m)", category: "Landscape Lighting" }
@@ -301,11 +301,11 @@ models:
   - { sku: "H80A4", name: "Square Ceiling Light", category: "Ceiling Light" }
   - { sku: "H80C4", name: "Christmas String Lights 2 (20m)", category: "Holiday Lights" }
   - { sku: "H80C5", name: "Christmas String Lights 2 (30m)", category: "Holiday Lights" }
-  - { sku: "H80D1", name: "RGBIC Outdoor Icicle Lights (10m)", category: "Holiday Lights" }
+  - { sku: "H80D1", name: "Outdoor Icicle Lights RGBIC (10m)", category: "Holiday Lights" }
   - { sku: "H8811", name: "Net Lights (480 LED)", category: "Holiday Lights" }
   - { sku: "H8840", name: "Cone Tree Lights", category: "Holiday Lights" }
   - { sku: "H8841", name: "Cone Tree Lights", category: "Holiday Lights" }
-  - { sku: "R1250", name: "Ceiling Light Pro", category: "Ceiling Light" }
+  - { sku: "R1250", name: "Ceiling Light Pro (46cm, round)", category: "Ceiling Light" }
   - { sku: "R1310", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
   - { sku: "R1311", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
   - { sku: "R1312", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
@@ -313,6 +313,6 @@ models:
   - { sku: "R14C2", name: "Edison Bulb", category: "LED Bulbs" }
   - { sku: "R1501", name: "Smart Downlight", category: "Downlight" }
   - { sku: "R3A51", name: "Permanent Outdoor Lights Pro Dual (30m)", category: "Landscape Lighting" }
-  - { sku: "R618D", name: "RGBIC LED Strip Light (15m)", category: "RGBIC Strip Lights" }
+  - { sku: "R618D", name: "LED Strip Light RGBIC (15m)", category: "RGBIC Strip Lights" }
   - { sku: "R6842", name: "Cone Tree Lights", category: "Holiday Lights" }
   - { sku: "R6861", name: "C9 String Lights", category: "Holiday Lights" }
