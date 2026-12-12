@@ -3,7 +3,7 @@
 import { type Change, type Outcome, type Status, apply, isStrings } from "./control.ts";
 import { reachableIds } from "./api.ts";
 import { type MusicChange, readMusicChange } from "./music.ts";
-import { type Player, lift, pause, play, playTrack, readState, running, stop } from "./library.ts";
+import { type Player, lift, pause, play, playTrack, readState, roomTarget, running, stop, targetOf } from "./library.ts";
 import { request, send } from "./http.ts";
 import { programShows } from "./autopilot.ts";
 
@@ -210,14 +210,15 @@ export function clearActiveScene(): void {
 async function halt(state: Player): Promise<Player> {
   const show = state.under !== null || (running(state) && state.scene !== null);
   if (!show || (await programShows())) return state;
-  return state.under === null ? stop() : lift();
+  return state.under === null ? stop(targetOf(state)) : lift(targetOf(state));
 }
 
 /** When the player already holds `track` alone, keep its position: a scene with no track left it there. */
 function keepTrack(track: string, repeat: boolean, now: Player): Promise<Player> {
-  if (now.track !== track || now.scene !== null || now.under !== null) return playTrack(track, repeat);
+  const target = targetOf(now);
+  if (now.track !== track || now.scene !== null || now.under !== null) return playTrack(track, repeat, false, target);
   if (now.state === "playing") return Promise.resolve(now);
-  return now.state === "paused" ? play() : playTrack(track, repeat);
+  return now.state === "paused" ? play(target) : playTrack(track, repeat, false, target);
 }
 
 export interface Played {
@@ -250,10 +251,11 @@ export function showsScene(scene: BasicScene, player: Player | null): boolean {
  * `transition` runs the change over the transition of the settings. Pads sends it off.
  */
 export async function pressBasicScene(scene: BasicScene, transition = true): Promise<Played> {
-  const now = await readState();
+  const now = await readState(roomTarget(scene.room));
+  const target = targetOf(now);
   if (active === scene.id && scene.track !== undefined && now.track === scene.track && now.scene === null) {
-    if (now.state === "playing") return { player: await pause(), failed: [], lights: [] };
-    if (now.state === "paused") return { player: await play(), failed: [], lights: [] };
+    if (now.state === "playing") return { player: await pause(target), failed: [], lights: [] };
+    if (now.state === "paused") return { player: await play(target), failed: [], lights: [] };
   }
   return playBasicScene(scene, now, transition);
 }

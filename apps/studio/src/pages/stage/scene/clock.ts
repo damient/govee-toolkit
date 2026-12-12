@@ -1,5 +1,5 @@
 import { clamp } from "../../../core/math.ts";
-import { type Player, editScene, pause, play, readState, seek, stop } from "../../../core/library.ts";
+import { type Player, editScene, pause, play, query, readState, seek, stop } from "../../../core/library.ts";
 import type { Editor } from "./edit.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
@@ -9,11 +9,17 @@ import { clearActiveScene } from "../../../core/basic-scenes.ts";
 
 /** The position of the player, between two messages of the server. */
 export class Clock {
+  /** The player of this room: the player of its audio output. */
+  readonly target: { room: string };
   state = "stopped";
   track: string | null = null;
   scene: string | null = null;
   private base = 0;
   private at = performance.now();
+
+  constructor(room: string) {
+    this.target = { room };
+  }
 
   now(): number {
     return this.state === "playing" ? this.base + (performance.now() - this.at) / 1000 : this.base;
@@ -59,7 +65,7 @@ export async function reload(clock: Clock, editor: Editor): Promise<void> {
 
 /** Load the scene of `editor` in the player, unless it plays another one. */
 export async function prepare(clock: Clock, editor: Editor): Promise<void> {
-  clock.set(await readState());
+  clock.set(await readState(clock.target));
   if (clock.holds(editor) || clock.state === "playing") return;
   await loadIn(clock, editor);
 }
@@ -67,13 +73,13 @@ export async function prepare(clock: Clock, editor: Editor): Promise<void> {
 export async function toggle(clock: Clock, editor: Editor): Promise<void> {
   try {
     if (clock.state === "playing" && clock.holds(editor)) {
-      answer(clock, await pause());
+      answer(clock, await pause(clock.target));
       return;
     }
     if (!clock.holds(editor)) await loadIn(clock, editor);
     // The Stage scene paints the lights from now: the basic scene is not active.
     clearActiveScene();
-    answer(clock, await play());
+    answer(clock, await play(clock.target));
   } catch (error) {
     faultToast(error, t("stage.play.failed"));
   }
@@ -83,7 +89,7 @@ export async function seekTo(clock: Clock, editor: Editor, at: number): Promise<
   const target = clamp(at, [0, editor.duration]);
   try {
     if (!clock.holds(editor)) await loadIn(clock, editor);
-    answer(clock, await seek(target));
+    answer(clock, await seek(target, clock.target));
   } catch (error) {
     faultToast(error, t("stage.play.failed"));
   }
@@ -93,11 +99,11 @@ export async function seekTo(clock: Clock, editor: Editor, at: number): Promise<
 export function stopOnLeave(clock: Clock, signal: AbortSignal): void {
   const holds = (): boolean => clock.scene !== null && clock.state !== "stopped";
   addEventListener("pagehide", () => {
-    if (holds()) navigator.sendBeacon("/api/player/stop");
+    if (holds()) navigator.sendBeacon(`/api/player/stop${query(clock.target)}`);
   }, { signal });
   signal.addEventListener("abort", () => {
     if (!holds()) return;
-    stop()
+    stop(clock.target)
       .then(notifyPlayer)
       .catch((error: unknown) => {
         faultToast(error, t("stage.play.failed"));

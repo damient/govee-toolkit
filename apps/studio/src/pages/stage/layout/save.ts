@@ -21,7 +21,7 @@ export function saver(first: Room, signal: AbortSignal, saved: (room: Room, stag
       dirty: () => change !== stored || room.id === "",
       write: async () => {
         const at = change;
-        room = await writeRoom(room, state.name, state.devices.map((d) => d.id));
+        room = await writeRoom(room, state.name, state.devices.map((d) => d.id), state.audio);
         state.room = room.id;
         const stage = structuredClone(current());
         await saveStage(stage);

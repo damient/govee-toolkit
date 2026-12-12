@@ -43,6 +43,8 @@ export const state = {
   /** Empty for a room that the server does not have yet. */
   room: "",
   name: "",
+  /** The ID of the audio output of the room. `undefined`: the default output. */
+  audio: undefined as string | undefined,
   size: [4, 3.5, 2.5] as Vec3,
   objects: [] as Block[],
   lights: [] as Placed[],
@@ -90,7 +92,7 @@ export function select(selection: Selection): void {
 
 const past: string[] = [];
 const future: string[] = [];
-const snapshot = (): string => JSON.stringify({ name: state.name, size: state.size, objects: state.objects, lights: state.lights, away: state.away, devices: state.devices });
+const snapshot = (): string => JSON.stringify({ name: state.name, audio: state.audio ?? null, size: state.size, objects: state.objects, lights: state.lights, away: state.away, devices: state.devices });
 
 export const device = (id: string): Fixture | undefined => state.devices.find((d) => d.id === id);
 export const light = (id: string): Placed | undefined => state.lights.find((l) => l.device === id);
@@ -176,11 +178,12 @@ export function hue(id: string): number {
 }
 
 /** Clears the history and turns the view back to its first angle. */
-export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Placed, name = ""): void {
+export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Placed, name = "", audio?: string): void {
   const ids = new Set(devices.map((d) => d.id));
   Object.assign(state, {
     room: stage.room,
     name,
+    audio,
     choosing: false,
     size: [...stage.size],
     objects: structuredClone(stage.objects),

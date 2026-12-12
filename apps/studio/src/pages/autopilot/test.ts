@@ -1,8 +1,8 @@
 // Play one scene of the program page, to test it.
 
-import { type ProgramScene, autopilot, forceScene } from "../../core/autopilot.ts";
+import { type ProgramScene, autopilot, forceScene, runningOf } from "../../core/autopilot.ts";
 import { basicScenes, clearActiveScene, loadBasicScenes, pressBasicScene } from "../../core/basic-scenes.ts";
-import { loadScene, play, playScene } from "../../core/library.ts";
+import { playScene } from "../../core/library.ts";
 import type { Played } from "./rows.ts";
 import { devices } from "../../core/api.ts";
 import { failedToasts } from "../../components/toast/toast.ts";
@@ -10,10 +10,7 @@ import { notifyPlayer } from "../../shell/player.ts";
 
 async function playStage(scene: ProgramScene & { kind: "stage" }): Promise<void> {
   clearActiveScene();
-  if (scene.track === undefined) {
-    await loadScene(null, scene.scene);
-    notifyPlayer(await play());
-  } else notifyPlayer(await playScene(scene.track, scene.scene));
+  notifyPlayer(await playScene(scene.track ?? null, scene.scene));
 }
 
 /**
@@ -23,9 +20,8 @@ async function playStage(scene: ProgramScene & { kind: "stage" }): Promise<void>
 export async function testScene(played: Played, program: string | null): Promise<void> {
   const { scene } = played;
   const state = await autopilot();
-  const running = state.status.state === "running";
-  if (running && program !== null && state.status.program === program) {
-    await forceScene(scene, played.duration_s);
+  if (program !== null && runningOf(state.status, program) !== undefined) {
+    await forceScene(program, scene, played.duration_s);
     return;
   }
   if (scene.kind === "stage") {

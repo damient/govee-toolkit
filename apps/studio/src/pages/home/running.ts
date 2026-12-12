@@ -1,4 +1,4 @@
-// The alert of Home while an Autopilot program runs, with a link to Autopilot and Stop.
+// The alerts of Home while Autopilot programs run: one per program, with a link to Autopilot and Stop.
 
 import { IDLE, type Program, type Status, autopilot, stopProgram } from "../../core/autopilot.ts";
 import { STOP } from "../../components/icon/icon.ts";
@@ -10,35 +10,35 @@ import { listen } from "../../core/events.ts";
 import { pathOf } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
 
+function programAlert(program: Program, shown: (next: Status) => void): HTMLElement {
+  const open = element("a", "button", t("home.running.open"));
+  open.href = pathOf("autopilot");
+  const stop = button(t("autopilot.stop"), { before: STOP });
+  stop.addEventListener("click", () => {
+    stop.disabled = true;
+    stopProgram(program.id).then(
+      (next) => {
+        shown(next.status);
+      },
+      (failure: unknown) => {
+        stop.disabled = false;
+        faultToast(failure, program.name);
+      },
+    );
+  });
+  return alert({ tone: "info", title: t("home.running", { name: program.name }), actions: [open, stop] });
+}
+
 /** Empty and hidden while no program runs. */
 export function runningAlert(signal: AbortSignal): HTMLElement {
   const holder = element("div", "home-running");
   holder.hidden = true;
   let programs: Program[] = [];
   const show = (status: Status): void => {
-    const program = programs.find((item) => item.id === status.program);
-    const runs = status.state === "running";
-    holder.hidden = program === undefined || !runs;
-    if (program === undefined || !runs) {
-      holder.replaceChildren();
-      return;
-    }
-    const open = element("a", "button", t("home.running.open"));
-    open.href = pathOf("autopilot");
-    const stop = button(t("autopilot.stop"), { before: STOP });
-    stop.addEventListener("click", () => {
-      stop.disabled = true;
-      stopProgram().then(
-        (next) => {
-          show(next.status);
-        },
-        (failure: unknown) => {
-          stop.disabled = false;
-          faultToast(failure, program.name);
-        },
-      );
-    });
-    holder.replaceChildren(alert({ tone: "info", title: t("home.running", { name: program.name }), actions: [open, stop] }));
+    const runs = status.state === "running" ? status.running : [];
+    const shown = runs.flatMap((run) => programs.filter((item) => item.id === run.program));
+    holder.hidden = shown.length === 0;
+    holder.replaceChildren(...shown.map((program) => programAlert(program, show)));
   };
   const load = (): void => {
     autopilot().then(

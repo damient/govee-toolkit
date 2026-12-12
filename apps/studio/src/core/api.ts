@@ -244,6 +244,8 @@ export interface Room {
   name: string;
   /** Device IDs. A device can be in more than one room. */
   devices: string[];
+  /** The ID of the audio output of the room. Absent: the default output, which such rooms share. */
+  audio?: string;
 }
 
 function isRoom(value: unknown): value is Room {
@@ -255,7 +257,8 @@ function isRoom(value: unknown): value is Room {
     typeof value.name === "string" &&
     "devices" in value &&
     Array.isArray(value.devices) &&
-    value.devices.every((id: unknown) => typeof id === "string")
+    value.devices.every((id: unknown) => typeof id === "string") &&
+    (!("audio" in value) || typeof value.audio === "string")
   );
 }
 

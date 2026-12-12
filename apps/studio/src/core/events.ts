@@ -38,7 +38,7 @@ export interface Read {
   state: Status;
 }
 
-/** A change of state of the player: load, play, pause, stop, seek, output, a fault, the end of the track. */
+/** A change of state of one player: load, play, pause, stop, seek, output, a fault, the end of the track. `state.device` names the player. */
 export interface PlayerEvent {
   kind: "player";
   state: Player;
@@ -50,11 +50,13 @@ export interface RemoteEvent {
   status: LinkStatus;
 }
 
-/** A change of state of Autopilot. `stopped` says why a program stopped. */
+/** A change of state of Autopilot. `stopped` says why `program` stopped. */
 export interface AutopilotEvent {
   kind: "autopilot";
   status: AutopilotStatus;
   stopped: "stopped" | "end" | "off" | null;
+  /** The program that the change is about, or `null`. */
+  program: string | null;
 }
 
 export type ServerEvent = Applied | Changed | Read | PlayerEvent | RemoteEvent | AutopilotEvent;
@@ -98,8 +100,8 @@ const isStop = (value: unknown): value is NonNullable<AutopilotEvent["stopped"]>
 function autopilotEvent(field: (key: string) => unknown): AutopilotEvent | null {
   const status = readAutopilot(field("status"));
   if (status === null) return null;
-  const stopped = field("stopped");
-  return { kind: "autopilot", status, stopped: isStop(stopped) ? stopped : null };
+  const [stopped, program] = [field("stopped"), field("program")];
+  return { kind: "autopilot", status, stopped: isStop(stopped) ? stopped : null, program: typeof program === "string" ? program : null };
 }
 
 /** `null` for an event of this page, of another version, or that does not parse. */

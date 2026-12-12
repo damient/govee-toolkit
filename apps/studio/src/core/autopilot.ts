@@ -1,4 +1,4 @@
-// `/api/autopilot`: the programs that show a room on their own, and the program that runs.
+// `/api/autopilot`: the programs that show a room on their own, and the programs that run. One program runs per room.
 
 import { Failure, request, send } from "./http.ts";
 
@@ -77,9 +77,10 @@ export interface Takeover {
   since: number;
 }
 
-export interface Status {
-  state: State;
-  program: string | null;
+/** One program that runs in its room. */
+export interface Running {
+  room: string;
+  program: string;
   /** What shows now. `null` is the base scene. */
   scene: ProgramScene | null;
   /** Seconds since 1970. */
@@ -89,18 +90,28 @@ export interface Status {
   waiting: string[];
   /** The oldest first. */
   takeovers: Takeover[];
-  /** The program holds the player. */
+  /** The program holds the player of its room. */
   player: boolean;
+  /** The lights of the room that a program started later holds. */
+  lent: string[];
   /** The room level: the percent of each brightness of the program. */
   level: number;
+}
+
+export interface Status {
+  state: State;
+  /** The oldest start first. */
+  running: Running[];
 }
 
 export interface Autopilot {
   enabled: boolean;
   programs: Program[];
-  active: Active | null;
+  active: Active[];
   status: Status;
 }
+
+export const runningOf = (status: Status, program: string | null): Running | undefined => status.running.find((item) => item.program === program);
 
 /** The longest transition, in milliseconds. The server refuses more. */
 export const TRANSITION_MAX = 3000;
@@ -160,27 +171,38 @@ function readTakeover(value: unknown): Takeover | null {
 
 const isState = (value: unknown): value is State => typeof value === "string" && STATES.includes(value);
 
-export function readStatus(value: unknown): Status | null {
-  if (!isObject(value)) return null;
-  const state = value["state"];
-  if (!isState(state)) return null;
+const strings = (value: unknown): string[] => list(value).filter((item) => typeof item === "string");
+
+function readRunning(value: unknown): Running | null {
+  if (!isObject(value) || typeof value["program"] !== "string" || typeof value["room"] !== "string") return null;
   return {
-    state,
-    program: typeof value["program"] === "string" ? value["program"] : null,
+    room: value["room"],
+    program: value["program"],
     scene: readScene(value["scene"]),
     ends: typeof value["ends"] === "number" ? value["ends"] : null,
     forced: value["forced"] === true,
-    waiting: list(value["waiting"]).filter((item) => typeof item === "string"),
+    waiting: strings(value["waiting"]),
     takeovers: list(value["takeovers"])
       .map((item) => readTakeover(item))
       .filter((item) => item !== null),
     player: value["player"] !== false,
+    lent: strings(value["lent"]),
     level: typeof value["level"] === "number" ? value["level"] : 100,
   };
 }
 
+export function readStatus(value: unknown): Status | null {
+  if (!isObject(value)) return null;
+  const state = value["state"];
+  if (!isState(state)) return null;
+  const running = list(value["running"])
+    .map((item) => readRunning(item))
+    .filter((item) => item !== null);
+  return { state, running };
+}
+
 /** No program: the status of a server that Studio does not reach. */
-export const IDLE: Status = { state: "idle", program: null, scene: null, ends: null, forced: false, waiting: [], takeovers: [], player: true, level: 100 };
+export const IDLE: Status = { state: "idle", running: [] };
 
 function readActive(value: unknown): Active | null {
   if (!isObject(value) || typeof value["program"] !== "string" || typeof value["started"] !== "number") return null;
@@ -195,7 +217,9 @@ function readAutopilot(body: unknown): Autopilot {
     programs: list(body["programs"])
       .map((item) => readProgram(item))
       .filter((item) => item !== null),
-    active: readActive(body["active"]),
+    active: list(body["active"])
+      .map((item) => readActive(item))
+      .filter((item) => item !== null),
     status,
   };
 }
@@ -212,18 +236,19 @@ export async function startProgram(program: string): Promise<Autopilot> {
   return readAutopilot(await send("/api/autopilot/start", "POST", JSON.stringify({ program })));
 }
 
-export async function stopProgram(): Promise<Autopilot> {
-  return readAutopilot(await send("/api/autopilot/stop", "POST", ""));
+/** Stops `program`. `null` stops every program. */
+export async function stopProgram(program: string | null): Promise<Autopilot> {
+  return readAutopilot(await send("/api/autopilot/stop", "POST", program === null ? "" : JSON.stringify({ program })));
 }
 
-/** Gives what a change by a user holds back to the program. `null`: everything that users hold. */
-export async function giveBack(id: string | null): Promise<Autopilot> {
-  return readAutopilot(await send("/api/autopilot/release", "POST", JSON.stringify(id === null ? {} : { id })));
+/** Gives what a change by a user holds back to `program`. `id` `null`: everything that users hold in its room. */
+export async function giveBack(program: string, id: string | null): Promise<Autopilot> {
+  return readAutopilot(await send("/api/autopilot/release", "POST", JSON.stringify(id === null ? { program } : { program, id })));
 }
 
-/** The room level, 1 to 100: the percent of each brightness of the program. */
-export async function setLevel(level: number): Promise<Autopilot> {
-  return readAutopilot(await send("/api/autopilot/level", "PUT", JSON.stringify({ level })));
+/** The room level of `program`, 1 to 100: the percent of each brightness of the program. */
+export async function setLevel(program: string, level: number): Promise<Autopilot> {
+  return readAutopilot(await send("/api/autopilot/level", "PUT", JSON.stringify({ program, level })));
 }
 
 /** A program plays a Stage scene: a basic scene goes on its lights and leaves the show on the others. */
@@ -232,13 +257,16 @@ export async function programShows(): Promise<boolean> {
     (state) => state.status,
     () => IDLE,
   );
-  return status.state === "running" && status.player && status.scene?.kind === "stage";
+  return status.running.some((item) => item.player && item.scene?.kind === "stage");
 }
 
-/** Shows a scene of the program that runs, and keeps the program. `null` is the base scene. */
-/** `duration_s` is the length of a scene that the saved program does not play. A Stage scene plays for its own. */
-export async function forceScene(scene: ProgramScene | null, duration_s?: number): Promise<Autopilot> {
-  return readAutopilot(await send("/api/autopilot/play", "POST", JSON.stringify(duration_s === undefined ? { scene } : { scene, duration_s })));
+/**
+ * Shows a scene of `program`, which runs, and keeps the program. `null` is the base scene. `duration_s` is the length
+ * of a scene that the saved program does not play. A Stage scene plays for its own.
+ */
+export async function forceScene(program: string, scene: ProgramScene | null, duration_s?: number): Promise<Autopilot> {
+  const body = duration_s === undefined ? { program, scene } : { program, scene, duration_s };
+  return readAutopilot(await send("/api/autopilot/play", "POST", JSON.stringify(body)));
 }
 
 const path = (id: string): string => `/api/autopilot/programs/${encodeURIComponent(id)}`;

@@ -61,7 +61,8 @@ body:has(> .panel) { background: transparent; }
 .tray-scene-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tray-scene-music { flex: none; width: 14px; height: 14px; color: var(--muted); }
 /* The panel is narrower than 700px: these rules undo the phone layout of `player.css`. */
-.panel .player {
+.panel .players { position: static; z-index: auto; border-top: none; background: none; }
+.panel .player, .panel .player:last-child {
   position: static; z-index: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 10px;
   padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); background: none;
 }

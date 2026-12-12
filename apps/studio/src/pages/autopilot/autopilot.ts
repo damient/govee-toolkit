@@ -1,4 +1,4 @@
-// Autopilot: the programs that show a room on their own, the switch, and the program that runs.
+// Autopilot: the programs that show a room on their own, the switch, and the programs that run.
 
 import { reloader } from "../../core/reload.ts";
 import "./autopilot.css";
@@ -17,7 +17,7 @@ import { help } from "../../components/help/help.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
-import { nowCard } from "./now.ts";
+import { nowCards } from "./now.ts";
 import { programList } from "./programs.ts";
 import { title } from "../../components/title/title.ts";
 
@@ -67,10 +67,7 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
     const context = { ...found, shown: show };
     const parts: HTMLElement[] = [];
     if (!next.enabled) parts.push(alert({ tone: "info", title: t("autopilot.off") }));
-    parts.push(switchOf(next, show));
-    const now = nowCard(next, found.known, show);
-    if (now !== null) parts.push(now);
-    parts.push(element("h2", "section-title autopilot-list-title", t("autopilot.programs")));
+    parts.push(switchOf(next, show), ...nowCards(next, found, show), element("h2", "section-title autopilot-list-title", t("autopilot.programs")));
     if (next.programs.length === 0) {
       parts.push(notice({ icon: AUTOPILOT, title: t("autopilot.empty.title"), body: t("autopilot.empty.body"), tone: "ember", actions: [addButton(create)] }));
     } else parts.push(programList(next, context));

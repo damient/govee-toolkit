@@ -9,6 +9,23 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Stage: the room editor has a Sound section, after Room, with an Output
+  device select that lists the audio outputs of the computer. A room
+  with its own output plays its show at the same time as the other
+  rooms. The rooms on the default output take turns.
+- Autopilot: programs in different rooms run at the same time. The list
+  shows one line per program that runs, each with its own Stop, and the
+  page of a program acts on that program alone: Play of a scene, Give
+  back and the Room level. A line shows the lights that a program started
+  later holds, and when another program holds the shared audio output.
+  Home shows one alert per program that runs, under the rooms and the
+  actions. Start on a program asks first when another program runs in
+  its room, and names the program that stops.
+- The player bar shows one line per player that plays or pauses, each
+  with its own buttons. With more than one line, each line names its
+  room. Space plays or pauses the player that changed last. The Stage
+  editor, Home scenes with music, Stage favorites and pads play on the
+  player of the room of the scene.
 - Stage: the page of a room has a Delete button, before Save. It asks
   first and lists what goes with the room: its Stage scenes, its Home
   scenes, its Autopilot programs and the pads of those scenes. A program

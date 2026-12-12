@@ -2,6 +2,7 @@ import type { Fixture, Stage } from "../../../core/stage.ts";
 import type { Room } from "../../../core/api.ts";
 import { closeOutside } from "./pick.ts";
 import { devicesOf } from "../data.ts";
+import { loadOutputs } from "./audio.ts";
 import { roomName } from "./name.ts";
 import { type Tool, close, on, open, redo, state, undo } from "./model.ts";
 import { keys, tool } from "./keys.ts";
@@ -88,7 +89,7 @@ const sameName = (a: string, b: string): boolean => a.localeCompare(b, undefined
 /** The 3D editor of a room, its name and its lights. `saved` gets the room and the layout that the server took. */
 export function layout(host: HTMLElement, edited: Edited, signal: AbortSignal, saved: (room: Room, stage: Stage) => void): Layout {
   const { room, stage, all, others } = edited;
-  open(stage, devicesOf(room, all), normalize, room.name);
+  open(stage, devicesOf(room, all), normalize, room.name, room.audio);
   const root = element("div", "stage-layout");
   const area = element("div", "stage-area");
   const side = element("aside", "stage-side");
@@ -112,6 +113,7 @@ export function layout(host: HTMLElement, edited: Edited, signal: AbortSignal, s
   closeOutside(side, signal);
   keys({ rotate: view.rotate, fit: view.fit }, signal);
   panel();
+  loadOutputs(panel);
   view.draw();
   return { toolbar, save: save.button, name: roomName((name) => others.some((other) => sameName(other, name))) };
 }

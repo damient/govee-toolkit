@@ -26,7 +26,7 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
     return;
   }
   const faults = faultButton("failure" in data.library ? null : data.library);
-  readState()
+  readState(room.id === "" ? undefined : { room: room.id })
     .then((state) => {
       faults.update(state.faults);
     })

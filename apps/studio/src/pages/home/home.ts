@@ -193,7 +193,7 @@ function namesOf(cards: HomeCard[]): Omit<Context, "reload"> {
 }
 
 /** Fill `cards`, which `follow` reads. Answer the function that shows a new list of rooms. */
-function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal, row: HTMLElement): (next: Room[]) => void {
+function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard[], signal: AbortSignal, row: HTMLElement, running: HTMLElement): (next: Room[]) => void {
   let list = start;
   const grid = element("div", "light-grid");
   const none = element("p", "home-none", t("home.none"));
@@ -232,7 +232,7 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
   };
   for (const found of lights) cards.push(new HomeCard(found, { changed: refresh, open: openPanel, turnedOn, signal }));
   grid.append(...cards.map((card) => card.node), addCard());
-  box.append(top.node, row, lightsSection(grid, none));
+  box.append(top.node, running, row, lightsSection(grid, none));
   newer(row, signal);
   filter(picked(list), "");
   return (next) => {
@@ -248,7 +248,9 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
   // The answer can come after a move to another page: it then fills a detached box.
   const box = document.createElement("div");
   box.className = "home";
-  view.append(runningAlert(signal), box);
+  view.append(box);
+  // The alerts of the programs that run show under the rooms and the actions.
+  const running = runningAlert(signal);
   const cards: HomeCard[] = [];
   let setRooms: ((next: Room[]) => void) | null = null;
   const row: Favorites = favorites(namesOf(cards));
@@ -262,7 +264,7 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
         box.replaceChildren();
         cards.length = 0;
         setRooms = null;
-        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal, row.node);
+        if (lights.length > 0) setRooms = board(box, lights, list, cards, signal, row.node, running);
         else {
           stop();
           box.remove();

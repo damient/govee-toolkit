@@ -1,6 +1,6 @@
 // What users took while the program runs: each change with Give back, and the room level.
 
-import { type Status, type Takeover, giveBack, setLevel } from "../../core/autopilot.ts";
+import { type Running, type Status, type Takeover, giveBack, runningOf, setLevel } from "../../core/autopilot.ts";
 import { type Found, devices, labelOf as lightName } from "../../core/api.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { type RemoteAction, remote } from "../../core/remote.ts";
@@ -80,7 +80,7 @@ function lightsOf(takeover: Takeover, names: Names): string {
   return more > 0 ? `${named.slice(0, SHOWN).join(", ")} +${String(more)}` : named.join(", ");
 }
 
-function row(takeover: Takeover, names: Names, shown: (next: Status) => void): HTMLElement {
+function row(program: string, takeover: Takeover, names: Names, shown: (next: Status) => void): HTMLElement {
   const node = element("li", "autopilot-hand");
   const source = t(takeover.client === "remote" ? "autopilot.hands.remote" : "autopilot.hands.manual");
   const text = element("div", "autopilot-hand-text");
@@ -88,7 +88,7 @@ function row(takeover: Takeover, names: Names, shown: (next: Status) => void): H
   const back = button(t("autopilot.hands.release"));
   back.addEventListener("click", () => {
     back.disabled = true;
-    giveBack(takeover.id).then(
+    giveBack(program, takeover.id).then(
       (state) => {
         shown(state.status);
       },
@@ -103,7 +103,7 @@ function row(takeover: Takeover, names: Names, shown: (next: Status) => void): H
 }
 
 /** The room level: a slider that sends its value when the user lets go. */
-function levelOf(status: Status, shown: (next: Status) => void): HTMLElement {
+function levelOf(status: Running, shown: (next: Status) => void): HTMLElement {
   const node = element("label", "autopilot-level");
   const slider = element("input", "autopilot-level-slider");
   slider.type = "range";
@@ -115,7 +115,7 @@ function levelOf(status: Status, shown: (next: Status) => void): HTMLElement {
     value.textContent = `${slider.value} %`;
   });
   slider.addEventListener("change", () => {
-    setLevel(Number(slider.value)).then(
+    setLevel(status.program, Number(slider.value)).then(
       (state) => {
         shown(state.status);
       },
@@ -133,19 +133,19 @@ export function handsPanel(program: string | null, status: Status, known: Target
   let last = status;
   const show = (next: Status): void => {
     last = next;
-    const runs = program !== null && next.program === program && next.state === "running";
-    holder.hidden = !runs;
-    if (!runs) {
+    const run = runningOf(next, program);
+    holder.hidden = run === undefined;
+    if (run === undefined) {
       holder.replaceChildren();
       return;
     }
     const head = element("div", "autopilot-section-head");
     head.append(element("h3", "autopilot-name", t("autopilot.hands")), help(t("autopilot.hands.help")));
-    if (next.takeovers.length > 1) {
+    if (run.takeovers.length > 1) {
       const all = button(t("autopilot.hands.release_all"));
       all.addEventListener("click", () => {
         all.disabled = true;
-        giveBack(null).then(
+        giveBack(run.program, null).then(
           (state) => {
             show(state.status);
           },
@@ -159,9 +159,9 @@ export function handsPanel(program: string | null, status: Status, known: Target
     }
     const list = element("ul", "autopilot-hands-list");
     // The newest first.
-    for (const takeover of next.takeovers) list.prepend(row(takeover, names, show));
+    for (const takeover of run.takeovers) list.prepend(row(run.program, takeover, names, show));
     const empty = element("p", "autopilot-meta", t("autopilot.hands.none"));
-    holder.replaceChildren(head, next.takeovers.length > 0 ? list : empty, levelOf(next, show));
+    holder.replaceChildren(head, run.takeovers.length > 0 ? list : empty, levelOf(run, show));
   };
   show(status);
   Promise.all([devices().catch(() => []), remote().then((state) => state.actions, () => [])]).then(([lights, actions]) => {

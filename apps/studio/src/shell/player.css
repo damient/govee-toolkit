@@ -1,9 +1,12 @@
-.app:has(> .player) { grid-template-areas: "rail view" "rail player"; grid-template-rows: minmax(0, 1fr) auto; }
+.app:has(> .players) { grid-template-areas: "rail view" "rail player"; grid-template-rows: minmax(0, 1fr) auto; }
+.players { grid-area: player; display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--panel); }
+.players[hidden] { display: none; }
+.player + .player { border-top: 1px solid var(--line); }
 .player {
-  grid-area: player; display: flex; align-items: center; gap: 14px;
-  padding: 10px calc(16px + var(--safe-right)) max(10px, env(safe-area-inset-bottom)) 16px;
-  border-top: 1px solid var(--line); background: var(--panel);
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px calc(16px + var(--safe-right)) 10px 16px;
 }
+.player:last-child { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .player-text { display: flex; flex: 0 1 260px; flex-direction: column; gap: 2px; min-width: 0; }
 .player-name, .player-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player-name { font-weight: 600; font-size: 14px; }
@@ -14,9 +17,10 @@
 
 /* Phone: the bar sits on the tab bar, and the view keeps clear of both. 77px: the tab bar. */
 @media (max-width: 700px) {
-  .app:has(> .player) { grid-template-areas: "view"; grid-template-rows: minmax(0, 1fr); }
-  .player { position: fixed; inset: auto 0 calc(77px + env(safe-area-inset-bottom)); z-index: 4; padding: 8px 12px; }
+  .app:has(> .players) { grid-template-areas: "view"; grid-template-rows: minmax(0, 1fr); }
+  .players { position: fixed; inset: auto 0 calc(77px + env(safe-area-inset-bottom)); z-index: 4; }
+  .player, .player:last-child { padding: 8px 12px; }
   .player-text { flex: 1; }
   .player-seek, .player-time { display: none; }
-  .app:has(> .player:not([hidden])) .view { padding-bottom: calc(77px + 60px + 32px + env(safe-area-inset-bottom)); }
+  .app:has(> .players:not([hidden])) .view { padding-bottom: calc(77px + 60px + 32px + env(safe-area-inset-bottom)); }
 }

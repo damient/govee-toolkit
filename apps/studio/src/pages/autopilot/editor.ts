@@ -1,6 +1,6 @@
 // The page of one program: `/autopilot/new` creates one, `/autopilot/<id>` edits it.
 
-import { type NewProgram, type Program, type Status, addProgram, autopilot, deleteProgram, stopProgram, updateProgram } from "../../core/autopilot.ts";
+import { type NewProgram, type Program, type Status, addProgram, autopilot, deleteProgram, runningOf, stopProgram, updateProgram } from "../../core/autopilot.ts";
 import { type Room, rooms } from "../../core/api.ts";
 import { blank, programForm } from "./form.ts";
 import { explain, t } from "../../core/i18n.ts";
@@ -63,16 +63,16 @@ function deleteButton(program: Program, leave: () => void): HTMLButtonElement {
 function playingAlert(id: string | null, status: Status, signal: AbortSignal): HTMLElement {
   const holder = element("div", "autopilot-playing");
   const show = (next: Status): void => {
-    const runs = id !== null && next.program === id && next.state === "running";
+    const runs = id !== null && runningOf(next, id) !== undefined;
     holder.hidden = !runs;
-    if (!runs) {
+    if (!runs || id === null) {
       holder.replaceChildren();
       return;
     }
     const stop = button(t("autopilot.stop"), { before: STOP });
     stop.addEventListener("click", () => {
       stop.disabled = true;
-      stopProgram().then(
+      stopProgram(id).then(
         (state) => {
           show(state.status);
         },
