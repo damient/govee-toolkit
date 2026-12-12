@@ -1,25 +1,40 @@
 // The rows of the settings: a label, a help badge, the control and the line of its message.
 
-import { errorLine } from "./model.ts";
+import { changed, errorLine, model } from "./model.ts";
 import { fill, range } from "../../components/range/range.ts";
 import { element } from "../../core/dom.ts";
 import { help } from "../../components/help/help.ts";
+import { t } from "../../core/i18n.ts";
 
 export interface Row {
-  label: string;
+  /** No label: the control alone, when the title of the block names it. */
+  label?: string;
   control: HTMLElement;
   hint?: string;
   /** The name of the field in a message of the server. */
   name?: string;
+  /** The control on the line of the label, in place of under it. */
+  inline?: boolean;
 }
 
 export function row(spec: Row): HTMLLIElement {
-  const li = element("li", "dreamview-row");
-  const label = element("span", "grow");
-  label.append(spec.label);
-  if (spec.hint !== undefined) label.append(help(spec.hint));
-  li.append(label, spec.control);
+  const li = element("li", spec.inline === true ? "dreamview-row inline" : "dreamview-row");
+  if (spec.label !== undefined) {
+    const label = element("span", "grow");
+    label.append(spec.label);
+    if (spec.hint !== undefined) label.append(help(spec.hint));
+    li.append(label);
+  }
+  li.append(spec.control);
   if (spec.name !== undefined) li.append(errorLine(spec.name));
+  return li;
+}
+
+/** A row with the switch first and its label beside it. */
+export function switchRow(spec: Row): HTMLLIElement {
+  const li = row(spec);
+  li.classList.add("switch-row");
+  li.prepend(spec.control);
   return li;
 }
 
@@ -29,9 +44,52 @@ export function list(...rows: HTMLLIElement[]): HTMLUListElement {
   return node;
 }
 
-export function section(title: string, ...parts: HTMLElement[]): HTMLElement {
+/** The open state of each block, by its key, for the life of the page. */
+const opened = new Map<string, boolean>();
+
+/** The title of a block, with the text of its help badge. */
+export interface Heading {
+  text: string;
+  hint: string;
+}
+
+/**
+ * A block of the panel that the user opens and closes by its title. `key` keeps its state when the panel draws again.
+ * `open` is the state at the first draw.
+ */
+export function section(key: string, title: string | Heading, open: boolean, ...parts: HTMLElement[]): HTMLDetailsElement {
+  const node = element("details", "dreamview-section");
+  node.open = opened.get(key) ?? open;
+  const head = element("summary", "dreamview-head");
+  const heading = element("h2", "section-title", typeof title === "string" ? title : title.text);
+  if (typeof title !== "string") heading.append(help(title.hint));
+  head.append(heading);
+  // A tap on the help badge opens its tooltip, not the block.
+  head.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest(".help") !== null) event.preventDefault();
+  });
+  const body = element("div", "dreamview-body");
+  body.append(...parts);
+  node.append(head, body);
+  node.addEventListener("toggle", () => {
+    opened.set(key, node.open);
+  });
+  return node;
+}
+
+/** A block that does not close: its title, with `control` on the right. `name` is the field of a message of the server. */
+export function bar(title: string | Heading, control: HTMLElement, name: string, ...parts: HTMLElement[]): HTMLElement {
   const node = element("section", "dreamview-section");
-  node.append(element("h2", "section-title", title), ...parts);
+  const head = element("div", "dreamview-head static");
+  const heading = element("h2", "section-title", typeof title === "string" ? title : title.text);
+  if (typeof title !== "string") heading.append(help(title.hint));
+  head.append(heading, control);
+  node.append(head, errorLine(name));
+  if (parts.length > 0) {
+    const body = element("div", "dreamview-body");
+    body.append(...parts);
+    node.append(body);
+  }
   return node;
 }
 
@@ -99,3 +157,23 @@ export function select(
 export const option = (value: string, text: string): HTMLOptionElement => new Option(text, value);
 
 export const percent = (value: number): string => `${String(Math.round(value))}%`;
+
+/** The brightness of every light, in percent. Both modes show it. */
+export function brightnessRow(): HTMLLIElement {
+  return row({
+    label: t("dreamview.brightness"),
+    control: slider({
+      label: t("dreamview.brightness"),
+      min: 0,
+      max: 100,
+      step: 1,
+      value: model().brightness,
+      show: percent,
+      change: (value) => {
+        model().brightness = value;
+        changed();
+      },
+    }),
+    name: "brightness",
+  });
+}

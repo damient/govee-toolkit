@@ -2,11 +2,11 @@
 
 import type { Light, LightState } from "../../core/dreamview.ts";
 import { type Key, t } from "../../core/i18n.ts";
-import { changed, model } from "./model.ts";
-import { list, percent, row, section, slider } from "./fields.ts";
+import { list, row, section } from "./fields.ts";
 import { element } from "../../core/dom.ts";
-import { help } from "../../components/help/help.ts";
+import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { more } from "../../components/fault/fault.ts";
+import { status } from "../../core/control.ts";
 
 const STATES: Record<LightState, { label: Key; hint: Key | null }> = {
   ok: { label: "dreamview.light.ok", hint: null },
@@ -18,57 +18,91 @@ const STATES: Record<LightState, { label: Key; hint: Key | null }> = {
 /** The strips of the lights on the screen, by device ID. */
 const strips = new Map<string, HTMLElement>();
 
-function state(light: Light, on: boolean): HTMLElement {
-  const box = element("span", `dreamview-state ${light.state}`);
-  const words = STATES[light.state];
-  box.append(t(light.state === "ok" && !on ? "dreamview.light.ready" : words.label));
-  if (light.state === "ok" && light.rate !== null)
-    box.append(` · ${t("dreamview.light.rate", { rate: String(Math.round(light.rate)) })}`);
-  if (words.hint !== null) box.append(help(t(words.hint)));
+/** The answers of the lights to a read of their state while DreamView is off, by device ID. */
+export type Reach = Map<string, boolean>;
+
+/**
+ * The state that the row shows. While DreamView runs, the server knows it. While it is off, a light that the server
+ * can take is ready once it answers a read of its state.
+ */
+function shownState(light: Light, on: boolean, reached: boolean | undefined): LightState | "checking" {
+  if (on || light.state !== "ok") return light.state;
+  if (reached === undefined) return "checking";
+  return reached ? "ok" : "unreachable";
+}
+
+/** The words of the state: the label, the rate of a live light, and the hint. */
+function wordsOf(light: Light, on: boolean, shown: LightState | "checking"): string {
+  if (shown === "checking") return t("dreamview.light.checking");
+  const words = STATES[shown];
+  let text = t(shown === "ok" && !on ? "dreamview.light.ready" : words.label);
+  if (shown === "ok" && light.rate !== null)
+    text += ` · ${t("dreamview.light.rate", { rate: String(Math.round(light.rate)) })}`;
+  return words.hint === null ? text : `${text}. ${t(words.hint)}`;
+}
+
+/** A green dot for a light that answers, a gray one otherwise. Its tooltip gives the state. */
+function state(light: Light, on: boolean, shown: LightState | "checking"): HTMLElement {
+  const box = element("span", "dreamview-state");
+  const words = wordsOf(light, on, shown);
+  const dot = element("span", `dreamview-dot ${shown === "ok" ? "online" : shown}`);
+  dot.tabIndex = 0;
+  dot.setAttribute("role", "img");
+  dot.setAttribute("aria-label", words);
+  tooltip(dot, words);
   const details = light.error === null ? null : more(new Error(light.error));
-  if (details !== null) box.append(details);
+  box.append(...(details === null ? [] : [details]), dot);
   return box;
 }
 
-function line(light: Light, on: boolean): HTMLLIElement {
+function line(light: Light, on: boolean, sku: string, shown: LightState | "checking"): HTMLLIElement {
   const li = element("li", "dreamview-light");
-  li.append(element("span", "grow dreamview-name", light.name));
+  li.append(element("span", "grow dreamview-name", light.name), element("span", "dreamview-sku", sku));
   if (on) {
     const strip = element("span", "dreamview-strip");
     strip.setAttribute("aria-hidden", "true");
     strips.set(light.device, strip);
     li.append(strip);
   }
-  li.append(state(light, on));
+  li.append(state(light, on, shown));
   return li;
 }
 
-/** The section of the lights. `on` is a running DreamView. Empty `lights` gives the text of a DreamView that has not started. */
-export function lightsSection(lights: Light[], on: boolean): HTMLElement {
+/**
+ * The section of the lights, closed at the first draw. Its title gives the lights that answer over the lights that
+ * DreamView can take. `on` is a running DreamView. Empty `lights` gives the text of a DreamView that has not started.
+ * `skus` gives the SKU of each light by device ID.
+ */
+export function lightsSection(lights: Light[], on: boolean, skus: Map<string, string>, reach: Reach): HTMLElement {
   strips.clear();
   for (const light of lights) countZones(light.device, light.zones);
-  const level = model();
-  const brightness = row({
-    label: t("dreamview.brightness"),
-    control: slider({
-      label: t("dreamview.brightness"),
-      min: 0,
-      max: 100,
-      step: 1,
-      value: level.brightness,
-      show: percent,
-      change: (value) => {
-        model().brightness = value;
-        changed();
-      },
-    }),
-    name: "brightness",
-  });
+  const shown = lights.map((light) => shownState(light, on, reach.get(light.device)));
   const rows =
     lights.length > 0
-      ? lights.map((light) => line(light, on))
+      ? lights.map((light, index) => line(light, on, skus.get(light.device) ?? "", shown[index] ?? "checking"))
       : [row({ label: t("dreamview.lights.empty"), control: element("span", ""), hint: t("dreamview.lights.help") })];
-  return section(t("dreamview.lights"), list(...rows, brightness));
+  const live = shown.filter((value) => value === "ok").length;
+  const usable = lights.filter((light) => light.state === "ok").length;
+  return section("lights", `${t("dreamview.lights")} (${String(live)}/${String(usable)})`, false, list(...rows));
+}
+
+/** Read the state of each light that `reach` does not hold, and call `answered` after each answer. */
+export function probe(lights: Light[], reach: Reach, signal: AbortSignal, answered: () => void): void {
+  for (const light of lights) {
+    if (light.state !== "ok" || reach.has(light.device)) continue;
+    status(light.device, false, signal).then(
+      (found) => {
+        if (signal.aborted) return;
+        reach.set(light.device, found !== null);
+        answered();
+      },
+      () => {
+        if (signal.aborted) return;
+        reach.set(light.device, false);
+        answered();
+      },
+    );
+  }
 }
 
 /** The zone count of each light, from the status or from the preview. */

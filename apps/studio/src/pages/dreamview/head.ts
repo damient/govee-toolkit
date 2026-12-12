@@ -2,12 +2,13 @@
 
 import { type Key, explain, t } from "../../core/i18n.ts";
 import type { Mode, Status } from "../../core/dreamview.ts";
-import { PLAY, STOP } from "../../components/icon/icon.ts";
+import { PLAY, STOP, icon } from "../../components/icon/icon.ts";
 import { changed, flush, model } from "./model.ts";
-import { startDreamview, stopDreamview } from "../../core/dreamview-live.ts";
+import { refresh, startDreamview, stopDreamview } from "../../core/dreamview-live.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { Failure } from "../../core/http.ts";
-import { button } from "../../components/button/button.ts";
+import { element } from "../../core/dom.ts";
+import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { type Seg, seg } from "../../components/seg/seg.ts";
 
 const FAULTS: Record<string, Key> = {
@@ -40,11 +41,14 @@ export interface Head {
   nodes: HTMLElement[];
   /** Show the state of DreamView on the buttons. A DreamView that runs in another mode sets the mode of the page. */
   show(status: Status | null): void;
+  /** Take the lights of the settings: start again while DreamView runs, read the status again while it is off. */
+  again(): void;
 }
 
 /** Start or Stop, after the state that `status` gives. */
 function actionButton(status: () => Status | null): HTMLButtonElement {
-  const action = button(t("dreamview.start"), { primary: true, before: PLAY });
+  const action = element("button", "dreamview-action");
+  action.type = "button";
   action.addEventListener("click", () => {
     action.disabled = true;
     const on = running(status());
@@ -65,6 +69,7 @@ function actionButton(status: () => Status | null): HTMLButtonElement {
 export function head(moved: (mode: Mode) => void): Head {
   let status: Status | null = null;
   const action = actionButton(() => status);
+  const named = tooltip(action, t("dreamview.start"));
   let mode: Seg<Mode> | null = null;
   const show = (next: Status | null): void => {
     status = next;
@@ -74,9 +79,11 @@ export function head(moved: (mode: Mode) => void): Head {
       mode?.set(next.mode);
       moved(next.mode);
     }
-    const fresh = button(t(on ? "dreamview.stop" : "dreamview.start"), { primary: !on, before: on ? STOP : PLAY });
-    action.className = fresh.className;
-    action.replaceChildren(...fresh.childNodes);
+    const label = t(on ? "dreamview.stop" : "dreamview.start");
+    action.classList.toggle("on", on);
+    action.setAttribute("aria-label", label);
+    named(label);
+    action.replaceChildren(icon(on ? STOP : PLAY));
     action.disabled = next?.state === "starting";
   };
   mode = seg<Mode>({
@@ -99,5 +106,11 @@ export function head(moved: (mode: Mode) => void): Head {
     },
   });
   show(null);
-  return { nodes: [mode.node, action], show };
+  const again = (): void => {
+    const work = running(status) ? begin(model().mode) : flush().then(refresh);
+    work.catch((failure: unknown) => {
+      faultToast(failure, t("dreamview.start.failed"));
+    });
+  };
+  return { nodes: [mode.node, action], show, again };
 }

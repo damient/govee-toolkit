@@ -7,7 +7,7 @@ import { go } from "../../core/router.ts";
 import { addMenu } from "./create.ts";
 import { layout } from "./layout/layout.ts";
 import { readState } from "../../core/library.ts";
-import { NEW_ROOM, roomOfPath, stageHref } from "./paths.ts";
+import { NEW_ROOM, backOfQuery, roomOfPath, stageHref } from "./paths.ts";
 import { element } from "../../core/dom.ts";
 import { stageIndex } from "./index.ts";
 
@@ -43,7 +43,7 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
   const edited = { room, stage: stageOf(data, room.id), all: data.fixtures, others };
   const { toolbar, save, name } = layout(body, edited, signal, saved);
   const end: Node[] = room.id === "" ? [toolbar, save, faults.root] : [toolbar, trashButton(room), save, faults.root];
-  const head = title({ text: room.name, back: "/stage", end, edit: name });
+  const head = title({ text: room.name, back: backOfQuery(), end, edit: name });
   const field = head.querySelector<HTMLInputElement>(".title-input");
   if (field) name.sync(field);
   root.prepend(head);
@@ -52,7 +52,7 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
 /** The Stage page: the list of the stages and the scenes at `/stage`, and the editor of one room at `/stage/<room>`. */
 export function stagePage(view: HTMLElement, signal: AbortSignal): void {
   const room = roomOfPath("stage");
-  const head = room === null ? title({ text: t("nav.stage"), page: "stage" }) : title({ text: "", back: "/stage" });
+  const head = room === null ? title({ text: t("nav.stage"), page: "stage" }) : title({ text: "", back: backOfQuery() });
   boot(view, signal, head, (root, data) => {
     if (room !== null) {
       showRoom(root, data, room, signal);

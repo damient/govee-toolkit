@@ -4,7 +4,7 @@ import { LIMITS, type Settings } from "../../core/dreamview.ts";
 import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { changed, model } from "./model.ts";
-import { list, option, row, section, select, slider, toggle } from "./fields.ts";
+import { bar, brightnessRow, list, option, row, section, select, slider, switchRow, toggle } from "./fields.ts";
 import type { Layouts } from "./room.ts";
 import { roomFields } from "./room-fields.ts";
 import type { Room } from "../../core/api.ts";
@@ -76,7 +76,8 @@ function tuning(): HTMLUListElement {
       0.05,
       (value) => `${String(Math.round(value * 100))}%`,
     ),
-    row({ label: t("dreamview.borders"), hint: t("dreamview.borders.help"), control: borders, name: "black_borders" }),
+    brightnessRow(),
+    switchRow({ label: t("dreamview.borders"), hint: t("dreamview.borders.help"), control: borders, name: "black_borders" }),
   );
 }
 
@@ -85,8 +86,8 @@ export interface Lamp {
   name: string;
 }
 
-/** The settings of the Screen mode. `mapped` runs after a change of mapping or of room, and draws the panel again. */
-export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, mapped: () => void): HTMLElement {
+/** The blocks of the Screen mode: the mapping, the display and the settings. `mapped` runs after a change of mapping or of room, and draws the panel again. */
+export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, mapped: () => void): HTMLElement[] {
   const screen = model().screen;
   const place = element("div", "dreamview-mapping");
   const draw = (mapping: Mapping): void => {
@@ -94,8 +95,8 @@ export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, map
       place.replaceChildren();
       return;
     }
-    if (model().screen.room === null && rooms[0] !== undefined) model().screen.room = { room: rooms[0].id };
-    place.replaceChildren(roomFields(rooms, layouts, mapped));
+    if (model().room === null && rooms[0] !== undefined) model().room = rooms[0].id;
+    place.replaceChildren(roomFields(rooms, layouts));
   };
   const mapping = seg<Mapping>({
     label: t("dreamview.mapping"),
@@ -112,14 +113,12 @@ export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, map
     },
   });
   draw(screen.mapping);
-  const head = list(
-    row({
-      label: t("dreamview.display"),
-      control: displayPicker(found),
-      name: "display",
-      ...(found.faults.displays === undefined ? {} : { hint: t("dreamview.display.fault") }),
-    }),
-    row({ label: t("dreamview.mapping"), hint: t("dreamview.mapping.help"), control: mapping.node, name: "mapping" }),
-  );
-  return section(t("dreamview.screen"), head, place, element("h2", "section-title", t("dreamview.tuning")), tuning());
+  const screenTitle =
+    found.faults.displays === undefined ? t("dreamview.screen") : { text: t("dreamview.screen"), hint: t("dreamview.display.fault") };
+  const heading = { text: t("dreamview.mapping"), hint: t("dreamview.mapping.help") };
+  return [
+    bar(heading, mapping.node, "mapping", place),
+    bar(screenTitle, displayPicker(found), "display"),
+    section("settings", t("dreamview.settings"), true, tuning()),
+  ];
 }

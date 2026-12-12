@@ -11,13 +11,28 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - DreamView, a new page in the sidebar above Stage, sends the colors of
   the screen or of the sound to the lights over `lan`. The view is on the
-  left and the settings in a panel on the right. Music takes a system
+  left, and the settings and the lights in a panel on the right. Each
+  block of the panel opens and closes by its title. Lights is closed at
+  first, and its title gives the lights that answer over the lights
+  that DreamView can take. Before the start, the page reads the state of
+  each light, as Home does, and a green or gray dot on the right shows if it answers. The
+  tooltip of the dot gives the state. The first block picks the
+  room: all rooms, or one room whose lights DreamView takes. The room
+  mapping of Screen uses this room, and all rooms keeps the grid. Each light shows its SKU.
+  A Settings block holds the effect, the palette, sensitivity, speed and
+  brightness in Music, and frame rate, saturation, smoothing,
+  brightness and black borders in Screen. The title names the mode:
+  DreamView Music or DreamView Screen. Large Music and Screen tabs sit
+  above the panel, with a round play button that turns to stop. Music takes a system
   audio output or a microphone, an effect, a palette of 1 to 8 colors,
-  sensitivity and speed, and shows the bands that it hears while it runs.
+  sensitivity and speed, and shows the bands that it hears while it runs
+  (before the start, a block says where they show).
   Screen takes a display and maps it with a grid that the user paints
   over a live thumbnail (paint, box fill, erase), or with a room of
   Stage and the TV placed in it. A room with no TV shows a button that
-  opens the room in Stage. Frame rate, saturation, smoothing and black
+  opens the room in Stage. The room, the audio source, the mapping and
+  the display sit on the line of their block title. Edit opens the room
+  in Stage, and the back arrow there returns to DreamView. Frame rate, saturation, smoothing and black
   borders tune the colors. Each light shows its state, and a strip of
   its live colors while DreamView runs. While DreamView is on, the pages
   that send to the lights show a cover with Stop, and a refused change
@@ -109,6 +124,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The filled part of every slider, and a switch that is on, take a
+  softer tone of the accent color. A switch and its label share one
+  line on every page, the DreamView settings included.
+- Every select, field of one line and button is 34 px high, on every
+  page. The fields of Remote and Autopilot are smaller, and the selects
+  are taller. Selects and fields have no fill, only their border, like
+  the buttons.
 - The room editor of Stage draws the dashed line down to the floor for
   the selected light or block only.
 - Pads moves into Stage and leaves the sidebar. The Stage list shows the

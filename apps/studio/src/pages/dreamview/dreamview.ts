@@ -8,14 +8,17 @@ import { type Frame, type Watch, current, follow, preview } from "../../core/dre
 import { deniedLines, introduce, needs, sourceLines } from "./access.ts";
 import { type Lamp, screenPanel } from "./screen.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { lightsSection, showColors } from "./lights.ts";
+import { type Reach, lightsSection, probe, showColors } from "./lights.ts";
 import { model, setModel } from "./model.ts";
 import { bandsView, musicSection, showBands } from "./music.ts";
 import { alert } from "../../components/alert/alert.ts";
+import { notice } from "../../components/notice/notice.ts";
+import { MUSIC } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { failedToast, head } from "./head.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { gridEditor, showScreen } from "./grid.ts";
+import { roomSection } from "./room-fields.ts";
 import { type Layouts, roomView } from "./room.ts";
 import { fixtures, stages } from "../../core/stage.ts";
 import { title } from "../../components/title/title.ts";
@@ -25,6 +28,8 @@ interface Found {
   rooms: Room[];
   layouts: Layouts;
   lamps: Lamp[];
+  /** The SKU of each light, by device ID. */
+  skus: Map<string, string>;
   access: Permissions | null;
 }
 
@@ -64,6 +69,7 @@ async function read(): Promise<Found> {
       known.map((light) => ({ id: light.id, name: labelOf(light) })),
     ),
     access,
+    skus: new Map(known.flatMap((light) => (light.sku === null ? [] : [[light.id, light.sku] as const]))),
   };
 }
 
@@ -82,31 +88,34 @@ function scoped(signal: AbortSignal): () => AbortSignal {
 /** What the left of the page shows: the bands, the grid or the room. The bands need a running DreamView. */
 function visualOf(found: Found, on: boolean, signal: AbortSignal): HTMLElement[] {
   const chosen = model();
-  if (chosen.mode === "music") return on ? [bandsView()] : [];
+  if (chosen.mode === "music")
+    return [on ? bandsView() : notice({ icon: MUSIC, title: t("dreamview.bands.idle"), tone: "dashed" })];
   if (chosen.screen.mapping === "grid") return [gridEditor(found.lamps)];
-  const room = found.rooms.find((item) => item.id === chosen.screen.room?.room);
+  const room = found.rooms.find((item) => item.id === chosen.room);
   return room === undefined ? [] : [roomView(room, found.layouts, signal)];
 }
 
 interface Parts {
   layout: HTMLElement;
+  bar: HTMLElement;
   notes: HTMLElement;
   visual: HTMLElement;
-  lights: HTMLElement;
   panel: HTMLElement;
 }
 
-/** The view on the left, the settings in the panel on the right. */
+/** The view on the left, the settings and the lights in the panel on the right. */
 function parts(): Parts {
   const notes = element("div", "dreamview-notes");
   const visual = element("div", "dreamview-visual");
-  const lights = element("div", "");
   const panel = element("aside", "dreamview-side");
   const main = element("div", "dreamview-main");
-  main.append(notes, visual, lights);
+  main.append(notes, visual);
+  const bar = element("div", "dreamview-bar");
+  const column = element("div", "dreamview-column");
+  column.append(bar, panel);
   const layout = element("div", "dreamview-layout");
-  layout.append(main, panel);
-  return { layout, notes, visual, lights, panel };
+  layout.append(main, column);
+  return { layout, bar, notes, visual, panel };
 }
 
 function notesOf(found: Found, mode: Mode): HTMLElement[] {
@@ -121,7 +130,10 @@ function paintFrame(frame: Frame): void {
 }
 
 function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
-  const { layout, notes, visual, lights, panel } = parts();
+  const { layout, bar, notes, visual, panel } = parts();
+  let settingsNodes: HTMLElement[] = [];
+  let lightsNode: HTMLElement = element("div", "");
+  panel.append(lightsNode);
   let on = running(current());
   let lastState: Status["state"] | null = current()?.state ?? null;
   const renewVisual = scoped(signal);
@@ -136,20 +148,47 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const stream = preview(watching(), (frame) => {
     if (on) paintFrame(frame);
   }, signal);
+  let heading: HTMLElement | null = null;
   const showMode = (mode: Mode): void => {
-    panel.replaceChildren(mode === "music" ? musicSection(found.sources) : screenPanel(found.sources, found.rooms, found.layouts, () => {
+    const name = heading?.querySelector("h1")?.lastChild;
+    if (name) name.textContent = t(mode === "music" ? "dreamview.title.music" : "dreamview.title.screen");
+    for (const node of settingsNodes) node.remove();
+    const before = model().room;
+    const room = roomSection(found.rooms, () => {
+      showMode(model().mode);
+      top.again();
+    });
+    settingsNodes = [
+      room,
+      ...(mode === "music"
+        ? musicSection(found.sources)
+        : screenPanel(found.sources, found.rooms, found.layouts, () => {
             showMode(model().mode);
-          }));
+            if (model().room !== before) top.again();
+          })),
+    ];
+    lightsNode.before(...settingsNodes);
     showVisual();
     showNotes(mode);
     stream.watch(watching());
   };
   const top = head(showMode);
+  heading = title({ text: "", page: "dreamview" });
+  bar.append(...top.nodes);
+  const reach: Reach = new Map();
+  let shownStatus: Status | null = null;
+  const showLights = (): void => {
+    const next = lightsSection(shownStatus?.lights ?? [], shownStatus?.state === "on", found.skus, reach);
+    lightsNode.replaceWith(next);
+    lightsNode = next;
+  };
   const showStatus = (status: Status | null): void => {
     top.show(status);
     const was = on;
     on = running(status);
-    lights.replaceChildren(lightsSection(status?.lights ?? [], status?.state === "on"));
+    shownStatus = status;
+    showLights();
+    if (status?.state === "off") probe(status.lights, reach, signal, showLights);
     if (on !== was) {
       stream.watch(watching());
       if (model().mode === "music") showVisual();
@@ -159,7 +198,7 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
     if (status?.state === "failed" && (lastState === "on" || lastState === "starting")) failedToast(status);
     lastState = status?.state ?? null;
   };
-  view.append(title({ text: t("dreamview.title"), page: "dreamview", end: top.nodes }), layout);
+  view.append(heading, layout);
   // The source decides the permission that Music needs.
   panel.addEventListener("source", () => {
     showNotes(model().mode);

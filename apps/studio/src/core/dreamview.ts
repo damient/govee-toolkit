@@ -54,14 +54,14 @@ export interface Settings {
   mode: Mode;
   /** Empty: every light with a `lan` segment channel. */
   lights: string[];
+  /** The room whose lights DreamView takes, and the room of the `room` mapping. `null`: every room. */
+  room: string | null;
   brightness: number;
   light_brightness: Record<string, number>;
   screen: {
     display: string | null;
     mapping: "grid" | "room";
     grid: { cols: number; rows: number; cells: Cell[] };
-    /** The screen is the block of kind `screen` in the 3D layout of the room, in Stage. */
-    room: { room: string } | null;
     fps: number;
     saturation: number;
     smoothing: number;
@@ -145,14 +145,6 @@ function readCell(value: unknown): Cell | null {
   return { col: col ?? 0, row: row ?? 0, device: String(field("device")), from: from ?? 0, to: to ?? 0 };
 }
 
-function readRoom(value: unknown): Settings["screen"]["room"] {
-  const field = fieldsOf(value);
-  if (field === null) return null;
-  return {
-    room: stringOr(field("room"), "") ?? "",
-  };
-}
-
 function readScreen(field: Field): Settings["screen"] {
   const grid = fieldsOf(field("grid"));
   const raw = grid?.("cells");
@@ -165,7 +157,6 @@ function readScreen(field: Field): Settings["screen"] {
       rows: numberOr(grid?.("rows"), 9),
       cells: cells.flatMap((item) => readCell(item) ?? []),
     },
-    room: readRoom(field("room")),
     fps: numberOr(field("fps"), 30),
     saturation: numberOr(field("saturation"), 1.3),
     smoothing: numberOr(field("smoothing"), 0.4),
@@ -203,6 +194,7 @@ function asSettings(body: unknown): Settings {
     version: stringOr(field("version"), "0.1.0") ?? "0.1.0",
     mode: oneOf(field("mode"), ["screen", "music"], "screen"),
     lights: strings(field("lights")),
+    room: stringOr(field("room"), null),
     brightness: numberOr(field("brightness"), 100),
     light_brightness: lightBrightness,
     screen: readScreen(screen),

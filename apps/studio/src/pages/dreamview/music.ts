@@ -4,11 +4,10 @@ import { EFFECTS, type Effect, LIMITS } from "../../core/dreamview.ts";
 import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { changed, model } from "./model.ts";
-import { list, option, percent, row, section, select, slider } from "./fields.ts";
+import { bar, brightnessRow, list, option, percent, row, section, select, slider } from "./fields.ts";
 import { CLOSE, PLUS } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { iconButton } from "../../components/button/button.ts";
-import { seg } from "../../components/seg/seg.ts";
 
 const BANDS = 48;
 
@@ -139,36 +138,39 @@ export function bandsView(): HTMLElement {
   return meter;
 }
 
-export function musicSection(found: Sources): HTMLElement {
+/** The source in one block, the effect and the levels in a Settings block. */
+export function musicSection(found: Sources): HTMLElement[] {
   const music = model().music;
-  const effect = seg<Effect>({
-    label: t("dreamview.effect"),
-    choices: EFFECTS.map((value) => ({ value, label: t(EFFECT_LABELS[value]) })),
-    value: music.effect,
-    change: (value) => {
-      model().music.effect = value;
+  const effect = select(
+    t("dreamview.effect"),
+    EFFECTS.map((value) => option(value, t(EFFECT_LABELS[value]))),
+    music.effect,
+    (value) => {
+      model().music.effect = EFFECTS.find((item) => item === value) ?? music.effect;
       changed();
     },
-  });
-  const sourceFault = found.faults.outputs ?? found.faults.inputs;
-  return section(
-    t("dreamview.music"),
-    list(
-      row({
-        label: t("dreamview.source"),
-        hint: t(sourceFault === undefined ? "dreamview.source.help" : "dreamview.source.fault"),
-        control: sourcePicker(found),
-        name: "source",
-      }),
-      row({ label: t("dreamview.effect"), control: effect.node, name: "effect" }),
-      row({
-        label: t("dreamview.palette"),
-        hint: t("dreamview.palette.help"),
-        control: paletteEditor(),
-        name: "palette",
-      }),
-      level("sensitivity", "dreamview.sensitivity", "dreamview.sensitivity.help"),
-      level("speed", "dreamview.speed", "dreamview.speed.help"),
-    ),
   );
+  const sourceFault = found.faults.outputs ?? found.faults.inputs;
+  const hint = t(sourceFault === undefined ? "dreamview.source.help" : "dreamview.source.fault");
+  return [
+    bar({ text: t("dreamview.source"), hint }, sourcePicker(found), "source"),
+    section(
+      "settings",
+      t("dreamview.settings"),
+      true,
+      list(
+        row({ label: t("dreamview.effect"), control: effect, name: "effect", inline: true }),
+        row({
+          label: t("dreamview.palette"),
+          hint: t("dreamview.palette.help"),
+          control: paletteEditor(),
+          name: "palette",
+          inline: true,
+        }),
+        level("sensitivity", "dreamview.sensitivity", "dreamview.sensitivity.help"),
+        level("speed", "dreamview.speed", "dreamview.speed.help"),
+        brightnessRow(),
+      ),
+    ),
+  ];
 }
