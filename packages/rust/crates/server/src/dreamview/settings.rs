@@ -51,7 +51,6 @@ pub(crate) struct Screen {
     pub(crate) display: Option<String>,
     pub(crate) mapping: Mapping,
     pub(crate) grid: Grid,
-    pub(crate) fps: u32,
     /// 1.0 keeps the colors.
     pub(crate) saturation: f64,
     /// The share of the previous color that a zone keeps at each tick.
@@ -148,7 +147,6 @@ impl Default for Settings {
                     rows: 9,
                     cells: Vec::new(),
                 },
-                fps: 30,
                 saturation: 1.3,
                 smoothing: 0.4,
                 black_borders: true,
@@ -216,7 +214,6 @@ impl Settings {
         if self.room.as_ref().is_some_and(String::is_empty) {
             return Err("`room` is empty".to_owned());
         }
-        within(screen.fps, 5, 60, "screen.fps")?;
         within(screen.saturation, 1.0, 2.0, "screen.saturation")?;
         within(screen.smoothing, 0.0, 0.95, "screen.smoothing")?;
         let music = &self.music;

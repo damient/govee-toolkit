@@ -61,7 +61,6 @@ folder. `GET /api/dreamview/settings` reads them, and
       "rows": 9,
       "cells": [{ "col": 0, "row": 0, "device": "AA:BB:CC:DD:EE:FF:00:11", "from": 0, "to": 3 }]
     },
-    "fps": 30,
     "saturation": 1.3,
     "smoothing": 0.4,
     "black_borders": true
@@ -89,7 +88,6 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `screen.grid.cols` | 1 to 96 |
 | `screen.grid.rows` | 1 to 54 |
 | `screen.grid.cells` | Each cell is `{ "col", "row", "device", "from", "to" }`. `col` and `row` count from 0 and stay inside the grid. `from` and `to` are zone indexes from 0, inclusive, and `from` is at most `to` |
-| `screen.fps` | 5 to 60 frames per second |
 | `screen.saturation` | 1.0 to 2.0. 1.0 keeps the colors |
 | `screen.smoothing` | 0 to 0.95: the share of the last color that a zone keeps at each frame |
 | `screen.black_borders` | `true` ignores black bars around the picture |
@@ -105,7 +103,7 @@ clamp a value. A zone index past the last zone of a light has no effect: the
 zone count comes from the device file and from the stream.
 
 A change of the settings while DreamView is on applies at the next frame. A
-change of `display`, of `fps` or of `music.source` starts the capture again.
+change of `display` or of `music.source` starts the capture again.
 A change of `mode` or of `lights` applies at the next start.
 
 A backup carries `dreamview.json`, and a restore puts it back. A reset of the
@@ -144,7 +142,7 @@ The status:
 | `mode` | The mode of the run, or of the settings while `off` |
 | `lights[].state` | `ok`, `unreachable` (the light did not answer, or its stream failed), `no_lan` (`config.yaml` does not enable `lan` for it) or `no_segments` (its device file gives no segment channel over `lan`) |
 | `lights[].rate_hz` | The rate of the open stream, or `null` |
-| `lights[].zones` | The zone count of the stream, or of the device file before a start. `null` with no segment channel |
+| `lights[].zones` | The zone count of the stream, from the device file as [Streams](#streams) gives it, before and during a run. `null` with no segment channel |
 | `fault` | `{ "code", "message" }` while `failed`, else `null` |
 
 While `off`, `lights` gives the lights that a start would take. The codes of
@@ -203,13 +201,12 @@ file:
 
 | Value | Source |
 | ----- | ------ |
-| Rate | The frame rate of the mode: `screen.fps`, or 30 Hz in `music`. The `frame_rate` row of the device file for the zone count wins where it is lower |
-| Zones | `measurements.reactive_zones` of the device file. Without it, the largest `frame_rate` row that keeps 10 Hz or more, and without a row, the zone count of `lights[].zones` |
+| Rate | 30 Hz in both modes: the screen capture and the frames. The `frame_rate` row of the device file for the zone count wins where it is lower |
+| Zones | One zone where the device file gives a `measurements.segment_grid`, as a lamp of stacked rings. Else `measurements.reactive_zones` of the device file. Without it, the largest `frame_rate` row that keeps 10 Hz or more, and without a row, the zone count of the segment channel. A count that the unit renders as a smaller one, after `resolution_changepoints`, takes the smaller one |
 | Gradient | The `default` of the `gradient` argument of the segment channel. No default: off |
 
-The engine maps the zones of `lights[].zones`, and each stream sends the
-mean of the runs of those zones. A change of `screen.fps` while DreamView
-is on applies to the streams at the next start.
+`lights[].zones` gives this count. The grid, the room mapping and the
+effects paint these zones, and the stream sends them as they are.
 
 ## Mapping
 

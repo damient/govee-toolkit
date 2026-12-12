@@ -20,7 +20,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   room: all rooms, or one room whose lights DreamView takes. The room
   mapping of Screen uses this room, and all rooms keeps the grid. Each light shows its SKU.
   A Settings block holds the effect, the palette, sensitivity, speed and
-  brightness in Music, and frame rate, saturation, smoothing,
+  brightness in Music, and saturation, smoothing,
   brightness and black borders in Screen. The title names the mode:
   DreamView Music or DreamView Screen. Large Music and Screen tabs sit
   above the panel, with a round play button that turns to stop. Music takes the system
@@ -29,17 +29,31 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   Bounce), a palette of 1 to 8 colors, sensitivity and speed, and shows
   the bands that it hears while it runs
   (before the start, a block says where they show).
-  Screen takes a display and maps it with a grid that the user paints
-  over a live thumbnail (paint, box fill, erase), or with a room of
+  Screen takes a display and maps it with a grid over a live thumbnail,
+  or with a room of
   Stage and the TV placed in it. A room with no TV shows a button that
   opens the room in Stage. The room, the audio source, the mapping and
   the display sit on the line of their block title. Edit opens the room
-  in Stage, and the back arrow there returns to DreamView. Frame rate, saturation, smoothing and black
+  in Stage, and the back arrow there returns to DreamView. Saturation, smoothing and black
   borders tune the colors. Each light shows its state. While DreamView
   runs, a card for each light shows its live colors and its SKU under
   the view on the left. While DreamView is on, the pages
   that send to the lights show a cover with Stop, and a refused change
   gives a toast with Stop.
+- The grid of DreamView Screen lists the lights under the screen, each
+  with a color of its own and a strip of its zones that shows the zones
+  placed. A click on a light picks it with all its zones, and a drag on
+  its strip picks part of them. While a light is picked, the grid shows
+  its cells alone, and Erase erases its cells alone. A second click on
+  the light shows every light again. Each cell shows its zone numbers. The arrows and
+  Reverse show while a light is picked. A drag on the screen spreads the zones
+  over a box, and a second box moves them. Four arrows place the light
+  along a side of the screen, clockwise, and Reverse
+  runs its zones the other way. The pointer on a cell frames its zones
+  on the strip, and the pointer on a zone frames its cells. Undo and Redo, also with Cmd+Z and
+  Shift+Cmd+Z, take back each change of the grid. Clear all empties the
+  grid. The grid size sits in the Mapping block of the panel while Grid
+  is the mapping.
 - The room editor of Stage takes a TV: a black block with its screen on
   one side. Its size is a diagonal in inches and a ratio, its depth is
   fixed, and a turn moves its front a quarter of a turn.
@@ -215,6 +229,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- The text of a help tooltip wraps inside the tooltip. In a label cut
+  on one line, as in the panel of DreamView, it ran out of the box.
 - Remote: in French, the name of an action puts a space before the colon.
 - A tooltip near the right edge of the window no longer shows as a
   narrow column: it takes its full width and moves left.

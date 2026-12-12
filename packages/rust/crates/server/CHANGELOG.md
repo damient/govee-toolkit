@@ -19,10 +19,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   quiet source such as a microphone takes a gain of up to 16. An
   effect animates each beat: `music.sensitivity` sets the step count and
   `music.speed` the waits. Each frame goes
-  to each light, at `screen.fps` or 30 Hz in music, unless the device
-  file measured a lower rate for the light. A light streams the
+  to each light at 30 Hz in both modes, unless the device
+  file measured a lower rate for the light. A light whose device file
+  records a `segment_grid`, as a lamp of stacked rings, streams one zone.
+  Another light streams the
   `reactive_zones` of its device file, else the largest resolution that
-  its device file measured at 10 Hz or more. The `gradient` default of
+  its device file measured at 10 Hz or more. The status gives this zone
+  count before and during a run, and the grid, the room mapping and the
+  effects paint these zones. The `gradient` default of
   the segment channel in the device file sets the gradient of the stream.
   The status of a light carries the error of a failed start. A `room`
   in the settings keeps the lights of one room in both modes, and is the

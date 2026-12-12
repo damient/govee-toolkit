@@ -1,28 +1,37 @@
-// The grid of the Screen mode: the user picks a light and a zone range, then paints the cells of the screen.
+// The grid of the Screen mode: the user picks a light and its zones on a strip, then drags a box on the screen.
 
-import { type Brush, type Box, boxOf, erase, paint, spread, trim } from "./grid-fill.ts";
-import { LIMITS } from "../../core/dreamview.ts";
+import { type Box, type Brush, type History, boxOf, erase, history, place, reverse, side, trim } from "./grid-fill.ts";
+import { REDO, UNDO } from "../../components/icon/icon.ts";
+import { type Strips, type Zone, strips } from "./grid-strips.ts";
+import { type Tool, sides } from "./grid-tools.ts";
+import { button, iconButton } from "../../components/button/button.ts";
 import { changed, errorLine, model } from "./model.ts";
-import { draw } from "./grid-draw.ts";
+import { element, typing } from "../../core/dom.ts";
+import { onCount, zoneCount } from "./lights.ts";
+import type { Cell } from "../../core/dreamview.ts";
 import type { Lamp } from "./screen.ts";
 import type { Thumbnail } from "../../core/dreamview-live.ts";
-import { TRASH } from "../../components/icon/icon.ts";
-import { element } from "../../core/dom.ts";
+import { draw } from "./grid-draw.ts";
 import { help } from "../../components/help/help.ts";
-import { iconButton } from "../../components/button/button.ts";
-import { option, select } from "./fields.ts";
 import { seg } from "../../components/seg/seg.ts";
 import { status } from "../../core/control.ts";
 import { t } from "../../core/i18n.ts";
-import { onCount, zoneCount } from "./lights.ts";
 
-type Tool = "paint" | "box" | "erase";
+/** The color of each light, by its place in the list. A cell of a light that is not in the list is gray. */
+const COLORS = ["#00c2b5", "#7c5cff", "#ff8a00", "#22c55e", "#ff4f9a", "#3b82f6", "#eab308", "#ef4444"];
+const ORPHAN = "#8a8996";
 
 /** The zone count that a light status gave, by device ID. */
 const known = new Map<string, number>();
 
 let thumb: Thumbnail | null = null;
 let redraw = (): void => {};
+let resized = (): void => {};
+
+/** Drop the cells that a new size of the grid leaves out, as one step of undo. */
+export function gridResized(): void {
+  resized();
+}
 
 /** Show the newest frame of the screen under the grid. */
 export function showScreen(next: Thumbnail | null): void {
@@ -34,97 +43,11 @@ const colorOf =
   (lamps: Lamp[]) =>
   (device: string): string => {
     const index = lamps.findIndex((lamp) => lamp.id === device);
-    return `hsl(${String(((index < 0 ? lamps.length : index) * 67 + 15) % 360)} 85% 55%)`;
+    return index < 0 ? ORPHAN : (COLORS[index % COLORS.length] ?? ORPHAN);
   };
 
 function zones(id: string): number | undefined {
   return zoneCount(id) ?? known.get(id);
-}
-
-function numberField(label: string, value: number, change: (value: number) => void): HTMLInputElement {
-  const input = element("input", "dreamview-number");
-  input.type = "number";
-  input.min = "1";
-  input.step = "1";
-  input.value = String(value);
-  input.setAttribute("aria-label", label);
-  input.addEventListener("change", () => {
-    change(Math.round(Number(input.value)));
-  });
-  return input;
-}
-
-function sizeFields(): HTMLElement {
-  const grid = model().screen.grid;
-  const box = element("span", "dreamview-size");
-  const resize = (cols: number, rows: number): void => {
-    grid.cols = Math.max(LIMITS.cols[0], Math.min(LIMITS.cols[1], cols));
-    grid.rows = Math.max(LIMITS.rows[0], Math.min(LIMITS.rows[1], rows));
-    grid.cells = trim(grid.cells, grid.cols, grid.rows);
-    changed();
-    redraw();
-  };
-  const cols = numberField(t("dreamview.grid.cols"), grid.cols, (value) => {
-    resize(value, grid.rows);
-    cols.value = String(grid.cols);
-  });
-  const rows = numberField(t("dreamview.grid.rows"), grid.rows, (value) => {
-    resize(grid.cols, value);
-    rows.value = String(grid.rows);
-  });
-  cols.max = String(LIMITS.cols[1]);
-  rows.max = String(LIMITS.rows[1]);
-  box.append(cols, " × ", rows, errorLine("cols"), errorLine("rows"));
-  return box;
-}
-
-function brushFields(lamps: Lamp[], brush: Brush, update: () => void): HTMLElement {
-  const box = element("span", "dreamview-brush");
-  const from = numberField(t("dreamview.grid.from"), brush.from + 1, (value) => {
-    brush.from = Math.max(0, value - 1);
-    update();
-  });
-  const to = numberField(t("dreamview.grid.to"), brush.to + 1, (value) => {
-    brush.to = Math.max(0, value - 1);
-    update();
-  });
-  const bound = (): void => {
-    const count = zones(brush.device);
-    for (const input of [from, to]) input.max = count === undefined ? "" : String(count);
-    if (count !== undefined) {
-      brush.from = Math.min(brush.from, count - 1);
-      brush.to = Math.min(brush.to, count - 1);
-    }
-    from.value = String(brush.from + 1);
-    to.value = String(brush.to + 1);
-  };
-  const light = select(
-    t("dreamview.grid.light"),
-    lamps.map((lamp) => option(lamp.id, lamp.name)),
-    brush.device,
-    (id) => {
-      brush.device = id;
-      brush.from = 0;
-      brush.to = Math.max(0, (zones(id) ?? 1) - 1);
-      bound();
-      update();
-      learn(id, () => {
-        if (brush.device !== id) return;
-        brush.to = Math.max(0, (zones(id) ?? 1) - 1);
-        bound();
-      });
-    },
-  );
-  bound();
-  // A count that comes after the brush: a brush on one zone takes them all.
-  onCount((id) => {
-    if (id !== brush.device || brush.from !== brush.to) return;
-    brush.from = 0;
-    brush.to = Math.max(0, (zones(id) ?? 1) - 1);
-    bound();
-  });
-  box.append(light, element("span", "dreamview-label", t("dreamview.grid.zones")), from, "-", to);
-  return box;
 }
 
 /** Read the zone count of `id` from its status when the preview gave none. */
@@ -150,101 +73,214 @@ function cellAt(canvas: HTMLCanvasElement, event: PointerEvent): [number, number
   return [Math.max(0, Math.min(grid.cols - 1, col)), Math.max(0, Math.min(grid.rows - 1, row))];
 }
 
-function applyTool(kind: Tool, brush: Brush, area: Box): void {
-  const grid = model().screen.grid;
-  if (kind === "erase") grid.cells = erase(grid.cells, area);
-  else if (brush.device !== "") grid.cells = kind === "box" ? spread(grid.cells, brush, area) : paint(grid.cells, brush, area);
-  changed();
+/** The state of one editor: the brush, the tool, the history and what the pointer is over. */
+interface Editor {
+  lamps: Lamp[];
+  brush: Brush;
+  past: History;
+  tool: Tool;
+  /** The zone under the pointer on a strip: its cells get a frame. */
+  zone: Zone | null;
+  list: Strips | null;
+  undo: HTMLButtonElement;
+  redo: HTMLButtonElement;
+  /** The tools that act on the picked light: hidden while no light is picked. */
+  lightTools: HTMLElement[];
 }
 
-function surface(brush: Brush, tool: () => Tool, lamps: Lamp[]): HTMLCanvasElement {
+function show(editor: Editor): void {
+  for (const node of editor.lightTools) node.hidden = editor.brush.device === "";
+  const can = editor.past.can();
+  editor.undo.disabled = !can.undo;
+  editor.redo.disabled = !can.redo;
+  redraw();
+}
+
+function store(editor: Editor, cells: Cell[]): void {
+  const grid = model().screen.grid;
+  grid.cells = trim(cells, grid.cols, grid.rows);
+  changed();
+  editor.list?.update();
+  show(editor);
+}
+
+/** Replace the cells, and keep the cells before for undo. */
+function commit(editor: Editor, cells: Cell[]): void {
+  const now = model().screen.grid.cells;
+  if (JSON.stringify(cells) !== JSON.stringify(now)) editor.past.push(now);
+  store(editor, cells);
+}
+
+function back(editor: Editor, step: (now: Cell[]) => Cell[] | null): void {
+  const next = step(model().screen.grid.cells);
+  if (next !== null) store(editor, next);
+}
+
+const covers = (zone: Zone | null, cell: Cell): boolean =>
+  zone !== null && cell.device === zone.device && zone.zone >= cell.from && zone.zone <= cell.to;
+
+function surface(editor: Editor): HTMLCanvasElement {
   const canvas = element("canvas", "dreamview-canvas");
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", t("dreamview.grid"));
   const grid = model().screen.grid;
+  const color = colorOf(editor.lamps);
   let start: [number, number] | null = null;
   let box: Box | null = null;
   redraw = (): void => {
-    const shape = thumb === null ? 16 / 9 : thumb.width / Math.max(1, thumb.height);
-    canvas.style.aspectRatio = String(shape);
-    draw(canvas, {
-      thumb,
-      cols: grid.cols,
-      rows: grid.rows,
-      cells: grid.cells,
-      colorOf: colorOf(lamps),
-      device: brush.device,
-      box,
-    });
-  };
-  const apply = (area: Box): void => {
-    applyTool(tool(), brush, area);
+    canvas.style.aspectRatio = String(thumb === null ? 16 / 9 : thumb.width / Math.max(1, thumb.height));
+    const { zone } = editor;
+    const scene = { thumb, cols: grid.cols, rows: grid.rows, cells: grid.cells, colorOf: color, box };
+    draw(canvas, { ...scene, device: editor.brush.device, marked: (cell) => covers(zone, cell) });
   };
   canvas.addEventListener("pointerdown", (event) => {
     canvas.setPointerCapture(event.pointerId);
     start = cellAt(canvas, event);
     box = boxOf(...start, ...start);
-    if (tool() !== "box") apply(box);
     redraw();
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (start === null) return;
     const [col, row] = cellAt(canvas, event);
-    box = tool() === "box" ? boxOf(...start, col, row) : boxOf(col, row, col, row);
-    if (tool() !== "box") apply(box);
+    const shown = (cell: Cell): boolean => editor.brush.device === "" || cell.device === editor.brush.device;
+    hover(editor, grid.cells.find((cell) => cell.col === col && cell.row === row && shown(cell)) ?? null);
+    if (start === null) return;
+    box = boxOf(...start, col, row);
     redraw();
   });
   const end = (): void => {
-    if (start !== null && box !== null && tool() === "box") apply(box);
-    start = null;
-    box = null;
+    if (box !== null) drop(editor, box);
+    [start, box] = [null, null];
     redraw();
   };
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", end);
+  canvas.addEventListener("pointerleave", () => {
+    hover(editor, null);
+  });
   return canvas;
 }
 
-export function gridEditor(lamps: Lamp[]): HTMLElement {
-  const first = lamps[0]?.id ?? "";
-  const brush: Brush = { device: first, from: 0, to: Math.max(0, (zones(first) ?? 1) - 1) };
-  let tool: Tool = "paint";
+function hover(editor: Editor, cell: Cell | null): void {
+  editor.list?.mark(cell?.device ?? null, cell?.from, cell?.to);
+  show(editor);
+}
+
+/** Apply the tool to the box of a drag. */
+function drop(editor: Editor, box: Box): void {
+  const cells = model().screen.grid.cells;
+  if (editor.tool === "erase") commit(editor, erase(cells, box, editor.brush.device));
+  else if (editor.brush.device !== "") commit(editor, place(cells, editor.brush, box));
+}
+
+function shortcuts(editor: Editor, signal: AbortSignal): void {
+  const keys = (event: KeyboardEvent): void => {
+    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z" || typing(event)) return;
+    event.preventDefault();
+    back(editor, event.shiftKey ? editor.past.redo : editor.past.undo);
+  };
+  document.addEventListener("keydown", keys, { signal });
+  editor.undo.addEventListener("click", () => {
+    back(editor, editor.past.undo);
+  });
+  editor.redo.addEventListener("click", () => {
+    back(editor, editor.past.redo);
+  });
+}
+
+function toolbar(editor: Editor): HTMLElement {
+  const grid = model().screen.grid;
+  const { brush } = editor;
   const tools = seg<Tool>({
     label: t("dreamview.grid.tool"),
     choices: [
-      { value: "paint", label: t("dreamview.grid.paint") },
-      { value: "box", label: t("dreamview.grid.box") },
+      { value: "place", label: t("dreamview.grid.place") },
       { value: "erase", label: t("dreamview.grid.erase") },
     ],
-    value: tool,
+    value: editor.tool,
     change: (value) => {
-      tool = value;
+      editor.tool = value;
+      show(editor);
     },
   });
-  const clear = iconButton(TRASH, t("dreamview.grid.clear"));
-  clear.addEventListener("click", () => {
-    model().screen.grid.cells = [];
-    changed();
-    redraw();
+  const turn = button(t("dreamview.grid.reverse"));
+  turn.addEventListener("click", () => {
+    Object.assign(brush, { from: brush.to, to: brush.from });
+    commit(editor, reverse(grid.cells, brush));
   });
-  const canvas = surface(brush, () => tool, lamps);
+  const clear = button(t("dreamview.grid.clear"));
+  clear.addEventListener("click", () => {
+    commit(editor, []);
+  });
+  const along = sides((edge) => {
+    if (brush.device !== "") commit(editor, side(grid.cells, brush, edge, grid.cols, grid.rows));
+  });
+  const steps = element("span", "dreamview-history");
+  steps.append(editor.undo, editor.redo);
+  const bar = element("div", "dreamview-tools");
+  editor.lightTools = [along, turn];
+  bar.append(steps, tools.node, along, turn, clear, help(t("dreamview.grid.help")));
+  return bar;
+}
+
+function lampList(editor: Editor): Strips {
+  const { brush } = editor;
+  const list = strips({
+    lamps: editor.lamps,
+    brush,
+    cells: () => model().screen.grid.cells,
+    colorOf: colorOf(editor.lamps),
+    zones,
+    picked: () => {
+      list.paint();
+      show(editor);
+      if (brush.device !== "") learn(brush.device, list.update);
+    },
+    hovered: (zone) => {
+      editor.zone = zone;
+      show(editor);
+    },
+  });
+  return list;
+}
+
+/** Give the brush every zone of its light once the count is known. A brush on one zone was set before the count. */
+function fullRange(editor: Editor): void {
+  const { brush } = editor;
+  const count = zones(brush.device);
+  if (count !== undefined && brush.from === brush.to) Object.assign(brush, { from: 0, to: Math.max(0, count - 1) });
+  editor.list?.update();
+  show(editor);
+}
+
+/** The grid, its tools and the strips of the lights. `signal` ends the shortcuts of undo and redo. */
+export function gridEditor(lamps: Lamp[], signal: AbortSignal): HTMLElement {
+  const editor: Editor = {
+    lamps,
+    brush: { device: "", from: 0, to: 0 },
+    past: history(),
+    tool: "place",
+    zone: null,
+    list: null,
+    undo: iconButton(UNDO, t("dreamview.grid.undo")),
+    redo: iconButton(REDO, t("dreamview.grid.redo")),
+    lightTools: [],
+  };
+  shortcuts(editor, signal);
+  resized = (): void => {
+    const grid = model().screen.grid;
+    commit(editor, trim(grid.cells, grid.cols, grid.rows));
+  };
+  editor.list = lampList(editor);
+  const canvas = surface(editor);
   new ResizeObserver(() => {
     redraw();
   }).observe(canvas);
-  const bar = element("div", "dreamview-tools");
-  bar.append(
-    brushFields(lamps, brush, () => {
-      redraw();
-    }),
-    tools.node,
-    sizeFields(),
-    help(t("dreamview.grid.help")),
-    clear,
-  );
-  learn(first, () => {
-    if (brush.device === first) brush.to = Math.max(0, (zones(first) ?? 1) - 1);
+  onCount((id) => {
+    if (id === editor.brush.device) fullRange(editor);
+    else editor.list?.update();
   });
   const box = element("div", "dreamview-grid");
-  box.append(bar, canvas, errorLine("cells"));
+  box.append(toolbar(editor), canvas, errorLine("cells"), editor.list.node);
+  show(editor);
   return box;
 }

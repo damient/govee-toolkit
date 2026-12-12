@@ -108,10 +108,26 @@
 .dreamview-mapping:empty { display: none; }
 .dreamview-grid { display: flex; flex-direction: column; gap: 10px; }
 .dreamview-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.dreamview-label input { margin-left: 4px; }
-.dreamview-brush, .dreamview-size { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); }
-.dreamview-label { font: 500 12px/1 var(--mono); }
+.dreamview-history, .dreamview-sides, .dreamview-size { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); }
+.dreamview-history .icon-button:disabled { opacity: .35; cursor: default; }
 .dreamview-number { width: 64px; height: var(--control-h); padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: 500 13px/1 var(--mono); }
 .dreamview-number:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
-.dreamview-tools > .icon-button { margin-left: auto; }
+.dreamview-side-top svg { rotate: -90deg; }
+.dreamview-side-left svg { rotate: 180deg; }
+.dreamview-side-bottom svg { rotate: 90deg; }
+.dreamview-side .dreamview-row.inline > .dreamview-size { margin-left: auto; }
 .dreamview-canvas { display: block; width: 100%; max-width: 960px; border: 1px solid var(--line); border-radius: 14px; background: #0a0d14; cursor: crosshair; touch-action: none; }
+
+.dreamview-lamps { display: flex; flex-direction: column; gap: 4px; max-width: 960px; margin: 0; padding: 0; list-style: none; }
+.dreamview-lamp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; }
+.dreamview-lamp.on { border-color: var(--line); background: var(--panel); }
+.dreamview-lamp-name { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: 500 13px/1.2 var(--sans); text-align: left; cursor: pointer; }
+.dreamview-lamp-name .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dreamview-lamp-name:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.dreamview-dot-color { flex: none; width: 12px; height: 12px; border-radius: 4px; }
+.dreamview-lamp-count { color: var(--muted); font: 500 12px/1 var(--mono); }
+.dreamview-zones { display: flex; grid-column: 1 / -1; gap: 2px; height: 22px; cursor: pointer; touch-action: none; user-select: none; }
+.dreamview-zones i { display: grid; flex: 1; place-items: center; min-width: 0; border: 1px dashed var(--line); border-radius: 3px; color: var(--muted); font: 500 10px/1 var(--mono); font-style: normal; }
+.dreamview-zones i.placed { border-color: transparent; color: #fff; }
+.dreamview-zones i.picked { box-shadow: inset 0 -3px 0 var(--text); }
+.dreamview-zones i.marked { outline: 2px solid var(--text); outline-offset: -1px; }

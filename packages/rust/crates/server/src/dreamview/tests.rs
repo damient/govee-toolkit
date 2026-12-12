@@ -262,21 +262,24 @@ async fn a_start_with_no_light_that_opens_fails() {
 async fn the_settings_are_kept_and_a_bad_value_is_a_400_with_its_field() {
     let (dir, app, _) = setup("settings", Stub::default());
     let (_, settings) = call(&app, "GET", "/api/dreamview/settings", "").await;
-    assert_eq!(settings["screen"]["fps"], 30);
+    assert_eq!(settings["screen"]["smoothing"], 0.4);
     let mut changed = settings.clone();
-    changed["screen"]["fps"] = json!(61);
+    changed["screen"]["smoothing"] = json!(0.96);
     let (status, error) = call(&app, "PUT", "/api/dreamview/settings", &changed.to_string()).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert!(
-        error["error"].as_str().unwrap().contains("screen.fps"),
+        error["error"]
+            .as_str()
+            .unwrap()
+            .contains("screen.smoothing"),
         "{error}"
     );
-    changed["screen"]["fps"] = json!(60);
+    changed["screen"]["smoothing"] = json!(0.9);
     let (status, saved) = call(&app, "PUT", "/api/dreamview/settings", &changed.to_string()).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(saved, changed);
     let text = std::fs::read_to_string(dir.join("dreamview.json")).unwrap();
-    assert!(text.contains("\"fps\": 60"), "{text}");
+    assert!(text.contains("\"smoothing\": 0.9"), "{text}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

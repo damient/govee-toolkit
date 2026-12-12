@@ -9,7 +9,9 @@ import type { Layouts } from "./room.ts";
 import { roomFields } from "./room-fields.ts";
 import type { Room } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
+import { gridResized } from "./grid.ts";
 import { seg } from "../../components/seg/seg.ts";
+import { sizeFields } from "./grid-tools.ts";
 
 export type Mapping = Settings["screen"]["mapping"];
 
@@ -35,7 +37,7 @@ function displayPicker(found: Sources): HTMLSelectElement {
 function tuning(): HTMLUListElement {
   const screen = model().screen;
   const number = (
-    key: "fps" | "saturation" | "smoothing",
+    key: "saturation" | "smoothing",
     label: Key,
     hint: Key,
     step: number,
@@ -65,9 +67,6 @@ function tuning(): HTMLUListElement {
     changed();
   });
   return list(
-    number("fps", "dreamview.fps", "dreamview.fps.help", 1, (value) =>
-      t("dreamview.fps.value", { fps: String(value) }),
-    ),
     number("saturation", "dreamview.saturation", "dreamview.saturation.help", 0.05, (value) => `× ${value.toFixed(2)}`),
     number(
       "smoothing",
@@ -92,7 +91,8 @@ export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, map
   const place = element("div", "dreamview-mapping");
   const draw = (mapping: Mapping): void => {
     if (mapping === "grid") {
-      place.replaceChildren();
+      const size = sizeFields(gridResized);
+      place.replaceChildren(list(row({ label: t("dreamview.grid.size"), control: size, inline: true })));
       return;
     }
     if (model().room === null && rooms[0] !== undefined) model().room = rooms[0].id;

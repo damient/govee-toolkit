@@ -75,7 +75,6 @@ export interface Settings {
     display: string | null;
     mapping: "grid" | "room";
     grid: { cols: number; rows: number; cells: Cell[] };
-    fps: number;
     saturation: number;
     smoothing: number;
     black_borders: boolean;
@@ -87,7 +86,6 @@ export interface Settings {
 export const LIMITS = {
   cols: [1, 96],
   rows: [1, 54],
-  fps: [5, 60],
   saturation: [1, 2],
   smoothing: [0, 0.95],
   palette: [1, 8],
@@ -170,7 +168,6 @@ function readScreen(field: Field): Settings["screen"] {
       rows: numberOr(grid?.("rows"), 9),
       cells: cells.flatMap((item) => readCell(item) ?? []),
     },
-    fps: numberOr(field("fps"), 30),
     saturation: numberOr(field("saturation"), 1.3),
     smoothing: numberOr(field("smoothing"), 0.4),
     black_borders: field("black_borders") !== false,

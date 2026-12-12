@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 use futures_util::future::join_all;
 use tokio::time::Instant;
 
-use super::{Engine, Feed, start_feed};
+use super::{Engine, FRAME_HZ, Feed, start_feed};
 use crate::dreamview::Fault;
 use crate::dreamview::color::BLACK;
 use crate::dreamview::rig::{Light, LightState, Sink};
@@ -172,14 +172,14 @@ impl Engine {
             Feed::Screen(_) => Mode::Screen,
             Feed::Audio(_) => Mode::Music,
         };
-        self.parts.feed = start_feed(&self.parts.sources, mode, &settings).await?;
+        self.parts.feed = start_feed(&self.parts.sources, mode, &settings, FRAME_HZ).await?;
         self.content = None;
         Ok(())
     }
 
     /// Returns whether the light came back.
     async fn reopen_light(&mut self, index: usize, now: Instant) -> bool {
-        let hz = self.hz();
+        let hz = f64::from(FRAME_HZ);
         let Some(out) = self.parts.outs.get_mut(index) else {
             return false;
         };

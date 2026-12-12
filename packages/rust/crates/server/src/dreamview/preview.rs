@@ -18,6 +18,9 @@ use super::{DreamView, State as Running};
 
 const PERIOD: Duration = Duration::from_millis(100);
 
+/// The capture rate of the preview feed: one frame per [`PERIOD`].
+const PREVIEW_HZ: u32 = 10;
+
 /// The width of the screen of a message, in pixels.
 const WIDTH: u32 = 160;
 
@@ -89,8 +92,7 @@ async fn feed<'a>(slot: &'a mut Slot, dreamview: &DreamView, mode: Mode) -> Opti
     if matches!(slot, Slot::Idle) {
         let mut settings = super::Settings::clone(&dreamview.settings.get());
         settings.screen.grid.cols = WIDTH / 4;
-        settings.screen.fps = 10;
-        *slot = match start_feed(&dreamview.sources, mode, &settings).await {
+        *slot = match start_feed(&dreamview.sources, mode, &settings, PREVIEW_HZ).await {
             Ok(feed) => Slot::Running(feed),
             Err(_) => Slot::Failed,
         };

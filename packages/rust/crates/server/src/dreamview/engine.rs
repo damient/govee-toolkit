@@ -18,17 +18,10 @@ use super::{Context, Fault, Shared, State};
 mod mend;
 use mend::{LIGHT_RETRY, Wait};
 
-/// The tick rate of the music mode.
-const MUSIC_HZ: f64 = 30.0;
-
-/// The frames per second of `mode`. Each frame goes to each stream, unless
-/// the device file measured a lower rate for the light.
-pub(crate) fn frame_hz(mode: Mode, settings: &Settings) -> f64 {
-    match mode {
-        Mode::Screen => f64::from(settings.screen.fps),
-        Mode::Music => MUSIC_HZ,
-    }
-}
+/// The frames per second of both modes: the rate of the screen capture and
+/// of the ticks. Each frame goes to each stream, unless the device file
+/// measured a lower rate for the light.
+pub(crate) const FRAME_HZ: u32 = 30;
 
 /// The longest step of time that an effect takes, in seconds.
 const DT_MAX: f32 = 0.25;
@@ -46,11 +39,11 @@ pub(crate) fn capture_width(settings: &Settings) -> u32 {
     (settings.screen.grid.cols * 4).clamp(160, 512)
 }
 
-fn screen_options(settings: &Settings) -> ScreenOptions {
+fn screen_options(settings: &Settings, fps: u32) -> ScreenOptions {
     ScreenOptions {
         display: settings.screen.display.clone(),
         width: capture_width(settings),
-        fps: settings.screen.fps,
+        fps,
     }
 }
 
@@ -63,15 +56,17 @@ pub(crate) fn audio_source(settings: &Settings) -> AudioSource {
 }
 
 /// A capture start can wait for the system: it runs on a blocking thread.
+/// `fps` is the rate of a screen capture.
 pub(crate) async fn start_feed(
     sources: &Arc<dyn Sources>,
     mode: Mode,
     settings: &Settings,
+    fps: u32,
 ) -> Result<Feed, Fault> {
     let sources = Arc::clone(sources);
     let started = match mode {
         Mode::Screen => {
-            let options = screen_options(settings);
+            let options = screen_options(settings, fps);
             tokio::task::spawn_blocking(move || sources.start_screen(options).map(Feed::Screen))
                 .await
         }
@@ -150,21 +145,9 @@ impl Engine {
         }
     }
 
-    fn hz(&self) -> f64 {
-        let mode = match self.parts.feed {
-            Feed::Screen(_) => Mode::Screen,
-            Feed::Audio(_) => Mode::Music,
-        };
-        frame_hz(mode, &self.parts.settings)
-    }
-
-    fn period(&self) -> Duration {
-        Duration::from_secs_f64(1.0 / self.hz())
-    }
-
     /// Answers the streams that are still open.
     pub(crate) async fn run(mut self, mut stop: oneshot::Receiver<()>) -> Vec<Box<dyn Sink>> {
-        let mut period = self.period();
+        let period = Duration::from_secs_f64(1.0 / f64::from(FRAME_HZ));
         let mut ticker = interval_at(Instant::now(), period);
         ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
         let mut last = Instant::now();
@@ -191,11 +174,6 @@ impl Engine {
             if let Err(fault) = result {
                 return self.fail(fault).await;
             }
-            if self.period() != period {
-                period = self.period();
-                ticker = interval_at(Instant::now() + period, period);
-                ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
-            }
         }
         self.parts
             .outs
@@ -216,7 +194,7 @@ impl Engine {
         match self.parts.feed {
             Feed::Screen(_) => {
                 let (old, new) = (&before.screen, &next.screen);
-                if screen_options(&before) != screen_options(&next) {
+                if screen_options(&before, FRAME_HZ) != screen_options(&next, FRAME_HZ) {
                     self.restart(Mode::Screen).await?;
                 }
                 if (old.mapping, &old.grid, &before.room) != (new.mapping, &new.grid, &next.room) {
@@ -234,7 +212,8 @@ impl Engine {
     }
 
     async fn restart(&mut self, mode: Mode) -> Result<(), Fault> {
-        self.parts.feed = start_feed(&self.parts.sources, mode, &self.parts.settings).await?;
+        self.parts.feed =
+            start_feed(&self.parts.sources, mode, &self.parts.settings, FRAME_HZ).await?;
         self.content = None;
         Ok(())
     }

@@ -34,8 +34,8 @@ pub(crate) struct Light {
     pub(crate) state: LightState,
     /// The rate of the open stream.
     pub(crate) rate_hz: Option<f64>,
-    /// The zones that the mapping and the effects paint. The stream can send
-    /// fewer: see [`stream_zones`].
+    /// The zones that the stream sends, and that the mapping and the effects
+    /// paint: see [`streamed`].
     pub(crate) zones: Option<usize>,
     /// Why the light did not open, for the "More details" of Studio.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -131,11 +131,10 @@ fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
     let zones = file.and_then(|file| {
         let painted = reach(file, MODE)?;
         let count = file.capabilities.segment_count();
-        Some(
-            count
-                .and_then(|c| usize::try_from(c).ok())
-                .unwrap_or(painted.zones),
-        )
+        let logical = count
+            .and_then(|c| usize::try_from(c).ok())
+            .unwrap_or(painted.zones);
+        Some(streamed(Some(file), logical))
     });
     let state = if !config.modes_for(id).contains(&MODE) {
         LightState::NoLan
@@ -194,6 +193,25 @@ pub(crate) fn live_zones(file: Option<&Device>, logical: usize) -> usize {
     }
 }
 
+/// True when the device file lays the zones out on a grid of cells
+/// (`segment_grid`), as a lamp of stacked rings. `DreamView` gives such a
+/// light one zone: no screen area or effect maps to a ring.
+fn grid(file: &Device) -> bool {
+    file.measurements.extra.contains_key("segment_grid")
+}
+
+/// The zones that `DreamView` streams. A [`grid`] light gets one zone. Else
+/// [`live_zones`], and a unit that renders this count as a smaller one
+/// refuses the stream, so the smaller count wins.
+pub(crate) fn streamed(file: Option<&Device>, logical: usize) -> usize {
+    if file.is_some_and(grid) {
+        return logical.min(1);
+    }
+    let zones = live_zones(file, logical);
+    let shown = file.and_then(|file| file.measurements.renders_as(u32::try_from(zones).ok()?));
+    shown.map_or(zones, |shown| usize::try_from(shown).unwrap_or(zones))
+}
+
 async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String> {
     let govee = sdk.get().await.map_err(text)?;
     let id = DeviceId::new(&light.device);
@@ -210,13 +228,7 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
         .as_ref()
         .map(|file| file.measurements.clone())
         .unwrap_or_default();
-    let zones = live_zones(file.as_ref(), logical);
-    // A unit that renders this count as a smaller one refuses the stream.
-    let zones = u32::try_from(zones)
-        .ok()
-        .and_then(|zones| measurements.renders_as(zones))
-        .map_or(zones, |shown| usize::try_from(shown).unwrap_or(zones));
-    let zones = u16::try_from(zones).map_err(|e| e.to_string())?;
+    let zones = u16::try_from(streamed(file.as_ref(), logical)).map_err(|e| e.to_string())?;
     sdk.fades().stop(&id);
     let handle = govee.device(&id, Some(MODE)).map_err(text)?;
     // Before the arm: a lamp answers no status while its channel is armed.
@@ -246,7 +258,6 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
         govee,
         device: id,
         restore: restore(&status),
-        logical,
     }))
 }
 
@@ -279,13 +290,11 @@ struct Stream {
     govee: Arc<Govee>,
     device: DeviceId,
     restore: Vec<Verb>,
-    /// The zones of [`Light::zones`]. `send` averages them to the stream.
-    logical: usize,
 }
 
 impl Sink for Stream {
     fn zones(&self) -> usize {
-        self.logical
+        self.channel.zones()
     }
 
     fn rate_hz(&self) -> f64 {

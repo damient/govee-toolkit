@@ -2,7 +2,7 @@
 
 use govee_toolkit::codec::{Catalog, FrameRate};
 
-use super::rig::{gradient, live_zones, resample, stream_zones};
+use super::rig::{gradient, live_zones, resample, stream_zones, streamed};
 
 fn catalog() -> Catalog {
     Catalog::embedded().expect("the embedded catalog parses")
@@ -35,6 +35,18 @@ fn reactive_zones_win_over_the_measured_rows() {
     assert_eq!(live_zones(catalog.device("H6022").ok(), 132), 12);
     assert_eq!(live_zones(catalog.device("H6047").ok(), 10), 10);
     assert_eq!(live_zones(None, 15), 15);
+}
+
+#[test]
+fn the_status_gives_the_zones_that_the_stream_sends() {
+    let catalog = catalog();
+    let rope = catalog.device("H61A0").ok();
+    assert_eq!(streamed(rope, 15), 14);
+    assert_eq!(streamed(rope, streamed(rope, 15)), 14);
+    // A grid of rings takes one zone. A line keeps its zones.
+    assert_eq!(streamed(catalog.device("H6022").ok(), 132), 1);
+    assert_eq!(streamed(catalog.device("H61F2").ok(), 15), 15);
+    assert_eq!(streamed(None, 15), 15);
 }
 
 #[test]

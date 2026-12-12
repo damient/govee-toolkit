@@ -41,8 +41,6 @@ fn a_value_out_of_range_is_refused_with_its_field() {
         ("/screen/grid/cols", json!(0), "screen.grid.cols"),
         ("/screen/grid/cols", json!(97), "screen.grid.cols"),
         ("/screen/grid/rows", json!(55), "screen.grid.rows"),
-        ("/screen/fps", json!(4), "screen.fps"),
-        ("/screen/fps", json!(61), "screen.fps"),
         ("/screen/saturation", json!(0.9), "screen.saturation"),
         ("/screen/saturation", json!(2.1), "screen.saturation"),
         ("/screen/smoothing", json!(0.96), "screen.smoothing"),

@@ -1,11 +1,8 @@
-// The drawing of the grid: the frame of the screen, the cells of each light, the lines and the box of a drag.
+// The drawing of the grid: the frame of the screen, the cells of each light, the lines, the marked cells and the box of a drag.
 
 import type { Cell } from "../../core/dreamview.ts";
 import type { Box } from "./grid-fill.ts";
 import type { Thumbnail } from "../../core/dreamview-live.ts";
-
-/** A cell narrower than this shows no zone number, in CSS pixels. */
-const LABEL_MIN = 22;
 
 const frame = document.createElement("canvas");
 
@@ -35,29 +32,40 @@ export interface Scene {
   cells: Cell[];
   /** The color of the cells of each light. */
   colorOf: (device: string) => string;
-  /** The light that the brush paints with: its cells show stronger. */
+  /** The light that the brush places. Empty: every light shows. Else the other lights hide. */
   device: string;
   box: Box | null;
+  /** The cells that the zone under the pointer feeds: they get a frame. */
+  marked: (cell: Cell) => boolean;
 }
+
+/** A cell narrower than this shows no zone number, in CSS pixels. */
+const LABEL_MIN = 18;
 
 const label = (cell: Cell): string =>
   cell.from === cell.to ? String(cell.from + 1) : `${String(cell.from + 1)}-${String(cell.to + 1)}`;
 
 function cellsOf(context: CanvasRenderingContext2D, scene: Scene, w: number, h: number): void {
   const [cw, ch] = [w / scene.cols, h / scene.rows];
+  const shown = scene.cells.filter((cell) => scene.device === "" || cell.device === scene.device);
+  context.globalAlpha = 0.6;
+  for (const cell of shown) {
+    context.fillStyle = scene.colorOf(cell.device);
+    context.fillRect(cell.col * cw, cell.row * ch, cw, ch);
+  }
+  context.globalAlpha = 1;
   context.font = `500 ${String(Math.max(9, Math.min(12, ch / 2.6)))}px "IBM Plex Mono", monospace`;
   context.textAlign = "center";
   context.textBaseline = "middle";
-  for (const cell of scene.cells) {
-    context.globalAlpha = cell.device === scene.device ? 0.6 : 0.35;
-    context.fillStyle = scene.colorOf(cell.device);
-    context.fillRect(cell.col * cw, cell.row * ch, cw, ch);
-    if (cw < LABEL_MIN) continue;
-    context.globalAlpha = 1;
-    context.fillStyle = "#fff";
-    context.fillText(label(cell), (cell.col + 0.5) * cw, (cell.row + 0.5) * ch, cw - 2);
+  context.fillStyle = "#fff";
+  for (const cell of shown) {
+    if (cw >= LABEL_MIN) context.fillText(label(cell), (cell.col + 0.5) * cw, (cell.row + 0.5) * ch, cw - 2);
   }
-  context.globalAlpha = 1;
+  context.strokeStyle = "#fff";
+  context.lineWidth = 2;
+  for (const cell of shown) {
+    if (scene.marked(cell)) context.strokeRect(cell.col * cw + 1, cell.row * ch + 1, cw - 2, ch - 2);
+  }
 }
 
 function lines(context: CanvasRenderingContext2D, scene: Scene, w: number, h: number): void {

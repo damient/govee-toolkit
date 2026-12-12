@@ -90,7 +90,7 @@ function visualOf(found: Found, on: boolean, signal: AbortSignal): HTMLElement[]
   const chosen = model();
   if (chosen.mode === "music")
     return [on ? bandsView() : notice({ icon: MUSIC, title: t("dreamview.bands.idle"), tone: "dashed" })];
-  if (chosen.screen.mapping === "grid") return [gridEditor(found.lamps)];
+  if (chosen.screen.mapping === "grid") return [gridEditor(found.lamps, signal)];
   const room = found.rooms.find((item) => item.id === chosen.room);
   return room === undefined ? [] : [roomView(room, found.layouts, signal)];
 }
