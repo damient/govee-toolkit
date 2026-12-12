@@ -32,12 +32,30 @@ is never truncated to fit.
 | [H600A](../devices/H600A.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6010](../devices/H6010.yaml) | Smart LED Bulb RGBWW | 6 | - | - |
 | [H6022](../devices/H6022.yaml) | Table Lamp 2 | 6 | 48 | 399 |
+| [H6046](../devices/H6046.yaml) | TV Light Bars RGBIC | 6 | 21 | - |
+| [H6047](../devices/H6047.yaml) | Gaming Light Bars RGBIC | 6 | 33 | - |
 | [H6056](../devices/H6056.yaml) | Light Bars RGBICWW | 6 | 21 | 39 |
+| [H6061](../devices/H6061.yaml) | Glide Hexa Light Panels | 6 | 33 | - |
+| [H6062](../devices/H6062.yaml) | Glide Wall Light | 6 | 33 | - |
+| [H6065](../devices/H6065.yaml) | Glide Y Lights | 6 | 33 | - |
+| [H6066](../devices/H6066.yaml) | Glide Hexa Pro Light Panels | 6 | 33 | - |
+| [H6067](../devices/H6067.yaml) | Glide Tri Light Panels | 6 | 33 | - |
+| [H6072](../devices/H6072.yaml) | Floor Lamp RGBICWW | 6 | 33 | - |
+| [H619A](../devices/H619A.yaml) | Pro Strip Lights RGBIC with Alexa (5m) | 6 | 33 | - |
+| [H619B](../devices/H619B.yaml) | Pro Strip Lights RGBIC with Alexa (7.5m) | 6 | 33 | - |
+| [H619C](../devices/H619C.yaml) | Pro Strip Lights RGBIC with Alexa (10m) | 6 | 33 | - |
+| [H619D](../devices/H619D.yaml) | Pro Strip Lights RGBIC with Alexa (2*7.5m) | 6 | 33 | - |
+| [H619E](../devices/H619E.yaml) | Pro Strip Lights RGBIC with Alexa (2*10m) | 6 | 33 | - |
+| [H619Z](../devices/H619Z.yaml) | Pro Strip Lights RGBIC with Alexa (3m) | 6 | 33 | - |
 | [H61A0](../devices/H61A0.yaml) | LED Neon Rope Lights RGBIC (3m) | 6 | 48 | 129 |
 | [H61A1](../devices/H61A1.yaml) | LED Neon Rope Lights RGBIC (2m) | 6 | 48 | 87 |
 | [H61A2](../devices/H61A2.yaml) | LED Neon Rope Lights RGBIC (5m) | 6 | 48 | 213 |
 | [H61A3](../devices/H61A3.yaml) | LED Neon Rope Lights RGBIC (4m) | 6 | 48 | 171 |
 | [H61A5](../devices/H61A5.yaml) | LED Neon Rope Lights RGBIC (10m) | 6 | 48 | 423 |
+| [H61C2](../devices/H61C2.yaml) | Neon Rope Light RGBIC for desks (2m) | 6 | 33 | - |
+| [H61C3](../devices/H61C3.yaml) | Neon Rope Light RGBIC for gaming desk (3m) | 6 | 33 | - |
+| [H61E0](../devices/H61E0.yaml) | LED Strip Light M1 | 6 | 33 | - |
+| [H61E1](../devices/H61E1.yaml) | LED Strip Light M1 | 6 | 33 | - |
 | [H61F2](../devices/H61F2.yaml) | Strip Light 2 Pro (2m) | 6 | 33 | 63 |
 | [R14B1](../devices/R14B1.yaml) | Smart Bulb | 6 | - | - |
 <!-- /generated -->
@@ -75,12 +93,30 @@ know it before the show.
 | H600A | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6010 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H6022 | 0 to 100 | 101 | 2700 to 6500 | 255 |
+| H6046 | 1 to 100 | 100 | - | - |
+| H6047 | 1 to 100 | 100 | - | - |
 | H6056 | 1 to 100 | 100 | - | - |
+| H6061 | 1 to 100 | 100 | - | - |
+| H6062 | 1 to 100 | 100 | - | - |
+| H6065 | 1 to 100 | 100 | - | - |
+| H6066 | 1 to 100 | 100 | - | - |
+| H6067 | 1 to 100 | 100 | - | - |
+| H6072 | 1 to 100 | 100 | - | - |
+| H619A | 1 to 100 | 100 | - | - |
+| H619B | 1 to 100 | 100 | - | - |
+| H619C | 1 to 100 | 100 | - | - |
+| H619D | 1 to 100 | 100 | - | - |
+| H619E | 1 to 100 | 100 | - | - |
+| H619Z | 1 to 100 | 100 | - | - |
 | H61A0 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A1 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A2 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A3 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A5 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H61C2 | 1 to 100 | 100 | - | - |
+| H61C3 | 1 to 100 | 100 | - | - |
+| H61E0 | 1 to 100 | 100 | - | - |
+| H61E1 | 1 to 100 | 100 | - | - |
 | H61F2 | 1 to 100 | 100 | - | - |
 | R14B1 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 <!-- /generated -->

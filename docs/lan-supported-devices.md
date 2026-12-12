@@ -110,22 +110,22 @@ model in.
 | `H6039` | Govee Wall Sconce | Wall Lights | listed, not verified |
 | `H6042` | Govee TV Light Bar 2 | Table Lamps | listed, not verified |
 | `H6043` | Govee TV Light Bars 2 | Table Lamps | listed, not verified |
-| `H6046` | Govee TV Light Bars RGBIC | Table Lamps | listed, not verified |
-| `H6047` | Govee Gaming Light Bars RGBIC | Table Lamps | listed, not verified |
+| `H6046` | Govee TV Light Bars RGBIC | Table Lamps | [`H6046`](../devices/H6046.yaml) |
+| `H6047` | Govee Gaming Light Bars RGBIC | Table Lamps | [`H6047`](../devices/H6047.yaml) |
 | `H6048` | Govee Gaming Light Bars Pro RGBIC | Table Lamps | listed, not verified |
 | `H6051` | Govee Table Lamp Lite | Table Lamps | listed, not verified |
 | `H6052` | Govee Table Lamp RGBICWW | Table Lamps | listed, not verified |
 | `H6056` | Govee Light Bars RGBICWW | Table Lamps | [`H6056`](../devices/H6056.yaml) |
 | `H6059` | Govee Night Light Mini | Discontinued | listed, not verified |
-| `H6061` | Govee Glide Hexa Light Panels | Wall Lights | listed, not verified |
-| `H6062` | Govee Glide Wall Light | Wall Lights | listed, not verified |
+| `H6061` | Govee Glide Hexa Light Panels | Wall Lights | [`H6061`](../devices/H6061.yaml) |
+| `H6062` | Govee Glide Wall Light | Wall Lights | [`H6062`](../devices/H6062.yaml) |
 | `H6063` | Govee Gaming Wall Light | Wall Lights | listed, not verified |
-| `H6065` | Govee Glide Y Lights | Wall Lights | listed, not verified |
-| `H6066` | Govee Glide Hexa Pro Light Panels | Wall Lights | listed, not verified |
-| `H6067` | Govee Glide Tri Light Panels | Wall Lights | listed, not verified |
+| `H6065` | Govee Glide Y Lights | Wall Lights | [`H6065`](../devices/H6065.yaml) |
+| `H6066` | Govee Glide Hexa Pro Light Panels | Wall Lights | [`H6066`](../devices/H6066.yaml) |
+| `H6067` | Govee Glide Tri Light Panels | Wall Lights | [`H6067`](../devices/H6067.yaml) |
 | `H6069` | Govee Mini Panel Lights | Wall Lights | listed, not verified |
 | `H606A` | Govee Glide Hexa Light Panel Ultra | Wall Lights | listed, not verified |
-| `H6072` | Govee Floor Lamp RGBICWW | Floor Lamps | listed, not verified |
+| `H6072` | Govee Floor Lamp RGBICWW | Floor Lamps | [`H6072`](../devices/H6072.yaml) |
 | `H6073` | Smart RGB LED Floor Lamp | Floor Lamps | listed, not verified |
 | `H6076` | Govee Floor Lamp | Floor Lamps | listed, not verified |
 | `H6078` | Govee Cylinder Floor Lamp RGBICWW | Floor Lamps | listed, not verified |
@@ -172,12 +172,12 @@ model in.
 | `H618E` | Strip Lights RGBIC with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
 | `H618F` | LED Strip Light RGBIC with Alexa (2*15m) | RGBIC Strip Lights | listed, not verified |
 | `H618G` | LED Strip Light RGBIC with Alexa (2*20m) | RGBIC Strip Lights | listed, not verified |
-| `H619A` | Pro Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
-| `H619B` | Pro Strip Lights RGBIC with Alexa (7.5m) | RGBIC Strip Lights | listed, not verified |
-| `H619C` | Pro Strip Lights RGBIC with Alexa (10m) | RGBIC Strip Lights | listed, not verified |
-| `H619D` | Pro Strip Lights RGBIC with Alexa (2*7.5m) | RGBIC Strip Lights | listed, not verified |
-| `H619E` | Pro Strip Lights RGBIC with Alexa (2*10m) | RGBIC Strip Lights | listed, not verified |
-| `H619Z` | Pro Strip Lights RGBIC with Alexa (3m) | RGBIC Strip Lights | listed, not verified |
+| `H619A` | Pro Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | [`H619A`](../devices/H619A.yaml) |
+| `H619B` | Pro Strip Lights RGBIC with Alexa (7.5m) | RGBIC Strip Lights | [`H619B`](../devices/H619B.yaml) |
+| `H619C` | Pro Strip Lights RGBIC with Alexa (10m) | RGBIC Strip Lights | [`H619C`](../devices/H619C.yaml) |
+| `H619D` | Pro Strip Lights RGBIC with Alexa (2*7.5m) | RGBIC Strip Lights | [`H619D`](../devices/H619D.yaml) |
+| `H619E` | Pro Strip Lights RGBIC with Alexa (2*10m) | RGBIC Strip Lights | [`H619E`](../devices/H619E.yaml) |
+| `H619Z` | Pro Strip Lights RGBIC with Alexa (3m) | RGBIC Strip Lights | [`H619Z`](../devices/H619Z.yaml) |
 | `H61A0` | LED Neon Rope Lights RGBIC (3m) | Neon Rope Light | [`H61A0`](../devices/H61A0.yaml) |
 | `H61A1` | LED Neon Rope Lights RGBIC (2m) | Neon Rope Light | [`H61A1`](../devices/H61A1.yaml) |
 | `H61A2` | LED Neon Rope Lights RGBIC (5m) | Neon Rope Light | [`H61A2`](../devices/H61A2.yaml) |
@@ -193,16 +193,16 @@ model in.
 | `H61BA` | LED Strip Light RGBICW (5m) | RGBIC Strip Lights | listed, not verified |
 | `H61BC` | LED Strip Light RGBICW (10m) | RGBIC Strip Lights | listed, not verified |
 | `H61BE` | LED Strip Light RGBICW (2*10m) | RGBIC Strip Lights | listed, not verified |
-| `H61C2` | Neon Rope Light RGBIC for desks (2m) | Neon Rope Light | listed, not verified |
-| `H61C3` | Neon Rope Light RGBIC for gaming desk (3m) | Neon Rope Light | listed, not verified |
+| `H61C2` | Neon Rope Light RGBIC for desks (2m) | Neon Rope Light | [`H61C2`](../devices/H61C2.yaml) |
+| `H61C3` | Neon Rope Light RGBIC for gaming desk (3m) | Neon Rope Light | [`H61C3`](../devices/H61C3.yaml) |
 | `H61C5` | Neon Rope Light RGBIC for desks (5m) | Neon Rope Light | listed, not verified |
 | `H61D2` | Govee Neon Rope Light 2 (2m) | Neon Rope Light | listed, not verified |
 | `H61D3` | Govee Neon Rope Light 2 (3m) | Neon Rope Light | listed, not verified |
 | `H61D4` | Govee Neon Rope Light 2 (4m) | Neon Rope Light | listed, not verified |
 | `H61D5` | Govee Neon Rope Light 2 (5m) | Neon Rope Light | listed, not verified |
 | `H61D6` | Govee Neon Rope Light 2 (10m) | Neon Rope Light | listed, not verified |
-| `H61E0` | Govee LED Strip Light M1 | RGBIC Strip Lights | listed, not verified |
-| `H61E1` | Govee LED Strip Light M1 | RGBIC Strip Lights | listed, not verified |
+| `H61E0` | Govee LED Strip Light M1 | RGBIC Strip Lights | [`H61E0`](../devices/H61E0.yaml) |
+| `H61E1` | Govee LED Strip Light M1 | RGBIC Strip Lights | [`H61E1`](../devices/H61E1.yaml) |
 | `H61F2` | Govee Strip Light 2 Pro (2m) | RGBIC Strip Lights | [`H61F2`](../devices/H61F2.yaml) |
 | `H61F5` | Govee Strip Light 2 Pro (5m) | RGBIC Strip Lights | listed, not verified |
 | `H61F6` | Govee Strip Light 2 Pro (10m) | RGBIC Strip Lights | listed, not verified |
