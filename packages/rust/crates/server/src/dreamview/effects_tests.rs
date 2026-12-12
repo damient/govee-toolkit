@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::float_cmp)]
 
 use super::color::Rgb;
-use super::effects::{Look, State, render};
+use super::effects::{Glide, Look, State, render};
 use super::settings::{Effect, Settings};
 use super::source::Analysis;
 
@@ -136,9 +136,9 @@ fn a_higher_sensitivity_makes_the_rise_shorter() {
     let rise = |sensitivity| {
         let look = look_with(Effect::Pulse, sensitivity, 50);
         let mut state = State::default();
-        render(&look, &mut state, &at(0, 0.0), 1, DT);
+        render(&look, &mut state, &at(0, 0.0), 4, DT);
         (1..60)
-            .find(|_| render(&look, &mut state, &at(1, 0.0), 1, DT)[0][0] > 250.0)
+            .find(|_| render(&look, &mut state, &at(1, 0.0), 4, DT)[0][0] > 250.0)
             .unwrap_or(60)
     };
     assert!(rise(100) < rise(50) && rise(50) < rise(0));
@@ -182,4 +182,57 @@ fn an_older_effect_name_reads_as_its_replacement() {
         assert_eq!(read, new);
     }
     assert_eq!(serde_json::to_string(&Effect::Sweep).unwrap(), "\"sweep\"");
+}
+
+#[test]
+fn one_zone_fades_to_the_next_color_on_a_beat_whatever_the_effect() {
+    for effect in ALL {
+        let look = look(effect);
+        let mut state = State::default();
+        let first = render(&look, &mut state, &at(0, 0.0), 1, DT)[0];
+        assert!(
+            first[0] > 0.0 && first[2] == 0.0,
+            "{effect:?}: the first color"
+        );
+        let frames: Vec<Rgb> = (0..60)
+            .map(|tick| render(&look, &mut state, &at(1 + tick / 30, 1.0), 1, DT)[0])
+            .collect();
+        let jump = frames
+            .windows(2)
+            .map(|pair| (pair[1][2] - pair[0][2]).abs())
+            .fold(0.0, f32::max);
+        assert!(jump < 60.0, "{effect:?}: no jump to the next color, {jump}");
+        let last = frames.last().unwrap();
+        assert!(
+            last[2] > 20.0 * last[0],
+            "{effect:?}: the next color, {last:?}"
+        );
+        assert!(
+            frames
+                .iter()
+                .all(|c| c.iter().copied().fold(0.0, f32::max) > 130.0),
+            "{effect:?}: lit"
+        );
+    }
+}
+
+#[test]
+fn a_glide_takes_a_new_color_twice_a_second_and_fades_to_it() {
+    let mut glide = Glide::default();
+    assert_eq!(glide.next([255.0, 0.0, 0.0], DT), [255.0, 0.0, 0.0]);
+    let blue = [0.0, 0.0, 255.0];
+    let frames: Vec<Rgb> = (0..30).map(|_| glide.next(blue, DT)).collect();
+    assert!(
+        frames[..13].iter().all(|c| c[0] > 254.9 && c[2] < 0.1),
+        "holds until the next color"
+    );
+    let fade = &frames[15..];
+    assert!(
+        fade.windows(2).all(|pair| pair[1][2] > pair[0][2]),
+        "fades: {fade:?}"
+    );
+    assert!(
+        fade.windows(2).all(|pair| pair[1][2] - pair[0][2] < 30.0),
+        "no jump"
+    );
 }

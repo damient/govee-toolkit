@@ -349,6 +349,21 @@ saturation stay, and 10% is the usual floor.
 `sensitivity` scales the step count of `pulse`, `level`, `flash` and
 `keys`. The other effects keep fixed step counts.
 
+A light of one zone takes one effect, whatever `effect` is: a lamp of
+stacked rings, or a light that takes `color` commands. The effects above move
+along the zones, and one zone shows them as jumps of color. On this light:
+
+- Each beat starts a fade to the next palette color. The color changes once
+  in 48 steps at most (about 0.75 s), times the factor of `sensitivity`.
+- The fade takes about 0.75 s. A beat lifts the brightness to between 76% and
+  100% with the energy, and it falls back to 55%.
+- After 2 s with no beat, the light fades to the next palette color every
+  4 s, in about 3 s.
+- A light that streams its zone takes the timing of a light that takes
+  `color` commands. The server takes the newest color twice a second and
+  fades to it over 500 ms, at the rate of the stream. The fade of the
+  firmware is not measured, so the 500 ms is a choice.
+
 ## Preview
 
 `GET /api/dreamview/preview` is a WebSocket. The server sends one JSON text

@@ -8,6 +8,7 @@ use tokio::sync::oneshot;
 use tokio::time::{Instant, MissedTickBehavior, interval_at};
 
 use super::color::{BLACK, Content, Rgb, content, saturate, smooth, to_bytes};
+use super::commands::COMMAND_HZ;
 use super::effects::{self, Look};
 use super::rig::{Light, LightState, Rig, Sink};
 use super::screen::{Mapper, Target};
@@ -89,6 +90,9 @@ pub(crate) struct Out {
     /// The colors of the last tick, before the brightness.
     colors: Vec<Rgb>,
     fx: effects::State,
+    /// The timing of a light that takes `color` commands, for a stream of one
+    /// zone in music mode.
+    glide: effects::Glide,
     /// Set while the stream is out and the engine tries to open it again.
     wait: Option<Wait>,
 }
@@ -100,6 +104,7 @@ impl Out {
             sink: Some(sink),
             colors: Vec::new(),
             fx: effects::State::seeded(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15)),
+            glide: effects::Glide::default(),
             wait: None,
         }
     }
@@ -295,8 +300,15 @@ impl Engine {
                 }
                 let analysis = feed.latest();
                 for out in &mut self.parts.outs {
-                    let zones = out.sink.as_ref().map_or(0, |sink| sink.zones());
+                    let (zones, hz) = out
+                        .sink
+                        .as_ref()
+                        .map_or((0, 0.0), |sink| (sink.zones(), sink.rate_hz()));
                     out.colors = effects::render(&self.look, &mut out.fx, &analysis, zones, dt);
+                    if let (1, true, Some(color)) = (zones, hz > COMMAND_HZ, out.colors.first_mut())
+                    {
+                        *color = out.glide.next(*color, dt);
+                    }
                 }
                 self.parts
                     .shared

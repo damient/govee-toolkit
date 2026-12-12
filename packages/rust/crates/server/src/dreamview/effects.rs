@@ -7,8 +7,11 @@
 mod bounce;
 mod flash;
 mod meter;
+mod mono;
 mod sparkle;
 mod travel;
+
+pub(crate) use mono::Glide;
 
 use super::color::{BLACK, Rgb, from_bytes, mix, scale};
 use super::settings::{Effect, Music};
@@ -212,7 +215,11 @@ pub(super) trait Fx: Send {
     fn step(&mut self, cx: &mut Cx<'_>) -> f32;
 }
 
+/// A light of one zone takes [`mono::Mono`] for every effect.
 fn start(effect: Effect, zones: usize) -> Box<dyn Fx> {
+    if zones == 1 {
+        return Box::new(mono::Mono::default());
+    }
     match effect {
         Effect::Pulse => Box::new(flash::Pulse::default()),
         Effect::Flash => Box::new(flash::Flash::new(zones)),

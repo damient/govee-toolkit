@@ -32,6 +32,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   one zone, sent as a `color` command at 2 Hz at most, and gets its color
   back at the stop. A light that takes no color over `lan` shows
   `no_color` in the status.
+  A light of one zone, a lamp of stacked rings or a light that takes
+  `color` commands, runs one effect in music mode, whatever the effect of
+  the settings: each beat fades it to the next palette color in about
+  0.75 s and lifts its brightness, and with no beat the palette turns
+  slowly. A stream of one zone takes the timing of a light that takes
+  `color` commands: a new color twice a second, and a fade of 500 ms to
+  it.
   While DreamView is off, the status lists every light that takes colors
   over `lan` in the room, so a client can pick among them with `lights`.
   The status of a light carries the error of a failed start. A `room`
