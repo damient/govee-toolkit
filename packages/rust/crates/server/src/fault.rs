@@ -24,9 +24,15 @@ pub(crate) fn status_of(error: &Error) -> StatusCode {
     }
 }
 
+#[track_caller]
 pub(crate) fn failed(error: &Error) -> Response {
-    let body = json!({ "error": error.to_string(), "code": error.code() });
-    (status_of(error), Json(body)).into_response()
+    let status = status_of(error);
+    let message = error.to_string();
+    if status == StatusCode::INTERNAL_SERVER_ERROR {
+        crate::stats::fault(&message, std::panic::Location::caller());
+    }
+    let body = json!({ "error": message, "code": error.code() });
+    (status, Json(body)).into_response()
 }
 
 #[cfg(test)]

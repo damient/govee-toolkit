@@ -49,6 +49,7 @@ mod shown;
 mod signals;
 pub mod stage;
 mod stages;
+mod stats;
 mod storage;
 mod store;
 mod studio;
@@ -65,10 +66,16 @@ use tower_http::services::ServeDir;
 pub use crate::signals::{Awake, Welcomed};
 pub use crate::storage::{Storage, Trash};
 
+/// An answer 500 enters the statistics of the server: `stats/mod.rs`.
+#[track_caller]
 pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
+    if status == StatusCode::INTERNAL_SERVER_ERROR {
+        stats::fault(error, std::panic::Location::caller());
+    }
     (status, Json(serde_json::json!({ "error": error }))).into_response()
 }
 
+#[track_caller]
 pub(crate) fn refuse_io(error: &io::Error) -> Response {
     let status = if error.kind() == io::ErrorKind::InvalidData {
         StatusCode::CONFLICT
@@ -274,7 +281,8 @@ fn routes(
         )
         .merge(wifi_routes(ble, &sdk, &server))
         .merge(catalog::routes(&sdk, &server, listen.is_some()))
-        .merge(settings_routes(options, &folder, &server, store))
+        .merge(settings::routes(options, &folder, &server, store))
+        .merge(stats::routes(&server, options, listen.is_some()))
         .merge(remote::routes(Arc::clone(&remote)))
         .merge(backup::routes(backup))
         .merge(autopilot::routes(Arc::clone(&autopilot)))
@@ -305,20 +313,6 @@ fn with_web(app: Router, source: &Web) -> Router {
             .layer(middleware::map_request(web::to_index)),
         Web::None => app,
     }
-}
-
-fn settings_routes(
-    options: &Options,
-    folder: &Arc<work::Folder>,
-    server: &Arc<server::Store>,
-    store: Arc<studio::Store>,
-) -> Router {
-    Router::new()
-        .route("/settings", get(settings::get).put(settings::put))
-        .layer(Extension(settings::Desktop(options.desktop.clone())))
-        .layer(Extension(Arc::clone(folder)))
-        .layer(Extension(Arc::clone(server)))
-        .with_state(store)
 }
 
 fn wifi_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<server::Store>) -> Router {

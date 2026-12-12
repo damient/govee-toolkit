@@ -1013,6 +1013,7 @@ dependencies = [
  "jiff",
  "mime_guess",
  "mlua",
+ "reqwest",
  "rodio",
  "rustls-platform-verifier",
  "serde",
@@ -1024,6 +1025,7 @@ dependencies = [
  "tokio-tungstenite",
  "tower",
  "tower-http 0.7.1",
+ "tracing",
  "trash",
  "uuid",
 ]

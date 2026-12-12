@@ -27,6 +27,8 @@ impl Default for Server {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
+// Each bool is one switch of `server.json`.
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct ServerSettings {
     /// The server opens its network listener at start.
     pub(crate) share: bool,
@@ -47,6 +49,9 @@ pub(crate) struct ServerSettings {
     /// Autopilot runs programs. Off by default.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub(crate) autopilot: bool,
+    /// The server sends anonymous statistics: `stats/mod.rs`.
+    #[serde(skip_serializing_if = "is_on")]
+    pub(crate) stats: bool,
 }
 
 impl Default for ServerSettings {
@@ -59,6 +64,7 @@ impl Default for ServerSettings {
             remote: remote::Settings::default(),
             transition_ms: 0,
             autopilot: false,
+            stats: true,
         }
     }
 }

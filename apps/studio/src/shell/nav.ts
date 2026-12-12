@@ -4,6 +4,7 @@ import { MAXIMIZE } from "../components/icon/icon.ts";
 import { notice } from "../components/notice/notice.ts";
 import { type Key, t } from "../core/i18n.ts";
 import { currentId, go, listen, pathOf } from "../core/router.ts";
+import { viewed } from "../core/stats.ts";
 
 /** A view at the path `/<id>`. */
 export interface Route {
@@ -113,6 +114,8 @@ export function mount(nav: HTMLElement, view: HTMLElement, groups: [Page[], Page
     shown.abort();
     shown = new AbortController();
     clear(view, page);
+    // The rest of a nested path names a room or a light: the statistics keep the route alone.
+    viewed(id === page.id ? pathOf(id) : `${pathOf(page.id)}/:id`);
     page.render(view, shown.signal);
   };
 

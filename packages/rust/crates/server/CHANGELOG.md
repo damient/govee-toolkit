@@ -8,6 +8,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- Anonymous statistics: `/api/stats`, `/api/stats/events` and a queue in
+  `stats.json` ([`stats.md`](../../../../docs/stats.md)).
+- `stats` in `server.json` (on by default), `GOVEE_STATS=off` and
+  `DO_NOT_TRACK=1` stop them. A build with no endpoint sends nothing.
 - `DELETE /api/rooms/{id}` deletes a room with what names it: its layout,
   its Stage scenes, the basic scenes saved from it, its Autopilot programs
   and the pads of those scenes. It stops the program of the room that

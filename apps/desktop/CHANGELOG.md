@@ -8,6 +8,9 @@ Changes to the desktop app in `apps/desktop`. It releases under
 
 ### Added
 
+- The release build sends the anonymous statistics of Studio: see
+  [`stats.md`](../../docs/stats.md).
+- A `mailto:` link opens the mail app of the system.
 - The computer stays awake while an Autopilot program runs. The display
   can sleep.
 
