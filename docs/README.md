@@ -14,6 +14,8 @@
   send policy
 - [`server.md`](server.md): the Studio server: its routes, its files and
   its errors
+- [`stats.md`](stats.md): the anonymous statistics of Studio, and how to
+  turn them off
 - [`dmx-profiles.md`](dmx-profiles.md) — the DMX channel table of every device
   file, generated
 - [`protocol/lan.md`](protocol/lan.md) — LAN protocol: documented part plus

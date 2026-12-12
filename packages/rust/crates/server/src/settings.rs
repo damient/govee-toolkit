@@ -8,13 +8,13 @@ use std::sync::Arc;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::{Extension, Json};
+use axum::{Extension, Json, Router};
 use serde_json::{Value, json};
 
 use crate::share::Local;
 use crate::studio::{Store, StudioSettings};
 use crate::work::Folder;
-use crate::{events, refuse, server, storage};
+use crate::{Options, events, refuse, server, storage};
 
 #[derive(Debug, Clone)]
 pub(crate) struct Desktop(pub(crate) Option<String>);
@@ -109,4 +109,18 @@ pub(crate) async fn put(
         }
         Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
+}
+
+pub(crate) fn routes(
+    options: &Options,
+    folder: &Arc<Folder>,
+    server: &Arc<server::Store>,
+    store: Arc<Store>,
+) -> Router {
+    Router::new()
+        .route("/settings", axum::routing::get(get).put(put))
+        .layer(Extension(Desktop(options.desktop.clone())))
+        .layer(Extension(Arc::clone(folder)))
+        .layer(Extension(Arc::clone(server)))
+        .with_state(store)
 }

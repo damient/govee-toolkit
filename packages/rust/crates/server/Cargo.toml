@@ -45,6 +45,8 @@ govee-toolkit = { path = "../..", version = "1.21", default-features = false, fe
 mime_guess = "2"
 # The decoders are `symphonia` (MPL-2.0): mp3, wav, flac, ogg and m4a.
 rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "wav", "flac", "vorbis", "mp4"], optional = true }
+# The client of the catalog updates, which the core carries already.
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 mlua = { version = "0.12", features = ["luau", "send", "serialize"] }
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
@@ -53,6 +55,7 @@ thiserror = "2"
 tokio = { workspace = true, features = ["fs", "io-util", "rt-multi-thread", "signal"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["fs"] }
+tracing.workspace = true
 trash = "5"
 
 [dev-dependencies]

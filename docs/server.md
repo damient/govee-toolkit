@@ -59,12 +59,16 @@ The server keeps its files in the configuration folder of the system, which
   a rename replaces the file. A file that does not parse stops the start.
 - `server.json`: the settings of the server, with a `version` and
   `settings`: the share switch, `work_folder`, `wifi`, the network that
-  the server puts a light on, and `catalog_updates`, the daily check of the
-  catalog (on by default). Only a client on this machine can change
+  the server puts a light on, `catalog_updates`, the daily check of the
+  catalog (on by default), and `stats`, the anonymous statistics
+  ([`stats.md`](stats.md), on by default). Only a client on this machine can change
   them. With a network saved, the server writes the file with the
   permissions `0600`. At start, the server moves the `server` part of a
   `studio.json` from server 0.3.0 or earlier to `server.json`, unless
   `server.json` exists. A file that does not parse stops the start.
+- `stats.json`: the events of the anonymous statistics that wait for the
+  next send: [`stats.md`](stats.md#the-queue). A file that does not parse
+  gives an empty queue.
 - `rooms.json`: the rooms of the lights, with its own `version`. A room
   has an `id`, a `name` and the IDs of its `devices`. A room can be empty,
   and a device can be in more than one room. A file that does not parse
@@ -181,6 +185,9 @@ shape of the settings adds a row.
 | `GET /api/catalog` | `{ "version", "source", "embedded", "refused", "held", "auto", "last_check" }`: the record of `govee catalog status --json`, with `auto` the setting `catalog_updates` and `last_check` `{ "at", "version", "error" }` of the last check, or `null`. `at` is in seconds since 1970 |
 | `PUT /api/catalog` | `{ "auto": true \| false }` switches the daily check, and answers as `GET`. A client from another computer gets 403 |
 | `POST /api/catalog/update` | downloads the latest catalog release and applies it if it is newer, as [`catalog-updates.md`](catalog-updates.md#studio-and-the-server) says. The answer is the one of `GET`. A download or a bundle that fails gives 502 and `{ "error" }`, and the catalog in use does not change |
+| `GET /api/stats` | `{ "on", "sending" }`: `on` is the setting `stats`, and `sending` is `true` when this build sends and the environment allows it ([`stats.md`](stats.md)) |
+| `PUT /api/stats` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue. A client from another computer gets 403 |
+| `POST /api/stats/events` | `{ "ua", "shell", "wd", "events" }`, with the events of [`stats.md`](stats.md), 50 at most. The answer is 204, also when the statistics are off |
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
 | `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
 | `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. A client from the network gets 403 |

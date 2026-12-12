@@ -4,6 +4,13 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Added
+
+- Anonymous statistics: `/api/stats`, `/api/stats/events` and a queue in
+  `stats.json` ([`stats.md`](../../../../docs/stats.md)).
+- `stats` in `server.json` (on by default), `GOVEE_STATS=off` and
+  `DO_NOT_TRACK=1` stop them. A build with no endpoint sends nothing.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

@@ -38,6 +38,9 @@ pub(crate) struct ServerSettings {
     /// The server installs each new catalog release: `catalog.rs`.
     #[serde(skip_serializing_if = "is_on")]
     pub(crate) catalog_updates: bool,
+    /// The server sends anonymous statistics: `stats/mod.rs`.
+    #[serde(skip_serializing_if = "is_on")]
+    pub(crate) stats: bool,
 }
 
 impl Default for ServerSettings {
@@ -47,6 +50,7 @@ impl Default for ServerSettings {
             work_folder: None,
             wifi: None,
             catalog_updates: true,
+            stats: true,
         }
     }
 }
