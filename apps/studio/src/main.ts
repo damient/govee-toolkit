@@ -23,6 +23,8 @@ import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
 import { padsPage } from "./pages/pads/pads.ts";
 import { autopilotPage } from "./pages/autopilot/autopilot.ts";
 import { stagePage } from "./pages/stage/stage.ts";
+import { dreamviewPage } from "./pages/dreamview/dreamview.ts";
+import { dreamviewShell } from "./shell/dreamview.ts";
 import { stageLivePage } from "./pages/stage/live.ts";
 import { splash } from "./shell/splash.ts";
 import { DEV } from "./core/version.ts";
@@ -61,6 +63,13 @@ const top: Page[] = [
     min: "desktop",
     nested: true,
     render: stagePage,
+  },
+  {
+    id: "dreamview",
+    label: "nav.dreamview",
+    icon: PAGE_ICONS.dreamview,
+    min: "desktop",
+    render: dreamviewPage,
   },
 ];
 
@@ -116,11 +125,13 @@ const screen = splash(byId("splash"), byId("splash-note"));
 if (DEV) byId("splash").style.transition = "none";
 let refresh = empty;
 let relabelRail = empty;
+let relabelCover = empty;
 
 async function relabel(code: Language): Promise<void> {
   await load(code);
   translate();
   relabelRail();
+  relabelCover();
   refresh();
 }
 
@@ -136,6 +147,7 @@ function start(): void {
   const button = document.querySelector<HTMLButtonElement>("#collapse");
   if (app && button) relabelRail = rail(app, button);
   if (app) playerBar(app);
+  if (app) relabelCover = dreamviewShell(app);
   startStats();
   refresh = mount(byId("nav"), byId("view"), [top, tools, bottom], hidden);
   watch();

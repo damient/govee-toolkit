@@ -65,6 +65,8 @@ function tooSmall(min: NonNullable<Route["min"]>): HTMLElement {
 function clear(view: HTMLElement, route: Route): void {
   view.replaceChildren();
   view.className = route.width === "narrow" ? "view narrow" : "view";
+  // The cover of DreamView reads it.
+  view.dataset["page"] = route.under ?? route.id;
   view.scrollTop = 0;
   view.setAttribute("aria-label", t(route.label));
   document.title = route.id === "home" ? "Govee Toolkit Studio" : `${t(route.label)} · Studio`;

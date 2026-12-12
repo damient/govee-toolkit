@@ -7,6 +7,8 @@ export interface Glyph {
 }
 
 const HOME = "M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6";
+/** A screen with a wave: the colors of the screen and of the sound. */
+const DREAMVIEW = "M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 21h6M12 17v4M7 11.5c1.7-2.4 3.3-2.4 5 0s3.3 2.4 5 0";
 const SETTINGS =
   "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10.3 4.3a1.7 1.7 0 0 1 3.4 0 1.7 1.7 0 0 0 2.6 1.1 1.7 1.7 0 0 1 2.3 2.3 1.7 1.7 0 0 0 1.1 2.6 1.7 1.7 0 0 1 0 3.4 1.7 1.7 0 0 0-1.1 2.6 1.7 1.7 0 0 1-2.3 2.3 1.7 1.7 0 0 0-2.6 1.1 1.7 1.7 0 0 1-3.4 0 1.7 1.7 0 0 0-2.6-1.1 1.7 1.7 0 0 1-2.3-2.3 1.7 1.7 0 0 0-1.1-2.6 1.7 1.7 0 0 1 0-3.4 1.7 1.7 0 0 0 1.1-2.6 1.7 1.7 0 0 1 2.3-2.3 1.7 1.7 0 0 0 2.6-1.1z";
 
@@ -17,6 +19,7 @@ export const PAGE_ICONS = {
   pads: { d: PADS, solid: PADS_LIT },
   stage: { d: STAGE },
   autopilot: { d: AUTOPILOT },
+  dreamview: { d: DREAMVIEW },
   remote: { d: REMOTE },
   mobile: { d: MOBILE },
   settings: { d: SETTINGS },

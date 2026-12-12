@@ -1,0 +1,3 @@
+/* The cover takes the cell of the view. The pages that send nothing to the lights stay open. */
+.dreamview-cover { display: none; grid-area: view; place-items: center; padding: 24px; background: var(--ink); z-index: 2; }
+.app[data-dreamview="on"]:has(> .view:not([data-page="dreamview"], [data-page="settings"], [data-page="mobile"])) > .dreamview-cover { display: grid; }
