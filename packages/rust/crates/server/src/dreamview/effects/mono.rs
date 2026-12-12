@@ -60,7 +60,7 @@ impl Fx for Mono {
     }
 }
 
-/// A stream of one zone in music mode, timed as a light that takes `color`
+/// A stream of one zone in both modes, timed as a light that takes `color`
 /// commands: a new color at [`COMMAND_HZ`], and a fade to it over one
 /// period. The fade of the firmware is not measured: one period is a choice.
 #[derive(Debug, Default)]

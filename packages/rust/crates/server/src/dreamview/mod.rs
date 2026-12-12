@@ -44,13 +44,14 @@ mod stub;
 #[cfg(test)]
 mod tests;
 
+use engine::Spread;
 pub(crate) use guard::guard;
 use rig::Light;
 pub(crate) use rig::{Hardware, Rig};
 pub(crate) use routes::routes;
 use screen::{Mapper, ScreenBox, Target};
 pub(crate) use settings::Settings;
-use settings::{Mapping, Mode};
+use settings::{Mapping, Mode, MusicMapping};
 use source::{Analysis, Image};
 pub(crate) use source::{Sources, system};
 
@@ -215,6 +216,25 @@ impl Context {
                 Ok(Mapper::room(&pixels, screen, targets))
             }
             (Mapping::Room, None) => Err(Fault::new("room", "choose a room for the mapping")),
+        }
+    }
+
+    /// The mapping of the music mode. `None`: each light runs the effect.
+    pub(crate) fn spread(
+        &self,
+        settings: &Settings,
+        targets: &[Target],
+    ) -> Result<Option<Spread>, Fault> {
+        let music = &settings.music;
+        match (music.mapping, &settings.room) {
+            (MusicMapping::Lights, _) => Ok(None),
+            (MusicMapping::Room, Some(room)) => {
+                let (pixels, _) = self.room(room)?;
+                let by_light = music.effect.by_beat();
+                let spread = Spread::room(&pixels, music.direction, targets, by_light);
+                Ok(Some(spread))
+            }
+            (MusicMapping::Room, None) => Err(Fault::new("room", "choose a room for the mapping")),
         }
     }
 }

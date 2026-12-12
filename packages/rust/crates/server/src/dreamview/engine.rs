@@ -17,7 +17,11 @@ use super::source::{AudioFeed, AudioSource, ScreenFeed, ScreenOptions, Sources};
 use super::{Context, Fault, Shared, State};
 
 mod mend;
+mod spread;
+#[cfg(test)]
+mod spread_tests;
 use mend::{LIGHT_RETRY, Wait};
+pub(crate) use spread::Spread;
 
 /// The frames per second of both modes: the rate of the screen capture and
 /// of the ticks. Each frame goes to each stream, unless the device file
@@ -91,7 +95,7 @@ pub(crate) struct Out {
     colors: Vec<Rgb>,
     fx: effects::State,
     /// The timing of a light that takes `color` commands, for a stream of one
-    /// zone in music mode.
+    /// zone in both modes.
     glide: effects::Glide,
     /// Set while the stream is out and the engine tries to open it again.
     wait: Option<Wait>,
@@ -114,6 +118,8 @@ pub(crate) struct Parts {
     pub(crate) feed: Feed,
     pub(crate) outs: Vec<Out>,
     pub(crate) mapper: Mapper,
+    /// The room mapping of the music mode. `None`: each light runs the effect.
+    pub(crate) spread: Option<Spread>,
     pub(crate) settings: Arc<Settings>,
     pub(crate) store: Arc<Store>,
     pub(crate) context: Arc<Context>,
@@ -125,6 +131,8 @@ pub(crate) struct Parts {
 pub(crate) struct Engine {
     parts: Parts,
     look: Look,
+    /// The effect of the room mapping of the music mode.
+    strip: effects::State,
     content: Option<Content>,
     seq: u64,
     /// Set while the capture is out and the engine tries to start it again.
@@ -141,6 +149,7 @@ impl Engine {
         Self {
             parts,
             look,
+            strip: effects::State::seeded(0x2545_f491_4f6c_dd1d),
             content: None,
             seq: 0,
             lost: None,
@@ -210,6 +219,14 @@ impl Engine {
             Feed::Audio(_) => {
                 if audio_source(&before) != audio_source(&next) {
                     self.restart(Mode::Music).await?;
+                }
+                let (old, new) = (&before.music, &next.music);
+                let key = |m: &super::settings::Music, room| {
+                    (m.mapping, m.direction, m.effect.by_beat(), room)
+                };
+                if key(old, &before.room) != key(new, &next.room) {
+                    let targets = self.targets();
+                    self.parts.spread = self.parts.context.spread(&next, &targets)?;
                 }
             }
         }
@@ -299,33 +316,43 @@ impl Engine {
                     return Ok(());
                 }
                 let analysis = feed.latest();
-                for out in &mut self.parts.outs {
-                    let (zones, hz) = out
-                        .sink
-                        .as_ref()
-                        .map_or((0, 0.0), |sink| (sink.zones(), sink.rate_hz()));
-                    out.colors = effects::render(&self.look, &mut out.fx, &analysis, zones, dt);
-                    if let (1, true, Some(color)) = (zones, hz > COMMAND_HZ, out.colors.first_mut())
-                    {
-                        *color = out.glide.next(*color, dt);
-                    }
+                let strip = self.parts.spread.as_mut().map(|spread| {
+                    spread.turn(analysis.beats);
+                    let zones = spread.zones();
+                    effects::render(&self.look, &mut self.strip, &analysis, zones, dt)
+                });
+                for (index, out) in self.parts.outs.iter_mut().enumerate() {
+                    let zones = out.sink.as_ref().map_or(0, |sink| sink.zones());
+                    out.colors = match (&self.parts.spread, &strip) {
+                        (Some(spread), Some(strip)) => spread.colors(strip, index),
+                        _ => effects::render(&self.look, &mut out.fx, &analysis, zones, dt),
+                    };
                 }
                 self.parts
                     .shared
                     .set_view(|view| view.analysis = Some(analysis));
             }
         }
-        self.send(&settings);
+        self.send(&settings, Some(dt));
         Ok(())
     }
 
-    fn send(&mut self, settings: &Settings) {
+    /// `dt` is the time since the last tick. `None` sends the colors as
+    /// they are, also to a light of one zone.
+    fn send(&mut self, settings: &Settings, dt: Option<f32>) {
         let mut lost = Vec::new();
         let mut shown = Vec::with_capacity(self.parts.outs.len());
         for out in &mut self.parts.outs {
             let Some(sink) = &out.sink else { continue };
             let level = settings.level(&out.light.device);
-            let bytes: Vec<[u8; 3]> = out.colors.iter().map(|c| to_bytes(*c, level)).collect();
+            // A stream of one zone takes the timing of a light that takes
+            // `color` commands, in both modes.
+            let bytes: Vec<[u8; 3]> = match (dt, sink.zones(), out.colors.first()) {
+                (Some(dt), 1, Some(color)) if sink.rate_hz() > COMMAND_HZ => {
+                    vec![to_bytes(out.glide.next(*color, dt), level)]
+                }
+                _ => out.colors.iter().map(|c| to_bytes(*c, level)).collect(),
+            };
             if let Err(error) = sink.send(&bytes) {
                 tracing::warn!(device = %out.light.device, %error, "a DreamView stream failed");
                 lost.extend(out.sink.take());

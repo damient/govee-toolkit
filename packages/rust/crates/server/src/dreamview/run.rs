@@ -157,12 +157,15 @@ impl DreamView {
                 zones: sink.zones(),
             })
             .collect();
-        let mapper = match mode {
-            Mode::Screen => self.context.mapper(&settings, &targets),
-            Mode::Music => Ok(Mapper::default()),
+        let maps = match mode {
+            Mode::Screen => self.context.mapper(&settings, &targets).map(|m| (m, None)),
+            Mode::Music => {
+                let spread = self.context.spread(&settings, &targets);
+                spread.map(|spread| (Mapper::default(), spread))
+            }
         };
-        let mapper = match mapper {
-            Ok(mapper) => mapper,
+        let (mapper, spread) = match maps {
+            Ok(mapped) => mapped,
             Err(fault) => {
                 close(sinks.into_iter().map(|(_, sink)| sink).collect()).await;
                 return Err(fault);
@@ -175,6 +178,7 @@ impl DreamView {
             feed,
             outs,
             mapper,
+            spread,
             settings,
             store: Arc::clone(&self.settings),
             context: Arc::clone(&self.context),

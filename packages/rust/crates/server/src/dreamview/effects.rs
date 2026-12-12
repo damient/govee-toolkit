@@ -4,6 +4,7 @@
 //! wait before the next step, so that the effects keep their timing at any
 //! rate of the engine.
 
+mod beat;
 mod bounce;
 mod flash;
 mod meter;
@@ -12,6 +13,7 @@ mod sparkle;
 mod travel;
 
 pub(crate) use mono::Glide;
+pub(crate) use travel::MIRROR_ABOVE;
 
 use super::color::{BLACK, Rgb, from_bytes, mix, scale};
 use super::settings::{Effect, Music};
@@ -233,6 +235,9 @@ fn start(effect: Effect, zones: usize) -> Box<dyn Fx> {
         Effect::Bounce => Box::new(bounce::Bounce::new(zones)),
         Effect::Mosaic => Box::new(sparkle::Mosaic::new(zones)),
         Effect::Sparks => Box::new(sparkle::Sparks::new(zones)),
+        Effect::Chase => Box::new(beat::Chase::default()),
+        Effect::PingPong => Box::new(beat::PingPong::default()),
+        Effect::Rotate => Box::new(beat::Rotate::default()),
     }
 }
 

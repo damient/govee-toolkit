@@ -7,7 +7,7 @@ use crate::dreamview::color::{BLACK, Rgb};
 
 /// Above this zone count, Glide and Ripple start at the center and move to
 /// both ends.
-const MIRROR_ABOVE: usize = 15;
+pub(crate) const MIRROR_ABOVE: usize = 15;
 
 /// The zones of a light from a line of `half` values that starts at the
 /// center: the line backward, then forward, and its last value once more

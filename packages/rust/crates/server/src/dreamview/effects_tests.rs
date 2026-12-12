@@ -7,7 +7,7 @@ use super::source::Analysis;
 
 const DT: f32 = 1.0 / 30.0;
 
-const ALL: [Effect; 12] = [
+const ALL: [Effect; 15] = [
     Effect::Pulse,
     Effect::Level,
     Effect::Flash,
@@ -20,6 +20,9 @@ const ALL: [Effect; 12] = [
     Effect::Sparks,
     Effect::Ripple,
     Effect::Bounce,
+    Effect::Chase,
+    Effect::PingPong,
+    Effect::Rotate,
 ];
 
 fn look_with(effect: Effect, sensitivity: u8, speed: u8) -> Look {
@@ -235,4 +238,24 @@ fn a_glide_takes_a_new_color_twice_a_second_and_fades_to_it() {
         fade.windows(2).all(|pair| pair[1][2] - pair[0][2] < 30.0),
         "no jump"
     );
+}
+
+#[test]
+fn chase_moves_one_zone_on_each_beat_and_holds_between_beats() {
+    let look = look(Effect::Chase);
+    let mut state = State::seeded(3);
+    let brightest = |frame: &[Rgb]| {
+        (0..frame.len())
+            .max_by(|a, b| sum(frame[*a]).total_cmp(&sum(frame[*b])))
+            .unwrap()
+    };
+    render(&look, &mut state, &at(0, 0.8), 4, DT);
+    let mut seen = Vec::new();
+    for beat in 1..=5 {
+        let frame = render(&look, &mut state, &at(beat, 0.8), 4, DT);
+        seen.push(brightest(&frame));
+        let held = render(&look, &mut state, &at(beat, 0.8), 4, DT);
+        assert_eq!(brightest(&held), *seen.last().unwrap());
+    }
+    assert_eq!(seen, vec![0, 1, 2, 3, 0]);
 }

@@ -8,6 +8,21 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- DreamView: `music.mapping` at `room` runs the music effect once over the
+  3D layout of the room, so that a wave crosses the room from light to
+  light. `music.direction` gives the line: `width`, `depth`, `height`,
+  `radius` from the center of the lights, `around` it, `auto` (the line
+  that the layout of the lights suits) or `random` (another line every 32
+  beats). A file without these keys keeps one effect per light.
+- DreamView: three music effects change once per beat and hold between
+  two beats, so that a light that takes `color` commands follows them:
+  `chase`, `ping_pong` and `rotate`. In the `room` mapping, their strip
+  has one zone per light of one zone, in the order of the lights along
+  `music.direction`.
+- DreamView: a light that streams one zone takes the timing of a light
+  that takes `color` commands in the `screen` mode too: a new color twice
+  a second, and a fade to it.
+
 - DreamView: the server streams colors to the zones of the lights over
   `lan`. The `screen` mode maps a
   display on a grid of cells or on the 3D layout of a room and its

@@ -103,7 +103,7 @@ impl Engine {
             out.colors.resize(zones, BLACK);
         }
         let settings = Arc::clone(&self.parts.settings);
-        self.send(&settings);
+        self.send(&settings, None);
     }
 
     /// A tick that the computer slept through: the capture and the streams

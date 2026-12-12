@@ -73,7 +73,9 @@ folder. `GET /api/dreamview/settings` reads them, and
     "effect": "pulse",
     "sensitivity": 50,
     "palette": ["#ff0044", "#00ccff"],
-    "speed": 50
+    "speed": 50,
+    "mapping": "lights",
+    "direction": "auto"
   }
 }
 ```
@@ -83,7 +85,7 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `version` | `0.1.0`. Another version gets 400 and asks for an update of `govee-server` |
 | `mode` | `screen` or `music`. A start writes the mode of its request here |
 | `lights` | Device IDs. Empty: every light of `config.yaml` that takes colors over `lan` |
-| `room` | A room ID of `rooms.json`, or `null` for every room. `DreamView` takes the lights of the room alone, in both modes. The room mapping takes this room, so it needs one |
+| `room` | A room ID of `rooms.json`, or `null` for every room. `DreamView` takes the lights of the room alone, in both modes. The room mapping of each mode takes this room, so it needs one |
 | `brightness` | 0 to 100, for every light |
 | `light_brightness` | 0 to 100 by device ID. A light with no entry takes 100. A light takes `brightness` times its own value |
 | `screen.display` | A display ID of `GET /api/dreamview/sources`, or `null` for the main display |
@@ -96,17 +98,21 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `screen.black_borders` | `true` ignores black bars around the picture |
 | `music.source.kind` | `output` (the sound that this computer plays) or `input` (a microphone) |
 | `music.source.id` | A device ID of `GET /api/dreamview/sources`, or `null` for the default device |
-| `music.effect` | `pulse`, `level`, `flash`, `keys`, `sweep`, `bloom`, `glide`, `mosaic`, `orbit`, `sparks`, `ripple` or `bounce`. A file that holds `spectrum`, `energy` or `wave` reads as `sweep`, `level` or `glide` |
+| `music.effect` | `pulse`, `level`, `flash`, `keys`, `sweep`, `bloom`, `glide`, `mosaic`, `orbit`, `sparks`, `ripple`, `bounce`, `chase`, `ping_pong` or `rotate`. A file that holds `spectrum`, `energy` or `wave` reads as `sweep`, `level` or `glide` |
 | `music.sensitivity` | 0 to 100. The factor on the step count of the animation of a beat: 2 at 0, 1 at 50, 0.5 at 100 |
 | `music.palette` | 1 to 8 colors, `#rrggbb` |
 | `music.speed` | 0 to 100. The factor on each wait of an effect: 2 at 0, 1 at 50, 0.5 at 100 |
+| `music.mapping` | `lights` (each light runs the effect) or `room` (see [Room in music](#room-in-music)). A file without the key reads as `lights` |
+| `music.direction` | `auto`, `width`, `depth`, `height`, `radius`, `around` or `random`: the line of the room mapping of the music mode. A file without the key reads as `auto`. A file that holds `across` or `up` reads as `width` or `height` |
 
 A value out of range gets 400 with the name of the field. The server does not
 clamp a value. A zone index past the last zone of a light has no effect: the
 zone count comes from the device file and from the stream.
 
 A change of the settings while DreamView is on applies at the next frame. A
-change of `display` or of `music.source` starts the capture again.
+change of `display` or of `music.source` starts the capture again. A
+change of `music.mapping`, `music.direction` or `room` builds the mapping
+again.
 A change of `mode` or of `lights` applies at the next start.
 
 A backup carries `dreamview.json`, and a restore puts it back. A reset of the
@@ -162,7 +168,7 @@ empty list when every light is picked, and when the room changes. The codes of
 | `no_device` | The display or the audio device of the settings is not there |
 | `capture` | The capture failed for another reason |
 | `no_lights` | No light opened, or every stream failed during the run |
-| `room` | The room of the settings is not in `rooms.json`, or the room mapping finds no 3D layout for it |
+| `room` | The room of the settings is not in `rooms.json`, or the room mapping of the mode finds no 3D layout for it |
 | `lights` | The server cannot read the lights of `config.yaml` |
 
 A fault during the run closes every stream and puts each light back, as a
@@ -220,6 +226,12 @@ sustained rate for this command, so 2 Hz is a choice. A color that holds is
 sent again every 10 seconds, because nothing acknowledges a command. The
 firmware of some lights fades to each new color, so an effect looks softer
 there.
+
+A light that streams one zone takes the same timing, in both modes, so that
+every light of one zone moves alike. The server takes the newest color
+twice a second and fades to it over 500 ms, at the rate of the stream. The
+fade of the firmware is not measured, so the 500 ms is a choice. The
+preview shows the colors that the stream sends.
 
 `lights[].zones` gives this count. The grid, the room mapping and the
 effects paint these zones, and the stream sends them as they are.
@@ -345,6 +357,13 @@ saturation stay, and 10% is the usual floor.
 | `sparks` | Each beat lights a blob at a random free place, in the next palette color. The center flashes and the light spreads to the sides. After 1000 steps with no beat (about 16 s), the first five zones breathe in white |
 | `ripple` | Each beat sends a comet from the start, or from the center above 15 zones, in the next palette color. A louder beat makes a longer comet and faster steps |
 | `bounce` | Bright spots bounce from end to end over a gradient of the palette. A beat makes them fast, and they slow down to one zone each 90 ms |
+| `chase` | Each beat lights the next zone in the next palette color, at 60% to 100% with the energy. The other zones fall to 12% in about 0.5 s and keep their color. Idle: one move each second |
+| `ping_pong` | The two halves of the light in two palette colors. Each beat swaps them, takes the next pair of colors, and lifts the brightness, which falls back to 50%. Idle: one swap each second |
+| `rotate` | The palette as a loop along the light. Each beat turns it one zone on and lifts the brightness, which falls back to 60%. Idle: one turn each second |
+
+`chase`, `ping_pong` and `rotate` change once per beat at most, and hold
+between two beats. A light that takes `color` commands follows them: see
+[Room in music](#room-in-music).
 
 `sensitivity` scales the step count of `pulse`, `level`, `flash` and
 `keys`. The other effects keep fixed step counts.
@@ -360,9 +379,53 @@ along the zones, and one zone shows them as jumps of color. On this light:
 - After 2 s with no beat, the light fades to the next palette color every
   4 s, in about 3 s.
 - A light that streams its zone takes the timing of a light that takes
-  `color` commands. The server takes the newest color twice a second and
-  fades to it over 500 ms, at the rate of the stream. The fade of the
-  firmware is not measured, so the 500 ms is a choice.
+  `color` commands: see [Streams](#streams).
+
+### Room in music
+
+With `music.mapping` at `room`, the effect runs once, on a strip, and not
+on each light. The 3D layout of the room gives each zone of a light its
+place on the strip. The screen of the room has no part in it.
+
+1. A zone takes the mean position of the pixels that it covers.
+2. `music.direction` gives the zone a value:
+
+   | `direction` | Value | Strip |
+   | ----------- | ----- | ----- |
+   | `width` | `x` | 32 zones |
+   | `depth` | `y` | 32 zones |
+   | `height` | `z`, from the floor up | 32 zones |
+   | `radius` | The distance on the floor from the center of the lights | 15 zones |
+   | `around` | The angle on the floor about the center of the lights, from the direction of `x`, counterclockwise seen from above | 32 zones, a full turn |
+
+3. On a line, the lowest value of every zone is zone 0 of the strip, and
+   the highest is the last zone. When all values are less than 1 cm apart,
+   every zone takes the middle zone. `around` gives each zone its share of
+   a full turn.
+
+The center of the lights is the middle of the box around every zone on the
+floor plane. `radius` takes 15 zones because `glide` and `ripple` start at
+the middle of a light of more zones: on 15 zones, they start at the center
+of the lights.
+
+| `direction` | Does |
+| ----------- | ---- |
+| `auto` | `around` when the lights surround the room: the shorter side of their box on the floor is 1.5 m at least and 0.6 of the longer side at least. Else the longest of `width`, `depth` and `height` |
+| `random` | Each line that gives the lights 1 cm or more apart, and `width` when none does. Every 32 beats, another of them at random |
+
+With `chase`, `ping_pong` or `rotate`, the strip has one zone per light of
+one zone, in the order of these lights along the line. Lights less than
+1 cm apart share a zone. Every zone shows the zone of the nearest of these
+lights, so that the zones of a strip go with the lights around them. With
+fewer than two lights of one zone, each zone of the room takes a zone of
+the strip. A light that takes a new color twice a second shows each step
+of these effects.
+
+A light that the layout does not place stays black. A light of one zone
+keeps the timing of a light that takes `color` commands, as in the mapping
+by light. The effects keep their timing, so the zone count sets the time
+that a wave takes to cross the room. The counts, the thresholds of `auto`
+and the 32 beats of `random` are choices, not measurements.
 
 ## Preview
 

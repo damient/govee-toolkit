@@ -115,6 +115,53 @@ pub(crate) enum Effect {
     Sparks,
     Ripple,
     Bounce,
+    Chase,
+    PingPong,
+    Rotate,
+}
+
+impl Effect {
+    /// The effect changes once per beat at most. The room mapping gives it
+    /// one zone of the strip per light.
+    pub(crate) fn by_beat(self) -> bool {
+        matches!(self, Self::Chase | Self::PingPong | Self::Rotate)
+    }
+}
+
+/// How the music mode spreads an effect over the lights.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum MusicMapping {
+    /// Each light runs the effect along its own zones.
+    #[default]
+    Lights,
+    /// The effect runs once along `direction`, and each zone shows the part
+    /// at its place in the 3D layout of the room.
+    Room,
+}
+
+/// The line of the room that the `room` mapping of the music mode follows,
+/// in the axes of the 3D layout.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Direction {
+    /// The line that the layout of the lights suits best.
+    #[default]
+    Auto,
+    /// Along `x`.
+    #[serde(alias = "across")]
+    Width,
+    /// Along `y`.
+    Depth,
+    /// Along `z`, from the floor up.
+    #[serde(alias = "up")]
+    Height,
+    /// From the center of the lights outward, on the floor plane.
+    Radius,
+    /// Around the center of the lights, on the floor plane.
+    Around,
+    /// Another line every few beats.
+    Random,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -128,6 +175,10 @@ pub(crate) struct Music {
     pub(crate) palette: Vec<String>,
     /// 0 to 100. A higher value makes the waits of an effect shorter.
     pub(crate) speed: u8,
+    #[serde(default)]
+    pub(crate) mapping: MusicMapping,
+    #[serde(default)]
+    pub(crate) direction: Direction,
 }
 
 impl Default for Settings {
@@ -157,6 +208,8 @@ impl Default for Settings {
                 sensitivity: 50,
                 palette: vec!["#ff0044".to_owned(), "#00ccff".to_owned()],
                 speed: 50,
+                mapping: MusicMapping::Lights,
+                direction: Direction::Auto,
             },
         }
     }
@@ -208,7 +261,9 @@ impl Settings {
         }
         let screen = &self.screen;
         check_grid(&screen.grid)?;
-        if screen.mapping == Mapping::Room && self.room.is_none() {
+        let room_mapping =
+            screen.mapping == Mapping::Room || self.music.mapping == MusicMapping::Room;
+        if room_mapping && self.room.is_none() {
             return Err("`room` is null: the room mapping needs a room".to_owned());
         }
         if self.room.as_ref().is_some_and(String::is_empty) {

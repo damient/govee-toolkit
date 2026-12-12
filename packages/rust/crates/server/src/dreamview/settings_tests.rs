@@ -89,6 +89,24 @@ fn the_room_mapping_needs_a_room() {
 }
 
 #[test]
+fn the_room_mapping_of_music_needs_a_room_and_an_older_file_takes_the_lights() {
+    let error = with("/music/mapping", json!("room")).unwrap_err();
+    assert!(error.contains("`room`"), "{error}");
+    let body = serde_json::to_value(Settings::default()).unwrap();
+    assert_eq!(body["music"]["mapping"], "lights");
+    assert_eq!(body["music"]["direction"], "auto");
+    let mut older = body;
+    let music = older["music"].as_object_mut().unwrap();
+    music.remove("mapping");
+    music.remove("direction");
+    let settings: Settings = serde_json::from_value(older).unwrap();
+    assert_eq!(settings, Settings::default());
+    assert!(with("/music/direction", json!("diagonal")).is_err());
+    let across = with("/music/direction", json!("across")).unwrap();
+    assert_eq!(across.music.direction, super::settings::Direction::Width);
+}
+
+#[test]
 fn an_unknown_key_or_effect_is_refused() {
     assert!(with("/music/effect", json!("strobe")).is_err());
     assert!(with("/music/source/kind", json!("file")).is_err());
