@@ -2,6 +2,7 @@
 
 import { deviceTrail } from "../categories.ts";
 import { crumbs } from "../crumbs.ts";
+import { localName } from "../device-names.ts";
 import { describe, joined, paths } from "./facts.ts";
 import { hasDmx, reached } from "../devices.ts";
 import { escapeAttr, escapeHtml, filled } from "../html.ts";
@@ -33,7 +34,7 @@ export function devicePage(d: Device, reference: Reference, pages: Device[], t: 
     <p class="endcta"><a class="btn" href="{{base}}devices/">${escapeHtml(t("model.discover"))}</a></p>
   </div>
 </div>`;
-  return { url: `devices/${d.sku}/`, title: title(d), description: describe(d, t), body, breadcrumb: trail, faq: faqLinkedData(faq), ...preview(d) };
+  return { url: `devices/${d.sku}/`, title: title(d, t), description: describe(d, t), body, breadcrumb: trail, faq: faqLinkedData(faq), ...preview(d, t) };
 }
 
 function points(d: Device, t: T): string[] {
@@ -59,35 +60,35 @@ function lede(d: Device, t: T): string {
   if (ways.length === 0) return describe(d, t);
   const vars = { paths: joined(ways, t), ways: t(hasDmx(d) ? "model.ways_dmx" : "model.ways") };
   const intro = `model.intro.${d.sku}`;
-  const model = filled(d.name) ? `${d.sku} ${d.name}` : d.sku;
+  const model = filled(d.name) ? `${d.sku} ${localName(d, t)}` : d.sku;
   return t.has(intro) ? `${t(intro)} ${t("model.lede_model", vars)}` : t("model.lede_named", { ...vars, model });
 }
 
 // The page title, and the alt text of the photo.
-const title = (d: Device): string => (filled(d.name) ? `Govee ${d.sku} ${d.name}` : `Govee ${d.sku}`);
+const title = (d: Device, t: T): string => (filled(d.name) ? `Govee ${d.sku} ${localName(d, t)}` : `Govee ${d.sku}`);
 
-function photo(d: Device): string {
+function photo(d: Device, t: T): string {
   const image = d.image;
   if (image === undefined) return "";
   // A JPG wider than every WebP file ends the srcset, for a screen that needs more pixels.
   const webp = image.webp ?? [];
   const wider = webp.every((w) => w.width < image.width) ? [{ src: image.src, width: image.width }] : [];
   const srcset = webp.length === 0 ? undefined : [...webp, ...wider].map((w) => `${w.src} ${w.width}w`).join(", ");
-  const attrs = `alt="${escapeAttr(title(d))}" width="${image.width}" height="${image.height}" fetchpriority="high"`;
+  const attrs = `alt="${escapeAttr(title(d, t))}" width="${image.width}" height="${image.height}" fetchpriority="high"`;
   return `<div class="device-visual"><figure class="device-photo">${picture(image, srcset, attrs, "(min-width: 960px) 400px, 100vw")}</figure></div>`;
 }
 
 /** The link preview of the page: the crop for it, else the photo. */
-const preview = (d: Device) => {
+const preview = (d: Device, t: T) => {
   const image = d.image;
   if (image === undefined) return {};
   const { src, width, height } = image.og ?? image;
-  return { image: { src, width, height, alt: title(d) } };
+  return { image: { src, width, height, alt: title(d, t) } };
 };
 
 function hero(d: Device, trail: Crumb[], t: T): string {
   const list = points(d, t).map((p) => `<li><span class="device-tick" aria-hidden="true">✓</span>${escapeHtml(p)}</li>`).join("");
-  const heading = filled(d.name) ? `${d.sku} - ${escapeHtml(d.name)}` : d.sku;
+  const heading = filled(d.name) ? `${d.sku} - ${escapeHtml(localName(d, t))}` : d.sku;
   return `<section class="device-hero">
       ${crumbs(trail, t)}
       <div class="device-head">
@@ -95,7 +96,7 @@ function hero(d: Device, trail: Crumb[], t: T): string {
         ${badges(d, t)}
       </div>
       <div class="device-hero-grid">
-        ${photo(d)}
+        ${photo(d, t)}
         <div class="device-intro">
           <p class="device-lede">${escapeHtml(lede(d, t))}</p>
           ${list === "" ? "" : `<ul class="device-points">${list}</ul>`}

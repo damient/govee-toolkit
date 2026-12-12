@@ -14,6 +14,7 @@ import { devicePage } from "./lib/device/page.ts";
 import { renderCards } from "./lib/cards.ts";
 import { type Draft, type Frame, type Page, address, emit } from "./lib/emit.ts";
 import { attachImages } from "./lib/images.ts";
+import { attachNames } from "./lib/device-names.ts";
 import { everyModel } from "./lib/listed.ts";
 import { faqPage } from "./lib/faq.ts";
 import { fill } from "./lib/html.ts";
@@ -79,6 +80,7 @@ async function main(): Promise<void> {
   ]);
   const devices = everyModel(catalog, categories);
   await attachImages(devices);
+  await attachNames(devices);
   const shared: Shared = { layout, devices, reference, api, css };
   const built = await Promise.all(LOCALES.map((locale) => localePages(locale, shared)));
   const missing = notFound();

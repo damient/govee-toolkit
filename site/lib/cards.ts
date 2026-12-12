@@ -4,6 +4,7 @@ import { escapeAttr, escapeHtml, fill, filled } from "./html.ts";
 import { shapeIcon } from "./icons.ts";
 import { picture, webpByWidth } from "./images.ts";
 import { dmxMark } from "./mode-badge.ts";
+import { localName, localStem } from "./device-names.ts";
 import { bare, bySize, shapeText, sizeText, stem } from "./names.ts";
 import type { T } from "./locales.ts";
 import type { Device } from "./types.ts";
@@ -36,7 +37,8 @@ const rank = (p: Product): number =>
 
 export function renderCards(template: string, devices: Device[], view: ListView, t: T): string {
   const shown = members(devices, view);
-  const list = products(shown).toSorted((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const named = (p: Product): string => (p.models[0] === undefined ? p.name : localStem(p.models[0], t));
+  const list = products(shown).toSorted((a, b) => rank(a) - rank(b) || named(a).localeCompare(named(b), t.lang));
   const suffix = view.kind === "all" ? "" : `_${view.kind}`;
   const vars = view.kind === "category" ? { name: t.category(view.name) } : undefined;
   return fill(template, {
@@ -92,13 +94,14 @@ function card(p: Product, at: number, t: T): string {
   const caps = [...new Set(p.models.flatMap((d) => reachedCaps(d)))].toSorted((a, b) => order(a) - order(b));
   const dmx = p.models.some((d) => hasDmx(d)) ? dmxMark() : "";
   const tested = p.models.some((d) => isTested(d));
-  const search = p.models.map((d) => [d.sku, d.name, ...(d.aliases ?? [])].join(" ")).join("|").toLowerCase();
+  // The English name stays searchable beside the translation.
+  const search = p.models.map((d) => [d.sku, d.name, localName(d, t), ...(d.aliases ?? [])].join(" ")).join("|").toLowerCase();
   const category = first.category ?? "";
   return `          <li class="product" data-search="${escapeAttr(search)}">
             <div class="product-photo">${photo(p, at)}</div>
             <div class="product-body">
               <p class="product-eyebrow">${escapeHtml(category ? t.category(category) : "")}${tested ? ` <span class="pill pill-full product-tested">${escapeHtml(t("cards.tested"))}</span>` : ""}</p>
-              <h2><a href="{{base}}devices/${escapeAttr(first.sku)}/">${escapeHtml(p.name)}</a></h2>
+              <h2><a href="{{base}}devices/${escapeAttr(first.sku)}/">${escapeHtml(filled(first.name) ? localStem(first, t) : p.name)}</a></h2>
               ${variants(p, t)}
               <div class="product-caps">${caps.length > 0 ? capChips(caps, t) : pill("unknown", t)}${dmx}</div>
             </div>
