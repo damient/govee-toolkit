@@ -112,7 +112,9 @@ function rowOf(spec: StripsSpec, lamp: Lamp): HTMLLIElement {
     count === 0
       ? t("dreamview.grid.unknown")
       : t("dreamview.grid.placed", { placed: String(used), total: String(count) });
-  li.append(name, element("span", "dreamview-lamp-count", words));
+  const shown = element("span", "dreamview-lamp-count", count === 0 ? words : `${String(used)}/${String(count)}`);
+  shown.setAttribute("aria-label", words);
+  li.append(name, shown);
   if (count > 0) li.append(stripOf(spec, lamp, count));
   return li;
 }

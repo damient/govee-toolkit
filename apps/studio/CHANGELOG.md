@@ -47,9 +47,15 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - The grid of DreamView Screen lists the lights under the screen, each
   with a color of its own and a strip of its zones that shows the zones
   placed. A click on a light picks it with all its zones, and a drag on
-  its strip picks part of them. While a light is picked, the grid shows
-  its cells alone, and Erase erases its cells alone. A second click on
-  the light shows every light again. Each cell shows its zone numbers. The arrows and
+  its strip picks part of them. While a light is picked, its cells show
+  on top with their zone numbers, the cells of the other lights show
+  faded with no number, and Erase erases its cells alone. A second click
+  on the light shows every light again. The grid and the list of the
+  lights fill the width of the view and the height of the window: the
+  grid takes the space that the window gives, and the list keeps a
+  minimum height and scrolls. Each light takes one line: its name, its
+  strip and its count of zones placed.
+  Each cell shows its zone numbers. The arrows and
   Reverse show while a light is picked. A drag on the screen spreads the zones
   over a box, and a second box moves them. Four arrows place the light
   along a side of the screen, clockwise, and Reverse

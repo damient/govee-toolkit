@@ -32,7 +32,7 @@ export interface Scene {
   cells: Cell[];
   /** The color of the cells of each light. */
   colorOf: (device: string) => string;
-  /** The light that the brush places. Empty: every light shows. Else the other lights hide. */
+  /** The light that the brush places. Empty: every light shows. Else the other lights show faded, with no zone numbers. */
   device: string;
   box: Box | null;
   /** The cells that the zone under the pointer feeds: they get a frame. */
@@ -45,9 +45,19 @@ const LABEL_MIN = 18;
 const label = (cell: Cell): string =>
   cell.from === cell.to ? String(cell.from + 1) : `${String(cell.from + 1)}-${String(cell.to + 1)}`;
 
+/** The alpha of the cells of the other lights while one light is picked. */
+const FADED = 0.15;
+
 function cellsOf(context: CanvasRenderingContext2D, scene: Scene, w: number, h: number): void {
   const [cw, ch] = [w / scene.cols, h / scene.rows];
   const shown = scene.cells.filter((cell) => scene.device === "" || cell.device === scene.device);
+  // Drawn first, so that the cells of the picked light cover them.
+  context.globalAlpha = FADED;
+  for (const cell of scene.cells) {
+    if (scene.device === "" || cell.device === scene.device) continue;
+    context.fillStyle = scene.colorOf(cell.device);
+    context.fillRect(cell.col * cw, cell.row * ch, cw, ch);
+  }
   context.globalAlpha = 0.6;
   for (const cell of shown) {
     context.fillStyle = scene.colorOf(cell.device);

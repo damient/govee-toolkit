@@ -128,7 +128,10 @@ function surface(editor: Editor): HTMLCanvasElement {
   let start: [number, number] | null = null;
   let box: Box | null = null;
   redraw = (): void => {
-    canvas.style.aspectRatio = String(thumb === null ? 16 / 9 : thumb.width / Math.max(1, thumb.height));
+    const aspect = String(thumb === null ? 16 / 9 : thumb.width / Math.max(1, thumb.height));
+    canvas.style.aspectRatio = aspect;
+    // The CSS caps the width so that the canvas fits the height of the block.
+    canvas.style.setProperty("--aspect", aspect);
     const { zone } = editor;
     const scene = { thumb, cols: grid.cols, rows: grid.rows, cells: grid.cells, colorOf: color, box };
     draw(canvas, { ...scene, device: editor.brush.device, marked: (cell) => covers(zone, cell) });
