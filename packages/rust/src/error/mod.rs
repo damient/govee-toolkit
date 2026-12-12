@@ -344,14 +344,17 @@ impl Error {
         }
     }
 
-    /// The device does not answer now: no mode reaches it, or nothing knows
-    /// it. A later call can succeed.
+    /// The device does not answer now: no mode reaches it, nothing knows it,
+    /// or the system finds no host at its address. A later call can succeed.
+    /// [`Error::code`] keeps `io` for the last case, and the message keeps the
+    /// error of the system.
     #[must_use]
     pub fn is_offline(&self) -> bool {
-        matches!(
-            self.code(),
-            "no_mode_available" | "mode_unavailable" | "unreachable" | "unknown_device"
-        )
+        matches!(self, Self::Transport(error) if error.no_host())
+            || matches!(
+                self.code(),
+                "no_mode_available" | "mode_unavailable" | "unreachable" | "unknown_device"
+            )
     }
 
     /// The family this failure belongs to.

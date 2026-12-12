@@ -128,6 +128,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- `GET /api/devices/{id}/status` answers `online: false` for a light that
+  left the local network. It answered 500 when the system refused the send
+  with "No route to host" or "Host is down".
 - A scene with music also ends when the audio output gives a final position
   some milliseconds short of the duration of the track. The player stayed
   in `playing` on the last frame, and the lights never got back their

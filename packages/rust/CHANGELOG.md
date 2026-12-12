@@ -19,6 +19,11 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `DeviceHandle::status` sends no request to a device with an armed
   segment channel, which can answer none, and returns the last status heard.
   A read there marked the device unreachable, and the next command failed.
+- `Error::is_offline` is `true` for a send that the system refuses with
+  "No route to host" or "Host is down". On macOS, a device that left the
+  local network gives these errors. `Error::code` stays `io`, and the message
+  keeps the error of the system. `lan` counts such a send as a request with
+  no answer, so the device goes offline as a silent one does.
 - `SegmentStream::close` returns `disarm_settle` after the disarm. A command
   sent at once after the close could be lost in silence.
 

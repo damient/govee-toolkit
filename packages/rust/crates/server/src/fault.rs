@@ -52,6 +52,16 @@ mod tests {
     }
 
     #[test]
+    fn a_host_that_is_down_is_offline_and_answers_503() {
+        let error = Error::Transport(govee_toolkit::transport::Error::Io {
+            context: "sending to 192.0.2.1:4003".to_owned(),
+            source: std::io::ErrorKind::HostUnreachable.into(),
+        });
+        assert!(error.is_offline());
+        assert_eq!(status_of(&error), StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    #[test]
     fn a_configuration_conflict_answers_409() {
         let error = Error::Configuration(Vec::new());
         assert!(!error.is_offline());
