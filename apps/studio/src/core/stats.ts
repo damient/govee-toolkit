@@ -1,4 +1,4 @@
-// The anonymous statistics of Studio: `docs/stats.md`. govee-server keeps the events and sends them.
+// The anonymous statistics of Studio. govee-server keeps the events and sends them.
 
 import { language } from "./i18n.ts";
 import { server } from "./prefs.ts";

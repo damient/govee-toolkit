@@ -84,7 +84,7 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           # The endpoint of the anonymous statistics: a build without it
-          # sends nothing (docs/stats.md).
+          # sends nothing.
           GOVEE_STATS_URL: https://sts.gvetk.com
         run: |
           # Tauri reads an empty variable as a value: unset the missing secrets.

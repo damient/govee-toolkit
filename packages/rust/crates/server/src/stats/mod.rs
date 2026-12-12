@@ -1,4 +1,4 @@
-//! `/api/stats`: the anonymous statistics of Studio (`docs/stats.md`).
+//! `/api/stats`: the anonymous statistics of Studio.
 //!
 //! The web UI posts its events here. The server keeps them in a queue on
 //! disk, and a task sends them in batches. Nothing here runs on the `lan`

@@ -18,8 +18,6 @@
   schedules, and what stops a program
 - [`remote.md`](remote.md): remote access: the link to a relay, the actions
   and the protocol
-- [`stats.md`](stats.md): the anonymous statistics of Studio, and how to
-  turn them off
 - [`dmx-profiles.md`](dmx-profiles.md) — the DMX channel table of every device
   file, generated
 - [`protocol/lan.md`](protocol/lan.md) — LAN protocol: documented part plus
