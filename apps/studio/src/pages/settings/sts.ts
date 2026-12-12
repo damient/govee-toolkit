@@ -3,6 +3,7 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { element } from "../../core/dom.ts";
 import { Failure, request, send } from "../../core/http.ts";
 import { type Key, t } from "../../core/i18n.ts";
+import { statsState } from "../../core/sts.ts";
 
 const CONTACT = "contact@gvetk.com";
 
@@ -28,7 +29,7 @@ export function statsRow(local: Promise<boolean>): HTMLLIElement {
     toggle.setAttribute("aria-checked", String(on));
   };
   show(false);
-  void Promise.all([request("/api/stats").then(isOn), local]).then(
+  void Promise.all([request("/api/sts").then(isOn), local]).then(
     ([on, here]) => {
       show(on);
       toggle.disabled = !here;
@@ -38,8 +39,11 @@ export function statsRow(local: Promise<boolean>): HTMLLIElement {
   toggle.addEventListener("click", () => {
     const next = toggle.getAttribute("aria-checked") !== "true";
     toggle.disabled = true;
-    send("/api/stats", "PUT", JSON.stringify({ on: next }))
-      .then(isOn)
+    send("/api/sts", "PUT", JSON.stringify({ on: next }))
+      .then((body) => {
+        statsState(body);
+        return isOn(body);
+      })
       .then(show, (failure: unknown) => {
         faultToast(failure);
       })

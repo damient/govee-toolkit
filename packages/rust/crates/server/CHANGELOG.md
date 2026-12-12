@@ -44,7 +44,7 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   and the sound of the computer through the `govee-capture` crate. Screen
   capture code from govee-mirror by Replica-, MIT. On macOS, the build
   needs the Xcode command line tools.
-- Anonymous statistics: `/api/stats`, `/api/stats/events` and a queue in
+- Anonymous statistics: `/api/sts`, `/api/sts/events` and a queue in
   `stats.json` ([`stats.md`](../../../../docs/stats.md)).
 - `stats` in `server.json` (on by default), `GOVEE_STATS=off` and
   `DO_NOT_TRACK=1` stop them. A debug build sends nothing.

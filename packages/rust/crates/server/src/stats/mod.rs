@@ -1,4 +1,4 @@
-//! `/api/stats`: the anonymous statistics of Studio (`docs/stats.md`).
+//! `/api/sts`: the anonymous statistics of Studio (`docs/stats.md`).
 //!
 //! The web UI posts its events here. The server keeps them in a queue on
 //! disk, and a task sends them in batches. Nothing here runs on the `lan`
@@ -272,8 +272,8 @@ pub(crate) fn routes(server: &Arc<server::Store>, options: &Options, send: bool)
         tokio::spawn(run(Arc::clone(&stats), base));
     }
     Router::new()
-        .route("/stats", get(status).put(set))
-        .route("/stats/events", post(record))
+        .route("/sts", get(status).put(set))
+        .route("/sts/events", post(record))
         .with_state(stats)
 }
 
@@ -312,7 +312,7 @@ async fn set(
     Json(state(&stats)).into_response()
 }
 
-/// The body of `POST /api/stats/events`.
+/// The body of `POST /api/sts/events`.
 #[derive(Debug, Deserialize)]
 struct Report {
     #[serde(flatten)]

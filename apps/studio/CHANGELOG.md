@@ -49,6 +49,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   that is off.
 - Studio sends anonymous statistics: the screens opened and the errors met.
   The switch is in Settings: see [`stats.md`](../../docs/stats.md).
+  When the statistics are off, or the server does not send them, the page
+  posts no event. The route is `/api/sts`.
 - Settings has a contact line, under the cards and above the versions.
   The address opens the mail app.
 - Stage: the room editor has an Audio output section, after Room, with a

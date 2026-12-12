@@ -204,9 +204,9 @@ shape of the settings adds a row.
 | `GET /api/catalog` | `{ "version", "source", "embedded", "refused", "held", "auto", "last_check" }`: the record of `govee catalog status --json`, with `auto` the setting `catalog_updates` and `last_check` `{ "at", "version", "error" }` of the last check, or `null`. `at` is in seconds since 1970 |
 | `PUT /api/catalog` | `{ "auto": true \| false }` switches the daily check, and answers as `GET`. A client from another computer gets 403 |
 | `POST /api/catalog/update` | downloads the latest catalog release and applies it if it is newer, as [`catalog-updates.md`](catalog-updates.md#studio-and-the-server) says. The answer is the one of `GET`. A download or a bundle that fails gives 502 and `{ "error" }`, and the catalog in use does not change |
-| `GET /api/stats` | `{ "on", "sending" }`: `on` is the setting `stats`, and `sending` is `true` when this build sends and the environment allows it ([`stats.md`](stats.md)) |
-| `PUT /api/stats` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue. A client from another computer gets 403 |
-| `POST /api/stats/events` | `{ "ua", "shell", "wd", "events" }`, with the events of [`stats.md`](stats.md), 50 at most. The answer is 204, also when the statistics are off |
+| `GET /api/sts` | `{ "on", "sending" }`: `on` is the setting `stats`, and `sending` is `true` when this build sends and the environment allows it ([`stats.md`](stats.md)) |
+| `PUT /api/sts` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue. A client from another computer gets 403 |
+| `POST /api/sts/events` | `{ "ua", "shell", "wd", "events" }`, with the events of [`stats.md`](stats.md), 50 at most. The answer is 204, also when the statistics are off |
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
 | `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
 | `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. A client from the network gets 403 |

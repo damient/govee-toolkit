@@ -32,7 +32,7 @@ import { PAGE_ICONS } from "./components/icon/pages.ts";
 import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
-import { startStats } from "./core/stats.ts";
+import { startStats } from "./core/sts.ts";
 
 /** A change of language shows the splash at least this long. */
 const LANGUAGE_MS = 700;

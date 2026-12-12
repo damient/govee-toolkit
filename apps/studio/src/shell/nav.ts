@@ -4,7 +4,7 @@ import { type Key, t } from "../core/i18n.ts";
 import { MAXIMIZE } from "../components/icon/icon.ts";
 import { notice } from "../components/notice/notice.ts";
 import { currentId, go, listen, pathOf } from "../core/router.ts";
-import { viewed } from "../core/stats.ts";
+import { viewed } from "../core/sts.ts";
 
 /** A view at the path `/<id>`. */
 export interface Route {

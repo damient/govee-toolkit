@@ -1,5 +1,6 @@
 // The anonymous statistics of Studio: `docs/stats.md`. govee-server keeps the events and sends them.
 
+import { request } from "./http.ts";
 import { language } from "./i18n.ts";
 import { server } from "./prefs.ts";
 
@@ -7,6 +8,8 @@ import { server } from "./prefs.ts";
 const IDLE_MS = 10 * 60 * 1000;
 /** A run of the page reports this many distinct errors at most. */
 const ERRORS_MAX = 50;
+/** The events that wait for the answer of `GET /api/sts`. */
+const WAITING_MAX = 20;
 
 interface Fault {
   src: "ui";
@@ -31,6 +34,17 @@ let here = "/";
 /** The address of the last `view`: a new drawing of the same screen is no new view. */
 let shown: string | null = null;
 const seen = new Set<string>();
+/** `null` until the server answers. A debug build of the server sends nothing, and answers `sending: false`. */
+let sending: boolean | null = null;
+const waiting: Event[] = [];
+
+/** Takes an answer of `GET` or `PUT /api/sts`. With the statistics off, the page posts nothing. */
+export function statsState(body: unknown): void {
+  const on = typeof body === "object" && body !== null && "on" in body && "sending" in body && body.on === true && body.sending === true;
+  sending = on;
+  const events = waiting.splice(0);
+  if (on && events.length > 0) post(events);
+}
 
 /** `randomUUID` needs a secure context: a phone reaches Studio over plain HTTP on the network. */
 function newSid(): string {
@@ -66,7 +80,7 @@ function post(events: Event[]): void {
     events,
   });
   // The server can be gone: the event goes, and the user sees nothing.
-  fetch("/api/stats/events", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(
+  fetch("/api/sts/events", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(
     () => null,
   );
 }
@@ -75,7 +89,8 @@ function record(k: Event["k"], err?: Fault): void {
   const t = Date.now();
   const event: Event = { sid: session(t), t, k, p: here, lang: language() };
   if (err) event.err = err;
-  post([event]);
+  if (sending === true) post([event]);
+  else if (sending === null && waiting.length < WAITING_MAX) waiting.push(event);
 }
 
 /** A screen opened. `route` is its path with a fixed token in place of an ID. */
@@ -119,6 +134,9 @@ let started = false;
 export function startStats(): void {
   if (started) return;
   started = true;
+  request("/api/sts").then(statsState, () => {
+    statsState(null);
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && shown !== null) record("focus");
   });

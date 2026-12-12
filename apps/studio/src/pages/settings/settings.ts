@@ -9,7 +9,7 @@ import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
 import { seg } from "../../components/seg/seg.ts";
 import { title } from "../../components/title/title.ts";
-import { contactLine, statsRow } from "./stats.ts";
+import { contactLine, statsRow } from "./sts.ts";
 import { wifiControl } from "./wifi.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";

@@ -37,9 +37,11 @@ Before an event leaves the computer, the web UI and the server clean it:
 
 ## The queue
 
-The web UI posts each event to `POST /api/stats/events` of the server, and
-does not wait for the answer. When the server does not answer, the event
-goes, and the user sees nothing.
+At the start, the web UI reads `GET /api/sts`. When `on` and `sending`
+are both `true`, it posts each event to `POST /api/sts/events` of the
+server, and does not wait for the answer. Otherwise it posts nothing: a
+debug build of the server answers `sending: false`. When the server does
+not answer, the event goes, and the user sees nothing.
 
 The server keeps the events in `stats.json`, in its settings folder
 ([`modes.md`](modes.md#where-the-files-are)). The queue holds 500 events and
