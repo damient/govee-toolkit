@@ -12,6 +12,8 @@ while IFS= read -r path; do
   CHANGELOG.md | */CHANGELOG.md) ;;
   # The desktop app builds on the server crate.
   packages/rust/crates/server/*) core=true apps=true ;;
+  # The server builds the capture of DreamView in.
+  packages/rust/crates/capture/*) core=true apps=true ;;
   # Every package embeds devices/ and builds on the core.
   packages/rust/* | devices/* | tests/*) core=true ;;
   apps/*) apps=true ;;

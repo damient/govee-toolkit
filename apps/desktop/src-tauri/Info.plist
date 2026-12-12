@@ -17,5 +17,8 @@
   <!-- Without it, macOS blocks the multicast of the `lan` scan: "No route to host". -->
   <key>NSLocalNetworkUsageDescription</key>
   <string>govee-toolkit finds and controls the lights on your local network.</string>
+  <!-- Without it, macOS kills the app the first time the music mode of DreamView opens a microphone. -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>govee-toolkit listens to the microphone so that your lights follow the music.</string>
 </dict>
 </plist>
