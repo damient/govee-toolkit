@@ -275,9 +275,10 @@ measurements:
   command_gap_ms: { lan: 50 } # power, brightness and white temperature sent
                               # in a row lost the third: 3 times of 6 at 5 ms,
                               # 1 of 10 at 30 ms, 0 of 10 at 50 ms
-  reactive_zones: 1         # a stream that follows the screen keeps up at 1
-                            # zone. At more zones the lamp falls behind, see
-                            # the `frame_rate` trap in `verified:`
+  reactive_zones: 12        # DreamView at 25 Hz, the clean rate of 12 zones,
+                            # followed the sound and the screen with no
+                            # visible lag (2026-12-12, judged by eye). Above
+                            # 12, see the `frame_rate` trap in `verified:`
   disarm_settle_ms: 400     # brightness and color sent 50 ms apart after the
                             # disarm, the scene stream at 12 zones: 1 of 4
                             # kept both at 50 ms, 3 of 4 at 150 ms, 4 of 4 at

@@ -51,7 +51,7 @@ generated artifact, and it carries the schema revision that it was built at.
   the `gradient` value that the desktop controller sends. They are not
   tested on a unit.
 - `measurements.reactive_zones`: the zone count at which a unit follows a
-  live source with no visible lag. `H6022` records 1.
+  live source with no visible lag. `H6022` records 12.
 
 #### Changed
 
