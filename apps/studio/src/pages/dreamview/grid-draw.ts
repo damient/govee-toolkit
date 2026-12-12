@@ -48,7 +48,9 @@ const label = (cell: Cell): string =>
 /** The alpha of the cells of the other lights while one light is picked. */
 const FADED = 0.15;
 
-function cellsOf(context: CanvasRenderingContext2D, scene: Scene, w: number, h: number): void {
+const LINE_ALPHA = 0.22;
+
+function cellsOf(context: CanvasRenderingContext2D, scene: Scene, ink: string, w: number, h: number): void {
   const [cw, ch] = [w / scene.cols, h / scene.rows];
   const shown = scene.cells.filter((cell) => scene.device === "" || cell.device === scene.device);
   // Drawn first, so that the cells of the picked light cover them.
@@ -67,19 +69,20 @@ function cellsOf(context: CanvasRenderingContext2D, scene: Scene, w: number, h: 
   context.font = `500 ${String(Math.max(9, Math.min(12, ch / 2.6)))}px "IBM Plex Mono", monospace`;
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillStyle = "#fff";
+  context.fillStyle = ink;
   for (const cell of shown) {
     if (cw >= LABEL_MIN) context.fillText(label(cell), (cell.col + 0.5) * cw, (cell.row + 0.5) * ch, cw - 2);
   }
-  context.strokeStyle = "#fff";
+  context.strokeStyle = ink;
   context.lineWidth = 2;
   for (const cell of shown) {
     if (scene.marked(cell)) context.strokeRect(cell.col * cw + 1, cell.row * ch + 1, cw - 2, ch - 2);
   }
 }
 
-function lines(context: CanvasRenderingContext2D, scene: Scene, w: number, h: number): void {
-  context.strokeStyle = "rgb(255 255 255 / 22%)";
+function lines(context: CanvasRenderingContext2D, scene: Scene, ink: string, w: number, h: number): void {
+  context.strokeStyle = ink;
+  context.globalAlpha = LINE_ALPHA;
   context.lineWidth = 1;
   context.beginPath();
   for (let col = 1; col < scene.cols; col += 1) {
@@ -93,6 +96,7 @@ function lines(context: CanvasRenderingContext2D, scene: Scene, w: number, h: nu
     context.lineTo(w, y);
   }
   context.stroke();
+  context.globalAlpha = 1;
 }
 
 /** Draw `scene` over the whole of `canvas`, at the pixel ratio of the screen. */
@@ -107,7 +111,10 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene): void {
   const context = canvas.getContext("2d");
   if (context === null) return;
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.fillStyle = "#0a0d14";
+  // `.dreamview-canvas` gives the colors of the theme: the background, and the ink of the numbers and the lines.
+  const style = getComputedStyle(canvas);
+  const ink = style.color;
+  context.fillStyle = style.backgroundColor;
   context.fillRect(0, 0, w, h);
   if (scene.thumb !== null) {
     load(scene.thumb);
@@ -115,8 +122,8 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene): void {
     context.drawImage(frame, 0, 0, w, h);
     context.globalAlpha = 1;
   }
-  cellsOf(context, scene, w, h);
-  lines(context, scene, w, h);
+  cellsOf(context, scene, ink, w, h);
+  lines(context, scene, ink, w, h);
   if (scene.box !== null) {
     const [cw, ch] = [w / scene.cols, h / scene.rows];
     context.strokeStyle = "#ff3d00";

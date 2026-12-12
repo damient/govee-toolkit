@@ -26,3 +26,13 @@ export async function setTheme(value: Theme): Promise<void> {
 }
 
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", paint);
+
+/** Calls `run` when the theme changes, by the setting or by the system, until `signal` aborts. */
+export function onTheme(run: () => void, signal: AbortSignal): void {
+  const themes = new MutationObserver(run);
+  themes.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", run, { signal });
+  signal.addEventListener("abort", () => {
+    themes.disconnect();
+  });
+}

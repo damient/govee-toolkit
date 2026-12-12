@@ -132,7 +132,7 @@
 .dreamview-side-left svg { rotate: 180deg; }
 .dreamview-side-bottom svg { rotate: 90deg; }
 .dreamview-side .dreamview-row.inline > .dreamview-size { margin-left: auto; }
-.dreamview-canvas { display: block; flex: none; width: 100%; max-width: calc((var(--grid-h) - 200px) * var(--aspect, 1.78)); align-self: center; border: 1px solid var(--line); border-radius: 14px; background: #0a0d14; cursor: crosshair; touch-action: none; }
+.dreamview-canvas { display: block; flex: none; width: 100%; max-width: calc((var(--grid-h) - 200px) * var(--aspect, 1.78)); align-self: center; border: 1px solid var(--line); border-radius: 14px; background: light-dark(#fff, #0a0d14); color: light-dark(#16151a, #fff); cursor: crosshair; touch-action: none; }
 
 /* The rows share the columns, so that the strips line up. */
 .dreamview-lamps { display: grid; flex: 1; grid-template-columns: minmax(80px, 180px) minmax(0, 1fr) max-content; align-content: start; gap: 4px; min-height: 140px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }

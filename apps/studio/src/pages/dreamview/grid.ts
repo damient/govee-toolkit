@@ -15,6 +15,7 @@ import { draw } from "./grid-draw.ts";
 import { seg } from "../../components/seg/seg.ts";
 import { status } from "../../core/control.ts";
 import { t } from "../../core/i18n.ts";
+import { onTheme } from "../../core/theme.ts";
 
 /** The color of each light, by its place in the list. A cell of a light that is not in the list is gray. */
 const COLORS = ["#00c2b5", "#7c5cff", "#ff8a00", "#22c55e", "#ff4f9a", "#3b82f6", "#eab308", "#ef4444"];
@@ -277,6 +278,9 @@ export function gridEditor(lamps: Lamp[], signal: AbortSignal): HTMLElement {
   new ResizeObserver(() => {
     redraw();
   }).observe(canvas);
+  onTheme(() => {
+    redraw();
+  }, signal);
   onCount((id) => {
     if (id === editor.brush.device) fullRange(editor);
     else editor.list?.update();
