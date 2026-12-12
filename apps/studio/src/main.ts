@@ -49,9 +49,9 @@ const top: Page[] = [
     reset: resetLibrary,
   },
   {
-    id: "dreamview",
-    label: "nav.dreamview",
-    icon: PAGE_ICONS.dreamview,
+    id: "live",
+    label: "nav.live",
+    icon: PAGE_ICONS.live,
     min: "desktop",
     render: dreamviewPage,
   },

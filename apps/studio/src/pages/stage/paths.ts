@@ -8,7 +8,7 @@ export interface Pick {
 export const NEW_ROOM = "new";
 
 /** The pages that open a room of Stage and get the user back with the back link: `?from=<page>`. */
-const RETURNS = { dreamview: "/dreamview" } as const;
+const RETURNS = { live: "/live" } as const;
 
 export type From = keyof typeof RETURNS;
 
@@ -18,7 +18,7 @@ export const stageHref = (room: string, from?: From): string =>
 /** The target of the back link of a room: the page of `?from=`, or the list of Stage. */
 export function backOfQuery(): string {
   const from = new URLSearchParams(location.search).get("from");
-  return from === "dreamview" ? RETURNS.dreamview : "/stage";
+  return from === "live" ? RETURNS.live : "/stage";
 }
 
 export function liveHref(room: string, pick: Pick | null = null): string {

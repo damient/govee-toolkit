@@ -209,7 +209,7 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const stream = preview(watching(), (frame) => {
     if (on) paintFrame(frame);
   }, signal);
-  const heading = title({ text: "", page: "dreamview" });
+  const heading = title({ text: "", page: "live" });
   const showMode = settingsView(found, lights.anchor, () => { top.again(); }, (mode) => {
     nameMode(heading, mode);
     showVisual();

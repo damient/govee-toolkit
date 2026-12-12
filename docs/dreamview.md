@@ -7,6 +7,8 @@ It has two modes:
   the lights.
 - `music`: an effect that follows the sound of an output or of an input.
 
+Studio shows DreamView as the Live page, at `/live`.
+
 This page is the contract between the parts: the settings file, the HTTP API,
 the mapping, the effects and the ownership rule. Each part follows it. A
 change to a format changes this page first.

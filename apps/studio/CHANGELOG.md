@@ -9,20 +9,21 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
-- DreamView, a new page in the sidebar above Stage, sends the colors of
+- Live, a new page in the sidebar above Stage at `/live`, with an icon of
+  waves around a point, sends the colors of
   the screen or of the sound to the lights over `lan`. The view is on the
   left, and the settings and the lights in a panel on the right. Each
   block of the panel opens and closes by its title. Lights is closed at
   first, and its title gives the lights that answer over the lights
-  that DreamView can take. Before the start, the page reads the state of
+  that Live can take. Before the start, the page reads the state of
   each light, as Home does, and a green or gray dot on the right shows if it answers. The
   tooltip of the dot gives the state. The first block picks the
-  room: all rooms, or one room whose lights DreamView takes. The room
+  room: all rooms, or one room whose lights Live takes. The room
   mapping of Screen uses this room, and all rooms keeps the grid. Each light shows its SKU.
   A Settings block holds the effect, the palette, sensitivity, speed and
   brightness in Music, and saturation, smoothing,
   brightness and black borders in Screen. The title names the mode:
-  DreamView Music or DreamView Screen. Large Music and Screen tabs sit
+  Live Music or Live Screen. Large Music and Screen tabs sit
   above the panel, with a round play button that turns to stop. Music takes the system
   audio, listed once, or a microphone, one of twelve effects (Pulse,
   Level, Flash, Keys, Sweep, Bloom, Glide, Mosaic, Orbit, Sparks, Ripple,
@@ -34,17 +35,17 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   Stage and the TV placed in it. A room with no TV shows a button that
   opens the room in Stage. The room, the audio source, the mapping and
   the display sit on the line of their block title. Edit opens the room
-  in Stage, and the back arrow there returns to DreamView. Saturation, smoothing and black
+  in Stage, and the back arrow there returns to Live. Saturation, smoothing and black
   borders tune the colors. Each light shows its state, and a light that
   takes power and brightness alone over the network shows No color. Before
   the start, a box beside each light adds it to the run or takes it out,
   and the grid shows the lights picked. A change of room picks every light
-  of the room. While DreamView
+  of the room. While Live
   runs, a card for each light shows its live colors and its SKU under
-  the view on the left. While DreamView is on, the pages
+  the view on the left. While Live is on, the pages
   that send to the lights show a cover with Stop, and a refused change
   gives a toast with Stop.
-- The grid of DreamView Screen lists the lights under the screen, each
+- The grid of Live Screen lists the lights under the screen, each
   with a color of its own and a strip of its zones that shows the zones
   placed. A click on a light picks it with all its zones, and a drag on
   its strip picks part of them. While a light is picked, its cells show
@@ -68,7 +69,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   one side. Its size is a diagonal in inches and a ratio, its depth is
   fixed, and a turn moves its front a quarter of a turn.
 - The desktop app on macOS asks for Screen Recording, System audio
-  recording and Microphone at the first visit of DreamView, one step
+  recording and Microphone at the first visit of Live, one step
   each, and the page shows a line when the mode needs a permission
   that is off.
 - Studio sends anonymous statistics: the screens opened and the errors met.
@@ -155,7 +156,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - The filled part of every slider, and a switch that is on, take a
   softer tone of the accent color. A switch and its label share one
-  line on every page, the DreamView settings included.
+  line on every page, the Live settings included.
 - Every select, field of one line and button is 34 px high, on every
   page. The fields of Remote and Autopilot are smaller, and the selects
   are taller. Selects and fields have no fill, only their border, like
@@ -240,7 +241,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 ### Fixed
 
 - The text of a help tooltip wraps inside the tooltip. In a label cut
-  on one line, as in the panel of DreamView, it ran out of the box.
+  on one line, as in the panel of Live, it ran out of the box.
 - Remote: in French, the name of an action puts a space before the colon.
 - A tooltip near the right edge of the window no longer shows as a
   narrow column: it takes its full width and moves left.

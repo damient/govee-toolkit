@@ -27,7 +27,7 @@ interface Item {
 
 const ITEMS: Record<Permission, Item> = {
   screen: {
-    icon: PAGE_ICONS.dreamview.d,
+    icon: PAGE_ICONS.live.d,
     title: "dreamview.access.screen",
     ask: "dreamview.access.screen.ask",
     fix: "dreamview.access.screen.fix",
@@ -106,7 +106,7 @@ function step(kind: Permission): Step {
 function hello(): Step {
   return (flow) => {
     flow.show({
-      body: [badge(PAGE_ICONS.dreamview.d), ...text(t("dreamview.access.title"), t("dreamview.access.body"))],
+      body: [badge(PAGE_ICONS.live.d), ...text(t("dreamview.access.title"), t("dreamview.access.body"))],
       next: {
         label: t("welcome.start"),
         run: () => {

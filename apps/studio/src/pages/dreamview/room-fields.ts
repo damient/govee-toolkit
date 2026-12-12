@@ -11,7 +11,7 @@ import { t } from "../../core/i18n.ts";
 /** The link to the room in Stage. The primary button when the room has no screen. */
 function stageLink(room: string, placed: boolean): HTMLAnchorElement {
   const link = element("a", placed ? "button" : "button primary", t(placed ? "dreamview.room.edit" : "dreamview.room.place"));
-  link.href = stageHref(room, "dreamview");
+  link.href = stageHref(room, "live");
   return link;
 }
 

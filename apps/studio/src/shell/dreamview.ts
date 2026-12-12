@@ -33,7 +33,7 @@ function stopButton(done: () => void = () => {}): HTMLButtonElement {
 function openLink(): HTMLAnchorElement {
   const link = document.createElement("a");
   link.className = "button";
-  link.href = pathOf("dreamview");
+  link.href = pathOf("live");
   link.textContent = t("dreamview.open");
   return link;
 }
@@ -43,7 +43,7 @@ function cover(): HTMLElement {
   box.className = "dreamview-cover";
   box.append(
     notice({
-      icon: PAGE_ICONS.dreamview.d,
+      icon: PAGE_ICONS.live.d,
       title: t("dreamview.busy.title"),
       body: t("dreamview.busy.body"),
       tone: "ember",
