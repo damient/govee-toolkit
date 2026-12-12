@@ -18,6 +18,15 @@ use super::{Context, Fault, Shared, State};
 /// The tick rate of the music mode.
 const MUSIC_HZ: f64 = 30.0;
 
+/// The frames per second of `mode`. Each frame goes to each stream, unless
+/// the device file measured a lower rate for the light.
+pub(crate) fn frame_hz(mode: Mode, settings: &Settings) -> f64 {
+    match mode {
+        Mode::Screen => f64::from(settings.screen.fps),
+        Mode::Music => MUSIC_HZ,
+    }
+}
+
 /// The longest step of time that an effect takes, in seconds.
 const DT_MAX: f32 = 0.25;
 
@@ -122,11 +131,11 @@ impl Engine {
     }
 
     fn period(&self) -> Duration {
-        let hz = match self.parts.feed {
-            Feed::Screen(_) => f64::from(self.parts.settings.screen.fps),
-            Feed::Audio(_) => MUSIC_HZ,
+        let mode = match self.parts.feed {
+            Feed::Screen(_) => Mode::Screen,
+            Feed::Audio(_) => Mode::Music,
         };
-        Duration::from_secs_f64(1.0 / hz)
+        Duration::from_secs_f64(1.0 / frame_hz(mode, &self.parts.settings))
     }
 
     /// Answers the streams that are still open.
@@ -178,7 +187,7 @@ impl Engine {
                 if screen_options(&before) != screen_options(&next) {
                     self.restart(Mode::Screen).await?;
                 }
-                if (old.mapping, &old.grid, &old.room) != (new.mapping, &new.grid, &new.room) {
+                if (old.mapping, &old.grid, &before.room) != (new.mapping, &new.grid, &next.room) {
                     let targets = self.targets();
                     self.parts.mapper = self.parts.context.mapper(&next, &targets)?;
                 }

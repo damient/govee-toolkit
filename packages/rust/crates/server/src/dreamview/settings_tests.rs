@@ -79,20 +79,14 @@ fn a_cell_stays_inside_the_grid_and_its_zones_go_up() {
 #[test]
 fn the_room_mapping_needs_a_room() {
     let error = with("/screen/mapping", json!("room")).unwrap_err();
-    assert!(error.contains("screen.room"), "{error}");
-    let mut settings = with("/screen/room", json!({ "room": "room-1" })).unwrap();
+    assert!(error.contains("`room`"), "{error}");
+    let mut settings = with("/room", json!("room-1")).unwrap();
     settings.screen.mapping = super::settings::Mapping::Room;
     settings.check().unwrap();
-    // The keys of an earlier build are dropped.
-    let room = json!({ "room": "room-1", "wall": "west", "screen": { "axis": "x" } });
-    assert_eq!(
-        with("/screen/room", room)
-            .unwrap()
-            .screen
-            .room
-            .unwrap()
-            .room,
-        "room-1"
+    assert!(
+        with("/room", json!(""))
+            .unwrap_err()
+            .contains("`room` is empty")
     );
 }
 

@@ -50,6 +50,7 @@ folder. `GET /api/dreamview/settings` reads them, and
   "version": "0.1.0",
   "mode": "screen",
   "lights": [],
+  "room": "room-1",
   "brightness": 100,
   "light_brightness": { "AA:BB:CC:DD:EE:FF:00:11": 80 },
   "screen": {
@@ -60,7 +61,6 @@ folder. `GET /api/dreamview/settings` reads them, and
       "rows": 9,
       "cells": [{ "col": 0, "row": 0, "device": "AA:BB:CC:DD:EE:FF:00:11", "from": 0, "to": 3 }]
     },
-    "room": { "room": "room-1" },
     "fps": 30,
     "saturation": 1.3,
     "smoothing": 0.4,
@@ -81,6 +81,7 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `version` | `0.1.0`. Another version gets 400 and asks for an update of `govee-server` |
 | `mode` | `screen` or `music`. A start writes the mode of its request here |
 | `lights` | Device IDs. Empty: every light of `config.yaml` that has a segment channel over `lan` |
+| `room` | A room ID of `rooms.json`, or `null` for every room. `DreamView` takes the lights of the room alone, in both modes. The room mapping takes this room, so it needs one |
 | `brightness` | 0 to 100, for every light |
 | `light_brightness` | 0 to 100 by device ID. A light with no entry takes 100. A light takes `brightness` times its own value |
 | `screen.display` | A display ID of `GET /api/dreamview/sources`, or `null` for the main display |
@@ -88,7 +89,6 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `screen.grid.cols` | 1 to 96 |
 | `screen.grid.rows` | 1 to 54 |
 | `screen.grid.cells` | Each cell is `{ "col", "row", "device", "from", "to" }`. `col` and `row` count from 0 and stay inside the grid. `from` and `to` are zone indexes from 0, inclusive, and `from` is at most `to` |
-| `screen.room` | `{ "room" }`, or `null` while `mapping` is `grid`. The screen is the object of kind `screen` in the 3D layout of the room. A key of an earlier build, such as `wall`, is dropped |
 | `screen.fps` | 5 to 60 frames per second |
 | `screen.saturation` | 1.0 to 2.0. 1.0 keeps the colors |
 | `screen.smoothing` | 0 to 0.95: the share of the last color that a zone keeps at each frame |
@@ -157,7 +157,7 @@ While `off`, `lights` gives the lights that a start would take. The codes of
 | `no_device` | The display or the audio device of the settings is not there |
 | `capture` | The capture failed for another reason |
 | `no_lights` | No light opened, or every stream failed during the run |
-| `room` | The room of the mapping is not in `rooms.json`, or has no 3D layout |
+| `room` | The room of the settings is not in `rooms.json`, or the room mapping finds no 3D layout for it |
 | `lights` | The server cannot read the lights of `config.yaml` |
 
 A fault during the run closes every stream and puts each light back, as a
@@ -176,8 +176,8 @@ DreamView owns every light from the start to the stop. A start:
    state.
 2. Starts the capture.
 3. Reads the state of each light, turns it on, sets its brightness to 100
-   and opens its stream with `Rate::Measured`. A light with no measured rate
-   streams at the fallback of the SDK, 10 Hz.
+   and opens its stream. The stream takes the rate, the zones and the
+   gradient of [Streams](#streams).
 
 While DreamView is `starting` or `on`, each route that sends to a light
 answers 409 and `{ "error": "DreamView is on", "code": "dreamview" }`:
@@ -195,6 +195,21 @@ through the same router, so a scheduled program and a remote action get the
 A stop closes each stream, then sends the brightness that the light had at
 the start, and power off to a light that was off. The disarm of the stream
 puts back the color of the light.
+
+## Streams
+
+A light opens one stream at the start, with these values from its device
+file:
+
+| Value | Source |
+| ----- | ------ |
+| Rate | The frame rate of the mode: `screen.fps`, or 30 Hz in `music`. The `frame_rate` row of the device file for the zone count wins where it is lower |
+| Zones | `measurements.reactive_zones` of the device file. Without it, the largest `frame_rate` row that keeps 10 Hz or more, and without a row, the zone count of `lights[].zones` |
+| Gradient | The `default` of the `gradient` argument of the segment channel. No default: off |
+
+The engine maps the zones of `lights[].zones`, and each stream sends the
+mean of the runs of those zones. A change of `screen.fps` while DreamView
+is on applies to the streams at the next start.
 
 ## Mapping
 

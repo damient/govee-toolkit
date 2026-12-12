@@ -5,7 +5,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use govee_toolkit::codec::FrameRate;
+use govee_toolkit::codec::{ArgRole, Device, FrameRate, Role};
 use govee_toolkit::stream::{Rate, Resolution, SegmentStream, StreamOptions, reach};
 use govee_toolkit::{Config, DeviceId, DeviceStatus, Govee, Verb};
 use serde::Serialize;
@@ -99,8 +99,10 @@ pub(crate) trait Rig: Send + Sync + fmt::Debug {
     /// The lights of `chosen`, in its order. An empty `chosen` gives every
     /// light that has a segment channel over `lan`.
     fn lights<'a>(&'a self, chosen: &'a [String]) -> Boxed<'a, Result<Vec<Light>, String>>;
-    /// Reads the state of the light, powers it on and opens its stream.
-    fn open<'a>(&'a self, light: &'a Light) -> Boxed<'a, Result<Box<dyn Sink>, String>>;
+    /// Reads the state of the light, powers it on and opens its stream at
+    /// `hz`, or at the rate that its device file measured where that is
+    /// lower.
+    fn open<'a>(&'a self, light: &'a Light, hz: f64) -> Boxed<'a, Result<Box<dyn Sink>, String>>;
 }
 
 /// The stream of one light.
@@ -171,20 +173,44 @@ fn text(error: govee_toolkit::Error) -> String {
     error.to_string()
 }
 
-async fn open(sdk: &Sdk, light: &Light) -> Result<Box<dyn Sink>, String> {
+/// The `gradient` default of the segment channel in the device file.
+pub(crate) fn gradient(file: &Device) -> bool {
+    file.entry_for(MODE, Role::SegmentColor)
+        .and_then(|(_, command)| command.args.get(command.arg_for(ArgRole::Gradient)?))
+        .and_then(govee_toolkit::codec::ArgSpec::default_value)
+        == Some(1)
+}
+
+/// The zones that `DreamView` streams: `reactive_zones` of the device file
+/// where it gives one, else [`stream_zones`].
+pub(crate) fn live_zones(file: Option<&Device>, logical: usize) -> usize {
+    let Some(file) = file else {
+        return logical;
+    };
+    let measurements = &file.measurements;
+    match measurements.reactive_zones() {
+        Some(zones) => usize::try_from(zones).map_or(logical, |zones| zones.min(logical)),
+        None => stream_zones(measurements.frame_rate.rows(MODE), logical),
+    }
+}
+
+async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String> {
     let govee = sdk.get().await.map_err(text)?;
     let id = DeviceId::new(&light.device);
     let Some(logical) = light.zones else {
         return Err("the light has no segment channel over lan".to_owned());
     };
-    let measurements = sdk
+    let file = sdk
         .config(&govee)
         .and_then(|config| config.devices.get(&DeviceId::new(&light.device)))
         .and_then(|entry| entry.sku.as_deref())
         .and_then(|sku| govee.catalog().device(sku).ok())
+        .cloned();
+    let measurements = file
+        .as_ref()
         .map(|file| file.measurements.clone())
         .unwrap_or_default();
-    let zones = stream_zones(measurements.frame_rate.rows(MODE), logical);
+    let zones = live_zones(file.as_ref(), logical);
     // A unit that renders this count as a smaller one refuses the stream.
     let zones = u32::try_from(zones)
         .ok()
@@ -206,10 +232,13 @@ async fn open(sdk: &Sdk, light: &Light) -> Result<Box<dyn Sink>, String> {
     if let Some((_, error)) = applied.failures().next() {
         return Err(error.to_string());
     }
+    let rate = measurements
+        .clean_hz(MODE, u32::from(zones))
+        .map_or(hz, |clean| clean.min(hz));
     let options = StreamOptions {
         resolution: Resolution::Exact(zones),
-        rate: Rate::Measured,
-        gradient: false,
+        rate: Rate::Fixed(rate),
+        gradient: file.as_ref().is_some_and(gradient),
     };
     let stream = handle.open_stream(options).await.map_err(text)?;
     Ok(Box::new(Stream {
@@ -239,8 +268,8 @@ impl Rig for Hardware {
         })
     }
 
-    fn open<'a>(&'a self, light: &'a Light) -> Boxed<'a, Result<Box<dyn Sink>, String>> {
-        Box::pin(open(&self.sdk, light))
+    fn open<'a>(&'a self, light: &'a Light, hz: f64) -> Boxed<'a, Result<Box<dyn Sink>, String>> {
+        Box::pin(open(&self.sdk, light, hz))
     }
 }
 

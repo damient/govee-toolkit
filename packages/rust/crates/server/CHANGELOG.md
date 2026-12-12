@@ -9,14 +9,19 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 ### Added
 
 - DreamView: the server streams colors to the zones of the lights over
-  `lan`, at the measured rate of each light. The `screen` mode maps a
+  `lan`. The `screen` mode maps a
   display on a grid of cells or on the 3D layout of a room and its
   screen, with black bar detection, saturation and smoothing. The `music`
   mode runs one of five effects (`spectrum`, `pulse`, `energy`, `wave`,
-  `flash`) on the analysis of an audio output or input. A light streams
-  at the largest resolution that its device file measured at 10 Hz or
-  more, and its status carries the error of a failed start.
-  `docs/dreamview.md` gives the contract.
+  `flash`) on the analysis of an audio output or input. Each frame goes
+  to each light, at `screen.fps` or 30 Hz in music, unless the device
+  file measured a lower rate for the light. A light streams the
+  `reactive_zones` of its device file, else the largest resolution that
+  its device file measured at 10 Hz or more. The `gradient` default of
+  the segment channel in the device file sets the gradient of the stream.
+  The status of a light carries the error of a failed start. A `room`
+  in the settings keeps the lights of one room in both modes, and is the
+  room of the room mapping. `docs/dreamview.md` gives the contract.
 - An object of a stage layout takes `"kind": "screen"` and a `facing`:
   the screen that DreamView maps. A stage holds one screen at most.
 - `/api/dreamview`: the status, the settings in `dreamview.json`, start and

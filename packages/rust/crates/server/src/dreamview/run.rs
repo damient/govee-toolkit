@@ -7,7 +7,7 @@ use futures_util::future::join_all;
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 
-use super::engine::{Engine, Out, start_feed};
+use super::engine::{Engine, Out, frame_hz, start_feed};
 use super::rig::{LightState, Sink};
 use super::screen::{Mapper, Target};
 use super::settings::Mode;
@@ -113,9 +113,11 @@ impl DreamView {
             .lights(&settings.lights)
             .await
             .map_err(|error| Fault::new("lights", error))?;
-        let opening = lights.iter().map(|light| async {
+        self.context.keep_room(&settings, &mut lights)?;
+        let hz = frame_hz(mode, &settings);
+        let opening = lights.iter().map(|light| async move {
             if light.state == LightState::Ok {
-                Some(self.rig.open(light).await)
+                Some(self.rig.open(light, hz).await)
             } else {
                 None
             }

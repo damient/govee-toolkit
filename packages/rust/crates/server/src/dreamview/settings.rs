@@ -24,6 +24,10 @@ pub(crate) struct Settings {
     pub(crate) mode: Mode,
     /// Empty: every light with a `lan` segment channel.
     pub(crate) lights: Vec<String>,
+    /// The room whose lights `DreamView` takes, and the room of the `room`
+    /// mapping. `None`: the lights of every room.
+    #[serde(default)]
+    pub(crate) room: Option<String>,
     /// Percent.
     pub(crate) brightness: u8,
     /// Percent, by device id. A light with no entry takes 100.
@@ -47,8 +51,6 @@ pub(crate) struct Screen {
     pub(crate) display: Option<String>,
     pub(crate) mapping: Mapping,
     pub(crate) grid: Grid,
-    /// Can be `None` while `mapping` is `grid`.
-    pub(crate) room: Option<RoomMap>,
     pub(crate) fps: u32,
     /// 1.0 keeps the colors.
     pub(crate) saturation: f64,
@@ -75,13 +77,6 @@ pub(crate) struct Cell {
     pub(crate) device: String,
     pub(crate) from: u32,
     pub(crate) to: u32,
-}
-
-/// A file of an earlier build can carry other keys: they are dropped.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub(crate) struct RoomMap {
-    /// The screen is the block of kind `screen` in the 3D layout of the room.
-    pub(crate) room: String,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -130,6 +125,7 @@ impl Default for Settings {
             version: VERSION.to_owned(),
             mode: Mode::Screen,
             lights: Vec::new(),
+            room: None,
             brightness: 100,
             light_brightness: BTreeMap::new(),
             screen: Screen {
@@ -140,7 +136,6 @@ impl Default for Settings {
                     rows: 9,
                     cells: Vec::new(),
                 },
-                room: None,
                 fps: 30,
                 saturation: 1.3,
                 smoothing: 0.4,
@@ -203,15 +198,11 @@ impl Settings {
         }
         let screen = &self.screen;
         check_grid(&screen.grid)?;
-        if screen.mapping == Mapping::Room && screen.room.is_none() {
-            return Err("`screen.room` is null: the room mapping needs a room".to_owned());
+        if screen.mapping == Mapping::Room && self.room.is_none() {
+            return Err("`room` is null: the room mapping needs a room".to_owned());
         }
-        if screen
-            .room
-            .as_ref()
-            .is_some_and(|room| room.room.is_empty())
-        {
-            return Err("`screen.room.room` is empty".to_owned());
+        if self.room.as_ref().is_some_and(String::is_empty) {
+            return Err("`room` is empty".to_owned());
         }
         within(screen.fps, 5, 60, "screen.fps")?;
         within(screen.saturation, 1.0, 2.0, "screen.saturation")?;

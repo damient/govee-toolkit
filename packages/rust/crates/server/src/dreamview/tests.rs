@@ -58,7 +58,7 @@ impl Rig for Fake {
         Box::pin(async move { Ok(lights) })
     }
 
-    fn open<'a>(&'a self, light: &'a Light) -> Boxed<'a, Result<Box<dyn Sink>, String>> {
+    fn open<'a>(&'a self, light: &'a Light, _hz: f64) -> Boxed<'a, Result<Box<dyn Sink>, String>> {
         let log = Arc::clone(&self.log);
         Box::pin(async move {
             if light.device == "CC" {
@@ -109,6 +109,8 @@ fn setup(name: &str, sources: Stub) -> (std::path::PathBuf, Router, Log) {
     let dir = std::env::temp_dir().join(format!("govee-dreamview-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
+    let rooms = json!({ "version": "0.1.0", "rooms": [{ "id": "room-1", "name": "A", "devices": ["AA"] }] });
+    std::fs::write(dir.join("rooms.json"), rooms.to_string()).unwrap();
     let options = Options {
         web: Web::None,
         storage: Some(Storage::in_dir(&dir)),
@@ -331,42 +333,28 @@ fn base64_pads_the_last_group() {
 }
 
 #[tokio::test]
-async fn the_room_mapping_of_a_room_with_no_layout_fails_and_closes_the_lights() {
+async fn a_room_keeps_its_lights_and_its_mapping_needs_a_layout() {
     let (dir, app, log) = setup("room", Stub::default());
-    let mut settings = crate::dreamview::Settings::default();
+    let mut settings = crate::dreamview::Settings {
+        room: Some("room-1".to_owned()),
+        ..Default::default()
+    };
     settings.screen.mapping = super::settings::Mapping::Room;
-    settings.screen.room = Some(super::settings::RoomMap {
-        room: "nope".to_owned(),
-    });
     let body = serde_json::to_string(&settings).unwrap();
     call(&app, "PUT", "/api/dreamview/settings", &body).await;
+    let (_, off) = call(&app, "GET", "/api/dreamview", "").await;
+    assert_eq!(off["lights"].as_array().unwrap().len(), 1, "{off}");
+    assert_eq!(off["lights"][0]["device"], "AA");
+    // room-1 has no 3D layout: the lights open, then close.
     let failed = start(&app, "screen").await;
     assert_eq!(failed["fault"]["code"], "room", "{failed}");
     assert_eq!(count(&log, "close AA"), 1);
+    // An unknown room fails before a light opens.
+    settings.room = Some("nope".to_owned());
+    let body = serde_json::to_string(&settings).unwrap();
+    call(&app, "PUT", "/api/dreamview/settings", &body).await;
+    let failed = start(&app, "music").await;
+    assert_eq!(failed["fault"]["code"], "room", "{failed}");
+    assert_eq!(count(&log, "close AA"), 1);
     std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[test]
-fn the_stream_keeps_the_largest_measured_row_at_10_hz() {
-    use govee_toolkit::codec::FrameRate;
-
-    use super::rig::stream_zones;
-    let row = |zones, clean_hz| FrameRate {
-        zones,
-        clean_hz,
-        ..FrameRate::default()
-    };
-    let rows = [row(12, 25.0), row(33, 20.0), row(44, 8.0), row(132, 3.0)];
-    assert_eq!(stream_zones(&rows, 132), 33);
-    assert_eq!(stream_zones(&[row(44, 8.0), row(132, 3.0)], 132), 44);
-    assert_eq!(stream_zones(&[], 15), 15);
-    assert_eq!(stream_zones(&[row(20, 40.0)], 15), 15);
-}
-
-#[test]
-fn a_resample_averages_each_run() {
-    use super::rig::resample;
-    let colors = [[0, 0, 0], [200, 100, 0], [10, 10, 10], [30, 30, 30]];
-    assert_eq!(resample(&colors, 2), vec![[100, 50, 0], [20, 20, 20]]);
-    assert_eq!(resample(&colors, 4), colors.to_vec());
 }

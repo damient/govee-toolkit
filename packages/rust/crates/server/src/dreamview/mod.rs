@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use govee_toolkit::DeviceId;
 use serde::Serialize;
 use serde_json::json;
 
@@ -30,6 +31,8 @@ mod source;
 #[cfg(test)]
 mod effects_tests;
 #[cfg(test)]
+mod rig_tests;
+#[cfg(test)]
 mod screen_tests;
 #[cfg(test)]
 mod settings_tests;
@@ -44,7 +47,7 @@ pub(crate) use rig::{Hardware, Rig};
 pub(crate) use routes::routes;
 use screen::{Mapper, ScreenBox, Target};
 pub(crate) use settings::Settings;
-use settings::{Mapping, Mode, RoomMap};
+use settings::{Mapping, Mode};
 use source::{Analysis, Image};
 pub(crate) use source::{Sources, system};
 
@@ -163,27 +166,49 @@ pub(crate) struct Context {
 }
 
 impl Context {
-    fn room(&self, map: &RoomMap) -> Result<(RoomPixels, Option<ScreenBox>), Fault> {
-        let devices = self
-            .rooms
+    fn devices(&self, room: &str) -> Result<Vec<DeviceId>, Fault> {
+        self.rooms
             .get()
-            .devices(&map.room)
-            .ok_or_else(|| Fault::new("room", format!("there is no room `{}`", map.room)))?;
+            .devices(room)
+            .ok_or_else(|| Fault::new("room", format!("there is no room `{room}`")))
+    }
+
+    fn room(&self, room: &str) -> Result<(RoomPixels, Option<ScreenBox>), Fault> {
+        let devices = self.devices(room)?;
         let layouts = self.stages.get();
         let stage = layouts
-            .stage(&map.room)
+            .stage(room)
             .ok_or_else(|| Fault::new("room", "this room has no 3D layout"))?;
         let lights = facts::room(&devices, &self.sdk.skus());
         Ok((RoomPixels::build(stage, &lights), ScreenBox::of(stage)))
     }
 
+    /// Keeps the lights of the room of the settings. No room keeps every
+    /// light.
+    ///
+    /// # Errors
+    ///
+    /// A fault `room` when `rooms.json` has no such room.
+    pub(crate) fn keep_room(
+        &self,
+        settings: &Settings,
+        lights: &mut Vec<Light>,
+    ) -> Result<(), Fault> {
+        let Some(room) = &settings.room else {
+            return Ok(());
+        };
+        let members = self.devices(room)?;
+        lights.retain(|light| members.iter().any(|id| id.as_str() == light.device));
+        Ok(())
+    }
+
     /// The mapping of the screen mode.
     pub(crate) fn mapper(&self, settings: &Settings, targets: &[Target]) -> Result<Mapper, Fault> {
         let screen = &settings.screen;
-        match (screen.mapping, &screen.room) {
+        match (screen.mapping, &settings.room) {
             (Mapping::Grid, _) => Ok(Mapper::grid(&screen.grid, targets)),
-            (Mapping::Room, Some(map)) => {
-                let (pixels, screen) = self.room(map)?;
+            (Mapping::Room, Some(room)) => {
+                let (pixels, screen) = self.room(room)?;
                 Ok(Mapper::room(&pixels, screen, targets))
             }
             (Mapping::Room, None) => Err(Fault::new("room", "choose a room for the mapping")),
@@ -238,7 +263,11 @@ impl DreamView {
         if status.state == State::Off {
             let settings = self.settings.get();
             status.mode = settings.mode;
-            status.lights = self.rig.lights(&settings.lights).await.unwrap_or_default();
+            let mut lights = self.rig.lights(&settings.lights).await.unwrap_or_default();
+            if self.context.keep_room(&settings, &mut lights).is_err() {
+                lights.clear();
+            }
+            status.lights = lights;
         }
         status
     }
