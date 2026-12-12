@@ -68,7 +68,9 @@
 .autopilot-row .autopilot-input, .autopilot-row .autopilot-select { background-color: var(--panel); }
 .autopilot-row .autopilot-small { flex: 1 1 90px; }
 .autopilot-row .autopilot-small:first-child { flex: 3 1 180px; }
-.autopilot-row .icon-button { flex: none; }
+/* The row aligns to the bottom of the fields (40px high): the margin puts the center of a button on their center. */
+.autopilot-row .icon-button { flex: none; margin-bottom: 4px; }
+.autopilot-row .icon-button.round { margin-bottom: 3px; }
 /* Fixed widths: a field that a Stage scene hides leaves the row, and the others keep their width. The schedule shares them. */
 .autopilot-fixed { flex-wrap: nowrap; }
 .autopilot-fixed .autopilot-small { flex: none; width: 14%; }
