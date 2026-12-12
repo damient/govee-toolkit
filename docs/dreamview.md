@@ -35,9 +35,10 @@ On macOS, the system audio comes with the Screen Recording permission, and
 the app must restart after the user gives it. The minimum version is macOS
 14.2.
 
-The server sends over `lan` alone. A light that does not enable `lan`, or
-that has no segment channel over `lan`, shows in the status with its reason
-and receives nothing.
+The server sends over `lan` alone. A light with a segment channel gets a
+stream. A light with a `color` command alone gets one color at 2 Hz (see
+[Streams](#streams)). A light that does not enable `lan`, or that takes no
+color over `lan`, shows in the status with its reason and receives nothing.
 
 ## Settings
 
@@ -79,7 +80,7 @@ folder. `GET /api/dreamview/settings` reads them, and
 | --- | ------ |
 | `version` | `0.1.0`. Another version gets 400 and asks for an update of `govee-server` |
 | `mode` | `screen` or `music`. A start writes the mode of its request here |
-| `lights` | Device IDs. Empty: every light of `config.yaml` that has a segment channel over `lan` |
+| `lights` | Device IDs. Empty: every light of `config.yaml` that takes colors over `lan` |
 | `room` | A room ID of `rooms.json`, or `null` for every room. `DreamView` takes the lights of the room alone, in both modes. The room mapping takes this room, so it needs one |
 | `brightness` | 0 to 100, for every light |
 | `light_brightness` | 0 to 100 by device ID. A light with no entry takes 100. A light takes `brightness` times its own value |
@@ -140,9 +141,9 @@ The status:
 | --- | ------ |
 | `state` | `off`, `starting`, `on` or `failed` |
 | `mode` | The mode of the run, or of the settings while `off` |
-| `lights[].state` | `ok`, `unreachable` (the light did not answer, or its stream failed), `no_lan` (`config.yaml` does not enable `lan` for it) or `no_segments` (its device file gives no segment channel over `lan`) |
-| `lights[].rate_hz` | The rate of the open stream, or `null` |
-| `lights[].zones` | The zone count of the stream, from the device file as [Streams](#streams) gives it, before and during a run. `null` with no segment channel |
+| `lights[].state` | `ok`, `unreachable` (the light did not answer, or its stream failed), `no_lan` (`config.yaml` does not enable `lan` for it) or `no_color` (its device file gives no segment channel and no `color` command over `lan`) |
+| `lights[].rate_hz` | The rate of the open stream or of the `color` commands, or `null` |
+| `lights[].zones` | The zone count of the stream, from the device file as [Streams](#streams) gives it, before and during a run. 1 for a light that takes `color` commands. `null` with `no_color` |
 | `fault` | `{ "code", "message" }` while `failed`, else `null` |
 
 While `off`, `lights` gives the lights that a start would take. The codes of
@@ -192,7 +193,8 @@ through the same router, so a scheduled program and a remote action get the
 
 A stop closes each stream, then sends the brightness that the light had at
 the start, and power off to a light that was off. The disarm of the stream
-puts back the color of the light.
+puts back the color of the light. A light that takes `color` commands gets
+its color or its white temperature back before its brightness.
 
 ## Streams
 
@@ -204,6 +206,14 @@ file:
 | Rate | 30 Hz in both modes: the screen capture and the frames. The `frame_rate` row of the device file for the zone count wins where it is lower |
 | Zones | One zone where the device file gives a `measurements.segment_grid`, as a lamp of stacked rings. Else `measurements.reactive_zones` of the device file. Without it, the largest `frame_rate` row that keeps 10 Hz or more, and without a row, the zone count of the segment channel. A count that the unit renders as a smaller one, after `resolution_changepoints`, takes the smaller one |
 | Gradient | The `default` of the `gradient` argument of the segment channel. No default: off |
+
+A light with no segment channel over `lan` and a `color` command gets one
+zone. The server sends the latest color of that zone as a `color` command, at
+2 Hz or at the rate of the mode where that is lower. No device file measures a
+sustained rate for this command, so 2 Hz is a choice. A color that holds is
+sent again every 10 seconds, because nothing acknowledges a command. The
+firmware of some lights fades to each new color, so an effect looks softer
+there.
 
 `lights[].zones` gives this count. The grid, the room mapping and the
 effects paint these zones, and the stream sends them as they are.

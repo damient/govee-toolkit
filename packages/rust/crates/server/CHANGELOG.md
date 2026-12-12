@@ -28,6 +28,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   count before and during a run, and the grid, the room mapping and the
   effects paint these zones. The `gradient` default of
   the segment channel in the device file sets the gradient of the stream.
+  A light with no segment channel over `lan` and a `color` command takes
+  one zone, sent as a `color` command at 2 Hz at most, and gets its color
+  back at the stop. A light that takes no color over `lan` shows
+  `no_color` in the status.
   The status of a light carries the error of a failed start. A `room`
   in the settings keeps the lights of one room in both modes, and is the
   room of the room mapping. The bands of the preview take a gain of

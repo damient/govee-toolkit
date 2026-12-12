@@ -10,6 +10,7 @@ use govee_toolkit::stream::{Rate, Resolution, SegmentStream, StreamOptions, reac
 use govee_toolkit::{Config, DeviceId, DeviceStatus, Govee, Verb};
 use serde::Serialize;
 
+use super::commands::Commands;
 use crate::change;
 use crate::devices::{MODE, Sdk};
 
@@ -22,8 +23,9 @@ pub(crate) enum LightState {
     Unreachable,
     /// `config.yaml` does not enable `lan` for the light.
     NoLan,
-    /// The device file gives the light no segment channel over `lan`.
-    NoSegments,
+    /// The device file gives the light no segment channel and no `color`
+    /// command over `lan`.
+    NoColor,
 }
 
 /// One entry of `Status.lights`.
@@ -97,7 +99,7 @@ pub(crate) fn resample(colors: &[[u8; 3]], out: usize) -> Vec<[u8; 3]> {
 /// stops no other light.
 pub(crate) trait Rig: Send + Sync + fmt::Debug {
     /// The lights of `chosen`, in its order. An empty `chosen` gives every
-    /// light that has a segment channel over `lan`.
+    /// light that takes colors over `lan`: [`LightState::Ok`].
     fn lights<'a>(&'a self, chosen: &'a [String]) -> Boxed<'a, Result<Vec<Light>, String>>;
     /// Reads the state of the light, powers it on and opens its stream at
     /// `hz`, or at the rate that its device file measured where that is
@@ -129,7 +131,9 @@ fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
         .and_then(|entry| entry.sku.as_deref())
         .and_then(|sku| govee.catalog().device(sku).ok());
     let zones = file.and_then(|file| {
-        let painted = reach(file, MODE)?;
+        let Some(painted) = reach(file, MODE) else {
+            return commands(file).then_some(1);
+        };
         let count = file.capabilities.segment_count();
         let logical = count
             .and_then(|c| usize::try_from(c).ok())
@@ -139,7 +143,7 @@ fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
     let state = if !config.modes_for(id).contains(&MODE) {
         LightState::NoLan
     } else if zones.is_none() {
-        LightState::NoSegments
+        LightState::NoColor
     } else {
         LightState::Ok
     };
@@ -151,6 +155,12 @@ fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
         zones,
         error: None,
     }
+}
+
+/// True when the light takes its colors as `color` commands: the device file
+/// gives no segment channel over `lan`, and a `color` command.
+fn commands(file: &Device) -> bool {
+    reach(file, MODE).is_none() && file.entry_for(MODE, Role::Color).is_some()
 }
 
 /// The verbs that put back what the stream does not: the disarm restores
@@ -216,7 +226,7 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
     let govee = sdk.get().await.map_err(text)?;
     let id = DeviceId::new(&light.device);
     let Some(logical) = light.zones else {
-        return Err("the light has no segment channel over lan".to_owned());
+        return Err("the light has no segment channel and no color command over lan".to_owned());
     };
     let file = sdk
         .config(&govee)
@@ -243,6 +253,10 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
         .map_err(text)?;
     if let Some((_, error)) = applied.failures().next() {
         return Err(error.to_string());
+    }
+    if file.as_ref().is_some_and(commands) {
+        let rest = restore(&status);
+        return Ok(Box::new(Commands::open(govee, id, &status, rest, hz)));
     }
     let rate = measurements
         .clean_hz(MODE, u32::from(zones))

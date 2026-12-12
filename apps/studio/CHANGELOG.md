@@ -35,7 +35,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   opens the room in Stage. The room, the audio source, the mapping and
   the display sit on the line of their block title. Edit opens the room
   in Stage, and the back arrow there returns to DreamView. Saturation, smoothing and black
-  borders tune the colors. Each light shows its state. While DreamView
+  borders tune the colors. Each light shows its state, and a light that
+  takes power and brightness alone over the network shows No color. While
+  DreamView
   runs, a card for each light shows its live colors and its SKU under
   the view on the left. While DreamView is on, the pages
   that send to the lights show a cover with Stop, and a refused change

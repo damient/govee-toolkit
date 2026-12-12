@@ -4,7 +4,7 @@ import { Failure, request, send } from "./http.ts";
 
 export type Mode = "screen" | "music";
 export type State = "off" | "starting" | "on" | "failed";
-export type LightState = "ok" | "unreachable" | "no_lan" | "no_segments";
+export type LightState = "ok" | "unreachable" | "no_lan" | "no_color";
 
 export interface Light {
   device: string;
@@ -116,7 +116,7 @@ function readLight(value: unknown): Light | null {
   return {
     device,
     name: stringOr(field("name"), null) ?? device,
-    state: oneOf(field("state"), ["ok", "unreachable", "no_lan", "no_segments"], "unreachable"),
+    state: oneOf(field("state"), ["ok", "unreachable", "no_lan", "no_color"], "unreachable"),
     rate: typeof rate === "number" ? rate : null,
     zones: typeof zones === "number" && zones > 0 ? zones : null,
     error: stringOr(field("error"), null),

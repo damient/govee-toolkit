@@ -43,7 +43,7 @@ function lampsOf(status: Status | null, known: { id: string; name: string }[]): 
   const lights = status?.lights ?? [];
   if (lights.length === 0) return known;
   return lights
-    .filter((light) => light.state !== "no_lan" && light.state !== "no_segments")
+    .filter((light) => light.state !== "no_lan" && light.state !== "no_color")
     .map((light) => ({ id: light.device, name: light.name }));
 }
 

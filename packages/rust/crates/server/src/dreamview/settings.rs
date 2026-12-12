@@ -22,7 +22,7 @@ pub(crate) enum Mode {
 pub(crate) struct Settings {
     pub(crate) version: String,
     pub(crate) mode: Mode,
-    /// Empty: every light with a `lan` segment channel.
+    /// Empty: every light that takes colors over `lan`.
     pub(crate) lights: Vec<String>,
     /// The room whose lights `DreamView` takes, and the room of the `room`
     /// mapping. `None`: the lights of every room.

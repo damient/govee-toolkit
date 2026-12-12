@@ -12,7 +12,7 @@ const STATES: Record<LightState, { label: Key; hint: Key | null }> = {
   ok: { label: "dreamview.light.ok", hint: null },
   unreachable: { label: "dreamview.light.unreachable", hint: "dreamview.light.unreachable.help" },
   no_lan: { label: "dreamview.light.no_lan", hint: "dreamview.light.no_lan.help" },
-  no_segments: { label: "dreamview.light.no_segments", hint: "dreamview.light.no_segments.help" },
+  no_color: { label: "dreamview.light.no_color", hint: "dreamview.light.no_color.help" },
 };
 
 /** The strips of the lights on the screen, by device ID. */

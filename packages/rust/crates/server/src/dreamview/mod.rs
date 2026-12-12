@@ -17,6 +17,7 @@ use crate::{autopilot, devices, facts, player, rooms, stages};
 #[cfg(feature = "capture")]
 mod capture;
 mod color;
+mod commands;
 mod effects;
 mod engine;
 mod guard;
@@ -28,6 +29,8 @@ mod screen;
 mod settings;
 mod source;
 
+#[cfg(test)]
+mod commands_tests;
 #[cfg(test)]
 mod effects_tests;
 #[cfg(test)]

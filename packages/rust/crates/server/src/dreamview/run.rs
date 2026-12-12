@@ -144,7 +144,7 @@ impl DreamView {
             .update(|status| status.lights.clone_from(&lights));
         if sinks.is_empty() {
             let message = if lights.is_empty() {
-                "no light has a segment channel over lan"
+                "no light takes colors over lan"
             } else {
                 "no light answered"
             };
