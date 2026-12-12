@@ -22,8 +22,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   mapping of Screen uses this room, and all rooms keeps the grid. Each light shows its SKU.
   A Settings block holds the effect, the palette, sensitivity, speed and
   brightness in Music, and saturation, smoothing,
-  brightness and black borders in Screen. The title names the mode:
-  Live Music or Live Screen. Large Music and Screen tabs sit
+  brightness and black borders in Screen. The title stays Live in
+  both modes. Large Music and Screen tabs sit
   above the panel, with a round play button that turns to stop. Music takes the system
   audio, listed once, or a microphone, one of twelve effects (Pulse,
   Level, Flash, Keys, Sweep, Bloom, Glide, Mosaic, Orbit, Sparks, Ripple,
@@ -63,7 +63,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   runs its zones the other way. The pointer on a cell frames its zones
   on the strip, and the pointer on a zone frames its cells. Undo and Redo, also with Cmd+Z and
   Shift+Cmd+Z, take back each change of the grid. Clear all empties the
-  grid. The grid size sits in the Mapping block of the panel while Grid
+  grid. These tools sit centered under the grid. While Live runs, the
+  grid shows the screen alone, with the cards of the lights right under
+  it. The grid size sits in the Mapping block of the panel while Grid
   is the mapping.
 - The room editor of Stage takes a TV: a black block with its screen on
   one side. Its size is a diagonal in inches and a ratio, its depth is

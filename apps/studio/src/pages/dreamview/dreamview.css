@@ -112,7 +112,10 @@
 .dreamview-mapping:empty { display: none; }
 /* The grid and its lights fill the height of the window: the list of the lights scrolls. */
 .dreamview-grid { --grid-h: max(420px, calc(100dvh - 150px)); display: flex; flex-direction: column; gap: 10px; height: var(--grid-h); }
-.dreamview-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.dreamview-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; }
+/* While Live runs, the grid shows the screen alone. */
+.app[data-dreamview="on"] .dreamview-grid > :is(.dreamview-tools, .dreamview-lamps) { display: none; }
+.app[data-dreamview="on"] .dreamview-grid { height: auto; }
 .dreamview-history, .dreamview-sides, .dreamview-size { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); }
 .dreamview-history .icon-button:disabled { opacity: .35; cursor: default; }
 .dreamview-number { width: 64px; height: var(--control-h); padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: 500 13px/1 var(--mono); }

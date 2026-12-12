@@ -12,7 +12,6 @@ import type { Cell } from "../../core/dreamview.ts";
 import type { Lamp } from "./screen.ts";
 import type { Thumbnail } from "../../core/dreamview-live.ts";
 import { draw } from "./grid-draw.ts";
-import { help } from "../../components/help/help.ts";
 import { seg } from "../../components/seg/seg.ts";
 import { status } from "../../core/control.ts";
 import { t } from "../../core/i18n.ts";
@@ -221,7 +220,7 @@ function toolbar(editor: Editor): HTMLElement {
   steps.append(editor.undo, editor.redo);
   const bar = element("div", "dreamview-tools");
   editor.lightTools = [along, turn];
-  bar.append(steps, tools.node, along, turn, clear, help(t("dreamview.grid.help")));
+  bar.append(steps, tools.node, along, turn, clear);
   return bar;
 }
 
@@ -283,7 +282,7 @@ export function gridEditor(lamps: Lamp[], signal: AbortSignal): HTMLElement {
     else editor.list?.update();
   });
   const box = element("div", "dreamview-grid");
-  box.append(toolbar(editor), canvas, errorLine("cells"), editor.list.node);
+  box.append(canvas, toolbar(editor), errorLine("cells"), editor.list.node);
   show(editor);
   return box;
 }

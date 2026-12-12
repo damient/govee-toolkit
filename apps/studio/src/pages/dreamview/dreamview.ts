@@ -187,11 +187,6 @@ function settingsView(
   return show;
 }
 
-function nameMode(heading: HTMLElement, mode: Mode): void {
-  const name = heading.querySelector("h1")?.lastChild;
-  if (name) name.textContent = t(mode === "music" ? "dreamview.title.music" : "dreamview.title.screen");
-}
-
 function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const { layout, bar, notes, visual, live: colors, panel } = parts();
   const lights = lightsView(panel, colors, found, signal, () => { showVisual(); });
@@ -209,9 +204,8 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const stream = preview(watching(), (frame) => {
     if (on) paintFrame(frame);
   }, signal);
-  const heading = title({ text: "", page: "live" });
+  const heading = title({ text: t("nav.live"), page: "live" });
   const showMode = settingsView(found, lights.anchor, () => { top.again(); }, (mode) => {
-    nameMode(heading, mode);
     showVisual();
     showNotes(mode);
     stream.watch(watching());
