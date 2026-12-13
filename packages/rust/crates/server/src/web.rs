@@ -3,6 +3,10 @@
 use axum::extract::Request;
 use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
+use axum::{Router, middleware};
+use tower_http::services::ServeDir;
+
+use crate::Web;
 
 include!(concat!(env!("OUT_DIR"), "/web.rs"));
 
@@ -50,6 +54,19 @@ pub(crate) fn respond(assets: Assets, uri: &Uri, headers: &HeaderMap) -> Respons
         )
             .into_response(),
         None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+/// The files of the web UI, outside `/api`.
+pub(crate) fn with_web(app: Router, source: &Web) -> Router {
+    match source {
+        Web::Embedded => app
+            .fallback(|uri: Uri, headers: HeaderMap| async move { respond(ASSETS, &uri, &headers) })
+            .layer(middleware::map_request(to_index)),
+        Web::Dir(dir) => app
+            .fallback_service(ServeDir::new(dir))
+            .layer(middleware::map_request(to_index)),
+        Web::None => app,
     }
 }
 

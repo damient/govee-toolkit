@@ -60,11 +60,10 @@ mod web;
 mod wifi;
 mod work;
 
-use axum::http::{HeaderMap, StatusCode, Uri};
+use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router, middleware};
-use tower_http::services::ServeDir;
 
 pub(crate) use crate::dreamview::Capture;
 pub use crate::signals::{Awake, Welcomed};
@@ -303,7 +302,7 @@ fn routes(
         ))
         .route("/events", get(events::stream).with_state(events.clone()))
         .layer(Extension(events));
-    let app = with_web(Router::new().nest("/api", api), &options.web).layer(
+    let app = web::with_web(Router::new().nest("/api", api), &options.web).layer(
         middleware::from_fn_with_state(Arc::clone(&share), share::guard),
     );
     share.set_app(app.clone());
@@ -336,21 +335,6 @@ fn dreamview_of(
         players: Arc::clone(&links.players),
         autopilot: Arc::clone(&links.autopilot),
     }))
-}
-
-/// The files of the web UI, outside `/api`.
-fn with_web(app: Router, source: &Web) -> Router {
-    match source {
-        Web::Embedded => app
-            .fallback(|uri: Uri, headers: HeaderMap| async move {
-                web::respond(web::ASSETS, &uri, &headers)
-            })
-            .layer(middleware::map_request(web::to_index)),
-        Web::Dir(dir) => app
-            .fallback_service(ServeDir::new(dir))
-            .layer(middleware::map_request(web::to_index)),
-        Web::None => app,
-    }
 }
 
 fn wifi_routes(ble: SetupBle, sdk: &Arc<devices::Sdk>, store: &Arc<server::Store>) -> Router {
