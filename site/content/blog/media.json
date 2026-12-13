@@ -1,4 +1,17 @@
 {
+  "control-govee-lights-linux": {
+    "cover.jpg": {
+      "width": 1200,
+      "height": 630,
+      "shared": true,
+      "langs": [
+        "fr",
+        "de",
+        "es",
+        "it"
+      ]
+    }
+  },
   "control-govee-lights-mac": {
     "menu-bar-panel-dark.jpg": {
       "width": 1824,
