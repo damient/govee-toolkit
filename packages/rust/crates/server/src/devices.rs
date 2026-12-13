@@ -153,7 +153,7 @@ fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config
 fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
     let (family, category) = kind(govee, entry.sku.as_deref());
     // Read from recorded state, with no packet: a change to a device that is
-    // not known waits for a scan, and so does every other device of the change.
+    // not known waits for a scan.
     let reachable = govee
         .device(id, Some(MODE))
         .ok()

@@ -225,3 +225,25 @@ async fn apply_sends_no_step_when_the_scan_reaches_no_member() {
     assert!(applied.steps.is_empty());
     assert_eq!(applied.failures().count(), 1);
 }
+
+/// The absent member waits for its scan window (200 ms in the rig) alone.
+#[tokio::test]
+async fn apply_sends_to_a_known_member_during_the_scan_of_another() {
+    let rig = rig().await;
+    let devices = select(&rig, &["ambient"], None).await;
+    let before = rig.simulator.received_count();
+    let started = std::time::Instant::now();
+    let (applied, first) = tokio::join!(devices.apply(vec![Verb::Power(true)]), async {
+        wait_for(|| (rig.simulator.received_count() > before).then(std::time::Instant::now)).await
+    });
+    let first = first.expect("the known member gets the command");
+    assert!(
+        first - started < std::time::Duration::from_millis(200),
+        "{:?}",
+        first - started
+    );
+    assert!(applied.reached[0].result.is_err());
+    assert!(applied.reached[1].result.is_ok());
+    assert_eq!(applied.steps.len(), 1);
+    assert_eq!(applied.failures().count(), 1);
+}

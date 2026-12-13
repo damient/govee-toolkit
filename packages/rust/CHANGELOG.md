@@ -19,6 +19,9 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 ### Fixed
 
+- `Devices::apply` sends at once to the members that a transport already
+  heard from. A member that waits for a scan holds back no other member:
+  before, every member waited for the scan of one unknown device.
 - `DeviceHandle::status` sends no request to a device with an armed
   segment channel, which can answer none, and returns the last status heard.
   A read there marked the device unreachable, and the next command failed.
