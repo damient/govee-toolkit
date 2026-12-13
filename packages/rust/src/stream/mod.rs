@@ -83,7 +83,6 @@ pub struct SegmentStream {
     task: Mutex<Option<tokio::task::JoinHandle<Result<()>>>>,
     /// Set by `close`. One load per paint, not per frame.
     closed: AtomicBool,
-    /// How long `close` waits after the disarm.
     disarm_settle: Duration,
 }
 

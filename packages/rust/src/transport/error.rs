@@ -124,6 +124,15 @@ pub enum Error {
 /// Result alias for this crate.
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// `ErrorKind` has no variant for EHOSTDOWN.
+const EHOSTDOWN: i32 = if cfg!(windows) {
+    10064
+} else if cfg!(any(target_os = "linux", target_os = "android")) {
+    112
+} else {
+    64
+};
+
 impl Error {
     /// A stable, language-neutral identifier for this failure. One namespace
     /// with [`crate::codec::Error::code`].
@@ -161,14 +170,6 @@ impl Error {
     /// network, an ARP request with no answer gives "No route to host" first,
     /// then "Host is down".
     pub(crate) fn no_host(&self) -> bool {
-        // `ErrorKind` has no variant for EHOSTDOWN.
-        const EHOSTDOWN: i32 = if cfg!(windows) {
-            10064
-        } else if cfg!(any(target_os = "linux", target_os = "android")) {
-            112
-        } else {
-            64
-        };
         matches!(
             self,
             Self::Io { source, .. } if source.kind() == std::io::ErrorKind::HostUnreachable
@@ -204,13 +205,7 @@ mod tests {
 
     #[test]
     fn a_host_that_is_down_is_no_host() {
-        let down = std::io::Error::from_raw_os_error(if cfg!(windows) {
-            10064
-        } else if cfg!(any(target_os = "linux", target_os = "android")) {
-            112
-        } else {
-            64
-        });
+        let down = std::io::Error::from_raw_os_error(EHOSTDOWN);
         assert!(Error::io("sending", down).no_host());
         assert!(Error::io("sending", std::io::ErrorKind::HostUnreachable.into()).no_host());
         assert!(!Error::io("sending", std::io::ErrorKind::ConnectionRefused.into()).no_host());
