@@ -1,7 +1,7 @@
 ---
 title: Domande frequenti
 description: Che cos'è Govee Toolkit, quali luci Govee raggiunge, e cosa ti serve per controllarle via Wi-Fi, via Bluetooth o tramite il cloud.
-source: 8150d6ecd51c646b5bc4863f05c74b88bdbf8003
+source: 1b1b17995fa546a52d4c8bbea7ea3fcfbf2974a4
 ---
 
 ## Che cos'è Govee Toolkit? {#what-is-govee-toolkit} <!-- menu: Che cos'è -->
@@ -41,6 +41,14 @@ Node.js.
 Sì. Via Wi-Fi e via Bluetooth, ogni comando va dal tuo computer direttamente
 alla luce, sulla tua rete. Il cloud è una terza modalità, che abiliti solo se
 vuoi raggiungere le tue luci da ovunque.
+
+## Posso controllare le mie luci quando sono fuori casa? {#can-i-control-my-lights-when-i-am-away-from-home} <!-- menu: Fuori casa -->
+
+Sì, in due modi. Con l'accesso remoto, Studio resta acceso a casa e una pagina
+web avvia una scena o accende le tue luci da ovunque: un QR code su un tavolo,
+un pulsante sul tuo sito. L'accesso remoto è disponibile su richiesta: scrivi a
+contact@gvetk.com. Anche la modalità cloud raggiunge una luce da ovunque, con
+una chiave API Govee.
 
 ## Wi-Fi, Bluetooth o cloud: quale scelgo? {#wi-fi-bluetooth-or-cloud-which-one-do-i-pick} <!-- menu: Wi-Fi, Bluetooth o cloud -->
 
@@ -89,10 +97,12 @@ zone.
 
 ## Le mie luci possono seguire la musica o lo schermo? {#can-my-lights-follow-music-or-my-screen} <!-- menu: Musica e schermo -->
 
-Il toolkit invia colori a una striscia frame dopo frame, in tempo reale, via
-Wi-Fi. Il tuo programma, o uno che scegli tu, fornisce i frame: dalla musica,
-dallo schermo o da un sensore. Un modello con microfono riproduce anche i suoi
-effetti musicali: la sua pagina modello elenca le modalità che li trasportano.
+Sì. La pagina Live di Studio fa seguire alle tue luci lo schermo del
+computer, per un film o un gioco, o la musica che riproduce. I colori
+arrivano a ogni zona delle tue luci in tempo reale, via Wi-Fi. Un modello con
+microfono riproduce anche i propri effetti musicali: la sua pagina modello
+elenca le modalità che li portano. Gli sviluppatori possono inviare i propri
+fotogrammi con l'SDK.
 
 ## Posso riprodurre le scene della mia luce? {#can-i-play-the-scenes-of-my-light} <!-- menu: Scene -->
 

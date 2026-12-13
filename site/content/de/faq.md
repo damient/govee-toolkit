@@ -1,7 +1,7 @@
 ---
 title: Häufige Fragen
 description: Was Govee Toolkit ist, welche Govee-Leuchten es erreicht, und was du brauchst, um sie über WLAN, über Bluetooth oder über die Cloud zu steuern.
-source: 8150d6ecd51c646b5bc4863f05c74b88bdbf8003
+source: 1b1b17995fa546a52d4c8bbea7ea3fcfbf2974a4
 ---
 
 ## Was ist Govee Toolkit? {#what-is-govee-toolkit} <!-- menu: Worum es geht -->
@@ -41,6 +41,14 @@ ohne Code aus. Entwickler nutzen dieselbe Engine aus Rust, Python oder Node.js.
 Ja. Über WLAN und über Bluetooth geht jeder Befehl von deinem Computer direkt an
 die Leuchte, in deinem eigenen Netzwerk. Die Cloud ist ein dritter Modus, den
 du nur aktivierst, wenn du deine Leuchten von überall erreichen willst.
+
+## Kann ich meine Lichter steuern, wenn ich nicht zu Hause bin? {#can-i-control-my-lights-when-i-am-away-from-home} <!-- menu: Unterwegs -->
+
+Ja, auf zwei Wegen. Mit dem Fernzugriff bleibt Studio zu Hause an, und eine
+Webseite startet eine Szene oder schaltet deine Lichter von überall: ein
+QR-Code auf einem Tisch, ein Button auf deiner Website. Den Fernzugriff gibt
+es auf Anfrage: schreib an contact@gvetk.com. Der Cloud-Modus erreicht ein
+Licht ebenfalls von überall, mit einem Govee-API-Schlüssel.
 
 ## WLAN, Bluetooth oder Cloud: Was wähle ich? {#wi-fi-bluetooth-or-cloud-which-one-do-i-pick} <!-- menu: WLAN, Bluetooth oder Cloud -->
 
@@ -91,11 +99,12 @@ ganzen Streifen mit einem Befehl an. Jede Modellseite nennt ihre Zonenzahl.
 
 ## Können meine Leuchten Musik oder meinem Bildschirm folgen? {#can-my-lights-follow-music-or-my-screen} <!-- menu: Musik und Bildschirm -->
 
-Das Toolkit streamt Farben Frame für Frame in Echtzeit an einen Streifen, über
-WLAN. Dein eigenes Programm, oder eines, das du wählst, liefert die Frames: aus
-Musik, vom Bildschirm oder von einem Sensor. Ein Modell mit Mikrofon spielt
-auch seine eigenen Musikeffekte: Seine Modellseite nennt die Modi, die sie
-übertragen.
+Ja. Die Seite Live von Studio lässt deine Lichter dem Bildschirm deines
+Computers folgen, für einen Film oder ein Spiel, oder der Musik, die er
+abspielt. Die Farben erreichen jede Zone deiner Lichter in Echtzeit, über
+WLAN. Ein Modell mit Mikrofon spielt auch eigene Musikeffekte: seine
+Modellseite nennt die Modi, die sie tragen. Entwickler können mit dem SDK
+eigene Frames senden.
 
 ## Kann ich die Szenen meiner Leuchte abspielen? {#can-i-play-the-scenes-of-my-light} <!-- menu: Szenen -->
 

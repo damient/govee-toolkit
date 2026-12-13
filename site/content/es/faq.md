@@ -1,7 +1,7 @@
 ---
 title: Preguntas frecuentes
 description: Qué es Govee Toolkit, qué luces Govee alcanza y qué necesitas para controlarlas por Wi-Fi, por Bluetooth o a través de la nube.
-source: 8150d6ecd51c646b5bc4863f05c74b88bdbf8003
+source: 1b1b17995fa546a52d4c8bbea7ea3fcfbf2974a4
 ---
 
 ## ¿Qué es Govee Toolkit? {#what-is-govee-toolkit} <!-- menu: Qué es -->
@@ -40,6 +40,14 @@ Quien programa puede usar el mismo motor desde Rust, Python o Node.js.
 Sí. Por Wi-Fi y por Bluetooth, cada comando va de tu ordenador directamente a
 la luz, en tu propia red. La nube es un tercer modo, que solo habilitas si
 quieres llegar a tus luces desde cualquier lugar.
+
+## ¿Puedo controlar mis luces cuando no estoy en casa? {#can-i-control-my-lights-when-i-am-away-from-home} <!-- menu: Fuera de casa -->
+
+Sí, de dos formas. Con el acceso remoto, Studio sigue encendido en casa y una
+página web lanza una escena o enciende tus luces desde cualquier lugar: un
+código QR en una mesa, un botón en tu web. El acceso remoto está disponible
+bajo petición: escribe a contact@gvetk.com. El modo cloud también llega a una
+luz desde cualquier lugar, con una clave de API de Govee.
 
 ## Wi-Fi, Bluetooth o nube: ¿cuál elijo? {#wi-fi-bluetooth-or-cloud-which-one-do-i-pick} <!-- menu: Wi-Fi, Bluetooth o nube -->
 
@@ -87,11 +95,12 @@ tira en un solo comando. Cada página de modelo indica su número de zonas.
 
 ## ¿Pueden mis luces seguir la música o mi pantalla? {#can-my-lights-follow-music-or-my-screen} <!-- menu: Música y pantalla -->
 
-El toolkit envía colores a una tira fotograma tras fotograma, en tiempo real,
-por Wi-Fi. Tu propio programa, o uno que elijas, aporta los fotogramas: a
-partir de la música, de la pantalla o de un sensor. Un modelo con micrófono
-también reproduce sus propios efectos de música: su página de modelo indica los
-modos que los transmiten.
+Sí. La página Live de Studio hace que tus luces sigan la pantalla de tu
+ordenador, para una película o un juego, o la música que reproduce. Los
+colores llegan a cada zona de tus luces en tiempo real, por Wi-Fi. Un modelo
+con micrófono también reproduce sus propios efectos musicales: su página de
+modelo lista los modos que los llevan. Los desarrolladores pueden enviar sus
+propios fotogramas con el SDK.
 
 ## ¿Puedo reproducir las escenas de mi luz? {#can-i-play-the-scenes-of-my-light} <!-- menu: Escenas -->
 

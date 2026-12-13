@@ -40,6 +40,14 @@ Yes. Over Wi-Fi and over Bluetooth, each command goes from your computer
 straight to the light, on your own network. The cloud is a third mode, which
 you enable only if you want to reach your lights from anywhere.
 
+## Can I control my lights when I am away from home? <!-- menu: Away from home -->
+
+Yes, in two ways. With remote access, Studio stays on at home and a web page
+starts a scene or switches your lights from anywhere: a QR code on a table, a
+button on your website. Remote access is available on demand: write to
+contact@gvetk.com. The cloud mode also reaches a light from anywhere, with a
+Govee API key.
+
 ## Wi-Fi, Bluetooth or cloud: which one do I pick? <!-- menu: Wi-Fi, Bluetooth or cloud -->
 
 - **Wi-Fi** is the fastest. The light and your computer share one network.
@@ -86,10 +94,11 @@ whole strip in one command. Each model page gives its zone count.
 
 ## Can my lights follow music or my screen? <!-- menu: Music and screen -->
 
-The toolkit streams colors to a strip frame after frame, in real time, over
-Wi-Fi. Your own program, or one you pick, supplies the frames: from music,
-from the screen or from a sensor. A model with a microphone also plays its
-own music effects: its model page lists the modes that carry them.
+Yes. The Live page of Studio makes your lights follow the screen of your
+computer, for a movie or a game, or the music that it plays. The colors reach
+each zone of your lights in real time, over Wi-Fi. A model with a microphone
+also plays its own music effects: its model page lists the modes that carry
+them. Developers can stream their own frames with the SDK.
 
 ## Can I play the scenes of my light? <!-- menu: Scenes -->
 

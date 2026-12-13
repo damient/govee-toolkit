@@ -1,7 +1,7 @@
 ---
 title: Questions fréquentes
 description: Ce qu'est Govee Toolkit, quelles lumières Govee il atteint, et ce qu'il vous faut pour les piloter en Wi-Fi, en Bluetooth ou par le cloud.
-source: 8150d6ecd51c646b5bc4863f05c74b88bdbf8003
+source: 1b1b17995fa546a52d4c8bbea7ea3fcfbf2974a4
 ---
 
 ## Qu'est-ce que Govee Toolkit ? {#what-is-govee-toolkit} <!-- menu: Ce que c'est -->
@@ -41,6 +41,14 @@ Node.js.
 Oui. En Wi-Fi et en Bluetooth, chaque commande va directement de votre ordinateur à
 la lumière, sur votre propre réseau. Le cloud est un troisième mode, que vous
 activez seulement si vous voulez atteindre vos lumières de partout.
+
+## Puis-je piloter mes lumières hors de chez moi ? {#can-i-control-my-lights-when-i-am-away-from-home} <!-- menu: Hors de chez soi -->
+
+Oui, de deux façons. Avec l'accès à distance, Studio reste allumé chez vous et
+une page web lance une scène ou allume vos lumières de n'importe où : un QR
+code sur une table, un bouton sur votre site. L'accès à distance est ouvert
+sur demande : écrivez à contact@gvetk.com. Le mode cloud atteint aussi une
+lumière de n'importe où, avec une clé d'API Govee.
 
 ## Wi-Fi, Bluetooth ou cloud : lequel choisir ? {#wi-fi-bluetooth-or-cloud-which-one-do-i-pick} <!-- menu: Wi-Fi, Bluetooth ou cloud -->
 
@@ -89,11 +97,12 @@ zones.
 
 ## Mes lumières peuvent-elles suivre la musique ou mon écran ? {#can-my-lights-follow-music-or-my-screen} <!-- menu: Musique et écran -->
 
-Le toolkit envoie les couleurs à un ruban trame après trame, en temps réel, en
-Wi-Fi. Votre propre programme, ou un programme de votre choix, fournit les
-trames : à partir de la musique, de l'écran ou d'un capteur. Un modèle doté d'un
-micro joue aussi ses propres effets musicaux : sa page de modèle liste les modes
-qui les transmettent.
+Oui. La page Live de Studio fait suivre à vos lumières l'écran de votre
+ordinateur, pour un film ou un jeu, ou la musique qu'il joue. Les couleurs
+arrivent sur chaque zone de vos lumières en temps réel, en Wi-Fi. Un modèle
+doté d'un micro joue aussi ses propres effets musicaux : sa page de modèle
+liste les modes qui les portent. Les développeurs peuvent envoyer leurs
+propres trames avec le SDK.
 
 ## Puis-je jouer les scènes de ma lumière ? {#can-i-play-the-scenes-of-my-light} <!-- menu: Scènes -->
 
