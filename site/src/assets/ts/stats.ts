@@ -7,7 +7,7 @@ const KEY = "stats";
 // After this time without an event, the visit is a new session.
 const IDLE_MS = 10 * 60 * 1000;
 
-type Kind = "view" | "focus";
+type Kind = "view" | "focus" | "click";
 type Session = { id: string; last: number };
 
 // The copy that a browser which refuses localStorage keeps for the page.
@@ -47,12 +47,14 @@ function referrer(): string | undefined {
   }
 }
 
-function send(k: Kind): void {
+/** `name` is the action of a `click`, such as `download:windows`. */
+function send(k: Kind, name?: string): void {
   try {
     const now = Date.now();
     const event: Record<string, unknown> = { sid: sid(now), t: now, k, p: location.pathname, lang: document.documentElement.lang };
     const ref = k === "view" ? referrer() : undefined;
     if (ref !== undefined) event.ref = ref;
+    if (name !== undefined) event.n = name;
     const body = JSON.stringify({ app: "site", sent_at: now, ctx: { wd: navigator.webdriver }, events: [event] });
     const blob = new Blob([body], { type: "text/plain" });
     if (navigator.sendBeacon?.(ENDPOINT, blob)) return;
@@ -62,7 +64,10 @@ function send(k: Kind): void {
   }
 }
 
-/** Sends `view` once, and `focus` each time the tab shows again after it was hidden. Only on `HOST`. */
+/**
+ * Sends `view` once, `focus` each time the tab shows again after it was hidden, and `click` with the
+ * `data-click` of a link or a button that the reader clicks. Only on `HOST`.
+ */
 export function stats(): void {
   if (location.hostname !== HOST) return;
   send("view");
@@ -74,4 +79,12 @@ export function stats(): void {
       send("focus");
     }
   });
+  // A middle click also opens a download.
+  for (const type of ["click", "auxclick"] as const) {
+    document.addEventListener(type, (event) => {
+      if (event.button > 1 || !(event.target instanceof Element)) return;
+      const name = event.target.closest<HTMLElement>("[data-click]")?.dataset.click;
+      if (name !== undefined && name !== "") send("click", name);
+    });
+  }
 }
