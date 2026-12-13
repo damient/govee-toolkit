@@ -197,7 +197,7 @@ pub(crate) fn live_zones(file: Option<&Device>, logical: usize) -> usize {
         return logical;
     };
     let measurements = &file.measurements;
-    match measurements.reactive_zones() {
+    match measurements.reactive_zones {
         Some(zones) => usize::try_from(zones).map_or(logical, |zones| zones.min(logical)),
         None => stream_zones(measurements.frame_rate.rows(MODE), logical),
     }
