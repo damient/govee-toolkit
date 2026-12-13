@@ -34,7 +34,9 @@ pub(crate) fn unstage(work: &Path) {
     let _ = remove_dir(&work.join(STAGED));
 }
 
-pub(crate) fn swap(storage: &Storage, work: &Path) -> io::Result<()> {
+/// Replaces `parts` alone. Each one gets a folder in the copy, also an empty
+/// one, so that [`undo`] knows which parts to put back.
+pub(crate) fn swap(storage: &Storage, work: &Path, parts: &[&str]) -> io::Result<()> {
     forget(storage)?;
     let kept = work.join(KEPT);
     if kept.exists() {
@@ -42,8 +44,9 @@ pub(crate) fn swap(storage: &Storage, work: &Path) -> io::Result<()> {
     }
     fs::create_dir_all(&kept)?;
     let staged = work.join(STAGED);
-    for part in PARTS {
+    for part in parts {
         move_if_there(&work.join(part), &kept.join(part))?;
+        fs::create_dir_all(kept.join(part))?;
         move_if_there(&staged.join(part), &work.join(part))?;
     }
     remove_dir(&staged)?;
@@ -72,11 +75,15 @@ pub(crate) fn forget(storage: &Storage) -> io::Result<()> {
     storage::remove(&marker(storage))
 }
 
-/// The imported folders go to the trash.
+/// The imported folders go to the trash. A part with no folder in the copy
+/// was not imported, and stays.
 pub(crate) fn undo(storage: &Storage) -> io::Result<()> {
     if let Some(work) = kept(storage)? {
         let kept = work.join(KEPT);
         for part in PARTS {
+            if !kept.join(part).is_dir() {
+                continue;
+            }
             let path = work.join(part);
             if path.exists() {
                 discard(&storage.trash, &path)?;

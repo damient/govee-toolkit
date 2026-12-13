@@ -211,15 +211,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Changed
 
-- `GET /api/backup` answers a zip: `backup.json` and the `tracks`,
-  `scenes` and `effects` folders of the work folder under `work/`. The
-  server writes the zip while the client reads it. `backup.json` adds
-  `basic_scenes` and `pads`, so that an import gives back every file of
-  the server. `POST /api/backup` takes the zip, and replaces the work
-  folder with a `.import.bak` copy that `POST /api/backup/restore` puts
-  back. It still takes the JSON document of an older server, which keeps
-  the work folder. An import keeps the setting `work_folder` of the
-  server, so that a backup moves from one machine to another.
+- `GET /api/backup` answers a zip of `backup.json` and the work folder.
+  `?content=` picks the groups, which `backup.json` lists in `content`.
+- `POST /api/backup` takes that zip and writes only the groups it lists.
+  A file with no list, as an older server writes it, holds every group.
 - Every client that the server admits can use every route. Wi-Fi,
   catalog updates, statistics, the work folder, sharing, backup, reset and
   `/api/remote` answer a client from the network as they answer one on this

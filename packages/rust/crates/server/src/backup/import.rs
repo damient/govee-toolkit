@@ -15,9 +15,9 @@ use serde_json::json;
 use tokio::io::AsyncWriteExt;
 
 use super::archive::{self, Archive, BACKUP_MAX, DAMAGED, DOCUMENT_MAX, MAGIC};
-use super::{Backup, NOT_A_BACKUP, Plan, folder, settle, validate, write};
+use super::{Backup, NOT_A_BACKUP, Plan, content, folder, settle, validate, write};
 use crate::storage::{self, Storage};
-use crate::{events, refuse};
+use crate::{events, refuse, restore};
 
 /// In bytes: the work folder, `backup.json` and the headers of the zip.
 const UPLOAD_MAX: u64 = BACKUP_MAX + (1 << 30);
@@ -97,16 +97,17 @@ fn damaged(error: io::Error) -> Failure {
 }
 
 /// Writes nothing unless the file is valid and its work folder is on the disk.
+/// Answers the sharing switch after the import.
 fn apply(backup: &Backup, storage: &Storage, upload: &Path) -> Result<bool, Failure> {
-    let (mut plan, archive) = read_plan(upload, storage)?;
-    // A path of another machine: the import keeps the folder of this one.
-    let local = backup.server.get().settings.work_folder.clone();
-    plan.server.settings.work_folder = local;
-    let share = plan.server.settings.share;
+    let (plan, archive) = read_plan(upload, storage)?;
+    let share = || backup.server.get().settings.share;
+    let parts = content::folders(&plan.content);
+    let archive = archive.filter(|_| !parts.is_empty());
     let Some(mut archive) = archive else {
-        write(backup, storage, plan, true)?;
+        restore::keep(backup, storage)?;
+        write(backup, storage, plan)?;
         folder::forget(storage)?;
-        return Ok(share);
+        return Ok(share());
     };
     let work = backup.folder.path().unwrap_or_else(|| storage.work.clone());
     let staged = folder::stage(&work)
@@ -114,13 +115,14 @@ fn apply(backup: &Backup, storage: &Storage, upload: &Path) -> Result<bool, Fail
     let written = archive
         .extract(&staged)
         .map_err(damaged)
-        .and_then(|()| write(backup, storage, plan, true).map_err(Failure::Io));
+        .and_then(|()| restore::keep(backup, storage).map_err(Failure::Io))
+        .and_then(|()| write(backup, storage, plan).map_err(Failure::Io));
     if let Err(failure) = written {
         folder::unstage(&work);
         return Err(failure);
     }
-    folder::swap(storage, &work)?;
-    Ok(share)
+    folder::swap(storage, &work, &parts)?;
+    Ok(share())
 }
 
 pub(crate) async fn import(State(backup): State<Arc<Backup>>, body: Body) -> Response {

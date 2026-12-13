@@ -23,10 +23,11 @@ fn plain(name: &str) -> bool {
     !name.is_empty() && !name.starts_with('.') && !name.contains('\\') && !name.contains(':')
 }
 
-/// `(name in the zip, path)`. Hidden files, links and temporary files stay out.
-pub(crate) fn files(work: &Path) -> io::Result<Vec<(String, PathBuf)>> {
+/// `(name in the zip, path)` for `parts`. Hidden files, links and temporary
+/// files stay out.
+pub(crate) fn files(work: &Path, parts: &[&str]) -> io::Result<Vec<(String, PathBuf)>> {
     let mut found = Vec::new();
-    for part in PARTS {
+    for &part in parts {
         walk(&work.join(part), part, &mut found)?;
     }
     Ok(found)

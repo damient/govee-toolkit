@@ -2,6 +2,7 @@
 //! can carry the API key.
 
 mod archive;
+pub(crate) mod content;
 pub(crate) mod folder;
 mod import;
 mod parts;
@@ -11,7 +12,7 @@ use std::io;
 use std::path::Path;
 use std::sync::Arc;
 
-use axum::extract::State;
+use axum::extract::{Query, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use govee_toolkit::config::{CloudConfig, KEY_ENV};
@@ -21,11 +22,12 @@ pub(crate) use parts::PARTS;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use self::content::Content;
 use crate::devices::Sdk;
 use crate::server::{self, Server};
 use crate::share::Share;
 use crate::storage::{self, Storage};
-use crate::studio::{Store, Studio};
+use crate::studio::{Store, Studio, StudioPart};
 use crate::{basic_scenes, compat, dreamview, pads, presets, refuse, rooms, stages};
 
 const FORMAT: &str = "govee-toolkit-backup";
@@ -38,6 +40,10 @@ struct Document<Server = Value, Part = Value> {
     server: Server,
     #[serde(default)]
     studio: Part,
+    /// The groups that the document carries. `None`: a server that wrote
+    /// every group.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    content: Option<Vec<Content>>,
     /// The text of the configuration file, comments included.
     config: Option<String>,
     credentials: Option<BTreeMap<String, String>>,
@@ -85,34 +91,67 @@ fn key(storage: &Storage, config: Option<&str>) -> Result<Option<String>, String
     cloud.key(&env).map_err(|e| e.to_string())
 }
 
+#[derive(Debug, Deserialize)]
+pub(crate) struct Choice {
+    /// `devices,library`. No parameter: every group.
+    content: Option<String>,
+}
+
 /// The zip streams: the audio of the work folder does not stay in memory.
-pub(crate) async fn export(State(backup): State<Arc<Backup>>) -> Response {
+pub(crate) async fn export(
+    State(backup): State<Arc<Backup>>,
+    Query(choice): Query<Choice>,
+) -> Response {
     let storage = match backup.admit() {
         Ok(storage) => storage,
         Err(answer) => return answer,
     };
+    let chosen = match content::parse(choice.content.as_deref()) {
+        Ok(chosen) => chosen,
+        Err(error) => return refuse(StatusCode::BAD_REQUEST, &error),
+    };
     let storage = storage.clone();
     let shared = Arc::clone(&backup);
     let parts = storage::blocking(move || {
-        let config = storage::read(&storage.config)?;
-        let key = key(&storage, config.as_deref()).map_err(storage::invalid)?;
+        let has = |group| chosen.contains(&group);
+        let config = if has(Content::Devices) {
+            storage::read(&storage.config)?
+        } else {
+            None
+        };
+        let key = if has(Content::Devices) {
+            key(&storage, config.as_deref()).map_err(storage::invalid)?
+        } else {
+            None
+        };
         let backup = shared;
-        let settings = backup.store.get();
+        let studio = if has(Content::Settings) {
+            backup.store.get().studio.clone()
+        } else {
+            StudioPart::default()
+        };
         let parts = PARTS
             .iter()
+            .filter(|part| has(part.content()))
             .map(|part| Ok((part.key().to_owned(), part.export(&backup)?)))
             .collect::<io::Result<_>>()?;
+        let server = Server {
+            settings: content::only(&backup.server.get().settings, &chosen),
+            ..Server::default()
+        };
+        let work = backup.folder.path().unwrap_or_else(|| storage.work.clone());
+        let files = archive::files(&work, &content::folders(&chosen))?;
         let document = Document {
             format: FORMAT.to_owned(),
-            server: Server::clone(&backup.server.get()),
-            studio: settings.studio.clone(),
+            server,
+            studio,
+            content: Some(chosen),
             config,
             credentials: key.map(|key| BTreeMap::from([(KEY_ENV.to_owned(), key)])),
             parts,
         };
         let text = serde_json::to_string_pretty(&document).map_err(storage::invalid)?;
-        let work = backup.folder.path().unwrap_or_else(|| storage.work.clone());
-        Ok::<_, io::Error>((text, archive::files(&work)?))
+        Ok::<_, io::Error>((text, files))
     })
     .await;
     match parts {
@@ -132,6 +171,8 @@ pub(crate) async fn export(State(backup): State<Arc<Backup>>) -> Response {
 
 #[derive(Debug)]
 pub(crate) struct Plan {
+    /// What [`write`] writes. The other groups keep what they hold.
+    pub(crate) content: Vec<Content>,
     pub(crate) config: Option<String>,
     pub(crate) studio: Studio,
     pub(crate) server: Server,
@@ -195,6 +236,7 @@ pub(crate) fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> 
         })
         .collect::<Result<_, _>>()?;
     Ok(Plan {
+        content: document.content.unwrap_or_else(|| content::ALL.to_vec()),
         config: document.config,
         studio,
         server,
@@ -203,20 +245,28 @@ pub(crate) fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> 
     })
 }
 
-pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) -> io::Result<()> {
-    storage::put(
-        &storage.credentials(),
-        plan.credentials.as_deref(),
-        true,
-        keep,
-    )?;
-    storage::put(&storage.config, plan.config.as_deref(), false, keep)?;
+/// Writes the groups of `plan.content` alone. The work folder is the
+/// caller's.
+pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan) -> io::Result<()> {
+    let has = |group| plan.content.contains(&group);
+    if has(Content::Devices) {
+        let credentials = plan.credentials.as_deref();
+        storage::put(&storage.credentials(), credentials, true, false)?;
+        storage::put(&storage.config, plan.config.as_deref(), false, false)?;
+    }
     for (part, value) in PARTS.iter().zip(plan.parts) {
-        part.set(backup, value, keep)?;
+        if has(part.content()) {
+            part.set(backup, value)?;
+        }
     }
     backup.stages.keep_rooms(&backup.rooms.get().ids())?;
-    backup.server.set(Some(plan.server), keep)?;
-    backup.store.set(Some(plan.studio), keep)
+    let mut server = Server::clone(&backup.server.get());
+    content::merge(&mut server.settings, plan.server.settings, &plan.content);
+    backup.server.set(Some(server), false)?;
+    if has(Content::Settings) {
+        backup.store.set(Some(plan.studio), false)?;
+    }
+    Ok(())
 }
 
 pub(crate) fn routes(backup: Arc<Backup>) -> axum::Router {
