@@ -4,26 +4,20 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
-## [Unreleased]
+## [0.6.0] — 2026-12-13
 
 ### Added
 
-- The app sends the anonymous statistics of Studio: see
-  [`stats.md`](../../docs/stats.md).
+- Carries Studio 0.6.0: see [`CHANGELOG.md`](../studio/CHANGELOG.md).
+- The app sends the anonymous statistics of Studio, and keeps their queue on
+  disk when it quits: see [`stats.md`](../../docs/stats.md).
+- The computer stays awake while an Autopilot program runs. The display can
+  sleep.
+- On macOS, the app opens the Screen Recording and Microphone pages of System
+  Settings, for Live in Studio.
+- The screen and audio capture of Live. Screen capture code from
+  govee-mirror by Replica-, MIT.
 - A `mailto:` link opens the mail app of the system.
-- The computer stays awake while an Autopilot program runs. The display
-  can sleep.
-- On macOS, the app declares `NSMicrophoneUsageDescription`, so the music
-  mode of DreamView can open a microphone.
-- On macOS, the window opens the Screen Recording and Microphone pages of
-  System Settings, for DreamView in Studio.
-- The `govee-capture` crate, the screen and audio capture of DreamView. Screen
-  capture code from govee-mirror by Replica-, MIT.
-
-### Changed
-
-- The app writes the queue of the anonymous statistics to disk when it
-  quits.
 
 ## [0.5.0] — 2026-12-08
 

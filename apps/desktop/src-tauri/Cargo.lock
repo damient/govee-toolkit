@@ -1982,7 +1982,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit"
-version = "1.21.0"
+version = "1.22.0"
 dependencies = [
  "aes",
  "async-trait",
@@ -2004,7 +2004,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-desktop"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "govee-toolkit-server",
  "keepawake",
@@ -2014,7 +2014,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-server"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "axum",
  "base64 0.23.1",

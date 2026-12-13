@@ -7,35 +7,27 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
-## [Unreleased]
+## [1.22.0] — 2026-12-13
 
 ### Added
 
 - `Measurements::disarm_settle_ms` and `Measurements::disarm_settle`: how
   long a unit needs after the disarming frame, 50 ms by default.
-- `Measurements::reactive_zones`: the `reactive_zones` of a device file, the
-  zone count at which the unit follows a live source with no visible lag.
-  Validation refuses a value that is not a count above zero.
+- `Measurements::reactive_zones`: the zone count at which the unit follows a
+  live source with no visible lag. Validation refuses 0.
 
 ### Fixed
 
-- `Devices::apply` sends at once to the members that a transport already
-  heard from. A member that waits for a scan holds back no other member:
-  before, every member waited for the scan of one unknown device.
-- `DeviceHandle::status` sends no request to a device with an armed
-  segment channel, which can answer none, and returns the last status heard.
-  A read there marked the device unreachable, and the next command failed.
-- `lan`: a send to a device that left the network keeps the socket open.
-  The socket closes on "No route to host" only when a send to the scan
-  target fails too. Before, the requests in flight to the other devices
-  failed with "the lan socket is released".
-- `Error::is_offline` is `true` for a send that the system refuses with
-  "No route to host" or "Host is down". On macOS, a device that left the
-  local network gives these errors. `Error::code` stays `io`, and the message
-  keeps the error of the system. `lan` counts such a send as a request with
-  no answer, so the device goes offline as a silent one does.
-- `SegmentStream::close` returns `disarm_settle` after the disarm. A command
-  sent at once after the close could be lost in silence.
+- `Devices::apply` sends at once to the members that a transport heard from.
+  A member that waits for a scan holds back no other member.
+- `DeviceHandle::status` sends no request to a device with an armed segment
+  channel, and returns the last status heard.
+- `lan`: a send to a device that left the network keeps the socket open for
+  the requests to the other devices.
+- `Error::is_offline` is `true` for "No route to host" and "Host is down".
+  `lan` counts such a send as a request with no answer.
+- `SegmentStream::close` waits `disarm_settle` after the disarm, so that the
+  next command reaches the unit.
 
 ## [1.21.0] — 2026-12-08
 
