@@ -3,6 +3,7 @@
 import { type Key, t } from "../../core/i18n.ts";
 import { PAUSE_MAX, type Remote, type RemoteAction, deleteAction, updateAction } from "../../core/remote.ts";
 import { type Target, type Targets, isTimed, labelOf } from "./targets.ts";
+import { switchButton } from "../../components/switch/switch.ts";
 import {
   BULB,
   BULB_OFF,
@@ -39,11 +40,7 @@ function run(task: Promise<Remote>, shown: Shown): void {
 /** The switch of one run at a time. `set` gets the new value. Shared by an action and by all the actions. */
 export function singleLimit(on: boolean, hint: Key | null, set: (on: boolean) => void): HTMLElement {
   const box = element("span", "remote-limit");
-  const toggle = element("button", "switch");
-  toggle.type = "button";
-  toggle.setAttribute("role", "switch");
-  toggle.setAttribute("aria-label", t("remote.single"));
-  toggle.setAttribute("aria-checked", String(on));
+  const toggle = switchButton(on, t("remote.single"));
   toggle.addEventListener("click", () => {
     set(!on);
   });
@@ -93,23 +90,11 @@ function roomLimit(target: Run, rooms: Target[], set: (room: string | undefined)
 
 /** `target` on `room`, or on every room for `undefined`. */
 function placed(target: Run, room: string | undefined): Run {
-  const where = room === undefined ? {} : { room };
-  switch (target.kind) {
-    case "basic_scene":
-    case "stage_scene":
-      return target;
-    case "track":
-      return { kind: "track", track: target.track, repeat: target.repeat, ...where };
-    case "power":
-      return { kind: "power", on: target.on, ...where };
-    case "brightness":
-      return { kind: "brightness", level: target.level, ...where };
-    case "stop":
-    case "pause":
-      return { kind: target.kind, ...where };
-    default:
-      return target;
-  }
+  if (target.kind === "basic_scene" || target.kind === "stage_scene") return target;
+  const next = { ...target };
+  if (room === undefined) delete next.room;
+  else next.room = room;
+  return next;
 }
 
 const ICONS: Record<Run["kind"], string> = {

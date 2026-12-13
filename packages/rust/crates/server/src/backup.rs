@@ -75,16 +75,15 @@ pub(crate) struct Backup {
 }
 
 impl Backup {
-    pub(crate) fn admit(&self, local: Local) -> Result<&Storage, (StatusCode, &'static str)> {
+    pub(crate) fn admit(&self, local: Local) -> Result<&Storage, Response> {
         if !local.0 {
-            return Err((
-                StatusCode::FORBIDDEN,
+            return Err(crate::share::refuse_local(
                 "only this computer can export or import",
             ));
         }
         self.storage
             .as_ref()
-            .ok_or((StatusCode::NOT_FOUND, "this server keeps no files"))
+            .ok_or_else(|| refuse(StatusCode::NOT_FOUND, "this server keeps no files"))
     }
 }
 
@@ -107,7 +106,7 @@ pub(crate) async fn export(
 ) -> Response {
     let storage = match backup.admit(local) {
         Ok(storage) => storage,
-        Err((status, error)) => return refuse(status, error),
+        Err(answer) => return answer,
     };
     let storage = storage.clone();
     let shared = Arc::clone(&backup);
@@ -265,7 +264,7 @@ pub(crate) async fn import(
 ) -> Response {
     let storage = match backup.admit(local) {
         Ok(storage) => storage,
-        Err((status, error)) => return refuse(status, error),
+        Err(answer) => return answer,
     };
     let plan = match validate(&body, &storage.credentials()) {
         Ok(plan) => plan,
@@ -327,7 +326,7 @@ mod tests {
             server,
         };
         assert_eq!(
-            backup.admit(Local(false)).unwrap_err().0,
+            backup.admit(Local(false)).unwrap_err().status(),
             StatusCode::FORBIDDEN
         );
         assert!(backup.admit(Local(true)).is_ok());

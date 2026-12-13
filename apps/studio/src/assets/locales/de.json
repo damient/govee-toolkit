@@ -624,7 +624,6 @@
   "autopilot.replace.title": "{name} stoppen?",
   "autopilot.replace.body": "{old} läuft in {room}. Ein Raum spielt ein Programm nach dem anderen: {name} stoppt es und startet.",
   "autopilot.replace.go": "Stoppen und starten",
-  "autopilot.edit": "Bearbeiten",
   "autopilot.delete": "Löschen",
   "autopilot.delete.title": "{name} löschen?",
   "autopilot.delete.body": "Läuft das Programm, stoppt es.",

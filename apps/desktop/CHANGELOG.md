@@ -20,6 +20,11 @@ Changes to the desktop app in `apps/desktop`. It releases under
 - The `govee-capture` crate, the screen and audio capture of DreamView. Screen
   capture code from govee-mirror by Replica-, MIT.
 
+### Changed
+
+- The app writes the queue of the anonymous statistics to disk when it
+  quits.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

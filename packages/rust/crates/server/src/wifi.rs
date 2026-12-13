@@ -57,10 +57,7 @@ pub(crate) async fn put(
     Json(body): Json<Body>,
 ) -> Response {
     if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can change the Wi-Fi",
-        );
+        return crate::share::refuse_local("only this computer can change the Wi-Fi");
     }
     if let Some(error) = invalid(&body.network, &body.password) {
         return refuse(StatusCode::BAD_REQUEST, &error);
@@ -77,10 +74,7 @@ pub(crate) async fn delete(
     Extension(local): Extension<Local>,
 ) -> Response {
     if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can change the Wi-Fi",
-        );
+        return crate::share::refuse_local("only this computer can change the Wi-Fi");
     }
     stored(&store, None).await
 }

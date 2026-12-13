@@ -127,6 +127,7 @@ function surface(editor: Editor): HTMLCanvasElement {
   const color = colorOf(editor.lamps);
   let start: [number, number] | null = null;
   let box: Box | null = null;
+  let over: Cell | null = null;
   redraw = (): void => {
     const aspect = String(thumb === null ? 16 / 9 : thumb.width / Math.max(1, thumb.height));
     canvas.style.aspectRatio = aspect;
@@ -145,7 +146,8 @@ function surface(editor: Editor): HTMLCanvasElement {
   canvas.addEventListener("pointermove", (event) => {
     const [col, row] = cellAt(canvas, event);
     const shown = (cell: Cell): boolean => editor.brush.device === "" || cell.device === editor.brush.device;
-    hover(editor, grid.cells.find((cell) => cell.col === col && cell.row === row && shown(cell)) ?? null);
+    const cell = grid.cells.find((item) => item.col === col && item.row === row && shown(item)) ?? null;
+    if (cell !== over) hover(editor, (over = cell));
     if (start === null) return;
     box = boxOf(...start, col, row);
     redraw();
@@ -158,7 +160,7 @@ function surface(editor: Editor): HTMLCanvasElement {
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", end);
   canvas.addEventListener("pointerleave", () => {
-    hover(editor, null);
+    hover(editor, (over = null));
   });
   return canvas;
 }
@@ -278,6 +280,10 @@ export function gridEditor(lamps: Lamp[], signal: AbortSignal): HTMLElement {
   new ResizeObserver(() => {
     redraw();
   }).observe(canvas);
+  // The closure holds the canvas and the editor: drop it with the page.
+  signal.addEventListener("abort", () => {
+    redraw = (): void => {};
+  });
   onTheme(() => {
     redraw();
   }, signal);

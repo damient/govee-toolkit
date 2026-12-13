@@ -4,7 +4,7 @@ import { type Mark, basicMark, stageMark } from "../../core/marks.ts";
 import { MUSIC, PAUSE, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { failedToasts, faultToast } from "../../components/toast/toast.ts";
-import { notifyPlayer, onPlayerState, playerState } from "../../shell/player.ts";
+import { onPlayerState, playerState } from "../../shell/player.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
 
@@ -45,8 +45,7 @@ function button(art: HTMLElement, name: string, music: boolean, run: () => Promi
 function basicRow(scene: BasicScene, light: (id: string) => string): Row {
   const run = (): Promise<void> =>
     pressBasicScene(scene).then(
-      ({ player, failed }) => {
-        notifyPlayer(player);
+      ({ failed }) => {
         failedToasts(failed, light);
       },
       (failure: unknown) => {
@@ -58,7 +57,7 @@ function basicRow(scene: BasicScene, light: (id: string) => string): Row {
 
 function stageRow(item: StageFavorite): Row {
   const run = (): Promise<void> =>
-    pressStageScene(item).then(notifyPlayer, (failure: unknown) => {
+    pressStageScene(item).then((failure: unknown) => {
       faultToast(failure, item.name);
     });
   const art = seededArt((item.track ?? "") + item.id);

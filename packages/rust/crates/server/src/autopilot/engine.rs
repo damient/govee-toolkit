@@ -267,7 +267,8 @@ impl Autopilot {
     }
 
     /// Works out, for each program that runs, the lights that a program
-    /// started later holds, and whether such a program holds its player.
+    /// started later holds, and the program that holds its player: the
+    /// latest start on the same audio output.
     pub(super) fn arbitrate_rooms(&self, file: &File) {
         let rooms = self.rooms.get();
         let devices = |room: &str| -> BTreeSet<DeviceId> {
@@ -285,21 +286,23 @@ impl Autopilot {
         let later = |a: &Active, b: &Active| (b.started, &b.program) > (a.started, &a.program);
         for lane in self.lanes(file) {
             let Some(mine) = file.active_in(&lane.room) else {
-                lane.assign(BTreeSet::new(), false);
+                lane.assign(BTreeSet::new(), None);
                 continue;
             };
             let own = devices(&lane.room);
             let device = rooms.audio(&lane.room);
             let mut lent = BTreeSet::new();
-            let mut yielded = false;
+            let mut holder: Option<&Active> = None;
             for (other, room) in &running {
                 if *room == lane.room || !later(mine, other) {
                     continue;
                 }
                 lent.extend(devices(room).intersection(&own).cloned());
-                yielded |= rooms.audio(room) == device;
+                if rooms.audio(room) == device && holder.is_none_or(|h| later(h, other)) {
+                    holder = Some(other);
+                }
             }
-            lane.assign(lent, yielded);
+            lane.assign(lent, holder.map(|h| h.program.clone()));
         }
     }
 
@@ -335,6 +338,7 @@ impl Autopilot {
             waiting: Vec::new(),
             takeovers: Vec::new(),
             player: true,
+            player_holder: None,
             lent: Vec::new(),
             level: crate::player::FULL,
         })

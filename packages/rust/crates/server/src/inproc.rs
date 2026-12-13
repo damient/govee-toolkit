@@ -2,6 +2,7 @@
 //! through the router in process: the checks, the player and the events stay
 //! the same.
 
+use std::borrow::Cow;
 use std::fmt::Write as _;
 
 use axum::Router;
@@ -16,11 +17,11 @@ use crate::events::CLIENT;
 const BODY_MAX: usize = 32 * 1024 * 1024;
 
 /// `client` goes in the `X-Studio-Client` header of each request, and so in
-/// the `client` of the events that the request causes.
+/// the `client` of the events that the request causes. Empty: no header.
 #[derive(Debug, Clone)]
 pub(crate) struct Api {
     pub(crate) app: Router,
-    pub(crate) client: &'static str,
+    pub(crate) client: Cow<'static, str>,
     /// The `X-Studio-Origin` of each request: what the requests come from.
     pub(crate) origin: Option<String>,
 }
@@ -37,10 +38,10 @@ impl Api {
         path: &str,
         body: Option<Value>,
     ) -> Result<Value, Refused> {
-        let mut request = Request::builder()
-            .method(method)
-            .uri(format!("/api{path}"))
-            .header(CLIENT, self.client);
+        let mut request = Request::builder().method(method).uri(format!("/api{path}"));
+        if !self.client.is_empty() {
+            request = request.header(CLIENT, self.client.as_ref());
+        }
         if let Some(origin) = &self.origin {
             request = request.header(crate::events::ORIGIN, origin);
         }
@@ -157,7 +158,7 @@ pub(crate) async fn play(api: &Api, load: Value, room: Option<&str>) -> Result<(
         .map(drop)
 }
 
-/// The music of a basic scene, as `playBasicScene` in Studio: a scene with
+/// The music of a basic scene: a scene with
 /// no track stops a Stage scene, and the track of a scene starts or resumes.
 /// With `keep_show`, a scene with no track leaves the show of the player:
 /// the show of a program of Autopilot goes on around the scene. `player` is
@@ -206,27 +207,61 @@ pub(crate) fn changes(scene: &Value) -> Vec<(String, Value)> {
         .filter_map(|light| {
             let device = at(light, "device").as_str()?.to_owned();
             let on = at(light, "on").as_bool()?;
-            let mut change = json!({ "power": on });
+            let mut change = serde_json::Map::new();
+            change.insert("power".to_owned(), json!(on));
             if on {
-                let fields = [
-                    ("brightness", "brightness"),
-                    ("drawing", "draw"),
-                    ("kelvin", "color_temp"),
-                    ("color", "color"),
-                ];
-                for (from, to) in fields {
-                    let value = at(light, from);
-                    if let (false, Some(fields)) = (value.is_null(), change.as_object_mut()) {
-                        fields.insert(to.to_owned(), value.clone());
-                        if from != "brightness" {
-                            break;
-                        }
-                    }
-                }
+                look(light, &mut change);
             }
-            Some((device, change))
+            Some((device, Value::Object(change)))
         })
         .collect()
+}
+
+/// The brightness, then the first look that the light holds. A drawing, a
+/// paint of zones, a scene and a music effect take the whole light.
+fn look(light: &Value, change: &mut serde_json::Map<String, Value>) {
+    let field = |key: &str| Some(at(light, key)).filter(|value| !value.is_null());
+    if let Some(level) = field("brightness") {
+        change.insert("brightness".to_owned(), level.clone());
+    }
+    if let Some(drawing) = field("drawing") {
+        change.insert("draw".to_owned(), drawing.clone());
+    } else if let Some(zones) = field("zones") {
+        change.insert(
+            "segment".to_owned(),
+            json!({ "colors": at(zones, "colors") }),
+        );
+        change.insert("gradient".to_owned(), json!(at(zones, "gradient") == true));
+    } else if let Some(scene) = field("scene") {
+        change.insert("scene".to_owned(), scene.clone());
+        if let Some(hue) = field("hue") {
+            change.insert("hue".to_owned(), hue.clone());
+        }
+    } else if let Some(music) = field("music") {
+        change.insert("music".to_owned(), music.clone());
+    } else if let Some(kelvin) = field("kelvin") {
+        change.insert("color_temp".to_owned(), kelvin.clone());
+    } else if let Some(color) = field("color") {
+        change.insert("color".to_owned(), color.clone());
+    }
+}
+
+/// A program of Autopilot plays its show: a basic scene goes on its lights
+/// and leaves the show on the others.
+pub(crate) async fn program_show(api: &Api) -> bool {
+    let Ok(autopilot) = api.get("/autopilot").await else {
+        return false;
+    };
+    let running = at(at(&autopilot, "status"), "running");
+    running.as_array().is_some_and(|list| {
+        list.iter().any(|program| {
+            at(program, "player") == true
+                && matches!(
+                    at(program, "scene").get("kind").and_then(Value::as_str),
+                    Some("stage")
+                )
+        })
+    })
 }
 
 /// A device id is a MAC address or a name: the bytes outside the unreserved

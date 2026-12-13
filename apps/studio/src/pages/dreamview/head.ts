@@ -4,7 +4,7 @@ import { type Key, explain, t } from "../../core/i18n.ts";
 import type { Mode, Status } from "../../core/dreamview.ts";
 import { PLAY, STOP, icon } from "../../components/icon/icon.ts";
 import { changed, flush, model } from "./model.ts";
-import { refresh, startDreamview, stopDreamview } from "../../core/dreamview-live.ts";
+import { refresh, running, startDreamview, stopDreamview } from "../../core/dreamview-live.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { Failure } from "../../core/http.ts";
 import { element } from "../../core/dom.ts";
@@ -27,9 +27,6 @@ export function failedToast(status: Status): void {
     ...(fault === null || fault.message === "" ? {} : { failure: new Failure("refused", fault.message) }),
   });
 }
-
-const running = (status: Status | null): boolean =>
-  status !== null && (status.state === "on" || status.state === "starting");
 
 async function begin(mode: Mode): Promise<void> {
   await flush();

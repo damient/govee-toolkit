@@ -1,11 +1,11 @@
 import "./stage.css";
 import { type Data, boot, devicesOf, stageOf } from "./data.ts";
-import { type Pick, liveHref, pickOfQuery, roomOfPath } from "./paths.ts";
+import { type Pick, liveHref, pickOfQuery } from "./paths.ts";
 import type { Library } from "../../core/stage.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
 import { faultButton } from "./scene/faults.ts";
-import { go } from "../../core/router.ts";
+import { go, partOfPath } from "../../core/router.ts";
 import { sceneMode } from "./scene/scene.ts";
 import { t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
@@ -22,7 +22,7 @@ function sceneName(library: Library, pick: Pick, room: string): string | null {
 
 function address(room: string, pick: Pick): void {
   const path = liveHref(room, pick);
-  if (roomOfPath("stage-live") === room && location.pathname + location.search !== path) history.replaceState(null, "", path);
+  if (partOfPath("stage-live") === room && location.pathname + location.search !== path) history.replaceState(null, "", path);
 }
 
 function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal): void {
@@ -56,7 +56,7 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
 
 /** With no `track` and `scene` in the query, opens the last scene of the room, or goes back to Stage. */
 export function stageLivePage(view: HTMLElement, signal: AbortSignal): void {
-  const room = roomOfPath("stage-live");
+  const room = partOfPath("stage-live");
   if (room === null) {
     go("/stage", true);
     return;

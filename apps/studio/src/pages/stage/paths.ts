@@ -28,18 +28,6 @@ export function liveHref(room: string, pick: Pick | null = null): string {
   return `${path}?${new URLSearchParams(query).toString()}`;
 }
 
-/** The room of the address under `/<base>/`, or `null` on `/<base>`. */
-export function roomOfPath(base: "stage" | "stage-live"): string | null {
-  const match = new RegExp(`^/${base}/([^/]+)/?$`, "u").exec(location.pathname);
-  const part = match?.[1];
-  if (part === undefined) return null;
-  try {
-    return decodeURIComponent(part);
-  } catch {
-    return null;
-  }
-}
-
 /** The scene of the address: `?track=..&scene=..`, or `?scene=..` for a scene with no track. */
 export function pickOfQuery(): Pick | null {
   const query = new URLSearchParams(location.search);

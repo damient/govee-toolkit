@@ -8,6 +8,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `POST /api/basic-scenes/{id}/play` plays a basic scene in one request:
+  the music step on the player of its room, then one `POST /api/apply`
+  for each group of lights that take one change. It answers the player and
+  one outcome per light. A press on the active scene that holds its track
+  pauses or resumes the track.
+- The status of Autopilot gives `player_holder` for each program that
+  runs: the program that holds the player of its audio output in place of
+  it, or `null`.
 - DreamView: `music.mapping` at `room` runs the music effect once over the
   3D layout of the room, so that a wave crosses the room from light to
   light. `music.direction` gives the line: `width`, `depth`, `height`,
@@ -183,6 +191,19 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Changed
 
+- The `applied` event of a paint of zones gives `zones` by device ID: the
+  zones of each light after the paint. A client reads them from the event
+  in place of the status of each light.
+- In the status of Autopilot, `scene` gives the base scene (`null`) in
+  place of a Stage scene while another program holds the player.
+- The DreamView preview sends nothing while the client watches no source
+  and DreamView is off, and leaves out the screen when it did not change.
+- Autopilot follows the `player` events to see the end of a show that a
+  user started, in place of a read of the player on each tick.
+- A route that only this computer can use answers a client from the
+  network 403 and `"code": "local_only"`, so that a client reads the code
+  and not the text: the Wi-Fi, the catalog switch, the backup, the reset,
+  the sharing switch, the work folder and remote access.
 - Live is now Pads: `/api/live` is `/api/pads`, the grids are in
   `pads.json`, and `GET /api/events` sends `changed` with `pads`. At the
   start, the server moves the `live.json` of an older server to
@@ -209,6 +230,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- Remote access and Autopilot send the scene, the music effect and the
+  zones of a light of a basic scene, as Studio does. They sent its color
+  or its white alone.
 - `GET /api/devices/{id}/status` answers `online: false` for a light that
   left the local network. It answered 500 when the system refused the send
   with "No route to host" or "Host is down".

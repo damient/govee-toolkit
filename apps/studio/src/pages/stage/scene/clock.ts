@@ -4,7 +4,6 @@ import type { Editor } from "./edit.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
 import { follow } from "../output.ts";
-import { notifyPlayer } from "../../../shell/player.ts";
 import { clearActiveScene } from "../../../core/basic-scenes.ts";
 
 /** The position of the player, between two messages of the server. */
@@ -42,9 +41,8 @@ export class Clock {
   }
 }
 
-/** Take the state that a command answered. The server sends no event to the page that sent the command. */
+/** Take the state that a command answered: the clock follows it before the event of the server. */
 function answer(clock: Clock, state: Player): void {
-  notifyPlayer(state);
   clock.set(state);
 }
 
@@ -103,9 +101,7 @@ export function stopOnLeave(clock: Clock, signal: AbortSignal): void {
   }, { signal });
   signal.addEventListener("abort", () => {
     if (!holds()) return;
-    stop(clock.target)
-      .then(notifyPlayer)
-      .catch((error: unknown) => {
+    stop(clock.target).catch((error: unknown) => {
         faultToast(error, t("stage.play.failed"));
       });
   });

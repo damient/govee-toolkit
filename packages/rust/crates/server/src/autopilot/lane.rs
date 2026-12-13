@@ -28,7 +28,8 @@ pub(super) const LENGTH_UNKNOWN: i64 = i64::MAX;
 pub(crate) struct Running {
     pub(crate) room: String,
     pub(crate) program: String,
-    /// What shows now: `None` is the base scene.
+    /// What shows now: `None` is the base scene. The base scene shows in
+    /// place of a Stage scene while another program holds the player.
     pub(crate) scene: Option<Scene>,
     /// The end of what shows now, in seconds since 1970.
     pub(crate) ends: Option<i64>,
@@ -41,6 +42,9 @@ pub(crate) struct Running {
     pub(crate) takeovers: Vec<Takeover>,
     /// The program holds the player of its room.
     pub(crate) player: bool,
+    /// The program started later on the same audio output, which holds the
+    /// player in place of this program.
+    pub(crate) player_holder: Option<String>,
     /// The lights of the room that a program started later holds.
     pub(crate) lent: Vec<String>,
     /// The room level: the percent of each brightness of the program.
@@ -116,14 +120,19 @@ pub(super) struct Run {
     /// program sends them nothing, and its show leaves them.
     pub(super) lent: BTreeSet<DeviceId>,
     pub(super) share: Share,
+    /// The audio output of the player of the room, and whether that player
+    /// plays. The `player` events keep it. `None`: the next check reads it.
+    pub(super) player: Option<(Option<String>, bool)>,
 }
 
 /// The player of an audio output that rooms share.
-#[derive(Debug, Default, Clone, Copy)]
+#[derive(Debug, Default, Clone)]
 pub(super) struct Share {
     /// A program started later in a room with the same audio output holds
     /// the player. The program shows its base in place of a Stage scene.
     pub(super) yielded: bool,
+    /// The program that holds the player when `yielded`.
+    pub(super) holder: Option<String>,
     /// What shows needs the player: a Stage scene, or a basic scene with a
     /// track. A change of the player shows it again.
     pub(super) wanted: bool,
@@ -235,7 +244,7 @@ impl Lane {
             music: run.music,
             holds: run.holds.take(),
             lent: std::mem::take(&mut run.lent),
-            share: run.share,
+            share: std::mem::take(&mut run.share),
             ..Run::default()
         };
         Ok(())
@@ -253,11 +262,13 @@ impl Lane {
         run.status = None;
     }
 
-    /// The lights that a program started later holds, and whether it holds
-    /// the player. A light that comes back gets the scene that shows. A
-    /// change of the player shows the scene again.
-    pub(super) fn assign(&self, lent: BTreeSet<DeviceId>, yielded: bool) {
+    /// The lights that a program started later holds, and the program
+    /// started later that holds the player. A light that comes back gets the
+    /// scene that shows. A change of the player shows the scene again.
+    pub(super) fn assign(&self, lent: BTreeSet<DeviceId>, holder: Option<String>) {
+        let yielded = holder.is_some();
         let mut run = self.lock();
+        run.share.holder = holder;
         let back: Vec<DeviceId> = run.lent.difference(&lent).cloned().collect();
         run.dirty.extend(back);
         run.lent = lent;

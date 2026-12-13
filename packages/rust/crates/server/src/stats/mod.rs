@@ -1,16 +1,19 @@
 //! `/api/sts`: the anonymous statistics of Studio (`docs/stats.md`).
 //!
 //! The web UI posts its events here. The server keeps them in a queue on
-//! disk, and a task sends them in batches. Nothing here runs on the `lan`
-//! send path: a fault of the server enters the queue only on an answer 500.
+//! disk (`save.rs`), and a task sends them in batches. Nothing here runs on the
+//! `lan` send path: a fault of the server enters the queue only on an answer
+//! 500.
 
 mod clean;
 mod queue;
+mod save;
 mod send;
 
 use std::collections::BTreeSet;
 use std::panic::Location;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -23,6 +26,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use self::queue::{Client, Event, Fault, Kind, Queue, Source};
+pub use self::save::flush;
 use self::send::Verdict;
 use crate::share::Local;
 use crate::storage::{self, Storage};
@@ -139,8 +143,11 @@ fn take_faults() -> Vec<Event> {
 #[derive(Debug)]
 pub(crate) struct Stats {
     queue: Mutex<Queue>,
-    /// Two writes of the file go in order.
     writing: Mutex<()>,
+    /// The queue holds events that `stats.json` does not.
+    dirty: AtomicBool,
+    /// A write waits for [`save::DELAY`].
+    scheduled: AtomicBool,
     path: Option<PathBuf>,
     server: Arc<server::Store>,
     url: Option<&'static str>,
@@ -166,6 +173,8 @@ impl Stats {
         Self {
             queue: Mutex::new(queue.unwrap_or_default()),
             writing: Mutex::new(()),
+            dirty: AtomicBool::new(false),
+            scheduled: AtomicBool::new(false),
             path,
             server,
             url,
@@ -186,26 +195,6 @@ impl Stats {
         let mut queue = self.queue();
         for event in events {
             queue.push(client.clone(), event.cleaned(self.home.as_deref()), now);
-        }
-    }
-
-    /// Writes the queue, or deletes the file of an empty queue. A failed
-    /// write keeps the queue in memory.
-    async fn save(self: &Arc<Self>) {
-        let Some(path) = self.path.clone() else {
-            return;
-        };
-        let stats = Arc::clone(self);
-        let written = storage::blocking(move || {
-            let _order = lock(&stats.writing);
-            let text = {
-                let queue = stats.queue();
-                (!queue.is_empty()).then(|| queue.text())
-            };
-            storage::put(&path, text.as_deref(), true, false)
-        });
-        if let Err(error) = written.await {
-            tracing::debug!("stats: write failed: {error}");
         }
     }
 
@@ -260,6 +249,7 @@ async fn run(stats: Arc<Stats>, base: &'static str) {
 /// `send` starts the task that sends the queue.
 pub(crate) fn routes(server: &Arc<server::Store>, options: &Options, send: bool) -> Router {
     let stats = Arc::new(Stats::new(Arc::clone(server), options.storage.as_ref()));
+    save::register(&stats);
     if let (true, Some(base)) = (send, stats.url) {
         tokio::spawn(run(Arc::clone(&stats), base));
     }
@@ -283,10 +273,7 @@ async fn set(
     Json(body): Json<Value>,
 ) -> Response {
     if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can switch the statistics",
-        );
+        return crate::share::refuse_local("only this computer can switch the statistics");
     }
     let Some(on) = body.get("on").and_then(Value::as_bool) else {
         return refuse(StatusCode::BAD_REQUEST, "expected { \"on\": true | false }");
@@ -312,7 +299,8 @@ struct Report {
     events: Vec<Event>,
 }
 
-/// Answers 204 whether the events enter the queue or not.
+/// Answers 204 whether the events enter the queue or not. The write of the
+/// file follows after [`save::DELAY`].
 async fn record(State(stats): State<Arc<Stats>>, Json(report): Json<Report>) -> StatusCode {
     if !stats.on() {
         return StatusCode::NO_CONTENT;
@@ -325,7 +313,7 @@ async fn record(State(stats): State<Arc<Stats>>, Json(report): Json<Report>) -> 
         .collect();
     if !events.is_empty() {
         stats.add(&report.client, events);
-        stats.save().await;
+        stats.later();
     }
     StatusCode::NO_CONTENT
 }

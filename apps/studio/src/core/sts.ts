@@ -1,6 +1,6 @@
 // The anonymous statistics of Studio: `docs/stats.md`. govee-server keeps the events and sends them.
 
-import { request } from "./http.ts";
+import { Failure, request, send } from "./http.ts";
 import { language } from "./i18n.ts";
 import { server } from "./prefs.ts";
 
@@ -44,6 +44,23 @@ export function statsState(body: unknown): void {
   sending = on;
   const events = waiting.splice(0);
   if (on && events.length > 0) post(events);
+}
+
+function onOf(body: unknown): boolean {
+  if (typeof body !== "object" || body === null || !("on" in body) || typeof body.on !== "boolean") throw new Failure("unreadable");
+  return body.on;
+}
+
+/** The switch of the statistics, as the server holds it. */
+export async function statsOn(): Promise<boolean> {
+  return onOf(await request("/api/sts"));
+}
+
+/** Sets the switch of the statistics, and gives the value that the server holds. */
+export async function setStats(on: boolean): Promise<boolean> {
+  const body = await send("/api/sts", "PUT", JSON.stringify({ on }));
+  statsState(body);
+  return onOf(body);
 }
 
 /** `randomUUID` needs a secure context: a phone reaches Studio over plain HTTP on the network. */

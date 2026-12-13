@@ -1,15 +1,15 @@
 // The form of a program: the main fields and the lists of scenes and schedules.
 
-import { type NewProgram, type Program, type RandomScene, type Schedule, TRANSITION_MAX, type TimedScene } from "../../core/autopilot.ts";
+import { type NewProgram, type Program, type RandomScene, type Schedule, type TimedScene } from "../../core/autopilot.ts";
 import { type Key, t } from "../../core/i18n.ts";
+import { TRANSITION_MAX } from "../../core/prefs.ts";
+import { NAME_MAX } from "../../core/basic-scenes.ts";
 import type { Room } from "../../core/api.ts";
 import type { Targets } from "../remote/targets.ts";
 import { element } from "../../core/dom.ts";
 import { help } from "../../components/help/help.ts";
 import { choices } from "./labels.ts";
 import { type Played, randomRow, scheduleRow, section, timedRow } from "./rows.ts";
-
-const NAME_MAX = 64;
 
 function field(label: Key, control: HTMLElement, hint?: Key): HTMLLabelElement {
   const wrap = element("label", "autopilot-field");

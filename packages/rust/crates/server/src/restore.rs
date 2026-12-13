@@ -36,7 +36,7 @@ pub(crate) async fn restorable(
 ) -> Response {
     let storage = match backup.admit(local) {
         Ok(storage) => storage,
-        Err((status, error)) => return refuse(status, error),
+        Err(answer) => return answer,
     };
     let files = copies(storage);
     let found = storage::blocking::<_, io::Error>(move || {
@@ -92,7 +92,7 @@ pub(crate) async fn restore(
 ) -> Response {
     let storage = match backup.admit(local) {
         Ok(storage) => storage.clone(),
-        Err((status, error)) => return refuse(status, error),
+        Err(answer) => return answer,
     };
     let shared = Arc::clone(&backup);
     let restored = storage::blocking::<_, io::Error>(move || {

@@ -3,16 +3,23 @@ export type Kind = "offline" | "outdated" | "unreadable" | "refused" | "light" |
 
 export class Failure extends Error {
   readonly kind: Kind;
+  /** The `code` of the answer: a word that does not change with the text, for example `local_only`. */
+  readonly code: string | null;
 
   /** `detail` is the `error` of the answer, for `refused`, or the message of the light, for `light`. */
-  constructor(kind: Kind, detail = "") {
+  constructor(kind: Kind, detail = "", code: string | null = null) {
     super(detail || kind);
     this.kind = kind;
+    this.code = code;
   }
 }
 
 function errorOf(body: unknown): string {
   return typeof body === "object" && body !== null && "error" in body ? String(body.error) : "";
+}
+
+function codeOf(body: unknown): string | null {
+  return typeof body === "object" && body !== null && "code" in body && typeof body.code === "string" ? body.code : null;
 }
 
 /** Throws a `Failure` on any error. */
@@ -32,10 +39,9 @@ export async function request(path: string, init: RequestInit = {}): Promise<unk
     if (missing) throw new Failure("outdated");
     throw new Failure(response.ok ? "unreadable" : "refused", response.ok ? "" : `HTTP ${response.status}`);
   }
-  if (response.status === 409 && typeof body === "object" && body !== null && "code" in body && body.code === "dreamview") {
-    throw new Failure("dreamview", errorOf(body));
-  }
-  if (!response.ok) throw new Failure("refused", errorOf(body) || `HTTP ${response.status}`);
+  const code = codeOf(body);
+  if (response.status === 409 && code === "dreamview") throw new Failure("dreamview", errorOf(body), code);
+  if (!response.ok) throw new Failure("refused", errorOf(body) || `HTTP ${response.status}`, code);
   return body;
 }
 

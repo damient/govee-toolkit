@@ -5,9 +5,13 @@ import type { Box } from "./grid-fill.ts";
 import type { Thumbnail } from "../../core/dreamview-live.ts";
 
 const frame = document.createElement("canvas");
+/** The thumbnail that `frame` holds: a redraw with no new frame copies nothing. */
+let loaded: Thumbnail | null = null;
 
 /** Copy the RGB8 frame into `frame`, as RGBA. */
 function load(thumb: Thumbnail): void {
+  if (thumb === loaded) return;
+  loaded = thumb;
   if (frame.width !== thumb.width || frame.height !== thumb.height) {
     frame.width = thumb.width;
     frame.height = thumb.height;

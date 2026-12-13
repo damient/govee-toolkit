@@ -2,8 +2,8 @@
 
 import { type Key, t } from "../../core/i18n.ts";
 import { loadBasicScenes } from "../../core/basic-scenes.ts";
-import { library } from "../../core/library.ts";
-import { rooms } from "../../core/api.ts";
+import { sharedLibrary } from "../../core/library.ts";
+import { type Room, rooms } from "../../core/api.ts";
 import type { Run } from "../../core/remote.ts";
 
 export interface Target {
@@ -22,11 +22,12 @@ export interface Targets {
   rooms: Target[];
 }
 
-const none: Targets = { basic: [], stage: [], tracks: [], rooms: [] };
+/** No target: the value before the first read. */
+export const none: Targets = { basic: [], stage: [], tracks: [], rooms: [] };
 
-/** A list that does not load stays empty: the page still shows the actions. */
-export async function targets(): Promise<Targets> {
-  const [scenes, names, places] = await Promise.all([loadBasicScenes().catch(() => []), library().catch(() => null), rooms().catch(() => [])]);
+/** A list that does not load stays empty: the page still shows the actions. Give `list` when the page reads the rooms too. */
+export async function targets(list: Promise<Room[]> = rooms()): Promise<Targets> {
+  const [scenes, names, places] = await Promise.all([loadBasicScenes().catch(() => []), sharedLibrary().catch(() => null), list.catch(() => [])]);
   const basic = scenes.map((scene) => ({ track: null, id: scene.id, name: scene.name, timed: scene.track !== undefined }));
   const roomList = places.map((room) => ({ track: null, id: room.id, name: room.name }));
   if (names === null) return { ...none, basic, rooms: roomList };

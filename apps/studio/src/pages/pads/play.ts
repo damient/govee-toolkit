@@ -1,9 +1,8 @@
 import { activeScene, basicScenes, clearActiveScene, pressBasicScene } from "../../core/basic-scenes.ts";
 import { type Mark, NO_MARK, basicMark, stageMark, trackMark } from "../../core/marks.ts";
 import { type Player, type Target, loadScene, pause, play, playTrack, readState, running, stop, targetOf } from "../../core/library.ts";
-import { notifyPlayer, playerState } from "../../shell/player.ts";
+import { playerState } from "../../shell/player.ts";
 import { type Catalog, itemOf, lightName } from "./items.ts";
-import { reachableIds } from "../../core/api.ts";
 import type { Grid, Pad, PadAction } from "../../core/pads.ts";
 import { cellOf } from "./keys.ts";
 import { apply } from "../../core/control.ts";
@@ -46,17 +45,17 @@ async function pressStage(pad: Pad, catalog: Catalog): Promise<void> {
   const target = stageTarget(pad, catalog);
   const now = await readState(target);
   if (stageOf(now, pad).active) {
-    notifyPlayer(now.state === "playing" ? await pause(target) : await play(target));
+    await (now.state === "playing" ? pause(target) : play(target));
     return;
   }
   clearActiveScene();
   // A scene with no track goes over a track that plays alone. This differs on purpose from `pressStageScene`, which
   // Home and the tray panel use.
-  notifyPlayer(await play(targetOf(await loadScene(pad.track ?? null, pad.scene ?? "", true))));
+  await play(targetOf(await loadScene(pad.track ?? null, pad.scene ?? "", true)));
 }
 
 async function switchAll(catalog: Catalog, on: boolean): Promise<void> {
-  const ids = await reachableIds(catalog.lights.map((light) => light.id));
+  const ids = catalog.lights.map((light) => light.id);
   if (ids.length > 0) failedToasts(await apply(ids, { power: on }, false), (id) => lightName(catalog, id));
 }
 
@@ -69,9 +68,9 @@ async function runAction(action: PadAction, catalog: Catalog): Promise<void> {
   const shown = playerState();
   const target = shown === null ? undefined : targetOf(shown);
   const now = await readState(target);
-  if (action === "pause" && now.state === "playing") notifyPlayer(await pause(target));
-  else if (action === "pause" && now.state === "paused") notifyPlayer(await play(target));
-  if (action === "stop" && running(now)) notifyPlayer(await stop(target));
+  if (action === "pause" && now.state === "playing") await pause(target);
+  else if (action === "pause" && now.state === "paused") await play(target);
+  if (action === "stop" && running(now)) await stop(target);
 }
 
 /** The cells that wait for their press. As a card of the Library, a pad waits: a second press would pause what the first one loads. */
@@ -84,14 +83,13 @@ export async function pressPad(pad: Pad, catalog: Catalog, name: string): Promis
     if (pad.kind === "action") {
       if (pad.action !== undefined) await runAction(pad.action, catalog);
     } else if (pad.kind === "track") {
-      notifyPlayer(await pressTrackPad(pad));
+      await pressTrackPad(pad);
     } else if (pad.kind === "stage") {
       await pressStage(pad, catalog);
     } else {
       const scene = catalog.basic.find((item) => item.id === pad.scene);
       if (scene === undefined) return;
-      const { player, failed } = await pressBasicScene(scene, false);
-      notifyPlayer(player);
+      const { failed } = await pressBasicScene(scene, false);
       failedToasts(failed, (id) => lightName(catalog, id));
     }
   } catch (failure) {

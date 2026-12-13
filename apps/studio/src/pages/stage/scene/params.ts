@@ -5,6 +5,7 @@ import { TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
+import { toggle } from "../../../components/switch/switch.ts";
 
 export interface Choices {
   bands: string[];
@@ -83,19 +84,6 @@ export function json(value: unknown, set: Set): HTMLElement {
   });
   box.append(area, error);
   return box;
-}
-
-function toggle(value: boolean, set: Set): HTMLButtonElement {
-  const node = element("button", "switch");
-  node.type = "button";
-  node.setAttribute("role", "switch");
-  node.setAttribute("aria-checked", String(value));
-  node.addEventListener("click", () => {
-    const on = node.getAttribute("aria-checked") !== "true";
-    node.setAttribute("aria-checked", String(on));
-    set(on);
-  });
-  return node;
 }
 
 /** `#rrggbb`, or a position from 0 to 1 in the palette. */

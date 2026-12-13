@@ -159,7 +159,7 @@ impl Remote {
             settings,
             Api {
                 app,
-                client: REMOTE,
+                client: REMOTE.into(),
                 origin: None,
             },
         ));

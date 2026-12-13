@@ -21,7 +21,7 @@ async fn two_outputs(name: &str) -> (std::path::PathBuf, Api) {
     assert!(status.is_success(), "{body}");
     let api = Api {
         app,
-        client: super::REMOTE,
+        client: super::REMOTE.into(),
         origin: None,
     };
     (dir, api)

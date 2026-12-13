@@ -624,7 +624,6 @@
   "autopilot.replace.title": "¿Detener {name}?",
   "autopilot.replace.body": "{old} se está ejecutando en {room}. Una habitación ejecuta un programa a la vez: {name} lo detiene y se inicia.",
   "autopilot.replace.go": "Detener e iniciar",
-  "autopilot.edit": "Editar",
   "autopilot.delete": "Eliminar",
   "autopilot.delete.title": "¿Eliminar {name}?",
   "autopilot.delete.body": "Si el programa está en marcha, se detiene.",

@@ -124,20 +124,6 @@ export function slider(spec: Slider): HTMLElement {
   return box;
 }
 
-export function toggle(label: string, on: boolean, change: (on: boolean) => void): HTMLButtonElement {
-  const node = element("button", "switch");
-  node.type = "button";
-  node.setAttribute("role", "switch");
-  node.setAttribute("aria-label", label);
-  node.setAttribute("aria-checked", String(on));
-  node.addEventListener("click", () => {
-    const next = node.getAttribute("aria-checked") !== "true";
-    node.setAttribute("aria-checked", String(next));
-    change(next);
-  });
-  return node;
-}
-
 export function select(
   label: string,
   options: (HTMLOptionElement | HTMLOptGroupElement)[],

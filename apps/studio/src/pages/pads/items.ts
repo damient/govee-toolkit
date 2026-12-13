@@ -2,7 +2,7 @@
 
 import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { type Found, type Room, devices, labelOf, rooms } from "../../core/api.ts";
-import { type Library, library } from "../../core/library.ts";
+import { type Library, sharedLibrary } from "../../core/library.ts";
 import { ACTIONS, type Pad, type PadAction, type PadKind } from "../../core/pads.ts";
 import { sceneArt, seededArt } from "../../components/scene-art/scene-art.ts";
 import { clock } from "../../core/time.ts";
@@ -26,7 +26,7 @@ export interface Item {
 
 export async function loadCatalog(): Promise<Catalog> {
   const [shelf, basic, list, lights] = await Promise.all([
-    library(),
+    sharedLibrary(),
     loadBasicScenes().catch(() => []),
     rooms().catch(() => []),
     devices().catch(() => []),
@@ -36,7 +36,7 @@ export async function loadCatalog(): Promise<Catalog> {
 
 /** Read again the part of `old` that the change `what` touched. `all` reads the whole catalog. */
 export async function refreshCatalog(old: Catalog, what: string): Promise<Catalog> {
-  if (what === "library") return { ...old, library: await library() };
+  if (what === "library") return { ...old, library: await sharedLibrary() };
   if (what === "rooms") return { ...old, rooms: await rooms() };
   if (what === "devices") {
     return { ...old, lights: await devices() };

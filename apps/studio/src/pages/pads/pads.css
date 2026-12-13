@@ -116,4 +116,3 @@
 
 .pads-head .page-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pads-head .page-end { margin-left: auto; }
-.pads-tabs { max-width: 100%; overflow-x: auto; }

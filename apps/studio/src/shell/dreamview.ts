@@ -5,7 +5,7 @@ import { PAGE_ICONS } from "../components/icon/pages.ts";
 import { STOP } from "../components/icon/icon.ts";
 import { button } from "../components/button/button.ts";
 import { faultToast, onBusy, toast } from "../components/toast/toast.ts";
-import { follow, stopDreamview, watchDreamview } from "../core/dreamview-live.ts";
+import { follow, running, stopDreamview, watchDreamview } from "../core/dreamview-live.ts";
 import { notice } from "../components/notice/notice.ts";
 import { pathOf } from "../core/router.ts";
 import { t } from "../core/i18n.ts";
@@ -74,7 +74,7 @@ export function dreamviewShell(app: HTMLElement): () => void {
   app.append(shown);
   onBusy(busyToast);
   follow((status) => {
-    app.dataset["dreamview"] = status.state === "on" || status.state === "starting" ? "on" : "off";
+    app.dataset["dreamview"] = running(status) ? "on" : "off";
   });
   watchDreamview();
   return () => {

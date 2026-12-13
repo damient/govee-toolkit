@@ -1,6 +1,7 @@
 // `/api/remote`: the link to the relay, and the actions that a web page outside the LAN can run.
 
 import { Failure, request, send } from "./http.ts";
+import { type Body, isObject } from "./read.ts";
 
 export type Run =
   | { kind: "basic_scene"; scene: string }
@@ -47,8 +48,6 @@ export interface Remote {
 
 export const PAUSE_MAX = 1440;
 
-type Body = Record<string, unknown>;
-const isObject = (value: unknown): value is Body => typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (body: Body, key: string): string | null => (typeof body[key] === "string" ? body[key] : null);
 
 const STATES: readonly string[] = ["off", "connecting", "online", "offline", "refused", "replaced", "rejected"] satisfies LinkState[];

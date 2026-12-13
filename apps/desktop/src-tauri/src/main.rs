@@ -139,9 +139,14 @@ fn on_event(app: &tauri::AppHandle, event: RunEvent) {
             }
         }
         RunEvent::Reopen { .. } => tray::show_main(app),
+        RunEvent::Exit => govee_toolkit_server::flush(),
         _ => {}
     }
 }
 
 #[cfg(not(target_os = "macos"))]
-fn on_event(_: &tauri::AppHandle, _: RunEvent) {}
+fn on_event(_: &tauri::AppHandle, event: RunEvent) {
+    if let RunEvent::Exit = event {
+        govee_toolkit_server::flush();
+    }
+}

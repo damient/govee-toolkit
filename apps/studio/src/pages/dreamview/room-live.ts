@@ -17,24 +17,33 @@ export interface LitRoom {
   show: (colors: Record<string, string[]>) => void;
 }
 
-/** By pixel, in the order of `list`: its zone in the colors of its light. A zone covers the same run of pixels as on the server. */
-function zonesOf(list: Pixel[], colors: Record<string, string[]>): Uint8Array {
-  const rgb = new Uint8Array(list.length * 3);
+/** The pixel indexes of each light, in the order of `list`. */
+function runsOf(list: Pixel[]): Map<string, number[]> {
   const runs = new Map<string, number[]>();
   list.forEach((pixel, index) => {
     const run = runs.get(pixel.light) ?? [];
     run.push(index);
     runs.set(pixel.light, run);
   });
+  return runs;
+}
+
+/** By pixel: its zone in the colors of its light. A zone covers the same run of pixels as on the server. */
+function zonesOf(runs: Map<string, number[]>, count: number, colors: Record<string, string[]>): Uint8Array {
+  const rgb = new Uint8Array(count * 3);
   for (const [device, run] of runs) {
     const zones = colors[device] ?? [];
-    if (zones.length === 0) continue;
     zones.forEach((hex, zone) => {
       const value = Number.parseInt(hex.slice(1), 16);
       if (Number.isNaN(value)) return;
       const from = Math.floor((zone * run.length) / zones.length);
       const to = Math.min(run.length, Math.max(from + 1, Math.floor(((zone + 1) * run.length) / zones.length)));
-      for (const at of run.slice(from, to)) rgb.set([(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff], at * 3);
+      for (let index = from; index < to; index += 1) {
+        const at = (run[index] ?? 0) * 3;
+        rgb[at] = (value >> 16) & 0xff;
+        rgb[at + 1] = (value >> 8) & 0xff;
+        rgb[at + 2] = value & 0xff;
+      }
     });
   }
   return rgb;
@@ -50,11 +59,13 @@ export function litRoom(room: Room, layouts: Layouts, signal: AbortSignal): LitR
   open(stage, devices, normalize, room.name);
   signal.addEventListener("abort", close);
   const lit = litView(node, signal);
-  let list: Pixel[] = [];
+  let count = 0;
+  let runs = new Map<string, number[]>();
   pixels(room.id).then(
     (found) => {
       if (signal.aborted) return;
-      list = found;
+      count = found.length;
+      runs = runsOf(found);
       lit.pixels(found);
     },
     (error: unknown) => {
@@ -64,7 +75,7 @@ export function litRoom(room: Room, layouts: Layouts, signal: AbortSignal): LitR
   return {
     node,
     show(colors) {
-      if (list.length > 0) lit.frame({ t: 0, rgb: zonesOf(list, colors) });
+      if (count > 0) lit.frame({ t: 0, rgb: zonesOf(runs, count, colors) });
     },
   };
 }

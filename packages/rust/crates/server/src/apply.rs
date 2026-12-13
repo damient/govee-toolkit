@@ -224,11 +224,11 @@ pub(crate) async fn apply(
         players.unclaim(&missed);
     }
     if !taken.is_empty() {
-        events.publish(
-            "applied",
-            applied_event(change, &taken, &effect, events::origin(&headers)),
-            events::client(&headers),
-        );
+        let mut event = applied_event(change, &taken, &effect, events::origin(&headers));
+        if let (Effect::Paint(..), Some(fields)) = (&effect, event.as_object_mut()) {
+            fields.insert("zones".to_owned(), painted(&sdk, &taken));
+        }
+        events.publish("applied", event, events::client(&headers));
     }
     Json(json!({ "devices": devices })).into_response()
 }
@@ -303,14 +303,26 @@ fn claimed(body: &Apply, drawing: bool, client: Option<&str>) -> Option<Hold> {
     )
 }
 
+/// The zones of each light after a paint, by device ID: each light keeps
+/// its own zones, so one paint gives each light other colors.
+fn painted(sdk: &Sdk, taken: &[&DeviceId]) -> Value {
+    let lights = taken.iter().map(|id| {
+        let mut fields = serde_json::Map::new();
+        Look::fields(sdk.shown().get(id).as_ref(), &mut fields);
+        let zones = fields.remove("zones").unwrap_or(Value::Null);
+        (id.to_string(), zones)
+    });
+    Value::Object(lights.collect())
+}
+
 /// What a change does to the [`Look`] of each light that took it.
 enum Effect {
     Keep,
     /// A solid change replaces the look.
     Clear,
     Set(Look),
-    /// The look of each light holds its own zones: a client reads them in the
-    /// status, and the event carries `segment` to tell it so.
+    /// The look of each light holds its own zones: the event carries them by
+    /// device ID.
     Paint(crate::change::Zones, bool),
 }
 

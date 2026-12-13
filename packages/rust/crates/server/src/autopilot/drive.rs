@@ -13,7 +13,7 @@ use super::engine::Autopilot;
 use super::hands::Taking;
 use super::lane::Touch;
 use super::out::{AUTOPILOT, Out};
-use crate::inproc::Api;
+use crate::inproc::{Api, running};
 
 /// The engine works out the state of the room this often, and at once
 /// after a change.
@@ -21,7 +21,7 @@ const TICK: Duration = Duration::from_secs(1);
 
 impl Autopilot {
     /// An event of `/api/events`: a change by a user of a light that a
-    /// program holds, or a change of the library.
+    /// program holds, a change of the library, or the state of a player.
     pub(super) fn heard(&self, text: &str) {
         let Ok(event) = serde_json::from_str::<Value>(text) else {
             return;
@@ -53,6 +53,13 @@ impl Autopilot {
                     }
                 }
             }
+            Some("player") => {
+                let device = field("device");
+                let playing = running(&event);
+                for lane in self.lanes(&self.store.get()) {
+                    lane.player_heard(device, playing);
+                }
+            }
             _ => {}
         }
     }
@@ -64,7 +71,7 @@ impl Autopilot {
             engine
                 .drive(Api {
                     app,
-                    client: AUTOPILOT,
+                    client: AUTOPILOT.into(),
                     origin: None,
                 })
                 .await;
@@ -82,7 +89,12 @@ impl Autopilot {
                 event = events.recv() => {
                     match event {
                         Ok(text) => self.heard(&text),
-                        Err(RecvError::Lagged(_)) => {}
+                        // A lost `player` event leaves the record stale: read again.
+                        Err(RecvError::Lagged(_)) => {
+                            for lane in self.lanes(&self.store.get()) {
+                                lane.lock().player = None;
+                            }
+                        }
                         Err(RecvError::Closed) => return,
                     }
                     continue;

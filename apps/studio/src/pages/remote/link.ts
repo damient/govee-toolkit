@@ -8,6 +8,7 @@ import { EDIT } from "../../components/icon/icon.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { element } from "../../core/dom.ts";
+import { switchButton } from "../../components/switch/switch.ts";
 
 const TONES: Record<LinkState, Alert["tone"]> = {
   off: "info",
@@ -79,10 +80,7 @@ function switchRow(state: Remote, edit: () => void): { head: HTMLElement; toggle
   const id = element("code", "remote-studio", state.studioId ?? "");
   const open = iconButton(EDIT, t("remote.edit"));
   open.addEventListener("click", edit);
-  const toggle = element("button", "switch");
-  toggle.type = "button";
-  toggle.setAttribute("role", "switch");
-  toggle.setAttribute("aria-checked", String(state.enabled));
+  const toggle = switchButton(state.enabled);
   toggle.setAttribute("aria-labelledby", label.id);
   head.append(toggle, label, id, open);
   return { head, toggle };

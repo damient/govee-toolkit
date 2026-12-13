@@ -178,6 +178,19 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- A basic scene plays in one request to the server, which runs the music
+  and the lights. A light that the server does not reach shows a failure,
+  and the other lights take the scene at once.
+- The player bar follows each command of the page through the events of
+  the server.
+- Home shows the zones of a paint from the event, with no read of each
+  light.
+- The Autopilot card reads from the server which program holds a shared
+  player.
+- The Live preview keeps the last screen when a message carries none.
+- The player bar reads the names of the tracks and the scenes once for
+  every line, and Live draws a frame of the screen once, and not at each
+  move of the pointer over the grid.
 - The links to the Studio page of the site from an update (no file to
   download, or a check that failed) carry
   `utm_source=studio&utm_medium=app&utm_campaign=update`, so that the

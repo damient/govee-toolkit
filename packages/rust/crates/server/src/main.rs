@@ -35,7 +35,9 @@ fn main() -> ExitCode {
         Ok(runtime) => runtime,
         Err(e) => return writer.failure(&Failure::internal(e.to_string())),
     };
-    match runtime.block_on(run(cli)) {
+    let served = runtime.block_on(run(cli));
+    govee_toolkit_server::flush();
+    match served {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => writer.failure(&Failure::internal(e.to_string())),
     }

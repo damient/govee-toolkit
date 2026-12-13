@@ -4,7 +4,7 @@ import { reloader } from "../../core/reload.ts";
 import "./autopilot.css";
 import { type Autopilot, autopilot, setEnabled } from "../../core/autopilot.ts";
 import { type Room, rooms } from "../../core/api.ts";
-import { type Targets, targets } from "../remote/targets.ts";
+import { type Targets, none, targets } from "../remote/targets.ts";
 import { go } from "../../core/router.ts";
 import { programPage } from "./editor.ts";
 import { explain, t } from "../../core/i18n.ts";
@@ -20,6 +20,7 @@ import { notice } from "../../components/notice/notice.ts";
 import { nowCards } from "./now.ts";
 import { programList } from "./programs.ts";
 import { title } from "../../components/title/title.ts";
+import { switchButton } from "../../components/switch/switch.ts";
 
 /** The areas whose change the page reads again. */
 const AREAS: ReadonlySet<string> = new Set(["autopilot", "rooms", "basic-scenes", "library", "all"]);
@@ -27,11 +28,7 @@ const AREAS: ReadonlySet<string> = new Set(["autopilot", "rooms", "basic-scenes"
 /** The switch of the schedules. A start by hand runs with the switch on or off. */
 function switchOf(state: Autopilot, shown: (next: Autopilot) => void): HTMLElement {
   const box = element("div", "autopilot-panel autopilot-switch");
-  const toggle = element("button", "switch");
-  toggle.type = "button";
-  toggle.setAttribute("role", "switch");
-  toggle.setAttribute("aria-label", t("autopilot.switch"));
-  toggle.setAttribute("aria-checked", String(state.enabled));
+  const toggle = switchButton(state.enabled, t("autopilot.switch"));
   toggle.addEventListener("click", () => {
     toggle.disabled = true;
     setEnabled(!state.enabled).then(shown, (failure: unknown) => {
@@ -59,7 +56,7 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
   const body = element("div", "autopilot");
   body.append(loading());
   view.append(body);
-  let found: { rooms: Room[]; known: Targets } = { rooms: [], known: { basic: [], stage: [], tracks: [], rooms: [] } };
+  let found: { rooms: Room[]; known: Targets } = { rooms: [], known: none };
   let state: Autopilot | null = null;
   const show = (next: Autopilot): void => {
     if (signal.aborted) return;
@@ -67,14 +64,17 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
     const context = { ...found, shown: show };
     const parts: HTMLElement[] = [];
     if (!next.enabled) parts.push(alert({ tone: "info", title: t("autopilot.off") }));
-    parts.push(switchOf(next, show), ...nowCards(next, found, show), element("h2", "section-title autopilot-list-title", t("autopilot.programs")));
+    parts.push(switchOf(next, show), ...nowCards(next, found.known, show), element("h2", "section-title autopilot-list-title", t("autopilot.programs")));
     if (next.programs.length === 0) {
       parts.push(notice({ icon: AUTOPILOT, title: t("autopilot.empty.title"), body: t("autopilot.empty.body"), tone: "ember", actions: [addButton(create)] }));
     } else parts.push(programList(next, context));
     body.replaceChildren(...parts);
   };
   const load = reloader(
-    () => Promise.all([autopilot(), rooms(), targets()]),
+    () => {
+      const list = rooms();
+      return Promise.all([autopilot(), list, targets(list)]);
+    },
     signal,
     ([next, list, known]) => {
       found = { rooms: list, known };

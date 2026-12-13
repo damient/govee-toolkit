@@ -18,9 +18,8 @@ import { Failure } from "../../core/http.ts";
 import { linkCard, statusLine } from "./link.ts";
 import { actionList, pauseLimit, singleLimit } from "./actions.ts";
 import { addButton } from "./add.ts";
-import { type Targets, targets } from "./targets.ts";
-
-const CONTACT = "contact@gvetk.com";
+import { type Targets, none, targets } from "./targets.ts";
+import { CONTACT } from "../../core/version.ts";
 
 /** What remote access is for, and how to ask for it. `open` shows the fields of the studio ID and the key. */
 function intro(open: () => void): HTMLElement {
@@ -63,8 +62,7 @@ function globalLimits(state: Remote, shown: (next: Remote) => void): HTMLElement
 }
 
 function loadFault(failure: unknown): HTMLElement {
-  // The server answers 403 to a client on another computer.
-  const local = failure instanceof Failure && failure.kind === "refused" && failure.message.includes("only this computer");
+  const local = failure instanceof Failure && failure.code === "local_only";
   return alert({ tone: "error", title: local ? t("remote.local") : explain(failure), failure: local ? undefined : failure });
 }
 
@@ -73,7 +71,7 @@ export function remotePage(view: HTMLElement, signal: AbortSignal): void {
   const body = element("div", "remote");
   body.append(loading());
   view.append(body);
-  let known: Targets = { basic: [], stage: [], tracks: [], rooms: [] };
+  let known: Targets = none;
   let status: HTMLElement = element("div", "");
   // The page keeps no trace of it: each visit starts on the intro.
   let opened = false;

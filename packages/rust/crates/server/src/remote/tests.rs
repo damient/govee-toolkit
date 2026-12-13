@@ -37,7 +37,7 @@ fn api() -> Api {
     };
     Api {
         app: crate::router(&options).unwrap(),
-        client: super::REMOTE,
+        client: super::REMOTE.into(),
         origin: None,
     }
 }
@@ -155,6 +155,24 @@ fn a_light_of_a_basic_scene_gets_the_change_of_studio() {
     assert_eq!(changes[1].1, json!({ "power": true, "draw": ["#ff0000"] }));
     assert_eq!(changes[2].1, json!({ "power": false }));
     assert_eq!(segment("AA:BB/1 x"), "AA:BB%2F1%20x");
+    let looks = json!({ "lights": [
+        { "device": "E", "on": true, "scene": "2867", "hue": 120, "color": "#ff0000" },
+        { "device": "F", "on": true, "music": { "effect": 3 } },
+        { "device": "G", "on": true, "zones": { "colors": ["#ff0000"], "gradient": true } },
+    ] });
+    let looks = crate::inproc::changes(&looks);
+    assert_eq!(
+        looks[0].1,
+        json!({ "power": true, "scene": "2867", "hue": 120 })
+    );
+    assert_eq!(
+        looks[1].1,
+        json!({ "power": true, "music": { "effect": 3 } })
+    );
+    assert_eq!(
+        looks[2].1,
+        json!({ "power": true, "segment": { "colors": ["#ff0000"] }, "gradient": true })
+    );
 }
 
 async fn ran(api: &Api, guard: &Guard, found: Option<Action>) -> (Vec<Value>, Value) {

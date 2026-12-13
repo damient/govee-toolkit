@@ -4,7 +4,7 @@ import "./dreamview.css";
 import { type Mode, type Status, settings } from "../../core/dreamview.ts";
 import { type Permissions, type Sources, permissions, sources } from "../../core/dreamview-sources.ts";
 import { type Room, devices, labelOf, rooms } from "../../core/api.ts";
-import { type Frame, type Watch, current, follow, preview } from "../../core/dreamview-live.ts";
+import { type Frame, type Watch, current, follow, preview, running } from "../../core/dreamview-live.ts";
 import { deniedLines, introduce, needs, sourceLines } from "./access.ts";
 import { type Lamp, screenPanel } from "./screen.ts";
 import { explain, t } from "../../core/i18n.ts";
@@ -72,8 +72,6 @@ async function read(): Promise<Found> {
     skus: new Map(known.flatMap((light) => (light.sku === null ? [] : [[light.id, light.sku] as const]))),
   };
 }
-
-const running = (status: Status | null): boolean => status?.state === "on" || status?.state === "starting";
 
 /** A scope that ends with `signal` or at the next call of `renew`. */
 function scoped(signal: AbortSignal): () => AbortSignal {
@@ -204,7 +202,6 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   const { layout, bar, notes, visual, live: colors, panel } = parts();
   const lights = lightsView(panel, colors, found, signal, () => { showVisual(); });
   let on = running(current());
-  let lastState: Status["state"] | null = current()?.state ?? null;
   const renewVisual = scoped(signal);
   const watching = (): Watch[] => (on ? [model().mode === "music" ? "audio" : "screen"] : []);
   const showVisual = (): void => {
@@ -236,8 +233,7 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
       else showScreen(null);
     }
     // A start that fails at once gives its toast in head.ts. This one is for a run that fails later.
-    if (status?.state === "failed" && (lastState === "on" || lastState === "starting")) failedToast(status);
-    lastState = status?.state ?? null;
+    if (status?.state === "failed" && was) failedToast(status);
   };
   view.append(heading, layout);
   // The source decides the permission that Music needs.

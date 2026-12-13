@@ -37,6 +37,15 @@ struct Open {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Local(pub(crate) bool);
 
+/// A 403 to a client on another computer. Studio reads `code`, never the text.
+pub(crate) fn refuse_local(error: &str) -> Response {
+    (
+        StatusCode::FORBIDDEN,
+        Json(json!({ "error": error, "code": "local_only" })),
+    )
+        .into_response()
+}
+
 impl Share {
     pub(crate) fn new(listen: Option<SocketAddr>, store: Arc<Store>) -> Self {
         Self {
@@ -80,6 +89,12 @@ impl Share {
     pub(crate) fn set_app(&self, app: Router) {
         // Set once, by `crate::routes`.
         let _ = self.app.set(app);
+    }
+
+    /// The router in process, for a route that sends other requests.
+    /// `None` before `crate::routes` returns.
+    pub(crate) fn app(&self) -> Option<Router> {
+        self.app.get().cloned()
     }
 
     fn lock(&self) -> MutexGuard<'_, Option<Open>> {
@@ -203,10 +218,7 @@ pub(crate) async fn set(
     Json(body): Json<Value>,
 ) -> Response {
     if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can switch sharing",
-        );
+        return crate::share::refuse_local("only this computer can switch sharing");
     }
     if share.fixed() {
         return refuse(

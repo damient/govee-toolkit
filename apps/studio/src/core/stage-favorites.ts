@@ -1,6 +1,6 @@
 // The favorite Stage scenes, for Home and the menu bar panel. The flag lives in the scene file.
 
-import { type Player, library, loadScene, pause, play, playScene, readState, running, targetOf } from "./library.ts";
+import { type Player, loadScene, pause, play, playScene, readState, running, sharedLibrary, targetOf } from "./library.ts";
 import { saveScene, scene } from "./stage.ts";
 import { type BasicScene, basicScenes, clearActiveScene, loadBasicScenes } from "./basic-scenes.ts";
 
@@ -28,7 +28,7 @@ export function onStageFavorites(listener: () => void): () => void {
 }
 
 export async function loadStageFavorites(): Promise<void> {
-  const names = await library();
+  const names = await sharedLibrary();
   current = [
     ...names.tracks.flatMap((track) =>
       track.scenes.filter((item) => item.favorite).map((item) => ({ track: track.id, id: item.id, name: item.name, room: item.room })),

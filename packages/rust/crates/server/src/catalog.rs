@@ -166,10 +166,7 @@ async fn set(
     Json(body): Json<Value>,
 ) -> Response {
     if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can switch catalog updates",
-        );
+        return crate::share::refuse_local("only this computer can switch catalog updates");
     }
     let Some(on) = body.get("auto").and_then(Value::as_bool) else {
         return refuse(

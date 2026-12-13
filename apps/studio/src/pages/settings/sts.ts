@@ -1,16 +1,10 @@
 import { help } from "../../components/help/help.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { element } from "../../core/dom.ts";
-import { Failure, request, send } from "../../core/http.ts";
 import { type Key, t } from "../../core/i18n.ts";
-import { statsState } from "../../core/sts.ts";
-
-const CONTACT = "contact@gvetk.com";
-
-function isOn(body: unknown): boolean {
-  if (typeof body !== "object" || body === null || !("on" in body) || typeof body.on !== "boolean") throw new Failure("unreadable");
-  return body.on;
-}
+import { setStats, statsOn } from "../../core/sts.ts";
+import { CONTACT } from "../../core/version.ts";
+import { switchButton } from "../../components/switch/switch.ts";
 
 function title(text: Key, hint?: Key): HTMLSpanElement {
   const node = element("span", "grow", t(text));
@@ -20,16 +14,12 @@ function title(text: Key, hint?: Key): HTMLSpanElement {
 
 /** The switch of the anonymous statistics. Only the computer of the server can change it. */
 export function statsRow(local: Promise<boolean>): HTMLLIElement {
-  const toggle = element("button", "switch");
-  toggle.type = "button";
-  toggle.setAttribute("role", "switch");
-  toggle.setAttribute("aria-label", t("settings.stats"));
+  const toggle = switchButton(false, t("settings.stats"));
   toggle.disabled = true;
   const show = (on: boolean): void => {
     toggle.setAttribute("aria-checked", String(on));
   };
-  show(false);
-  void Promise.all([request("/api/sts").then(isOn), local]).then(
+  void Promise.all([statsOn(), local]).then(
     ([on, here]) => {
       show(on);
       toggle.disabled = !here;
@@ -39,12 +29,7 @@ export function statsRow(local: Promise<boolean>): HTMLLIElement {
   toggle.addEventListener("click", () => {
     const next = toggle.getAttribute("aria-checked") !== "true";
     toggle.disabled = true;
-    send("/api/sts", "PUT", JSON.stringify({ on: next }))
-      .then((body) => {
-        statsState(body);
-        return isOn(body);
-      })
-      .then(show, (failure: unknown) => {
+    setStats(next).then(show, (failure: unknown) => {
         faultToast(failure);
       })
       .finally(() => {

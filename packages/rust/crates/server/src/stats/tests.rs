@@ -10,6 +10,8 @@ fn stats(dir: &std::path::Path, on: bool) -> Arc<Stats> {
     Arc::new(Stats {
         queue: Mutex::new(Queue::default()),
         writing: Mutex::new(()),
+        dirty: AtomicBool::new(false),
+        scheduled: AtomicBool::new(false),
         path: Some(dir.join("stats.json")),
         server,
         url: Some("https://stats.invalid"),
@@ -90,7 +92,19 @@ fn the_web_ui_cannot_send_a_fault_of_the_server() {
     assert!(from_ui(view).unwrap().err.is_none());
 }
 
-#[tokio::test]
+/// Waits on the paused clock until the delayed write lands.
+async fn written(file: &std::path::Path) -> bool {
+    tokio::time::sleep(save::DELAY).await;
+    for _ in 0..100 {
+        if file.exists() {
+            return true;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    false
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_events_of_the_web_ui_enter_the_queue_and_its_file() {
     let dir = dir("record");
     let stats = stats(&dir, true);
@@ -107,8 +121,46 @@ async fn the_events_of_the_web_ui_enter_the_queue_and_its_file() {
         batch.events.last().unwrap().err.as_ref().unwrap().msg,
         "at <ip>"
     );
+    assert!(written(&dir.join("stats.json")).await);
     let file = std::fs::read_to_string(dir.join("stats.json")).unwrap();
     assert_eq!(Queue::parse(&file).len(), 2);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+fn flush_one(stats: &Arc<Stats>) {
+    save::register(stats);
+    flush();
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_post_writes_the_file_once_after_the_delay() {
+    let dir = dir("later");
+    let stats = stats(&dir, true);
+    let file = dir.join("stats.json");
+    for n in 0..3 {
+        let view = json!([{ "sid": "a", "t": now() + n, "k": "view", "p": "/" }]);
+        record(State(Arc::clone(&stats)), report(&view)).await;
+    }
+    assert!(!file.exists());
+    assert!(written(&file).await);
+    assert_eq!(
+        Queue::parse(&std::fs::read_to_string(&file).unwrap()).len(),
+        3
+    );
+    assert!(!stats.dirty.load(std::sync::atomic::Ordering::Acquire));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
+async fn the_flush_at_the_stop_writes_a_dirty_queue() {
+    let dir = dir("flush");
+    let stats = stats(&dir, true);
+    let view = json!([{ "sid": "a", "t": now(), "k": "view", "p": "/" }]);
+    record(State(Arc::clone(&stats)), report(&view)).await;
+    assert!(!dir.join("stats.json").exists());
+    flush_one(&stats);
+    let file = std::fs::read_to_string(dir.join("stats.json")).unwrap();
+    assert_eq!(Queue::parse(&file).len(), 1);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -118,6 +170,7 @@ async fn the_switch_off_empties_the_queue_and_refuses_new_events() {
     let stats = stats(&dir, true);
     let view = json!([{ "sid": "a", "t": now(), "k": "view", "p": "/" }]);
     record(State(Arc::clone(&stats)), report(&view)).await;
+    flush_one(&stats);
     assert!(dir.join("stats.json").exists());
     let answer = set(
         State(Arc::clone(&stats)),

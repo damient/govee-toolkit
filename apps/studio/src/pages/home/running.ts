@@ -1,11 +1,9 @@
 // The alerts of Home while Autopilot programs run: one per program, with a link to Autopilot and Stop.
 
-import { IDLE, type Program, type Status, autopilot, stopProgram } from "../../core/autopilot.ts";
-import { STOP } from "../../components/icon/icon.ts";
+import { IDLE, type Program, type Status, autopilot } from "../../core/autopilot.ts";
+import { stopButton } from "../autopilot/now.ts";
 import { alert } from "../../components/alert/alert.ts";
-import { button } from "../../components/button/button.ts";
 import { element } from "../../core/dom.ts";
-import { faultToast } from "../../components/toast/toast.ts";
 import { listen } from "../../core/events.ts";
 import { pathOf } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
@@ -13,18 +11,8 @@ import { t } from "../../core/i18n.ts";
 function programAlert(program: Program, shown: (next: Status) => void): HTMLElement {
   const open = element("a", "button", t("home.running.open"));
   open.href = pathOf("autopilot");
-  const stop = button(t("autopilot.stop"), { before: STOP });
-  stop.addEventListener("click", () => {
-    stop.disabled = true;
-    stopProgram(program.id).then(
-      (next) => {
-        shown(next.status);
-      },
-      (failure: unknown) => {
-        stop.disabled = false;
-        faultToast(failure, program.name);
-      },
-    );
+  const stop = stopButton(program, (next) => {
+    shown(next.status);
   });
   return alert({ tone: "info", title: t("home.running", { name: program.name }), actions: [open, stop] });
 }

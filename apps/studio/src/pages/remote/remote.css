@@ -22,7 +22,6 @@
 .remote-input:focus { border-color: var(--accent-ember); outline: none; }
 .remote-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .remote-reset { margin-right: auto; }
-.remote-note { margin: 0; color: var(--muted); }
 
 .remote-add { display: flex; flex-direction: column; gap: 14px; margin-bottom: 8px; text-align: start; }
 .remote-add .remote-field[hidden] { display: none; }

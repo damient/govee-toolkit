@@ -1,6 +1,6 @@
 import "./player.css";
-import { type Player, readPlayers, running } from "../core/library.ts";
-import { Row } from "./player-row.ts";
+import { type Library, type Player, readPlayers, running, sharedLibrary } from "../core/library.ts";
+import { Row, knows, loaded } from "./player-row.ts";
 import { element, typing } from "../core/dom.ts";
 import { listen } from "../core/events.ts";
 import { loadBasicScenes } from "../core/basic-scenes.ts";
@@ -14,6 +14,10 @@ class Bar {
   /** The keys of the players, the last change at the end. */
   private order: string[] = [];
   private names = new Map<string, string>();
+  /** The names of the tracks and the scenes, for every line. */
+  private library: Library | null = null;
+  /** The track and the scene of the last read: a name that the library does not hold reads it once. */
+  private asked: string | null = null;
 
   constructor() {
     // Each line is a region named Player: the box around them carries no name.
@@ -30,9 +34,16 @@ class Bar {
       if (key === "") this.root.prepend(row.root);
       else this.root.append(row.root);
     }
+    if (this.library !== null) row.useNames(this.library);
     row.show(state);
     this.order = [...this.order.filter((item) => item !== key), key];
     this.paint();
+    if (!loaded(state)) return;
+    const named = `${state.track ?? ""}/${state.scene ?? ""}`;
+    if (this.library === null || (this.asked !== named && !knows(this.library, state))) {
+      this.asked = named;
+      this.readNames();
+    }
   }
 
   /** The state that the bar shows first: the player that changed last and plays or pauses, else the default player. */
@@ -77,7 +88,18 @@ class Bar {
   }
 
   readNames(): void {
-    for (const row of this.rows.values()) if (row.named) row.readNames();
+    sharedLibrary().then(
+      (names) => {
+        this.library = names;
+        for (const row of this.rows.values()) row.useNames(names);
+      },
+      () => null,
+    );
+  }
+
+  /** Read the names again only once a line needed them. */
+  renameAll(): void {
+    if (this.library !== null) this.readNames();
   }
 
   private paint(): void {
@@ -108,11 +130,6 @@ export function onPlayerState(listener: () => void): () => void {
   };
 }
 
-/** Give the bar a state that a command of this page answered: the server sends no event to the page that sent it. */
-export function notifyPlayer(state: Player): void {
-  bar?.show(state);
-}
-
 /** The bar at the foot of the shell. It shows while a player holds a track or a scene. Space plays or pauses the player that changed last. */
 export function playerBar(app: HTMLElement): void {
   const mine = new Bar();
@@ -126,7 +143,7 @@ export function playerBar(app: HTMLElement): void {
     if (event.what === "library" || event.what === "all") loadStageFavorites().catch(() => null);
     if (event.what === "all") mine.read();
     if (event.what === "rooms" || event.what === "all") mine.readRooms();
-    if (event.what === "library" || event.what === "all") mine.readNames();
+    if (event.what === "library" || event.what === "all") mine.renameAll();
   });
   // On `window`: a page that gives Space its own meaning listens on `document` and prevents the default.
   // Out of a text field, Space presses no button, scrolls nothing and leaves no focus ring.

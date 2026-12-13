@@ -1,7 +1,7 @@
 // One line of the player bar: the state of one player, with its controls.
 
 import { PAUSE, PLAY, STOP, icon } from "../components/icon/icon.ts";
-import { type Library, type Player, type Target, library, pause, play, running, seek, stop, targetOf, timeOf } from "../core/library.ts";
+import { type Library, type Player, type Target, pause, play, running, seek, stop, targetOf, timeOf } from "../core/library.ts";
 import { fill, range } from "../components/range/range.ts";
 import { clock } from "../core/time.ts";
 import { element } from "../core/dom.ts";
@@ -28,6 +28,15 @@ export function loaded(state: Player | null): state is Player {
   return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
 }
 
+/** True when `names` holds the track and the scene of `state`. */
+export function knows(names: Library, state: Player): boolean {
+  const track = names.tracks.find((item) => item.id === state.track);
+  if (state.track !== null && track === undefined) return false;
+  if (state.scene === null) return true;
+  const scenes = track?.scenes ?? names.scenes;
+  return scenes.some((item) => item.id === state.scene);
+}
+
 export class Row {
   readonly root = element("section", "player");
   private readonly name = element("span", "player-name");
@@ -40,7 +49,6 @@ export class Row {
   /** The name of the room, shown while the bar holds more than one line. */
   private place: string | null = null;
   private names: Library | null = null;
-  private asked: string | null = null;
   private timer = 0;
   /** True from the first move of the knob to its release: the tick leaves the knob to the user. */
   private dragging = false;
@@ -100,13 +108,12 @@ export class Row {
   show(state: Player): void {
     this.state = state;
     this.paint();
-    // A track or a scene that the names do not hold is new: read the names again, once for it.
-    if (!loaded(state)) return;
-    const named = `${state.track ?? ""}/${state.scene ?? ""}`;
-    if (this.names === null || (this.asked !== named && !this.knows(state))) {
-      this.asked = named;
-      this.readNames();
-    }
+  }
+
+  /** The names of the tracks and the scenes, that the bar reads once for every line. */
+  useNames(names: Library): void {
+    this.names = names;
+    this.paint();
   }
 
   /** Name the room before the track, or show no room with `null`. */
@@ -114,30 +121,6 @@ export class Row {
     if (place === this.place) return;
     this.place = place;
     this.paint();
-  }
-
-  private knows(state: Player): boolean {
-    const names = this.names;
-    if (names === null) return false;
-    const track = names.tracks.find((item) => item.id === state.track);
-    if (state.track !== null && track === undefined) return false;
-    if (state.scene === null) return true;
-    const scenes = track?.scenes ?? names.scenes;
-    return scenes.some((item) => item.id === state.scene);
-  }
-
-  readNames(): void {
-    library().then(
-      (names) => {
-        this.names = names;
-        this.paint();
-      },
-      () => null,
-    );
-  }
-
-  get named(): boolean {
-    return this.names !== null;
   }
 
   /** Play or pause. Answer false when the bar is hidden. */
@@ -184,7 +167,7 @@ export class Row {
     clearInterval(this.timer);
     // A stop ends the scene: the line shows while the player plays or pauses.
     this.root.hidden = !running(state) || !loaded(state);
-    if (!running(state) || !loaded(state)) return;
+    if (this.root.hidden || state === null) return;
     // The menu bar panel shows the bar only while music plays or waits.
     this.root.toggleAttribute("data-music", state.track !== null || state.under !== null);
     const owner = this.names?.tracks.find((item) => item.id === state.track);

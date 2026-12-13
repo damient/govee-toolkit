@@ -301,15 +301,22 @@ impl Lane {
         let status = file.active_in(&self.room).map(|active| {
             let player = self.has_player();
             let run = self.lock();
+            let holder = run.share.holder.clone();
+            let scene = run
+                .shown
+                .as_ref()
+                .and_then(|s| s.slot.scene.clone())
+                .filter(|scene| holder.is_none() || matches!(scene, Scene::Basic { .. }));
             Running {
                 room: self.room.clone(),
                 program: active.program.clone(),
-                scene: run.shown.as_ref().and_then(|s| s.slot.scene.clone()),
+                scene,
                 ends: run.shown.as_ref().map(|s| s.slot.until),
                 forced: run.forced.is_some(),
                 waiting: run.waiting.clone(),
                 takeovers: run.hands.list().to_vec(),
                 player,
+                player_holder: holder,
                 lent: run.lent.iter().map(ToString::to_string).collect(),
                 level: run.level.0,
             }

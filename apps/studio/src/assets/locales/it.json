@@ -624,7 +624,6 @@
   "autopilot.replace.title": "Fermare {name}?",
   "autopilot.replace.body": "{old} è in corso in {room}. Una stanza esegue un programma alla volta: {name} lo ferma e parte.",
   "autopilot.replace.go": "Ferma e avvia",
-  "autopilot.edit": "Modifica",
   "autopilot.delete": "Elimina",
   "autopilot.delete.title": "Eliminare {name}?",
   "autopilot.delete.body": "Se il programma è in corso, si ferma.",

@@ -88,6 +88,9 @@ each room for its schedules.
   programs on one player, the later start holds it. An older program shows
   its base scene in place of a Stage scene, and plays no track. It gets the
   player back when the later program stops.
+- `status.running[].player_holder` gives the program that holds the player
+  in place of this program, or `null`. While it is set, `scene` gives the
+  base scene (`null`) in place of a Stage scene.
 
 `stop`, `play`, `release` and `level` take `program`, the program to act
 on. Without it, `stop` stops every program, and the others act on the one

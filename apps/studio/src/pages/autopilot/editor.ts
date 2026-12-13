@@ -4,7 +4,7 @@ import { type NewProgram, type Program, type Status, addProgram, autopilot, dele
 import { type Room, rooms } from "../../core/api.ts";
 import { blank, programForm } from "./form.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { go, guard } from "../../core/router.ts";
+import { go, guard, partOfPath } from "../../core/router.ts";
 import { type Targets, targets } from "../remote/targets.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { ask, confirmLeave } from "../../components/modal/modal.ts";
@@ -23,8 +23,8 @@ const HOME = "/autopilot";
 
 /** The ID of the program in the path, `null` for a new one. */
 function idOfPath(): string | null {
-  const rest = location.pathname.replace(/^\/autopilot\/?/u, "").replace(/\/+$/u, "");
-  return rest === "" || rest === "new" ? null : decodeURIComponent(rest);
+  const id = partOfPath("autopilot");
+  return id === "new" ? null : id;
 }
 
 function save(id: string | null, program: NewProgram): Promise<void> {
@@ -151,7 +151,8 @@ function draw(view: HTMLElement, signal: AbortSignal, start: NewProgram | Progra
 export function programPage(view: HTMLElement, signal: AbortSignal): void {
   const id = idOfPath();
   view.append(title({ text: t(id === null ? "autopilot.form.new" : "autopilot.form.edit"), back: HOME }), loading());
-  Promise.all([autopilot(), rooms(), targets()]).then(
+  const places = rooms();
+  Promise.all([autopilot(), places, targets(places)]).then(
     ([state, list, known]) => {
       if (signal.aborted) return;
       const program = id === null ? blank(list, known) : state.programs.find((item) => item.id === id);

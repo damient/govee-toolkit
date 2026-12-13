@@ -94,10 +94,7 @@ pub(crate) async fn put(
     let work = match changes.remove(WORK_FOLDER) {
         None => None,
         Some(_) if !local.0 => {
-            return refuse(
-                StatusCode::FORBIDDEN,
-                "only this computer can change the work folder",
-            );
+            return crate::share::refuse_local("only this computer can change the work folder");
         }
         Some(value) => match work_folder(value) {
             Ok(path) => Some(path),

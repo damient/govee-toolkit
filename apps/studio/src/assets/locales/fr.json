@@ -624,7 +624,6 @@
   "autopilot.replace.title": "Arrêter {name} ?",
   "autopilot.replace.body": "{old} tourne dans {room}. Une pièce joue un programme à la fois : {name} l'arrête et démarre.",
   "autopilot.replace.go": "Arrêter et démarrer",
-  "autopilot.edit": "Modifier",
   "autopilot.delete": "Supprimer",
   "autopilot.delete.title": "Supprimer {name} ?",
   "autopilot.delete.body": "Si le programme tourne, il s'arrête.",

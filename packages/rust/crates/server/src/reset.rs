@@ -44,7 +44,7 @@ pub(crate) async fn reset(
 ) -> Response {
     let storage = match backup.admit(local) {
         Ok(storage) => storage,
-        Err((status, error)) => return refuse(status, error),
+        Err(answer) => return answer,
     };
     let any = [
         body.prefs,

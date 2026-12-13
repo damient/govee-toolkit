@@ -1,6 +1,6 @@
 // `/api/dreamview/sources` and `/api/dreamview/permissions`: what the computer of the server can capture.
 
-import { fieldsOf, numberOr, oneOf, stringOr } from "./dreamview.ts";
+import { fieldsOf, numberOr, oneOf, stringOr } from "./read.ts";
 import { Failure, request, send } from "./http.ts";
 
 export interface Display {

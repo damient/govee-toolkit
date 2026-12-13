@@ -2,8 +2,7 @@ import { changed, checkpoint, on, state } from "./model.ts";
 import type { TitleEdit } from "../../../components/title/title.ts";
 import { t } from "../../../core/i18n.ts";
 
-/** `NAME_MAX` of `crates/server/src/store.rs`: the server refuses a longer name. */
-const NAME_MAX = 64;
+import { NAME_MAX } from "../../../core/basic-scenes.ts";
 
 /**
  * The name of the room in the title field. A valid name applies at each key, with one Undo step for each edit.

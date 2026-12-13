@@ -84,6 +84,7 @@ impl Lane {
         }
         let taking = if path.ends_with("/player/load") {
             let player = out.player(&self.room).await;
+            self.lock().player = Some((self.device(), running(&player)));
             let room = at(&player, "room").as_str().map(str::to_owned);
             let scene = room
                 .as_deref()
@@ -142,11 +143,41 @@ impl Lane {
         let Some((id, since)) = show else {
             return;
         };
-        if second < since + SHOW_GRACE_S || running(&out.player(&self.room).await) {
+        if second < since + SHOW_GRACE_S || self.playing(out).await {
             return;
         }
         let gone = self.lock().hands.release(&id);
         self.given_back(&gone.into_iter().collect::<Vec<_>>(), false);
+    }
+
+    fn device(&self) -> Option<String> {
+        self.rooms.get().audio(&self.room)
+    }
+
+    /// Whether the player of the room plays, as the `player` events tell
+    /// it. Reads the player when no event told it yet, or after a change
+    /// of the audio output of the room.
+    async fn playing(&self, out: &impl Out) -> bool {
+        let device = self.device();
+        let known = match &self.lock().player {
+            Some((of, playing)) if *of == device => Some(*playing),
+            _ => None,
+        };
+        if let Some(playing) = known {
+            return playing;
+        }
+        let playing = running(&out.player(&self.room).await);
+        self.lock().player = Some((device, playing));
+        playing
+    }
+
+    /// A `player` event: the player of the output `device` plays or not.
+    pub(super) fn player_heard(&self, device: Option<&str>, playing: bool) {
+        if let Some((of, known)) = &mut self.lock().player
+            && of.as_deref() == device
+        {
+            *known = playing;
+        }
     }
 
     fn given_back(&self, gone: &[Takeover], stop: bool) {

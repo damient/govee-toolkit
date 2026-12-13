@@ -2,15 +2,16 @@
 
 use std::sync::Arc;
 
-use axum::Router;
 use axum::routing::{get, post, put};
+use axum::{Extension, Router};
 
-use crate::{basic_scenes, pads, presets, store};
+use crate::{basic_scenes, pads, presets, share, store};
 
 pub(crate) fn looks(
     presets: Arc<presets::Store>,
     basic: Arc<basic_scenes::Store>,
     pads: Arc<pads::Store>,
+    share: &Arc<share::Share>,
 ) -> Router {
     use basic_scenes::BasicScenes;
     use pads::Pads;
@@ -34,7 +35,11 @@ pub(crate) fn looks(
                     "/basic-scenes/{id}",
                     put(replace::<BasicScenes>).delete(remove::<BasicScenes>),
                 )
-                .with_state(basic),
+                .with_state(basic)
+                .route(
+                    "/basic-scenes/{id}/play",
+                    post(basic_scenes::play).layer(Extension(Arc::clone(share))),
+                ),
         )
         .merge(
             Router::new()

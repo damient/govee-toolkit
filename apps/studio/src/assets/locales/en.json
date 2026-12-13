@@ -624,7 +624,6 @@
   "autopilot.replace.title": "Stop {name}?",
   "autopilot.replace.body": "{old} runs in {room}. A room runs one program at a time: {name} stops it and starts.",
   "autopilot.replace.go": "Stop and start",
-  "autopilot.edit": "Edit",
   "autopilot.delete": "Delete",
   "autopilot.delete.title": "Delete {name}?",
   "autopilot.delete.body": "If the program runs, it stops.",

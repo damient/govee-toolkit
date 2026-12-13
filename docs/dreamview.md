@@ -196,6 +196,7 @@ answers 409 and `{ "error": "DreamView is on", "code": "dreamview" }`:
 - `POST /api/apply`
 - `POST /api/devices/{id}/identify`, `POST /api/ble/{endpoint}/identify`
 - `PUT /api/basic-scenes/active`
+- `POST /api/basic-scenes/{id}/play`
 - each `POST` and `PUT` under `/api/player/`, except `POST /api/player/stop`
 - `POST /api/autopilot/start`, `/play`, `/release`, `PUT /api/autopilot/level`
 
@@ -430,8 +431,9 @@ and the 32 beats of `random` are choices, not measurements.
 ## Preview
 
 `GET /api/dreamview/preview` is a WebSocket. The server sends one JSON text
-message about each 100 ms while the client is connected, with DreamView on or
-off:
+message about each 100 ms while the client watches a source or DreamView is
+on. With no `watch` and DreamView off, it sends one message with every field
+empty, then nothing until the next `watch` or until DreamView turns on:
 
 ```json
 {
@@ -450,5 +452,7 @@ same mode, the preview shows what the engine reads. Else the server starts a
 capture of its own for the connection, and stops it when the client leaves.
 A capture that fails gives `null` until the next `watch`. `lights` gives the
 last colors of each light while DreamView is on, and is empty while it is
-off. The screen is at most 160 pixels wide. `bands` are the bands times
+off. The screen is at most 160 pixels wide. The server leaves out `screen`
+when the image did not change since its last message to that client: the
+client keeps the last screen. A new `watch` sends the screen again. `bands` are the bands times
 a gain of `music.sensitivity`, at most 1: 0.25 at 0, 1 at 50, 4 at 100.

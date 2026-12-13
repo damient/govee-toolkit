@@ -103,6 +103,13 @@ async function api(incoming: IncomingMessage, response: ServerResponse, path: st
     json(response, settings);
     return;
   }
+  // A press of a basic scene answers the player as it is, and sends to no light.
+  if (/^basic-scenes\/[^/]+\/play$/u.test(path)) {
+    const players: unknown = table("players")["players"];
+    const player: unknown = Array.isArray(players) ? (players as unknown[])[0] : {};
+    json(response, { player, devices: [] });
+    return;
+  }
   json(response, read(path) ?? {});
 }
 

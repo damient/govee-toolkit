@@ -1,5 +1,5 @@
-//! `/api/basic-scenes`. Studio applies a basic scene: the server keeps the
-//! list, so that every client shows the same one.
+//! `/api/basic-scenes`. The server keeps the list, so that every client shows
+//! the same one, and plays a scene: `play.rs`.
 
 use std::sync::Arc;
 
@@ -268,5 +268,11 @@ pub(crate) async fn activate(
     written(store, move || shared.activate(id)).await
 }
 
+mod play;
+
+pub(crate) use play::play;
+
+#[cfg(test)]
+mod play_tests;
 #[cfg(test)]
 mod tests;

@@ -152,9 +152,9 @@ function follow(cards: HomeCard[], event: Applied): void {
     if (event.musicChange !== undefined) change.musicChange = event.musicChange;
     // A change of look carries `drawing`: it replaces the zones.
     if (event.drawing !== undefined) change.zones = null;
+    if (event.zones !== undefined) change.zones = event.zones[card.found.id] ?? null;
     if (Object.keys(change).length > 0) card.update(change);
     if (event.drawing !== undefined) card.drawn(event.drawing);
-    if (event.segment) void card.read();
   }
 }
 
@@ -175,7 +175,7 @@ function appliedOf(light: LightState): Applied {
   if (light.brightness !== undefined) event.brightness = light.brightness;
   const none = { drawing: null, scene: null, hue: null, music: null, musicChange: null };
   if (light.drawing !== undefined) Object.assign(event, none, { drawing: light.drawing });
-  else if (light.zones !== undefined) Object.assign(event, none, { segment: true });
+  else if (light.zones !== undefined) Object.assign(event, none, { zones: { [light.device]: light.zones } });
   else if (light.scene !== undefined) Object.assign(event, none, { scene: light.scene, hue: light.hue ?? 0 });
   else if (light.music !== undefined) Object.assign(event, none, { music: light.music.effect, musicChange: light.music });
   else if (light.kelvin !== undefined) Object.assign(event, none, { colorTemp: light.kelvin });
@@ -276,14 +276,16 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
       },
     );
   };
+  const reread = (what: string): void => {
+    // An open light panel shows the new list through `onPresets`.
+    if (what === "presets") loadPresets().catch(() => null);
+    else if (what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
+    else if (what === "devices" || what === "all") load();
+  };
   const stop = listen((event) => {
-    if (event.kind === "player" || event.kind === "remote" || event.kind === "autopilot" || event.kind === "dreamview") return;
     if (event.kind === "applied") follow(cards, event);
     else if (event.kind === "status") cards.find((card) => card.found.id === event.id)?.settle(event.state);
-    // An open light panel shows the new list through `onPresets`.
-    else if (event.what === "presets") loadPresets().catch(() => null);
-    else if (event.what === "rooms" && setRooms) rooms().then((next) => setRooms?.(next), load);
-    else if (event.what === "devices" || event.what === "all") load();
+    else if (event.kind === "changed") reread(event.what);
   });
   signal.addEventListener("abort", stop);
   load();

@@ -3,11 +3,11 @@ import type { Room } from "../../core/api.ts";
 import type { Stage } from "../../core/stage.ts";
 import { type Data, boot, stageOf } from "./data.ts";
 import { faultButton } from "./scene/faults.ts";
-import { go } from "../../core/router.ts";
+import { go, partOfPath } from "../../core/router.ts";
 import { addMenu } from "./create.ts";
 import { layout } from "./layout/layout.ts";
 import { readState } from "../../core/library.ts";
-import { NEW_ROOM, backOfQuery, roomOfPath, stageHref } from "./paths.ts";
+import { NEW_ROOM, backOfQuery, stageHref } from "./paths.ts";
 import { element } from "../../core/dom.ts";
 import { stageIndex } from "./index.ts";
 
@@ -51,7 +51,7 @@ function showRoom(root: HTMLElement, data: Data, id: string, signal: AbortSignal
 
 /** The Stage page: the list of the stages and the scenes at `/stage`, and the editor of one room at `/stage/<room>`. */
 export function stagePage(view: HTMLElement, signal: AbortSignal): void {
-  const room = roomOfPath("stage");
+  const room = partOfPath("stage");
   const head = room === null ? title({ text: t("nav.stage"), page: "stage" }) : title({ text: "", back: backOfQuery() });
   boot(view, signal, head, (root, data) => {
     if (room !== null) {

@@ -4,7 +4,8 @@ import { LIMITS, type Settings } from "../../core/dreamview.ts";
 import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { changed, model } from "./model.ts";
-import { bar, brightnessRow, list, option, row, section, select, slider, switchRow, toggle } from "./fields.ts";
+import { bar, brightnessRow, list, option, row, section, select, slider, switchRow } from "./fields.ts";
+import { toggle } from "../../components/switch/switch.ts";
 import type { Layouts } from "./room.ts";
 import { roomFields } from "./room-fields.ts";
 import type { Room } from "../../core/api.ts";
@@ -62,10 +63,14 @@ function tuning(): HTMLUListElement {
       }),
     });
   };
-  const borders = toggle(t("dreamview.borders"), screen.black_borders, (on) => {
-    model().screen.black_borders = on;
-    changed();
-  });
+  const borders = toggle(
+    screen.black_borders,
+    (on) => {
+      model().screen.black_borders = on;
+      changed();
+    },
+    t("dreamview.borders"),
+  );
   return list(
     number("saturation", "dreamview.saturation", "dreamview.saturation.help", 0.05, (value) => `× ${value.toFixed(2)}`),
     number(

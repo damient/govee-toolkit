@@ -6,7 +6,8 @@ import type { IndexData } from "./index.ts";
 import { element } from "../../core/dom.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
-import { NEW_ROOM, roomOfPath, stageHref } from "./paths.ts";
+import { NEW_ROOM, stageHref } from "./paths.ts";
+import { partOfPath } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
 
 const ROOMS_ICON = "M4 4h16v16H4zM4 12h8M12 4v16";
@@ -48,7 +49,7 @@ export function boot(view: HTMLElement, signal: AbortSignal, head: HTMLElement, 
       if (signal.aborted) return;
       // A pad grid needs no room: with one, the list shows.
       const grids = "failure" in data.grids ? 0 : data.grids.length;
-      if (data.rooms.length === 0 && grids === 0 && roomOfPath("stage") !== NEW_ROOM) empty(root);
+      if (data.rooms.length === 0 && grids === 0 && partOfPath("stage") !== NEW_ROOM) empty(root);
       else show(root, data);
     })
     .catch((error: unknown) => {

@@ -54,6 +54,20 @@ export async function library(): Promise<Library> {
   return readLibrary(await request("/api/library"));
 }
 
+let reading: Promise<Library> | null = null;
+
+/**
+ * The library, with one request for all the views that read it at the same time: a `changed` event makes the bar,
+ * the favorites and the open page read it together. Call `library` after a write: a read that started before the write
+ * can be in flight.
+ */
+export function sharedLibrary(): Promise<Library> {
+  reading ??= library().finally(() => {
+    reading = null;
+  });
+  return reading;
+}
+
 const STATES: readonly string[] = ["empty", "stopped", "playing", "paused"] satisfies PlayState[];
 const isState = (value: unknown): value is PlayState => typeof value === "string" && STATES.includes(value);
 

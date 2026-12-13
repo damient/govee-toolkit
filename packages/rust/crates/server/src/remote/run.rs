@@ -12,8 +12,8 @@ use tokio::task::JoinSet;
 use super::action::{Action, Kind};
 use super::guard::{Guard, Limits, Load, Refusal};
 use crate::inproc::{
-    self, Api, Refused, apply_one, at, basic, changes, of_player, of_room, play, running, segment,
-    stage_load,
+    self, Api, Refused, apply_one, at, basic, changes, of_player, of_room, play, program_show,
+    running, segment, stage_load,
 };
 
 /// The `data` of the events before the end.
@@ -189,24 +189,6 @@ async fn halt(api: &Api, reached: &[Reached], pause: bool) -> Result<(), Value> 
         }
     }
     Ok(())
-}
-
-/// A program of Autopilot plays its show: a basic scene goes on its lights
-/// and leaves the show on the others.
-async fn program_show(api: &Api) -> bool {
-    let Ok(autopilot) = api.get("/autopilot").await else {
-        return false;
-    };
-    let running = at(at(&autopilot, "status"), "running");
-    running.as_array().is_some_and(|list| {
-        list.iter().any(|program| {
-            at(program, "player") == true
-                && matches!(
-                    at(program, "scene").get("kind").and_then(Value::as_str),
-                    Some("stage")
-                )
-        })
-    })
 }
 
 /// A failed clear leaves the mark of a basic scene on the card, and the run

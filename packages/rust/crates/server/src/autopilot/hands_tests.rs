@@ -147,6 +147,32 @@ async fn the_program_gets_the_player_back_when_the_show_of_a_user_ends() {
 }
 
 #[tokio::test]
+async fn the_player_event_that_tells_the_end_of_the_show_gives_the_player_back() {
+    let b = running().await;
+    *b.out.loaded.lock().unwrap() = Some(("room-1".to_owned(), "party".to_owned()));
+    *b.out.playing.lock().unwrap() = true;
+    b.autopilot
+        .touched_player(Some("tab-1"), "/api/player/load", None);
+    b.autopilot.tick(&b.out).await;
+    b.clock.add(10);
+    *b.out.playing.lock().unwrap() = false;
+    b.autopilot.tick(&b.out).await;
+    assert!(!b.autopilot.running().player, "no event told the end yet");
+    let event = |device: Value| {
+        json!({ "v": 1, "kind": "player", "client": null, "state": "stopped", "device": device })
+            .to_string()
+    };
+    b.autopilot.heard(&event(json!("other-output")));
+    b.autopilot.tick(&b.out).await;
+    assert!(!b.autopilot.running().player, "another player stopped");
+    b.autopilot.heard(&event(Value::Null));
+    b.out.take();
+    b.autopilot.tick(&b.out).await;
+    assert!(b.autopilot.running().player);
+    assert_eq!(b.out.take()[0], "music base");
+}
+
+#[tokio::test]
 async fn a_light_that_a_user_took_leaves_the_stage_scene_of_the_program() {
     let mut program = evening();
     program["timed"] = json!([{ "scene": { "kind": "stage", "scene": "storm" }, "at_s": 0 }]);

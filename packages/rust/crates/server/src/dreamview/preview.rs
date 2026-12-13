@@ -1,7 +1,7 @@
-//! `GET /api/dreamview/preview`: about 10 messages per second while a
-//! client is connected, `DreamView` on or off.
+//! `GET /api/dreamview/preview`: about 10 messages per second while the
+//! client watches a source or `DreamView` is on.
 
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use axum::extract::State;
@@ -16,7 +16,7 @@ use super::color::hex;
 use super::engine::{Feed, start_feed};
 use super::settings::Mode;
 use super::source::{Analysis, Image};
-use super::{DreamView, State as Running};
+use super::{DreamView, State as Running, View};
 
 const PERIOD: Duration = Duration::from_millis(100);
 
@@ -63,14 +63,29 @@ struct Own {
     audio: Slot,
 }
 
+/// What the last message to the client carried.
+#[derive(Default)]
+struct Sent {
+    /// No watch and `DreamView` off: the next messages are the same until a
+    /// change, so the server does not send them.
+    idle: bool,
+    /// The image of the last `screen`. A capture puts each change of the
+    /// display in a new `Arc`. The weak pointer keeps its address from reuse,
+    /// and does not keep the pixels.
+    screen: Option<Weak<Image>>,
+}
+
 async fn preview(mut socket: WebSocket, dreamview: Arc<DreamView>) {
     let mut watch: Vec<Watched> = Vec::new();
     let mut own = Own::default();
+    let mut sent = Sent::default();
     let mut ticker = tokio::time::interval(PERIOD);
     loop {
         tokio::select! {
             _ = ticker.tick() => {
-                let message = frame(&dreamview, &watch, &mut own).await;
+                let Some(message) = frame(&dreamview, &watch, &mut own, &mut sent).await else {
+                    continue;
+                };
                 if socket.send(Message::Text(message.to_string().into())).await.is_err() {
                     break;
                 }
@@ -80,6 +95,7 @@ async fn preview(mut socket: WebSocket, dreamview: Arc<DreamView>) {
                     if let Ok(asked) = serde_json::from_str::<Watch>(&text) {
                         watch = asked.watch;
                         own = Own::default();
+                        sent = Sent::default();
                     }
                 }
                 Some(Ok(Message::Close(_)) | Err(_)) | None => break,
@@ -105,10 +121,25 @@ async fn feed<'a>(slot: &'a mut Slot, dreamview: &DreamView, mode: Mode) -> Opti
     }
 }
 
-async fn frame(dreamview: &DreamView, watch: &[Watched], own: &mut Own) -> Value {
+/// `None` when the message would repeat the last idle message.
+async fn frame(
+    dreamview: &DreamView,
+    watch: &[Watched],
+    own: &mut Own,
+    sent: &mut Sent,
+) -> Option<Value> {
     let status = dreamview.shared.status();
-    let view = dreamview.shared.view();
     let on = status.state == Running::On;
+    let idle = watch.is_empty() && !on;
+    if idle && sent.idle {
+        return None;
+    }
+    sent.idle = idle;
+    let view = if on {
+        dreamview.shared.view()
+    } else {
+        View::default()
+    };
     let engine = |mode: Mode| on && status.mode == mode;
     let mut screen = None;
     let mut analysis = None;
@@ -144,13 +175,36 @@ async fn frame(dreamview: &DreamView, watch: &[Watched], own: &mut Own) -> Value
     } else {
         serde_json::Map::new()
     };
-    json!({
-        "screen": screen.map(|image| picture(&image)),
+    let mut message = json!({
         "bands": analysis.as_ref().map(|a: &Analysis| heard(a, gain)),
         "level": analysis.as_ref().map(|a| a.level),
         "beats": analysis.as_ref().map(|a| a.beats),
         "lights": lights,
-    })
+    });
+    if let (Some(field), Some(object)) = (
+        screen_field(&mut sent.screen, screen.as_ref()),
+        message.as_object_mut(),
+    ) {
+        object.insert("screen".to_owned(), field);
+    }
+    Some(message)
+}
+
+/// The `screen` field, or `None` to leave it out when the image is the one
+/// of the last message.
+fn screen_field(last: &mut Option<Weak<Image>>, image: Option<&Arc<Image>>) -> Option<Value> {
+    let Some(image) = image else {
+        *last = None;
+        return Some(Value::Null);
+    };
+    if last
+        .as_ref()
+        .is_some_and(|last| std::ptr::eq(last.as_ptr(), Arc::as_ptr(image)))
+    {
+        return None;
+    }
+    *last = Some(Arc::downgrade(image));
+    Some(picture(image))
 }
 
 /// The bands as the effects take them: times the gain of the sensitivity,
@@ -183,8 +237,25 @@ fn picture(image: &Image) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use super::{Analysis, heard};
+    use std::sync::Arc;
+
+    use serde_json::Value;
+
+    use super::{Analysis, heard, screen_field};
     use crate::dreamview::effects::gain;
+    use crate::dreamview::stub::gradient;
+
+    #[test]
+    fn an_unchanged_screen_is_left_out() {
+        let mut last = None;
+        let first = Arc::new(gradient(4, 2));
+        assert!(screen_field(&mut last, Some(&first)).is_some_and(|field| field.is_object()));
+        assert!(screen_field(&mut last, Some(&first)).is_none());
+        let second = Arc::new(gradient(4, 2));
+        assert!(screen_field(&mut last, Some(&second)).is_some());
+        assert_eq!(screen_field(&mut last, None), Some(Value::Null));
+        assert!(screen_field(&mut last, Some(&second)).is_some());
+    }
 
     #[test]
     fn the_bands_follow_the_sensitivity() {

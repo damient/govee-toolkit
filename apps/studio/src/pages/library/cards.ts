@@ -12,7 +12,6 @@ import { type Key, t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { notifyPlayer } from "../../shell/player.ts";
 import { type Preset, deletePreset } from "../../core/presets.ts";
 import type { LightState } from "../../core/basic-scenes.ts";
 import { snapshot } from "../home/panel/presets.ts";
@@ -45,7 +44,7 @@ function playable(art: HTMLElement, text: HTMLElement, play: Play, name: string)
     button.disabled = true;
     play
       .run()
-      .then(notifyPlayer, (failure: unknown) => {
+      .catch((failure: unknown) => {
         faultToast(failure, name);
       })
       .finally(() => {

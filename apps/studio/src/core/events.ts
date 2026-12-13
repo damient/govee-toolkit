@@ -1,4 +1,4 @@
-import { type Status, isStrings, readStatus } from "./control.ts";
+import { type Painted, type Status, isStrings, readPainted, readStatus } from "./control.ts";
 import { type MusicChange, readMusicChange } from "./music.ts";
 import { type Player, readPlayer } from "./library.ts";
 import { CLIENT } from "./http.ts";
@@ -24,8 +24,8 @@ export interface Applied {
   music?: number | null;
   /** The music effect with its controls, or `null` as `music`. */
   musicChange?: MusicChange | null;
-  /** The change painted zones: each light holds its own colors, which its status gives. */
-  segment?: true;
+  /** After a paint of zones, the zones of each light by device ID: each light keeps its own colors. */
+  zones?: Record<string, Painted | null>;
 }
 
 export interface Changed {
@@ -51,13 +51,10 @@ export interface RemoteEvent {
   status: LinkStatus;
 }
 
-/** A change of state of Autopilot. `stopped` says why `program` stopped. */
+/** A change of state of Autopilot. */
 export interface AutopilotEvent {
   kind: "autopilot";
   status: AutopilotStatus;
-  stopped: "stopped" | "end" | "off" | null;
-  /** The program that the change is about, or `null`. */
-  program: string | null;
 }
 
 /** A change of state of DreamView. */
@@ -97,18 +94,17 @@ function applied(body: object): Applied | null {
   const musicChange = field("music_change");
   const read = readMusicChange(musicChange);
   if (musicChange === null || read !== null) event.musicChange = read;
-  if (field("segment") !== undefined) event.segment = true;
+  const zones = field("zones");
+  if (typeof zones === "object" && zones !== null) {
+    event.zones = Object.fromEntries(Object.entries(zones).map(([id, value]) => [id, readPainted(value)]));
+  }
   return event;
 }
-
-const STOPS: readonly string[] = ["stopped", "end", "off"] satisfies NonNullable<AutopilotEvent["stopped"]>[];
-const isStop = (value: unknown): value is NonNullable<AutopilotEvent["stopped"]> => typeof value === "string" && STOPS.includes(value);
 
 function autopilotEvent(field: (key: string) => unknown): AutopilotEvent | null {
   const status = readAutopilot(field("status"));
   if (status === null) return null;
-  const [stopped, program] = [field("stopped"), field("program")];
-  return { kind: "autopilot", status, stopped: isStop(stopped) ? stopped : null, program: typeof program === "string" ? program : null };
+  return { kind: "autopilot", status };
 }
 
 /** `null` for an event of this page, of another version, or that does not parse. */
@@ -121,7 +117,10 @@ function parse(data: string): ServerEvent | null {
   }
   if (typeof body !== "object" || body === null) return null;
   const field = (key: string): unknown => Reflect.get(body, key);
-  if (field("v") !== 1 || field("client") === CLIENT) return null;
+  if (field("v") !== 1) return null;
+  // A page gets the state of a player that it changed itself: the bar follows every command, from any page. The other
+  // events of its own writes stay out, so that an answer that comes late does not undo a newer change of the page.
+  if (field("client") === CLIENT && field("kind") !== "player") return null;
   if (field("kind") === "applied") return applied(body);
   if (field("kind") === "status") {
     const [id, state] = [field("id"), readStatus(body)];

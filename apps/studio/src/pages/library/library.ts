@@ -6,7 +6,7 @@ import { type BasicScene, loadBasicScenes } from "../../core/basic-scenes.ts";
 import { basicSceneCard } from "./basic-card.ts";
 import { type Section, type ShelfSpec, shelf } from "./shelf.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { type Library, library } from "../../core/library.ts";
+import { type Library, sharedLibrary } from "../../core/library.ts";
 import { type Preset, loadPresets, presets } from "../../core/presets.ts";
 import { type Found, devices, labelOf } from "../../core/api.ts";
 import { alert } from "../../components/alert/alert.ts";
@@ -80,7 +80,7 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   body.append(loading({ block: true }));
   // The library shows without the presets and the scenes when they do not load.
   const read = () =>
-    Promise.all([library(), loadPresets().then(presets, presets), loadBasicScenes().catch(() => data?.basic ?? []), devices().catch(() => names.lights)]);
+    Promise.all([sharedLibrary(), loadPresets().then(presets, presets), loadBasicScenes().catch(() => data?.basic ?? []), devices().catch(() => names.lights)]);
   const load = reloader(
     read,
     signal,

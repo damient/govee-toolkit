@@ -1,6 +1,7 @@
 // `/api/dreamview`: the colors of the screen or of the sound, sent to the lights over `lan`.
 
 import { Failure, request, send } from "./http.ts";
+import { type Field, fieldsOf, numberOr, oneOf, stringOr, strings } from "./read.ts";
 
 export type Mode = "screen" | "music";
 export type State = "off" | "starting" | "on" | "failed";
@@ -106,21 +107,6 @@ export const LIMITS = {
   palette: [1, 8],
 } as const;
 
-type Field = (key: string) => unknown;
-
-export const fieldsOf = (value: unknown): Field | null =>
-  typeof value === "object" && value !== null ? (key: string): unknown => Reflect.get(value, key) : null;
-
-export function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
-  return allowed.find((item) => item === value) ?? fallback;
-}
-
-export const numberOr = (value: unknown, fallback: number): number =>
-  typeof value === "number" && Number.isFinite(value) ? value : fallback;
-export const stringOr = (value: unknown, fallback: string | null): string | null =>
-  typeof value === "string" ? value : fallback;
-const strings = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
 function readLight(value: unknown): Light | null {
   const field = fieldsOf(value);

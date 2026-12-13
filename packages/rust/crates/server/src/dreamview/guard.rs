@@ -19,6 +19,7 @@ const SENDS: &[(&Method, &str)] = &[
     (&Method::POST, "/devices/*/identify"),
     (&Method::POST, "/ble/*/identify"),
     (&Method::PUT, "/basic-scenes/active"),
+    (&Method::POST, "/basic-scenes/*/play"),
     (&Method::POST, "/autopilot/start"),
     (&Method::POST, "/autopilot/play"),
     (&Method::POST, "/autopilot/release"),

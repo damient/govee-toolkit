@@ -67,6 +67,7 @@ use tower_http::services::ServeDir;
 
 pub(crate) use crate::dreamview::Capture;
 pub use crate::signals::{Awake, Welcomed};
+pub use crate::stats::flush;
 pub use crate::storage::{Storage, Trash};
 
 /// An answer 500 enters the statistics of the server: `stats/mod.rs`.
@@ -283,7 +284,7 @@ fn routes(
             Arc::clone(&autopilot),
             autopilot::watch,
         )))
-        .merge(looks::looks(presets, basic, pads))
+        .merge(looks::looks(presets, basic, pads, &share))
         .route(
             "/welcomed",
             post(Welcomed::signal).layer(Extension(options.welcomed.clone())),

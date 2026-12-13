@@ -97,13 +97,23 @@ async fn on_one_audio_output_the_later_program_takes_the_player() {
     let status = b.autopilot.status();
     assert!(!status.running[0].player);
     assert!(status.running[1].player);
+    assert_eq!(
+        status.running[0].player_holder.as_deref(),
+        Some("program-2")
+    );
+    assert_eq!(status.running[0].scene, None, "the base scene shows");
+    assert_eq!(status.running[1].player_holder, None);
+    assert!(status.running[1].scene.is_some());
     b.autopilot.stop(Some("program-2")).await.unwrap();
     b.autopilot.tick(&b.out).await;
     assert!(
         b.out.take().iter().any(|s| s.starts_with("stage")),
         "the first program takes the player back"
     );
-    assert!(b.autopilot.status().running[0].player);
+    let first = &b.autopilot.status().running[0];
+    assert!(first.player);
+    assert_eq!(first.player_holder, None);
+    assert!(first.scene.is_some(), "the Stage scene shows again");
 }
 
 #[tokio::test]
@@ -118,6 +128,7 @@ async fn with_an_audio_output_of_its_own_each_room_plays_its_show() {
     assert!(b.out.take()[0].starts_with("stage"));
     let status = b.autopilot.status();
     assert!(status.running.iter().all(|r| r.player));
+    assert!(status.running.iter().all(|r| r.player_holder.is_none()));
     let holds = b.out.room_holds.lock().unwrap()["room-1"].clone();
     assert!(
         holds.0.contains_key(&govee_toolkit::DeviceId::new("AA:02")),

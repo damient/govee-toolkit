@@ -83,7 +83,7 @@ export interface Painted {
   gradient: boolean;
 }
 
-function readPainted(value: unknown): Painted | null {
+export function readPainted(value: unknown): Painted | null {
   if (typeof value !== "object" || value === null || !("colors" in value) || !Array.isArray(value.colors)) return null;
   const colors = value.colors.map((item: unknown) => (typeof item === "string" ? item : null));
   return { colors, gradient: "gradient" in value && value.gradient === true };
@@ -131,7 +131,8 @@ export interface Outcome {
   error: string | null;
 }
 
-function asOutcome(value: unknown): Outcome {
+/** One item of the `devices` of `/api/apply`. */
+export function readOutcome(value: unknown): Outcome {
   if (typeof value !== "object" || value === null || !("id" in value) || typeof value.id !== "string") {
     throw new Failure("unreadable");
   }
@@ -166,13 +167,11 @@ export interface Change {
 /**
  * `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others.
  * `transition` runs the change over the transition that the settings give. Pads and Stage send it off.
- * `origin` names what the change comes from, as `basic:<id>`: the list of what users hold in Autopilot shows it.
  */
-export async function apply(ids: string[], change: Change, transition = true, origin?: string): Promise<Outcome[]> {
+export async function apply(ids: string[], change: Change, transition = true): Promise<Outcome[]> {
   const { kelvin, ...rest } = change;
   const body = JSON.stringify({ ids, ...rest, color_temp: kelvin, transition });
-  const headers: Record<string, string> = origin === undefined ? {} : { "X-Studio-Origin": origin };
-  return listOf(await send("/api/apply", "POST", body, headers)).map((item) => asOutcome(item));
+  return listOf(await send("/api/apply", "POST", body)).map((item) => readOutcome(item));
 }
 
 export async function applyOne(id: string, change: Change): Promise<void> {

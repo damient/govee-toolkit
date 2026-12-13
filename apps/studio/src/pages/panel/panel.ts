@@ -41,7 +41,7 @@ async function dim(lights: Light[], percent: number): Promise<void> {
   );
 }
 
-/** As on Home, a light that did not answer stays out: a light that the server does not know costs a scan. */
+/** As on Home, a light that did not answer stays out: it would fail after a scan, with a toast. */
 async function switchAll(lights: Light[], on: boolean): Promise<void> {
   const reached = lights.filter((light) => light.state !== null);
   if (reached.length === 0) return;

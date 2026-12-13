@@ -1,6 +1,7 @@
 // `/api/autopilot`: the programs that show a room on their own, and the programs that run. One program runs per room.
 
 import { Failure, request, send } from "./http.ts";
+import { isObject, list, strings } from "./read.ts";
 
 /** A basic scene, or a Stage scene of a track or of no track. */
 export type ProgramScene = { kind: "basic"; scene: string } | { kind: "stage"; track?: string; scene: string };
@@ -48,13 +49,6 @@ export interface Program {
 
 export type NewProgram = Omit<Program, "id">;
 
-export interface Active {
-  program: string;
-  /** Seconds since 1970. */
-  started: number;
-  until: number | null;
-}
-
 export type State = "off" | "idle" | "running";
 
 /** A part of a light that a change by a user holds. */
@@ -81,17 +75,18 @@ export interface Takeover {
 export interface Running {
   room: string;
   program: string;
-  /** What shows now. `null` is the base scene. */
+  /** What shows now. `null` is the base scene, which also shows in place of a Stage scene while another program holds the player. */
   scene: ProgramScene | null;
   /** Seconds since 1970. */
   ends: number | null;
-  forced: boolean;
   /** The lights that did not take the last change. */
   waiting: string[];
   /** The oldest first. */
   takeovers: Takeover[];
   /** The program holds the player of its room. */
   player: boolean;
+  /** The program started later on the same audio output that holds the player in place of this one. */
+  playerHolder: string | null;
   /** The lights of the room that a program started later holds. */
   lent: string[];
   /** The room level: the percent of each brightness of the program. */
@@ -107,31 +102,17 @@ export interface Status {
 export interface Autopilot {
   enabled: boolean;
   programs: Program[];
-  active: Active[];
   status: Status;
 }
 
 export const runningOf = (status: Status, program: string | null): Running | undefined => status.running.find((item) => item.program === program);
 
-/** The longest transition, in milliseconds. The server refuses more. */
-export const TRANSITION_MAX = 3000;
-
-type Body = Record<string, unknown>;
-const isObject = (value: unknown): value is Body => typeof value === "object" && value !== null && !Array.isArray(value);
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 export function readScene(value: unknown): ProgramScene | null {
   if (!isObject(value) || typeof value["scene"] !== "string") return null;
   if (value["kind"] === "basic") return { kind: "basic", scene: value["scene"] };
   if (value["kind"] !== "stage") return null;
   return typeof value["track"] === "string" ? { kind: "stage", track: value["track"], scene: value["scene"] } : { kind: "stage", scene: value["scene"] };
-}
-
-/** Compares the fields: a scene of the server and a scene of the page can list their keys in another order. */
-export function sameScene(a: ProgramScene | null, b: ProgramScene | null): boolean {
-  if (a === null || b === null) return a === b;
-  const track = (scene: ProgramScene): string | null => (scene.kind === "stage" ? (scene.track ?? null) : null);
-  return a.kind === b.kind && a.scene === b.scene && track(a) === track(b);
 }
 
 /** The server checked each program: the shape is the one that it writes. */
@@ -171,7 +152,6 @@ function readTakeover(value: unknown): Takeover | null {
 
 const isState = (value: unknown): value is State => typeof value === "string" && STATES.includes(value);
 
-const strings = (value: unknown): string[] => list(value).filter((item) => typeof item === "string");
 
 function readRunning(value: unknown): Running | null {
   if (!isObject(value) || typeof value["program"] !== "string" || typeof value["room"] !== "string") return null;
@@ -180,12 +160,12 @@ function readRunning(value: unknown): Running | null {
     program: value["program"],
     scene: readScene(value["scene"]),
     ends: typeof value["ends"] === "number" ? value["ends"] : null,
-    forced: value["forced"] === true,
     waiting: strings(value["waiting"]),
     takeovers: list(value["takeovers"])
       .map((item) => readTakeover(item))
       .filter((item) => item !== null),
     player: value["player"] !== false,
+    playerHolder: typeof value["player_holder"] === "string" ? value["player_holder"] : null,
     lent: strings(value["lent"]),
     level: typeof value["level"] === "number" ? value["level"] : 100,
   };
@@ -204,11 +184,6 @@ export function readStatus(value: unknown): Status | null {
 /** No program: the status of a server that Studio does not reach. */
 export const IDLE: Status = { state: "idle", running: [] };
 
-function readActive(value: unknown): Active | null {
-  if (!isObject(value) || typeof value["program"] !== "string" || typeof value["started"] !== "number") return null;
-  return { program: value["program"], started: value["started"], until: typeof value["until"] === "number" ? value["until"] : null };
-}
-
 function readAutopilot(body: unknown): Autopilot {
   const status = isObject(body) ? readStatus(body["status"]) : null;
   if (!isObject(body) || status === null) throw new Failure("unreadable");
@@ -216,9 +191,6 @@ function readAutopilot(body: unknown): Autopilot {
     enabled: body["enabled"] === true,
     programs: list(body["programs"])
       .map((item) => readProgram(item))
-      .filter((item) => item !== null),
-    active: list(body["active"])
-      .map((item) => readActive(item))
       .filter((item) => item !== null),
     status,
   };
@@ -249,15 +221,6 @@ export async function giveBack(program: string, id: string | null): Promise<Auto
 /** The room level of `program`, 1 to 100: the percent of each brightness of the program. */
 export async function setLevel(program: string, level: number): Promise<Autopilot> {
   return readAutopilot(await send("/api/autopilot/level", "PUT", JSON.stringify({ program, level })));
-}
-
-/** A program plays a Stage scene: a basic scene goes on its lights and leaves the show on the others. */
-export async function programShows(): Promise<boolean> {
-  const status = await autopilot().then(
-    (state) => state.status,
-    () => IDLE,
-  );
-  return status.running.some((item) => item.player && item.scene?.kind === "stage");
 }
 
 /**

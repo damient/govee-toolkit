@@ -146,16 +146,6 @@ export async function devices(): Promise<Found[]> {
   return list.map((record) => found(record, true, null, Reflect.get(record, "reachable") === true));
 }
 
-/**
- * The lights of `ids` that the server sends to at once, in one request. A light that the server does not know holds a
- * change behind a scan, with every other light of the change. With none of `ids` known, all of `ids`: the scan finds them.
- */
-export async function reachableIds(ids: string[]): Promise<string[]> {
-  const known = new Set((await devices()).filter((light) => light.reachable).map((light) => light.id));
-  const reached = ids.filter((id) => known.has(id));
-  return reached.length > 0 ? reached : ids;
-}
-
 /** The system can refuse a scan that comes at once after the answer to its dialog. */
 const ANSWER_MS = 1500;
 

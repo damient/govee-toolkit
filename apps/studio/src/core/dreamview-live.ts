@@ -14,6 +14,9 @@ function set(next: Status): void {
 /** The last state that the server gave, or `null` before the first read. */
 export const current = (): Status | null => status;
 
+/** `true` while DreamView starts or runs. */
+export const running = (next: Status | null): boolean => next?.state === "on" || next?.state === "starting";
+
 /** Read the state again. A failure keeps the last state: a server with no DreamView stays at `null`. */
 export function refresh(): void {
   dreamview().then(set, () => null);
@@ -74,12 +77,15 @@ function thumbnail(value: unknown): Thumbnail | null {
   const height: unknown = Reflect.get(value, "height");
   const rgb: unknown = Reflect.get(value, "rgb");
   if (typeof width !== "number" || typeof height !== "number" || typeof rgb !== "string") return null;
-  let bytes: Uint8Array;
+  let text: string;
   try {
-    bytes = Uint8Array.from(atob(rgb), (char) => char.codePointAt(0) ?? 0);
+    text = atob(rgb);
   } catch {
     return null;
   }
+  // A plain loop: `Uint8Array.from` with a map callback is slow at 10 frames a second.
+  const bytes = new Uint8Array(text.length);
+  for (let index = 0; index < text.length; index += 1) bytes[index] = text.codePointAt(index) ?? 0;
   return bytes.length < width * height * 3 ? null : { width, height, rgb: bytes };
 }
 
@@ -95,7 +101,8 @@ function lightsOf(value: unknown): Record<string, string[]> {
   return found;
 }
 
-function frameOf(data: string): Frame | null {
+/** A message without `screen` keeps `last`: the server leaves out a screen that did not change. */
+function frameOf(data: string, last: Thumbnail | null): Frame | null {
   let body: unknown;
   try {
     body = JSON.parse(data);
@@ -104,9 +111,9 @@ function frameOf(data: string): Frame | null {
   }
   if (typeof body !== "object" || body === null) return null;
   const field = (key: string): unknown => Reflect.get(body, key);
-  const [level, beats] = [field("level"), field("beats")];
+  const [level, beats, screen] = [field("level"), field("beats"), field("screen")];
   return {
-    screen: thumbnail(field("screen")),
+    screen: screen === undefined ? last : thumbnail(screen),
     bands: numbers(field("bands")),
     level: typeof level === "number" ? level : null,
     beats: typeof beats === "number" ? beats : null,
@@ -125,6 +132,7 @@ export interface Preview {
 export function preview(watching: Watch[], listener: (frame: Frame) => void, signal: AbortSignal): Preview {
   let socket: WebSocket | null = null;
   let wanted = watching;
+  let screen: Thumbnail | null = null;
   const tell = (): void => {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ watch: wanted }));
   };
@@ -132,11 +140,14 @@ export function preview(watching: Watch[], listener: (frame: Frame) => void, sig
     if (signal.aborted) return;
     const scheme = location.protocol === "https:" ? "wss:" : "ws:";
     socket = new WebSocket(`${scheme}//${location.host}/api/dreamview/preview`);
+    screen = null;
     socket.addEventListener("open", tell);
     socket.addEventListener("message", (message: MessageEvent<unknown>) => {
       if (typeof message.data !== "string") return;
-      const frame = frameOf(message.data);
-      if (frame) listener(frame);
+      const frame = frameOf(message.data, screen);
+      if (!frame) return;
+      screen = frame.screen;
+      listener(frame);
     });
     socket.addEventListener("close", () => {
       if (!signal.aborted) setTimeout(open, RETRY_MS);

@@ -46,10 +46,7 @@ fn answer(remote: &Remote) -> Response {
 
 async fn local_only(Extension(local): Extension<Local>, request: Request, next: Next) -> Response {
     if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can see or change remote access",
-        );
+        return crate::share::refuse_local("only this computer can see or change remote access");
     }
     next.run(request).await
 }
