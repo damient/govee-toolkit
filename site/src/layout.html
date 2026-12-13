@@ -40,6 +40,7 @@
      The module at the end of the body runs after the page is drawn. -->
 <script>try{var t=sessionStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 {{jsonld}}
+{{head}}
 </head>
 <body class="{{bodyclass}}">
 <a class="skip" href="#main">{{t:layout.skip}}</a>
@@ -118,9 +119,10 @@
         </ul>
       </div>
       <div>
-        <p class="eyebrow">{{t:nav.help}}</p>
+        <p class="eyebrow">{{t:layout.resources}}</p>
         <ul>
           <li><a href="{{base}}faq/">FAQ</a></li>
+          <li><a href="{{base}}blog/">{{t:nav.blog}}</a></li>
           <li><a href="{{base}}docs/troubleshooting/">{{t:layout.troubleshooting}}</a></li>
         </ul>
       </div>

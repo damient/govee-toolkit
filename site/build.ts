@@ -16,11 +16,14 @@ import { type Draft, type Frame, type Page, address, emit } from "./lib/emit.ts"
 import { attachImages } from "./lib/images.ts";
 import { attachNames } from "./lib/device-names.ts";
 import { everyModel } from "./lib/listed.ts";
+import { blogPages } from "./lib/blog/pages.ts";
+import { FEED } from "./lib/blog/data.ts";
+import { copyLocalMedia, forgetManifest } from "./lib/blog/media.ts";
 import { faqPage } from "./lib/faq.ts";
 import { fill } from "./lib/html.ts";
 import { DEVICES_DIR, deviceSources, gitDates } from "./lib/lastmod.ts";
 import { isReference, readApi, readCatalog, readCategories, readJson } from "./lib/json.ts";
-import { ENGLISH, LOCALES, type Locale, type T, contentDir, forgetStrings, strings, translate } from "./lib/locales.ts";
+import { ENGLISH, LOCALES, type Locale, type T, contentDir, forgetStrings, prefix, strings, translate } from "./lib/locales.ts";
 import { dmxBadge, modeBadges } from "./lib/mode-badge.ts";
 import { productSources } from "./lib/products.ts";
 import { publish } from "./lib/publish.ts";
@@ -70,6 +73,7 @@ function sources(t: T, devices: Device[], locale: Locale): Source[] {
 
 async function main(): Promise<void> {
   forgetStrings();
+  forgetManifest();
   const [catalog, api, categories] = await Promise.all([readCatalog(), readApi(), readCategories()]);
   await stage();
   const [, css, layout, reference] = await Promise.all([
@@ -103,6 +107,10 @@ async function main(): Promise<void> {
     await mkdir(join(out, from), { recursive: true });
     await writeFile(join(out, from, "index.html"), redirect(to));
   }));
+  await Promise.all(built.map(async ({ locale, feed }) => {
+    await mkdir(join(out, prefix(locale), "blog"), { recursive: true });
+    await writeFile(join(out, prefix(locale), FEED), feed);
+  }));
   await writeFile(join(out, "robots.txt"), robots());
   await writeFile(join(out, "sitemap.xml"), sitemapXml(maps.site, lastmods(all)));
 
@@ -114,7 +122,7 @@ async function main(): Promise<void> {
 
 async function localePages(locale: Locale, { layout, devices, reference, api, css }: Shared) {
   const t = strings(locale);
-  const [docs, faq] = await Promise.all([readDocs(locale), faqPage(locale)]);
+  const [docs, faq, blog] = await Promise.all([readDocs(locale), faqPage(locale), blogPages(locale)]);
   const ref = localReference(reference, locale);
   const nav: NavEntry[] = [
     ...docs.map((d) => ({ url: `docs/${d.slug}/`, title: d.title, order: d.order })),
@@ -127,9 +135,10 @@ async function localePages(locale: Locale, { layout, devices, reference, api, cs
     ...docPages(docs, nav, docsHome, locale),
     ...(ref === null ? [] : [refPage(ref, api, nav, docsHome, locale)]),
     ...(faq === null ? [] : [faq]),
+    ...blog.pages,
     ...devices.map((device) => deviceEntry(device, ref ?? reference, devices, locale)),
   ];
-  return { frame, pages: pages.map((page): Page => Object.assign({}, page, { locale })) };
+  return { locale, frame, feed: blog.feed, pages: pages.map((page): Page => Object.assign({}, page, { locale })) };
 }
 
 // `assets()` bundles the stylesheet and the script: only the bundle is copied.
@@ -141,7 +150,7 @@ async function stage(): Promise<void> {
     recursive: true,
     filter: (path: string) => !path.endsWith(".DS_Store") && !skip.some((dir) => path.startsWith(dir)),
   };
-  await cp(join(root, "src/assets"), join(out, "assets"), copy);
+  await Promise.all([cp(join(root, "src/assets"), join(out, "assets"), copy), copyLocalMedia(out)]);
   if (existsSync(join(root, "public"))) {
     await cp(join(root, "public"), out, { recursive: true, filter: (path: string) => !path.endsWith(".DS_Store") });
   }

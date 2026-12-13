@@ -65,8 +65,12 @@ function gaps(locale: Locale): string[] {
     join(dir, "faq.md"),
     join(dir, "reference.json"),
     ...markdown(join(contentDir(ENGLISH), "docs")).map((f) => join(dir, "docs", relative(join(contentDir(ENGLISH), "docs"), f))),
+    // A draft post waits for its translations until it is published.
+    ...markdown(join(contentDir(ENGLISH), "blog"))
+      .filter((f) => frontMatter(readFileSync(f, "utf8")).meta["draft"] !== "true")
+      .map((f) => join(dir, "blog", relative(join(contentDir(ENGLISH), "blog"), f))),
   ].map((own) => [own, english(locale, own)]);
-  for (const own of markdown(join(dir, "docs"))) {
+  for (const own of [...markdown(join(dir, "docs")), ...markdown(join(dir, "blog"))]) {
     if (!existsSync(english(locale, own))) out.push(`${relative(root, own)}: no English page of that name`);
   }
   for (const [own, en] of pairs) {

@@ -27,6 +27,8 @@ export interface Page {
   jsonld?: Record<string, unknown>[];
   /** The link preview. The site image is the default. `alt` is plain text. */
   image?: { src: string; width: number; height: number; alt: string };
+  /** Markup for the `<head>`, such as the link to a feed. */
+  head?: string;
   /** The files the page is built from, for `lastmod`. */
   sources?: string[];
   body: string;
@@ -81,6 +83,7 @@ export async function emit(
     css: frame.css,
     redirect: page.locale.id === ENGLISH.id && page.url === "" ? homeRedirect() : "",
     jsonld: jsonLd(page.jsonld),
+    head: page.head ?? "",
     nav: topNav(page.nav, t),
     content: fill(page.body, frame.vars),
     client_strings: t.client(),
@@ -105,6 +108,6 @@ function topNav(current: string, t: T): string {
     link("dmx/", "dmx", "DMX"),
     link("sdk/", "developers", t("nav.developers")),
     link("devices/", "devices", t("nav.lights")),
-    link("faq/", "faq", t("nav.help")),
+    link("blog/", "blog", t("nav.blog")),
   ].join("\n        ");
 }

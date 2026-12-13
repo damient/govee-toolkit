@@ -81,7 +81,8 @@ const MENU = /<!--\s*menu:\s*(.+?)\s*-->/u;
 // `{#id}` gives a translated heading the anchor of the English heading.
 const ANCHOR = /\s*\{#([\w-]+)\}/u;
 
-function renderDoc(path: string, raw: string, t: T): Doc {
+/** One Markdown file, rendered with the headings, the code blocks and the tabs of the documentation. */
+export function renderDoc(path: string, raw: string, t: T): Doc {
   const file = basename(path);
   const { meta, body } = frontMatter(raw);
   // The heading renderer fills this, so that the anchor id and the table of

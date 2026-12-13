@@ -19,6 +19,8 @@ pages so that the header, the footer and the device tables exist once.
 | `content/docs/*.md` | The documentation pages. One file, one page. |
 | `content/i18n/<lang>.json` | The strings of the layout, of the hand-written pages and of the renderers, one file per language. A template names a string as `{{t:key}}`. |
 | `content/<lang>/` | The documentation pages, the FAQ and the reference text of one language other than English. |
+| `content/blog/*.md` | The posts of the blog. One file, one post. See "Write a blog post". |
+| `content/blog/media.json` | The size and the languages of each image of a post, which `mds.gvetk.com` serves. |
 | `content/faq.md` | The FAQ page. Each `##` heading is a question, and `<!-- menu: Label -->` at its end names it in the menu on the left. The page carries the `FAQPage` JSON-LD block. |
 | `public/` | Anything that must land at the root of the site, such as `CNAME`. |
 | `build.ts` | The build. |
@@ -114,6 +116,68 @@ The menu, the "on this page" list and the anchors are generated. `{{base}}`
 inside a page becomes the base path of the site, and `{{repo}}` the address of
 the repository.
 
+## Write a blog post
+
+Add a Markdown file under `content/blog/`. The file name is the address of the
+post, in every language: `content/blog/control-lights-mac.md` is
+`/blog/control-lights-mac/`.
+
+```markdown
+---
+title: How to control Govee lights on a Mac
+description: One sentence. It becomes the page description and the text of the card.
+summary: The answer in two or three sentences. It shows above the text, under "In short".
+date: 2026-12-13
+updated: 2026-12-20
+category: guides
+tags: macos, studio
+image: studio:home
+image_alt: The home screen of Studio
+cta: studio
+draft: true
+---
+```
+
+| Field | What it does |
+| ----- | ------------ |
+| `category` | One id. `blog.cat.<id>` and `blog.cat.<id>_text` in `content/i18n/*.json` give its name and its lede. |
+| `tags` | Ids, separated by commas. `blog.tag.<id>` gives the name of each. A tag page carries `noindex`. |
+| `image` | The cover: the card, the head of the post and the link preview. Optional. |
+| `cta` | The block that closes the post: `studio`, `sdk` or `dmx`. Optional. |
+| `updated` | The date of the last real change. Optional. |
+| `draft` | `true` shows the post in `npm run dev` only, with a banner. The build leaves it out. A draft can leave `date` out: it shows the day of the build. |
+
+An unknown category or tag fails the build.
+
+An image alone in its paragraph becomes a figure that opens in the lightbox.
+The title of the Markdown image is the caption:
+
+```markdown
+![The panel of a light](studio:panel "The panel opens on the scene of the light")
+![The menu bar panel](menu-bar-panel-dark.jpg)
+```
+
+- `studio:<shot>` is a screenshot of Studio from the repository, in the
+  language of the page. A post shows the dark theme of a screenshot in both
+  themes of the site.
+- Any other name is an image of the post. It lives on `mds.gvetk.com`, not
+  in git. `content/blog/media.json` records its size and its languages, so
+  the build needs no download. A copy under `<lang>/` wins in that language.
+- A draft reads its images from `site/.blog-media/<slug>/`, which git
+  ignores. `npm run dev` serves them. The published site reads
+  `content/blog/media.json` only: publish the images before the post.
+
+A missing image fails the build. Each `##` heading that ends with `?` becomes
+a question of the `FAQPage` block, where the post asks two or more. Each post
+carries a `BlogPosting` block, and each language has an RSS feed at
+`blog/feed.xml`.
+
+A translation is `content/<lang>/blog/<file>.md`. It writes `title`,
+`description`, `summary` and `image_alt`, and takes every other field from
+the English file. A language that lacks a post lists the English post, marked
+"In English". `npm run translations` asks for the translations of a post once
+it is no longer a draft.
+
 ## A state badge in a heading
 
 A heading can end with a badge, which the install page uses:
@@ -203,9 +267,10 @@ The reference page satisfies every name, so it shows every block.
 
 ## The top bar
 
-The links are `Home`, `Docs`, `Devices` and `FAQ`. The install page and the reference
-page both sit inside the documentation, so the top bar marks `Docs` while a
-reader is on either one.
+The links are `Studio`, `DMX`, `Developers`, `Supported lights` and
+`Blog`. The FAQ sits in the footer, under `Resources`. The install page and
+the reference page both sit inside the documentation, so the top bar marks
+`Developers` while a reader is on either one.
 
 The site starts in the dark theme and ignores the system setting. The button
 switches to the light theme, and the choice goes into `sessionStorage`: it

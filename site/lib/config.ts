@@ -16,6 +16,9 @@ export const SITE_URL = "https://gvetk.com";
 export const base = "/";
 export const repoUrl = "https://github.com/damient/govee-toolkit";
 
+/** The image host: the photos of the models and the images of the blog posts. */
+export const MDS_URL = "https://mds.gvetk.com";
+
 /** The catalog `xtask` writes, and the schema the renderers read. */
 export const catalogPath = join(repo, "dist/catalog.json");
 export const CATALOG_SCHEMA = 1;

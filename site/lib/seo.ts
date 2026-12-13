@@ -158,6 +158,7 @@ const PRIORITY: ReadonlyMap<string, string> = new Map([
   ["sdk/", "0.9"],
   ["devices/", "0.9"],
   ["faq/", "0.9"],
+  ["blog/", "0.8"],
 ]);
 
 /**
