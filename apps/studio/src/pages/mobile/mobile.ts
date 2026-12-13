@@ -95,8 +95,7 @@ function draw(box: HTMLElement, state: Share): void {
 }
 
 export function mobile(view: HTMLElement): void {
-  view.classList.add("centered");
-  const page = element("div", "mobile-page");
+  const page = element("div", "");
   const box = element("div", "mobile-box");
   page.append(title({ text: t("nav.mobile"), page: "mobile" }), box);
   view.append(page);

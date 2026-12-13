@@ -1,6 +1,5 @@
-/* The view centers what it holds: the page takes the whole view, and the card stays in its center. */
-.mobile-page { display: flex; flex-direction: column; place-self: stretch; }
-.mobile-box { display: grid; flex: 1; place-items: center; }
+/* The gap under the title is the one of the empty block (`components/empty`). */
+.mobile-box { display: flex; justify-content: center; padding: 48px 0 24px; }
 
 /* The QR code is on a light tile in both themes, so that a camera reads it. */
 .share-card {
