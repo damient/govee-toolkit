@@ -1099,19 +1099,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "govee-capture"
-version = "0.1.0"
-dependencies = [
- "block2",
- "cpal",
- "objc2",
- "objc2-av-foundation",
- "objc2-foundation",
- "screencapturekit",
- "windows",
-]
-
-[[package]]
 name = "govee-toolkit"
 version = "1.22.0"
 dependencies = [
@@ -1169,20 +1156,25 @@ dependencies = [
  "async-trait",
  "axum",
  "base64 0.23.1",
+ "block2",
  "clap",
+ "cpal",
  "dirs",
  "futures-util",
- "govee-capture",
  "govee-toolkit",
  "govee-toolkit-sim",
  "http-body-util",
  "jiff",
  "mime_guess",
  "mlua",
+ "objc2",
+ "objc2-av-foundation",
+ "objc2-foundation",
  "rcgen",
  "reqwest",
  "rodio",
  "rustls-platform-verifier",
+ "screencapturekit",
  "serde",
  "serde_json",
  "serde_norway",
@@ -1196,6 +1188,7 @@ dependencies = [
  "tracing",
  "trash",
  "uuid",
+ "windows",
  "zip",
 ]
 

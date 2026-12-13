@@ -1,7 +1,7 @@
 //! Prints the permissions, the devices, then five seconds of results.
 //!
 //! ```sh
-//! cargo run -p govee-capture --example probe -- screen # or output, input
+//! cargo run -p govee-toolkit-server --example capture-probe -- screen # or output, input
 //! ```
 //!
 //! On macOS, run it in a terminal that holds the permission: Screen Recording
@@ -11,7 +11,7 @@
 use std::thread;
 use std::time::{Duration, Instant};
 
-use govee_capture::{
+use govee_toolkit_server::capture::{
     AudioCapture, AudioSource, ScreenCapture, ScreenOptions, displays, inputs, microphone_access,
     outputs, screen_access, system_audio_access,
 };

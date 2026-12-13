@@ -8,6 +8,11 @@
 //! | System audio | WASAPI loopback | `ScreenCaptureKit` | [`ErrorKind::Unsupported`] |
 //!
 //! On macOS, see [`screen_access`] and [`microphone_access`].
+//!
+//! The capture frameworks need `unsafe`. The crate denies it and allows it
+//! only in the modules that cross the FFI boundary: `access/macos.rs`,
+//! `screen/macos.rs`, `screen/windows/` and the macOS module of `session.rs`.
+//! Each `unsafe` block carries a `// SAFETY:` comment.
 
 mod access;
 mod audio;
@@ -67,15 +72,8 @@ impl std::fmt::Display for CaptureError {
 
 impl std::error::Error for CaptureError {}
 
-/// The result of a call of this crate.
+/// The result of a call of this module.
 pub type Result<T> = std::result::Result<T, CaptureError>;
-
-/// A poisoned lock holds a whole value: each writer replaces it in one step.
-pub(crate) fn lock<T>(mutex: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-}
 
 #[cfg(test)]
 mod tests {

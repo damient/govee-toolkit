@@ -9,8 +9,8 @@ use screencapturekit::prelude::{
 };
 
 use super::Shared;
-use crate::screen::macos::{Running, convert, shareable};
-use crate::{CaptureError, ErrorKind, Result};
+use crate::capture::screen::macos::{Running, convert, shareable};
+use crate::capture::{CaptureError, ErrorKind, Result};
 
 /// The ID of the one entry of [`super::outputs`].
 pub(super) const ID: &str = "system";

@@ -21,21 +21,75 @@ apps/studio            the DreamView page
 crates/server          src/dreamview/: settings, routes, engine, mapping,
      │                 effects, ownership of the lights
      │  Sources trait
-crates/capture         screen and audio capture, analysis, permissions
+crates/server          src/capture/: screen and audio capture, analysis,
+                       permissions
 ```
 
 The server reads the capture through the `Sources` trait of
 `src/dreamview/source.rs`. The adapter `src/dreamview/capture.rs` connects
-the capture crate to it when the `capture` feature is on (the default). A
+the `capture` module to it when the `capture` feature is on (the default). A
 build without the feature answers `unsupported` on each start.
 
 The screen capture of Windows and the audio analysis come from
 [govee-mirror](https://github.com/Replica-/govee-mirror) by Replica-, under
-the MIT license. `crates/capture/README.md` gives the files.
+the MIT license: the DXGI duplication, the GPU downscale shader and the
+spectrum of the analysis. Each adapted file of `src/capture/` carries the
+notice.
 
-On macOS, the system audio comes with the Screen Recording permission, and
-the app must restart after the user gives it. The minimum version is macOS
-14.2.
+## Capture
+
+The `capture` module of the server keeps the newest small copy of one
+display, as RGB, 64 to 512 pixels wide. It also keeps the newest analysis of
+one sound source, every 10 ms ([Analysis](#analysis)).
+
+| | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| Screen | DXGI Desktop Duplication, Windows 8 and later | `ScreenCaptureKit`, macOS 12.3 and later | `Unsupported` |
+| Microphone and other inputs | WASAPI, through cpal | Core Audio, through cpal | ALSA, through cpal |
+| Outputs (system audio) | WASAPI loopback of one output, through cpal | the mix of the system, through `ScreenCaptureKit`, macOS 13 and later | `Unsupported` |
+
+The minimum version is macOS 14.2, the minimum of cpal 0.18. On macOS, a
+build needs the Xcode command line tools: `screencapturekit` compiles a Swift
+bridge in its build script.
+
+On macOS, the system audio comes from `ScreenCaptureKit` and not from the
+process tap of Core Audio. The tap needs macOS 14.6 for a loopback in cpal,
+and macOS has no public call that reads the state of its permission. The
+list of outputs holds one entry, `system`: the mix of every output.
+
+| Capture | Permission on macOS | Key in `Info.plist` |
+| --- | --- | --- |
+| Screen | Screen Recording | none |
+| Output | Screen Recording | none |
+| Input | Microphone | `NSMicrophoneUsageDescription` |
+
+The permission belongs to the app that is responsible for the process: the
+desktop app, or the terminal that runs `npm run dev`.
+
+- macOS tells only whether Screen Recording is given: a refusal and no
+  answer both read as undetermined. The prompt shows once per app. The user
+  gives the permission in System Settings, and the app must restart.
+- The prompt for the microphone waits for the answer of the user.
+- A capture fails with a permission fault before it opens anything, when
+  the permission is not given.
+
+To check the capture on a real machine, run the example in a terminal that
+holds the permission:
+
+```sh
+cargo run -p govee-toolkit-server --example capture-probe -- screen
+cargo run -p govee-toolkit-server --example capture-probe -- output
+cargo run -p govee-toolkit-server --example capture-probe -- input
+```
+
+`screen` prints the displays, then the sequence number and the mean color of
+the newest frame. Move a window: `seq` grows. Leave the screen still: it
+stops. `output` and `input` print the level, the energy of the last beat, the
+count of beats and a bar of the 48 bands. Play music with a clear kick:
+`beats` grows once per kick.
+
+On Windows, `cargo test -p govee-toolkit-server -- --ignored` also shrinks a
+known image on the GPU.
 
 The server sends over `lan` alone. A light with a segment channel gets a
 stream. A light with a `color` command alone gets one color at 2 Hz (see

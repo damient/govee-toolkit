@@ -13,6 +13,8 @@ mod arp;
 mod autopilot;
 mod backup;
 mod basic_scenes;
+#[cfg(feature = "capture")]
+pub mod capture;
 mod catalog;
 mod change;
 mod compat;

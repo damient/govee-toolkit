@@ -17,6 +17,10 @@ include = ["src/**", "build.rs", "web/**", "README.md"]
 name = "govee-server"
 path = "src/main.rs"
 
+[[example]]
+name = "capture-probe"
+required-features = ["capture"]
+
 [features]
 default = ["lan", "ble", "cloud", "audio", "capture"]
 # The audio output of the player. Without it, the player keeps the time on a
@@ -24,7 +28,15 @@ default = ["lan", "ble", "cloud", "audio", "capture"]
 audio = ["dep:rodio"]
 # The capture of DreamView. Without it, DreamView answers `unsupported`.
 # On macOS, the build needs the Xcode command line tools.
-capture = ["dep:govee-capture"]
+capture = [
+  "dep:cpal",
+  "dep:windows",
+  "dep:screencapturekit",
+  "dep:block2",
+  "dep:objc2",
+  "dep:objc2-av-foundation",
+  "dep:objc2-foundation",
+]
 lan = ["govee-toolkit/lan"]
 ble = ["govee-toolkit/ble"]
 cloud = ["govee-toolkit/cloud"]
@@ -42,8 +54,9 @@ base64 = "0.23"
 clap = { version = "4", features = ["derive"] }
 dirs = "7"
 futures-util = { version = "0.3", default-features = false }
+# The capture of DreamView. The minor version follows the one that rodio 0.23 takes.
+cpal = { version = "0.18", optional = true }
 # `catalog-update` is what the server installs catalog releases with.
-govee-capture = { path = "../capture", version = "0.1", optional = true }
 govee-toolkit = { path = "../..", version = "1.22", default-features = false, features = [
   "catalog-update",
 ] }
@@ -74,6 +87,36 @@ trash = "5"
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
 
+[target.'cfg(windows)'.dependencies]
+# The version that cpal 0.18 takes.
+windows = { version = "0.62", optional = true, features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D_Fxc",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  # `DXGI_OUTPUT_DESC` carries an `HMONITOR`.
+  "Win32_Graphics_Gdi",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Its build script compiles Swift: a build on macOS needs the Xcode command line tools.
+screencapturekit = { version = "12", optional = true }
+# The authorization of the microphone.
+block2 = { version = "0.6", optional = true }
+objc2 = { version = "0.6", optional = true }
+objc2-av-foundation = { version = "0.3", optional = true, default-features = false, features = [
+  "std",
+  "block2",
+  "AVCaptureDevice",
+  "AVMediaFormat",
+] }
+objc2-foundation = { version = "0.3", optional = true, default-features = false, features = [
+  "std",
+  "NSString",
+] }
+
 [dev-dependencies]
 async-trait = "0.1"
 # Path-only, so `cargo publish` drops it: the setup tests run on its radio.
@@ -83,5 +126,28 @@ http-body-util = "0.1"
 tokio = { workspace = true, features = ["test-util"] }
 tokio-tungstenite = "0.29"
 
-[lints]
-workspace = true
+# The workspace lints, with `unsafe_code` at `deny` and not `forbid`: the FFI
+# modules of `src/capture/` allow it. See the doc comment of `src/capture/mod.rs`.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+multiple_crate_versions = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"

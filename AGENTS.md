@@ -50,7 +50,7 @@ chooses a transport.
 | Full feature list | `docs/features.md` |
 | The DMX bridge: channels, patch, send policy | `docs/dmx.md` |
 | The MCP server | `integrations/mcp/` |
-| Studio, the app that controls the lights: server, capture, web UI, desktop app | `packages/rust/crates/server/`, `packages/rust/crates/capture/`, `apps/studio/`, `apps/desktop/` |
+| Studio, the app that controls the lights: server, capture, web UI, desktop app | `packages/rust/crates/server/`, `apps/studio/`, `apps/desktop/` |
 | Why the code is shaped this way | `docs/architecture.md` |
 | Arguments in, exact bytes out | `tests/fixtures/golden/<mode>/<SKU>.json` |
 | What a package's release changed | `packages/<pkg>/CHANGELOG.md` |
@@ -275,10 +275,11 @@ None of them holds protocol logic. `govee-server` embeds the build of
 upload. The scene engine of Stage is the `stage` module of `crates/server`
 (`docs/stage.md`). An effect is a Luau script in the work folder of Studio,
 never in the repository: `docs/stage.md` gives examples, and the server
-ships none. `crates/capture` holds the screen and audio capture of
-DreamView, which the `capture` feature of `crates/server` builds in
-(`docs/dreamview.md`). `crates/capture`, `crates/sim` and
-`crates/xtask` carry `publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
+ships none. The `capture` module of `crates/server` holds the screen and
+audio capture of DreamView, behind the `capture` feature
+(`docs/dreamview.md`). It is the one module of the workspace that allows
+`unsafe`, in its FFI modules alone. `crates/sim` and `crates/xtask` carry
+`publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
 to all three.
 
 **`studio.json` holds the preferences of the interface only**: the theme,

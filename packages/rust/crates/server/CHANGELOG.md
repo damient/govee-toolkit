@@ -24,7 +24,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - An object of a stage layout takes `"kind": "screen"`, the screen that
   DreamView maps.
 - The `capture` feature, on by default, reads the screen and the sound of
-  the computer. On macOS, the build needs the Xcode command line tools.
+  the computer, built into the server. On macOS, the build needs the Xcode
+  command line tools. Screen capture code from govee-mirror by Replica-, MIT.
 - Autopilot runs programs on the lights of a room, by hand or on a schedule:
   `/api/autopilot` ([`docs/autopilot.md`](../../../../docs/autopilot.md)).
 - Autopilot runs one program per room at the same time. A change by a user

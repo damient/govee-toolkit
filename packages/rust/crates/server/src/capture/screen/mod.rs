@@ -11,7 +11,8 @@ mod windows;
 use std::ops::RangeInclusive;
 use std::sync::{Arc, Mutex};
 
-use crate::{CaptureError, Result, lock};
+use crate::capture::{CaptureError, Result};
+use crate::sync::lock;
 
 const WIDTHS: RangeInclusive<u32> = 64..=512;
 const RATES: RangeInclusive<u32> = 1..=120;
@@ -105,13 +106,14 @@ impl ScreenCapture {
     ///
     /// # Errors
     ///
-    /// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported) on Linux.
-    /// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): macOS has no
-    ///   Screen Recording permission.
-    /// - [`ErrorKind::NoDevice`](crate::ErrorKind::NoDevice): no display has
-    ///   this ID.
-    /// - [`ErrorKind::Failed`](crate::ErrorKind::Failed): `width` or `fps` is
-    ///   out of range, or the system failed.
+    /// - [`ErrorKind::Unsupported`](crate::capture::ErrorKind::Unsupported) on
+    ///   Linux.
+    /// - [`ErrorKind::Permission`](crate::capture::ErrorKind::Permission):
+    ///   macOS has no Screen Recording permission.
+    /// - [`ErrorKind::NoDevice`](crate::capture::ErrorKind::NoDevice): no
+    ///   display has this ID.
+    /// - [`ErrorKind::Failed`](crate::capture::ErrorKind::Failed): `width` or
+    ///   `fps` is out of range, or the system failed.
     // The signature is the one that the server takes.
     #[allow(clippy::needless_pass_by_value)]
     pub fn start(options: ScreenOptions) -> Result<Self> {
@@ -152,11 +154,12 @@ impl ScreenCapture {
 ///
 /// # Errors
 ///
-/// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported) on Linux.
-/// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): macOS has no
-///   Screen Recording permission.
-/// - [`ErrorKind::Failed`](crate::ErrorKind::Failed): the system did not list
-///   its displays.
+/// - [`ErrorKind::Unsupported`](crate::capture::ErrorKind::Unsupported) on
+///   Linux.
+/// - [`ErrorKind::Permission`](crate::capture::ErrorKind::Permission): macOS
+///   has no Screen Recording permission.
+/// - [`ErrorKind::Failed`](crate::capture::ErrorKind::Failed): the system did
+///   not list its displays.
 pub fn displays() -> Result<Vec<Display>> {
     let mut found = list()?;
     found.sort_by_key(|display| !display.primary);
@@ -181,7 +184,7 @@ fn start(_options: &ScreenOptions, _slot: &Arc<Slot>) -> Result<Running> {
 #[cfg(not(any(windows, target_os = "macos")))]
 fn unsupported() -> CaptureError {
     CaptureError::new(
-        crate::ErrorKind::Unsupported,
+        crate::capture::ErrorKind::Unsupported,
         "this platform has no screen capture",
     )
 }
@@ -189,7 +192,7 @@ fn unsupported() -> CaptureError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ErrorKind;
+    use crate::capture::ErrorKind;
 
     #[test]
     fn each_image_is_the_next_change() {

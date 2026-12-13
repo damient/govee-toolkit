@@ -32,7 +32,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use super::{Display, ScreenOptions, Slot};
-use crate::{CaptureError, ErrorKind, Result};
+use crate::capture::{CaptureError, ErrorKind, Result};
 
 /// How long the thread waits before it opens a lost duplication again.
 const RETRY: Duration = Duration::from_millis(250);

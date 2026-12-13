@@ -5,7 +5,7 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{Device, FromSample, SampleFormat, SizedSample};
 
 use super::{AudioDevice, AudioSource, Shared};
-use crate::{CaptureError, ErrorKind, Result};
+use crate::capture::{CaptureError, ErrorKind, Result};
 
 /// The microphones and the other inputs.
 ///
@@ -79,7 +79,7 @@ pub(super) fn open(source: &AudioSource, shared: &Arc<Shared>) -> Result<Box<dyn
     let (device, output) = match source {
         AudioSource::Input(id) => {
             #[cfg(target_os = "macos")]
-            if crate::microphone_access() != crate::Access::Granted {
+            if crate::capture::microphone_access() != crate::capture::Access::Granted {
                 return Err(CaptureError::new(
                     ErrorKind::Permission,
                     "the Microphone permission is not given",
