@@ -18,7 +18,7 @@ pub fn inputs() -> Result<Vec<AudioDevice>> {
     let host = cpal::default_host();
     let default = host.default_input_device().and_then(|d| d.id().ok());
     Ok(list(
-        host.input_devices().map_err(failed)?,
+        host.input_devices().map_err(CaptureError::failed)?,
         default.as_ref(),
     ))
 }
@@ -38,7 +38,7 @@ pub fn outputs() -> Result<Vec<AudioDevice>> {
         let host = cpal::default_host();
         let default = host.default_output_device().and_then(|d| d.id().ok());
         Ok(list(
-            host.output_devices().map_err(failed)?,
+            host.output_devices().map_err(CaptureError::failed)?,
             default.as_ref(),
         ))
     }
@@ -188,10 +188,6 @@ fn convert(error: cpal::Error) -> CaptureError {
         _ => ErrorKind::Failed,
     };
     CaptureError::new(kind, error.to_string())
-}
-
-fn failed(error: cpal::Error) -> CaptureError {
-    CaptureError::failed(error)
 }
 
 fn no_device(message: String) -> CaptureError {

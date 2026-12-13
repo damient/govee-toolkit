@@ -5,19 +5,18 @@ use std::any::Any;
 use std::sync::Arc;
 
 use screencapturekit::prelude::{
-    CMSampleBuffer, CMTime, SCContentFilter, SCError, SCShareableContent, SCStream,
-    SCStreamConfiguration, SCStreamDelegateTrait, SCStreamOutputTrait, SCStreamOutputType,
+    CMSampleBuffer, CMTime, SCContentFilter, SCError, SCStream, SCStreamConfiguration,
+    SCStreamDelegateTrait, SCStreamOutputTrait, SCStreamOutputType,
 };
 
 use super::Shared;
-use crate::screen::macos::convert;
-use crate::{Access, CaptureError, ErrorKind, Result, screen_access};
+use crate::screen::macos::{Running, convert, shareable};
+use crate::{CaptureError, ErrorKind, Result};
 
 /// The ID of the one entry of [`super::outputs`].
 pub(super) const ID: &str = "system";
 const RATE: u32 = 48_000;
 
-/// Start the capture of the system audio.
 pub(super) fn open(id: Option<&str>, shared: &Arc<Shared>) -> Result<Box<dyn Any>> {
     if let Some(id) = id.filter(|&id| id != ID) {
         return Err(CaptureError::new(
@@ -25,15 +24,7 @@ pub(super) fn open(id: Option<&str>, shared: &Arc<Shared>) -> Result<Box<dyn Any
             format!("macOS captures the mix of the system only, not the output {id}"),
         ));
     }
-    if screen_access() != Access::Granted {
-        return Err(CaptureError::new(
-            ErrorKind::Permission,
-            "the Screen Recording permission is not given",
-        ));
-    }
-    let content = SCShareableContent::get().map_err(convert)?;
-    let display = content
-        .displays()
+    let display = shareable()?
         .into_iter()
         .next()
         .ok_or_else(|| CaptureError::new(ErrorKind::NoDevice, "macOS lists no display"))?;
@@ -58,14 +49,6 @@ pub(super) fn open(id: Option<&str>, shared: &Arc<Shared>) -> Result<Box<dyn Any
         .map_err(convert)?;
     stream.start_capture().map_err(convert)?;
     Ok(Box::new(Running(stream)))
-}
-
-struct Running(SCStream);
-
-impl Drop for Running {
-    fn drop(&mut self) {
-        let _ = self.0.stop_capture();
-    }
 }
 
 struct Watch(Arc<Shared>);
@@ -100,14 +83,12 @@ impl SCStreamOutputTrait for Samples {
             [] => {}
             planes => {
                 let frames = planes.iter().map(|(_, s)| s.len()).min().unwrap_or(0);
-                let interleaved: Vec<f32> = (0..frames)
-                    .flat_map(|i| {
-                        planes
-                            .iter()
-                            .map(move |(_, s)| s.get(i).copied().unwrap_or(0.0))
-                    })
+                #[allow(clippy::cast_precision_loss)]
+                let scale = 1.0 / planes.len() as f32;
+                let mono: Vec<f32> = (0..frames)
+                    .map(|i| planes.iter().filter_map(|(_, s)| s.get(i)).sum::<f32>() * scale)
                     .collect();
-                self.0.push(&interleaved, planes.len(), RATE);
+                self.0.push(&mono, 1, RATE);
             }
         }
     }

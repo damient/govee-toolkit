@@ -237,7 +237,7 @@ pub(super) fn find(id: Option<&str>) -> Result<Option<Output>> {
         None => all
             .iter()
             .position(|o| o.display.primary)
-            .or(if all.is_empty() { None } else { Some(0) }),
+            .or((!all.is_empty()).then_some(0)),
     };
     Ok(index.map(|i| all.swap_remove(i)))
 }

@@ -21,20 +21,17 @@ use crate::{Access, CaptureError, ErrorKind, Result, screen_access};
 const QUEUE: u32 = 3;
 
 /// The running stream. Drop stops it.
-#[derive(Debug)]
-pub(crate) struct Running(Stream);
+pub(crate) struct Running(pub(crate) SCStream);
 
-struct Stream(SCStream);
-
-impl std::fmt::Debug for Stream {
+impl std::fmt::Debug for Running {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("SCStream")
+        f.write_str("Running")
     }
 }
 
 impl Drop for Running {
     fn drop(&mut self) {
-        let _ = self.0.0.stop_capture();
+        let _ = self.0.stop_capture();
     }
 }
 
@@ -52,9 +49,7 @@ pub(super) fn start(options: &ScreenOptions, slot: &Arc<Slot>) -> Result<Running
         Some(id) => displays.iter().find(|d| d.display_id().to_string() == *id),
         None => displays
             .iter()
-            .enumerate()
-            .find(|(index, d)| describe(*index, d).primary)
-            .map(|(_, d)| d)
+            .find(|d| primary(d))
             .or_else(|| displays.first()),
     }
     .ok_or_else(|| {
@@ -88,12 +83,12 @@ pub(super) fn start(options: &ScreenOptions, slot: &Arc<Slot>) -> Result<Running
         )
         .map_err(convert)?;
     stream.start_capture().map_err(convert)?;
-    Ok(Running(Stream(stream)))
+    Ok(Running(stream))
 }
 
 /// The displays, after a check of the permission: without it, the framework
 /// waits for a prompt that a process without a window never shows.
-fn shareable() -> Result<Vec<SCDisplay>> {
+pub(crate) fn shareable() -> Result<Vec<SCDisplay>> {
     if screen_access() != Access::Granted {
         return Err(CaptureError::new(
             ErrorKind::Permission,
@@ -104,15 +99,19 @@ fn shareable() -> Result<Vec<SCDisplay>> {
 }
 
 fn describe(index: usize, display: &SCDisplay) -> Display {
-    let frame = display.frame();
     Display {
         id: display.display_id().to_string(),
         name: format!("Display {}", index + 1),
         width: display.width(),
         height: display.height(),
-        // The main display holds the origin of the global coordinates.
-        primary: frame.origin.x == 0.0 && frame.origin.y == 0.0,
+        primary: primary(display),
     }
+}
+
+/// The main display holds the origin of the global coordinates.
+fn primary(display: &SCDisplay) -> bool {
+    let frame = display.frame();
+    frame.origin.x == 0.0 && frame.origin.y == 0.0
 }
 
 /// A fault of the framework, as a [`CaptureError`].

@@ -60,7 +60,7 @@ impl Drop for Running {
 
 pub(super) fn list() -> Result<Vec<Display>> {
     Ok(dxgi::outputs()
-        .map_err(failed)?
+        .map_err(CaptureError::failed)?
         .into_iter()
         .map(|o| o.display)
         .collect())
@@ -103,18 +103,18 @@ pub(super) fn start(options: &ScreenOptions, slot: &Arc<Slot>) -> Result<Running
 
 fn open(options: &ScreenOptions) -> Result<dxgi::Duplicator> {
     let output = dxgi::find(options.display.as_deref())
-        .map_err(failed)?
+        .map_err(CaptureError::failed)?
         .ok_or_else(|| {
             let id = options.display.as_deref().unwrap_or("primary");
             CaptureError::new(ErrorKind::NoDevice, format!("no display has the ID {id}"))
         })?;
-    dxgi::Duplicator::new(&output, options.width).map_err(failed)
+    dxgi::Duplicator::new(&output, options.width).map_err(CaptureError::failed)
 }
 
 fn run(duplicator: dxgi::Duplicator, options: &ScreenOptions, slot: &Slot, stop: &AtomicBool) {
     let period = Duration::from_secs(1) / options.fps;
     let mut current = Some(duplicator);
-    let mut lost: Option<(Instant, CaptureError)> = None;
+    let mut lost: Option<Instant> = None;
     while !stop.load(Ordering::Relaxed) {
         let started = Instant::now();
         let Some(duplicator) = current.as_mut() else {
@@ -126,9 +126,7 @@ fn run(duplicator: dxgi::Duplicator, options: &ScreenOptions, slot: &Slot, stop:
                     lost = None;
                 }
                 Err(error) => {
-                    let since = lost
-                        .get_or_insert_with(|| (Instant::now(), error.clone()))
-                        .0;
+                    let since = *lost.get_or_insert_with(Instant::now);
                     if error.kind == ErrorKind::NoDevice || since.elapsed() >= GIVE_UP {
                         slot.fail(error);
                         return;
@@ -142,8 +140,8 @@ fn run(duplicator: dxgi::Duplicator, options: &ScreenOptions, slot: &Slot, stop:
             Ok(Some(image)) => slot.publish(image),
             // The display did not change: the last frame stays.
             Ok(None) => {}
-            Err(error) => {
-                lost.get_or_insert_with(|| (Instant::now(), failed(error)));
+            Err(_) => {
+                lost.get_or_insert_with(Instant::now);
                 current = None;
                 thread::sleep(RETRY);
             }
@@ -152,8 +150,4 @@ fn run(duplicator: dxgi::Duplicator, options: &ScreenOptions, slot: &Slot, stop:
             thread::sleep(rest);
         }
     }
-}
-
-fn failed(error: windows::core::Error) -> CaptureError {
-    CaptureError::failed(error)
 }
