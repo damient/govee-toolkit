@@ -70,14 +70,6 @@ impl Default for Autopilot {
 }
 
 impl Autopilot {
-    /// The programs, with no program that runs: the part of a backup.
-    pub(crate) fn programs_only(&self) -> Self {
-        Self {
-            programs: self.programs.clone(),
-            ..Self::default()
-        }
-    }
-
     pub(crate) fn program(&self, id: &str) -> Option<&Program> {
         self.programs.iter().find(|program| program.id == id)
     }
@@ -331,6 +323,14 @@ impl Checked for Autopilot {
         };
         file.tidy_active();
         Ok(file)
+    }
+
+    /// The programs alone: the state of a run stays on its machine.
+    fn backed_up(&self) -> Self {
+        Self {
+            programs: self.programs.clone(),
+            ..Self::default()
+        }
     }
 }
 

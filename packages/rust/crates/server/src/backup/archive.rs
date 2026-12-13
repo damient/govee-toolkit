@@ -16,7 +16,7 @@ const WORK: &str = "work/";
 /// The folders of the work folder that the server reads.
 pub(crate) const PARTS: [&str; 3] = ["tracks", "scenes", "effects"];
 /// In bytes. `backup.json` holds no audio.
-const DOCUMENT_MAX: u64 = 64 << 20;
+pub(crate) const DOCUMENT_MAX: u64 = 64 << 20;
 /// In bytes, for the whole work folder of one import.
 pub(crate) const BACKUP_MAX: u64 = 32 << 30;
 const CHUNK: usize = 64 << 10;
@@ -142,8 +142,10 @@ pub(crate) struct Archive {
     pub(crate) document: Vec<u8>,
 }
 
+pub(crate) const DAMAGED: &str = "the backup file is damaged";
+
 fn damaged(_: impl std::fmt::Display) -> String {
-    "the backup file is damaged".to_owned()
+    DAMAGED.to_owned()
 }
 
 /// `Err` names what the user can read. Every name is checked before a write.

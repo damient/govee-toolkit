@@ -2,7 +2,7 @@
 //! the last import.
 
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use axum::extract::State;
@@ -10,25 +10,24 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
-use crate::backup::{Backup, Plan, folder, parse_config, settle, write};
+use crate::backup::{Backup, PARTS, Plan, folder, parse_config, settle, write};
 use crate::storage::{self, Storage};
 use crate::studio::Studio;
 use crate::{events, refuse, store};
 
-fn copies(storage: &Storage) -> [std::path::PathBuf; 11] {
+fn copies(backup: &Backup, storage: &Storage) -> Vec<PathBuf> {
+    let parts = PARTS
+        .iter()
+        .filter_map(|part| part.path(backup).map(Path::to_path_buf));
     [
         storage.credentials(),
         storage.config.clone(),
         storage.studio(),
         storage.server(),
-        storage.rooms(),
-        storage.presets(),
-        storage.stages(),
-        storage.autopilot(),
-        storage.dreamview(),
-        storage.basic_scenes(),
-        storage.pads(),
     ]
+    .into_iter()
+    .chain(parts)
+    .collect()
 }
 
 pub(crate) async fn restorable(State(backup): State<Arc<Backup>>) -> Response {
@@ -36,23 +35,24 @@ pub(crate) async fn restorable(State(backup): State<Arc<Backup>>) -> Response {
         Ok(storage) => storage,
         Err(answer) => return answer,
     };
-    let files = copies(storage);
     let storage = storage.clone();
-    let found = storage::blocking::<_, io::Error>(move || {
-        let any = files.iter().any(|path| storage::bak(path).exists());
-        Ok(any || folder::kept(&storage)?.is_some())
-    });
+    let shared = Arc::clone(&backup);
+    let found = storage::blocking::<_, io::Error>(move || anything_kept(&shared, &storage));
     match found.await {
         Ok(restorable) => axum::Json(json!({ "restorable": restorable })).into_response(),
         Err(error) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
     }
 }
 
-fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
-    let files = copies(storage)
+fn anything_kept(backup: &Backup, storage: &Storage) -> io::Result<bool> {
+    let any = copies(backup, storage)
         .iter()
         .any(|path| storage::bak(path).exists());
-    if !files && folder::kept(storage)?.is_none() {
+    Ok(any || folder::kept(storage)?.is_some())
+}
+
+fn kept(backup: &Backup, storage: &Storage) -> io::Result<Option<Plan>> {
+    if !anything_kept(backup, storage)? {
         return Ok(None);
     }
     let read = |path: &Path| storage::read(&storage::bak(path));
@@ -77,13 +77,10 @@ fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
         studio,
         server,
         credentials: read(&storage.credentials())?,
-        rooms: store::read(&storage::bak(&storage.rooms()))?,
-        presets: store::read(&storage::bak(&storage.presets()))?,
-        stages: store::read(&storage::bak(&storage.stages()))?,
-        autopilot: store::read(&storage::bak(&storage.autopilot()))?,
-        dreamview: store::read(&storage::bak(&storage.dreamview()))?,
-        basic_scenes: store::read(&storage::bak(&storage.basic_scenes()))?,
-        pads: store::read(&storage::bak(&storage.pads()))?,
+        parts: PARTS
+            .iter()
+            .map(|part| part.kept(backup))
+            .collect::<io::Result<_>>()?,
     }))
 }
 
@@ -95,12 +92,12 @@ pub(crate) async fn restore(State(backup): State<Arc<Backup>>) -> Response {
     };
     let shared = Arc::clone(&backup);
     let restored = storage::blocking::<_, io::Error>(move || {
-        let Some(plan) = kept(&storage)? else {
+        let Some(plan) = kept(&shared, &storage)? else {
             return Ok(None);
         };
         let share = plan.server.settings.share;
         write(&shared, &storage, plan, false)?;
-        for path in copies(&storage) {
+        for path in copies(&shared, &storage) {
             storage::remove(&storage::bak(&path))?;
         }
         folder::undo(&storage)?;

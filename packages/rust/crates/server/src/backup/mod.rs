@@ -4,6 +4,7 @@
 mod archive;
 pub(crate) mod folder;
 mod import;
+mod parts;
 
 use std::collections::BTreeMap;
 use std::io;
@@ -16,27 +17,22 @@ use axum::response::{IntoResponse, Response};
 use govee_toolkit::config::{CloudConfig, KEY_ENV};
 use govee_toolkit::{Config, Env};
 pub(crate) use import::import;
+pub(crate) use parts::PARTS;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
-use crate::basic_scenes::{self, BasicScenes};
 use crate::devices::Sdk;
-use crate::pads::{self, Pads};
-use crate::presets::{self, Presets};
-use crate::rooms::{self, Rooms};
 use crate::server::{self, Server};
 use crate::share::Share;
-use crate::stages::Layouts;
 use crate::storage::{self, Storage};
-use crate::store::Checked;
 use crate::studio::{Store, Studio};
-use crate::{compat, dreamview, refuse, stages};
+use crate::{basic_scenes, compat, dreamview, pads, presets, refuse, rooms, stages};
 
 const FORMAT: &str = "govee-toolkit-backup";
 /// The parse error names fields that a user does not know.
 pub(crate) const NOT_A_BACKUP: &str = "this file is not a backup of govee-toolkit";
 #[derive(Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Document<Server = serde_json::Value, Part = serde_json::Value> {
+struct Document<Server = Value, Part = Value> {
     format: String,
     #[serde(default)]
     server: Server,
@@ -45,28 +41,10 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// The text of the configuration file, comments included.
     config: Option<String>,
     credentials: Option<BTreeMap<String, String>>,
-    /// The content of `rooms.json`. A backup with no `rooms` holds no room.
-    #[serde(default)]
-    rooms: Option<Rooms>,
-    /// The content of `presets.json`. A backup without it holds no preset.
-    #[serde(default)]
-    presets: Option<Presets>,
-    /// A backup without it holds no layout.
-    #[serde(default)]
-    stages: Option<Layouts>,
-    /// The programs of `autopilot.json`. A backup without it holds none.
-    #[serde(default)]
-    autopilot: Option<crate::autopilot::File>,
-    /// The content of `dreamview.json`. A backup without it holds the
-    /// defaults.
-    #[serde(default)]
-    dreamview: Option<dreamview::Settings>,
-    /// The content of `basic-scenes.json`. A backup without it holds none.
-    #[serde(default)]
-    basic_scenes: Option<BasicScenes>,
-    /// The content of `pads.json`. A backup without it holds no grid.
-    #[serde(default)]
-    pads: Option<Pads>,
+    /// The stores of [`PARTS`] by key. A store with no key, or `null`, gets
+    /// its default. `validate` refuses any other key.
+    #[serde(flatten)]
+    parts: serde_json::Map<String, Value>,
 }
 
 #[derive(Debug)]
@@ -121,19 +99,17 @@ pub(crate) async fn export(State(backup): State<Arc<Backup>>) -> Response {
         let key = key(&storage, config.as_deref()).map_err(storage::invalid)?;
         let backup = shared;
         let settings = backup.store.get();
+        let parts = PARTS
+            .iter()
+            .map(|part| Ok((part.key().to_owned(), part.export(&backup)?)))
+            .collect::<io::Result<_>>()?;
         let document = Document {
             format: FORMAT.to_owned(),
             server: Server::clone(&backup.server.get()),
             studio: settings.studio.clone(),
             config,
             credentials: key.map(|key| BTreeMap::from([(KEY_ENV.to_owned(), key)])),
-            rooms: Some(Rooms::clone(&backup.rooms.get())),
-            presets: Some(Presets::clone(&backup.presets.get())),
-            stages: Some(Layouts::clone(&backup.stages.get())),
-            autopilot: Some(backup.autopilot.get().programs_only()),
-            dreamview: Some(dreamview::Settings::clone(&backup.dreamview.get())),
-            basic_scenes: Some(BasicScenes::clone(&backup.basic.get())),
-            pads: Some(Pads::clone(&backup.pads.get())),
+            parts,
         };
         let text = serde_json::to_string_pretty(&document).map_err(storage::invalid)?;
         let work = backup.folder.path().unwrap_or_else(|| storage.work.clone());
@@ -161,13 +137,8 @@ pub(crate) struct Plan {
     pub(crate) studio: Studio,
     pub(crate) server: Server,
     pub(crate) credentials: Option<String>,
-    pub(crate) rooms: Option<Rooms>,
-    pub(crate) presets: Option<Presets>,
-    pub(crate) stages: Option<Layouts>,
-    pub(crate) autopilot: Option<crate::autopilot::File>,
-    pub(crate) dreamview: Option<dreamview::Settings>,
-    pub(crate) basic_scenes: Option<BasicScenes>,
-    pub(crate) pads: Option<Pads>,
+    /// One per item of [`PARTS`], in its order.
+    pub(crate) parts: Vec<Option<Value>>,
 }
 
 pub(crate) fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
@@ -188,13 +159,21 @@ pub(crate) fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> 
     let server = studio.server.take().unwrap_or_default();
     let newer = value
         .pointer("/server/version")
-        .and_then(serde_json::Value::as_str)
+        .and_then(Value::as_str)
         .filter(|server| compat::newer_server(server))
         .map(str::to_owned);
-    let document: Document = serde_json::from_value(value).map_err(|_| match newer {
-        Some(newer) => compat::refusal(crate::studio::VERSION, Some(&newer)),
+    let refused = || match &newer {
+        Some(newer) => compat::refusal(crate::studio::VERSION, Some(newer)),
         None => NOT_A_BACKUP.to_owned(),
-    })?;
+    };
+    let mut document: Document = serde_json::from_value(value).map_err(|_| refused())?;
+    if document
+        .parts
+        .keys()
+        .any(|key| PARTS.iter().all(|part| part.key() != key))
+    {
+        return Err(refused());
+    }
     if let Some(text) = &document.config {
         parse_config(text)?;
     }
@@ -207,34 +186,22 @@ pub(crate) fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> 
         }
         _ => None,
     };
-    let rooms = document.rooms.map(Rooms::checked).transpose()?;
-    let presets = document.presets.map(Presets::checked).transpose()?;
-    let stages = document.stages.map(Layouts::checked).transpose()?;
-    let autopilot = document
-        .autopilot
-        .map(|file| file.programs_only().checked())
-        .transpose()?;
-    let dreamview = document
-        .dreamview
-        .map(dreamview::Settings::checked)
-        .transpose()?;
-    let basic_scenes = document
-        .basic_scenes
-        .map(BasicScenes::checked)
-        .transpose()?;
-    let pads = document.pads.map(Pads::checked).transpose()?;
+    let parts = PARTS
+        .iter()
+        .map(|part| match document.parts.remove(part.key()) {
+            None | Some(Value::Null) => Ok(None),
+            Some(value) => part
+                .checked(value)
+                .map(Some)
+                .map_err(|error| error.unwrap_or_else(refused)),
+        })
+        .collect::<Result<_, _>>()?;
     Ok(Plan {
         config: document.config,
         studio,
         server,
         credentials,
-        rooms,
-        presets,
-        stages,
-        autopilot,
-        dreamview,
-        basic_scenes,
-        pads,
+        parts,
     })
 }
 
@@ -246,13 +213,9 @@ pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) 
         keep,
     )?;
     storage::put(&storage.config, plan.config.as_deref(), false, keep)?;
-    backup.rooms.set(plan.rooms, keep)?;
-    backup.presets.set(plan.presets, keep)?;
-    backup.stages.set(plan.stages, keep)?;
-    backup.autopilot.set(plan.autopilot, keep)?;
-    backup.dreamview.set(plan.dreamview, keep)?;
-    backup.basic.set(plan.basic_scenes, keep)?;
-    backup.pads.set(plan.pads, keep)?;
+    for (part, value) in PARTS.iter().zip(plan.parts) {
+        part.set(backup, value, keep)?;
+    }
     backup.stages.keep_rooms(&backup.rooms.get().ids())?;
     backup.server.set(Some(plan.server), keep)?;
     backup.store.set(Some(plan.studio), keep)
@@ -318,6 +281,27 @@ mod tests {
         assert!(plan.server.settings.share);
         assert_eq!(plan.server.settings.wifi.unwrap().network, "home");
         assert!(plan.studio.server.is_none());
+    }
+
+    #[test]
+    fn a_part_can_be_null_and_an_unknown_key_is_refused() {
+        let mut body = json!({
+            "format": FORMAT,
+            "server": { "version": "0.1.0" },
+            "studio": { "version": "0.1.0" },
+            "config": null,
+            "credentials": null,
+            "rooms": null,
+        });
+        let plan = validate_doc(body.to_string().as_bytes()).unwrap();
+        assert!(plan.parts.iter().all(Option::is_none));
+        body.as_object_mut()
+            .unwrap()
+            .insert("lamps".to_owned(), json!([]));
+        assert_eq!(
+            validate_doc(body.to_string().as_bytes()).unwrap_err(),
+            NOT_A_BACKUP
+        );
     }
 
     #[test]

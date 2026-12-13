@@ -28,6 +28,7 @@ use tokio_rustls::server::TlsStream;
 use tower::{Layer, Service};
 
 use crate::share;
+use crate::storage::{self, invalid};
 
 /// A client that does not finish the handshake in this time loses the
 /// connection.
@@ -82,10 +83,6 @@ fn names(listen: IpAddr) -> Vec<String> {
     names
 }
 
-fn invalid(error: impl std::fmt::Display) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, error.to_string())
-}
-
 /// The certificate of `dir`, made again when the names that it covers
 /// change: a new address on the network makes the browser warn once more.
 fn certificate(
@@ -107,24 +104,13 @@ fn certificate(
         return Ok((cert, key));
     }
     let made = rcgen::generate_simple_self_signed(names.to_vec()).map_err(invalid)?;
-    std::fs::create_dir_all(dir)?;
-    write_private(&key, made.signing_key.serialize_pem().as_bytes())?;
-    std::fs::write(&cert, made.cert.pem())?;
-    std::fs::write(&list, wanted)?;
+    let pem = made.signing_key.serialize_pem();
+    storage::write(&key, pem.as_bytes(), true)?;
+    storage::write(&cert, made.cert.pem().as_bytes(), false)?;
+    storage::write(&list, wanted.as_bytes(), false)?;
     tracing::info!(names = ?names, "govee-server made a self-signed certificate");
-    let key = PrivateKeyDer::from_pem_slice(made.signing_key.serialize_pem().as_bytes())
-        .map_err(invalid)?;
+    let key = PrivateKeyDer::from_pem_slice(pem.as_bytes()).map_err(invalid)?;
     Ok((made.cert.der().clone(), key))
-}
-
-/// Only the owner reads the key.
-fn write_private(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    use std::io::Write;
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    options.open(path)?.write_all(bytes)
 }
 
 fn acceptor(dir: &Path, listen: IpAddr) -> io::Result<TlsAcceptor> {

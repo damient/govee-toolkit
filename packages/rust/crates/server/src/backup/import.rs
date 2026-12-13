@@ -15,13 +15,11 @@ use futures_util::StreamExt;
 use serde_json::json;
 use tokio::io::AsyncWriteExt;
 
-use super::archive::{self, Archive, BACKUP_MAX, MAGIC};
+use super::archive::{self, Archive, BACKUP_MAX, DAMAGED, DOCUMENT_MAX, MAGIC};
 use super::{Backup, NOT_A_BACKUP, Plan, folder, settle, validate, write};
 use crate::storage::{self, Storage};
 use crate::{events, refuse};
 
-/// In bytes: the JSON document holds no audio.
-const DOCUMENT_MAX: u64 = 64 << 20;
 /// In bytes: the work folder, `backup.json` and the headers of the zip.
 const UPLOAD_MAX: u64 = BACKUP_MAX + (1 << 30);
 
@@ -93,7 +91,7 @@ fn read_plan(path: &Path, storage: &Storage) -> Result<(Plan, Option<Archive>), 
 
 fn damaged(error: io::Error) -> Failure {
     if error.kind() == io::ErrorKind::InvalidData {
-        Failure::Bad("the backup file is damaged".to_owned())
+        Failure::Bad(DAMAGED.to_owned())
     } else {
         Failure::Io(error)
     }
@@ -112,12 +110,7 @@ fn apply(backup: &Backup, storage: &Storage, upload: &Path) -> Result<bool, Fail
         folder::forget(storage)?;
         return Ok(share);
     };
-    let work = plan
-        .server
-        .settings
-        .work_folder
-        .clone()
-        .unwrap_or_else(|| storage.work.clone());
+    let work = backup.folder.path().unwrap_or_else(|| storage.work.clone());
     let staged = folder::stage(&work)
         .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", work.display())))?;
     let written = archive
