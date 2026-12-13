@@ -12,7 +12,7 @@ import { mobile } from "./pages/mobile/mobile.ts";
 import { mount, type Page, type Route } from "./shell/nav.ts";
 import { panel } from "./pages/panel/panel.ts";
 import { currentId } from "./core/router.ts";
-import { welcome, welcomed } from "./shell/welcome.ts";
+import { needsWelcome, welcome } from "./shell/welcome.ts";
 import { passedWelcome } from "./core/api.ts";
 import { load as loadPrefs, save } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
@@ -193,7 +193,7 @@ try {
     panel(root);
   } else {
     // The welcome comes before the first view, which can reach the network.
-    if (!welcomed()) history.replaceState(null, "", await welcome());
+    if (await needsWelcome()) history.replaceState(null, "", await welcome());
     start();
     // Only the desktop app reads it: a failure changes nothing in this page.
     await passedWelcome().catch(() => null);

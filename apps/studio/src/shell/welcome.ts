@@ -9,22 +9,30 @@ import { button } from "../components/button/button.ts";
 import { more } from "../components/fault/fault.ts";
 import { pathOf } from "../core/router.ts";
 import { type Searched, finder } from "./finder.ts";
-import { afterAnswer } from "../core/api.ts";
+import { afterAnswer, devices } from "../core/api.ts";
 
 /** The welcome shows once in each browser, and once in the desktop app. */
 const SEEN = "welcomed";
 
-/**
- * A client on another computer skips the welcome: the share opens from the computer that runs the server, and the
- * steps of the welcome (the network dialog, the first search) belong there. This holds for the desktop app and
- * for `govee-server`.
- */
+/** The network dialog of the system and the first search belong to the computer that runs the server. */
 const remoteClient = (): boolean => {
   const facts = server();
   return facts !== undefined && !facts.local;
 };
 
-export const welcomed = (): boolean => readText(SEEN) !== null || remoteClient();
+/** The width of the tab bar in `shell.css`. */
+const PHONE = "(max-width: 700px)";
+
+/**
+ * A client on another computer gets the welcome only while the server knows no light, as a server with no screen
+ * has. A phone never gets it. A failed read of the lights skips the welcome: Home shows the fault.
+ */
+export async function needsWelcome(): Promise<boolean> {
+  if (readText(SEEN) !== null) return false;
+  if (!remoteClient()) return true;
+  if (matchMedia(PHONE).matches) return false;
+  return (await devices().catch(() => null))?.length === 0;
+}
 
 /**
  * `answer` shows while the dialog of the system is open. `open` is the settings page that changes the answer.
@@ -133,7 +141,8 @@ class Flow implements Steps {
   }
 }
 
-function hello(flow: Flowing, last: boolean): void {
+/** `last` is the path that the welcome opens when this is its one step, or `null` when steps follow. */
+function hello(flow: Flowing, last: string | null): void {
   const hero = element("div", "welcome-hero");
   hero.append(liveDots("welcome-dots", "wave", flow.signal));
   flow.show({
@@ -141,8 +150,8 @@ function hello(flow: Flowing, last: boolean): void {
     next: {
       label: t("welcome.start"),
       run: () => {
-        if (last) flow.finish(location.pathname);
-        else flow.forward();
+        if (last === null) flow.forward();
+        else flow.finish(last);
       },
     },
   });
@@ -217,16 +226,17 @@ function ready(flow: Flowing, count: number): void {
 
 function stepsFor(os: System | null): Step[] {
   if (os === null) {
+    const next = remoteClient() ? pathOf("setup") : location.pathname;
     return [
       (flow) => {
-        hello(flow, true);
+        hello(flow, next);
       },
     ];
   }
   let count = 0;
   return [
     (flow) => {
-      hello(flow, false);
+      hello(flow, null);
     },
     (flow) => {
       network(flow, os, (value) => {

@@ -200,6 +200,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   gives and how to start. The block has the same width on every page, and
   the same gap under the title.
 - Mobile shows its card under the title, with the gap of the empty block.
+- A computer that opens Studio from the network gets the welcome and then
+  the setup while the server knows no light, as a server with no screen
+  has. A phone still goes straight to Home.
 - Shorter and plainer texts: the errors, the hints of the light panel, the
   setup, Stage and Autopilot, the status of Remote, and the search field of
   Home. "relay" and "SKU" leave the screens, and "govee-server" stays only
