@@ -4,11 +4,10 @@
 | ---- | ----- |
 | Device simulator | [`packages/rust/crates/sim`](../packages/rust/crates/sim) |
 | Local CI mirror | [`qa.sh`](qa.sh), or `/qa` in Claude Code |
-| Local CI mirror, site only | [`qa-site.sh`](qa-site.sh) |
 | Local CI mirror, Python only | [`qa-python.sh`](qa-python.sh) |
 | Local CI mirror, Node only | [`qa-node.sh`](qa-node.sh) |
 | Local CI mirror, MCP server only | [`qa-mcp.sh`](qa-mcp.sh) |
-| Pass/fail reporter the five share | [`lib/qa.sh`](lib/qa.sh) |
+| Pass/fail reporter the four share | [`lib/qa.sh`](lib/qa.sh) |
 | Build artifact sweep | [`clean-target.sh`](clean-target.sh) |
 | Redaction check | [`check-captures.sh`](check-captures.sh) |
 | Art-Net capture recorder | [`record-artnet.py`](record-artnet.py) |
@@ -74,22 +73,6 @@ sign-off, commit convention and changelog entry — walk a pull request's commit
 range, which does not exist locally. The workflow stays the authority; this is
 a mirror of it kept in step by hand.
 
-`qa-site.sh` does the same for the site: it mirrors
-`.github/workflows/pages.yml` — the device catalog, the API, the build, the
-three linters and the file length. `qa.sh` runs it as one check, so a full run
-covers the site too, and it runs on its own for the site alone:
-
-```bash
-tools/qa-site.sh            # every site check
-tools/qa-site.sh lint       # the checks whose name holds "lint"
-cd site && npm run qa       # the same script
-```
-
-It needs `site/node_modules`, which `cd site && npm install` writes, and it
-regenerates `dist/catalog.json` and `dist/api.json` when cargo is there. Both
-exit codes are the ones `qa.sh` uses: 1 for a failed check, 2 for a skipped
-one.
-
 `qa-python.sh` does the same for the Python binding, which is a cargo
 workspace of its own. It mirrors the `python` job of `ci.yml`: ruff for the
 format and the lint, mypy for the types, `mypy.stubtest` for the stubs,
@@ -140,7 +123,7 @@ then the build, the types, the lint and the tests of `integrations/mcp`. It
 needs `npm ci && npm run link:binding` in `integrations/mcp`, and reports a
 missing install as skipped.
 
-`lib/qa.sh` holds what the five scripts share: the check runner, the skip rule
+`lib/qa.sh` holds what the four scripts share: the check runner, the skip rule
 and the summary. Each script sources it and declares its own checks, so the
 report reads the same either way. It carries no shebang, so it names its shell
 with a `# shellcheck shell=bash` directive.

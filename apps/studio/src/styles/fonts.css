@@ -1,4 +1,4 @@
-/* The faces follow site/src/assets/css/tokens.css. build.ts copies the files to /fonts/. */
+/* build.ts copies the files of src/assets/fonts/ to /fonts/. */
 @font-face {
   font-family: "IBM Plex Sans";
   font-style: normal;

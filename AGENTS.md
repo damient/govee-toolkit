@@ -50,7 +50,6 @@ chooses a transport.
 | Full feature list | `docs/features.md` |
 | The DMX bridge: channels, patch, send policy | `docs/dmx.md` |
 | The MCP server | `integrations/mcp/` |
-| The site in another language | `site/content/i18n/<lang>.json` (strings), `site/content/<lang>/` (pages) |
 | Studio, the app that controls the lights: server, web UI, desktop app | `packages/rust/crates/server/`, `apps/studio/`, `apps/desktop/` |
 | Why the code is shaped this way | `docs/architecture.md` |
 | Arguments in, exact bytes out | `tests/fixtures/golden/<mode>/<SKU>.json` |
@@ -109,19 +108,16 @@ SKU.
 - **No typographic marks that a keyboard does not type.** Do not write an em
   dash (—), an en dash (–), an ellipsis character (…) or a curly quote. Do not
   join two sentences with a semicolon. Use a period, a comma, a colon or
-  parentheses. This applies to all text, the site and Studio included. Fix an
+  parentheses. This applies to all text, Studio included. Fix an
   old one in the lines that you change.
-- **The site and the text of Studio are an exception to ASD-STE100.** Copy
-  under `site/` and the strings of `apps/studio/src/assets/locales/` speak to a
-  reader who wants a light to work, so a heading can carry a contrast or a
+- **The text of Studio is an exception to ASD-STE100.** The strings of
+  `apps/studio/src/assets/locales/` speak to a reader who wants a light to work, so a heading can carry a contrast or a
   rhythm, and a sentence can run past the word count. The other rules hold:
   plain, concise, English, no company name, no invented verification. The
   code, the comments and `apps/studio/README.md` stay in ASD-STE100.
-- **Site and Studio copy states what a thing does.** This applies to every
-  page under `site/`, the documentation pages included, and to every string
-  of Studio. Write the positive form: name
-  what a mode reaches, not what it misses. The limit of a mode belongs on the
-  documentation page that owns it, so the landing pages carry none.
+- **Studio copy states what a thing does.** This applies to every string
+  of Studio. Write the positive form: name what a mode reaches, not what it
+  misses. The limit of a mode belongs on the documentation page that owns it.
   - Replace a negation that only reassures with the fact behind it. "Needs no
     code" becomes "works straight from a terminal". "A member that fails stops
     no other one" becomes "when a member fails, the others go ahead". "There
@@ -143,15 +139,10 @@ SKU.
   (errors, units, what it does not do) or one short line, never a paragraph.
 - **A kept comment states its fact and stops.** No preamble, no second sentence
   repeating the first, no re-describing the mechanism the reader is looking at.
-- **English throughout**, including code comments. The translations of the
-  site and of Studio are the one exception: `site/content/i18n/<lang>.json`,
-  `site/content/<lang>/` and `apps/studio/src/assets/locales/<lang>.json`.
-- **A translation follows its English text.** The site carries `fr`, `de`,
-  `es` and `it` beside English. The rules of this section apply to a
-  translation as they apply to the English text. After a change to an English
-  page or to `site/content/i18n/en.json`, update each language and stamp it
-  with `node translations.ts --stamp <file>` in `site/`. The check fails on a
-  page or a string that does not follow the English text.
+- **English throughout**, including code comments. The translations of
+  Studio are the one exception: `apps/studio/src/assets/locales/<lang>.json`.
+- **A translation follows its English text.** The rules of this section apply
+  to a translation as they apply to the English text.
 - **Name no company.** Do not write "company", "manufacturer" or "vendor".
   The software a user drives these devices with is "the phone controller", or
   "another controller" where it competes for the link. "Govee" stays where it
@@ -215,9 +206,11 @@ SKU.
   `docs/lan-supported-devices.json`. `tools/fetch-lan-list.py` refreshes both.
   After a change by hand to the JSON file, run `cargo run -p xtask -- lan`;
   CI fails on drift.
-- **The site reads the device files too.** After a change to `devices/*.yaml`
-  or to `docs/compatibility.md`, run `tools/qa-site.sh`. It rebuilds
-  `dist/catalog.json`, which the devices page reads, and then the site.
+- **The site reads the device files too.** gvetk.com is built outside this
+  repository from `dist/catalog.json` and `dist/api.json` (`xtask catalog`,
+  `xtask api`), `docs/lan-supported-devices.json`, the package manifests and
+  the history of `devices/`. A change to the shape of one of them breaks
+  that build.
 - **A family carries the layout; a `notes:` there is optional.** In
   `devices/families/*.yaml`, leave the note out unless it gives a trap, a unit
   or a bound. Never write a cross-reference to `docs/protocol/*.md` in one: the
@@ -318,15 +311,14 @@ module and no match arm: see `docs/architecture.md`.
 
 Format with `cargo +nightly fmt`. `rustfmt.toml` uses nightly-only options and
 stable rustfmt produces a different result. A Rust source file stays under 400
-lines, and a site or Studio source file under 300
+lines, and a Studio source file under 300
 (`tools/check-file-length.sh`); split
 along responsibilities rather than trimming to fit. The MSRV is checked in CI,
 so a feature that needs a newer compiler raises `rust-version` in the same
 commit.
 
 `tools/qa.sh` runs the CI checks locally. Use it before pushing rather than
-reading the result off a pull request. `tools/qa-site.sh` does the same for the
-site, and `qa.sh` runs it as one of its checks.
+reading the result off a pull request.
 
 **Ask the person before you run `tools/qa*.sh`.** A run takes minutes and
 rebuilds several targets. Do not start one on your own initiative, also not at
@@ -356,7 +348,6 @@ push:
 | ----------------------- | ------- |
 | `src/` of one crate | `tools/qa.sh -p rust`, `-p cli`, `-p dmx`, `-p server`, `-p sim` or `-p xtask` |
 | `devices/*.yaml`, `docs/compatibility.md` | `tools/qa.sh` |
-| `site/` | `tools/qa-site.sh` |
 | `packages/python/` | `tools/qa-python.sh` |
 | `packages/node/` | `tools/qa-node.sh` |
 | `integrations/mcp/` | `tools/qa-mcp.sh` |

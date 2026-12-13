@@ -5,7 +5,7 @@ import { type Paint, colorOf } from "./paint.ts";
 import { add, cross } from "./strip.ts";
 import { project } from "./iso.ts";
 
-/** The outlines of `site/src/icons/family/`, in a 24-unit box. `height` is a size to draw at in metres, `min` in pixels. */
+/** The outlines of `src/icons/family/`, in a 24-unit box. `height` is a size to draw at in metres, `min` in pixels. */
 const ICONS = {
   bulb: {
     height: 0.2,

@@ -6,8 +6,8 @@ import * as esbuild from "esbuild";
 const root = import.meta.dirname;
 export const src = join(root, "src");
 export const dist = join(root, "dist");
-const site = join(root, "../../site/src/assets");
-const familyIcons = join(root, "../../site/src/icons/family");
+const assets = join(src, "assets");
+const familyIcons = join(src, "icons/family");
 
 const FONTS = ["ibm-plex-sans-latin.woff2", "ibm-plex-mono-500-latin.woff2", "ibm-plex-mono-600-latin.woff2", "OFL.txt"];
 
@@ -17,9 +17,9 @@ export async function copyStatic(): Promise<void> {
     cp(join(src, "index.html"), join(dist, "index.html")),
     cp(join(src, "assets/locales"), join(dist, "locales"), { recursive: true }),
     cp(join(src, "manifest.webmanifest"), join(dist, "manifest.webmanifest")),
-    cp(join(site, "favicon.svg"), join(dist, "favicon.svg")),
-    cp(join(site, "apple-touch-icon.png"), join(dist, "apple-touch-icon.png")),
-    ...FONTS.map((font) => cp(join(site, "fonts", font), join(dist, "fonts", font))),
+    cp(join(assets, "favicon.svg"), join(dist, "favicon.svg")),
+    cp(join(assets, "apple-touch-icon.png"), join(dist, "apple-touch-icon.png")),
+    ...FONTS.map((font) => cp(join(assets, "fonts", font), join(dist, "fonts", font))),
   ]);
 }
 
@@ -37,7 +37,7 @@ function version(): string {
   throw new Error("package.json has no version");
 }
 
-/** The markup inside `<svg>` of each family icon of the site, by family. */
+/** The markup inside `<svg>` of each family icon, by family. */
 function families(): Record<string, string> {
   const icons: Record<string, string> = {};
   for (const file of readdirSync(familyIcons)) {

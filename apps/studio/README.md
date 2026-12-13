@@ -29,7 +29,7 @@ The dev server listens on `PORT` (4080). It starts `govee-server` on
 The dev server stops when either port is in use, so only one dev server runs
 at a time. It stops `govee-server` when it stops.
 
-The fonts and the icon come from `site/src/assets` at build time.
+The fonts and the icon are in `src/assets/`. The build copies them to `dist/`.
 
 ## Layout
 
@@ -264,7 +264,7 @@ A rule that two pages apply has one source, which both pages call:
   - `button.ts`: a button with a text. The default size is the small one,
     `large` gives the larger padding and text.
   - `family.ts`: the icon of a device family. `build.ts` reads the icons
-    from `site/src/icons/family/`, so the site and Studio share one copy.
+    from `src/icons/family/`.
 - A view is full width. A view with `width: "narrow"` in `nav.ts`
   (Settings) centers its content at `--page-narrow` (720 px).
 - On a wide screen, the button next to the logo sets the rail to icons

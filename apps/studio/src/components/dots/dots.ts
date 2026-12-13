@@ -1,5 +1,3 @@
-// The moves follow the dots of the site header (site/src/assets/ts/dots.ts).
-
 import "./dots.css";
 
 const MOVES = ["wave", "hop", "jump", "flare", "blink", "squash"];

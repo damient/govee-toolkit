@@ -7,7 +7,6 @@
 set -euo pipefail
 
 RUST_LIMIT=${RUST_LIMIT:-400}
-SITE_LIMIT=${SITE_LIMIT:-300}
 MCP_LIMIT=${MCP_LIMIT:-300}
 STUDIO_LIMIT=${STUDIO_LIMIT:-300}
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,9 +14,9 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 # One group, or every group when no argument is given.
 group=${1:-all}
 case $group in
-all | rust | site | mcp | studio) ;;
+all | rust | mcp | studio) ;;
 *)
-  echo "usage: $(basename "$0") [rust|site|mcp|studio]" >&2
+  echo "usage: $(basename "$0") [rust|mcp|studio]" >&2
   exit 2
   ;;
 esac
@@ -41,12 +40,6 @@ if [ "$group" = all ] || [ "$group" = rust ]; then
   over "$RUST_LIMIT" packages/rust/src packages/rust/tests packages/rust/crates \
     packages/python/src packages/node/src \
     -name '*.rs' -not -path '*/target/*'
-fi
-
-if [ "$group" = all ] || [ "$group" = site ]; then
-  over "$SITE_LIMIT" site/build.ts site/lib site/src \
-    \( -name '*.ts' -o -name '*.css' -o -name '*.html' \) \
-    -not -path '*/node_modules/*'
 fi
 
 if [ "$group" = all ] || [ "$group" = mcp ]; then

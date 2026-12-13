@@ -84,8 +84,8 @@ python_stubs() {
 # ruff covers every Python source in the repository; pyproject.toml holds the
 # only configuration for it.
 if have ruff; then
-  check "python fmt" ruff format --check govee_toolkit tests "$root/tools" "$root/site/tools"
-  check "python lint" ruff check govee_toolkit tests "$root/tools" "$root/site/tools"
+  check "python fmt" ruff format --check govee_toolkit tests "$root/tools"
+  check "python lint" ruff check govee_toolkit tests "$root/tools"
 else
   for name in "python fmt" "python lint"; do
     skip "$name" "pip install ruff"

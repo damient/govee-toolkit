@@ -20,7 +20,7 @@ while IFS= read -r path; do
   # `xtask api` joins the Python and Node signatures for the MCP server.
   packages/python/*) python=true mcp=true ;;
   # The Python job lints these with ruff.
-  site/tools/* | tools/*.py) python=true ;;
+  tools/*.py) python=true ;;
   packages/node/*) node=true mcp=true ;;
   integrations/mcp/* | tools/qa-mcp.sh | tools/lib/*) mcp=true ;;
   # A test of the server runs the examples of docs/stage.md.
@@ -28,10 +28,10 @@ while IFS= read -r path; do
   # The MCP server ships docs/ and serves it through `read_doc`.
   docs/*) docs=true mcp=true ;;
   tools/ci-changes.sh) core=true python=true node=true mcp=true docs=true apps=true ;;
-  # The jobs that always run cover these, or pages.yml builds them.
-  site/* | social/* | tools/*.sh | tools/README.md) ;;
+  # The jobs that always run cover these.
+  social/* | tools/*.sh | tools/README.md) ;;
   *.md | LICENSE | typos.toml | .github/dependabot.yml) ;;
-  .github/workflows/pages.yml | .github/workflows/pr.yml | .github/workflows/*-release.yml) ;;
+  .github/workflows/pr.yml | .github/workflows/*-release.yml) ;;
   *) core=true python=true node=true mcp=true docs=true apps=true ;;
   esac
 done

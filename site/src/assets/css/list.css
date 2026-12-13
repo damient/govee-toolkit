@@ -1,3 +1,0 @@
-.pagehead:has(.shell.list) { padding-bottom: clamp(4px, 1vw, 12px); }
-.pagehead:has(.shell.list) .lede { margin-bottom: 0; }
-.slab:has(> .shell.list) { padding-bottom: clamp(12px, 1.6vw, 20px); }

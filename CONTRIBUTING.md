@@ -337,29 +337,15 @@ RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo +nightly doc --no-deps \
 grouping and comment wrapping. CI formats with nightly, so `cargo fmt` on stable
 will disagree with it. Use `cargo +nightly fmt`.
 
-A Rust source file stays under **400 lines**, and a site or Studio source
+A Rust source file stays under **400 lines**, and a Studio source
 file under **300**. Neither language has such a convention and no formatter
 enforces one, so this is a repository rule: it is a prompt to split along responsibilities,
 not a target to hit. Per-function size is handled separately by
 `clippy::too_many_lines`.
 
-The site has checks of its own. `tools/qa-site.sh` mirrors
-`.github/workflows/pages.yml` the way `qa.sh` mirrors `ci.yml`: the device
-catalog, the build, oxlint, stylelint, html-validate and the file length, with
-the same pass/fail summary and the same exit codes. `qa.sh` runs it as one
-check, so a full run covers the site as well.
-
-Studio takes the same linters as the site: `npm run lint` in `apps/studio`
-runs tsc, oxlint, stylelint and html-validate with the configuration of the
-site. `qa.sh` runs it, and the file length, as Studio checks.
-
-```bash
-tools/qa-site.sh              # every site check
-tools/qa-site.sh lint         # one check, by substring
-cd site && npm run qa         # the same script
-```
-
-It needs `site/node_modules`: run `cd site && npm install` once.
+Studio has linters of its own: `npm run lint` in `apps/studio` runs tsc,
+oxlint, stylelint and html-validate. `qa.sh` runs it, and the file length, as
+Studio checks.
 
 The Python binding has checks of its own, and `tools/qa-python.sh` mirrors the
 `python` job of `ci.yml` the same way: ruff for the format and the lint, mypy
@@ -394,7 +380,7 @@ reads. The stub owns the types and the binding owns the prose:
 
 The shell scripts under `tools/` are linted with `shellcheck -x` and formatted
 with `shfmt -i 2`. `qa.sh` runs both, and so does the `lint` job. ruff covers
-every Python source in the repository, `tools/` and `site/tools/` included;
+every Python source in the repository, `tools/` included;
 `packages/python/pyproject.toml` holds the only configuration for it.
 
 The MSRV in `packages/rust/Cargo.toml` is checked on every push. Raise it in the

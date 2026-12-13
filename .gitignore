@@ -4,10 +4,6 @@
 # Node
 node_modules/
 dist/
-# The site's build staging directories.
-site/.dist-build-*/
-site/dist.previous/
-site/dist.lock
 *.tsbuildinfo
 
 # Python
@@ -47,5 +43,3 @@ build/
 
 # Social media images, built by hand from the site's hero.
 /social/
-# The images of the blog drafts. A published image lives on mds.gvetk.com.
-/site/.blog-media/
