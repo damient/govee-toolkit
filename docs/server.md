@@ -44,8 +44,10 @@ code of 6 digits:
 - A new code makes every cookie invalid.
 - A client on this machine, and a request of remote access, need no code.
 - Without the cookie, each route of `/api` answers 401 and
-  `{ "error", "code": "access_code" }`, except `/api/access`. The files of
-  the web UI need no cookie.
+  `{ "error", "code": "access_code" }`, except `GET /api/access` and
+  `POST /api/access/login`. The files of the web UI need no cookie.
+- To change or remove the code, a client on the network must hold the
+  cookie of the code in force.
 - After 5 wrong codes, a client waits 30 s, then twice as long after each
   new wrong code, 15 min at most.
 

@@ -24,7 +24,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   `GET` and `PUT /api/access`, and `POST /api/access/login`. A client on the
   network gives the code once and keeps a cookie that does not expire. A new
   code makes every cookie invalid. A client on this machine needs no code.
-  Without the cookie, each route of `/api` answers 401 `access_code`. After
+  Without the cookie, each route of `/api` answers 401 `access_code`, except
+  `GET /api/access` and the login. After
   5 wrong codes, a client waits, 15 min at most. `server.json` keeps a hash
   of the code.
 - `POST /api/basic-scenes/{id}/play` plays a basic scene in one request:

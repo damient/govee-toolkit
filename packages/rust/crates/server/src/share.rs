@@ -1,5 +1,4 @@
-//! `/api/share`. Sharing is off by default. `access.rs` asks a client on
-//! the network for the access code when one is set.
+//! `/api/share`, off by default. `access.rs` guards it with the code.
 
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
@@ -18,9 +17,7 @@ use crate::{access, refuse, storage};
 
 const RETRY: std::time::Duration = std::time::Duration::from_secs(5);
 
-/// `GOVEE_SHARE_URL` at build time replaces the address that the Mobile page
-/// shows, for example a name that mDNS answers. An empty value keeps the
-/// address. The server does not check that the URL reaches it.
+/// Replaces the address of the Mobile page. Nothing checks that it works.
 pub(crate) fn preset_url() -> Option<&'static str> {
     option_env!("GOVEE_SHARE_URL").filter(|url| !url.is_empty())
 }
@@ -89,7 +86,6 @@ impl Share {
         let _ = self.app.set(app);
     }
 
-    /// The router in process, for a route that sends other requests.
     /// `None` before `crate::routes` returns.
     pub(crate) fn app(&self) -> Option<Router> {
         self.app.get().cloned()
@@ -203,6 +199,7 @@ pub(crate) async fn guard(
     if !local
         && !access::admits(
             share.store.get().settings.access.as_ref(),
+            request.method(),
             path,
             request.headers(),
         )

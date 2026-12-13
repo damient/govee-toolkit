@@ -1,7 +1,5 @@
-//! `/api/access`: the access code of 6 digits. A client on the network gives
-//! the code once and keeps the cookie that the server answers. A new code
-//! makes every cookie invalid. A client on this machine needs no code, and a
-//! server with no code admits every client.
+//! `/api/access`: a client on the network gives the code once and keeps the
+//! cookie. A new code makes every cookie invalid.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -10,7 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use axum::extract::{ConnectInfo, State};
-use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
@@ -22,18 +20,15 @@ use crate::share::Local;
 use crate::{refuse, server, storage};
 
 const COOKIE: &str = "studio_access";
-/// 400 days, the longest life that a browser keeps. `GET /api/access` sends
-/// the cookie again, so a client that opens Studio keeps it.
+/// 400 days, the longest that a browser keeps. `GET /api/access` renews it.
 const MAX_AGE: u32 = 400 * 24 * 60 * 60;
 const DIGITS: usize = 6;
-/// Wrong codes that a client can send before it must wait.
 const FREE_TRIES: u32 = 5;
 const FIRST_WAIT: Duration = Duration::from_secs(30);
 const LONGEST_WAIT: Duration = Duration::from_secs(15 * 60);
 /// The table of wrong codes forgets every client above this size.
 const CLIENTS_MAX: usize = 1024;
 
-/// In `server.json`. `token` is the value of the cookie.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Code {
@@ -89,15 +84,21 @@ fn holds(code: &Code, headers: &HeaderMap) -> bool {
     cookie(headers).is_some_and(|token| same(token.as_bytes(), code.token.as_bytes()))
 }
 
-/// Whether the server admits a request from the network to `path`.
-pub(crate) fn admits(code: Option<&Code>, path: &str, headers: &HeaderMap) -> bool {
+/// A client without the cookie can read the state of the code and log in. To
+/// change the code, it must hold the cookie of the code in force.
+pub(crate) fn admits(
+    code: Option<&Code>,
+    method: &Method,
+    path: &str,
+    headers: &HeaderMap,
+) -> bool {
     let api = path == "/api" || path.starts_with("/api/");
-    !api || path == "/api/access"
+    !api || (path == "/api/access" && method == Method::GET)
         || path == "/api/access/login"
         || code.is_none_or(|code| holds(code, headers))
 }
 
-/// The 401 to a client that has no valid cookie. Studio reads `code`.
+/// Studio reads `code`.
 pub(crate) fn refuse_code() -> Response {
     (
         StatusCode::UNAUTHORIZED,
@@ -131,7 +132,6 @@ impl Access {
         self.server.get().settings.access.clone()
     }
 
-    /// The time that `ip` must still wait.
     fn wait(&self, ip: IpAddr) -> Option<Duration> {
         let failures = self.failures.lock().unwrap_or_else(PoisonError::into_inner);
         let until = failures.get(&ip)?.until?;
@@ -222,8 +222,7 @@ fn valid(code: &str) -> bool {
     code.len() == DIGITS && code.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-/// `{ "code": "123456" }` sets the code, `{ "code": null }` removes it. The
-/// caller gets the new cookie, and every other client must give the new code.
+/// The caller gets the new cookie. Every other client must give the new code.
 async fn set(State(access): State<Arc<Access>>, Json(body): Json<Value>) -> Response {
     let code = match body.get("code") {
         Some(Value::Null) => None,
@@ -271,20 +270,31 @@ mod tests {
 
     #[test]
     fn a_server_with_no_code_admits_every_request() {
-        assert!(admits(None, "/api/devices", &HeaderMap::new()));
+        assert!(admits(
+            None,
+            &Method::GET,
+            "/api/devices",
+            &HeaderMap::new()
+        ));
     }
 
     #[test]
-    fn a_code_closes_the_api_but_not_the_page_or_the_login() {
+    fn a_code_closes_the_api_and_its_change_but_not_the_page_or_the_login() {
         let code = Code::new("123456");
         let none = HeaderMap::new();
-        assert!(!admits(Some(&code), "/api/devices", &none));
-        assert!(admits(Some(&code), "/", &none));
-        assert!(admits(Some(&code), "/assets/main.js", &none));
-        assert!(admits(Some(&code), "/api/access", &none));
-        assert!(admits(Some(&code), "/api/access/login", &none));
+        assert!(!admits(Some(&code), &Method::GET, "/api/devices", &none));
+        assert!(admits(Some(&code), &Method::GET, "/", &none));
+        assert!(admits(Some(&code), &Method::GET, "/assets/main.js", &none));
+        assert!(admits(Some(&code), &Method::GET, "/api/access", &none));
+        assert!(admits(
+            Some(&code),
+            &Method::POST,
+            "/api/access/login",
+            &none
+        ));
+        assert!(!admits(Some(&code), &Method::PUT, "/api/access", &none));
         let held = headers(&format!("theme=dark; {COOKIE}={}", code.token));
-        assert!(admits(Some(&code), "/api/devices", &held));
+        assert!(admits(Some(&code), &Method::GET, "/api/devices", &held));
     }
 
     #[test]
@@ -292,7 +302,7 @@ mod tests {
         let old = Code::new("123456");
         let new = Code::new("123456");
         let held = headers(&format!("{COOKIE}={}", old.token));
-        assert!(!admits(Some(&new), "/api/devices", &held));
+        assert!(!admits(Some(&new), &Method::GET, "/api/devices", &held));
     }
 
     #[test]

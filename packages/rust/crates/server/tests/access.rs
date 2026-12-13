@@ -1,5 +1,4 @@
-//! `/api/access`, through a real listener: a client on the network gives the
-//! code, a client on this machine needs none.
+//! `/api/access` through a real listener.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
@@ -9,7 +8,6 @@ use govee_toolkit_server::{Options, Web, serve};
 use serde_json::Value;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-/// The address of this machine on the network, as `share.rs` finds it.
 fn lan_ip() -> Option<IpAddr> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
     socket.connect((Ipv4Addr::new(192, 0, 2, 1), 9)).ok()?;
@@ -88,6 +86,9 @@ async fn a_client_on_the_network_gives_the_code_once() {
     let state = http(lan, "GET", "/api/access", None, "").await;
     assert_eq!(state.body["set"], true);
     assert_eq!(state.body["granted"], false);
+    let removed = http(lan, "PUT", "/api/access", None, r#"{"code":null}"#).await;
+    assert_eq!(removed.status, 401);
+    assert_eq!(removed.body["code"], "access_code");
 
     let wrong = http(
         lan,
