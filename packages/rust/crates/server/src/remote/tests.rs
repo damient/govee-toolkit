@@ -216,8 +216,7 @@ async fn a_run_answers_a_reason_and_no_detail() {
     assert_eq!(end, json!({ "state": "failed", "reason": "missing" }));
 }
 
-/// A relay of one connection: it closes with `close`, or runs `ID` once and
-/// keeps the link open.
+/// A relay of one link: it closes with `close`, or runs `ID` and stays open.
 async fn relay(close: Option<u16>) -> (String, mpsc::UnboundedReceiver<Value>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!(

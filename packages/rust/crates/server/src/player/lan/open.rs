@@ -1,6 +1,3 @@
-//! The opening of each light: its state before the scene, its power, its
-//! stream.
-
 use std::sync::Arc;
 
 use govee_toolkit::stream::{Resolution, SegmentStream, StreamOptions};
@@ -14,7 +11,6 @@ use crate::player::palettes::SceneLibrary;
 use crate::player::start::Before;
 use crate::shown::Look;
 
-/// What `open_one` needs beside the plan.
 pub(super) struct Opening {
     pub(super) blackout: bool,
     /// The scene comes in from the look before it.

@@ -22,8 +22,8 @@ default = ["lan", "ble", "cloud", "audio", "capture"]
 # The audio output of the player. Without it, the player keeps the time on a
 # silent clock. On Linux it needs the ALSA headers.
 audio = ["dep:rodio"]
-# The screen and sound capture of DreamView. Without it, DreamView answers
-# `unsupported`. On macOS its build needs the Xcode command line tools.
+# The capture of DreamView. Without it, DreamView answers `unsupported`.
+# On macOS, the build needs the Xcode command line tools.
 capture = ["dep:govee-capture"]
 lan = ["govee-toolkit/lan"]
 ble = ["govee-toolkit/ble"]
@@ -56,12 +56,10 @@ mlua = { version = "0.12", features = ["luau", "send", "serialize"] }
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 serde_norway = "0.9"
-# The hash of the access code.
 sha2 = "0.11"
 thiserror = "2"
 tokio = { workspace = true, features = ["fs", "io-util", "rt-multi-thread", "signal"] }
-# The link of remote access to the relay. `rustls` with the trust anchors of
-# the platform, as the SDK uses for `reqwest`.
+# The relay link: `rustls` with the platform trust anchors, as the SDK uses for `reqwest`.
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 # The minor version follows the one that axum 0.8 takes for `ws`.
 tokio-tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }

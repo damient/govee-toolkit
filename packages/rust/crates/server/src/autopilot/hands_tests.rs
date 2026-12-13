@@ -1,6 +1,3 @@
-//! What users hold while a program runs: the program goes on around it,
-//! and a release gives it back.
-
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use govee_toolkit::DeviceId;

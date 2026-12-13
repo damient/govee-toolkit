@@ -20,10 +20,9 @@ use super::{DreamView, State as Running, View};
 
 const PERIOD: Duration = Duration::from_millis(100);
 
-/// The capture rate of the preview feed: one frame per [`PERIOD`].
 const PREVIEW_HZ: u32 = 10;
 
-/// The width of the screen of a message, in pixels.
+/// In pixels.
 const WIDTH: u32 = 160;
 
 #[derive(Debug, Default, Deserialize)]
@@ -46,8 +45,7 @@ pub(crate) async fn upgrade(
     socket.on_upgrade(move |socket| preview(socket, dreamview))
 }
 
-/// A capture of the preview. A failed start stays failed until a new
-/// `watch`.
+/// A failed start stays failed until a new `watch`.
 #[derive(Default)]
 enum Slot {
     #[default]
@@ -63,15 +61,12 @@ struct Own {
     audio: Slot,
 }
 
-/// What the last message to the client carried.
 #[derive(Default)]
 struct Sent {
-    /// No watch and `DreamView` off: the next messages are the same until a
-    /// change, so the server does not send them.
+    /// No watch and `DreamView` off: the server sends no repeated message.
     idle: bool,
-    /// The image of the last `screen`. A capture puts each change of the
-    /// display in a new `Arc`. The weak pointer keeps its address from reuse,
-    /// and does not keep the pixels.
+    /// A capture puts each change of the display in a new `Arc`. The weak
+    /// pointer keeps the address from reuse, and does not keep the pixels.
     screen: Option<Weak<Image>>,
 }
 
@@ -105,7 +100,6 @@ async fn preview(mut socket: WebSocket, dreamview: Arc<DreamView>) {
     }
 }
 
-/// The feed of the preview for `mode`, started at the first call.
 async fn feed<'a>(slot: &'a mut Slot, dreamview: &DreamView, mode: Mode) -> Option<&'a Feed> {
     if matches!(slot, Slot::Idle) {
         let mut settings = super::Settings::clone(&dreamview.settings.get());
@@ -190,8 +184,7 @@ async fn frame(
     Some(message)
 }
 
-/// The `screen` field, or `None` to leave it out when the image is the one
-/// of the last message.
+/// `None` leaves the field out when the image is the one of the last message.
 fn screen_field(last: &mut Option<Weak<Image>>, image: Option<&Arc<Image>>) -> Option<Value> {
     let Some(image) = image else {
         *last = None;
@@ -207,8 +200,7 @@ fn screen_field(last: &mut Option<Weak<Image>>, image: Option<&Arc<Image>>) -> O
     Some(picture(image))
 }
 
-/// The bands as the effects take them: times the gain of the sensitivity,
-/// at most 1.
+/// The bands as the effects take them: times the gain, at most 1.
 fn heard(analysis: &Analysis, gain: f32) -> Vec<f32> {
     analysis
         .bands

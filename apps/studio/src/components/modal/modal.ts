@@ -107,7 +107,7 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
   });
 }
 
-/** The question before a leave with changes that are not saved. `body` names what is lost. Answers `true` to leave. */
+/** `body` names what is lost. Answers `true` to leave. */
 export function confirmLeave(body: string): Promise<boolean> {
   return ask({
     title: t("modal.leave.title"),

@@ -1,5 +1,3 @@
-// What users took while the program runs: each change with Give back, and the room level.
-
 import { type Running, type Status, type Takeover, giveBack, runningOf, setLevel } from "../../core/autopilot.ts";
 import { type Found, devices, labelOf as lightName } from "../../core/api.ts";
 import { type Key, t } from "../../core/i18n.ts";
@@ -18,7 +16,7 @@ interface Names {
   known: Targets;
 }
 
-/** The lights that a row names, then `+N`. */
+/** The lights that a row names before `+N`. */
 const SHOWN = 3;
 
 const LOOKS: Record<string, Key> = {
@@ -51,7 +49,6 @@ function changeName(change: Record<string, unknown>): string {
   return parts.join(" · ");
 }
 
-/** The scene, the action or the values of a change. */
 function whatOf(takeover: Takeover, names: Names): string {
   const origin = takeover.origin ?? "";
   const at = origin.indexOf(":");
@@ -102,7 +99,7 @@ function row(program: string, takeover: Takeover, names: Names, shown: (next: St
   return node;
 }
 
-/** The room level: a slider that sends its value when the user lets go. */
+/** The slider sends its value when the user lets go. */
 function levelOf(status: Running, shown: (next: Status) => void): HTMLElement {
   const node = element("label", "autopilot-level");
   const slider = element("input", "autopilot-level-slider");
@@ -158,7 +155,6 @@ export function handsPanel(program: string | null, status: Status, known: Target
       head.append(all);
     }
     const list = element("ul", "autopilot-hands-list");
-    // The newest first.
     for (const takeover of run.takeovers) list.prepend(row(run.program, takeover, names, show));
     const empty = element("p", "autopilot-meta", t("autopilot.hands.none"));
     holder.replaceChildren(head, run.takeovers.length > 0 ? list : empty, levelOf(run, show));

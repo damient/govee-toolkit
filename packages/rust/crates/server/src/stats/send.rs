@@ -9,21 +9,16 @@ use serde::Serialize;
 
 use super::queue::{Batch, Event, Shell};
 
-/// The endpoint answers in well under this, or the send waits for later.
 const TIMEOUT: Duration = Duration::from_secs(10);
 const CONNECT: Duration = Duration::from_secs(5);
-/// The first wait after a failure. Each failure doubles it, up to [`LONGEST`].
 const FIRST: Duration = Duration::from_secs(60);
 const LONGEST: Duration = Duration::from_secs(60 * 60);
 
-/// What the queue does with a batch after the answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Verdict {
-    /// The endpoint took the batch.
     Sent,
     /// The endpoint refused the batch: a new try gets the same answer.
     Refused,
-    /// Keep the batch and try again after [`backoff`].
     Later,
 }
 
@@ -33,12 +28,11 @@ pub(crate) fn verdict(status: Option<StatusCode>) -> Verdict {
         Some(status) if status.is_success() => Verdict::Sent,
         Some(StatusCode::TOO_MANY_REQUESTS) | None => Verdict::Later,
         Some(status) if status.is_server_error() => Verdict::Later,
-        // 400, 413 and any other refusal: a loop on it helps nobody.
         Some(_) => Verdict::Refused,
     }
 }
 
-/// The wait after `failures` failures in a row, 1 or more.
+/// `failures` is 1 or more.
 pub(crate) fn backoff(failures: u32) -> Duration {
     let factor = 2_u32.saturating_pow(failures.saturating_sub(1));
     FIRST.saturating_mul(factor).min(LONGEST)

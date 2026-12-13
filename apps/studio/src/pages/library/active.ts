@@ -27,7 +27,7 @@ const paintAll = (): void => {
 onActiveScene(paintAll);
 onPlayerState(paintAll);
 
-/** The Pause glyph of a card that the player holds, before the play glyph. */
+/** Before the play glyph. */
 function pauseGlyph(node: HTMLElement): void {
   const mark = icon(PAUSE);
   mark.classList.add("library-pause");

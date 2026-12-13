@@ -1,14 +1,11 @@
-//! Check the capture on a real machine. It prints the permissions, the
-//! devices, then five seconds of frames or analyses.
+//! Prints the permissions, the devices, then five seconds of results.
 //!
 //! ```sh
-//! cargo run -p govee-capture --example probe -- screen
-//! cargo run -p govee-capture --example probe -- output
-//! cargo run -p govee-capture --example probe -- input
+//! cargo run -p govee-capture --example probe -- screen # or output, input
 //! ```
 //!
-//! On macOS, run it in a terminal that holds the permission: Screen
-//! Recording for `screen` and `output`, Microphone for `input`.
+//! On macOS, run it in a terminal that holds the permission: Screen Recording
+//! for `screen` and `output`, Microphone for `input`.
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
 use std::thread;

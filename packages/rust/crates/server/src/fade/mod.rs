@@ -1,7 +1,6 @@
-//! Transitions of `POST /api/apply`. A transition runs in the background,
-//! one at a time for each light. Each change that reaches a light stops the
-//! transition that runs on it. The status of a light during a transition is
-//! its target: no value in between is kept or shown.
+//! Transitions of `POST /api/apply`, one at a time for each light. A change to
+//! a light stops its transition. During a transition, the status of the light
+//! gives the target.
 
 mod adopt;
 pub(crate) mod plan;
@@ -26,10 +25,7 @@ use crate::devices::{MODE, Sdk};
 use crate::player::palettes;
 use crate::sync::lock;
 
-/// The longest transition that a client can set, in milliseconds.
 pub(crate) const MAX_MS: u16 = 3000;
-/// The time between two commands of a ramp: 20 values a second. A light
-/// with a longer command gap gets fewer.
 const STEP: Duration = Duration::from_millis(50);
 
 /// What the status of a light gives while its transition runs.
@@ -44,32 +40,27 @@ struct Target {
 struct Running {
     run: u64,
     abort: AbortHandle,
-    /// `None` when the status of the light gave no target.
     target: Option<Target>,
 }
 
 #[derive(Debug, Default)]
 pub(crate) struct Fades {
     running: Mutex<HashMap<DeviceId, Running>>,
-    /// The level of each light before its last power off with a transition.
-    /// Lost when the server stops.
+    /// The level before the last power off with a transition. Lost when the
+    /// server stops.
     kept: Mutex<HashMap<DeviceId, i64>>,
-    /// When the server last sent a command of a transition, or a change, to
-    /// each light: the next one waits the command gap of the light.
     sent: Mutex<HashMap<DeviceId, Instant>>,
     runs: AtomicU64,
 }
 
 impl Fades {
-    /// Stop the transition of `id`. Call it before each other change of the
-    /// light.
+    /// Call it before each other change of the light.
     pub(crate) fn stop(&self, id: &DeviceId) {
         if let Some(running) = lock(&self.running).remove(id) {
             running.abort.abort();
         }
     }
 
-    /// Mark a command sent to each light of `ids` now.
     pub(crate) fn sent(&self, ids: &[DeviceId]) {
         let now = Instant::now();
         let mut sent = lock(&self.sent);
@@ -78,8 +69,6 @@ impl Fades {
         }
     }
 
-    /// Wait until the command gap of each light of `ids` has passed since
-    /// its last command.
     pub(crate) async fn settle(&self, govee: &Govee, ids: &[DeviceId]) {
         let ready = {
             let sent = lock(&self.sent);
@@ -107,8 +96,6 @@ impl Fades {
         }
     }
 
-    /// Put the target of a running transition, or the kept level of a light
-    /// that is off, in a status record.
     pub(crate) fn status(&self, id: &DeviceId, fields: &mut Map<String, Value>) {
         if let Some(target) = lock(&self.running)
             .get(id)
@@ -138,9 +125,8 @@ impl Fades {
     }
 }
 
-/// Start a transition on each light of `ids` that has one. Answer the lights
-/// that took it: the caller sends the change at once to the others. A light
-/// that does not answer its status gets no transition.
+/// Answer the lights that took a transition: the caller sends the change at
+/// once to the others.
 pub(crate) async fn launch(
     sdk: &Arc<Sdk>,
     ids: &[DeviceId],
@@ -169,8 +155,8 @@ pub(crate) async fn launch(
     taken
 }
 
-/// After a change sent at once: a power on with no brightness comes back to
-/// the kept level, and a brightness replaces it.
+/// After a change sent at once: a power on with no brightness comes back to the
+/// kept level.
 pub(crate) async fn resume(
     sdk: &Sdk,
     govee: &Govee,
@@ -191,8 +177,6 @@ pub(crate) async fn resume(
     }
 }
 
-/// The status of the light, its lowest level, and the main color of the look
-/// of `want`.
 async fn start_of(sdk: &Sdk, id: &DeviceId, want: &Want) -> Option<(Start, i64, Option<[u8; 3]>)> {
     let govee = sdk.get().await.ok()?;
     let handle = govee.device(id, Some(MODE)).ok()?;
@@ -212,9 +196,7 @@ async fn start_of(sdk: &Sdk, id: &DeviceId, want: &Want) -> Option<(Start, i64, 
     Some((start, low, main))
 }
 
-/// The main color of a drawing, of a paint of zones, or of the palette of a
-/// scene in the cached library. `None` for a music effect, and for a scene
-/// with no palette.
+/// `None` for a music effect and for a scene with no palette.
 async fn main_of(want: &Want, sku: &str, device: &Device) -> Option<[u8; 3]> {
     if let Some(draw) = &want.draw {
         return plan::main(draw);
@@ -261,7 +243,6 @@ fn begin(sdk: &Arc<Sdk>, id: &DeviceId, start: Start, want: &Want, plan: Plan) {
     );
 }
 
-/// The level at the end of the last ramp.
 fn final_level(plan: &Plan, start: Start) -> i64 {
     plan.segments
         .iter()
@@ -280,7 +261,6 @@ fn gap(govee: &Govee, id: &DeviceId) -> Duration {
         .unwrap_or(STEP)
 }
 
-/// A light that fails a command takes no later step.
 async fn play(sdk: Arc<Sdk>, id: DeviceId, segments: Vec<Segment>) {
     if let Ok(govee) = sdk.get().await {
         let fades = sdk.fades();
@@ -303,7 +283,6 @@ async fn play(sdk: Arc<Sdk>, id: DeviceId, segments: Vec<Segment>) {
     }
 }
 
-/// Waits the command gap of the light behind its last command.
 async fn send(
     fades: &Fades,
     govee: &Govee,
@@ -326,9 +305,8 @@ async fn send(
     }
 }
 
-/// One command a step. When the brightness and the tone both move, they
-/// take turns. The values follow the clock: a slow step skips values, it does
-/// not stretch the ramp. The ramp ends when the light holds both end values.
+/// One command a step: the brightness and the tone take turns. A slow step
+/// skips values, it does not stretch the ramp.
 async fn ramp(
     fades: &Fades,
     govee: &Govee,

@@ -1,6 +1,4 @@
-//! The screen of a browser, for a server with no screen of its own. Studio
-//! sends it over `GET /api/dreamview/screen`. `docs/dreamview.md`,
-//! "Browser screen".
+//! The screen of a browser: `docs/dreamview.md`, "Browser screen".
 
 use std::sync::{Arc, Mutex};
 
@@ -17,16 +15,14 @@ use super::source::{
 };
 use crate::sync::lock;
 
-/// The `screen.display` of the settings that reads the screen of a browser.
 pub(crate) const BROWSER: &str = "browser";
 
 /// The longest side of a frame, in pixels: the largest capture width.
 const MAX_SIDE: u32 = 512;
 
-/// The close code of WebSocket for a message that breaks the protocol.
+/// RFC 6455 close code: policy violation.
 const POLICY: u16 = 1008;
 
-/// What the server asks of the browser that holds the link.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 struct Ask {
     /// Grows at each new link. A link with a lower number closes.
@@ -38,7 +34,6 @@ struct Ask {
 
 #[derive(Debug, Default)]
 struct Slot {
-    /// The link that sends the frames.
     open: Option<u64>,
     frame: Option<Frame>,
     seq: u64,
@@ -46,8 +41,7 @@ struct Slot {
     readers: usize,
 }
 
-/// The newest frame of the browser that holds the link. One browser at a
-/// time: a new link replaces the one before.
+/// One browser at a time: a new link replaces the one before.
 #[derive(Debug)]
 pub(crate) struct Relay {
     slot: Mutex<Slot>,
@@ -160,7 +154,6 @@ impl Drop for Feed {
     }
 }
 
-/// The capture of the system, plus the display [`BROWSER`].
 #[derive(Debug)]
 pub(crate) struct WithBrowser {
     system: Arc<dyn Sources>,
@@ -174,8 +167,7 @@ impl WithBrowser {
 }
 
 impl Sources for WithBrowser {
-    /// The lock of the session of the server does not hide the screen of a
-    /// browser.
+    /// The lock of the server session does not hide the screen of a browser.
     fn session_locked(&self) -> bool {
         !self.relay.reading() && self.system.session_locked()
     }
@@ -229,8 +221,6 @@ impl Sources for WithBrowser {
     }
 }
 
-/// A frame: the width and the height as `u16` little-endian, then RGB8, row
-/// after row from the top.
 fn image(bytes: &[u8]) -> Result<Image, &'static str> {
     let [w0, w1, h0, h1, rgb @ ..] = bytes else {
         return Err("a frame is shorter than its header");
@@ -258,8 +248,6 @@ pub(crate) async fn upgrade(
     socket.on_upgrade(move |socket| serve(socket, relay))
 }
 
-/// Sends `{ "width", "fps" }` at each change of what the captures read, and
-/// takes the frames.
 async fn serve(mut socket: WebSocket, relay: Arc<Relay>) {
     let link = relay.link();
     let mut asks = relay.ask.subscribe();

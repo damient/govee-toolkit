@@ -1,5 +1,3 @@
-// The cells of a grid: a pad plays in Play mode. In Edit mode, a cell takes a click, a pad or an item.
-
 import { type Catalog, itemOf } from "./items.ts";
 import type { Grid, Pad, PadKind } from "../../core/pads.ts";
 import { BULB, MUSIC, PAUSE, PLUS, POWER, STAGE, TRASH, icon } from "../../components/icon/icon.ts";

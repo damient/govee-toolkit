@@ -1,5 +1,4 @@
-//! The stores that `backup.json` carries whole, each under one key. The
-//! export, the import and the restore read this list alone.
+//! The stores of `backup.json`: export, import and restore read this list.
 
 use std::io;
 use std::path::Path;
@@ -12,15 +11,13 @@ use crate::store::{self, Checked, JsonStore};
 
 pub(crate) trait Part: Sync {
     fn key(&self) -> &'static str;
-    /// `Err(None)` when the value does not parse. `Err(Some)` names what the
-    /// user can read.
+    /// `Err(None)`: no parse. `Err(Some)`: a message that the user can read.
     fn checked(&self, value: Value) -> Result<Value, Option<String>>;
     fn export(&self, backup: &Backup) -> io::Result<Value>;
     /// `None` gives the store its default.
     fn set(&self, backup: &Backup, value: Option<Value>, keep: bool) -> io::Result<()>;
     /// `None` when the store keeps no file.
     fn path<'a>(&self, backup: &'a Backup) -> Option<&'a Path>;
-    /// The `.import.bak` copy of the file.
     fn kept(&self, backup: &Backup) -> io::Result<Option<Value>>;
 }
 

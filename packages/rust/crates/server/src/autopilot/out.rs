@@ -1,6 +1,5 @@
-//! What the engine sends, and where. [`Out`] for the server is the router in
-//! process, so that the engine takes the path of `POST /api/apply` and of
-//! the player, as Home does. The tests give their own.
+//! What the engine sends. [`Out`] for the server is the router in process, so
+//! that the engine takes the path of `POST /api/apply` and of the player.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -23,26 +22,21 @@ pub(crate) trait Out: Send + Sync {
     /// Marks the basic scene as active and starts its track, or stops a
     /// Stage scene, on the player of `room`.
     fn music(&self, room: &str, scene: &Value) -> impl Future<Output = ()> + Send;
-    /// Sends `change` to each light, over `transition_ms`. Answers the
-    /// lights that did not take it.
+    /// Answers the lights that did not take the change.
     fn lights(
         &self,
         lights: Vec<(String, Value)>,
         transition_ms: u16,
     ) -> impl Future<Output = Vec<String>> + Send;
-    /// Plays a Stage scene once, from `offset` seconds, on the player of
-    /// `room`. `false` when the player refuses it.
+    /// Plays a Stage scene once from `offset` seconds. `false`: a refusal.
     fn stage(&self, room: &str, scene: &Scene, offset: i64) -> impl Future<Output = bool> + Send;
     /// `GET /api/player` of the player of `room`.
     fn player(&self, room: &str) -> impl Future<Output = Value> + Send;
-    /// Stops the player of `room`.
     fn stop(&self, room: &str) -> impl Future<Output = ()> + Send;
-    /// The length of each Stage scene in seconds, or `None` when the
-    /// library does not answer.
+    /// In seconds. `None` when the library does not answer.
     fn lengths(&self) -> impl Future<Output = Option<HashMap<Scene, u32>>> + Send;
-    /// The lights that users hold, for the player of `room`, and the room
-    /// level. `None` when the program stops. Returns when the streams of the
-    /// lights that left the show are closed.
+    /// `None` when the program stops. Returns when the streams of the lights
+    /// that left the show are closed.
     fn holds(
         &self,
         room: &str,
@@ -51,7 +45,6 @@ pub(crate) trait Out: Send + Sync {
     ) -> impl Future<Output = ()> + Send;
 }
 
-/// The changes of a basic scene for the lights of `room` alone.
 pub(crate) fn room_changes(scene: &Value, room: &[String]) -> Vec<(String, Value)> {
     changes(scene)
         .into_iter()

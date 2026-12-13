@@ -7,16 +7,15 @@ import { loadBasicScenes } from "../core/basic-scenes.ts";
 import { loadStageFavorites } from "../core/stage-favorites.ts";
 import { rooms } from "../core/api.ts";
 
-/** One line per player, by audio output (`""` for the default). A room that has its own output plays at the same time as the others. */
+/** One line per audio output (`""` for the default). A room with its own output plays at the same time as the others. */
 class Bar {
   readonly root = element("div", "players");
   private readonly rows = new Map<string, Row>();
-  /** The keys of the players, the last change at the end. */
+  /** The last change at the end. */
   private order: string[] = [];
   private names = new Map<string, string>();
-  /** The names of the tracks and the scenes, for every line. */
   private library: Library | null = null;
-  /** The track and the scene of the last read: a name that the library does not hold reads it once. */
+  /** A name that the library does not hold reads the library once. */
   private asked: string | null = null;
 
   constructor() {
@@ -30,7 +29,6 @@ class Bar {
     if (row === undefined) {
       row = new Row();
       this.rows.set(key, row);
-      // The default output comes first.
       if (key === "") this.root.prepend(row.root);
       else this.root.append(row.root);
     }
@@ -46,19 +44,16 @@ class Bar {
     }
   }
 
-  /** The state that the bar shows first: the player that changed last and plays or pauses, else the default player. */
   latest(): Player | null {
     const key = this.last((item) => running(this.rows.get(item)?.state ?? null));
     return this.rows.get(key ?? "")?.state ?? null;
   }
 
-  /** Play or pause the player that changed last. Answer false when no line shows. */
   toggleState(): boolean {
     const key = this.last((item) => this.rows.get(item)?.shown === true);
     return key !== undefined && (this.rows.get(key)?.toggleState() ?? false);
   }
 
-  /** The player that changed last among those that pass `test`. */
   private last(test: (key: string) => boolean): string | undefined {
     for (let at = this.order.length - 1; at >= 0; at -= 1) {
       const key = this.order[at];
@@ -130,7 +125,7 @@ export function onPlayerState(listener: () => void): () => void {
   };
 }
 
-/** The bar at the foot of the shell. It shows while a player holds a track or a scene. Space plays or pauses the player that changed last. */
+/** Space plays or pauses the player that changed last. */
 export function playerBar(app: HTMLElement): void {
   const mine = new Bar();
   bar = mine;

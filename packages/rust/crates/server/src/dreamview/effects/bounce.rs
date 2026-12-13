@@ -1,5 +1,4 @@
-//! Bounce: bright spots bounce from end to end over a palette gradient. A
-//! beat makes them fast, and they slow down until the next beat.
+//! The `bounce` effect: bright spots over a palette gradient.
 
 use super::{Cx, Fx};
 use crate::dreamview::color::{BLACK, Rgb};
@@ -8,8 +7,7 @@ use crate::dreamview::effects::shade;
 /// The brightness of the zones that no spot lights, 0 to 255.
 const BACKGROUND: f32 = 25.0;
 
-/// The heads of the spots, and the brightness of a spot from its head back,
-/// 0 to 255.
+/// The spot heads, and the brightness from the head back, 0 to 255.
 fn spots(zones: usize) -> (Vec<isize>, Vec<f32>) {
     const THREE: [f32; 3] = [255.0, 150.0, 50.0];
     const FIVE: [f32; 5] = [255.0, 200.0, 150.0, 95.0, 50.0];

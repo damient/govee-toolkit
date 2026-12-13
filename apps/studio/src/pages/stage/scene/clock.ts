@@ -8,7 +8,7 @@ import { clearActiveScene } from "../../../core/basic-scenes.ts";
 
 /** The position of the player, between two messages of the server. */
 export class Clock {
-  /** The player of this room: the player of its audio output. */
+  /** The player of its audio output. */
   readonly target: { room: string };
   state = "stopped";
   track: string | null = null;
@@ -41,7 +41,7 @@ export class Clock {
   }
 }
 
-/** Take the state that a command answered: the clock follows it before the event of the server. */
+/** The clock follows the answer before the event of the server. */
 function answer(clock: Clock, state: Player): void {
   clock.set(state);
 }

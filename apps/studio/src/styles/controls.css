@@ -41,6 +41,5 @@ select:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
 .switch[aria-checked="true"] { background: var(--control-fill); box-shadow: none; }
 .switch[aria-checked="true"]::after { transform: translateX(16px); background: #fff; }
 .switch:disabled { cursor: default; opacity: .5; }
-/* A switch and its label on one line, the switch first. */
 .switch-row { display: flex; align-items: center; gap: 10px; }
 .switch:focus-visible, .icon-button:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }

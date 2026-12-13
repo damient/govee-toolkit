@@ -1,4 +1,4 @@
-// The 3D room of the Music mode, lit by the preview: each pixel takes the color of its zone, as in the Scene view of Stage.
+// Each pixel takes the color of its zone, as in the Scene view of Stage.
 
 import type { Pixel } from "../../core/stage.ts";
 import type { Room } from "../../core/api.ts";
@@ -13,11 +13,10 @@ import { t } from "../../core/i18n.ts";
 
 export interface LitRoom {
   node: HTMLElement;
-  /** Light the pixels with the colors of the preview: `#rrggbb` by zone, by device ID. */
+  /** `#rrggbb` by zone, by device ID. */
   show: (colors: Record<string, string[]>) => void;
 }
 
-/** The pixel indexes of each light, in the order of `list`. */
 function runsOf(list: Pixel[]): Map<string, number[]> {
   const runs = new Map<string, number[]>();
   list.forEach((pixel, index) => {
@@ -28,7 +27,7 @@ function runsOf(list: Pixel[]): Map<string, number[]> {
   return runs;
 }
 
-/** By pixel: its zone in the colors of its light. A zone covers the same run of pixels as on the server. */
+/** A zone covers the same run of pixels as on the server. */
 function zonesOf(runs: Map<string, number[]>, count: number, colors: Record<string, string[]>): Uint8Array {
   const rgb = new Uint8Array(count * 3);
   for (const [device, run] of runs) {
@@ -49,7 +48,7 @@ function zonesOf(runs: Map<string, number[]>, count: number, colors: Record<stri
   return rgb;
 }
 
-/** The 3D view of `room` without its screen, with pan and zoom only, for a running Live. The lights are dark until `show`. */
+/** Pan and zoom only. The lights are dark until `show`. */
 export function litRoom(room: Room, layouts: Layouts, signal: AbortSignal): LitRoom {
   const node = element("div", "dreamview-room");
   const stage = withoutScreen(layouts, room);

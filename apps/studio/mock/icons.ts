@@ -1,6 +1,5 @@
-// The icon of a scene is a media file of the phone controller: the repository holds none.
-// With `MOCK_UPSTREAM` set to the address of a running govee-server, the mock asks that server
-// for the icon, through a light of the same model. Without it, an icon answers 404 and Studio draws its own art.
+// The repository holds no scene icon. `MOCK_UPSTREAM` names a running govee-server that the mock asks for the icon.
+// Without it, an icon answers 404 and Studio draws its own art.
 
 import type { ServerResponse } from "node:http";
 
@@ -14,7 +13,6 @@ interface Device {
 const isDevices = (value: unknown): value is { devices: Device[] } =>
   typeof value === "object" && value !== null && "devices" in value && Array.isArray(value.devices);
 
-/** The ID of one light of each model on the upstream server. */
 let upstream: Promise<Map<string, string>> | undefined;
 
 async function models(): Promise<Map<string, string>> {
@@ -29,7 +27,6 @@ async function models(): Promise<Map<string, string>> {
   return found;
 }
 
-/** Answer the icon of scene `code` for the light of model `sku`. */
 export async function icon(response: ServerResponse, sku: string | undefined, code: string): Promise<void> {
   upstream ??= models();
   const id = sku === undefined ? undefined : (await upstream).get(sku);

@@ -1,5 +1,3 @@
-// The room of the Screen mode: the 3D view of a room of Stage and its screen. The screen is placed in Stage.
-
 import type { Fixture, Stage } from "../../core/stage.ts";
 import { close, on, open, state } from "../stage/layout/model.ts";
 import type { Room } from "../../core/api.ts";
@@ -18,13 +16,12 @@ export const stageOf = (layouts: Layouts, room: string): Stage | undefined =>
 
 export const hasScreen = (stage: Stage | undefined): boolean => stage?.objects.some((block) => block.kind === "screen") === true;
 
-/** The room of the layouts with no screen, for the Music mode. */
 export function withoutScreen(layouts: Layouts, room: Room): Stage {
   const placed = stageOf(layouts, room.id) ?? { room: room.id, size: [4, 3.5, 2.5], objects: [], lights: [] };
   return { ...placed, objects: placed.objects.filter((block) => block.kind !== "screen") };
 }
 
-/** The 3D view of `room`, with pan and zoom only. The view saves nothing, so `screen: false` hides the screen of the room. */
+/** The view saves nothing, so `screen: false` hides the screen of the room. */
 export function roomView(room: Room, layouts: Layouts, signal: AbortSignal, screen = true): HTMLElement {
   const host = element("div", "dreamview-room");
   const stage = screen

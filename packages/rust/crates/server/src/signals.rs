@@ -1,12 +1,9 @@
-//! The signals that the server gives the desktop app.
-
 use std::sync::Arc;
 
 use axum::{Extension, Json};
 use tokio::sync::watch;
 
-/// Studio is past its welcome: `POST /api/welcomed`. The desktop app waits
-/// for it before it shows the menu bar icon.
+/// Studio is past its welcome: the desktop app then shows the menu bar icon.
 #[derive(Debug, Clone, Default)]
 pub struct Welcomed(Arc<watch::Sender<bool>>);
 
@@ -25,8 +22,7 @@ impl Welcomed {
     }
 }
 
-/// `true` while an Autopilot program runs. The desktop app keeps the
-/// system awake for that time.
+/// `true` while Autopilot runs a program. The desktop app stops sleep.
 #[derive(Debug, Clone, Default)]
 pub struct Awake(Arc<watch::Sender<bool>>);
 

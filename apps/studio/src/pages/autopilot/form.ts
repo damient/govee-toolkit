@@ -1,5 +1,3 @@
-// The form of a program: the main fields and the lists of scenes and schedules.
-
 import { type NewProgram, type Program, type RandomScene, type Schedule, type TimedScene } from "../../core/autopilot.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { TRANSITION_MAX } from "../../core/prefs.ts";
@@ -26,14 +24,12 @@ function select(options: { value: string; name: string }[], value: string): HTML
   return node;
 }
 
-/** A blank program in the first room, on the first basic scene. */
 export function blank(rooms: Room[], known: Targets): NewProgram {
   return { name: "", room: rooms[0]?.id ?? "", base: known.basic[0]?.id ?? "", transition_ms: 1000, random: [], timed: [], schedules: [] };
 }
 
 type Main = Pick<NewProgram, "name" | "room" | "base" | "transition_ms">;
 
-/** The name, the room, the base scene and the transition. */
 function mainFields(start: Main, rooms: Room[], known: Targets): { node: HTMLElement; read(): Main | null } {
   const name = element("input", "autopilot-input");
   name.maxLength = NAME_MAX;
@@ -72,11 +68,10 @@ function mainFields(start: Main, rooms: Room[], known: Targets): { node: HTMLEle
 
 export interface Form {
   node: HTMLElement;
-  /** The program, or `null` while a field is not valid. */
+  /** `null` while a field is not valid. */
   read(): NewProgram | null;
 }
 
-/** `play` plays one scene of the form, to test it. */
 export function programForm(start: NewProgram | Program, rooms: Room[], known: Targets, play: (scene: Played) => void): Form {
   const list = choices(known);
   const first = list[0]?.scene;

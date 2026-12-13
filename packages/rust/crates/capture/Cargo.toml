@@ -10,15 +10,13 @@ repository.workspace = true
 authors.workspace = true
 keywords = ["govee", "screen-capture", "audio", "spectrum", "lighting"]
 categories = ["multimedia", "hardware-support"]
-# Studio builds it in. It calls the capture frameworks of each platform, so it
-# is not a library for crates.io.
+# Studio builds it in. It is not a library for crates.io.
 publish = false
 
 [[example]]
 name = "probe"
 
 [dependencies]
-# Microphones on every platform, and the loopback of an output on Windows.
 # The minor version follows the one that rodio 0.23 takes in `crates/server`.
 cpal = "0.18"
 
@@ -27,7 +25,6 @@ cpal = "0.18"
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_Graphics_Direct3D",
-  # The shader that shrinks the screen, compiled at run time.
   "Win32_Graphics_Direct3D_Fxc",
   "Win32_Graphics_Direct3D11",
   "Win32_Graphics_Dxgi",
@@ -37,8 +34,7 @@ windows = { version = "0.62", features = [
 ] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-# The screen and the system audio. Its build script compiles a Swift bridge,
-# so a build on macOS needs the Xcode command line tools.
+# Its build script compiles Swift: a build on macOS needs the Xcode command line tools.
 screencapturekit = "12"
 # The authorization of the microphone.
 block2 = "0.6"
@@ -55,8 +51,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
 ] }
 
 [lints.rust]
-# The workspace forbids `unsafe`. This crate calls the capture frameworks, so
-# it denies `unsafe` and each FFI module allows it: see README.md.
+# The workspace forbids `unsafe`. Each FFI module allows it here: see README.md.
 unsafe_code = "deny"
 missing_docs = "warn"
 unreachable_pub = "warn"

@@ -1,10 +1,7 @@
-//! The part of `server.json` that remote access keeps, and its checks.
-
 use serde::{Deserialize, Serialize};
 
 use crate::work::is_id;
 
-/// The relay that a server with no `relay` setting opens.
 pub(crate) const RELAY: &str = "wss://lv.gvetk.com/v1/studio";
 
 const ACTIONS: usize = 64;
@@ -15,12 +12,10 @@ const PAUSE_MAX: u32 = 1440;
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Settings {
     pub(crate) enabled: bool,
-    /// One timed action at a time across all the actions, on top of the
-    /// `single` of each action.
+    /// One timed action at a time across all actions, on top of each `single`.
     #[serde(skip_serializing_if = "is_true")]
     pub(crate) single: bool,
-    /// The minutes from the start of a run of any action to the next start
-    /// of any action, on top of the `pause` of each action.
+    /// Minutes from the start of any run to the next, on top of each `pause`.
     #[serde(skip_serializing_if = "crate::store::is_default")]
     pub(crate) pause: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -33,8 +28,7 @@ pub(crate) struct Settings {
     pub(crate) relay: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) actions: Vec<Action>,
-    /// The relay welcomed this studio ID and key once. A change of either,
-    /// or a refusal of the relay, clears it.
+    /// The relay accepted this ID and key. A change or a refusal clears it.
     #[serde(skip_serializing_if = "crate::store::is_default")]
     pub(crate) verified: bool,
 }
@@ -71,7 +65,6 @@ impl Settings {
         self.relay.as_deref().unwrap_or(RELAY)
     }
 
-    /// The identifier and the key, when the link can open.
     pub(crate) fn credentials(&self) -> Option<(&str, &str)> {
         Some((self.studio_id.as_deref()?, self.key.as_deref()?))
     }
@@ -84,7 +77,7 @@ impl Settings {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Action {
-    /// A v4 UUID. The server gives it: a web page sends it to run the action.
+    /// A v4 UUID that the server gives. A web page sends it to run the action.
     #[serde(default)]
     pub(crate) id: String,
     pub(crate) run: Kind,
@@ -112,7 +105,6 @@ pub(crate) enum Kind {
         track: Option<String>,
         scene: String,
     },
-    /// On the player of `room`, or of the default output.
     Track {
         track: String,
         #[serde(default)]
@@ -120,24 +112,21 @@ pub(crate) enum Kind {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         room: Option<String>,
     },
-    /// Stops every player, or the player of `room`.
     Stop {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         room: Option<String>,
     },
-    /// Pauses every show that plays, or the show of the player of `room`.
     /// Fails with `idle` when no show plays there.
     Pause {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         room: Option<String>,
     },
-    /// Every light that answers, or the lights of `room`.
     Power {
         on: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         room: Option<String>,
     },
-    /// Every light that answers, or the lights of `room`. Percent.
+    /// Percent.
     Brightness {
         level: u8,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -146,7 +135,6 @@ pub(crate) enum Kind {
 }
 
 impl Kind {
-    /// The room that the action names. `None` for every room.
     pub(crate) fn room(&self) -> Option<&str> {
         match self {
             Self::Track { room, .. }
@@ -213,12 +201,10 @@ fn token(text: &str, prefix: &str, length: std::ops::RangeInclusive<usize>) -> b
     })
 }
 
-/// `st_` and 16 to 64 lowercase letters or digits.
 pub(crate) fn is_studio_id(text: &str) -> bool {
     token(text, "st_", 16..=64)
 }
 
-/// `sk_` and 32 to 128 lowercase letters or digits.
 pub(crate) fn is_key(text: &str) -> bool {
     token(text, "sk_", 32..=128)
 }

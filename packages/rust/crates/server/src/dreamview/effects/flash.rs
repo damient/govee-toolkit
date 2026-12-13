@@ -3,7 +3,6 @@
 use super::{Cx, Fx, lerp, ratio, shade};
 use crate::dreamview::color::{BLACK, Rgb};
 
-/// `base * (1 - energy)` steps, 1 at least.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn by_energy(base: f32, energy: f32) -> usize {
     ((base * (1.0 - energy)).floor() as usize).max(1)
@@ -53,8 +52,6 @@ fn paint(cx: &mut Cx<'_>, groups: &[Vec<usize>], color: impl Fn(usize) -> Rgb) {
     cx.draw(frame);
 }
 
-/// The whole light rises to full in the next palette color, then falls to
-/// 10%. A beat during the fall starts the next rise from where it is.
 #[derive(Debug, Default)]
 pub(crate) struct Pulse {
     turn: usize,
@@ -103,8 +100,6 @@ impl Fx for Pulse {
     }
 }
 
-/// On each beat, a random set of groups in one half of the light rises and
-/// falls in the next palette color. A loud beat lights the whole light.
 #[derive(Debug)]
 pub(crate) struct Flash {
     groups: Vec<Vec<usize>>,
@@ -207,7 +202,6 @@ impl Fx for Flash {
             return self.step(cx);
         }
         if cx.idle() {
-            // The last group breathes from 10% to full and back.
             let value = if self.idle <= 50 {
                 lerp(0.1, 1.0, ratio(self.idle, 50))
             } else {
@@ -227,15 +221,12 @@ impl Fx for Flash {
     }
 }
 
-/// Each group holds a palette color. On each beat, a third of the groups
-/// dips to 10% and comes back, faster on a loud beat.
 #[derive(Debug)]
 pub(crate) struct Keys {
     groups: Vec<Vec<usize>>,
     colors: Vec<usize>,
     /// The clock of the last choice of colors.
     painted: Option<f32>,
-    /// The clock of the last beat.
     struck: Option<f32>,
     picked: Vec<usize>,
     /// The step of the dip, from 0 to `2 * (steps + 1)`, and the step count.

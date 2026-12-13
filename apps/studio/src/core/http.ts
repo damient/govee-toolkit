@@ -1,4 +1,4 @@
-/** Why a request failed. `explain` in i18n.ts gives the text. `dreamview`: DreamView holds the lights. */
+/** `explain` in i18n.ts gives the text. `dreamview`: DreamView holds the lights. */
 export type Kind = "offline" | "outdated" | "unreadable" | "refused" | "light" | "dreamview";
 
 export class Failure extends Error {
@@ -22,7 +22,6 @@ function codeOf(body: unknown): string | null {
   return typeof body === "object" && body !== null && "code" in body && typeof body.code === "string" ? body.code : null;
 }
 
-/** The `ws:` or `wss:` URL of `path` on this server. */
 export const socketUrl = (path: string): string => `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${path}`;
 
 /** Throws a `Failure` on any error. */

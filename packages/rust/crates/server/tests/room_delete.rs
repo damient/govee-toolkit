@@ -15,8 +15,7 @@ async fn post(app: &Router, uri: &str, body: &Value) -> Value {
     answer
 }
 
-/// Two rooms, and for each one a layout, a Stage scene, a basic scene and a
-/// program. A grid holds a pad of each scene and an action pad.
+/// Two rooms, each with a layout, scenes, a program and pads.
 async fn two_rooms(app: &Router) {
     let rooms = json!({ "rooms": [
         { "name": "Living", "devices": ["AA:BB"] },

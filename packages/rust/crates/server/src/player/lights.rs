@@ -107,23 +107,20 @@ pub(crate) fn plans(
         .collect()
 }
 
-/// How the lights go into the scene and out of it.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Entry {
-    /// Black for the lead-in and at the stop.
     pub(crate) blackout: bool,
-    /// Without a blackout, the scene comes in from the look of each light
-    /// over this time. Zero: at once.
+    /// Without a blackout, the scene comes in from the look of each light over
+    /// this time.
     pub(crate) transition: Duration,
-    /// By device id: the palette of a scene of the device that a light plays.
     pub(crate) scenes: BTreeMap<String, Arc<SceneLibrary>>,
 }
 
 /// Every call returns at once, and the network work runs in the background.
 /// A light that fails shows in [`Lights::faults`]. The others go ahead.
 pub(crate) trait Lights: Send + fmt::Debug {
-    /// Powers each light, sets the brightness, opens the streams. Paints
-    /// black when the session asks for a blackout.
+    /// Powers each light, sets the brightness, opens the streams, and paints
+    /// black for a blackout.
     fn open(&mut self);
     /// `t` in seconds of music. `beat` is a beat index within `bulbs.lead`.
     fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>);
@@ -175,14 +172,12 @@ pub(crate) fn resample(rgb: &[u8], zones: usize) -> Vec<[u8; 3]> {
     mean_runs(pixels, zones)
 }
 
-/// The indexes of the `len` pixels that zone `zone` of `zones` takes.
 /// `zones` must not be 0.
 pub(crate) fn zone_run(zone: usize, zones: usize, len: usize) -> Range<usize> {
     let from = zone * len / zones;
     from..((zone + 1) * len / zones).max(from + 1).min(len)
 }
 
-/// The mean of each run of `pixels` that falls in one of `zones`.
 pub(crate) fn mean_runs(pixels: &[[u8; 3]], zones: usize) -> Vec<[u8; 3]> {
     (0..zones)
         .map(|zone| {

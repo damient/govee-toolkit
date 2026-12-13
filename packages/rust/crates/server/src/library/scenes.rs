@@ -161,9 +161,7 @@ pub(crate) async fn remove(
 }
 
 impl Library {
-    /// The Stage scenes whose `room` is `room`, under each track and under
-    /// `scenes/`. A server with no files has none. A scene or a track that
-    /// does not load names no room.
+    /// A scene or a track that does not load names no room.
     pub(crate) fn room_scenes(&self, room: &str) -> Result<Vec<(Place, String)>, Failure> {
         let free = match self.root() {
             Ok(dir) => dir,
@@ -190,7 +188,6 @@ impl Library {
         Ok(found)
     }
 
-    /// Moves the scene `id` to the trash.
     pub(crate) fn discard_scene(&self, place: &Place, id: &str) -> Result<(), Failure> {
         self.discard(&Library::scene_path(&self.scene_dir(place)?, id)?)
     }

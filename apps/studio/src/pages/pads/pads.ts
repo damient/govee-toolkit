@@ -21,15 +21,13 @@ import { itemPanel } from "./panel.ts";
 import { pressKey, pressPad } from "./play.ts";
 import { title } from "../../components/title/title.ts";
 
-/** The Stage page lists the grids. */
 const BACK = "/stage";
 
 class PadsView {
   private grids: Grid[] | null = null;
   private catalog: Catalog | null = null;
-  /** The grid of the address. */
   private readonly id: string;
-  /** The grid in Edit mode. Save writes it, Cancel drops it. `null` in Play mode. */
+  /** `null` in Play mode. */
   private draft: Grid | null = null;
   private base = "";
   /** The name that Save keeps when the user empties the field. */
@@ -101,7 +99,6 @@ class PadsView {
     this.draw();
   }
 
-  /** After Save: Play mode with the grids that the server answered. */
   private leave(grids: Grid[]): void {
     this.draft = null;
     this.selected = null;
@@ -122,7 +119,6 @@ class PadsView {
     );
   }
 
-  /** Save of a new grid: the server gives it its `id`, and the page goes to it. */
   private async create(grid: Grid): Promise<void> {
     const { id: _, ...rest } = grid;
     try {
@@ -265,7 +261,7 @@ class PadsView {
   }
 }
 
-/** One grid at `/stage-pads/<grid>`. The Stage page lists the grids, so `/stage-pads` goes there. */
+/** The Stage page lists the grids, so `/stage-pads` goes there. */
 export function padsPage(view: HTMLElement, signal: AbortSignal): void {
   const id = gridOfPath();
   if (id === null) {

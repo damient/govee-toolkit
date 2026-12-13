@@ -7,7 +7,6 @@ export interface Choice<V extends string> {
 }
 
 export interface SegSpec<V extends string> {
-  /** The name of the group, for a screen reader. */
   label: string;
   choices: readonly Choice<V>[];
   value: V;
@@ -24,7 +23,6 @@ export interface Seg<V extends string> {
 
 let count = 0;
 
-/** One radio in `group` and one option in `select` for each choice. */
 function fill<V extends string>(choices: readonly Choice<V>[], group: HTMLElement, select: HTMLSelectElement): HTMLInputElement[] {
   const name = `seg-${String((count += 1))}`;
   return choices.map((choice) => {
@@ -40,7 +38,7 @@ function fill<V extends string>(choices: readonly Choice<V>[], group: HTMLElemen
   });
 }
 
-/** A row of segments, and a select in its place on a phone. */
+/** A phone shows a select in place of the segments. */
 export function seg<V extends string>(spec: SegSpec<V>): Seg<V> {
   const node = element("div", "seg-pick");
   const group = element("div", "seg");

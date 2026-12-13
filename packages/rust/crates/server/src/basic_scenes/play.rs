@@ -1,6 +1,4 @@
-//! `POST /api/basic-scenes/{id}/play`: the music step and the lights of a
-//! basic scene, in one request. It goes through the router in process, as
-//! remote access and Autopilot do, so the checks and the events stay the same.
+//! `POST /api/basic-scenes/{id}/play`: the music and the lights of a scene.
 
 use std::sync::Arc;
 
@@ -49,8 +47,7 @@ pub(crate) async fn play(
     }
 }
 
-/// Answers `{ "player", "devices" }`: the state of the player of the room
-/// of the scene, and one outcome of `/apply` per light that got a change.
+/// `{ "player", "devices" }`: one `/apply` outcome per light with a change.
 async fn run(api: &Api, id: &str, transition: Value) -> Result<Value, Refused> {
     let missing = || {
         Refused(
@@ -61,8 +58,7 @@ async fn run(api: &Api, id: &str, transition: Value) -> Result<Value, Refused> {
     let (scene, list) = basic_scene(api, id).await?.ok_or_else(missing)?;
     let room = at(&scene, "room").as_str();
     let player = api.get(&of_room("/player", room)).await?;
-    // The scene is active and the player holds its track alone: a press
-    // pauses or resumes the track, and the lights keep their state.
+    // An active scene that holds the player alone: a press pauses or resumes.
     let track = at(&scene, "track").as_str();
     let holds = track.is_some()
         && at(&player, "track").as_str() == track
@@ -88,8 +84,7 @@ async fn run(api: &Api, id: &str, transition: Value) -> Result<Value, Refused> {
     Ok(json!({ "player": player, "devices": devices }))
 }
 
-/// The lights that take one change share one request. A refused request
-/// fails each of its lights.
+/// A refused request fails each of its lights.
 async fn lights(api: &Api, scene: &Value, transition: &Value) -> Vec<Value> {
     let mut groups: Vec<(Value, Vec<String>)> = Vec::new();
     for (device, change) in changes(scene) {

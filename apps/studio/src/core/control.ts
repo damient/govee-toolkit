@@ -131,7 +131,6 @@ export interface Outcome {
   error: string | null;
 }
 
-/** One item of the `devices` of `/api/apply`. */
 export function readOutcome(value: unknown): Outcome {
   if (typeof value !== "object" || value === null || !("id" in value) || typeof value.id !== "string") {
     throw new Failure("unreadable");
@@ -164,10 +163,7 @@ export interface Change {
   music?: MusicChange;
 }
 
-/**
- * `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others.
- * `transition` runs the change over the transition that the settings give. Pads and Stage send it off.
- */
+/** When a light fails, the others go ahead. `transition` uses the transition of the settings. */
 export async function apply(ids: string[], change: Change, transition = true): Promise<Outcome[]> {
   const { kelvin, ...rest } = change;
   const body = JSON.stringify({ ids, ...rest, color_temp: kelvin, transition });

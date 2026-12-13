@@ -92,7 +92,6 @@ fn the_web_ui_cannot_send_a_fault_of_the_server() {
     assert!(from_ui(view).unwrap().err.is_none());
 }
 
-/// Waits on the paused clock until the delayed write lands.
 async fn written(file: &std::path::Path) -> bool {
     tokio::time::sleep(save::DELAY).await;
     for _ in 0..100 {
@@ -181,7 +180,6 @@ async fn the_switch_off_empties_the_queue_and_refuses_new_events() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// An endpoint on this computer that answers `code` to each batch.
 async fn endpoint_answering(code: u16) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();

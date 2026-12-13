@@ -42,7 +42,6 @@ pub(crate) trait Checked:
         false
     }
 
-    /// The content that a backup carries.
     fn backed_up(&self) -> Self {
         self.clone()
     }
@@ -319,8 +318,6 @@ pub(crate) async fn remove<T: Listed>(
     .await
 }
 
-/// For `skip_serializing_if`: a field at its default value stays out of the
-/// file.
 pub(crate) fn is_default<T: Default + PartialEq>(value: &T) -> bool {
     *value == T::default()
 }

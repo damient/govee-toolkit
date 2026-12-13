@@ -12,6 +12,8 @@ published: `crates/server` builds it in.
 - `screen_access`, `microphone_access` and `system_audio_access` give the
   state of the permissions on macOS, and the `request_*` functions show the
   prompts.
+- `session_locked` tells whether the screen of the session is locked. Only
+  macOS tells: the other platforms answer `false`.
 
 ## Platforms
 
@@ -74,7 +76,8 @@ image on the GPU.
 
 The workspace forbids `unsafe`. This crate calls the capture frameworks, so it
 denies `unsafe` and allows it only in the modules that cross the FFI boundary:
-`access/macos.rs`, `screen/macos.rs` and `screen/windows/`. Each `unsafe` block
+`access/macos.rs`, `screen/macos.rs`, `screen/windows/` and the macOS module
+of `session.rs`. Each `unsafe` block
 carries a `// SAFETY:` comment. The rest of the crate holds no `unsafe` code.
 
 ## Build

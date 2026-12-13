@@ -23,7 +23,6 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
   memory: { segment: "all" },
 };
 
-/** The library shows All again. */
 export function resetLibrary(): void {
   SPEC.memory.segment = "all";
 }
@@ -73,7 +72,6 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   };
   view.append(title({ text: t("nav.library"), page: "library", end }), body);
   body.append(loading({ block: true }));
-  // The library shows without the presets and the scenes when they do not load.
   const read = () =>
     Promise.all([sharedLibrary(), loadPresets().then(presets, presets), loadBasicScenes().catch(() => data?.basic ?? []), devices().catch(() => names.lights)]);
   const load = reloader(

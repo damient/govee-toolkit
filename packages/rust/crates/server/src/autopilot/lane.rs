@@ -19,52 +19,38 @@ use crate::store::Refusal;
 use crate::sync::lock;
 use crate::{rooms, storage};
 
-/// The end of a forced Stage scene whose length the engine has not read
-/// yet. The next tick reads the lengths of the library.
+/// The end of a forced Stage scene whose length the next tick reads.
 pub(super) const LENGTH_UNKNOWN: i64 = i64::MAX;
 
-/// What one program shows in its room.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub(crate) struct Running {
     pub(crate) room: String,
     pub(crate) program: String,
-    /// What shows now: `None` is the base scene. The base scene shows in
-    /// place of a Stage scene while another program holds the player.
+    /// `None` is the base scene.
     pub(crate) scene: Option<Scene>,
     /// The end of what shows now, in seconds since 1970.
     pub(crate) ends: Option<i64>,
-    /// A scene that the page forced.
     pub(crate) forced: bool,
-    /// The lights that did not take the last change. The engine sends it
-    /// again.
+    /// The lights that did not take the last change.
     pub(crate) waiting: Vec<String>,
-    /// What users hold in the room, the oldest first.
     pub(crate) takeovers: Vec<Takeover>,
-    /// The program holds the player of its room.
     pub(crate) player: bool,
-    /// The program started later on the same audio output, which holds the
-    /// player in place of this program.
     pub(crate) player_holder: Option<String>,
     /// The lights of the room that a program started later holds.
     pub(crate) lent: Vec<String>,
-    /// The room level: the percent of each brightness of the program.
     pub(crate) level: u8,
 }
 
-/// Why a program stops.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Reason {
     /// `POST /api/autopilot/stop`.
     Stopped,
-    /// The end of the schedule.
     End,
-    /// The schedules were switched off under a program that a schedule
-    /// started, or the program went away.
+    /// The schedules went off, or the program went away.
     Off,
 }
 
-/// A change by a user that the next tick handles.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Touch {
     /// An `applied` event on lights of the room.
@@ -87,7 +73,6 @@ impl Default for Level {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Shown {
     pub(super) program: String,
-    /// The basic scene of the base, at the time of the send.
     pub(super) base: String,
     pub(super) slot: Slot,
 }
@@ -104,37 +89,30 @@ pub(super) struct Run {
     pub(super) level: Level,
     /// What the player got last: the holds and the level.
     pub(super) holds: Option<(Holds, u8)>,
-    /// The lights that a release or the level gives back to the program:
-    /// the next tick sends them the scene that shows.
+    /// The lights that a release or the level gives back to the program.
     pub(super) dirty: BTreeSet<DeviceId>,
-    /// A release took the player from a user: the next tick stops what the
-    /// player plays before the program shows.
+    /// A release took the player from a user: the next tick stops it first.
     pub(super) reclaim: bool,
     pub(super) lengths: Option<HashMap<Scene, u32>>,
     pub(super) status: Option<Running>,
-    /// The engine started the player since the last stop: a Stage scene, or
-    /// the track of a basic scene. A basic scene with no track leaves that
-    /// track playing, so a later scene does not clear it.
+    /// The engine started the player since the last stop. A basic scene with
+    /// no track leaves the track playing, so do not clear it there.
     pub(super) music: bool,
-    /// The lights of the room that a program started later holds. The
-    /// program sends them nothing, and its show leaves them.
+    /// The program sends these lights nothing, and its show leaves them.
     pub(super) lent: BTreeSet<DeviceId>,
     pub(super) share: Share,
-    /// The audio output of the player of the room, and whether that player
-    /// plays. The `player` events keep it. `None`: the next check reads it.
+    /// The audio output of the player, and whether it plays. The `player`
+    /// events keep it. `None`: the next check reads it.
     pub(super) player: Option<(Option<String>, bool)>,
 }
 
-/// The player of an audio output that rooms share.
 #[derive(Debug, Default, Clone)]
 pub(super) struct Share {
-    /// A program started later in a room with the same audio output holds
-    /// the player. The program shows its base in place of a Stage scene.
+    /// A program started later on the same audio output holds the player.
+    /// This program shows its base in place of a Stage scene.
     pub(super) yielded: bool,
-    /// The program that holds the player when `yielded`.
     pub(super) holder: Option<String>,
-    /// What shows needs the player: a Stage scene, or a basic scene with a
-    /// track. A change of the player shows it again.
+    /// What shows needs the player: a Stage scene, or a track.
     pub(super) wanted: bool,
 }
 
@@ -171,13 +149,10 @@ impl Lane {
         }
     }
 
-    /// The program that runs in the room.
     pub(super) fn active(&self) -> Option<Active> {
         self.store.get().active_in(&self.room).cloned()
     }
 
-    /// The lights of the room that the program holds: a program started
-    /// later holds the lights that it shares with this room.
     pub(super) fn room(&self) -> Vec<String> {
         let devices = self.rooms.get().devices(&self.room).unwrap_or_default();
         let run = self.lock();
@@ -188,14 +163,11 @@ impl Lane {
             .collect()
     }
 
-    /// The program holds the player: no user holds it, and no program
-    /// started later on the same audio output.
     pub(super) fn has_player(&self) -> bool {
         let run = self.lock();
         run.hands.player().is_none() && !run.share.yielded
     }
 
-    /// Writes the program that runs in the room, and publishes the change.
     pub(super) async fn write(&self, active: Option<Active>, since: i64) -> std::io::Result<()> {
         let store = Arc::clone(&self.store);
         let room = self.room.clone();
@@ -250,8 +222,6 @@ impl Lane {
         Ok(())
     }
 
-    /// Forgets what users hold, the forced scene and the level of the
-    /// program that stopped.
     pub(super) fn stopped(&self) {
         let mut run = self.lock();
         run.forced = None;
@@ -262,9 +232,7 @@ impl Lane {
         run.status = None;
     }
 
-    /// The lights that a program started later holds, and the program
-    /// started later that holds the player. A light that comes back gets the
-    /// scene that shows. A change of the player shows the scene again.
+    /// Takes the lights and the player that programs started later hold.
     pub(super) fn assign(&self, lent: BTreeSet<DeviceId>, holder: Option<String>) {
         let yielded = holder.is_some();
         let mut run = self.lock();
@@ -277,8 +245,7 @@ impl Lane {
             if run.share.wanted {
                 run.shown = None;
             }
-            // The other program sends its own holds, and its show is not
-            // this program's to stop.
+            // The other program sends its own holds and owns its show.
             run.holds = None;
             if yielded {
                 run.music = false;
@@ -286,15 +253,8 @@ impl Lane {
         }
     }
 
-    /// Shows `scene` from now on the room, and keeps the program. `None`
-    /// is the base scene. A scene that the program does not play takes
-    /// `duration_s`. A Stage scene with no `duration_s` plays for its own
-    /// length.
-    ///
-    /// # Errors
-    ///
-    /// 409 with no program that runs. 400 for a basic scene out of the
-    /// program with no `duration_s`, or a `duration_s` out of 1 to 86400.
+    /// `None` is the base scene. A Stage scene with no `duration_s` plays for
+    /// its own length. 409 with no program, 400 for a bad `duration_s`.
     pub(crate) fn force(
         &self,
         scene: Option<Scene>,
@@ -345,7 +305,7 @@ impl Lane {
         Ok(())
     }
 
-    /// A change by a user. The changes of the engine are not one.
+    /// A change by a user. Do not call it for a change of the engine.
     pub(super) fn touched(&self, touch: Touch) {
         if self.active().is_none() {
             return;

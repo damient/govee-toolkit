@@ -121,7 +121,6 @@ export function faultToast(failure: unknown, title?: string): () => void {
   return toast(title === undefined ? { tone: "error", title: sentence, failure } : { tone: "error", title, body: sentence, failure });
 }
 
-/** An error toast for each light of `outcomes` that did not take the change, with `name` of the light as the title. */
 export function failedToasts(outcomes: Outcome[], name: (id: string) => string): void {
   for (const outcome of outcomes) if (!outcome.ok) faultToast(lightFault(outcome.error), name(outcome.id));
 }

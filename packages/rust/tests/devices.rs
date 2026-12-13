@@ -226,7 +226,7 @@ async fn apply_sends_no_step_when_the_scan_reaches_no_member() {
     assert_eq!(applied.failures().count(), 1);
 }
 
-/// The absent member waits for its scan window (200 ms in the rig) alone.
+/// The absent member waits for its scan window alone.
 #[tokio::test]
 async fn apply_sends_to_a_known_member_during_the_scan_of_another() {
     let rig = rig().await;

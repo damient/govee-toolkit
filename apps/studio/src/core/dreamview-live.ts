@@ -1,5 +1,3 @@
-// The state of DreamView that every view shares, and the preview stream of `/api/dreamview/preview`.
-
 import { type Mode, type Status, dreamview, start, stop } from "./dreamview.ts";
 import { listen } from "./events.ts";
 import { socketUrl } from "./http.ts";
@@ -15,18 +13,15 @@ function set(next: Status): void {
   for (const listener of listeners) listener(next);
 }
 
-/** The last state that the server gave, or `null` before the first read. */
 export const current = (): Status | null => status;
 
-/** `true` while DreamView starts or runs. */
 export const running = (next: Status | null): boolean => next?.state === "on" || next?.state === "starting";
 
-/** Read the state again. A failure keeps the last state: a server with no DreamView stays at `null`. */
+/** A failure keeps the last state: a server with no DreamView stays at `null`. */
 export function refresh(): void {
   dreamview().then(set, () => null);
 }
 
-/** Call `listener` at each change of state, until the function that it returns runs. */
 export function follow(listener: (status: Status) => void): () => void {
   listeners.add(listener);
   return () => {
@@ -34,7 +29,6 @@ export function follow(listener: (status: Status) => void): () => void {
   };
 }
 
-/** Follow the events of the server. The shell calls it once. */
 export function watchDreamview(): void {
   listen((event) => {
     if (event.kind === "dreamview") set(event.status);
@@ -43,7 +37,7 @@ export function watchDreamview(): void {
   refresh();
 }
 
-/** Start in `mode`. The events of this tab do not come back: the answer sets the state. */
+/** The events of this tab do not come back: the answer sets the state. */
 export async function startDreamview(mode: Mode): Promise<Status> {
   const next = await start(mode);
   set(next);
@@ -56,7 +50,6 @@ export async function stopDreamview(): Promise<Status> {
   return next;
 }
 
-/** A frame of the screen, RGB8, row-major. */
 export interface Thumbnail {
   width: number;
   height: number;
@@ -65,11 +58,9 @@ export interface Thumbnail {
 
 export interface Frame {
   screen: Thumbnail | null;
-  /** 48 bands, from 0 to 1. */
   bands: number[] | null;
   level: number | null;
   beats: number | null;
-  /** One `#rrggbb` per zone, by device ID. */
   lights: Record<string, string[]>;
 }
 
@@ -128,11 +119,10 @@ function frameOf(data: string, last: Thumbnail | null): Frame | null {
 const RETRY_MS = 1000;
 
 export interface Preview {
-  /** Choose what the server captures for the preview. */
   watch(what: Watch[]): void;
 }
 
-/** Open the preview until `signal` aborts. A dropped link opens again in silence. */
+/** A dropped link opens again in silence. */
 export function preview(watching: Watch[], listener: (frame: Frame) => void, signal: AbortSignal): Preview {
   let socket: WebSocket | null = null;
   let wanted = watching;

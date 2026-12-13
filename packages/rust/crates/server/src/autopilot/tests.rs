@@ -50,7 +50,6 @@ impl Random for Fixed {
     }
 }
 
-/// Records what the engine sends.
 #[derive(Debug, Default)]
 pub(super) struct Fake {
     sent: Mutex<Vec<String>>,
@@ -60,7 +59,6 @@ pub(super) struct Fake {
     /// The `room` and `scene` of `GET /api/player`.
     pub(super) loaded: Mutex<Option<(String, String)>>,
     pub(super) holds: Mutex<Option<(crate::player::Holds, u8)>>,
-    /// The last holds of each room.
     pub(super) room_holds: Mutex<HashMap<String, (crate::player::Holds, u8)>>,
 }
 
@@ -162,7 +160,6 @@ pub(super) fn bench(program: &Value) -> Bench {
     bench_with(&json!([program]), &rooms)
 }
 
-/// [`bench`] with `programs` and `rooms`.
 pub(super) fn bench_with(programs: &Value, room_list: &Value) -> Bench {
     let file = json!({ "version": "0.1.0", "programs": programs });
     let store = Arc::new(Store::default());

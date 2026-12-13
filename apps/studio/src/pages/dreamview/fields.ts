@@ -1,5 +1,3 @@
-// The rows of the settings: a label, a help badge, the control and the line of its message.
-
 import { changed, errorLine, model } from "./model.ts";
 import { fill, range } from "../../components/range/range.ts";
 import { element } from "../../core/dom.ts";
@@ -13,7 +11,6 @@ export interface Row {
   hint?: string;
   /** The name of the field in a message of the server. */
   name?: string;
-  /** The control on the line of the label, in place of under it. */
   inline?: boolean;
 }
 
@@ -30,7 +27,6 @@ export function row(spec: Row): HTMLLIElement {
   return li;
 }
 
-/** A row with the switch first and its label beside it. */
 export function switchRow(spec: Row): HTMLLIElement {
   const li = row(spec);
   li.classList.add("switch-row");
@@ -47,16 +43,12 @@ export function list(...rows: HTMLLIElement[]): HTMLUListElement {
 /** The open state of each block, by its key, for the life of the page. */
 const opened = new Map<string, boolean>();
 
-/** The title of a block, with the text of its help badge. */
 export interface Heading {
   text: string;
   hint: string;
 }
 
-/**
- * A block of the panel that the user opens and closes by its title. `key` keeps its state when the panel draws again.
- * `open` is the state at the first draw.
- */
+/** `key` keeps the open state when the panel draws again. */
 export function section(key: string, title: string | Heading, open: boolean, ...parts: HTMLElement[]): HTMLDetailsElement {
   const node = element("details", "dreamview-section");
   node.open = opened.get(key) ?? open;
@@ -77,7 +69,7 @@ export function section(key: string, title: string | Heading, open: boolean, ...
   return node;
 }
 
-/** A block that does not close: its title, with `control` on the right. `name` is the field of a message of the server. */
+/** `name` is the field of a message of the server. */
 export function bar(title: string | Heading, control: HTMLElement, name: string, ...parts: HTMLElement[]): HTMLElement {
   const node = element("section", "dreamview-section");
   const head = element("div", "dreamview-head static");
@@ -99,12 +91,10 @@ export interface Slider {
   max: number;
   step: number;
   value: number;
-  /** The text of the value beside the slider. */
   show: (value: number) => string;
   change: (value: number) => void;
 }
 
-/** A slider with its value beside it. */
 export function slider(spec: Slider): HTMLElement {
   const box = element("span", "dreamview-slider");
   const input = range("", spec.label);
@@ -144,7 +134,7 @@ export const option = (value: string, text: string): HTMLOptionElement => new Op
 
 export const percent = (value: number): string => `${String(Math.round(value))}%`;
 
-/** The brightness of every light, in percent. Both modes show it. */
+/** In percent. Both modes show it. */
 export function brightnessRow(): HTMLLIElement {
   return row({
     label: t("dreamview.brightness"),

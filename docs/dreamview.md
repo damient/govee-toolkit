@@ -171,6 +171,7 @@ empty list when every light is picked, and when the room changes. The codes of
 | `no_lights` | No light opened, or every stream failed during the run |
 | `room` | The room of the settings is not in `rooms.json`, or the room mapping of the mode finds no 3D layout for it |
 | `lights` | The server cannot read the lights of `config.yaml` |
+| `settings` | The server cannot write the mode to `dreamview.json` at the start |
 
 A fault during the run closes every stream and puts each light back, as a
 stop does.
@@ -184,8 +185,8 @@ with the status as its payload. A write of the settings sends `changed` with
 DreamView owns every light from the start to the stop. A start:
 
 1. Stops the Autopilot programs that run, then each player of Stage that
-   plays or pauses, and waits 600 ms for those lights to take back their
-   state.
+   plays or pauses. When it stopped a player, it waits 600 ms for those
+   lights to take back their state.
 2. Starts the capture.
 3. Reads the state of each light, turns it on, sets its brightness to 100
    and opens its stream. The stream takes the rate, the zones and the
@@ -267,8 +268,11 @@ those cells.
 The room mapping uses the 3D layout of the room in Stage (`stages.json`) and
 its object of kind `screen` (`stage.md`). The width of the screen runs across
 its `facing`, and the viewer stands in front of it. A room with no screen
-takes a screen of 1.2 m by 0.7 m at the middle of the wall at `y` = 0, which
-faces the middle of the lights.
+takes a screen of 1.2 m by 0.7 m that faces the middle of the lights:
+
+- `x` is the middle of the lights.
+- `y` is the lowest `y` of the lights.
+- The height of its center is the middle height of the lights, 1.2 m at most.
 
 1. Each pixel of the room goes onto the plane of the screen: `u` runs from
    the left to the right of the viewer, `v` from the top to the bottom of

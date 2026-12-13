@@ -70,7 +70,6 @@ function bar(rotate: (step: number) => void, fit: () => void): HTMLElement {
 export interface Layout {
   toolbar: HTMLElement;
   save: HTMLButtonElement;
-  /** The field of the name of the room, for the title. */
   name: ReturnType<typeof roomName>;
 }
 
@@ -78,15 +77,13 @@ export interface Edited {
   /** A room with an empty `id` is new: the first save creates it. */
   room: Room;
   stage: Stage;
-  /** Every light that the room can take. */
   all: Fixture[];
-  /** The names of the other rooms. */
   others: string[];
 }
 
 const sameName = (a: string, b: string): boolean => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
 
-/** The 3D editor of a room, its name and its lights. `saved` gets the room and the layout that the server took. */
+/** `saved` gets the room and the layout that the server took. */
 export function layout(host: HTMLElement, edited: Edited, signal: AbortSignal, saved: (room: Room, stage: Stage) => void): Layout {
   const { room, stage, all, others } = edited;
   open(stage, devicesOf(room, all), normalize, room.name, room.audio);

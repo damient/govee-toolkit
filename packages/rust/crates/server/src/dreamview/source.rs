@@ -6,23 +6,18 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-/// The count of the audio bands, from 30 Hz to 16 kHz.
 pub(crate) const BANDS: usize = 48;
-/// The count of the frequency ranges of the beats, from 20 Hz to 5 kHz.
 pub(crate) const RANGES: usize = 5;
 
-/// The state of one permission of the system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Access {
     Granted,
     Denied,
     Undetermined,
-    /// The system asks for no permission.
     NotRequired,
 }
 
-/// The permissions of `POST /api/dreamview/permissions/request`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Permission {
@@ -70,15 +65,10 @@ pub(crate) struct Frame {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Analysis {
     pub(crate) seq: u64,
-    /// 0 to 1, on a log scale from 30 Hz to 16 kHz.
     pub(crate) bands: [f32; BANDS],
-    /// 0 to 1.
     pub(crate) level: f32,
-    /// 0 to 1 in steps of 0.1, each against its last 200 ms.
     pub(crate) ranges: [f32; RANGES],
-    /// The count of beats since the start of the capture.
     pub(crate) beats: u64,
-    /// The energy of the last beat, 0 to 1 in steps of 0.1.
     pub(crate) energy: f32,
 }
 
@@ -151,13 +141,13 @@ pub(crate) enum AudioSource {
     Input(Option<String>),
 }
 
-/// A screen capture that runs. A drop stops it.
+/// A screen capture that runs. A drop stops the capture.
 pub(crate) trait ScreenFeed: Send + Sync {
     fn latest(&self) -> Option<Frame>;
     fn fault(&self) -> Option<CaptureError>;
 }
 
-/// An audio capture that runs. A drop stops it.
+/// An audio capture that runs. A drop stops the capture.
 pub(crate) trait AudioFeed: Send + Sync {
     fn latest(&self) -> Analysis;
     fn fault(&self) -> Option<CaptureError>;
@@ -166,8 +156,7 @@ pub(crate) trait AudioFeed: Send + Sync {
 /// The capture of the system. A `request_*` call can block until the user
 /// answers the dialog of the system: call it from a blocking task.
 pub(crate) trait Sources: Send + Sync + fmt::Debug {
-    /// Whether the session of the user is locked. The screen mode shows
-    /// black then.
+    /// The screen mode shows black while the session of the user is locked.
     fn session_locked(&self) -> bool {
         false
     }
@@ -184,8 +173,6 @@ pub(crate) trait Sources: Send + Sync + fmt::Debug {
     fn start_audio(&self, source: AudioSource) -> Result<Box<dyn AudioFeed>, CaptureError>;
 }
 
-/// The capture of this computer, or `Absent` in a build without the
-/// `capture` feature.
 pub(crate) fn system() -> Arc<dyn Sources> {
     #[cfg(feature = "capture")]
     return Arc::new(super::capture::System);

@@ -1,5 +1,3 @@
-// The link to the relay: the switch, the studio ID, the key and the state of the link.
-
 import { type Key, t } from "../../core/i18n.ts";
 import { type LinkChange, type LinkState, type LinkStatus, type Remote, saveLink } from "../../core/remote.ts";
 import { type Alert, alert } from "../../components/alert/alert.ts";
@@ -38,7 +36,6 @@ export function statusLine(status: LinkStatus): HTMLElement {
 interface Field {
   node: HTMLLabelElement;
   input: HTMLInputElement;
-  /** `null` clears the message. */
   flag: (message: Key | null) => void;
 }
 
@@ -72,7 +69,6 @@ function problem(value: string, shape: RegExp, required: boolean, empty: Key, wr
   return shape.test(value) ? null : wrong;
 }
 
-/** One line: the switch of the link, the studio ID, and `edit`, which opens the fields. */
 function switchRow(state: Remote, edit: () => void): { head: HTMLElement; toggle: HTMLButtonElement } {
   const head = element("div", "switch-row");
   const label = element("span", "remote-switch-label", t("remote.enabled"));
@@ -95,7 +91,7 @@ function credentials(state: Remote): { studioField: Field; keyField: Field } {
   return { studioField, keyField };
 }
 
-/** `null` after it flags a field to correct. An empty key field keeps the saved key. */
+/** An empty key field keeps the saved key. */
 function checked(state: Remote, studioField: Field, keyField: Field): LinkChange | null {
   const [studio, key] = [studioField.input.value.trim(), keyField.input.value.trim()];
   const idProblem = problem(studio, STUDIO_ID, true, "remote.studio_id.empty", "remote.studio_id.wrong");
@@ -112,7 +108,7 @@ interface Fields {
   keyField: Field;
 }
 
-/** Reset removes the studio ID and the key after a question. Cancel closes the fields and drops the input. */
+/** Reset asks before it removes the studio ID and the key. */
 function editButtons(state: Remote, open: Fields, send: (change: LinkChange, done: Key | null) => void): HTMLElement[] {
   const reset = button(t("remote.reset"));
   reset.classList.add("remote-reset");
@@ -144,11 +140,7 @@ function editButtons(state: Remote, open: Fields, send: (change: LinkChange, don
   return [reset, cancel];
 }
 
-/**
- * `shown` runs with the state that the server answers after a save. Before the relay accepts the access, the
- * card has no switch, and its button connects at once. After, the card is one line, and its fields stay
- * closed until the user asks to change them.
- */
+/** Before the relay accepts the access, the card has no switch, and its button connects at once. */
 export function linkCard(state: Remote, shown: (next: Remote) => void): HTMLElement {
   const setup = !state.verified;
   const form = element("form", "remote-panel remote-link");

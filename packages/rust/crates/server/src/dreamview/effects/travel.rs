@@ -5,13 +5,10 @@ use std::collections::VecDeque;
 use super::{Cx, Fx, ratio, shade};
 use crate::dreamview::color::{BLACK, Rgb};
 
-/// Above this zone count, Glide and Ripple start at the center and move to
-/// both ends.
 pub(crate) const MIRROR_ABOVE: usize = 15;
 
-/// The zones of a light from a line of `half` values that starts at the
-/// center: the line backward, then forward, and its last value once more
-/// for an odd zone count.
+/// From a line of values that starts at the center: the line backward, then
+/// forward, and the last value once more for an odd zone count.
 fn mirrored<T: Copy>(line: &[T], zones: usize) -> Vec<T> {
     let half = zones / 2;
     let line = line.get(..half).unwrap_or(line);
@@ -22,8 +19,6 @@ fn mirrored<T: Copy>(line: &[T], zones: usize) -> Vec<T> {
     out
 }
 
-/// Each step pushes the current palette color in at the start, and each
-/// beat takes the next color. A louder beat makes the steps shorter.
 #[derive(Debug, Default)]
 pub(crate) struct Glide {
     turn: usize,
@@ -63,8 +58,6 @@ impl Fx for Glide {
     }
 }
 
-/// A comet that runs around the light. Each beat moves it 8 zones, makes its
-/// tail longer, and moves its colors one palette color on.
 #[derive(Debug)]
 pub(crate) struct Orbit {
     head: usize,
@@ -147,8 +140,6 @@ impl Fx for Orbit {
     }
 }
 
-/// Each beat sends a comet from the start, or from the center, in the next
-/// palette color. A louder beat makes a longer comet and faster steps.
 #[derive(Debug)]
 pub(crate) struct Ripple {
     line: VecDeque<Option<(usize, f32)>>,

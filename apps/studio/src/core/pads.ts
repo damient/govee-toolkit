@@ -67,12 +67,10 @@ export async function loadGrids(): Promise<Grid[]> {
 
 const path = (id: string): string => `/api/pads/grids/${encodeURIComponent(id)}`;
 
-/** The server adds `grid` at the end and gives it an ID. Answer every grid. */
 export async function addGrid(grid: Omit<Grid, "id">): Promise<Grid[]> {
   return answer(await send("/api/pads/grids", "POST", JSON.stringify(grid)));
 }
 
-/** `grid` replaces the grid of its `id`, in its place. Answer every grid. */
 export async function saveGrid(grid: Grid): Promise<Grid[]> {
   const { id, ...rest } = grid;
   return answer(await send(path(id), "PUT", JSON.stringify(rest)));

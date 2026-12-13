@@ -1,10 +1,7 @@
-// The text of a scene, a schedule and a time of Autopilot.
-
 import { type Day, type Program, type ProgramScene, type Schedule, DAYS } from "../../core/autopilot.ts";
 import { language, t } from "../../core/i18n.ts";
 import type { Targets } from "../remote/targets.ts";
 
-/** The value of an option: the kind, the track and the scene. */
 export const keyOf = (scene: ProgramScene): string => JSON.stringify([scene.kind, scene.kind === "stage" ? (scene.track ?? null) : null, scene.scene]);
 
 export interface Choice {
@@ -15,7 +12,6 @@ export interface Choice {
 
 const choice = (name: string, scene: ProgramScene): Choice => ({ key: keyOf(scene), name, scene });
 
-/** The basic scenes, then the Stage scenes, as `keyOf` gives them. */
 export function choices(known: Targets): Choice[] {
   return [
     ...known.basic.map((item) => choice(item.name, { kind: "basic", scene: item.id })),
@@ -42,7 +38,7 @@ export function scheduleLine(schedule: Schedule): string {
   return t("autopilot.schedule.line", { days, start: schedule.start, end: schedule.end });
 }
 
-/** `HH:MM` in local time, of a time in seconds since 1970. */
+/** `HH:MM` in local time. `seconds` counts from 1970. */
 export function clockOf(seconds: number): string {
   return new Date(seconds * 1000).toLocaleTimeString(language(), { hour: "2-digit", minute: "2-digit" });
 }

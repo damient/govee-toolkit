@@ -1,5 +1,3 @@
-// The programs: one card each, with its room and its schedule. A click opens the program, Play starts it.
-
 import { type Autopilot, type Program, runningOf, startProgram } from "../../core/autopilot.ts";
 import { PLAY } from "../../components/icon/icon.ts";
 import { ask } from "../../components/modal/modal.ts";

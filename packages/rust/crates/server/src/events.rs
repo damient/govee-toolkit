@@ -47,8 +47,7 @@ pub(crate) fn client(headers: &HeaderMap) -> Option<&str> {
     headers.get(CLIENT).and_then(|value| value.to_str().ok())
 }
 
-/// What a change comes from, for the list of what users hold: `basic:<id>`
-/// or `remote:<id>`. The `applied` event carries it as `origin`.
+/// `basic:<id>` or `remote:<id>`: the `applied` event carries it as `origin`.
 pub(crate) const ORIGIN: &str = "x-studio-origin";
 
 /// At most 160 bytes: a longer value is dropped.

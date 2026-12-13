@@ -1,5 +1,4 @@
-//! `/api/pads`. Studio plays a pad: the server keeps the grids, so that every
-//! client shows the same ones.
+//! `/api/pads`. The server keeps the grids, so that every client sees them.
 
 use std::{fs, io};
 
@@ -65,8 +64,7 @@ pub(crate) enum Action {
     Stop,
 }
 
-/// A pad does not check that its scene or its track exists: Studio shows a
-/// pad whose item is gone as missing.
+/// A pad does not check its item: Studio shows a gone item as missing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Pad {
@@ -188,8 +186,6 @@ fn target(pad: &Pad) -> Result<(), String> {
 
 pub(crate) type Store = JsonStore<Pads>;
 
-/// The scenes that go: the Stage scenes as (track, scene), and the basic
-/// scenes.
 #[derive(Debug, Default)]
 pub(crate) struct Gone {
     pub(crate) stage: Vec<(Option<String>, String)>,
@@ -213,22 +209,19 @@ impl Gone {
 }
 
 impl Pads {
-    /// The number of pads that play a scene of `gone`.
     pub(crate) fn linked(&self, gone: &Gone) -> usize {
         let pads = self.grids.iter().flat_map(|grid| &grid.pads);
         pads.filter(|pad| gone.names(pad)).count()
     }
 }
 
-/// Deletes the pads that play a scene of `gone`. The grids stay.
 pub(crate) fn unlink(grids: &mut [Grid], gone: &Gone) {
     for grid in grids {
         grid.pads.retain(|pad| !gone.names(pad));
     }
 }
 
-/// Moves the `live.json` of an older server to `pads.json` when no `pads.json`
-/// exists.
+/// Moves the `live.json` of an older server when no `pads.json` exists.
 pub(crate) fn open(storage: Option<&Storage>) -> io::Result<Store> {
     if let Some(storage) = storage {
         let old = storage.old_pads();

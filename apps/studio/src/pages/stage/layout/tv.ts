@@ -1,19 +1,13 @@
-// The screen block drawn as a TV: a black body, and the front in the color of the block.
-
 import type { Block } from "../../../core/stage.ts";
 import { rotate } from "./iso.ts";
 import { state } from "./model.ts";
 
-/** The color of the body and of the back of a TV. */
 export const BODY = "#202227";
 
 /** The side of the box in view space that holds the front: `u1` and `v1` face the viewer, `u0` and `v0` face away. */
 export type Side = "u0" | "u1" | "v0" | "v1";
 
-/**
- * The direction of the front on the floor, `x` then `y`. A screen with no `facing` faces the middle of the room
- * across its thinner side on the floor. The server reads the screen with the same rule.
- */
+/** `x` then `y`. With no `facing`, a screen faces the room center across its thinner side, as on the server. */
 export function facingOf(o: Block): [number, number] {
   const [fx, fy] = o.facing ?? [0, 0];
   if (Math.abs(fx) > Math.abs(fy)) return [Math.sign(fx), 0];
@@ -24,7 +18,6 @@ export function facingOf(o: Block): [number, number] {
   return axis === 0 ? [sign, 0] : [0, sign];
 }
 
-/** Turn the front of a screen 90° on the floor, with the turn of its block. */
 export function turnFacing(o: Block): void {
   const [fx, fy] = facingOf(o);
   o.facing = [-fy, fx, 0];

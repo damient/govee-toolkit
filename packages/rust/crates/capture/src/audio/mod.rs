@@ -1,8 +1,5 @@
-//! The sound of one source, analysed on a thread of the crate.
-//!
-//! A source pushes its samples into a [`Ring`]. Every [`HOP`], the thread
-//! takes the newest window, analyses it, and replaces [`Analysis`]. A reader
-//! takes the newest analysis at its own rate.
+//! A source pushes its samples into a [`Ring`]. Every [`HOP`], a thread
+//! analyses the newest window and replaces [`Analysis`].
 
 mod analysis;
 mod beat;
@@ -22,7 +19,7 @@ pub use self::device::{inputs, outputs};
 pub use self::spectrum::BANDS;
 use crate::{CaptureError, Result, lock};
 
-/// The time between two analyses: the history of the beats counts in hops.
+/// The history of the beats counts in hops.
 const HOP: Duration = Duration::from_millis(10);
 
 /// One sound device.
@@ -39,8 +36,7 @@ pub struct AudioDevice {
 /// The sound that [`AudioCapture`] analyses. `None` is the default device.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AudioSource {
-    /// What an output plays: the loopback of the output on Windows, the mix
-    /// of the system on macOS.
+    /// The loopback of the output on Windows, the mix of the system on macOS.
     Output(Option<String>),
     /// A microphone or another input.
     Input(Option<String>),
@@ -51,9 +47,8 @@ pub enum AudioSource {
 pub struct Analysis {
     /// Counts the analyses, one every 10 ms. 0 before the first one.
     pub seq: u64,
-    /// The level of each band from 0 to 1, lowest first: 48 bands on a log
-    /// scale from 30 Hz to 16 kHz, -70 dB and lower at 0. A slow gain brings
-    /// the loudest band of the last seconds to 1.
+    /// 0 to 1, lowest band first: 0 at -70 dB and lower. A slow gain brings the
+    /// loudest band of the last seconds to 1.
     pub bands: [f32; BANDS],
     /// The RMS level of the window from 0 to 1, with a slow gain of its own.
     pub level: f32,
@@ -62,8 +57,7 @@ pub struct Analysis {
     pub ranges: [f32; RANGES],
     /// Counts the beats since the start. Two beats are 100 ms apart at least.
     pub beats: u64,
-    /// The energy of the last beat, from 0 to 1 in steps of 0.1. 0 before
-    /// the first beat.
+    /// Of the last beat, 0 to 1 in steps of 0.1. 0 before the first beat.
     pub energy: f32,
 }
 
@@ -80,7 +74,6 @@ impl Default for Analysis {
     }
 }
 
-/// What the source and the analysis thread share with the reader.
 #[derive(Debug)]
 pub(crate) struct Shared {
     ring: Mutex<Ring>,
@@ -95,7 +88,7 @@ impl Shared {
         lock(&self.ring).push(interleaved, channels, rate);
     }
 
-    /// Record the fault that stopped the source. The first fault stays.
+    /// The first fault stays.
     pub(crate) fn fail(&self, error: CaptureError) {
         lock(&self.fault).get_or_insert(error);
     }
@@ -113,12 +106,12 @@ impl AudioCapture {
     ///
     /// # Errors
     ///
-    /// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported): Linux has
-    ///   no capture of an output.
-    /// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): on macOS, the
-    ///   permission that the source needs is not given. Request it first.
+    /// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported): an output
+    ///   on Linux.
+    /// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): on macOS.
+    ///   Request it first.
     /// - [`ErrorKind::NoDevice`](crate::ErrorKind::NoDevice): no device has
-    ///   this ID, or the system has no default device.
+    ///   this ID or is the default.
     /// - [`ErrorKind::Failed`](crate::ErrorKind::Failed): the system did not
     ///   open the device.
     pub fn start(source: AudioSource) -> Result<Self> {
@@ -130,8 +123,8 @@ impl AudioCapture {
         });
         let (ready, opened) = mpsc::sync_channel(1);
         let worker = Arc::clone(&shared);
-        // The stream of a source is not `Send` on every platform, so the
-        // thread that opens it also owns it.
+        // The stream is not `Send` everywhere: the thread that opens it owns
+        // it.
         let thread = thread::Builder::new()
             .name("govee-capture-audio".to_owned())
             .spawn(move || match device::open(&source, &worker) {
@@ -169,8 +162,7 @@ impl AudioCapture {
         lock(&self.shared.analysis).clone()
     }
 
-    /// The fault that stopped the source on its own, if any. The analysis
-    /// then shows silence.
+    /// The fault that stopped the source. The analysis then shows silence.
     #[must_use]
     pub fn fault(&self) -> Option<CaptureError> {
         lock(&self.shared.fault).clone()
@@ -186,7 +178,6 @@ impl Drop for AudioCapture {
     }
 }
 
-/// Analyse the newest window every [`HOP`] until the capture stops.
 fn run(shared: &Shared) {
     let mut analyser = Analyser::new();
     let mut window = Box::new([0.0; spectrum::SIZE]);

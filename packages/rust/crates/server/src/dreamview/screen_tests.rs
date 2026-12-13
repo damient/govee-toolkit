@@ -171,7 +171,6 @@ fn a_point_projects_on_the_screen_that_the_viewer_faces() {
     close(project(pos, &east), (0.75, 0.25));
     let west = screen([0.0, 1.0, 1.0], [2.0, 2.0], Axis::Y);
     close(project(pos, &west), (0.25, 0.25));
-    // Past an edge, the point takes the edge.
     close(project([-9.0, 0.5, 9.0], &north), (0.0, 0.0));
 }
 

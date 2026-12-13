@@ -1,20 +1,19 @@
-// The screen of this browser for Live, sent to `/api/dreamview/screen`. `docs/dreamview.md`, "Browser screen".
+// `docs/dreamview.md`, "Browser screen".
 
 import { Failure, socketUrl } from "./http.ts";
 import { fieldsOf } from "./read.ts";
 
-/** The `screen.display` of the settings that reads the screen of this browser. */
 export const BROWSER = "browser";
 
-/** A browser captures a screen only on https or on the computer of the server, and a phone browser never does. */
+/** Capture needs https or the computer of the server. A phone browser cannot capture. */
 export const canShare = (): boolean =>
   window.isSecureContext && typeof (navigator.mediaDevices as MediaDevices | undefined)?.getDisplayMedia === "function";
 
 const OPEN_MS = 5000;
 const RETRY_MS = 1000;
-/** The server closes with this code a link that it replaces or that breaks the protocol. */
+/** The server closes a replaced link or a link that breaks the protocol with this code. */
 const POLICY = 1008;
-/** A frame waits while more bytes than this wait to leave: a slow link drops frames, not the newest one. */
+/** Above this backlog, skip the frame: a slow link drops frames, not the newest one. */
 const BACKLOG = 512 * 1024;
 const MAX_SIDE = 512;
 
@@ -33,7 +32,6 @@ class Share {
   private readonly stream: MediaStream;
   private readonly ended: () => void;
 
-  /** `ended` runs once when the share stops for a reason other than `close`. */
   constructor(stream: MediaStream, ended: () => void) {
     this.stream = stream;
     this.ended = ended;
@@ -54,7 +52,7 @@ class Share {
     }
   }
 
-  /** Resolve at the first message: the server then takes the frames of this link. */
+  /** The server takes the frames only after its first message. */
   open(): Promise<void> {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(socketUrl("/api/dreamview/screen"));
@@ -91,7 +89,7 @@ class Share {
     this.ended();
   }
 
-  /** A link that drops opens again while the screen is shared. A link that the server refuses ends the share. */
+  /** A dropped link opens again. A link that the server refuses ends the share. */
   private dropped(event: CloseEvent): void {
     if (this.closed) return;
     this.width = null;
@@ -104,7 +102,6 @@ class Share {
     }, RETRY_MS);
   }
 
-  /** `{ "width", "fps" }`: a `null` width sends no frame. */
   private asked(data: string): void {
     let body: unknown;
     try {
@@ -122,13 +119,12 @@ class Share {
     this.ticker.postMessage(rate, []);
   }
 
-  /** A frame: the width and the height as `u16` little-endian, then RGB8, row after row from the top. */
   private send(): void {
     const { socket, width, video, context } = this;
     if (width === null || socket?.readyState !== WebSocket.OPEN || context === null) return;
     if (socket.bufferedAmount > BACKLOG || video.videoWidth === 0) return;
     const height = Math.max(1, Math.min(MAX_SIDE, Math.round((width * video.videoHeight) / video.videoWidth)));
-    // A new size clears the canvas and its context, so a frame of the same size keeps them.
+    // A new size clears the canvas and its context.
     if (this.canvas.width !== width || this.canvas.height !== height) {
       this.canvas.width = width;
       this.canvas.height = height;
@@ -151,10 +147,7 @@ class Share {
 
 let share: Share | null = null;
 
-/**
- * Ask the user for a screen, then open the link. Answer `false` when the user closes the picker. Call it from a
- * click: the browser shows the picker only then. `ended` runs when the user stops the share from the browser.
- */
+/** `false` when the user closes the picker. Call it from a click: the browser shows the picker only then. */
 export async function shareScreen(ended: () => void): Promise<boolean> {
   if (share !== null) return true;
   let stream: MediaStream;

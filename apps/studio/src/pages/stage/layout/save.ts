@@ -11,7 +11,7 @@ export interface Saver {
   changed: () => void;
 }
 
-/** The Save button of the room: its name, its lights and its layout. A change stays on the page until a save. A new room counts as a change. */
+/** A change stays on the page until a save. A new room counts as a change. */
 export function saver(first: Room, signal: AbortSignal, saved: (room: Room, stage: Stage) => void): Saver {
   let room = first;
   let change = 0;

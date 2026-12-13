@@ -1,5 +1,3 @@
-// DreamView: the colors of the screen or of the sound, sent to the lights over `lan` while it runs.
-
 import "./dreamview.css";
 import { type Mode, type Status, settings } from "../../core/dreamview.ts";
 import { type Permissions, type Sources, permissions, sources } from "../../core/dreamview-sources.ts";
@@ -31,17 +29,13 @@ interface Found {
   rooms: Room[];
   layouts: Layouts;
   lamps: Lamp[];
-  /** The SKU of each light, by device ID. */
   skus: Map<string, string>;
   access: Permissions | null;
 }
 
 const NO_SOURCES: Sources = { displays: [], outputs: [], inputs: [], faults: {} };
 
-/**
- * The lights that the grid can name: the lights that DreamView can send colors to. Without a status, every light of
- * the configuration. The grid shows the chosen ones.
- */
+/** Without a status, every light of the configuration. */
 function lampsOf(status: Status | null, known: { id: string; name: string }[]): Lamp[] {
   const lights = status?.lights ?? [];
   if (lights.length === 0) return known;
@@ -83,10 +77,9 @@ function scoped(signal: AbortSignal): () => AbortSignal {
   };
 }
 
-/** The 3D room of the room mapping of Music, which the preview lights. */
 let lit: LitRoom | null = null;
 
-/** What the left of the page shows: the bands, the grid or the room. The bands need a running DreamView. The room mapping of Music shows the room without its screen. While Live runs, the preview lights the room, and the bands go under it. */
+/** The bands need a running DreamView. While Live runs, the preview lights the room, and the bands go under it. */
 function visualOf(found: Found, on: boolean, signal: AbortSignal): HTMLElement[] {
   const chosen = model();
   const room = found.rooms.find((item) => item.id === chosen.room);
@@ -112,7 +105,6 @@ interface Parts {
   panel: HTMLElement;
 }
 
-/** The view on the left, the settings and the lights in the panel on the right. */
 function parts(): Parts {
   const notes = element("div", "dreamview-notes");
   const visual = element("div", "dreamview-visual");
@@ -140,7 +132,6 @@ function paintFrame(frame: Frame): void {
   showScreen(frame.screen);
 }
 
-/** The Lights block of the panel and the live colors of the lights. */
 function lightsView(panel: HTMLElement, colors: HTMLElement, found: Found, signal: AbortSignal, picked: () => void) {
   let node: HTMLElement = element("div", "");
   panel.append(node);
@@ -167,7 +158,7 @@ function lightsView(panel: HTMLElement, colors: HTMLElement, found: Found, signa
   };
 }
 
-/** The settings of a mode, before the Lights block. `again` reads the head again after a change of room. */
+/** `again` reads the head again after a change of room. */
 function settingsView(
   found: Found,
   anchor: () => HTMLElement,
@@ -236,7 +227,6 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
     if (status?.state === "failed" && was) failedToast(status);
   };
   view.append(heading, layout);
-  // The source decides the permission that Music needs.
   panel.addEventListener("source", () => {
     showNotes(model().mode);
   });

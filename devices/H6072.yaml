@@ -1,6 +1,4 @@
 # On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
-# The desktop controller lists this model for its screen sync, which it sends
-# over the segment channel of ../docs/protocol/lan.md 2.3. Nobody probed it.
 
 schema_version: 1
 

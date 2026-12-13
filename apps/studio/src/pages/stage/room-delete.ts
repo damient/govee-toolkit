@@ -7,7 +7,7 @@ import { go } from "../../core/router.ts";
 import { iconButton } from "../../components/button/button.ts";
 import { type Key, t } from "../../core/i18n.ts";
 
-/** What a delete of the room takes with it, as `GET /api/rooms/{id}/links` counts it. */
+/** As `GET /api/rooms/{id}/links` counts it. */
 interface Links {
   scenes: number;
   basic_scenes: number;
@@ -15,7 +15,6 @@ interface Links {
   pads: number;
 }
 
-/** The count, the text for one and the text for more than one. */
 const PARTS: readonly (readonly [keyof Links, Key, Key])[] = [
   ["scenes", "stage.room.delete.scenes.one", "stage.room.delete.scenes.other"],
   ["basic_scenes", "stage.room.delete.basic.one", "stage.room.delete.basic.other"],
@@ -36,7 +35,6 @@ async function linksOf(id: string): Promise<Links> {
   return { scenes: read("scenes"), basic_scenes: read("basic_scenes"), programs: read("programs"), pads: read("pads") };
 }
 
-/** One line per kind of item that goes, or `undefined` when the room has none. */
 function summary(links: Links): HTMLElement | undefined {
   const list = document.createElement("ul");
   list.className = "summary";
@@ -50,10 +48,7 @@ function summary(links: Links): HTMLElement | undefined {
   return list.childElementCount > 0 ? list : undefined;
 }
 
-/**
- * Ask, then delete the saved room `room` on the server, with what names it. Answers `true` when the room is gone.
- * Throws the failure of the request.
- */
+/** Answers `true` when the room is gone. Throws the failure of the request. */
 export async function deleteRoom(room: Room): Promise<boolean> {
   const content = summary(await linksOf(room.id));
   const sure = await ask({
@@ -72,7 +67,7 @@ export async function deleteRoom(room: Room): Promise<boolean> {
   return true;
 }
 
-/** The Delete button of a saved room. The server deletes what names the room with it, and stops what plays there. */
+/** The server deletes what names the room with it, and stops what plays there. */
 export function trashButton(room: Room): HTMLButtonElement {
   const node = iconButton(TRASH, t("stage.room.delete"), { round: true });
   node.classList.add("stage-danger");

@@ -26,7 +26,7 @@ function summary(lights: Light[]): string {
 
 const lightName = (lights: Light[]) => (id: string): string => nameOf(lights, id);
 
-/** As on Home: the lights that took the level keep it, and a toast names each light that failed. */
+/** As on Home, a toast names each light that failed. */
 async function dim(lights: Light[], percent: number): Promise<void> {
   const groups = byLevel(lights, (light) => {
     const range = light.state?.on === true ? light.state.range : null;
@@ -41,7 +41,7 @@ async function dim(lights: Light[], percent: number): Promise<void> {
   );
 }
 
-/** As on Home, a light that did not answer stays out: it would fail after a scan, with a toast. */
+/** A light that did not answer stays out: it would fail after a scan. */
 async function switchAll(lights: Light[], on: boolean): Promise<void> {
   const reached = lights.filter((light) => light.state !== null);
   if (reached.length === 0) return;
@@ -100,7 +100,7 @@ function footer(again: HTMLButtonElement, count: HTMLElement): HTMLElement {
   return node;
 }
 
-/** As the cards of Home: `answered` runs at once, then at each answer. `signal` cancels the reads that wait. */
+/** `answered` runs at once, then at each answer. */
 async function read(signal: AbortSignal, answered: (lights: Light[]) => void): Promise<void> {
   const lights: Light[] = (await devices()).map((found) => ({ found, state: null }));
   if (signal.aborted) return;
@@ -137,7 +137,7 @@ function build(root: HTMLElement, nodes: HTMLElement[]): void {
   reportHeight(root);
 }
 
-/** Each call runs `run` and cancels the reads of the last call: a light that does not answer holds a connection. */
+/** A light that does not answer holds a connection, so each call cancels the reads of the last call. */
 function rereader(run: (signal: AbortSignal) => Promise<void>, fail: (failure: unknown) => void, again: HTMLButtonElement): () => void {
   let reading = new AbortController();
   return () => {

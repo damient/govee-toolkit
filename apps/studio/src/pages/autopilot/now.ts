@@ -1,5 +1,3 @@
-// The programs that run, one line each: what shows now, and Stop. A click opens the program.
-
 import { type Autopilot, type Program, type Running, stopProgram } from "../../core/autopilot.ts";
 import { STOP } from "../../components/icon/icon.ts";
 import { button } from "../../components/button/button.ts";
@@ -28,7 +26,6 @@ function line(state: Autopilot, run: Running, program: Program, known: Targets):
   return node;
 }
 
-/** Stops `program`. `shown` gets the answer of the server. */
 export function stopButton(program: Program, shown: Shown): HTMLButtonElement {
   const stop = button(t("autopilot.stop"), { before: STOP });
   stop.addEventListener("click", () => {
@@ -53,7 +50,7 @@ function card(state: Autopilot, run: Running, program: Program, known: Targets, 
   return node;
 }
 
-/** One card per program that runs, the oldest start first. */
+/** The oldest start first. */
 export function nowCards(state: Autopilot, known: Targets, shown: Shown): HTMLElement[] {
   if (state.status.state !== "running") return [];
   return state.status.running.flatMap((run) => {

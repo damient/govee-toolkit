@@ -1,9 +1,6 @@
-//! `/api/sts`: the anonymous statistics of Studio (`docs/stats.md`).
-//!
-//! The web UI posts its events here. The server keeps them in a queue on
-//! disk (`save.rs`), and a task sends them in batches. Nothing here runs on the
-//! `lan` send path: a fault of the server enters the queue only on an answer
-//! 500.
+//! `/api/sts`: the anonymous statistics of Studio (`docs/stats.md`). Nothing
+//! here runs on the `lan` send path: a fault of the server enters the queue
+//! only on an answer 500.
 
 mod clean;
 mod queue;
@@ -32,28 +29,22 @@ use crate::storage::{self, Storage};
 use crate::sync::lock;
 use crate::{Options, refuse, server};
 
-/// The base URL of the endpoint, in a release build only: `cargo run` and
-/// `npm run dev` build in debug and send nothing. `GOVEE_STATS_URL` at
-/// compile time replaces it, and an empty value turns it off.
+/// A debug build (`cargo run`, `npm run dev`) sends nothing. `GOVEE_STATS_URL`
+/// at compile time replaces the URL, and an empty value turns it off.
 const URL: Option<&str> = match option_env!("GOVEE_STATS_URL") {
     Some(url) => Some(url),
     None if cfg!(debug_assertions) => None,
     None => Some("https://sts.gvetk.com"),
 };
-/// `off` stops the statistics for the run, as `DO_NOT_TRACK=1` does.
 const SWITCH: &str = "GOVEE_STATS";
 /// The first send waits for the start of the server to settle.
 const FIRST: Duration = Duration::from_secs(20);
 const EVERY: Duration = Duration::from_secs(120);
-/// The pause between two batches of a long queue.
 const NEXT: Duration = Duration::from_secs(1);
-/// A post of the web UI carries this many events at most.
 const POST_MAX: usize = 50;
-/// The faults that wait for the task, and the messages of the run.
 const FAULTS_MAX: usize = 50;
 const SEEN_MAX: usize = 500;
 
-/// The base URL, when this build sends and the environment allows it.
 fn endpoint() -> Option<&'static str> {
     static OFF: OnceLock<bool> = OnceLock::new();
     let off = *OFF.get_or_init(|| {
@@ -83,7 +74,6 @@ fn now() -> u64 {
         })
 }
 
-/// The `sid` of the faults of this run of the server.
 fn run_sid() -> &'static str {
     static SID: OnceLock<String> = OnceLock::new();
     SID.get_or_init(|| format!("run-{:016x}", uuid::Uuid::new_v4().as_u64_pair().0))
@@ -100,8 +90,7 @@ static FAULTS: Mutex<Faults> = Mutex::new(Faults {
     waiting: Vec::new(),
 });
 
-/// Records a fault of the server once per message and run. `at` is the
-/// line that answered it.
+/// Records a fault once per message and run. `at` is the line that answered it.
 pub(crate) fn fault(message: &str, at: &Location<'_>) {
     if endpoint().is_some() {
         let mut faults = lock(&FAULTS);
@@ -145,7 +134,6 @@ pub(crate) struct Stats {
     writing: Mutex<()>,
     /// The queue holds events that `stats.json` does not.
     dirty: AtomicBool,
-    /// A write waits for [`save::DELAY`].
     scheduled: AtomicBool,
     path: Option<PathBuf>,
     server: Arc<server::Store>,
@@ -197,7 +185,7 @@ impl Stats {
         }
     }
 
-    /// Sends one batch. The answer is the wait before the next cycle.
+    /// The wait before the next cycle, `None` after a failure.
     async fn cycle(self: &Arc<Self>, http: &reqwest::Client, url: &str) -> Option<Duration> {
         let faults = take_faults();
         if !self.on() {
@@ -283,7 +271,6 @@ async fn set(State(stats): State<Arc<Stats>>, Json(body): Json<Value>) -> Respon
     Json(state(&stats)).into_response()
 }
 
-/// The body of `POST /api/sts/events`.
 #[derive(Debug, Deserialize)]
 struct Report {
     #[serde(flatten)]
@@ -291,8 +278,6 @@ struct Report {
     events: Vec<Event>,
 }
 
-/// Answers 204 whether the events enter the queue or not. The write of the
-/// file follows after [`save::DELAY`].
 async fn record(State(stats): State<Arc<Stats>>, Json(report): Json<Report>) -> StatusCode {
     if !stats.on() {
         return StatusCode::NO_CONTENT;

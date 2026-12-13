@@ -1,6 +1,5 @@
-//! What users hold in the room of the program. Each part of a light
-//! belongs to the program, or to the last change by a user that set it.
-//! A release gives the parts back to the program, not to an older change.
+//! Each part of a light belongs to the program, or to the last user change
+//! that set it. A release gives it back to the program, not to an older one.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -15,16 +14,13 @@ use crate::player::{Hold, Holds};
 pub(crate) enum Part {
     Power,
     Brightness,
-    /// The color, the white, a scene of the device, a drawing or a music
-    /// effect.
+    /// The color, the white, a device scene, a drawing or a music effect.
     Look,
 }
 
 pub(crate) const ALL: [Part; 3] = [Part::Power, Part::Brightness, Part::Look];
 
 impl Part {
-    /// What a user who holds `parts` of a light takes from the show: the
-    /// power or the look take the whole light, the brightness alone its level.
     pub(crate) fn hold(parts: &BTreeSet<Self>) -> Option<Hold> {
         if parts.contains(&Self::Power) || parts.contains(&Self::Look) {
             Some(Hold::Out)
@@ -34,14 +30,12 @@ impl Part {
     }
 }
 
-/// How a change by a user holds the player.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Player {
     /// A show that the user started. It ends with the show.
     Show,
-    /// A stop, a pause or a seek of the show of the program. It ends with
-    /// a release.
+    /// A stop, a pause or a seek of the program show. It ends with a release.
     Hold,
 }
 
@@ -53,8 +47,7 @@ pub(crate) struct Takeover {
     pub(crate) client: Option<String>,
     /// `basic:<id>`, `remote:<id>` or `stage:<scene>`.
     pub(crate) origin: Option<String>,
-    /// The values of the last change: `power`, `brightness`, `color`,
-    /// `color_temp`, and `look`, the kind of look.
+    /// The values of the last change, and `look`: the kind of look.
     pub(crate) change: Map<String, Value>,
     pub(crate) lights: BTreeMap<DeviceId, BTreeSet<Part>>,
     pub(crate) player: Option<Player>,
@@ -68,7 +61,6 @@ impl Takeover {
     }
 }
 
-/// A change by a user, before it goes in the list.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Taking {
     pub(crate) client: Option<String>,
@@ -198,7 +190,6 @@ impl Hands {
         self.list.push(takeover);
     }
 
-    /// The takeover that went away, or `None` for an unknown `id`.
     pub(crate) fn release(&mut self, id: &str) -> Option<Takeover> {
         let at = self.list.iter().position(|takeover| takeover.id == id)?;
         Some(self.list.remove(at))
@@ -222,8 +213,7 @@ impl Hands {
         })
     }
 
-    /// The lights of the show of the player that users hold apart from the
-    /// show: a light whose power or look a user holds leaves the show.
+    /// What users hold apart from the show of the player.
     pub(crate) fn holds(&self) -> Holds {
         let holder = self.player().map(|takeover| takeover.id.as_str());
         let mut holds = Holds::new();
@@ -264,7 +254,6 @@ impl Hands {
         (!fields.is_empty()).then_some(change)
     }
 
-    /// The lights that a release gives back to the program.
     pub(crate) fn lights_of(takeovers: &[Takeover]) -> BTreeSet<DeviceId> {
         takeovers
             .iter()

@@ -2,7 +2,6 @@ import { element } from "../../core/dom.ts";
 import { familyIcon } from "../../components/family/family.ts";
 import { t } from "../../core/i18n.ts";
 
-/** A light that a scene can hold. */
 export interface LightChoice {
   id: string;
   name: string;
@@ -11,7 +10,7 @@ export interface LightChoice {
   checked: boolean;
 }
 
-/** A check box per light. `chosen` answers the IDs in the order of `choices`. */
+/** `chosen` answers the IDs in the order of `choices`. */
 export function lightPicker(choices: LightChoice[]): { node: HTMLElement; chosen: () => string[] } {
   const list = element("fieldset", "scene-lights");
   list.append(element("legend", "scene-label", t("scene.pick.lights")));

@@ -81,12 +81,11 @@ async fn start(State(autopilot): State<Arc<Autopilot>>, Json(body): Json<Start>)
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Stop {
-    /// Without it, every program that runs.
     #[serde(default)]
     program: Option<String>,
 }
 
-/// An empty body stops every program.
+/// An empty body, or no `program`, stops every program.
 async fn stop(State(autopilot): State<Arc<Autopilot>>, body: axum::body::Bytes) -> Response {
     let body: Stop = if body.iter().all(u8::is_ascii_whitespace) {
         Stop::default()
@@ -105,7 +104,6 @@ async fn stop(State(autopilot): State<Arc<Autopilot>>, body: axum::body::Bytes) 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Play {
-    /// Without it, the one program that runs.
     #[serde(default)]
     program: Option<String>,
     scene: Option<Scene>,
@@ -123,7 +121,6 @@ async fn play(State(autopilot): State<Arc<Autopilot>>, Json(body): Json<Play>) -
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Release {
-    /// Without it, the one program that runs.
     #[serde(default)]
     program: Option<String>,
     /// Without it, everything that users hold.
@@ -141,7 +138,6 @@ async fn release(State(autopilot): State<Arc<Autopilot>>, Json(body): Json<Relea
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LevelBody {
-    /// Without it, the one program that runs.
     #[serde(default)]
     program: Option<String>,
     level: u8,
@@ -178,10 +174,9 @@ pub(crate) fn routes(autopilot: Arc<Autopilot>) -> Router {
 /// The longest answer of a route of the player that the watch reads.
 const STATE_MAX: usize = 1024 * 1024;
 
-/// A request of the player that a user sends takes the player from the
-/// program that holds it. The answer is the state of the player, which
-/// names its audio output. The engine reads a change of a light from the
-/// `applied` event, so the send path of `lan` takes no extra work.
+/// A request of the player by a user takes the player from the program. Its
+/// answer names the audio output. A light change comes from the `applied`
+/// event, so the `lan` send path takes no extra work.
 pub(crate) async fn watch(
     State(autopilot): State<Arc<Autopilot>>,
     request: Request,

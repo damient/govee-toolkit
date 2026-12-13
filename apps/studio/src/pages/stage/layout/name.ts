@@ -4,10 +4,7 @@ import { t } from "../../../core/i18n.ts";
 
 import { NAME_MAX } from "../../../core/basic-scenes.ts";
 
-/**
- * The name of the room in the title field. A valid name applies at each key, with one Undo step for each edit.
- * `taken` refuses the name of another room. An empty or taken name goes back to the last valid one on blur.
- */
+/** A valid name applies at each key. On blur, an empty or taken name goes back to the last valid one. */
 export function roomName(taken: (name: string) => boolean): TitleEdit & { sync: (field: HTMLInputElement) => void } {
   let marked = false;
   return {

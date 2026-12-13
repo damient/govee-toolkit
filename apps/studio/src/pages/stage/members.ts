@@ -3,11 +3,7 @@ import { Failure } from "../../core/http.ts";
 
 const same = (a: string[], b: string[]): boolean => a.length === b.length && a.every((id, i) => id === b[i]);
 
-/**
- * Write the name, the lights and the audio output of `room`. A room with an empty `id` is new: the server gives it its
- * `id`. Answers the room as the server keeps it. Writes nothing when nothing changed. `audio` `undefined` is the
- * default output.
- */
+/** Writes nothing when nothing changed. The server gives a new room its `id`. `audio` `undefined`: the default output. */
 export async function writeRoom(room: Room, name: string, devices: string[], audio?: string): Promise<Room> {
   if (room.id !== "" && room.name === name && same(room.devices, devices) && room.audio === audio) return room;
   const list = await rooms();

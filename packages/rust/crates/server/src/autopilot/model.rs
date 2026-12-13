@@ -12,11 +12,9 @@ use crate::work::is_id;
 
 pub(crate) const VERSION: &str = "0.1.0";
 const PROGRAMS: usize = 64;
-/// The random scenes, the timed scenes or the schedules of one program.
 const ITEMS: usize = 32;
 const ID_MAX: usize = 128;
 pub(crate) const DAY_S: u32 = 86_400;
-/// The shortest gap between two plays of one random scene.
 const GAP_MIN_S: u32 = 60;
 const WEIGHT_MAX: u8 = 100;
 
@@ -33,8 +31,7 @@ pub(crate) struct Autopilot {
         skip_serializing_if = "Vec::is_empty"
     )]
     pub(crate) active: Vec<Active>,
-    /// The time of a start or a stop before the rooms kept their own, in
-    /// seconds since 1970.
+    /// The last start or stop before `stops` existed, in seconds since 1970.
     #[serde(default, skip_serializing_if = "crate::store::is_default")]
     pub(crate) since: i64,
     /// By room: the time of the last start or stop, in seconds since 1970.
@@ -74,24 +71,20 @@ impl Autopilot {
         self.programs.iter().find(|program| program.id == id)
     }
 
-    /// The room of the program of `active`.
     pub(crate) fn room_of(&self, active: &Active) -> Option<&str> {
         self.program(&active.program).map(|p| p.room.as_str())
     }
 
-    /// The program that runs in `room`.
     pub(crate) fn active_in(&self, room: &str) -> Option<&Active> {
         self.active
             .iter()
             .find(|active| self.room_of(active) == Some(room))
     }
 
-    /// A schedule of `room` starts a program only at a time after it.
     pub(crate) fn since_of(&self, room: &str) -> i64 {
         self.stops.get(room).copied().unwrap_or(0).max(self.since)
     }
 
-    /// The rooms of the programs, each once.
     pub(crate) fn rooms(&self) -> Vec<String> {
         let mut rooms: Vec<String> = self.programs.iter().map(|p| p.room.clone()).collect();
         rooms.sort();
@@ -99,7 +92,6 @@ impl Autopilot {
         rooms
     }
 
-    /// Keeps the programs that exist, and the last start in each room.
     fn tidy_active(&mut self) {
         let mut kept: Vec<Active> = Vec::new();
         let mut list = std::mem::take(&mut self.active);
@@ -123,18 +115,14 @@ pub(crate) struct Active {
     pub(crate) program: String,
     /// In seconds since 1970. The timeline of the program counts from it.
     pub(crate) started: i64,
-    /// The end of the schedule that started the program, or `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) until: Option<i64>,
-    /// The seed of the random scenes.
     pub(crate) seed: u64,
-    /// A start from the page: the switch, which drives the schedules, does
-    /// not stop it.
+    /// A start from the page: the switch of the schedules does not stop it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(crate) manual: bool,
 }
 
-/// A scene that a program plays.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
 pub(crate) enum Scene {
@@ -158,7 +146,6 @@ pub(crate) struct Random {
     /// A basic scene only. A Stage scene plays for its own length.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) duration_s: Option<u32>,
-    /// The chance against the other random scenes that can play.
     pub(crate) weight: u8,
 }
 
@@ -190,14 +177,12 @@ pub(crate) struct Schedule {
     pub(crate) days: Vec<Day>,
     /// `HH:MM`, local time.
     pub(crate) start: String,
-    /// `HH:MM`, local time. An end before the start is on the next day.
-    /// `None`: the program runs until something stops it.
+    /// `HH:MM`. An end before the start is on the next day. `None`: no end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) end: Option<String>,
 }
 
-/// A program does not check that its room or its scenes exist: the engine
-/// skips what is gone.
+/// The engine skips a room or a scene that is gone.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Program {
@@ -219,7 +204,6 @@ pub(crate) struct Program {
 }
 
 impl Program {
-    /// Each random scene, then each timed scene, with its `duration_s`.
     pub(crate) fn scenes(&self) -> impl Iterator<Item = (&Scene, Option<u32>)> {
         let random = self.random.iter().map(|r| (&r.scene, r.duration_s));
         random.chain(self.timed.iter().map(|t| (&t.scene, t.duration_s)))
@@ -346,8 +330,7 @@ impl Listed for Autopilot {
         Json(json!({ "programs": self.programs, "active": self.active })).into_response()
     }
 
-    /// A program that goes away stops. Of two programs that a change puts
-    /// in one room, the last start goes on.
+    /// A program that goes away stops. In one room, the last start goes on.
     fn tidy(&mut self) {
         self.tidy_active();
     }

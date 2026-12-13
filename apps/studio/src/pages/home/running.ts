@@ -1,5 +1,3 @@
-// The alerts of Home while Autopilot programs run: one per program, with a link to Autopilot and Stop.
-
 import { IDLE, type Program, type Status, autopilot } from "../../core/autopilot.ts";
 import { stopButton } from "../autopilot/now.ts";
 import { alert } from "../../components/alert/alert.ts";
@@ -17,7 +15,6 @@ function programAlert(program: Program, shown: (next: Status) => void): HTMLElem
   return alert({ tone: "info", title: t("home.running", { name: program.name }), actions: [open, stop] });
 }
 
-/** Empty and hidden while no program runs. */
 export function runningAlert(signal: AbortSignal): HTMLElement {
   const holder = element("div", "home-running");
   holder.hidden = true;

@@ -1,5 +1,3 @@
-// `/api/audio/outputs`: the audio outputs of the computer that runs the server.
-
 import { Failure, request } from "./http.ts";
 
 export interface Output {

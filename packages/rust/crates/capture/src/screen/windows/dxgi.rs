@@ -23,16 +23,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//! DXGI Desktop Duplication, shrunk on the GPU.
-//!
-//! The desktop arrives as a GPU texture. One shader pass averages it down
-//! ([`super::shrink`]) to a power-of-two fraction at least as wide as the
-//! target, and the CPU averages that to the target. A display that does not
-//! change delivers no frame, and costs nothing.
-//!
-//! Every call into Direct3D is `unsafe`: the `windows` crate marks all COM
-//! calls so. Each one passes owned interfaces and stack values that outlive
-//! the call.
+//! The GPU ([`super::shrink`]) and then the CPU average the desktop to the
+//! target width. A still display delivers no frame.
 #![allow(unsafe_code)]
 
 use std::time::Duration;
@@ -53,7 +45,6 @@ use windows::core::{Error, Interface, Result};
 use super::super::{Display, Image, downscale};
 use super::shrink::Shrink;
 
-/// One display attached to the desktop, and the adapter that drives it.
 pub(super) struct Output {
     pub(super) display: Display,
     adapter: IDXGIAdapter1,
@@ -65,16 +56,14 @@ pub(super) struct Duplicator {
     context: ID3D11DeviceContext,
     duplication: IDXGIOutputDuplication,
     chain: Option<Shrink>,
-    /// The width of each image, in pixels.
+    /// In pixels.
     width: u32,
 }
 
 impl Duplicator {
-    /// Duplicate `output`, over the adapter that drives it.
     pub(super) fn new(output: &Output, width: u32) -> Result<Self> {
         let (mut device, mut context) = (None, None);
-        // SAFETY: the adapter is a live interface, and both out pointers are
-        // locals that outlive the call.
+        // SAFETY: the adapter is live, and both out pointers outlive the call.
         unsafe {
             D3D11CreateDevice(
                 &output.adapter,
@@ -92,11 +81,9 @@ impl Duplicator {
         let context: ID3D11DeviceContext = context.ok_or_else(Error::empty)?;
 
         // An HDR display duplicates in 16-bit float unless the call names an
-        // 8-bit format, which `DuplicateOutput1` can and `DuplicateOutput`
-        // cannot.
+        // 8-bit format. Only `DuplicateOutput1` takes a format.
         let duplication = match output.handle.cast::<IDXGIOutput5>() {
-            // SAFETY: the output and the device are live interfaces, and the
-            // format list is a local array.
+            // SAFETY: the interfaces are live, and the format list is a local.
             Ok(output5) => {
                 unsafe { output5.DuplicateOutput1(&device, 0, &[DXGI_FORMAT_B8G8R8A8_UNORM]) }?
             }
@@ -118,8 +105,7 @@ impl Duplicator {
         })
     }
 
-    /// The next image, or `None` where the display did not change within
-    /// `wait`.
+    /// `None` where the display did not change within `wait`.
     pub(super) fn next(&mut self, wait: Duration) -> Result<Option<Image>> {
         let mut info = DXGI_OUTDUPL_FRAME_INFO::default();
         let mut resource: Option<IDXGIResource> = None;
@@ -173,25 +159,22 @@ impl Duplicator {
 
         let (width, height) = (chain.size.0 as usize, chain.size.1 as usize);
         let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
-        // SAFETY: the staging texture is live, and the out pointer is a local
-        // that outlives the call.
+        // SAFETY: the texture is live, and the out pointer outlives the call.
         unsafe {
             self.context
                 .Map(&chain.staging, 0, D3D11_MAP_READ, 0, Some(&raw mut mapped))
         }?;
         let pitch = mapped.RowPitch as usize;
-        // SAFETY: a mapped staging texture holds `height` rows of `RowPitch`
-        // bytes until the unmap below, and the slice does not outlive it.
+        // SAFETY: the map holds `height` rows of `RowPitch` bytes until unmap.
         let source =
             unsafe { std::slice::from_raw_parts(mapped.pData.cast::<u8>(), pitch * height) };
         let image = downscale::shrink(source, width, height, pitch, self.width);
-        // SAFETY: the texture was mapped above, and `source` is no longer read.
+        // SAFETY: the texture is mapped, and `source` is not read after this.
         unsafe { self.context.Unmap(&chain.staging, 0) };
         Ok(image)
     }
 }
 
-/// Every display attached to the desktop, over every adapter.
 pub(super) fn outputs() -> Result<Vec<Output>> {
     // SAFETY: the call takes no pointer.
     let factory: IDXGIFactory1 = unsafe { CreateDXGIFactory1() }?;
@@ -229,7 +212,6 @@ pub(super) fn outputs() -> Result<Vec<Output>> {
     Ok(found)
 }
 
-/// The display with `id`, else the primary one.
 pub(super) fn find(id: Option<&str>) -> Result<Option<Output>> {
     let mut all = outputs()?;
     let index = match id {

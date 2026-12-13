@@ -12,7 +12,7 @@ function finish(): void {
   go(pathOf("home"));
 }
 
-/** The last step of the setup: an optional access code. An empty field keeps the code that the server has. */
+/** An empty field keeps the code that the server has. */
 export function protectStep(): HTMLElement {
   const section = element("section", "scan protect");
   const pair = codePair(t("access.help"));

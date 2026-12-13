@@ -1,6 +1,3 @@
-//! From the newest samples to an [`Analysis`]: the bands with a slow gain,
-//! the level, the ranges and the beats.
-
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
@@ -8,17 +5,14 @@ use super::Analysis;
 use super::beat::Beats;
 use super::spectrum::{FLOOR_DB, SIZE, Spectrum};
 
-/// The lowest reference of the gain, on the 0 to 1 scale of the spectrum:
-/// about -49 dB. A quieter source stays dim, so noise does not reach 1.
+/// About -49 dB. A quieter source stays dim, so noise does not reach 1.
 const QUIET_REFERENCE: f32 = 0.3;
-/// How much the reference of the gain keeps per second, when the sound gets
-/// quieter. It falls by half in about 7 s.
+/// Half in about 7 s.
 const RELEASE_PER_SECOND: f32 = 0.9;
-/// A source that sends no sample for this long counts as silence. A loopback
-/// sends nothing while nothing plays.
+/// A loopback sends nothing while nothing plays: this gap counts as silence.
 const QUIET: Duration = Duration::from_millis(100);
 
-/// The newest samples of a source, mono, from -1 to 1.
+/// Mono, from -1 to 1.
 #[derive(Debug)]
 pub(crate) struct Ring {
     samples: VecDeque<f32>,
@@ -35,7 +29,7 @@ impl Ring {
         }
     }
 
-    /// Add interleaved frames of `channels` samples each, as their mean.
+    /// Each frame becomes the mean of its `channels` samples.
     pub(crate) fn push(&mut self, interleaved: &[f32], channels: usize, rate: u32) {
         let channels = channels.max(1);
         #[allow(clippy::cast_precision_loss)]
@@ -51,8 +45,7 @@ impl Ring {
         self.samples.drain(..extra);
     }
 
-    /// Copy the newest [`SIZE`] samples into `window`, oldest first, and
-    /// give the sample rate. A silent source gives zeros.
+    /// Gives the sample rate. A silent source gives zeros.
     pub(crate) fn window(&self, window: &mut [f32; SIZE]) -> u32 {
         window.fill(0.0);
         if self.heard.elapsed() < QUIET {
@@ -65,7 +58,6 @@ impl Ring {
     }
 }
 
-/// A gain that rises at once to the loudest value and falls slowly.
 #[derive(Debug)]
 struct Gain {
     reference: f32,
@@ -78,7 +70,7 @@ impl Gain {
         }
     }
 
-    /// Follow `peak`, `elapsed` after the call before, and give the scale.
+    /// `elapsed` is the time since the call before. Gives the scale.
     fn follow(&mut self, peak: f32, elapsed: Duration) -> f32 {
         let release = RELEASE_PER_SECOND.powf(elapsed.as_secs_f32());
         self.reference = (self.reference * release).max(peak).max(QUIET_REFERENCE);
@@ -86,8 +78,6 @@ impl Gain {
     }
 }
 
-/// Turns windows of samples into analyses. It keeps the state of the gain
-/// and of the beat detector between two calls.
 #[derive(Debug)]
 pub(crate) struct Analyser {
     spectrum: Spectrum,
@@ -112,7 +102,6 @@ impl Analyser {
         }
     }
 
-    /// Analyse `window` at `rate` Hz, `elapsed` after the call before.
     pub(crate) fn step(&mut self, window: &[f32; SIZE], rate: u32, elapsed: Duration) -> Analysis {
         let raw = self.spectrum.bands(window, rate);
         let peak = raw.iter().copied().fold(0.0, f32::max);
@@ -139,7 +128,6 @@ impl Analyser {
     }
 }
 
-/// The RMS level of `window`, on the 0 to 1 scale of the spectrum.
 fn loudness(window: &[f32; SIZE]) -> f32 {
     #[allow(clippy::cast_precision_loss)]
     let mean = window.iter().map(|s| s * s).sum::<f32>() / SIZE as f32;
@@ -158,7 +146,6 @@ mod tests {
     use super::*;
 
     const RATE: u32 = 48_000;
-    /// One analysis every 10 ms.
     const HOP: usize = 480;
     const STEP: Duration = Duration::from_millis(10);
 
@@ -167,7 +154,6 @@ mod tests {
         i as f32 / RATE as f32
     }
 
-    /// Run the analyser over `signal`, one hop at a time.
     fn analyse(signal: &[f32]) -> Vec<Analysis> {
         let mut analyser = Analyser::new();
         let mut window = [0.0; SIZE];
@@ -215,8 +201,6 @@ mod tests {
 
     #[test]
     fn each_kick_is_one_beat() {
-        // Eight kicks, one every 500 ms, over a quiet hi-hat tone. A kick is
-        // a 55 Hz sine that falls with a time constant of 40 ms.
         let signal: Vec<f32> = (0..4 * RATE as usize)
             .map(|i| {
                 let t = time(i);

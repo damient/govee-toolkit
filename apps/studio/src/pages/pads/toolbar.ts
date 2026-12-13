@@ -1,5 +1,3 @@
-// Play mode: the name of the grid and Edit. Edit mode: the name field, Size, Delete and Save.
-
 import { iconButton } from "../../components/button/button.ts";
 import { EDIT, TRASH } from "../../components/icon/icon.ts";
 import { type Grid, NAME_MAX } from "../../core/pads.ts";
@@ -10,10 +8,10 @@ import { title } from "../../components/title/title.ts";
 const SIZE = "M4 4h16v16H4zM4 12h16M12 4v16";
 
 export interface Toolbar {
-  /** The grid on the screen: in Edit mode, the draft. */
+  /** In Edit mode, the draft. */
   current: Grid;
   editing: boolean;
-  /** A grid that Save creates: it has no Delete. */
+  /** It has no Delete. */
   fresh: boolean;
   edit: () => void;
   rename: (name: string) => void;

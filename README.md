@@ -20,7 +20,7 @@ wire.
 [![govee-toolkit on npm](https://img.shields.io/npm/v/govee-toolkit?logo=npm&logoColor=white&label=govee-toolkit)](https://www.npmjs.com/package/govee-toolkit)
 [![govee-toolkit-mcp on npm](https://img.shields.io/npm/v/govee-toolkit-mcp?logo=npm&logoColor=white&label=govee-toolkit-mcp)](https://www.npmjs.com/package/govee-toolkit-mcp)
 
-<!-- TODO: demo GIF here — a strip running per-segment colors. -->
+<!-- TODO: demo GIF here: a strip that runs per-segment colors. -->
 
 ## What it does
 
@@ -66,12 +66,14 @@ the device catalog and drive the lights. See
 
 Studio controls the lights from a window: the desktop app on Windows and
 macOS, or `govee-server` in a browser. Its Stage view plays a light scene on
-the lights of a room, in sync with a music track. See
-[`apps/studio/README.md`](apps/studio/README.md) and [`docs/stage.md`](docs/stage.md).
+the lights of a room, in sync with a music track. Its Live view sends the colors
+of a display, or a music effect, to the lights. See
+[`apps/studio/README.md`](apps/studio/README.md), [`docs/stage.md`](docs/stage.md)
+and [`docs/dreamview.md`](docs/dreamview.md).
 
 ## Contributing
 
-The protocol is implemented once, in Rust; Python and Node.js bind to that core.
+The protocol is implemented once, in Rust. Python and Node.js bind to that core.
 Command names, byte layouts and measured limits live in
 [`devices/`](devices/), never in code, so adding a model is editing one file.
 [`docs/architecture.md`](docs/architecture.md) explains the shape of the code,

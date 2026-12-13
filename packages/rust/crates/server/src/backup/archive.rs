@@ -1,5 +1,3 @@
-//! The zip of a backup: `backup.json` and the work folder under `work/`.
-
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -13,24 +11,19 @@ use crate::storage;
 
 pub(crate) const DOCUMENT: &str = "backup.json";
 const WORK: &str = "work/";
-/// The folders of the work folder that the server reads.
 pub(crate) const PARTS: [&str; 3] = ["tracks", "scenes", "effects"];
 /// In bytes. `backup.json` holds no audio.
 pub(crate) const DOCUMENT_MAX: u64 = 64 << 20;
 /// In bytes, for the whole work folder of one import.
 pub(crate) const BACKUP_MAX: u64 = 32 << 30;
 const CHUNK: usize = 64 << 10;
-/// The first bytes of a zip file.
 pub(crate) const MAGIC: &[u8; 4] = b"PK\x03\x04";
 
-/// A name of the work folder that a backup carries: no hidden file, no
-/// parent, no separator of the system.
 fn plain(name: &str) -> bool {
     !name.is_empty() && !name.starts_with('.') && !name.contains('\\') && !name.contains(':')
 }
 
-/// The files of the work folder, as `(name in the zip, path)`. A hidden file,
-/// a link and a temporary file of a write stay out.
+/// `(name in the zip, path)`. Hidden files, links and temporary files stay out.
 pub(crate) fn files(work: &Path) -> io::Result<Vec<(String, PathBuf)>> {
     let mut found = Vec::new();
     for part in PARTS {
@@ -91,7 +84,6 @@ fn write_zip(out: impl Write, document: &str, files: &[(String, PathBuf)]) -> io
     zip.finish()?.flush()
 }
 
-/// Sends what the zip writer writes to the body of the answer.
 struct Pipe {
     tx: mpsc::Sender<io::Result<Bytes>>,
     buffer: Vec<u8>,
@@ -117,8 +109,7 @@ impl Write for Pipe {
     }
 }
 
-/// The zip, written on a blocking thread while the client reads it. An error
-/// in the middle ends the body with an error, so the download fails.
+/// An error in the middle ends the body with an error, so the download fails.
 pub(crate) fn stream(document: String, files: Vec<(String, PathBuf)>) -> Body {
     let (tx, rx) = mpsc::channel::<io::Result<Bytes>>(8);
     let errors = tx.clone();
@@ -136,7 +127,6 @@ pub(crate) fn stream(document: String, files: Vec<(String, PathBuf)>) -> Body {
     }))
 }
 
-/// A backup zip whose names are checked.
 pub(crate) struct Archive {
     zip: ZipArchive<File>,
     pub(crate) document: Vec<u8>,
@@ -178,7 +168,6 @@ pub(crate) fn open(file: File, not_a_backup: &str) -> Result<Archive, String> {
     Ok(Archive { zip, document })
 }
 
-/// The path under the work folder, or `None` for a name outside it.
 fn work_name(name: &str) -> Option<Vec<&str>> {
     let rest = name.strip_prefix(WORK)?;
     let parts: Vec<&str> = rest.trim_end_matches('/').split('/').collect();
@@ -187,8 +176,7 @@ fn work_name(name: &str) -> Option<Vec<&str>> {
 }
 
 impl Archive {
-    /// Writes the files of `work/` into `into`. A file larger than its
-    /// header says is an error.
+    /// A file larger than its header says is an error.
     pub(crate) fn extract(&mut self, into: &Path) -> io::Result<()> {
         for index in 0..self.zip.len() {
             let mut entry = self.zip.by_index(index)?;

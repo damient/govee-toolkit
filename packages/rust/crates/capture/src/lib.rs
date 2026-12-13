@@ -1,8 +1,5 @@
-//! Screen and audio capture for the `DreamView` page of Studio.
-//!
-//! [`ScreenCapture`] keeps a small copy of one display, and [`AudioCapture`]
-//! keeps an analysis of one sound source. Each runs on threads of its own, and
-//! a reader takes the newest result at its own rate. Neither blocks the reader.
+//! Screen and audio capture for the `DreamView` page of Studio. A reader takes
+//! the newest result and does not block.
 //!
 //! | | Windows | macOS | Linux |
 //! | --- | --- | --- | --- |
@@ -10,9 +7,7 @@
 //! | Microphone | WASAPI | Core Audio | ALSA |
 //! | System audio | WASAPI loopback | `ScreenCaptureKit` | [`ErrorKind::Unsupported`] |
 //!
-//! On macOS, the screen and the system audio need the Screen Recording
-//! permission, and a microphone needs the Microphone permission: see
-//! [`screen_access`] and [`microphone_access`].
+//! On macOS, see [`screen_access`] and [`microphone_access`].
 
 mod access;
 mod audio;
@@ -75,8 +70,7 @@ impl std::error::Error for CaptureError {}
 /// The result of a call of this crate.
 pub type Result<T> = std::result::Result<T, CaptureError>;
 
-/// A value that one thread writes and another reads. A poisoned lock still
-/// holds a whole value, because each writer replaces the value in one step.
+/// A poisoned lock holds a whole value: each writer replaces it in one step.
 pub(crate) fn lock<T>(mutex: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex
         .lock()

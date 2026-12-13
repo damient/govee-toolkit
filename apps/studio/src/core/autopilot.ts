@@ -1,14 +1,12 @@
-// `/api/autopilot`: the programs that show a room on their own, and the programs that run. One program runs per room.
+// `/api/autopilot`: `docs/autopilot.md` gives the fields. One program runs per room.
 
 import { Failure, request, send } from "./http.ts";
 import { isObject, list, strings } from "./read.ts";
 
-/** A basic scene, or a Stage scene of a track or of no track. */
 export type ProgramScene = { kind: "basic"; scene: string } | { kind: "stage"; track?: string; scene: string };
 
 export interface RandomScene {
   scene: ProgramScene;
-  /** The gap from the end of one play to the next, in seconds. */
   min_s: number;
   max_s: number;
   /** A basic scene only. A Stage scene plays for its own length. */
@@ -18,7 +16,6 @@ export interface RandomScene {
 
 export interface TimedScene {
   scene: ProgramScene;
-  /** Seconds from the start of the program. */
   at_s: number;
   duration_s?: number;
 }
@@ -29,9 +26,7 @@ export const DAYS: readonly Day[] = ["mon", "tue", "wed", "thu", "fri", "sat", "
 
 export interface Schedule {
   days: Day[];
-  /** `HH:MM`, local time. */
   start: string;
-  /** `HH:MM`. An end before the start is on the next day. Missing: the program runs until a stop. */
   end?: string;
 }
 
@@ -39,7 +34,6 @@ export interface Program {
   id: string;
   name: string;
   room: string;
-  /** The basic scene that shows when no other scene plays. */
   base: string;
   transition_ms: number;
   random: RandomScene[];
@@ -51,19 +45,13 @@ export type NewProgram = Omit<Program, "id">;
 
 export type State = "off" | "idle" | "running";
 
-/** A part of a light that a change by a user holds. */
 export type Part = "power" | "brightness" | "look";
 
-/** One change by a user while a program runs, and what it still holds. */
 export interface Takeover {
   id: string;
-  /** `remote`, or the client of the change. */
   client: string | null;
-  /** `basic:<id>`, `remote:<id>`, `stage:<scene>` or `track:<id>`. */
   origin: string | null;
-  /** `power`, `brightness`, `color`, `color_temp`, `look` (the kind of look) and `player` (a route of the player). */
   change: Record<string, unknown>;
-  /** By light ID. */
   lights: Record<string, Part[]>;
   /** `show`: a show of the user, which ends with the show. `hold`: a stop or a pause of the show of the program. */
   player: "show" | "hold" | null;
@@ -71,25 +59,19 @@ export interface Takeover {
   since: number;
 }
 
-/** One program that runs in its room. */
 export interface Running {
   room: string;
   program: string;
-  /** What shows now. `null` is the base scene, which also shows in place of a Stage scene while another program holds the player. */
+  /** `null` is the base scene. */
   scene: ProgramScene | null;
   /** Seconds since 1970. */
   ends: number | null;
-  /** The lights that did not take the last change. */
   waiting: string[];
   /** The oldest first. */
   takeovers: Takeover[];
-  /** The program holds the player of its room. */
   player: boolean;
-  /** The program started later on the same audio output that holds the player in place of this one. */
   playerHolder: string | null;
-  /** The lights of the room that a program started later holds. */
   lent: string[];
-  /** The room level: the percent of each brightness of the program. */
   level: number;
 }
 
@@ -208,7 +190,6 @@ export async function startProgram(program: string): Promise<Autopilot> {
   return readAutopilot(await send("/api/autopilot/start", "POST", JSON.stringify({ program })));
 }
 
-/** Stops `program`. `null` stops every program. */
 export async function stopProgram(program: string | null): Promise<Autopilot> {
   return readAutopilot(await send("/api/autopilot/stop", "POST", program === null ? "" : JSON.stringify({ program })));
 }
@@ -218,15 +199,11 @@ export async function giveBack(program: string, id: string | null): Promise<Auto
   return readAutopilot(await send("/api/autopilot/release", "POST", JSON.stringify(id === null ? { program } : { program, id })));
 }
 
-/** The room level of `program`, 1 to 100: the percent of each brightness of the program. */
 export async function setLevel(program: string, level: number): Promise<Autopilot> {
   return readAutopilot(await send("/api/autopilot/level", "PUT", JSON.stringify({ program, level })));
 }
 
-/**
- * Shows a scene of `program`, which runs, and keeps the program. `null` is the base scene. `duration_s` is the length
- * of a scene that the saved program does not play. A Stage scene plays for its own.
- */
+/** `null` is the base scene. `duration_s` applies only to a basic scene that the saved program does not play. */
 export async function forceScene(program: string, scene: ProgramScene | null, duration_s?: number): Promise<Autopilot> {
   const body = duration_s === undefined ? { program, scene } : { program, scene, duration_s };
   return readAutopilot(await send("/api/autopilot/play", "POST", JSON.stringify(body)));

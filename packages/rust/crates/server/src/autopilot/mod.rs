@@ -1,6 +1,5 @@
-//! Autopilot: a program shows a room on its own, from a start by hand or by
-//! schedule, until a stop. `docs/autopilot.md` gives the model and the
-//! rules of who wins.
+//! Autopilot: a program shows a room on its own until a stop.
+//! `docs/autopilot.md` gives the model and the rules of who wins.
 
 use std::fmt::Debug;
 use std::io;
@@ -50,8 +49,7 @@ pub(crate) use routes::{routes, watch};
 
 pub(crate) type Store = JsonStore<File>;
 
-/// The engine of the server, on the system clock. It runs from
-/// [`Autopilot::launch`].
+/// The engine on the system clock. [`Autopilot::launch`] runs it.
 pub(crate) fn engine(
     storage: Option<&Storage>,
     server: &Arc<server::Store>,
@@ -72,14 +70,12 @@ pub(crate) fn engine(
 }
 
 impl Autopilot {
-    /// The number of programs of `room`.
     pub(crate) fn programs_of(&self, room: &str) -> usize {
         let file = self.store.get();
         file.programs.iter().filter(|p| p.room == room).count()
     }
 
-    /// Stops the program that runs in `room`, then deletes the programs of
-    /// `room`.
+    /// Stops the program of `room`, then deletes the programs of `room`.
     pub(crate) async fn forget_room(&self, room: &str) -> Result<(), Refusal> {
         let file = self.store.get();
         if let Some(active) = file.active_in(room) {

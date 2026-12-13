@@ -1,5 +1,4 @@
-//! The changes by users while a program runs: what they take, what a
-//! release gives back, the room level, and the holds of the player.
+//! The changes by users while a program runs, and the holds of the player.
 
 use axum::http::StatusCode;
 use govee_toolkit::DeviceId;
@@ -18,22 +17,12 @@ use crate::store::Refusal;
 const SHOW_GRACE_S: i64 = 5;
 
 impl Autopilot {
-    /// [`Lane::give_back`] on the program that `program` names.
-    ///
-    /// # Errors
-    ///
-    /// As [`Autopilot::named`] and [`Lane::give_back`].
     pub(crate) fn give_back(&self, program: Option<&str>, id: Option<&str>) -> Result<(), Refusal> {
         self.named(program)?.give_back(id)?;
         self.publish();
         Ok(())
     }
 
-    /// [`Lane::set_level`] on the program that `program` names.
-    ///
-    /// # Errors
-    ///
-    /// As [`Autopilot::named`] and [`Lane::set_level`].
     pub(crate) fn set_level(&self, program: Option<&str>, level: u8) -> Result<(), Refusal> {
         if !(1..=FULL).contains(&level) {
             return Err(Refusal(
@@ -48,7 +37,6 @@ impl Autopilot {
 }
 
 impl Lane {
-    /// Handles the changes by users since the last tick.
     pub(super) async fn arbitrate(&self, out: &impl Out, second: i64) {
         let touched = std::mem::take(&mut self.lock().touched);
         if self.active().is_none() {
@@ -62,7 +50,6 @@ impl Lane {
         }
     }
 
-    /// The lights of the room that the program holds.
     pub(super) fn program_lights(&self) -> Vec<DeviceId> {
         let file = self.store.get();
         let running = file
@@ -74,9 +61,8 @@ impl Lane {
         self.room().iter().map(DeviceId::new).collect()
     }
 
-    /// A load takes the player and the lights of its scene in the room. Any
-    /// other request of the player takes the player alone, unless the user
-    /// drives a show of their own.
+    /// A load takes the player and the lights of its scene. Another request
+    /// takes the player alone. The user who holds the player changes nothing.
     async fn player_taken(&self, out: &impl Out, client: Option<String>, path: &str, second: i64) {
         let holder = self.lock().hands.player().map(|t| t.client.clone());
         if holder.as_ref() == Some(&client) {
@@ -130,8 +116,7 @@ impl Lane {
         }
     }
 
-    /// The show of a user ended: the program gets the player and the lights
-    /// of the show back.
+    /// When the show of a user ends, the program gets the player and lights.
     pub(super) async fn shows(&self, out: &impl Out, second: i64) {
         let show = {
             let run = self.lock();
@@ -154,9 +139,7 @@ impl Lane {
         self.rooms.get().audio(&self.room)
     }
 
-    /// Whether the player of the room plays, as the `player` events tell
-    /// it. Reads the player when no event told it yet, or after a change
-    /// of the audio output of the room.
+    /// Reads the player only when no `player` event told it for this output.
     async fn playing(&self, out: &impl Out) -> bool {
         let device = self.device();
         let known = match &self.lock().player {
@@ -171,7 +154,6 @@ impl Lane {
         playing
     }
 
-    /// A `player` event: the player of the output `device` plays or not.
     pub(super) fn player_heard(&self, device: Option<&str>, playing: bool) {
         if let Some((of, known)) = &mut self.lock().player
             && of.as_deref() == device
@@ -189,12 +171,8 @@ impl Lane {
         run.dirty.extend(Hands::lights_of(gone));
     }
 
-    /// Gives what a change by a user holds back to the program, or all of
-    /// it with no `id`. A show that the user started stops.
-    ///
-    /// # Errors
-    ///
-    /// 409 with no program that runs, 404 for an unknown `id`.
+    /// Gives back what `id` holds, or all with no `id`. A show that the user
+    /// started stops. 409 with no program that runs, 404 for an unknown `id`.
     pub(crate) fn give_back(&self, id: Option<&str>) -> Result<(), Refusal> {
         if self.active().is_none() {
             return Err(Refusal(StatusCode::CONFLICT, "no program runs".to_owned()));
@@ -218,11 +196,7 @@ impl Lane {
         Ok(())
     }
 
-    /// Sets the room level: each brightness of the program, in percent.
-    ///
-    /// # Errors
-    ///
-    /// 409 with no program that runs.
+    /// Each brightness of the program, in percent. 409 with no program.
     pub(crate) fn set_level(&self, level: u8) -> Result<(), Refusal> {
         if self.active().is_none() {
             return Err(Refusal(StatusCode::CONFLICT, "no program runs".to_owned()));
@@ -239,9 +213,6 @@ impl Lane {
         Ok(())
     }
 
-    /// Sends the holds and the level to the player when they changed. The
-    /// lights that a program started later holds leave the show. A program
-    /// that yielded the player sends nothing.
     pub(super) async fn sync(&self, out: &impl Out) {
         let want = {
             let run = self.lock();
@@ -268,8 +239,6 @@ impl Lane {
         }
     }
 
-    /// The change of each light for the program: what users hold goes out,
-    /// and each brightness takes the room level. `only` keeps those lights.
     pub(super) fn ours(
         &self,
         changes: Vec<(String, Value)>,

@@ -140,7 +140,6 @@ async function createDialog(rooms: Room[]): Promise<void> {
   }
 }
 
-/** The plus of the title: a new scene, a new empty room or a new pad grid. */
 export function addMenu(rooms: Room[]): HTMLElement {
   return menu({
     label: t("stage.add"),

@@ -1,5 +1,4 @@
-//! The programs of all rooms: one program per room, the requests of the
-//! routes, and who holds a light or a player that two rooms share.
+//! The programs of all rooms, and who holds what two rooms share.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -25,7 +24,6 @@ use crate::{rooms, server};
 pub(crate) enum State {
     /// The schedules are switched off, and no program runs.
     Off,
-    /// No program runs.
     Idle,
     Running,
 }
@@ -50,7 +48,6 @@ pub(crate) struct Autopilot {
     /// By room.
     pub(super) lanes: Mutex<BTreeMap<String, Arc<Lane>>>,
     pub(super) wake: Arc<Notify>,
-    /// The last status that the engine published.
     pub(super) status: Mutex<Option<Status>>,
 }
 
@@ -94,7 +91,6 @@ impl Autopilot {
         lock(&self.lanes)
     }
 
-    /// The lane of `room`. The first call makes it.
     pub(super) fn lane(&self, room: &str) -> Arc<Lane> {
         let mut lanes = self.table();
         let lane = lanes.entry(room.to_owned()).or_insert_with(|| {
@@ -112,8 +108,7 @@ impl Autopilot {
         Arc::clone(lane)
     }
 
-    /// The lanes of the rooms whose program stopped first, then the lanes
-    /// of the programs that run, the oldest start first. A program that
+    /// Stopped rooms first, then the oldest start first: a program that
     /// stops gives the player back before an older one takes it.
     pub(super) fn lanes(&self, file: &File) -> Vec<Arc<Lane>> {
         let mut lanes: Vec<Arc<Lane>> = self.table().values().cloned().collect();
@@ -144,8 +139,8 @@ impl Autopilot {
         Status { state, running }
     }
 
-    /// Starts `program` now, by hand, in its room. The program that runs in
-    /// that room stops. The switch does not apply.
+    /// Starts `program` by hand and stops the program of its room. The
+    /// switch does not apply.
     pub(crate) async fn start(&self, program: &str) -> Result<(), Refusal> {
         let room = self
             .store
@@ -165,7 +160,6 @@ impl Autopilot {
         Ok(())
     }
 
-    /// Stops `program`, or every program with `None`.
     pub(crate) async fn stop(&self, program: Option<&str>) -> Result<(), Refusal> {
         let file = self.store.get();
         let stopping: Vec<Active> = file
@@ -192,7 +186,6 @@ impl Autopilot {
         Ok(())
     }
 
-    /// Publishes why the program of `lane` stopped, and the status.
     pub(super) fn announce(&self, lane: &Lane, program: &str, reason: Reason) {
         lane.stopped();
         let status = self.status();
@@ -209,8 +202,6 @@ impl Autopilot {
         lock(&self.status)
     }
 
-    /// Publishes the status when it changed, and keeps the system awake
-    /// while a program runs.
     pub(super) fn publish(&self) {
         let status = self.status();
         let mut last = self.lock_status();
@@ -224,13 +215,8 @@ impl Autopilot {
             .publish("autopilot", json!({ "status": status }), None);
     }
 
-    /// The lane of the program that a request names. With no program, the
-    /// one program that runs.
-    ///
-    /// # Errors
-    ///
-    /// 409 when no program runs, when `program` does not run, or with no
-    /// `program` while two programs run.
+    /// The lane of `program`, or of the one program that runs. 409 when that
+    /// program does not run, or with no `program` while two run.
     pub(super) fn named(&self, program: Option<&str>) -> Result<Arc<Lane>, Refusal> {
         let file = self.store.get();
         let refused = |text: &str| Refusal(StatusCode::CONFLICT, text.to_owned());
@@ -247,11 +233,6 @@ impl Autopilot {
         Ok(self.lane(room))
     }
 
-    /// [`Lane::force`] on the program that `program` names.
-    ///
-    /// # Errors
-    ///
-    /// As [`Self::named`] and [`Lane::force`].
     pub(crate) fn force(
         &self,
         program: Option<&str>,
@@ -266,9 +247,8 @@ impl Autopilot {
         self.rooms.get().audio(room)
     }
 
-    /// Works out, for each program that runs, the lights that a program
-    /// started later holds, and the program that holds its player: the
-    /// latest start on the same audio output.
+    /// For each program, the lights that programs started later hold. The
+    /// latest start on the same audio output holds the player.
     pub(super) fn arbitrate_rooms(&self, file: &File) {
         let rooms = self.rooms.get();
         let devices = |room: &str| -> BTreeSet<DeviceId> {
@@ -306,8 +286,7 @@ impl Autopilot {
         }
     }
 
-    /// A request of the player by a user, on the player of the output
-    /// `device`. The program that holds that player takes the touch.
+    /// The program that holds the player of `device` takes the touch.
     pub(crate) fn touched_player(&self, client: Option<&str>, path: &str, device: Option<&str>) {
         if client == Some(AUTOPILOT) {
             return;
@@ -327,7 +306,6 @@ impl Autopilot {
 
 #[cfg(test)]
 impl Autopilot {
-    /// The status of the first program that runs, or an empty one.
     pub(super) fn running(&self) -> Running {
         self.status().running.into_iter().next().unwrap_or(Running {
             room: String::new(),

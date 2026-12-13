@@ -1,23 +1,16 @@
-//! The effects that change once per beat at most and hold between two
-//! beats. A light that takes a new color twice a second follows them: in the
-//! room mapping, each zone of the strip is one light.
+//! The effects that change once per beat at most, and hold between beats.
 
 use super::{Cx, Fx, QUANTUM_MS, lerp, shade};
 use crate::dreamview::color::{Rgb, mix};
 
-/// The lowest brightness. A zone that is not on the beat stays visible.
 const FLOOR: f32 = 0.12;
-/// The share of the way to the floor at each step: about 0.5 s to the floor.
 const DECAY: f32 = 0.05;
-/// The steps between two moves with no beat: about 1 s.
 const IDLE_STEPS: usize = 64;
 
-/// The brightness of a beat of `energy`, from 0.6 to 1.
 fn lift(energy: f32) -> f32 {
     lerp(0.6, 1.0, energy)
 }
 
-/// The energy of a beat that waits, or of a move of the idle animation.
 fn beat_or_idle(cx: &mut Cx<'_>, since: &mut usize) -> Option<f32> {
     *since = since.saturating_add(1);
     if let Some(energy) = cx.take() {
@@ -31,11 +24,8 @@ fn beat_or_idle(cx: &mut Cx<'_>, since: &mut usize) -> Option<f32> {
     None
 }
 
-/// Each beat lights the next zone in the next palette color. The zone that
-/// the beat leaves falls to the floor and keeps its color.
 #[derive(Debug, Default)]
 pub(crate) struct Chase {
-    /// `None` before the first beat.
     at: Option<usize>,
     turn: usize,
     colors: Vec<Rgb>,
@@ -75,8 +65,6 @@ impl Fx for Chase {
     }
 }
 
-/// The two halves of the strip in two palette colors. Each beat swaps them
-/// and takes the next pair of colors.
 #[derive(Debug, Default)]
 pub(crate) struct PingPong {
     side: bool,
@@ -106,7 +94,6 @@ impl Fx for PingPong {
     }
 }
 
-/// The palette as a loop along the strip. Each beat turns it one zone on.
 #[derive(Debug, Default)]
 pub(crate) struct Rotate {
     shift: usize,

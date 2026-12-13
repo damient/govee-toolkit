@@ -1,5 +1,3 @@
-// The scenes and the tracks that an action can name, and the label of an action.
-
 import { type Key, t } from "../../core/i18n.ts";
 import { loadBasicScenes } from "../../core/basic-scenes.ts";
 import { sharedLibrary } from "../../core/library.ts";
@@ -18,14 +16,12 @@ export interface Targets {
   basic: (Target & { timed: boolean })[];
   stage: Target[];
   tracks: Target[];
-  /** The rooms that an action can name. */
   rooms: Target[];
 }
 
-/** No target: the value before the first read. */
 export const none: Targets = { basic: [], stage: [], tracks: [], rooms: [] };
 
-/** A list that does not load stays empty: the page still shows the actions. Give `list` when the page reads the rooms too. */
+/** A list that does not load stays empty. Give `list` when the page reads the rooms too. */
 export async function targets(list: Promise<Room[]> = rooms()): Promise<Targets> {
   const [scenes, names, places] = await Promise.all([loadBasicScenes().catch(() => []), sharedLibrary().catch(() => null), list.catch(() => [])]);
   const basic = scenes.map((scene) => ({ track: null, id: scene.id, name: scene.name, timed: scene.track !== undefined }));
@@ -64,7 +60,6 @@ export function choiceOf(run: Run): Choice {
 
 const named = (list: Target[], match: (item: Target) => boolean): string => list.find((item) => match(item))?.name ?? t("remote.missing");
 
-/** The kind, then the name of the scene or the track, or the level. */
 export function labelOf(run: Run, known: Targets): string {
   const kind = t(KINDS[choiceOf(run)]);
   const titled = (name: string): string => t("remote.named", { kind, name });

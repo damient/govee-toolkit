@@ -17,7 +17,6 @@ import { renameScene } from "./rename.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";
 
-/** A room: a square with a floor line. */
 export const ROOM = "M4 4h16v16H4zM4 15l5-4 4 3 3-2 4 3";
 const COPY = "M8 8h11v11H8zM5 15H4V4h11v1";
 export const SCENE = "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 4v5M16 4v5";
@@ -27,7 +26,6 @@ export interface IndexData {
   stages: Map<string, Stage>;
   /** The error in place of the library, for a server that has none. */
   library: Library | { failure: unknown };
-  /** The error in place of the pad grids, for a read that failed. */
   grids: Grid[] | { failure: unknown };
 }
 
@@ -39,7 +37,7 @@ const SPEC: Omit<ShelfSpec<Segment>, "label"> = {
   memory: { segment: "all" },
 };
 
-/** A click on Stage in the navigation, on the Stage page, shows All again. */
+/** A click on Stage in the navigation, on the Stage page. */
 export function resetStage(): void {
   SPEC.memory.segment = "all";
 }

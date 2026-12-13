@@ -50,7 +50,7 @@ chooses a transport.
 | Full feature list | `docs/features.md` |
 | The DMX bridge: channels, patch, send policy | `docs/dmx.md` |
 | The MCP server | `integrations/mcp/` |
-| Studio, the app that controls the lights: server, web UI, desktop app | `packages/rust/crates/server/`, `apps/studio/`, `apps/desktop/` |
+| Studio, the app that controls the lights: server, capture, web UI, desktop app | `packages/rust/crates/server/`, `packages/rust/crates/capture/`, `apps/studio/`, `apps/desktop/` |
 | Why the code is shaped this way | `docs/architecture.md` |
 | Arguments in, exact bytes out | `tests/fixtures/golden/<mode>/<SKU>.json` |
 | What a package's release changed | `packages/<pkg>/CHANGELOG.md` |
@@ -118,8 +118,9 @@ SKU.
   parentheses. This applies to all text, Studio included. Fix an
   old one in the lines that you change.
 - **The text of Studio is an exception to ASD-STE100.** The strings of
-  `apps/studio/src/assets/locales/` speak to a reader who wants a light to work, so a heading can carry a contrast or a
-  rhythm, and a sentence can run past the word count. The other rules hold:
+  `apps/studio/src/assets/locales/` speak to a reader who wants a light to
+  work, so a heading can carry a contrast or a rhythm, and a sentence can
+  run past the word count. The other rules hold:
   plain, concise, English, no company name, no invented verification. The
   code, the comments and `apps/studio/README.md` stay in ASD-STE100.
 - **Studio copy states what a thing does.** This applies to every string
@@ -167,7 +168,7 @@ SKU.
   "Untested rather than unsupported" over "nothing works yet". Keep the blunt
   version when it is a real technical caveat: silent clamping, cloud-only
   features, and explicit failures must stay unambiguous.
-- Do not claim affiliation with Govee anywhere; the trademark is used
+- Do not claim affiliation with Govee anywhere. The trademark is used
   descriptively.
 
 ## Device files
@@ -188,7 +189,7 @@ SKU.
   configuration: describe the result, never commit the resource.
 - `modes:` declares what the hardware supports. What the user enables is runtime
   configuration and never lives here. `none` says somebody established the
-  hardware cannot do it; a mode nobody probed stays `unknown`, which is the
+  hardware cannot do it. A mode nobody probed stays `unknown`, which is the
   default.
 - Describe every undocumented command in the matching section of
   `docs/protocol/lan.md`.
@@ -208,17 +209,17 @@ SKU.
   `tests/fixtures/README.md` and `tools/check-captures.sh` re-checks what it can.
   Git keeps a leaked capture after the fix.
 - `docs/compatibility.md` holds two generated tables. After a device file
-  changes, run `cargo run -p xtask -- compat`; CI fails on drift.
+  changes, run `cargo run -p xtask -- compat`. CI fails on drift.
 - The table in `docs/lan-supported-devices.md` is generated from
   `docs/lan-supported-devices.json`. `tools/fetch-lan-list.py` refreshes both.
-  After a change by hand to the JSON file, run `cargo run -p xtask -- lan`;
+  After a change by hand to the JSON file, run `cargo run -p xtask -- lan`.
   CI fails on drift.
 - **The site reads the device files too.** gvetk.com is built outside this
   repository from `dist/catalog.json` and `dist/api.json` (`xtask catalog`,
   `xtask api`), `docs/lan-supported-devices.json`, the package manifests and
   the history of `devices/`. A change to the shape of one of them breaks
   that build.
-- **A family carries the layout; a `notes:` there is optional.** In
+- **A family carries the layout, and a `notes:` there is optional.** In
   `devices/families/*.yaml`, leave the note out unless it gives a trap, a unit
   or a bound. Never write a cross-reference to `docs/protocol/*.md` in one: the
   `description:` already points at the page, and the note is what
@@ -274,7 +275,9 @@ None of them holds protocol logic. `govee-server` embeds the build of
 upload. The scene engine of Stage is the `stage` module of `crates/server`
 (`docs/stage.md`). An effect is a Luau script in the work folder of Studio,
 never in the repository: `docs/stage.md` gives examples, and the server
-ships none. `crates/sim` and
+ships none. `crates/capture` holds the screen and audio capture of
+DreamView, which the `capture` feature of `crates/server` builds in
+(`docs/dreamview.md`). `crates/capture`, `crates/sim` and
 `crates/xtask` carry `publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
 to all three.
 
@@ -287,7 +290,7 @@ The codec keeps building on its own (`cargo check --no-default-features`), and
 `tools/check-no-io.sh` fails the build if anything under `src/codec/` or
 `src/profile/` imports `std::net`, `std::fs`, `std::thread`, `tokio` or
 `socket2`, or goes async. That check is what keeps the two modules I/O-free in
-a single crate; do not weaken it.
+a single crate. Do not weaken it.
 
 Node and Python wrap the crate (napi-rs, PyO3). Each package versions and
 releases independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`,
@@ -319,7 +322,7 @@ module and no match arm: see `docs/architecture.md`.
 Format with `cargo +nightly fmt`. `rustfmt.toml` uses nightly-only options and
 stable rustfmt produces a different result. A Rust source file stays under 400
 lines, and a Studio source file under 300
-(`tools/check-file-length.sh`); split
+(`tools/check-file-length.sh`). Split
 along responsibilities rather than trimming to fit. The MSRV is checked in CI,
 so a feature that needs a newer compiler raises `rust-version` in the same
 commit.
@@ -369,9 +372,9 @@ repository. A bare name is a substring filter on the check names, so
 and on pull request, skipping every job while the pull request is a draft, and
 tests on Linux, macOS and Windows because the multicast socket differs on each.
 On a pull request, a job runs only when a changed file is in its zone.
-`tools/ci-changes.sh` maps a path to its zones; give a new directory a rule
+`tools/ci-changes.sh` maps a path to its zones. Give a new directory a rule
 there. A path with no rule runs every job.
-Every third-party action is pinned to a commit SHA; keep it that way. The
+Every third-party action is pinned to a commit SHA. Keep it that way. The
 release workflows publish through trusted publishing: the registry trades the
 job's OIDC identity for a short-lived token, so no registry token is stored in
 the repository. A version already on the registry is skipped rather than failing

@@ -1,14 +1,10 @@
-// Guards that read a JSON answer of the server.
-
 export type Body = Record<string, unknown>;
 export type Field = (key: string) => unknown;
 
 export const isObject = (value: unknown): value is Body => typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** An array as it is, anything else as `[]`. */
 export const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
-/** The strings of an array. The other items drop out. */
 export const strings = (value: unknown): string[] => list(value).filter((item): item is string => typeof item === "string");
 
 export const fieldsOf = (value: unknown): Field | null =>

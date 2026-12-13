@@ -44,7 +44,6 @@ impl Content {
 }
 
 impl Content {
-    /// Each edge moves toward `target` by at most `share` of the image side.
     #[allow(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -82,8 +81,6 @@ fn dark(image: &Image, x: u32, y: u32) -> bool {
     pixel(image, x, y).iter().all(|c| *c <= BORDER_BLACK)
 }
 
-/// The rows or the columns of black from one side. `line(i)` tells whether
-/// line `i` from that side is black.
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -94,8 +91,6 @@ fn run(count: u32, line: impl Fn(u32) -> bool) -> u32 {
     (0..max).take_while(|i| line(*i)).count() as u32
 }
 
-/// The picture inside the black bars. An image with a black middle row keeps
-/// its whole area.
 pub(crate) fn content(image: &Image) -> Content {
     let (w, h) = (image.width, image.height);
     if w == 0 || h == 0 || image.rgb.len() < (w as usize * h as usize * 3) {
@@ -122,8 +117,7 @@ pub(crate) fn content(image: &Image) -> Content {
     }
 }
 
-/// The mean color of `area` within `content`. An area under one pixel takes
-/// the pixel at its corner.
+/// An area under one pixel takes the pixel at its corner.
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -157,8 +151,7 @@ pub(crate) fn mean(image: &Image, content: Content, area: Area) -> Rgb {
     sum.map(|s| s as f32 / count)
 }
 
-/// Moves each channel away from the gray of the same luma. 1.0 changes
-/// nothing.
+/// Moves each channel away from the gray of equal luma. 1.0 changes nothing.
 pub(crate) fn saturate(color: Rgb, amount: f32) -> Rgb {
     let [r, g, b] = color;
     let gray = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -184,7 +177,6 @@ pub(crate) fn from_bytes(color: [u8; 3]) -> Rgb {
     color.map(f32::from)
 }
 
-/// `a` to `b` by `t` from 0 to 1.
 pub(crate) fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
     smooth(b, a, t.clamp(0.0, 1.0))
 }

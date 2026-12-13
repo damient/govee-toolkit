@@ -35,10 +35,7 @@ export function shownOf(state: Status, drawn: boolean): Shown | null {
   return null;
 }
 
-/**
- * The fields of `Status` that follow `shown`: the scene and the music effect are `null` unless the light shows them.
- * `musicChange` and `zones` are `null`: the caller sets them from the change.
- */
+/** `musicChange` and `zones` are `null`: the caller sets them from the change. */
 export function lookFields(shown: Shown): Pick<Status, "scene" | "hue" | "music" | "musicChange" | "zones"> {
   return {
     scene: shown.kind === "scene" ? shown.code : null,

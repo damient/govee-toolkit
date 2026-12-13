@@ -23,21 +23,17 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//! From samples to the level of each band, on a log frequency scale.
-
 use std::f32::consts::PI;
 
-/// Samples in one analysis window: about 43 ms at 48 kHz.
+/// About 43 ms at 48 kHz.
 pub(crate) const SIZE: usize = 2048;
-/// The bands of [`Analysis::bands`](crate::Analysis::bands): 30 Hz to 16 kHz
-/// on a log scale.
+/// Of [`Analysis::bands`](crate::Analysis::bands): 30 Hz to 16 kHz, log scale.
 pub const BANDS: usize = 48;
 const LOW_HZ: f32 = 30.0;
 const HIGH_HZ: f32 = 16_000.0;
 /// The level that shows as 0. Full scale shows as 1.
 pub(crate) const FLOOR_DB: f32 = -70.0;
 
-/// A windowed transform of [`SIZE`] samples, with its buffers.
 #[derive(Debug)]
 pub(crate) struct Fft {
     window: Vec<f32>,
@@ -65,7 +61,6 @@ impl Fft {
         }
     }
 
-    /// Transform `samples`, padded with zeros to [`SIZE`].
     pub(crate) fn transform(&mut self, samples: &[f32]) {
         let padded = samples.iter().copied().chain(std::iter::repeat(0.0));
         for (((re, im), window), sample) in self
@@ -81,7 +76,6 @@ impl Fft {
         fft(&mut self.re, &mut self.im, &self.twiddles);
     }
 
-    /// The magnitude of `bin` after [`Fft::transform`].
     pub(crate) fn magnitude(&self, bin: usize) -> f32 {
         let re = self.re.get(bin).copied().unwrap_or(0.0);
         re.hypot(self.im.get(bin).copied().unwrap_or(0.0))
@@ -100,8 +94,7 @@ impl Spectrum {
         Self { fft }
     }
 
-    /// The level of each band from 0 to 1, lowest band first. `samples`
-    /// holds [`SIZE`] mono samples at `rate` Hz, from -1 to 1.
+    /// `samples` holds [`SIZE`] mono samples at `rate` Hz, from -1 to 1.
     pub(crate) fn bands(&mut self, samples: &[f32], rate: u32) -> [f32; BANDS] {
         self.fft.transform(samples);
         #[allow(clippy::cast_precision_loss)]
@@ -127,7 +120,7 @@ impl Spectrum {
     }
 }
 
-/// The lower frequency of `band`, in Hz.
+/// In Hz.
 #[allow(clippy::cast_precision_loss)]
 fn edge(band: usize) -> f32 {
     LOW_HZ * (HIGH_HZ / LOW_HZ).powf(band as f32 / BANDS as f32)
@@ -142,8 +135,7 @@ pub(crate) fn within(low: f32, high: f32) -> std::ops::Range<usize> {
     first..end.max(first)
 }
 
-/// An in-place radix-2 FFT. The length must be a power of two, and
-/// `twiddles` must hold the half of it.
+/// The length must be a power of two, and `twiddles` must hold half of it.
 // Every index is below `n`, the length of both slices.
 #[allow(clippy::indexing_slicing)]
 fn fft(re: &mut [f32], im: &mut [f32], twiddles: &[(f32, f32)]) {

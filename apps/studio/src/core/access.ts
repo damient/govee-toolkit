@@ -1,10 +1,8 @@
 import { Failure, request, send } from "./http.ts";
 
-/** `GET /api/access`. */
 export interface Access {
   /** The server asks a client on the network for a code. */
   set: boolean;
-  /** This client can use the API. */
   granted: boolean;
 }
 

@@ -23,14 +23,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//! The GPU pass that shrinks the desktop: one draw, in which each output
-//! pixel is the mean of one square block of screen pixels. The pass reads
-//! each screen pixel once and writes only the small image. A copy of the
-//! screen and a mip chain would read and write the full screen again.
-//!
-//! Every call into Direct3D is `unsafe`: the `windows` crate marks all COM
-//! calls so. Each one passes owned interfaces and stack values that outlive
-//! the call.
+//! One draw: each output pixel is the mean of one block of screen pixels. It
+//! reads each screen pixel once, where a mip chain rewrites the full screen.
 #![allow(unsafe_code)]
 
 use windows::Win32::Graphics::Direct3D::Fxc::D3DCompile;
@@ -45,13 +39,9 @@ use windows::Win32::Graphics::Direct3D11::{
 use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC};
 use windows::core::{Error, PCSTR, Result};
 
-/// One triangle that covers the target, and the mean of each block. Shader
-/// model 4 runs on every Direct3D 10 GPU and later. `SCALE` (a power of 2),
-/// `WIDTH` and `HEIGHT` are set per screen size, before the compile.
-///
-/// A bilinear sample at the corner of four pixels is their mean, so a block
-/// of `SCALE` by `SCALE` pixels takes a quarter as many samples. A block of
-/// one pixel takes a load.
+/// Shader model 4 runs on every Direct3D 10 GPU. `new` replaces `SCALE` (a
+/// power of 2), `WIDTH` and `HEIGHT`. A bilinear sample at the corner of four
+/// pixels is their mean, so a block takes a quarter as many samples.
 const SHADER: &str = r"
 Texture2D<float4> desktop : register(t0);
 SamplerState bilinear : register(s0);
@@ -77,9 +67,7 @@ float4 ps(float4 position : SV_Position) : SV_Target {
 }
 ";
 
-/// The pass for one screen size.
 pub(super) struct Shrink {
-    /// The screen size that the pass takes.
     pub(super) source: (u32, u32),
     /// The size of the result: the screen divided by `2^level`.
     pub(super) size: (u32, u32),
@@ -88,21 +76,14 @@ pub(super) struct Shrink {
     sampler: ID3D11SamplerState,
     target: ID3D11Texture2D,
     view: ID3D11RenderTargetView,
-    /// The result, where the CPU can map it.
     pub(super) staging: ID3D11Texture2D,
-    /// A copy of the desktop, made only where the driver hands a desktop
-    /// texture that a shader cannot read.
+    /// Only where the driver hands a desktop texture that no shader can read.
     copy: Option<(ID3D11Texture2D, ID3D11ShaderResourceView)>,
 }
 
 impl Shrink {
-    /// The pass for a `width` by `height` screen. Each block is `2^level`
-    /// pixels on a side.
-    ///
-    /// # Errors
-    ///
-    /// What Direct3D answered, or the compiler's message where the shader
-    /// does not compile.
+    /// Each block is `2^level` pixels on a side. Fails with the message of the
+    /// compiler where the shader does not compile.
     pub(super) fn new(device: &ID3D11Device, width: u32, height: u32, level: u32) -> Result<Self> {
         let size = ((width >> level).max(1), (height >> level).max(1));
         let source = SHADER
@@ -120,8 +101,7 @@ impl Shrink {
             MaxLOD: f32::MAX,
             ..D3D11_SAMPLER_DESC::default()
         };
-        // SAFETY: the descriptions and the out pointers are locals, and the
-        // bytecode blobs outlive the calls.
+        // SAFETY: the descriptions, out pointers and blobs outlive the calls.
         unsafe {
             device.CreateVertexShader(bytes(&vs), None, Some(&raw mut vertex))?;
             device.CreatePixelShader(bytes(&ps), None, Some(&raw mut pixel))?;
@@ -137,15 +117,13 @@ impl Shrink {
         #[allow(clippy::cast_sign_loss)]
         let staging_desc = texture(size, D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ.0 as u32);
         let (mut target, mut staging, mut view) = (None, None, None);
-        // SAFETY: the descriptions and the out pointers are locals that outlive
-        // the calls.
+        // SAFETY: the descriptions and the out pointers outlive the calls.
         unsafe {
             device.CreateTexture2D(&raw const target_desc, None, Some(&raw mut target))?;
             device.CreateTexture2D(&raw const staging_desc, None, Some(&raw mut staging))?;
         }
         let target = target.ok_or_else(Error::empty)?;
-        // SAFETY: the texture is live, and the out pointer is a local that
-        // outlives the call.
+        // SAFETY: the texture is live, and the out pointer outlives the call.
         unsafe { device.CreateRenderTargetView(&target, None, Some(&raw mut view)) }?;
         Ok(Self {
             source: (width, height),
@@ -160,11 +138,6 @@ impl Shrink {
         })
     }
 
-    /// Shrink `desktop` into [`Self::staging`].
-    ///
-    /// # Errors
-    ///
-    /// What Direct3D answered.
     pub(super) fn run(
         &mut self,
         device: &ID3D11Device,
@@ -178,8 +151,7 @@ impl Shrink {
         let readable = desc.BindFlags & D3D11_BIND_SHADER_RESOURCE.0 as u32 != 0;
         let input = if readable {
             let mut input = None;
-            // SAFETY: the desktop texture is live until the frame is released,
-            // after this pass.
+            // SAFETY: the desktop texture is live until the frame release.
             unsafe { device.CreateShaderResourceView(desktop, None, Some(&raw mut input)) }?;
             input.ok_or_else(Error::empty)?
         } else {
@@ -201,8 +173,7 @@ impl Shrink {
             MinDepth: 0.0,
             MaxDepth: 1.0,
         };
-        // SAFETY: every interface is live, and the slices are locals that
-        // outlive the calls.
+        // SAFETY: every interface is live, and the slices outlive the calls.
         unsafe {
             context.OMSetRenderTargets(Some(&[Some(self.view.clone())]), None);
             context.RSSetViewports(Some(&[viewport]));
@@ -213,8 +184,7 @@ impl Shrink {
             context.PSSetShaderResources(0, Some(&[Some(input)]));
             context.PSSetSamplers(0, Some(&[Some(self.sampler.clone())]));
             context.Draw(3, 0);
-            // The desktop texture goes back to DXGI after this frame: no view
-            // of it stays bound.
+            // The desktop texture goes back to DXGI: unbind its view.
             context.PSSetShaderResources(0, Some(&[None]));
             context.OMSetRenderTargets(None, None);
             context.CopyResource(&self.staging, &self.target);
@@ -241,7 +211,6 @@ fn texture(size: (u32, u32), usage: D3D11_USAGE, bind: u32, cpu: u32) -> D3D11_T
     }
 }
 
-/// A texture of the desktop's size that a shader reads, and its view.
 fn copy_of(
     device: &ID3D11Device,
     desktop: &D3D11_TEXTURE2D_DESC,
@@ -257,21 +226,17 @@ fn copy_of(
         ..*desktop
     };
     let (mut copy, mut view) = (None, None);
-    // SAFETY: the description and the out pointer are locals that outlive the
-    // call.
+    // SAFETY: the description and the out pointer outlive the call.
     unsafe { device.CreateTexture2D(&raw const desc, None, Some(&raw mut copy)) }?;
     let copy = copy.ok_or_else(Error::empty)?;
-    // SAFETY: the texture is live, and the out pointer is a local that outlives
-    // the call.
+    // SAFETY: the texture is live, and the out pointer outlives the call.
     unsafe { device.CreateShaderResourceView(&copy, None, Some(&raw mut view)) }?;
     Ok((copy, view.ok_or_else(Error::empty)?))
 }
 
-/// The bytecode of one entry point of `source`.
 fn compile(source: &str, entry: &std::ffi::CStr, target: &std::ffi::CStr) -> Result<ID3DBlob> {
     let (mut code, mut errors) = (None, None);
-    // SAFETY: the source and the names are live for the call, and the out
-    // pointers are locals.
+    // SAFETY: the source, the names and the out pointers outlive the call.
     let compiled = unsafe {
         D3DCompile(
             source.as_ptr().cast(),
@@ -298,8 +263,7 @@ fn compile(source: &str, entry: &std::ffi::CStr, target: &std::ffi::CStr) -> Res
 }
 
 fn bytes(blob: &ID3DBlob) -> &[u8] {
-    // SAFETY: a blob holds `GetBufferSize` bytes at `GetBufferPointer` for as
-    // long as it lives, and the slice borrows the blob.
+    // SAFETY: the blob holds `GetBufferSize` bytes, and the slice borrows it.
     unsafe { std::slice::from_raw_parts(blob.GetBufferPointer().cast(), blob.GetBufferSize()) }
 }
 

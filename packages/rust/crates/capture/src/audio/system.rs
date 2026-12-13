@@ -1,5 +1,4 @@
-//! The mix of the system on macOS, through `ScreenCaptureKit` (macOS 13 and
-//! later). It needs the Screen Recording permission.
+//! The audio needs macOS 13 and the Screen Recording permission.
 
 use std::any::Any;
 use std::sync::Arc;
@@ -33,8 +32,7 @@ pub(super) fn open(id: Option<&str>, shared: &Arc<Shared>) -> Result<Box<dyn Any
         .with_excluding_windows(&[])
         .build()
         .map_err(convert)?;
-    // The stream also captures the screen, which no handler reads: keep it
-    // as small and as slow as possible.
+    // No handler reads the screen of the stream: keep it small and slow.
     let config = SCStreamConfiguration::new()
         .with_width(2)
         .with_height(2)
@@ -69,8 +67,7 @@ impl SCStreamOutputTrait for Samples {
         let Ok(list) = sample.audio_buffer_list() else {
             return;
         };
-        // 32-bit float samples. One buffer per channel, or one buffer that
-        // interleaves the channels.
+        // 32-bit float: one buffer per channel, or one interleaved buffer.
         let buffers: Vec<(usize, Vec<f32>)> = (&list)
             .into_iter()
             .map(|buffer| {

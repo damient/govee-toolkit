@@ -14,17 +14,15 @@ use crate::change;
 use crate::devices::MODE;
 use crate::sync::lock;
 
-/// The rate of a light that takes `color` commands. No device file measures
-/// a sustained rate for this command: 2 Hz is a choice, not a measurement.
+/// No device file measures a sustained rate for this command: 2 Hz is a choice.
 pub(crate) const COMMAND_HZ: f64 = 2.0;
 
-/// Nothing acknowledges a command: a color that holds is sent again after
-/// this wait, so a lost command does not stay on the light.
+/// Nothing acknowledges a command, so a color that holds is sent again after
+/// this wait.
 const REFRESH: Duration = Duration::from_secs(10);
 
-/// Sends the latest color of `latest` with `period` at least between two
-/// sends. An equal color is sent again after [`REFRESH`] only. The first
-/// send waits one `period`: the power and brightness of the open go just
+/// An equal color is sent again after [`REFRESH`] only. The first send waits
+/// one `period`, because the open sends the power and the brightness just
 /// before it. Ends when the sender drops or when `send` fails.
 pub(crate) async fn pump<F, Fut>(
     mut latest: watch::Receiver<[u8; 3]>,
@@ -54,8 +52,6 @@ pub(crate) async fn pump<F, Fut>(
     }
 }
 
-/// The verbs that put the light back: its color or its white temperature,
-/// then its brightness and its power.
 fn restore(status: &DeviceStatus, mut rest: Vec<Verb>) -> Vec<Verb> {
     let shade = match (status.color_temp_kelvin, status.color) {
         (Some(kelvin), _) if kelvin > 0 => Some(Verb::ColorTemp(kelvin)),
@@ -78,7 +74,6 @@ pub(crate) struct Commands {
 }
 
 impl Commands {
-    /// Starts the sends at `hz`, or at [`COMMAND_HZ`] where that is lower.
     /// `rest` holds the brightness and the power to put back at the close.
     pub(crate) fn open(
         govee: Arc<Govee>,
@@ -153,8 +148,8 @@ impl Sink for Commands {
         } = *self;
         drop(latest);
         Box::pin(async move {
-            // A send in flight ends first, so the restore does not follow it
-            // back to back.
+            // A send in flight ends first, so that the restore does not follow
+            // it at once.
             let _ = task.await;
             if !restore.is_empty() {
                 let _ = change::send(&govee, vec![device], restore, None).await;

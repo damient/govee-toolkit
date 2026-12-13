@@ -23,9 +23,6 @@ mod spread_tests;
 use mend::{LIGHT_RETRY, Wait};
 pub(crate) use spread::Spread;
 
-/// The frames per second of both modes: the rate of the screen capture and
-/// of the ticks. Each frame goes to each stream, unless the device file
-/// measured a lower rate for the light.
 pub(crate) const FRAME_HZ: u32 = 30;
 
 /// The longest step of time that an effect takes, in seconds.
@@ -39,7 +36,6 @@ pub(crate) enum Feed {
     Audio(Box<dyn AudioFeed>),
 }
 
-/// The width of the screen capture: four pixels per grid column, 160 at least.
 pub(crate) fn capture_width(settings: &Settings) -> u32 {
     (settings.screen.grid.cols * 4).clamp(160, 512)
 }
@@ -60,7 +56,7 @@ pub(crate) fn audio_source(settings: &Settings) -> AudioSource {
     }
 }
 
-/// A capture start can wait for the system: it runs on a blocking thread.
+/// A capture start can wait for the system, so it runs on a blocking thread.
 /// `fps` is the rate of a screen capture.
 pub(crate) async fn start_feed(
     sources: &Arc<dyn Sources>,
@@ -86,21 +82,18 @@ pub(crate) async fn start_feed(
     }
 }
 
-/// One light of the run.
 pub(crate) struct Out {
     light: Light,
     /// `None` once the stream failed.
     sink: Option<Box<dyn Sink>>,
     /// The colors of the last tick, before the brightness.
     colors: Vec<Rgb>,
-    /// The screen mode: the colors of the last frame of the capture, before
-    /// the smoothing. Empty: map the frame again.
+    /// The screen mode: the colors of the last capture before the smoothing.
+    /// Empty: map the frame again.
     raw: Vec<Rgb>,
     fx: effects::State,
-    /// The timing of a light that takes `color` commands, for a stream of one
-    /// zone in both modes.
     glide: effects::Glide,
-    /// Set while the stream is out and the engine tries to open it again.
+    /// Set while the engine tries to open the stream again.
     wait: Option<Wait>,
 }
 
@@ -135,11 +128,10 @@ pub(crate) struct Parts {
 pub(crate) struct Engine {
     parts: Parts,
     look: Look,
-    /// The effect of the room mapping of the music mode.
     strip: effects::State,
     content: Option<Content>,
     seq: u64,
-    /// Set while the capture is out and the engine tries to start it again.
+    /// Set while the engine tries to start the capture again.
     lost: Option<Wait>,
     /// The wall clock of the last tick: a jump means a sleep.
     wall: SystemTime,
@@ -200,8 +192,7 @@ impl Engine {
             .collect()
     }
 
-    /// Takes a change of the settings. A change of `mode` or of `lights`
-    /// waits for the next start.
+    /// A change of `mode` or of `lights` waits for the next start.
     async fn refresh(&mut self) -> Result<(), Fault> {
         let next = self.parts.store.get();
         if Arc::ptr_eq(&next, &self.parts.settings) {
@@ -339,8 +330,7 @@ impl Engine {
         for out in &mut self.parts.outs {
             let Some(sink) = &out.sink else { continue };
             let level = settings.level(&out.light.device);
-            // A stream of one zone takes the timing of a light that takes
-            // `color` commands, in both modes.
+            // A stream of one zone takes the timing of `color` commands.
             let bytes: Vec<[u8; 3]> = match (dt, sink.zones(), out.colors.first()) {
                 (Some(dt), 1, Some(color)) if sink.rate_hz() > COMMAND_HZ => {
                     vec![to_bytes(out.glide.next(*color, dt), level)]
@@ -372,7 +362,6 @@ impl Engine {
         self.publish();
     }
 
-    /// Closes every stream, puts each light back, and reports the fault.
     async fn fail(self, fault: Fault) -> Vec<Box<dyn Sink>> {
         tracing::warn!(code = %fault.code, message = %fault.message, "DreamView stops");
         let shared = Arc::clone(&self.parts.shared);

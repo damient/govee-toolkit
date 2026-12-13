@@ -1,5 +1,3 @@
-// The permissions of macOS that the modes need: a flow at the first visit, then a line when one is denied.
-
 import { BROWSER } from "../../core/screen-share.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { type Mode, type Settings } from "../../core/dreamview.ts";
@@ -138,10 +136,7 @@ function ready(): Step {
   };
 }
 
-/**
- * At the first visit in the desktop app on macOS, cover the page with one step for each permission that the system
- * did not give yet. Resolve when the user goes on, at once elsewhere.
- */
+/** Resolves when the user goes on, or at once when the system has nothing to ask. */
 export async function introduce(): Promise<void> {
   if (!macos() || readText(SEEN) !== null) return;
   let found: Permissions;
@@ -168,7 +163,6 @@ function off(kind: Permission, access: Permissions[Permission]): boolean {
   return access === "denied" || (kind !== "microphone" && access === "undetermined" && readText(SEEN) !== null);
 }
 
-/** A line for each permission of `kinds` that the system denies, with the link to its pane. */
 export function deniedLines(found: Permissions, kinds: Permission[]): HTMLElement[] {
   return kinds
     .filter((kind) => off(kind, found[kind]))
@@ -183,10 +177,7 @@ export function deniedLines(found: Permissions, kinds: Permission[]): HTMLElemen
     });
 }
 
-/**
- * A line when the source that `mode` reads did not open: the screen, or the audio device of the chosen kind. The
- * fix of the permission shows when the system did not give it.
- */
+/** The fix of the permission shows only when the system did not give it. */
 export function sourceLines(found: Sources, access: Permissions | null, mode: Mode, settings: Settings): HTMLElement[] {
   const kind = settings.music.source.kind;
   const fault = mode === "screen" ? found.faults.displays : kind === "input" ? found.faults.inputs : found.faults.outputs;

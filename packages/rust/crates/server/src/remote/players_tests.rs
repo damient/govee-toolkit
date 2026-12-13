@@ -113,7 +113,6 @@ async fn a_room_names_its_player_and_no_room_names_each_one() {
     assert_eq!(state(&api, "room=room-2").await, "stopped");
     assert_eq!(ran(&api, Kind::Pause { room: None }).await, idle);
 
-    // A track with no room plays on the default output.
     assert_eq!(ran(&api, track(None)).await, done);
     assert_eq!(state(&api, "").await, "playing");
     assert_eq!(state(&api, "room=room-2").await, "stopped");

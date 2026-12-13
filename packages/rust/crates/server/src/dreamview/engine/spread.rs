@@ -9,31 +9,18 @@ use super::super::settings::Direction;
 use crate::player::zone_run;
 use crate::stage::RoomPixels;
 
-/// The zones of the strip that the effect runs on. A choice, not a
-/// measurement: the effects move one zone per step, so this count sets the
-/// time that a wave takes to cross the room.
 pub(crate) const STRIP_ZONES: usize = 32;
 
-/// The zones of the strip of [`Line::Radius`]. Above this count, `glide` and
-/// `ripple` start at the middle of the strip: here they start at zone 0, the
-/// center of the lights.
 const RADIUS_ZONES: usize = MIRROR_ABOVE;
 
-/// Below this span in metres, a line does not separate the lights.
 const FLAT: f64 = 0.01;
 
-/// `auto` takes [`Line::Around`] when the shorter side of the lights on the
-/// floor is this share of the longer side at least. A choice.
 const SURROUND: f64 = 0.6;
 
-/// `auto` takes [`Line::Around`] when the shorter side on the floor is this
-/// long at least, in metres. A choice.
 const SURROUND_M: f64 = 1.5;
 
-/// `random` takes another line after this count of beats. A choice.
 pub(crate) const TURN_BEATS: u64 = 32;
 
-/// A line that gives each place one zone of the strip.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Line {
     Width,
@@ -51,8 +38,6 @@ const LINES: [Line; 5] = [
     Line::Around,
 ];
 
-/// By light, then by zone: the mean position of the pixels that the zone
-/// covers. `None` for a light that the layout does not place.
 type Places = Vec<Vec<Option<[f64; 3]>>>;
 
 fn places(room: &RoomPixels, targets: &[Target]) -> Places {
@@ -86,7 +71,6 @@ fn places(room: &RoomPixels, targets: &[Target]) -> Places {
     targets.iter().map(place).collect()
 }
 
-/// The lowest and the highest value of `of` over every place.
 fn range(places: &Places, of: impl Fn([f64; 3]) -> f64) -> (f64, f64) {
     places
         .iter()
@@ -97,7 +81,6 @@ fn range(places: &Places, of: impl Fn([f64; 3]) -> f64) -> (f64, f64) {
         })
 }
 
-/// The middle of the places on the floor plane.
 fn center(places: &Places) -> [f64; 2] {
     let (x0, x1) = range(places, |p| p[0]);
     let (y0, y1) = range(places, |p| p[1]);
@@ -111,7 +94,6 @@ fn value(line: Line, at: [f64; 3], middle: [f64; 2]) -> f64 {
         Line::Depth => at[1],
         Line::Height => at[2],
         Line::Radius => dx.hypot(dy),
-        // From the direction of `x`, counterclockwise seen from above.
         Line::Around => dy.atan2(dx).rem_euclid(TAU),
     }
 }
@@ -127,8 +109,6 @@ fn span(places: &Places, line: Line) -> f64 {
     hi - lo
 }
 
-/// The line of `auto`: around the lights when they surround the room on the
-/// floor, else the longest of width, depth and height.
 fn best(places: &Places) -> Line {
     let [width, depth, height] = [Line::Width, Line::Depth, Line::Height].map(|l| span(places, l));
     let (short, long) = (width.min(depth), width.max(depth));
@@ -144,8 +124,7 @@ fn best(places: &Places) -> Line {
     }
 }
 
-/// By light, then by zone: the zone of the strip that the zone shows.
-/// `None` is black.
+/// By light, then by zone: the strip zone that the zone shows. `None` is black.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Map {
     zones: usize,
@@ -184,8 +163,6 @@ fn map(places: &Places, line: Line) -> Map {
     Map { zones, lights }
 }
 
-/// The distance from `a` to `b` along `line`. `around` takes the shorter way
-/// about the circle.
 fn gap(line: Line, a: f64, b: f64) -> f64 {
     let d = (a - b).abs();
     if line == Line::Around {
@@ -195,11 +172,6 @@ fn gap(line: Line, a: f64, b: f64) -> f64 {
     }
 }
 
-/// One zone of the strip per light of one zone, in the order of these
-/// lights along `line`. Every zone shows the zone of the nearest of them,
-/// so that the zones of a strip go with the lights around them. With fewer
-/// than two such lights, each zone of the room takes a zone of the strip.
-/// Places less than [`FLAT`] apart share one zone.
 fn slots(places: &Places, line: Line) -> Map {
     let middle = center(places);
     let single = |light: &Vec<Option<[f64; 3]>>| match light.as_slice() {
@@ -239,22 +211,16 @@ fn slots(places: &Places, line: Line) -> Map {
     }
 }
 
-/// The maps of the room mapping, and the one that shows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Spread {
     maps: Vec<Map>,
     at: usize,
-    /// The beat count of the last turn. `None` before the first tick.
+    /// `None` before the first tick.
     since: Option<u64>,
     seed: u64,
 }
 
 impl Spread {
-    /// The places come from the axes of the 3D layout. A light that the
-    /// layout does not place stays black. `random` keeps each line that
-    /// separates the lights, and `width` when none does. `by_light` gives
-    /// one zone of the strip per light, for an effect that changes once per
-    /// beat.
     pub(crate) fn room(
         room: &RoomPixels,
         direction: Direction,
@@ -298,12 +264,10 @@ impl Spread {
         }
     }
 
-    /// The zone count of the strip that shows.
     pub(crate) fn zones(&self) -> usize {
         self.maps.get(self.at).map_or(STRIP_ZONES, |map| map.zones)
     }
 
-    /// Takes another map, at random, each [`TURN_BEATS`] beats.
     pub(crate) fn turn(&mut self, beats: u64) {
         let count = self.maps.len();
         let since = *self.since.get_or_insert(beats);
@@ -316,8 +280,6 @@ impl Spread {
         self.at = (self.at + step) % count;
     }
 
-    /// The colors of the light at `index`, in zone order, from the frame of
-    /// the strip.
     pub(crate) fn colors(&self, strip: &[Rgb], index: usize) -> Vec<Rgb> {
         let lights = self.maps.get(self.at).and_then(|map| map.lights.get(index));
         lights.map_or_else(Vec::new, |zones| {

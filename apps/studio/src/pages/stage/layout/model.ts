@@ -43,7 +43,7 @@ export const state = {
   /** Empty for a room that the server does not have yet. */
   room: "",
   name: "",
-  /** The ID of the audio output of the room. `undefined`: the default output. */
+  /** `undefined`: the default output. */
   audio: undefined as string | undefined,
   size: [4, 3.5, 2.5] as Vec3,
   objects: [] as Block[],
@@ -60,7 +60,6 @@ export const state = {
   hit: { objects: [], lights: [], handles: [] } as Hits,
   /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
   lit: false,
-  /** The side shows the list of the lights to add or take out, and nothing else. */
   choosing: false,
 };
 

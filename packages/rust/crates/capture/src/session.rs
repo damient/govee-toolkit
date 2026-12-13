@@ -1,10 +1,5 @@
-//! Whether the login session of the user is locked.
-
-/// Whether the screen of the session is locked. A locked screen shows the
-/// login window, and the capture of it gives the wallpaper or nothing.
-///
-/// Only macOS tells. Other platforms answer `false`: on Windows the capture
-/// of a locked desktop fails by itself.
+/// A locked screen gives the wallpaper or nothing. Only macOS tells: elsewhere
+/// `false`. On Windows the capture of a locked desktop fails.
 #[must_use]
 pub fn session_locked() -> bool {
     imp::locked()
@@ -37,11 +32,8 @@ mod imp {
     }
 
     pub(super) fn locked() -> bool {
-        // SAFETY: each object that a `Create` or `Copy` function returns is
-        // released once. `CFDictionaryGetValue` follows the "get" rule: the
-        // value belongs to the dictionary and stays valid until it is
-        // released. The key is a NUL-terminated literal. The dictionary
-        // holds a `CFBoolean` under this key, or nothing.
+        // SAFETY: each `Create` or `Copy` result is released once. The
+        // dictionary owns the value, a `CFBoolean` or nothing.
         unsafe {
             let session = CGSessionCopyCurrentDictionary();
             if session.is_null() {

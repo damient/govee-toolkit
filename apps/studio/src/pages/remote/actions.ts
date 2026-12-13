@@ -1,5 +1,3 @@
-// The actions of remote access: one card each, with its ID and its limits.
-
 import { type Key, t } from "../../core/i18n.ts";
 import { PAUSE_MAX, type Remote, type RemoteAction, deleteAction, updateAction } from "../../core/remote.ts";
 import { type Target, type Targets, isTimed, labelOf } from "./targets.ts";
@@ -37,7 +35,7 @@ function run(task: Promise<Remote>, shown: Shown): void {
   );
 }
 
-/** The switch of one run at a time. `set` gets the new value. Shared by an action and by all the actions. */
+/** Shared by an action and by all the actions. */
 export function singleLimit(on: boolean, hint: Key | null, set: (on: boolean) => void): HTMLElement {
   const box = element("span", "remote-limit");
   const toggle = switchButton(on, t("remote.single"));
@@ -49,7 +47,7 @@ export function singleLimit(on: boolean, hint: Key | null, set: (on: boolean) =>
   return box;
 }
 
-/** The pause in minutes. `set` gets a valid value only. */
+/** In minutes. `set` gets a valid value only. */
 export function pauseLimit(minutes: number, hint: Key, set: (minutes: number) => void): HTMLElement {
   const box = element("label", "remote-limit");
   const input = element("input", "remote-input");
@@ -70,7 +68,7 @@ export function pauseLimit(minutes: number, hint: Key, set: (minutes: number) =>
   return box;
 }
 
-/** The room of an action. A track with no room plays on the default output, the other kinds reach every room. */
+/** A track with no room plays on the default output, the other kinds reach every room. */
 function roomLimit(target: Run, rooms: Target[], set: (room: string | undefined) => void): HTMLElement | null {
   if (target.kind === "basic_scene" || target.kind === "stage_scene") return null;
   if (rooms.length === 0 && target.room === undefined) return null;
@@ -88,7 +86,6 @@ function roomLimit(target: Run, rooms: Target[], set: (room: string | undefined)
   return box;
 }
 
-/** `target` on `room`, or on every room for `undefined`. */
 function placed(target: Run, room: string | undefined): Run {
   if (target.kind === "basic_scene" || target.kind === "stage_scene") return target;
   const next = { ...target };
@@ -111,7 +108,6 @@ function iconOf(target: Run): string {
   return target.kind === "power" && !target.on ? BULB_OFF : ICONS[target.kind];
 }
 
-/** Shows the last part of the UUID, and copies all of it. */
 function copyButton(id: string): HTMLButtonElement {
   const node = element("button", "remote-badge");
   node.type = "button";

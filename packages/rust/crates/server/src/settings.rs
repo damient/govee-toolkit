@@ -20,8 +20,7 @@ pub(crate) struct Desktop(pub(crate) Option<String>);
 
 const WORK_FOLDER: &str = "work_folder";
 
-/// `GOVEE_NO_UPDATE_CHECK` at build time turns off the update check of Studio.
-/// A value other than empty, `0` or `false` turns it off.
+/// A `GOVEE_NO_UPDATE_CHECK` other than empty, `0` or `false` stops the check.
 fn updates() -> bool {
     !matches!(
         option_env!("GOVEE_NO_UPDATE_CHECK"),

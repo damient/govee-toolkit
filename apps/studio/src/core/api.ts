@@ -39,7 +39,7 @@ export async function setShare(shared: boolean): Promise<Share> {
   return asShare(await send("/api/share", "POST", JSON.stringify({ shared })));
 }
 
-/** `POST /api/backup`: replace every file of the server, the work folder included, with the backup `file`: a zip, or the JSON file of an older server. */
+/** Replaces every file of the server, the work folder included. `file` is a zip, or the JSON file of an older server. */
 export async function restore(file: Blob): Promise<void> {
   await send("/api/backup", "POST", file, { "Content-Type": "application/octet-stream" });
 }

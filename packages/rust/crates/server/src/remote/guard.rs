@@ -1,5 +1,4 @@
-//! The limits of each action: one run at a time, and a pause between two
-//! starts. The server keeps them in memory, so a restart clears them.
+//! The limits of each action, in memory: a restart clears them.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
@@ -17,20 +16,14 @@ pub(crate) struct Guard(Arc<Mutex<Inner>>);
 struct Inner {
     started: HashMap<String, Instant>,
     running: HashSet<String>,
-    /// The runs of timed actions in progress.
     timed: HashSet<String>,
-    /// The start of the last run of any action.
     last: Option<Instant>,
 }
 
-/// The limits of all the actions, from the settings of remote access. The
-/// limits of an action win: `single` off on the action, or a pause of 1 to
-/// `pause - 1` minutes, sets the limit of all the actions aside for it.
+/// An action with `single` off, or a shorter nonzero pause, sets these aside.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Limits {
-    /// While a timed action plays, no other action starts.
     pub(crate) single: bool,
-    /// Minutes from the start of any run to the next start.
     pub(crate) pause: u32,
 }
 
@@ -54,11 +47,9 @@ fn left(started: Instant, minutes: u32, now: Instant) -> Option<u64> {
     Some(left.as_secs() + u64::from(left.subsec_nanos() > 0))
 }
 
-/// What the server knows when a run asks to start.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Load {
-    /// `false` for an action that ends when the lights answer: the limits of
-    /// one run at a time do not apply to it.
+    /// `false` for an action that ends when the lights answer: no `single`.
     pub(crate) timed: bool,
     /// The player plays what the action started.
     pub(crate) playing: bool,
@@ -67,7 +58,6 @@ pub(crate) struct Load {
     pub(crate) all: Limits,
 }
 
-/// Why the server does not start a run. The web page shows the reason.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Refusal {
     Unknown,
@@ -88,7 +78,7 @@ impl Refusal {
     }
 }
 
-/// A run that holds its action. The drop frees it.
+/// The drop frees the action.
 #[derive(Debug)]
 pub(crate) struct Ticket {
     inner: Arc<Mutex<Inner>>,
@@ -140,7 +130,6 @@ impl Guard {
         })
     }
 
-    /// After a change of the actions: an id that went away loses its limits.
     pub(crate) fn keep(&self, ids: &[&str]) {
         lock(&self.0)
             .started

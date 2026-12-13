@@ -78,7 +78,6 @@ function clear(view: HTMLElement, route: Route): void {
   }
 }
 
-/** The rail: the top group, a gap, the middle group, a spacer, the foot group. */
 function drawNav(nav: HTMLElement, groups: [Page[], Page[], Page[]]): void {
   nav.setAttribute("aria-label", t("nav.main"));
   const [top, middle, foot] = groups.map((group) => group.map((page) => link(page)));
@@ -90,8 +89,8 @@ function drawNav(nav: HTMLElement, groups: [Page[], Page[], Page[]]): void {
 }
 
 /**
- * `groups` are the top, the middle and the foot of the side rail. `hidden` are views with
- * no entry in the navigation. Call the function that it returns after a change of language.
+ * `groups` are the top, the middle and the foot of the rail. `hidden` views have no entry in the navigation.
+ * Call the function that it returns after a change of language.
  */
 export function mount(nav: HTMLElement, view: HTMLElement, groups: [Page[], Page[], Page[]], hidden: Route[] = []): () => void {
   const pages = groups.flat();

@@ -4,12 +4,11 @@ import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { normalize } from "./lamp.ts";
 
-/** Every light that the room can hold: the known ones, then the ones of the room that the server does not list. */
 function candidates(all: Fixture[]): Fixture[] {
   return [...all, ...state.devices.filter((d) => !all.some((f) => f.id === d.id))];
 }
 
-/** A check box per light. A change applies at once, and Undo takes it back. */
+/** A change applies at once, and Undo takes it back. */
 export function lightList(all: Fixture[]): HTMLElement {
   const every = candidates(all);
   const list = element("fieldset", "stage-pick");
@@ -43,7 +42,6 @@ export function choose(open: boolean): void {
   changed({ save: false });
 }
 
-/** A press outside the card of the list, or Esc, closes the list. */
 export function closeOutside(side: HTMLElement, signal: AbortSignal): void {
   document.addEventListener(
     "pointerdown",

@@ -5,7 +5,7 @@ import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 
-/** Ask a new name. Answers `null` on Cancel or for the same name. */
+/** `null` on Cancel or for the same name. */
 async function askName(title: string, name: string): Promise<string | null> {
   const input = nameInput(name);
   const form = element("div", "scene-form");

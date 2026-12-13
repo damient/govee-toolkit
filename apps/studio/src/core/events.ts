@@ -24,7 +24,7 @@ export interface Applied {
   music?: number | null;
   /** The music effect with its controls, or `null` as `music`. */
   musicChange?: MusicChange | null;
-  /** After a paint of zones, the zones of each light by device ID: each light keeps its own colors. */
+  /** By device ID: each light keeps its own colors. */
   zones?: Record<string, Painted | null>;
 }
 
@@ -39,25 +39,22 @@ export interface Read {
   state: Status;
 }
 
-/** A change of state of one player: load, play, pause, stop, seek, output, a fault, the end of the track. `state.device` names the player. */
+/** `state.device` names the player. */
 export interface PlayerEvent {
   kind: "player";
   state: Player;
 }
 
-/** A change of state of the link to the relay of remote access. */
 export interface RemoteEvent {
   kind: "remote";
   status: LinkStatus;
 }
 
-/** A change of state of Autopilot. */
 export interface AutopilotEvent {
   kind: "autopilot";
   status: AutopilotStatus;
 }
 
-/** A change of state of DreamView. */
 export interface DreamviewEvent {
   kind: "dreamview";
   status: DreamviewStatus;
@@ -118,8 +115,8 @@ function parse(data: string): ServerEvent | null {
   if (typeof body !== "object" || body === null) return null;
   const field = (key: string): unknown => Reflect.get(body, key);
   if (field("v") !== 1) return null;
-  // A page gets the state of a player that it changed itself: the bar follows every command, from any page. The other
-  // events of its own writes stay out, so that an answer that comes late does not undo a newer change of the page.
+  // The bar follows every player command, also from this page. Other events of this page stay out:
+  // a late answer must not undo a newer change.
   if (field("client") === CLIENT && field("kind") !== "player") return null;
   if (field("kind") === "applied") return applied(body);
   if (field("kind") === "status") {
@@ -136,7 +133,6 @@ function parse(data: string): ServerEvent | null {
   }
   if (field("kind") === "autopilot") return autopilotEvent(field);
   if (field("kind") === "dreamview") {
-    // The status comes as the event itself, or under `status`.
     const status = readDreamview(field("status") ?? body);
     return status === null ? null : { kind: "dreamview", status };
   }

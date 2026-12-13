@@ -1,6 +1,5 @@
 //! `rooms.json` and `/api/rooms`. A room can be empty, and a device can be in
-//! more than one room. The server keeps the file so that every client reads
-//! the same rooms.
+//! more than one room.
 
 use std::io;
 use std::sync::Arc;
@@ -51,8 +50,7 @@ pub(crate) struct Room {
     name: String,
     #[serde(default)]
     devices: Vec<DeviceId>,
-    /// The id of the audio output of the room. `None`: the default output,
-    /// which the rooms with no output of their own share.
+    /// `None`: the default output, which every room with no output uses.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     audio: Option<String>,
 }
@@ -80,8 +78,7 @@ impl Rooms {
         Some(room.devices.clone())
     }
 
-    /// The audio output of the room. `None` for the default output and for
-    /// an unknown room.
+    /// `None` for the default output and for an unknown room.
     pub(crate) fn audio(&self, id: &str) -> Option<String> {
         let room = self.rooms.iter().find(|room| room.id == id)?;
         room.audio.clone()
@@ -146,7 +143,6 @@ fn valid(rooms: Vec<Room>) -> Result<Vec<Room>, String> {
 pub(crate) type Store = JsonStore<Rooms>;
 
 impl Store {
-    /// Answers `true` when a room listed one of `ids`.
     pub(crate) fn forget(&self, ids: &[DeviceId]) -> io::Result<bool> {
         Ok(self.changed(|rooms| rooms.forget(ids))?.is_some())
     }

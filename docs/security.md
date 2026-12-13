@@ -1,8 +1,8 @@
 # Security model
 
 What this SDK protects, what it does not, and what that means for the network
-you run it on. To report a vulnerability, see [`../SECURITY.md`](../SECURITY.md)
-— the process is there and is not repeated here.
+you run it on. To report a vulnerability, see [`../SECURITY.md`](../SECURITY.md),
+which gives the process.
 
 ## The LAN protocol is unauthenticated and unencrypted
 
@@ -17,7 +17,7 @@ it:
 - **No integrity.** There is a checksum in the raw frame, but it detects
   corruption, not tampering.
 - **Discovery replies are unauthenticated.** Discovery is a multicast request to
-  `239.255.255.250:4001`; any host on the segment can answer on port `4002` and
+  `239.255.255.250:4001`. Any host on the segment can answer on port `4002` and
   claim any MAC, IP and SKU. A device identity learned from discovery is a
   **claim, not proof**.
 
@@ -25,7 +25,7 @@ The practical consequence: **anyone on the same layer-2 network can control your
 devices**, and can impersonate one. The trust boundary is the network segment,
 not the SDK.
 
-`ble` has the same shape — commands go to a device in radio range, without a
+`ble` has the same shape: commands go to a device in radio range, without a
 session the SDK controls. `cloud` is the exception: it is TLS to Govee's API,
 authenticated with an API key, and the trust boundary is the account.
 
@@ -40,13 +40,13 @@ authenticated with an API key, and the trust boundary is the account.
 - **Validates `schema_version` on every device file.** An unknown version is a
   typed error, not a file read as if it were the version the build understands.
 - **Never panics in library code.** No `unsafe`, no `panic` / `unwrap` /
-  `expect`; malformed input from the network is an error value, not a crash.
+  `expect`. Malformed input from the network is an error value, not a crash.
   A hostile discovery reply is parsed the same way a legitimate one is, and a
   reply that does not parse is dropped.
 - **Treats the device cache as a hint.** A cached address that has stopped
-  answering is the circuit breaker's problem; a corrupt or foreign-versioned
+  answering is the circuit breaker's problem. A corrupt or foreign-versioned
   cache is discarded rather than trusted.
-- **Binds nothing.** The SDK opens sockets to talk to devices; it exposes no
+- **Binds nothing.** The SDK opens sockets to talk to devices. It exposes no
   listening service, no HTTP endpoint and no remote control surface of its own.
 
 ## What the SDK does not defend against
@@ -67,8 +67,8 @@ authenticated with an API key, and the trust boundary is the account.
 - **Segment the network.** Put the devices on their own VLAN or IoT SSID, and
   allow only the host running the SDK to reach it. This is the one measure that
   actually addresses the threat, because the protocol offers no other boundary.
-- **Do not expose ports 4001–4003 across networks.** Multicast discovery is
-  link-local by design; forwarding it is exporting the trust boundary.
+- **Do not expose ports 4001 to 4003 across networks.** Multicast discovery
+  is link-local by design. A forward of it exports the trust boundary.
 - **Treat the configuration file as untrusted-adjacent.** It is a plain YAML
   file in the configuration folder ([`modes.md`](modes.md#where-the-files-are)).
   Anyone who can write it decides
@@ -76,7 +76,7 @@ authenticated with an API key, and the trust boundary is the account.
   files are used. Keep it owned by the user running the SDK and not
   world-writable.
 - **Leave `catalog.local_devices` off** unless you are probing a SKU. It is off
-  by default; when on, every file that replaces a shipped one is logged, every
+  by default. When on, every file that replaces a shipped one is logged, every
   run.
 - **A catalog release is signed.** `govee catalog update` keeps a bundle only
   if its signature matches the key that the build embeds, and the SDK checks
@@ -91,17 +91,17 @@ The only credential this project handles is the Govee cloud API key, used by
 `lan` or `ble`, and the SDK starts fine without one.
 
 - **It comes from the `GOVEE_API_KEY` environment variable, from a `.env` file,
-  or from a separate file whose path the configuration names** — a file the
+  or from a separate file whose path the configuration names**: a file the
   operator can give restrictive permissions of its own.
 - **In development it lives in a gitignored `.env` at the repository root**,
-  which the SDK finds on its own — see
+  which the SDK finds on its own: see
   [`../CONTRIBUTING.md`](../CONTRIBUTING.md), "Local credentials". The search
   stops at the repository root, and it reads `GOVEE_*` names alone.
 - **It is never exported into the process environment.** The SDK holds the
   variables in a value and reads through it, so nothing the process launches
   inherits the key.
 - **It never lives in `config.yaml`.** People paste that
-  file into bug reports and issues; a key in it leaks the day someone asks for
+  file into bug reports and issues. A key in it leaks the day someone asks for
   help.
 - **It is never logged.** Not at any level, not in an error, not in an event.
 - **`credentials.env` holds it for the desktop app and `govee-server`.** The
@@ -113,7 +113,7 @@ The only credential this project handles is the Govee cloud API key, used by
 - **It is never written to the device cache**, or to any other file the SDK
   writes.
 
-A key that has leaked is revoked and reissued in the Govee Home app; the SDK
+A key that has leaked is revoked and reissued in the Govee Home app. The SDK
 holds nothing that can invalidate it.
 
 ## Studio on the network
@@ -151,6 +151,5 @@ lists. [`remote.md`](remote.md) gives the protocol.
 
 The undocumented commands here were found through reverse engineering, for
 **interoperability**. Nothing in this
-repository bypasses an authentication mechanism — there is none on the LAN
-protocol to bypass. What may and may not be committed as a result is in
+repository bypasses an authentication mechanism: the LAN protocol has none. What may and may not be committed as a result is in
 [`../CONTRIBUTING.md`](../CONTRIBUTING.md#legal-and-provenance).

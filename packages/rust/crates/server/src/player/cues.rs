@@ -257,8 +257,8 @@ impl Session for Cueing {
         faults
     }
 
-    /// A light that comes back, and each light at a new level, takes its
-    /// state at the time of the last send.
+    /// A light that comes back, and each light at a new level, takes its state
+    /// at the last send.
     fn hold(&mut self, holds: &Holds, level: u8) -> Option<tokio::task::JoinHandle<()>> {
         let back: Vec<String> = self
             .devices

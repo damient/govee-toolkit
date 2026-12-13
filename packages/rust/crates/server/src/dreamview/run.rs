@@ -34,8 +34,7 @@ async fn finish(running: Running) {
 }
 
 impl DreamView {
-    /// Stops the Stage player and Autopilot, then opens each light. A start
-    /// while `DreamView` is on stops it first.
+    /// A start while `DreamView` is on stops it first.
     pub(crate) async fn start(&self, mode: Mode) -> Status {
         let mut run = self.run.lock().await;
         if let Some(running) = run.take() {
@@ -71,7 +70,6 @@ impl DreamView {
         self.shared.status()
     }
 
-    /// Closes the streams and puts each light back as it was at the start.
     pub(crate) async fn stop(&self) -> Status {
         let mut run = self.run.lock().await;
         if let Some(running) = run.take() {
@@ -87,8 +85,7 @@ impl DreamView {
         self.status().await
     }
 
-    /// Ends what else sends to the lights. Autopilot first: its stop can
-    /// start the player again.
+    /// Autopilot first: its stop can start the player again.
     async fn take_lights(&self) {
         let _ = self.autopilot.stop(None).await;
         let mut busy = false;

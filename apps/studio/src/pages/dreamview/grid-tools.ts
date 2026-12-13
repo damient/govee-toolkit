@@ -1,5 +1,3 @@
-// The parts of the tools of the grid: the size and the sides of the screen.
-
 import { errorLine, model } from "./model.ts";
 import type { Side } from "./grid-fill.ts";
 import { LIMITS } from "../../core/dreamview.ts";
@@ -8,7 +6,6 @@ import { iconButton } from "../../components/button/button.ts";
 import { element } from "../../core/dom.ts";
 import { t } from "../../core/i18n.ts";
 
-/** The tool of a drag on the grid. */
 export type Tool = "place" | "erase";
 
 function numberField(label: string, value: number, change: (value: number) => void): HTMLInputElement {
@@ -24,7 +21,6 @@ function numberField(label: string, value: number, change: (value: number) => vo
   return input;
 }
 
-/** The columns and the rows of the grid. `resized` runs after a change. */
 export function sizeFields(resized: () => void): HTMLElement {
   const grid = model().screen.grid;
   const box = element("span", "dreamview-size");

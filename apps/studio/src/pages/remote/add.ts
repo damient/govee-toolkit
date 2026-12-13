@@ -1,5 +1,3 @@
-// The modal that adds an action: what it runs, and the scene, the track or the level.
-
 import { t } from "../../core/i18n.ts";
 import { type NewAction, type Remote, type Run, addAction } from "../../core/remote.ts";
 import { CHOICES, type Choice, KINDS, type Target, type Targets } from "./targets.ts";
@@ -11,7 +9,6 @@ import { ask } from "../../components/modal/modal.ts";
 
 const isChoice = (value: string): value is Choice => CHOICES.some((choice) => choice === value);
 
-/** The value of an option of a Stage scene: the track and the scene. */
 const keyOf = (item: Target): string => JSON.stringify([item.track, item.id]);
 
 function listOf(choice: Choice, known: Targets): Target[] {
@@ -38,7 +35,6 @@ function labelled(name: string, control: HTMLElement): HTMLLabelElement {
   return node;
 }
 
-/** The fields of the modal, and the action that they give: `null` while it is not complete. */
 function fields(known: Targets): { content: HTMLElement; chosen: () => Run | null } {
   const content = element("div", "remote-add");
   const kind = element("select", "");
@@ -65,7 +61,7 @@ function fields(known: Targets): { content: HTMLElement; chosen: () => Run | nul
   return { content, chosen: () => runOf(choice(), picked(), Number(level.value)) };
 }
 
-/** Opens a modal that adds an action. A new action runs one at a time, with no pause. */
+/** A new action runs one at a time, with no pause. */
 export function addButton(known: Targets, shown: (next: Remote) => void): HTMLButtonElement {
   const node = button(t("remote.add"), { primary: true, before: PLUS });
   node.addEventListener("click", () => {

@@ -1,5 +1,3 @@
-// Play one scene of the program page, to test it.
-
 import { type ProgramScene, autopilot, forceScene, runningOf } from "../../core/autopilot.ts";
 import { basicScenes, clearActiveScene, loadBasicScenes, pressBasicScene } from "../../core/basic-scenes.ts";
 import { playScene } from "../../core/library.ts";
@@ -12,10 +10,7 @@ async function playStage(scene: ProgramScene & { kind: "stage" }): Promise<void>
   await playScene(scene.track ?? null, scene.scene);
 }
 
-/**
- * While `program` runs, the program shows the scene for its length and keeps running: the page never stops it. Else
- * the scene plays as from Pads.
- */
+/** While `program` runs, it shows the scene for its length and keeps running. Else the scene plays as from Pads. */
 export async function testScene(played: Played, program: string | null): Promise<void> {
   const { scene } = played;
   const state = await autopilot();

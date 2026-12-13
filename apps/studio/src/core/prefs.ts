@@ -85,10 +85,10 @@ function isServer(value: unknown): value is Server {
   );
 }
 
-/** The length of a transition, in milliseconds. `server.json` keeps it: it changes what the server sends to the lights. */
+/** Milliseconds. `server.json` keeps it: it changes what the server sends to the lights. */
 let transitionMs = 0;
 
-/** The longest transition that the server takes, in milliseconds. */
+/** Milliseconds. The server refuses a longer transition. */
 export const TRANSITION_MAX = 3000;
 
 function answer(body: unknown): void {
@@ -125,7 +125,6 @@ export function transition(): number {
   return transitionMs;
 }
 
-/** `PUT /api/settings` with the length of a transition. `transition()` gives it at once. */
 export async function saveTransition(ms: number): Promise<void> {
   transitionMs = ms;
   answer(await send("/api/settings", "PUT", JSON.stringify({ transition_ms: ms })));

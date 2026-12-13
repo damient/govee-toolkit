@@ -71,9 +71,9 @@ A rule that two pages apply has one source, which both pages call:
   height of its content as its title, and the desktop app sizes the panel to
   it. A link to `/open` shows the main window. The event `studio:panel` reads the lights again.
 - The shell has a rail, with the logo above the navigation, and one view per
-  space: Home, Library (scenes), Pads and Stage (rooms in 3D and the scene
-  timeline). After a gap come Autopilot, Remote and Mobile. Settings is at
-  the foot of the rail. The title of a view that shows its own name starts
+  space: Home, Library (scenes), Live and Stage (rooms in 3D, the scene
+  timeline and the grids of pads). After a gap come Autopilot, Remote and
+  Mobile. Settings is at the foot of the rail. The title of a view that shows its own name starts
   with the icon of the view.
 - Each view has a path: `/`, `/settings`, `/setup`. `router.ts` routes the
   links with the history of the browser, so the back button and a reload
@@ -181,7 +181,12 @@ A rule that two pages apply has one source, which both pages call:
     on these lights only. Studio keeps that list until a reload, or until
     the user turns a light on from its card or its panel. With no light on
     and no such list, it turns on every light shown that answers.
-- Pads (`pages/pads/`) shows a grid of pads. A pad plays a basic scene, a
+- Live (`pages/dreamview/`) is the page of DreamView, at `/live`. It sends
+  the colors of a display, or a music effect, to the lights.
+  [`docs/dreamview.md`](../../docs/dreamview.md) gives the server side.
+  While DreamView holds the lights, `shell/dreamview.ts` covers the views
+  that send to them.
+- Pads (`pages/pads/`, at `/stage-pads` under Stage) shows a grid of pads. A pad plays a basic scene, a
   Stage scene or a track, or runs an action: On or Off for every light,
   Pause or Stop for the player. The server keeps the grids (`/api/pads`), so
   every client shows the same ones.
@@ -285,15 +290,15 @@ A rule that two pages apply has one source, which both pages call:
 - On a wide screen, the button next to the logo sets the rail to icons
   only, and back. On a tablet, the rail always shows icons only. On a
   phone, the logo goes and the navigation is a tab bar with every view
-  that a phone shows, except a page with `tab: false` (Pads). A click on the entry
+  that a phone shows, except a page with `tab: false`. A click on the entry
   of the view on the screen runs its `reset` in `nav.ts`: Library goes
   back to All.
-- A view can need a larger screen (`min` in `nav.ts`): Stage and Remote
-  need a tablet, Mobile needs a computer. A smaller screen leaves the view
+- A view can need a larger screen (`min` in `main.ts`): Remote needs a
+  tablet, and Live, Stage and Mobile need a computer. A smaller screen leaves the view
   out of the navigation, and the view shows a note in place of its content.
 - Mobile, on a wide screen only, shares Studio on the network and shows its
-  address as a QR code for a phone or a tablet. Only the computer of the
-  server can switch sharing, and the server keeps the choice.
+  address as a QR code for a phone or a tablet. The server keeps the
+  choice.
 - On a phone, "Add to Home Screen" opens Studio without the browser bars
   (`manifest.webmanifest`).
 - Settings shows the versions of Studio, of `govee-server` and of the SDK
@@ -305,9 +310,10 @@ A rule that two pages apply has one source, which both pages call:
   so every browser and the desktop app show the same ones. `localStorage`
   keeps a copy of the theme, which the script in `index.html` applies
   before the first paint, and the state of the rail of this screen.
-- Settings > Data exports one JSON file with the devices, the settings and
-  the API key of the cloud mode when one is set, and imports it again. The
-  file is `govee-toolkit-studio-<date>-<time>.json`, in local time. A
+- Settings > Data exports one zip file with the devices, the settings, the
+  files of the work folder and the API key of the cloud mode when one is
+  set, and imports it again. The file is
+  `govee-toolkit-studio-<date>-<time>.zip`, in local time. A
   modal asks before an import replaces the files. While the server keeps the
   copies from before an import, Restore shows on the same row and puts back
   that configuration.
@@ -320,11 +326,12 @@ A rule that two pages apply has one source, which both pages call:
   and shows a newer release on Home, between the bar and the lights. A
   failure of the daily check shows nothing. The menu of the desktop app
   on macOS sends `studio:update` to open the same check.
-- Settings > Reset opens a modal with a checkbox for the preferences, one
-  for the device list, one for the presets, and All, which checks them
-  all. A second modal asks for
-  a confirmation. The page reloads after the reset. Only the computer of
-  the server can reset.
+- Settings > Reset opens a modal with a checkbox for the preferences, the
+  device list, the presets, the saved Wi-Fi network and remote access, and
+  All, which checks them all. A second modal asks for a confirmation. The
+  page reloads after the reset.
+- Settings > Anonymous statistics switches the statistics of
+  [`docs/stats.md`](../../docs/stats.md) (`sts.ts`).
 - `modal.ts` shows a modal dialog with a title, an optional text, an
   optional form and buttons, and answers the button that the user picks.
   An optional icon above the title centers the dialog.

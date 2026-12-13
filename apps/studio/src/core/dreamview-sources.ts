@@ -1,5 +1,3 @@
-// `/api/dreamview/sources` and `/api/dreamview/permissions`: what the computer of the server can capture.
-
 import { fieldsOf, numberOr, oneOf, stringOr } from "./read.ts";
 import { Failure, request, send } from "./http.ts";
 
@@ -19,9 +17,7 @@ export interface Device {
 
 export interface Sources {
   displays: Display[];
-  /** The system audio of each output device. */
   outputs: Device[];
-  /** The microphones. */
   inputs: Device[];
   /** Why the server could not list a kind. */
   faults: Partial<Record<"displays" | "outputs" | "inputs", string>>;
@@ -50,7 +46,6 @@ function readDevice(value: unknown): Device | null {
 const list = <T>(value: unknown, read: (item: unknown) => T | null): T[] =>
   Array.isArray(value) ? value.flatMap((item: unknown) => read(item) ?? []) : [];
 
-/** `GET /api/dreamview/sources`. */
 export async function sources(): Promise<Sources> {
   const field = fieldsOf(await request("/api/dreamview/sources"));
   if (field === null) throw new Failure("unreadable");
@@ -81,12 +76,11 @@ function asPermissions(body: unknown): Permissions {
   return { screen: read("screen"), microphone: read("microphone"), system_audio: read("system_audio") };
 }
 
-/** `GET /api/dreamview/permissions`. */
 export async function permissions(): Promise<Permissions> {
   return asPermissions(await request("/api/dreamview/permissions"));
 }
 
-/** `POST /api/dreamview/permissions/request`. It answers after the user answers the dialog of the system. */
+/** Answers after the user answers the dialog of the system. */
 export async function ask(kind: Permission): Promise<Permissions> {
   return asPermissions(await send("/api/dreamview/permissions/request", "POST", JSON.stringify({ kind })));
 }

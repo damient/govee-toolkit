@@ -1,5 +1,3 @@
-// The Screen mode: the display, how the screen maps to the lights, and how the colors are read.
-
 import { LIMITS, type Settings } from "../../core/dreamview.ts";
 import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
@@ -40,7 +38,6 @@ function displayPicker(found: Sources): HTMLSelectElement {
   return node;
 }
 
-/** The picker, with a warning before it when the server could not list its displays. */
 function displayControl(found: Sources): HTMLElement {
   const picker = displayPicker(found);
   if (found.faults.displays === undefined) return picker;
@@ -109,7 +106,7 @@ export interface Lamp {
   name: string;
 }
 
-/** The blocks of the Screen mode: the mapping, the display and the settings. `mapped` runs after a change of mapping or of room, and draws the panel again. */
+/** `mapped` runs after a change of mapping or of room, and draws the panel again. */
 export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, mapped: () => void): HTMLElement[] {
   const screen = model().screen;
   const place = element("div", "dreamview-mapping");

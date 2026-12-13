@@ -3,10 +3,8 @@
 use govee_toolkit_server::Awake;
 use keepawake::KeepAwake;
 
-/// Holds a sleep lock while the server says a program runs.
-///
-/// The display can sleep. Without a lock, the system can sleep and the
-/// lights stop following the program.
+/// Holds a sleep lock while the server says a program runs. The display can
+/// still sleep.
 pub async fn hold(awake: Awake) {
     let mut on = false;
     let mut _lock: Option<KeepAwake> = None;

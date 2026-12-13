@@ -1,15 +1,11 @@
-// The lights under the grid: one strip of zones per light. A click picks the light, a drag on the strip picks its zones.
-
 import { type Brush, placed } from "./grid-fill.ts";
 import type { Cell } from "../../core/dreamview.ts";
 import type { Lamp } from "./screen.ts";
 import { element } from "../../core/dom.ts";
 import { t } from "../../core/i18n.ts";
 
-/** A strip with more zones than this shows no zone number. */
 const NUMBERS_MAX = 24;
 
-/** A zone of a light, as the pointer finds it on a strip or on the grid. */
 export interface Zone {
   device: string;
   zone: number;
@@ -20,25 +16,20 @@ export interface StripsSpec {
   brush: Brush;
   cells: () => Cell[];
   colorOf: (device: string) => string;
-  /** The zone count of a light, when a status gave it. */
   zones: (device: string) => number | undefined;
-  /** The brush changed. */
   picked: () => void;
-  /** The pointer is over a zone, or left the strips. */
   hovered: (zone: Zone | null) => void;
 }
 
 export interface Strips {
   node: HTMLElement;
-  /** Draw the strips again from the cells and the brush. */
   update: () => void;
-  /** Show the brush on the strips that are there. A drag on a strip keeps its node. */
+  /** A drag on a strip keeps its node. */
   paint: () => void;
-  /** Frame the zones `from` to `to` of `device`, or none. */
   mark: (device: string | null, from?: number, to?: number) => void;
 }
 
-/** The zone count that a strip shows: the count of the status, else the highest zone that a cell holds. */
+/** The count of the status, else the highest zone that a cell holds. */
 function countOf(spec: StripsSpec, device: string): number {
   const known = spec.zones(device);
   if (known !== undefined) return known;
@@ -46,7 +37,6 @@ function countOf(spec: StripsSpec, device: string): number {
   return used.size === 0 ? 0 : Math.max(...used) + 1;
 }
 
-/** The zone under the pointer on `strip` of `count` zones. */
 function zoneAt(strip: HTMLElement, count: number, event: PointerEvent): number {
   const rect = strip.getBoundingClientRect();
   return Math.max(0, Math.min(count - 1, Math.floor(((event.clientX - rect.left) / rect.width) * count)));

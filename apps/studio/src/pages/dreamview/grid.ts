@@ -1,5 +1,3 @@
-// The grid of the Screen mode: the user picks a light and its zones on a strip, then drags a box on the screen.
-
 import { type Box, type Brush, type History, boxOf, erase, history, place, reverse, side, trim } from "./grid-fill.ts";
 import { REDO, UNDO } from "../../components/icon/icon.ts";
 import { type Strips, type Zone, strips } from "./grid-strips.ts";
@@ -17,23 +15,20 @@ import { status } from "../../core/control.ts";
 import { t } from "../../core/i18n.ts";
 import { onTheme } from "../../core/theme.ts";
 
-/** The color of each light, by its place in the list. A cell of a light that is not in the list is gray. */
 const COLORS = ["#00c2b5", "#7c5cff", "#ff8a00", "#22c55e", "#ff4f9a", "#3b82f6", "#eab308", "#ef4444"];
 const ORPHAN = "#8a8996";
 
-/** The zone count that a light status gave, by device ID. */
 const known = new Map<string, number>();
 
 let thumb: Thumbnail | null = null;
 let redraw = (): void => {};
 let resized = (): void => {};
 
-/** Drop the cells that a new size of the grid leaves out, as one step of undo. */
+/** As one step of undo. */
 export function gridResized(): void {
   resized();
 }
 
-/** Show the newest frame of the screen under the grid. */
 export function showScreen(next: Thumbnail | null): void {
   thumb = next;
   redraw();
@@ -50,7 +45,7 @@ function zones(id: string): number | undefined {
   return zoneCount(id) ?? known.get(id);
 }
 
-/** Read the zone count of `id` from its status when the preview gave none. */
+/** Only when the preview gave no zone count. */
 function learn(id: string, done: () => void): void {
   if (zones(id) !== undefined) return;
   status(id).then(
@@ -73,18 +68,17 @@ function cellAt(canvas: HTMLCanvasElement, event: PointerEvent): [number, number
   return [Math.max(0, Math.min(grid.cols - 1, col)), Math.max(0, Math.min(grid.rows - 1, row))];
 }
 
-/** The state of one editor: the brush, the tool, the history and what the pointer is over. */
 interface Editor {
   lamps: Lamp[];
   brush: Brush;
   past: History;
   tool: Tool;
-  /** The zone under the pointer on a strip: its cells get a frame. */
+  /** Its cells get a frame. */
   zone: Zone | null;
   list: Strips | null;
   undo: HTMLButtonElement;
   redo: HTMLButtonElement;
-  /** The tools that act on the picked light: hidden while no light is picked. */
+  /** Hidden while no light is picked. */
   lightTools: HTMLElement[];
 }
 
@@ -104,7 +98,6 @@ function store(editor: Editor, cells: Cell[]): void {
   show(editor);
 }
 
-/** Replace the cells, and keep the cells before for undo. */
 function commit(editor: Editor, cells: Cell[]): void {
   const now = model().screen.grid.cells;
   if (JSON.stringify(cells) !== JSON.stringify(now)) editor.past.push(now);
@@ -170,7 +163,6 @@ function hover(editor: Editor, cell: Cell | null): void {
   show(editor);
 }
 
-/** Apply the tool to the box of a drag. */
 function drop(editor: Editor, box: Box): void {
   const cells = model().screen.grid.cells;
   if (editor.tool === "erase") commit(editor, erase(cells, box, editor.brush.device));
@@ -248,7 +240,7 @@ function lampList(editor: Editor): Strips {
   return list;
 }
 
-/** Give the brush every zone of its light once the count is known. A brush on one zone was set before the count. */
+/** A brush on one zone was set before the count was known. */
 function fullRange(editor: Editor): void {
   const { brush } = editor;
   const count = zones(brush.device);
@@ -257,7 +249,7 @@ function fullRange(editor: Editor): void {
   show(editor);
 }
 
-/** The grid, its tools and the strips of the lights. `signal` ends the shortcuts of undo and redo. */
+/** `signal` ends the shortcuts of undo and redo. */
 export function gridEditor(lamps: Lamp[], signal: AbortSignal): HTMLElement {
   const editor: Editor = {
     lamps,

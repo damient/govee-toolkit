@@ -41,8 +41,7 @@ struct Document<Server = Value, Part = Value> {
     /// The text of the configuration file, comments included.
     config: Option<String>,
     credentials: Option<BTreeMap<String, String>>,
-    /// The stores of [`PARTS`] by key. A store with no key, or `null`, gets
-    /// its default. `validate` refuses any other key.
+    /// [`PARTS`] by key. A missing or `null` key gets the default. Others fail.
     #[serde(flatten)]
     parts: serde_json::Map<String, Value>,
 }
@@ -147,8 +146,7 @@ pub(crate) fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> 
     if value.get("format").and_then(serde_json::Value::as_str) != Some(FORMAT) {
         return Err(NOT_A_BACKUP.to_owned());
     }
-    // Before the strict parse: a newer server can write keys that this one
-    // does not know, and the user must read "update", not "not a backup".
+    // Before the strict parse, so that a newer backup reads as "update".
     let mut parts = serde_json::Map::new();
     for key in ["server", "studio"] {
         if let Some(part) = value.get(key) {

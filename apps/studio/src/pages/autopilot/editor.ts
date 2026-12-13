@@ -1,5 +1,3 @@
-// The page of one program: `/autopilot/new` creates one, `/autopilot/<id>` edits it.
-
 import { type NewProgram, type Program, type Status, addProgram, autopilot, deleteProgram, runningOf, stopProgram, updateProgram } from "../../core/autopilot.ts";
 import { type Room, rooms } from "../../core/api.ts";
 import { blank, programForm } from "./form.ts";
@@ -21,7 +19,7 @@ import { title } from "../../components/title/title.ts";
 
 const HOME = "/autopilot";
 
-/** The ID of the program in the path, `null` for a new one. */
+/** `null` for a new program. */
 function idOfPath(): string | null {
   const id = partOfPath("autopilot");
   return id === "new" ? null : id;
@@ -43,7 +41,6 @@ function confirmDelete(program: Program): Promise<boolean> {
   });
 }
 
-/** Delete, in the title of a program that exists. The page then goes back to the list. */
 function deleteButton(program: Program, leave: () => void): HTMLButtonElement {
   const node = iconButton(TRASH, t("autopilot.delete"), { round: true });
   node.classList.add("danger");
@@ -59,7 +56,6 @@ function deleteButton(program: Program, leave: () => void): HTMLButtonElement {
   return node;
 }
 
-/** An alert while the program runs, with Stop. Empty and hidden otherwise. */
 function playingAlert(id: string | null, status: Status, signal: AbortSignal): HTMLElement {
   const holder = element("div", "autopilot-playing");
   const show = (next: Status): void => {
@@ -92,7 +88,6 @@ function playingAlert(id: string | null, status: Status, signal: AbortSignal): H
   return holder;
 }
 
-/** Play of a row of scenes: a fault shows in a toast. */
 function playOf(id: string | null): (scene: Played) => void {
   return (scene) => {
     testScene(scene, id).catch((failure: unknown) => faultToast(failure));

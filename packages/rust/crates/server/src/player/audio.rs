@@ -92,7 +92,6 @@ pub(crate) struct Track {
     silent: Silent,
     speaker: Option<super::speaker::Speaker>,
     audio: bool,
-    /// The output of the room, or `None` for the default output.
     device: Option<String>,
 }
 
@@ -149,9 +148,8 @@ impl Clock for Track {
 
     fn position(&self) -> f64 {
         if let Some(speaker) = &self.speaker {
-            // At the end, the player gives a position some milliseconds short
-            // of the duration (167.495 s for 167.497 s, seen on macOS). The
-            // playback would never end.
+            // At the end, the player gives a position short of the duration
+            // (167.495 s for 167.497 s, seen on macOS).
             if speaker.finished() {
                 return self.pcm.duration();
             }

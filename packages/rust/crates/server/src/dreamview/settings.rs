@@ -22,15 +22,10 @@ pub(crate) enum Mode {
 pub(crate) struct Settings {
     pub(crate) version: String,
     pub(crate) mode: Mode,
-    /// Empty: every light that takes colors over `lan`.
     pub(crate) lights: Vec<String>,
-    /// The room whose lights `DreamView` takes, and the room of the `room`
-    /// mapping. `None`: the lights of every room.
     #[serde(default)]
     pub(crate) room: Option<String>,
-    /// Percent.
     pub(crate) brightness: u8,
-    /// Percent, by device id. A light with no entry takes 100.
     pub(crate) light_brightness: BTreeMap<String, u8>,
     pub(crate) screen: Screen,
     pub(crate) music: Music,
@@ -47,13 +42,10 @@ pub(crate) enum Mapping {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Screen {
-    /// `None` is the main display.
     pub(crate) display: Option<String>,
     pub(crate) mapping: Mapping,
     pub(crate) grid: Grid,
-    /// 1.0 keeps the colors.
     pub(crate) saturation: f64,
-    /// The share of the previous color that a zone keeps at each tick.
     pub(crate) smoothing: f64,
     pub(crate) black_borders: bool,
 }
@@ -66,8 +58,6 @@ pub(crate) struct Grid {
     pub(crate) cells: Vec<Cell>,
 }
 
-/// The zones `from` to `to` of `device`, inclusive and 0-based, take the
-/// color of the cell.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Cell {
@@ -90,12 +80,9 @@ pub(crate) enum SourceKind {
 #[serde(deny_unknown_fields)]
 pub(crate) struct Source {
     pub(crate) kind: SourceKind,
-    /// `None` is the default device.
     pub(crate) id: Option<String>,
 }
 
-/// The music effects. A name of an older file reads as the effect that
-/// replaces it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Effect {
@@ -121,46 +108,31 @@ pub(crate) enum Effect {
 }
 
 impl Effect {
-    /// The effect changes once per beat at most. The room mapping gives it
-    /// one zone of the strip per light.
     pub(crate) fn by_beat(self) -> bool {
         matches!(self, Self::Chase | Self::PingPong | Self::Rotate)
     }
 }
 
-/// How the music mode spreads an effect over the lights.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum MusicMapping {
-    /// Each light runs the effect along its own zones.
     #[default]
     Lights,
-    /// The effect runs once along `direction`, and each zone shows the part
-    /// at its place in the 3D layout of the room.
     Room,
 }
 
-/// The line of the room that the `room` mapping of the music mode follows,
-/// in the axes of the 3D layout.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Direction {
-    /// The line that the layout of the lights suits best.
     #[default]
     Auto,
-    /// Along `x`.
     #[serde(alias = "across")]
     Width,
-    /// Along `y`.
     Depth,
-    /// Along `z`, from the floor up.
     #[serde(alias = "up")]
     Height,
-    /// From the center of the lights outward, on the floor plane.
     Radius,
-    /// Around the center of the lights, on the floor plane.
     Around,
-    /// Another line every few beats.
     Random,
 }
 
@@ -169,11 +141,8 @@ pub(crate) enum Direction {
 pub(crate) struct Music {
     pub(crate) source: Source,
     pub(crate) effect: Effect,
-    /// 0 to 100. A higher value makes the animations of a beat shorter.
     pub(crate) sensitivity: u8,
-    /// `#rrggbb`, 1 to 8 colors.
     pub(crate) palette: Vec<String>,
-    /// 0 to 100. A higher value makes the waits of an effect shorter.
     pub(crate) speed: u8,
     #[serde(default)]
     pub(crate) mapping: MusicMapping,
@@ -215,7 +184,6 @@ impl Default for Settings {
     }
 }
 
-/// `#rrggbb`, either case.
 pub(crate) fn parse_color(text: &str) -> Option<[u8; 3]> {
     let hex = text.strip_prefix('#').filter(|hex| hex.len() == 6)?;
     let byte = |at: usize| u8::from_str_radix(hex.get(at..at + 2)?, 16).ok();

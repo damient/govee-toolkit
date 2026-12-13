@@ -17,7 +17,6 @@ use crate::{events, refuse, storage};
 
 const AREA: &str = "remote";
 
-/// The last characters of the key, so that the page can tell two keys apart.
 const KEY_END: usize = 4;
 
 fn answer(remote: &Remote) -> Response {
@@ -41,7 +40,6 @@ fn answer(remote: &Remote) -> Response {
     .into_response()
 }
 
-/// `restart` opens the link again after a change of the link settings.
 async fn write(
     remote: Arc<Remote>,
     restart: bool,

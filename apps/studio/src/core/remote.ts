@@ -1,4 +1,4 @@
-// `/api/remote`: the link to the relay, and the actions that a web page outside the LAN can run.
+// `docs/remote.md` gives the fields of `/api/remote`.
 
 import { Failure, request, send } from "./http.ts";
 import { type Body, isObject } from "./read.ts";
@@ -13,12 +13,9 @@ export type Run =
   | { kind: "brightness"; level: number; room?: string };
 
 export interface RemoteAction {
-  /** A UUID that the server gives. A web page sends it to run the action. */
   id: string;
   run: Run;
-  /** A timed action refuses a run while the last one plays. */
   single: boolean;
-  /** Minutes from the start of a run to the next run. */
   pause: number;
 }
 
@@ -26,7 +23,6 @@ export type LinkState = "off" | "connecting" | "online" | "offline" | "refused" 
 
 export interface LinkStatus {
   state: LinkState;
-  /** The raw message of `offline` and `rejected`. */
   error: string | null;
 }
 
@@ -34,15 +30,11 @@ export interface Remote {
   enabled: boolean;
   studioId: string | null;
   keySaved: boolean;
-  /** The last characters of the saved key. */
   keyEnd: string | null;
   status: LinkStatus;
   actions: RemoteAction[];
-  /** The relay accepted this studio ID and key once. */
   verified: boolean;
-  /** One timed action at a time across all the actions. */
   single: boolean;
-  /** Minutes from the start of any run to the next start. */
   pause: number;
 }
 
@@ -109,7 +101,6 @@ export async function remote(): Promise<Remote> {
   return readRemote(await request("/api/remote"));
 }
 
-/** An absent field keeps its value, and `null` clears it. */
 export interface LinkChange {
   enabled?: boolean;
   single?: boolean;

@@ -1,5 +1,3 @@
-// The Music mode: the audio source, the effect, the palette, and the bands that the server hears.
-
 import { DIRECTIONS, type Direction, EFFECTS, type Effect, LIMITS, type Settings } from "../../core/dreamview.ts";
 import type { Sources } from "../../core/dreamview-sources.ts";
 import { type Key, t } from "../../core/i18n.ts";
@@ -55,13 +53,13 @@ function microphones(devices: Sources["inputs"]): HTMLOptGroupElement {
   return node;
 }
 
-/** The default output is the audio that the computer plays: one option, then the other outputs by name. */
+/** The default output is the audio that the computer plays. */
 function outputs(devices: Sources["outputs"]): HTMLOptionElement[] {
   const others = devices.filter((item) => !item.default);
   return [option("output:", t("dreamview.source.outputs")), ...others.map((item) => option(`output:${item.id}`, item.name))];
 }
 
-/** The value of a source in the select: `kind:id`, with an empty ID for the default device. */
+/** The value of an option is `kind:id`, with an empty ID for the default device. */
 function sourcePicker(found: Sources): HTMLSelectElement {
   const music = model().music;
   const groups = [...outputs(found.outputs), microphones(found.inputs)];
@@ -140,7 +138,7 @@ function paletteEditor(): HTMLElement {
 
 const meter = element("div", "dreamview-bands");
 
-/** Draw the bands of the preview. `null` empties the meter. */
+/** `null` empties the meter. */
 export function showBands(bands: number[] | null): void {
   if (meter.childElementCount !== BANDS)
     meter.replaceChildren(...Array.from({ length: BANDS }, () => element("i", "")));
@@ -171,7 +169,6 @@ function level(key: "sensitivity" | "speed", label: Key, hint: Key): HTMLLIEleme
   });
 }
 
-/** The bands that the server hears. */
 export function bandsView(): HTMLElement {
   showBands(null);
   meter.setAttribute("role", "img");
@@ -179,7 +176,6 @@ export function bandsView(): HTMLElement {
   return meter;
 }
 
-/** The row of the direction of the room mapping. */
 function directionRow(): HTMLLIElement {
   const direction = select(
     t("dreamview.direction"),
@@ -193,7 +189,7 @@ function directionRow(): HTMLLIElement {
   return row({ label: t("dreamview.direction"), hint: t("dreamview.direction.help"), control: direction, name: "direction", inline: true });
 }
 
-/** The mapping: by light, or over the room. `mapped` runs after a change of mapping, and draws the panel again. */
+/** `mapped` runs after a change of mapping, and draws the panel again. */
 function mappingBar(rooms: Room[], mapped: () => void): HTMLElement {
   const place = element("div", "dreamview-mapping");
   const draw = (mapping: Mapping): void => {
@@ -222,7 +218,7 @@ function mappingBar(rooms: Room[], mapped: () => void): HTMLElement {
   return bar({ text: t("dreamview.mapping"), hint: t("dreamview.music.mapping.help") }, mapping.node, "mapping", place);
 }
 
-/** The mapping and the source in one block each, the effect and the levels in a Settings block. `mapped` runs after a change of mapping. */
+/** `mapped` runs after a change of mapping. */
 export function musicSection(found: Sources, rooms: Room[], mapped: () => void): HTMLElement[] {
   const music = model().music;
   const effect = select(

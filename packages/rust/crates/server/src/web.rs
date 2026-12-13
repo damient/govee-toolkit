@@ -57,7 +57,6 @@ pub(crate) fn respond(assets: Assets, uri: &Uri, headers: &HeaderMap) -> Respons
     }
 }
 
-/// The files of the web UI, outside `/api`.
 pub(crate) fn with_web(app: Router, source: &Web) -> Router {
     match source {
         Web::Embedded => app

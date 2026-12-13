@@ -1,5 +1,3 @@
-// While DreamView holds the lights: a cover over the views that send to them, and the toast of a refused change.
-
 import "./dreamview.css";
 import { PAGE_ICONS } from "../components/icon/pages.ts";
 import { STOP } from "../components/icon/icon.ts";

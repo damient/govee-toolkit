@@ -1,5 +1,3 @@
-//! The sound devices, and the streams of cpal that feed the analysis.
-
 use std::any::Any;
 use std::sync::Arc;
 
@@ -23,10 +21,7 @@ pub fn inputs() -> Result<Vec<AudioDevice>> {
     ))
 }
 
-/// The outputs that [`AudioSource::Output`] can capture.
-///
-/// On macOS the capture takes the mix of the system, whatever output plays
-/// it, so the list holds one entry: `system`.
+/// On macOS the one entry is `system`: the mix of all outputs.
 ///
 /// # Errors
 ///
@@ -78,7 +73,7 @@ fn list(
         .collect()
 }
 
-/// Open `source` and start it. The stream feeds `shared` until it drops.
+/// The stream feeds `shared` until it drops.
 pub(super) fn open(source: &AudioSource, shared: &Arc<Shared>) -> Result<Box<dyn Any>> {
     let host = cpal::default_host();
     let (device, output) = match source {
@@ -104,8 +99,7 @@ pub(super) fn open(source: &AudioSource, shared: &Arc<Shared>) -> Result<Box<dyn
             ));
         }
     };
-    // An output opened as an input is a loopback on WASAPI: it takes the mix
-    // format of the output.
+    // WASAPI opens an output as a loopback, in the mix format of the output.
     let config = if output {
         device.default_output_config()
     } else {
@@ -126,7 +120,6 @@ pub(super) fn open(source: &AudioSource, shared: &Arc<Shared>) -> Result<Box<dyn
     Ok(Box::new(stream))
 }
 
-/// The device with `id`, else the default one.
 fn find(host: &cpal::Host, id: Option<&str>, output: bool) -> Result<Device> {
     let device = match id {
         Some(id) => {

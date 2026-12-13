@@ -13,21 +13,20 @@ function defaultName(): string {
   return freeName("scene.default", all.map((scene) => scene.name), all.length + 1);
 }
 
-/** The active scene, when it holds the lights of `room`: an update replaces its lights with the chosen lights shown. */
+/** An update replaces the lights of the active scene with the chosen lights shown. */
 function activeOf(room: string): BasicScene | null {
   const id = activeScene();
   const scene = basicScenes().find((item) => item.id === id);
   return scene !== undefined && (scene.room ?? ALL) === room ? scene : null;
 }
 
-/** The list shows the lights that answer: one with no state gives a play nothing to send. `checked` decides each box. */
+/** A light with no state gives a play nothing to send, so the list shows the lights that answer. */
 function choicesOf(cards: HomeCard[], checked: (card: HomeCard) => boolean): LightChoice[] {
   return cards
     .filter((card) => card.snapshot() !== null)
     .map((card) => ({ id: card.found.id, name: card.name, family: card.found.family, sku: card.found.sku, checked: checked(card) }));
 }
 
-/** The scene plays on the chosen lights only. */
 const only = (lights: LightState[], chosen: string[] | undefined): LightState[] =>
   lights.filter((light) => chosen?.includes(light.device) === true);
 
@@ -45,7 +44,7 @@ async function addScene(cards: HomeCard[], lights: LightState[], room: string): 
   }
 }
 
-/** The lights of the scene start checked. A light of the scene that does not answer keeps its saved state. */
+/** A light of the scene that does not answer keeps its saved state. */
 async function updateScene(scene: BasicScene, cards: HomeCard[], lights: LightState[]): Promise<void> {
   const held = new Set(scene.lights.map((light) => light.device));
   const choices = choicesOf(cards, (card) => held.has(card.found.id));

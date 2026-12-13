@@ -1,9 +1,5 @@
-//! The work folder in an import, and its copy for `/api/backup/restore`.
-//!
-//! An import writes the files of the zip to `<work>/.import.new`, moves the
-//! folders that it replaces to `<work>/.import.bak`, and moves the new ones
-//! in. `work.import.bak` in the configuration folder holds the path of that
-//! work folder. A rename stays in one file system, so it does not copy audio.
+//! `work.import.bak` in the configuration folder names the copy to restore.
+//! A rename stays in one file system, so it does not copy audio.
 
 use std::path::{Path, PathBuf};
 use std::{fs, io};
@@ -34,13 +30,10 @@ pub(crate) fn stage(work: &Path) -> io::Result<PathBuf> {
     Ok(staged)
 }
 
-/// Deletes the folder that [`stage`] made, after a failed import.
 pub(crate) fn unstage(work: &Path) {
     let _ = remove_dir(&work.join(STAGED));
 }
 
-/// Puts the staged folders in place and keeps the replaced ones. The copy of
-/// an earlier import goes to the trash.
 pub(crate) fn swap(storage: &Storage, work: &Path) -> io::Result<()> {
     forget(storage)?;
     let kept = work.join(KEPT);
@@ -65,16 +58,13 @@ fn move_if_there(from: &Path, to: &Path) -> io::Result<()> {
     }
 }
 
-/// The work folder that the last import replaced, if the server keeps its
-/// copy.
 pub(crate) fn kept(storage: &Storage) -> io::Result<Option<PathBuf>> {
     Ok(storage::read(&marker(storage))?
         .map(PathBuf::from)
         .filter(|work| work.join(KEPT).is_dir()))
 }
 
-/// An import with no work folder: the copy of an earlier import goes to the
-/// trash, because a restore must not put it back.
+/// The copy of an earlier import goes to the trash, out of reach of a restore.
 pub(crate) fn forget(storage: &Storage) -> io::Result<()> {
     if let Some(work) = kept(storage)? {
         discard(&storage.trash, &work.join(KEPT))?;
@@ -82,8 +72,7 @@ pub(crate) fn forget(storage: &Storage) -> io::Result<()> {
     storage::remove(&marker(storage))
 }
 
-/// Puts back the folders from before the import. The imported ones go to
-/// the trash.
+/// The imported folders go to the trash.
 pub(crate) fn undo(storage: &Storage) -> io::Result<()> {
     if let Some(work) = kept(storage)? {
         let kept = work.join(KEPT);

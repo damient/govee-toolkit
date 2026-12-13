@@ -24,8 +24,8 @@
 `sync-stubs.py` writes the docstrings of
 `packages/python/govee_toolkit/_govee_toolkit.pyi` from the `///` of
 `packages/python/src`. The stub owns the types, which `mypy.stubtest` checks
-against the built module; nothing checked the prose, and the two wordings
-drifted apart. Run it after editing a doc comment of the binding:
+against the built module. The script keeps the prose of the stubs equal to
+the prose of the binding. Run it after you edit a doc comment of the binding:
 
 ```bash
 tools/sync-stubs.py           # rewrite the stubs
@@ -68,10 +68,11 @@ the same wire protocol would be one more place for it to be wrong.
 
 `qa.sh` runs the checks of `.github/workflows/ci.yml` in the same order and
 prints a pass/fail summary. It reports a check whose tool is missing as skipped
-rather than passed, and names the install command. The three it leaves out —
-sign-off, commit convention and changelog entry — walk a pull request's commit
-range, which does not exist locally. The workflow stays the authority; this is
-a mirror of it kept in step by hand.
+rather than passed, and names the install command. It leaves out three
+checks (sign-off, commit convention and changelog entry), which walk the
+commit range of a pull request. That range does not exist locally. The
+workflow stays the authority, and this script is a mirror of it that is kept
+in step by hand.
 
 `qa-python.sh` does the same for the Python binding, which is a cargo
 workspace of its own. It mirrors the `python` job of `ci.yml`: ruff for the
@@ -135,7 +136,7 @@ keeps the artifacts of every earlier build and collects none of them, so
 so it removes the stale ones and keeps what the last build touched. It keeps
 every artifact of an installed toolchain, so the script removes the older
 copies of one artifact itself. Install cargo-sweep with `cargo install
-cargo-sweep`; `clean-target.sh --help` lists the flags.
+cargo-sweep`. `clean-target.sh --help` lists the flags.
 
 `qa.sh` stamps before its first check and sweeps after the last one, so a
 passing run keeps its own artifacts and drops everything older. The Python
@@ -158,9 +159,9 @@ the file and line, and is quiet when there is nothing to report. The
 placeholders it accepts, and what to substitute for what, are in
 [`../tests/fixtures/README.md`](../tests/fixtures/README.md).
 
-Its patterns are narrow on purpose — a false positive that blocks a legitimate
-capture costs more than a miss — so it is a backstop for the checklist, not a
-replacement for reading the capture.
+Its patterns are narrow on purpose: a false positive that blocks a valid
+capture costs more than a miss. It is a backstop for the checklist, and you
+must still read the capture.
 
 The scripts here are linted with `shellcheck -x` and formatted with
 `shfmt -i 2`, which `qa.sh` runs as two checks of its own and the `lint` job of
@@ -168,11 +169,11 @@ The scripts here are linted with `shellcheck -x` and formatted with
 directive, so the reporter is read rather than guessed at. No `-ci`: a case
 branch is not indented in this repository.
 
-`check-no-io.sh` fails when anything under `packages/rust/src/codec/` imports
+`check-no-io.sh` fails when anything under `packages/rust/src/codec/` or
+`packages/rust/src/profile/` imports
 `std::net`, `std::fs`, `std::thread`, `tokio` or `socket2`, or writes an
-`async fn` or an `.await`. The codec
-does no I/O, and with the Rust side a single crate this script is what
-guarantees it. `cargo check --no-default-features` is the other half of it.
+`async fn` or an `.await`. The two modules do no I/O. The Rust side is a
+single crate, so this script is what guarantees it. `cargo check --no-default-features` is the other half of it.
 
 `release-notes.sh` takes a package and a release tag, and prints the changelog
 section for that version:

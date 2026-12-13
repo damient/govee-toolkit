@@ -82,18 +82,13 @@ function listen(on: boolean, watch: (event: Event) => void, follow: () => void):
 
 export interface Bubble {
   anchor: HTMLElement;
-  /** Gets the class `popover`. */
   node: HTMLElement;
-  /** The bubble goes in the flow right after `anchor`, with no arrow: in a list that `anchor` belongs to. */
   inline?: boolean;
   /** Runs on Esc, a press outside the bubble and `unpop`. It must close the bubble. The default closes it. */
   dismissed?: () => void;
 }
 
-/**
- * Show `node` at `anchor`, and answer the function that closes it. A bubble that `anchor` shows closes first.
- * A press on `anchor` does not close the bubble: its handler calls `unpop`.
- */
+/** A bubble that `anchor` shows closes first. A press on `anchor` does not close the bubble: its handler calls `unpop`. */
 export function bubble(spec: Bubble): () => void {
   const { anchor, node } = spec;
   const inline = spec.inline === true;
@@ -129,7 +124,6 @@ export function bubble(spec: Bubble): () => void {
   return close;
 }
 
-/** A bubble with a title and actions. It answers the value of the action. */
 export function pop<T>(spec: Popover<T>): Promise<T> {
   const cancel = spec.dismissed ?? spec.actions[0].value;
   const [node, buttons] = frame(spec);

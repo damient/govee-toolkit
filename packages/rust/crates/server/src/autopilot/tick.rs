@@ -1,6 +1,4 @@
-//! One tick of the engine: what users hold, which program runs in each
-//! room, and what each room must show now. The engine sends only what
-//! changed, and sends again to the lights that did not take the last change.
+//! One tick of the engine: it sends only what changed, and retries the rest.
 
 use std::collections::BTreeSet;
 
@@ -135,8 +133,7 @@ impl Lane {
         }
     }
 
-    /// The basic scene that shows on the lights: the base in place of a
-    /// Stage scene when a user holds the player.
+    /// The base replaces a Stage scene when a user holds the player.
     fn basic_of(shown: &Shown) -> String {
         match &shown.slot.scene {
             Some(Scene::Basic { scene }) => scene.clone(),
@@ -144,13 +141,11 @@ impl Lane {
         }
     }
 
-    /// The program plays the Stage scene of the slot.
     fn plays_stage(&self, shown: &Shown) -> bool {
         matches!(shown.slot.scene, Some(Scene::Stage { .. })) && self.has_player()
     }
 
-    /// Sends the scene that shows to `lights`, which a release or the level
-    /// gave back. In a Stage scene, the player takes them back.
+    /// In a Stage scene, the player takes back `lights` itself.
     async fn refresh(
         &self,
         out: &impl Out,
@@ -179,7 +174,6 @@ impl Lane {
         run.retry = second + RETRY_S;
     }
 
-    /// The slot of the timeline, in seconds since 1970.
     async fn planned(
         &self,
         out: &impl Out,
@@ -197,7 +191,6 @@ impl Lane {
         self.slot_at(program, active, second)
     }
 
-    /// A forced scene until its end, else the timeline.
     async fn wanted(
         &self,
         out: &impl Out,
@@ -222,8 +215,7 @@ impl Lane {
         self.planned(out, program, active, second).await
     }
 
-    /// The length of a Stage scene, from the lengths of the library. The
-    /// engine reads them again when they miss the scene.
+    /// The engine reads the lengths again when they miss the scene.
     async fn length_of(&self, out: &impl Out, scene: Option<&Scene>) -> Option<u32> {
         let scene = scene?;
         let known = self
@@ -272,8 +264,6 @@ impl Lane {
         run.retry = second + RETRY_S;
     }
 
-    /// Sends the basic scene that shows again, to the lights that did not
-    /// take it.
     async fn again(&self, out: &impl Out, program: &Program, second: i64) {
         let (shown, waiting) = {
             let run = self.lock();
@@ -295,7 +285,6 @@ impl Lane {
         run.retry = second + RETRY_S;
     }
 
-    /// Works out the status of the program of the room.
     pub(super) fn publish(&self) {
         let file = self.store.get();
         let status = file.active_in(&self.room).map(|active| {

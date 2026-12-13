@@ -1,5 +1,4 @@
-//! The screen mappings: the areas of the image that feed each zone.
-//! `docs/dreamview.md`, "Mapping".
+//! The areas of the image that feed each zone: `docs/dreamview.md`, "Mapping".
 
 use super::color::{Area, BLACK, Content, Rgb, mean};
 use super::settings::Grid;
@@ -8,8 +7,7 @@ use crate::player::zone_run;
 use crate::stage::fx::Bounds;
 use crate::stage::{ObjectKind, RoomPixels, Stage};
 
-/// Half the side of the area around the point of a room pixel, in shares
-/// of the image.
+/// Half the side of the area around a room pixel, in shares of the image.
 const ROOM_RADIUS: f32 = 0.04;
 
 /// The direction of the width of the screen in the room.
@@ -32,15 +30,13 @@ pub(crate) struct ScreenBox {
     pub(crate) front: f64,
 }
 
-/// 1.0 when `middle` is past `at`.
 fn toward(middle: f64, at: f64) -> f64 {
     if middle >= at { 1.0 } else { -1.0 }
 }
 
 impl ScreenBox {
-    /// The block of kind `screen` of `stage`. Its front takes `facing`, or
-    /// faces the middle of the room across its thinner side on the floor.
-    /// The room editor of Studio draws the front with the same rule.
+    /// Its front takes `facing`, else faces the middle of the room across its
+    /// thinner side. The room editor of Studio must use the same rule.
     pub(crate) fn of(stage: &Stage) -> Option<Self> {
         let block = stage
             .objects
@@ -55,8 +51,7 @@ impl ScreenBox {
         ];
         let [room_x, room_y, _] = stage.size;
         let [fx, fy, _] = block.facing.unwrap_or([0.0; 3]);
-        // The width runs across the facing. With no facing, along the longer
-        // side on the floor.
+        // The width runs across the facing, else along the longer floor side.
         let (axis, front) = if fx.abs() > fy.abs() {
             (Axis::Y, fx.signum())
         } else if fy.abs() > 0.0 {
@@ -79,15 +74,13 @@ impl ScreenBox {
     }
 }
 
-/// A light that receives a frame.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Target {
     pub(crate) device: String,
     pub(crate) zones: usize,
 }
 
-/// By light, in the order of the targets, then by zone: the areas of the
-/// zone. A zone with no area is black.
+/// By light, then by zone: the areas of the zone. A zone with no area is black.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Mapper {
     lights: Vec<Vec<Vec<Area>>>,
@@ -106,8 +99,8 @@ fn share(index: u32, count: u32) -> f32 {
 }
 
 impl Mapper {
-    /// A zone takes the mean of its cells. A zone past the end of the light
-    /// is dropped.
+    /// A zone takes the mean of its cells. Drops a zone past the end of the
+    /// light.
     pub(crate) fn grid(grid: &Grid, targets: &[Target]) -> Self {
         let mut lights = empty(targets);
         for cell in &grid.cells {
@@ -132,9 +125,8 @@ impl Mapper {
         Self { lights }
     }
 
-    /// Each pixel of the room goes onto `screen`, or onto the default screen
-    /// when the room has none. A zone takes the areas of the pixels it
-    /// covers. A light with no pixel in the room stays black.
+    /// Projects each room pixel onto `screen`, else onto [`default_screen`]. A
+    /// light with no pixel in the room stays black.
     pub(crate) fn room(room: &RoomPixels, screen: Option<ScreenBox>, targets: &[Target]) -> Self {
         let screen = screen.unwrap_or_else(|| default_screen(&room.bounds));
         let mut lights = empty(targets);
@@ -166,7 +158,6 @@ impl Mapper {
         Self { lights }
     }
 
-    /// The colors of the light at `index`, in zone order.
     pub(crate) fn colors(&self, image: &Image, content: Content, index: usize) -> Vec<Rgb> {
         let Some(zones) = self.lights.get(index) else {
             return Vec::new();
@@ -191,8 +182,6 @@ impl Mapper {
     }
 }
 
-/// A screen of 1.2 m by 0.7 m at the middle of the wall at `y` = 0, its center
-/// 1.2 m up or at the middle of a lower room.
 pub(crate) fn default_screen(bounds: &Bounds) -> ScreenBox {
     let [x, y, z] = bounds.center;
     let [_, near, _] = bounds.lo;
@@ -204,9 +193,8 @@ pub(crate) fn default_screen(bounds: &Bounds) -> ScreenBox {
     }
 }
 
-/// The point of the image for `pos`, `(u, v)` from the top left. The viewer
-/// stands in front of the screen. A point past an edge of the screen takes
-/// that edge.
+/// `(u, v)` from the top left, for a viewer in front of the screen. A point
+/// past an edge takes that edge.
 #[allow(clippy::cast_possible_truncation)]
 pub(crate) fn project(pos: [f64; 3], screen: &ScreenBox) -> (f32, f32) {
     let [sx, sy, sz] = screen.position;

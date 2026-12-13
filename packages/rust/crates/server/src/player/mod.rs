@@ -110,12 +110,10 @@ struct Inner {
     ticker: Option<JoinHandle<()>>,
     /// A track alone under a scene with no track.
     under: Option<layer::Under>,
-    /// While a program of Autopilot runs: the lights that users hold, and
-    /// the room level.
+    /// While a program of Autopilot runs: the holds and the room level.
     holds: Option<(engine::Holds, u8)>,
     /// The claims that the holds of Autopilot do not carry yet.
     claims: engine::Holds,
-    /// The id of the audio output, or `None` for the default output.
     device: Option<String>,
 }
 
@@ -142,7 +140,6 @@ pub(crate) struct Player {
 }
 
 impl Player {
-    /// The player of the audio output `device`. `None` is the default output.
     pub(crate) fn on(events: Events, device: Option<String>) -> Self {
         Self {
             inner: Mutex::new(Inner {
@@ -159,7 +156,6 @@ impl Player {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// The id of the audio output of the player. `None`: the default output.
     pub(crate) fn device(&self) -> Option<String> {
         self.inner().device.clone()
     }
@@ -232,8 +228,7 @@ impl Player {
         Ok(self.publish(&inner, client))
     }
 
-    /// Stops and unloads the scene of `room`. Answers `false`, and changes
-    /// nothing, when the player holds no scene of `room`.
+    /// Answers `false`, and changes nothing, when no scene of `room` is loaded.
     pub(crate) fn eject(&self, room: &str) -> bool {
         let mut inner = self.inner();
         if inner.loaded.as_ref().and_then(|l| l.room.as_deref()) != Some(room) {

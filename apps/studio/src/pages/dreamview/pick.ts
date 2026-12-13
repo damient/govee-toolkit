@@ -1,9 +1,9 @@
-// The lights that a start takes: `lights` of the settings, where an empty list takes every light.
+// An empty `lights` in the settings takes every light.
 
 import type { Light } from "../../core/dreamview.ts";
 import { changed, model } from "./model.ts";
 
-/** A light that DreamView can send colors to. The others show their reason and no box. */
+/** The others show their reason and no box. */
 export const pickable = (light: Light): boolean => light.state !== "no_lan" && light.state !== "no_color";
 
 export function chosen(id: string): boolean {
@@ -11,10 +11,7 @@ export function chosen(id: string): boolean {
   return lights.length === 0 || lights.includes(id);
 }
 
-/**
- * Add `id` to the lights of a start, or take it out. `all` gives the device IDs of the lights that a box shows. Every
- * light chosen saves an empty list, so a new light joins. The last chosen light stays: answers `false` and saves nothing.
- */
+/** Every light chosen saves an empty list, so a new light joins. The last chosen light stays: answers `false`. */
 export function choose(id: string, on: boolean, all: string[]): boolean {
   const next = new Set(all.filter((item) => chosen(item)));
   if (on) next.add(id);

@@ -61,8 +61,7 @@ pub struct StageObject {
     /// What the block stands for.
     #[serde(default, skip_serializing_if = "ObjectKind::is_block")]
     pub kind: ObjectKind,
-    /// The direction of the front of a screen, on the floor. `None` faces
-    /// the middle of the room.
+    /// The front of a screen, on the floor. `None` faces the room middle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
 }

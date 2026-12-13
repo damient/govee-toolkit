@@ -68,7 +68,6 @@ const top: Page[] = [
   },
 ];
 
-/** The rail shows them after a gap below `top`. */
 const tools: Page[] = [
   {
     id: "autopilot",

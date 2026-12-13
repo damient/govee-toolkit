@@ -1,7 +1,5 @@
-//! `DELETE /api/rooms/{id}` and `GET /api/rooms/{id}/links`. A room goes with
-//! what names it: its layout, its Stage scenes, the basic scenes that Home
-//! saved from it, its Autopilot programs, and the pads of those scenes. Its
-//! lights stay.
+//! `DELETE /api/rooms/{id}` and `GET /api/rooms/{id}/links`. A room takes with
+//! it what names it. Its lights stay.
 
 use std::io;
 use std::sync::Arc;
@@ -103,7 +101,6 @@ fn missing(links: &Links, room: &str) -> Option<Response> {
     (!known).then(|| refuse(StatusCode::NOT_FOUND, "there is no room with this id"))
 }
 
-/// The number of each item that a delete of the room takes with it.
 pub(crate) async fn links(State(links): State<Arc<Links>>, Path(room): Path<String>) -> Response {
     if let Some(refused) = missing(&links, &room) {
         return refused;
@@ -114,8 +111,7 @@ pub(crate) async fn links(State(links): State<Arc<Links>>, Path(room): Path<Stri
     }
 }
 
-/// Stops the program and the scene of the room that run, then deletes the
-/// room and what names it. Answers the numbers of [`links`].
+/// Stops what runs in the room first. Answers the numbers of [`links`].
 pub(crate) async fn delete(State(links): State<Arc<Links>>, Path(room): Path<String>) -> Response {
     if let Some(refused) = missing(&links, &room) {
         return refused;

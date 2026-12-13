@@ -1,5 +1,4 @@
-//! The wait after a fault that can pass: a sleep, a lock, a display or a
-//! network that comes back. The engine keeps the run and retries.
+//! The wait after a fault that can pass. The engine keeps the run and retries.
 
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
@@ -17,30 +16,25 @@ use crate::dreamview::source::FaultKind;
 
 /// How long the engine retries before it reports the fault.
 const PATIENCE: Duration = Duration::from_secs(30);
-/// The pause between two tries of a capture.
 pub(super) const FEED_RETRY: Duration = Duration::from_secs(1);
-/// The pause between two tries of a light.
 pub(super) const LIGHT_RETRY: Duration = Duration::from_secs(2);
-/// The pause between two reads of the lock state.
 const LOCK_CHECK: Duration = Duration::from_millis(500);
 /// A gap between two ticks that only a sleep of the computer explains.
 const SLEEP_GAP: Duration = Duration::from_secs(5);
 /// The time that a stream gets to close before the engine opens it again.
 const CLOSE_TIME: Duration = Duration::from_secs(3);
 
-/// A capture that stops on a fault of these kinds can start again. A refused
-/// permission or a missing platform cannot.
+/// A capture that stops on a fault of these kinds can start again.
 pub(super) fn passes(kind: FaultKind) -> bool {
     matches!(kind, FaultKind::Failed | FaultKind::NoDevice)
 }
 
-/// Whether the wall clock jumped over a sleep. The monotonic clock stops
-/// during a sleep on some systems, so the wall clock tells.
+/// The monotonic clock stops during a sleep on some systems. The wall clock
+/// does not.
 pub(super) fn slept(before: SystemTime, now: SystemTime) -> bool {
     now.duration_since(before).is_ok_and(|gap| gap >= SLEEP_GAP)
 }
 
-/// A source or a light that is out, and when to try it again.
 #[derive(Debug, Clone)]
 pub(super) struct Wait {
     fault: Fault,
@@ -49,7 +43,6 @@ pub(super) struct Wait {
 }
 
 impl Wait {
-    /// The first try comes at `now + delay`.
     pub(super) fn new(fault: Fault, now: Instant, delay: Duration) -> Self {
         Self {
             fault,
@@ -73,7 +66,6 @@ impl Wait {
 }
 
 impl Engine {
-    /// Copies the state of each light into the status.
     pub(super) fn publish(&self) {
         let lights: Vec<Light> = self.parts.outs.iter().map(|o| o.light.clone()).collect();
         self.parts.shared.update(|status| {
@@ -85,8 +77,6 @@ impl Engine {
         });
     }
 
-    /// Whether the session is locked. The system answers at most twice a
-    /// second.
     pub(super) fn locked(&mut self) -> bool {
         let now = Instant::now();
         if now.duration_since(self.checked) >= LOCK_CHECK {
@@ -96,7 +86,6 @@ impl Engine {
         self.lock
     }
 
-    /// Black on every light while the source is out.
     pub(super) fn dark(&mut self) {
         for out in &mut self.parts.outs {
             let zones = out.light.zones.unwrap_or(0);
@@ -126,8 +115,7 @@ impl Engine {
         self.publish();
     }
 
-    /// Tries the lost capture and the lost lights that are due. The fault
-    /// that outlasts the patience stops the run.
+    /// A fault that outlasts [`PATIENCE`] stops the run.
     pub(super) async fn mend(&mut self, now: Instant) -> Result<(), Fault> {
         if self.lost.as_ref().is_some_and(|wait| wait.due(now)) {
             match self.reopen_feed().await {

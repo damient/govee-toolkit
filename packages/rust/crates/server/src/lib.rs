@@ -90,8 +90,7 @@ pub(crate) fn refuse_io(error: &io::Error) -> Response {
     refuse(status, &error.to_string())
 }
 
-/// Loopback only. On the network, `access.rs` asks for the code when one is
-/// set.
+/// Loopback only. On the network, `access.rs` asks for the code.
 pub const DEFAULT_LISTEN: &str = "127.0.0.1:4080";
 
 /// The directory that this build embeds. [`Web::Dir`] can serve it.

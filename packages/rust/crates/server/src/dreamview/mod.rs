@@ -108,7 +108,6 @@ pub(crate) struct View {
     pub(crate) lights: BTreeMap<String, Vec<[u8; 3]>>,
 }
 
-/// What the routes and the engine share.
 #[derive(Debug)]
 pub(crate) struct Shared {
     status: Mutex<Status>,
@@ -148,7 +147,6 @@ impl Shared {
         change(&mut lock(&self.view));
     }
 
-    /// Publishes the `dreamview` event when the status changes.
     pub(crate) fn update(&self, change: impl FnOnce(&mut Status)) {
         let mut status = lock(&self.status);
         let before = status.clone();
@@ -162,7 +160,6 @@ impl Shared {
     }
 }
 
-/// What a mapping reads beside the settings.
 #[derive(Debug)]
 pub(crate) struct Context {
     pub(crate) rooms: Arc<rooms::Store>,
@@ -188,12 +185,8 @@ impl Context {
         Ok((RoomPixels::build(stage, &lights), ScreenBox::of(stage)))
     }
 
-    /// Keeps the lights of the room of the settings. No room keeps every
-    /// light.
-    ///
-    /// # Errors
-    ///
-    /// A fault `room` when `rooms.json` has no such room.
+    /// No room keeps every light. A fault `room` means that `rooms.json` has
+    /// no such room.
     pub(crate) fn keep_room(
         &self,
         settings: &Settings,
@@ -207,7 +200,6 @@ impl Context {
         Ok(())
     }
 
-    /// The mapping of the screen mode.
     pub(crate) fn mapper(&self, settings: &Settings, targets: &[Target]) -> Result<Mapper, Fault> {
         let screen = &settings.screen;
         match (screen.mapping, &settings.room) {
@@ -220,7 +212,6 @@ impl Context {
         }
     }
 
-    /// The mapping of the music mode. `None`: each light runs the effect.
     pub(crate) fn spread(
         &self,
         settings: &Settings,
@@ -240,8 +231,6 @@ impl Context {
     }
 }
 
-/// `DreamView` in the server: the settings, the sources, the lights, and the
-/// run in progress.
 #[derive(Debug)]
 pub(crate) struct DreamView {
     pub(crate) settings: Arc<settings::Store>,
@@ -257,7 +246,6 @@ pub(crate) struct DreamView {
     run: tokio::sync::Mutex<Option<run::Running>>,
 }
 
-/// What [`DreamView::new`] takes.
 #[derive(Debug)]
 pub(crate) struct Parts {
     pub(crate) settings: Arc<settings::Store>,
@@ -289,8 +277,7 @@ impl DreamView {
     }
 
     /// While off, the lights are the ones that `settings.lights` can pick:
-    /// every light that takes colors over `lan`, and each light that
-    /// `settings.lights` names.
+    /// every light that takes colors over `lan`, and each light that it names.
     pub(crate) async fn status(&self) -> Status {
         let mut status = self.shared.status();
         if status.state == State::Off {

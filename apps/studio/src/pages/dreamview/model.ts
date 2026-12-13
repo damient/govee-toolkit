@@ -1,5 +1,3 @@
-// The settings of the page, their save after a pause, and the message of a field that the server refused.
-
 import { type Settings, saveSettings } from "../../core/dreamview.ts";
 import { Failure } from "../../core/http.ts";
 import { element } from "../../core/dom.ts";
@@ -10,14 +8,13 @@ import { t } from "../../core/i18n.ts";
 /** A slider sends a value at each step: one save after the last one. */
 const SAVE_MS = 400;
 
-/** The line under each field that the server can refuse, by the name that its message gives. */
 const errors = new Map<string, HTMLElement>();
 
 let settings: Settings | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let saving: Promise<void> = Promise.resolve();
 
-/** The settings of the page. The page reads them before it draws a field. */
+/** The page reads the settings before it draws a field. */
 export function model(): Settings {
   if (settings === null) throw new Error("DreamView settings are not loaded");
   return settings;
@@ -28,7 +25,7 @@ export function setModel(next: Settings): void {
   errors.clear();
 }
 
-/** The line of the message of `name`: the last part of the path of the field, as `fps` or `cols`. */
+/** `name` is the last part of the path of the field, as `fps` or `cols`. */
 export function errorLine(name: string): HTMLElement {
   const line = element("p", "dreamview-error");
   line.hidden = true;
@@ -41,7 +38,6 @@ function clearErrors(): void {
   for (const line of errors.values()) line.hidden = true;
 }
 
-/** Show `message` under the field that it names, or in a toast when it names none. */
 function refused(failure: unknown): void {
   if (failure instanceof Failure && failure.kind === "refused") {
     const message = failure.message;
@@ -78,7 +74,7 @@ function write(): void {
   );
 }
 
-/** Save the settings after a pause. A save waits for the one before it. */
+/** A save waits for the one before it. */
 export function changed(): void {
   clearTimeout(timer);
   timer = setTimeout(write, SAVE_MS);

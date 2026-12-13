@@ -293,8 +293,6 @@ impl SegmentStream {
                 let disarmed = task
                     .await
                     .unwrap_or(Err(Error::Transport(crate::transport::Error::ShutDown)));
-                // The firmware can drop a command that follows the disarm at
-                // once, and answers nothing either way.
                 tokio::time::sleep(self.disarm_settle).await;
                 disarmed
             }

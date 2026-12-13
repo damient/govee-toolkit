@@ -1,5 +1,4 @@
-//! A scene that the page plays while the program runs: the program shows it
-//! and keeps running, also for a scene that the saved program does not play.
+//! A scene that the page plays: the program shows it and keeps running.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 

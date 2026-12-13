@@ -1,6 +1,5 @@
-//! The colors that the `cues` preview paints for a scene of the device: the
-//! palette of its parameters, turned by the `hue` of the cue. The firmware
-//! animates the scene, and the preview shows the colors only.
+//! The colors that the `cues` preview paints for a scene of the device. The
+//! firmware animates the scene, and the preview shows the colors only.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -11,7 +10,6 @@ use govee_toolkit::{Scene, scene_tones, scenes};
 use crate::devices::MODE;
 use crate::stage::Cue;
 
-/// The cached scene library of the model of one light.
 #[derive(Debug, Clone)]
 pub(crate) struct SceneLibrary {
     pub(crate) sku: String,
@@ -30,14 +28,13 @@ impl SceneLibrary {
         })
     }
 
-    /// `None` for a scene that the library does not name once, and for
-    /// parameters with no palette (a scene that the firmware stores).
+    /// `None` for a scene that the library does not name exactly once, or that
+    /// the firmware stores.
     pub(crate) fn palette(&self, query: &str, hue: u16) -> Option<Vec<[u8; 3]>> {
         palette(&self.sku, self.device, &self.scenes, query, hue)
     }
 }
 
-/// The colors of the scene `query` of a library, turned by `hue`.
 pub(crate) fn palette(
     sku: &str,
     device: &Device,
@@ -52,15 +49,13 @@ pub(crate) fn palette(
         .map(|tone| tone.colors)
 }
 
-/// The scene and the hue, as a cue gives them.
 type Key = (String, Option<u16>);
 
-/// By device id.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Palettes(BTreeMap<String, BTreeMap<Key, Vec<[u8; 3]>>>);
 
 impl Palettes {
-    /// Resolve each scene of `cues` once. Build it again after a live edit.
+    /// Build it again after a live edit.
     pub(crate) fn new(cues: &[Cue], libraries: &BTreeMap<String, Arc<SceneLibrary>>) -> Self {
         let mut map: BTreeMap<String, BTreeMap<_, _>> = BTreeMap::new();
         for cue in cues {

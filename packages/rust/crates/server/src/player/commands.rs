@@ -21,8 +21,8 @@ pub(crate) trait Commands: Send + fmt::Debug {
     /// Reads the state of each light, to put it back at the stop.
     fn open(&mut self);
     fn send(&mut self, device: &str, set: Set);
-    /// A light of `stored` also gets a native color command. A light of
-    /// `holds` keeps what the user gave it.
+    /// A light of `stored` also gets a native color command. A light of `holds`
+    /// keeps its state.
     fn stop(&mut self, stored: &[String], holds: &Holds);
     fn faults(&mut self) -> Vec<Fault>;
 }

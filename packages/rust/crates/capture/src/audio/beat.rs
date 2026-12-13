@@ -1,9 +1,5 @@
-//! The beats of five frequency ranges, and the energy of each beat:
-//! `docs/dreamview.md`, "Analysis".
-//!
-//! A range hits when its sum is above a share of its mean over the last
-//! [`HISTORY`] blocks. The share falls when the range varies, after
-//! F. Patin, "Beat Detection Algorithms" (2003).
+//! `docs/dreamview.md`, "Analysis". The share of the mean falls when the range
+//! varies, after F. Patin, "Beat Detection Algorithms" (2003).
 
 use std::collections::VecDeque;
 use std::f32::consts::PI;
@@ -24,35 +20,26 @@ const EDGES: [(f32, f32); RANGES] = [
 ];
 /// The factor on the share of each range: the low ranges need a larger jump.
 const BIAS: [f32; RANGES] = [1.15, 1.15, 1.1, 1.05, 1.0];
-/// The blocks of the mean, of the variance and of the normalization: 200 ms
-/// at one block every 10 ms.
+/// 200 ms at one block every 10 ms.
 const HISTORY: usize = 20;
-/// The sum that a range must pass to hit. A sum is on the scale of a block of
-/// 10 ms with a transform scaled by `1 / sqrt(n)`, whatever the window: a
-/// sine of amplitude 0.1 gives about 1.
+/// A sum is on the scale of a 10 ms block with a transform scaled by
+/// `1 / sqrt(n)`: a sine of amplitude 0.1 gives about 1, whatever the window.
 const MINIMUM: f32 = 0.5;
-/// The shortest time between two beats.
 const GAP: Duration = Duration::from_millis(100);
-/// A quiet source, such as a microphone, takes a gain that brings its
-/// loudest recent sum to this level. A loud source keeps its sums: the gain
-/// is 1 at least. A microphone 2 m from the speakers of a laptop measured
-/// sums of 0.76 at most (2026-12-12), below [`MINIMUM`] most of the time.
+/// The gain lifts the loudest recent sum of a quiet source to this level. A
+/// microphone 2 m from laptop speakers measured 0.76 at most (2026-12-12).
 const REFERENCE: f32 = 4.0;
 /// The highest gain, so that the noise of a room stays below [`MINIMUM`].
 const MOST_GAIN: f32 = 16.0;
-/// How much the loudest recent sum keeps per second: half in about 5 s.
+/// Half in about 5 s.
 const RELEASE_PER_SECOND: f32 = 0.87;
 
-/// What one block gives.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub(crate) struct Block {
-    /// Each range from 0 to 1 against its lowest and highest sum of the
-    /// history, in steps of 0.1.
+    /// 0 to 1 against the extremes of the history, in steps of 0.1.
     pub(crate) ranges: [f32; RANGES],
-    /// Whether the block is a beat.
     pub(crate) beat: bool,
-    /// 0 to 1 in steps of 0.1: each range that hit halves the distance to its
-    /// value, low range first, from 0. 0 when the block is no beat.
+    /// Each range that hit halves the distance to its value, low range first.
     pub(crate) energy: f32,
 }
 
@@ -60,7 +47,7 @@ pub(crate) struct Block {
 pub(crate) struct Beats {
     fft: Fft,
     sums: VecDeque<[f32; RANGES]>,
-    /// The time since the last beat. `None` before the first beat.
+    /// `None` before the first beat.
     since: Option<Duration>,
     /// The loudest recent sum, before the gain.
     loudest: f32,
@@ -80,8 +67,7 @@ impl Beats {
         }
     }
 
-    /// Analyse the newest [`SIZE`] samples at `rate` Hz, `elapsed` after the
-    /// block before.
+    /// `elapsed` is the time since the block before.
     pub(crate) fn step(&mut self, samples: &[f32; SIZE], rate: u32, elapsed: Duration) -> Block {
         let sums = self.sums(samples, rate);
         let peak = sums.iter().copied().fold(0.0, f32::max);
@@ -113,7 +99,7 @@ impl Beats {
         }
     }
 
-    /// The sum of the magnitudes of each range, on the scale of [`MINIMUM`].
+    /// On the scale of [`MINIMUM`].
     fn sums(&mut self, samples: &[f32; SIZE], rate: u32) -> [f32; RANGES] {
         self.fft.transform(samples);
         #[allow(clippy::cast_precision_loss)]
@@ -134,7 +120,6 @@ impl Beats {
         })
     }
 
-    /// Whether `range` hits in `sums`, against the history.
     fn hit(&self, range: usize, sums: [f32; RANGES]) -> bool {
         let now = sums.get(range).copied().unwrap_or(0.0);
         if now <= MINIMUM {
@@ -177,7 +162,6 @@ mod tests {
     const HOP: usize = 480;
     const STEP: Duration = Duration::from_millis(10);
 
-    /// Run over `signal` one hop at a time.
     fn run(signal: &[f32]) -> Vec<Block> {
         let mut beats = Beats::new();
         let mut window = [0.0; SIZE];

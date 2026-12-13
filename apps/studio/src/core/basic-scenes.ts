@@ -14,7 +14,6 @@ export interface LightState {
   kelvin?: number;
   /** One `#RRGGBB` per LED. */
   drawing?: string[];
-  /** One `#RRGGBB` per zone. */
   zones?: { colors: string[]; gradient: boolean };
   /** A code of `GET /api/devices/{id}/scenes`, and its color choice. */
   scene?: string;
@@ -128,7 +127,7 @@ export async function deleteBasicScene(id: string): Promise<void> {
   answer(await send(path(id), "DELETE", ""));
 }
 
-/** The zones of `state`. A zone that no paint reached shows the solid color. `undefined` when one has no color. */
+/** A zone that no paint reached shows the solid color. */
 function zonesOf(state: Status): LightState["zones"] {
   if (state.zones === null) return undefined;
   const colors = state.zones.colors.map((color) => color ?? state.color);
@@ -136,7 +135,7 @@ function zonesOf(state: Status): LightState["zones"] {
   return { colors: colors.map((color) => color.toLowerCase()), gradient: state.zones.gradient };
 }
 
-/** The look of a light that plays it. A scene or a music effect plays on the light alone, so the color stays out. */
+/** A scene or a music effect plays on the light alone, so the color stays out. */
 function lookOf(state: Status): Partial<LightState> {
   const zones = zonesOf(state);
   if (zones !== undefined) return { zones };
@@ -180,11 +179,7 @@ export function showsScene(scene: BasicScene, player: Player | null): boolean {
   return active === scene.id && (scene.track === undefined || holdsTrack(scene, player));
 }
 
-/**
- * The server plays the music of `scene` and sends its lights: `POST /api/basic-scenes/{id}/play`. When `scene` is
- * active and the player holds its track, the press pauses or resumes the track, and the lights keep their state.
- * `transition` runs the change over the transition of the settings. Pads sends it off.
- */
+/** On the active scene whose track the player holds, a press pauses or resumes the track. The lights keep their state. */
 export async function pressBasicScene(scene: BasicScene, transition = true): Promise<Played> {
   // The card shows the scene as active at the click: the lights can take seconds.
   mark(scene.id);

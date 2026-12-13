@@ -4,7 +4,6 @@ import { tooltip } from "../tooltip/tooltip.ts";
 
 export interface ButtonSpec {
   primary?: boolean;
-  /** A larger padding and text. */
   large?: boolean;
   before?: string;
   after?: string;

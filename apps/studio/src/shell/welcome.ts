@@ -23,10 +23,7 @@ const remoteClient = (): boolean => {
 /** The width of the tab bar in `shell.css`. */
 const PHONE = "(max-width: 700px)";
 
-/**
- * A client on another computer gets the welcome only while the server knows no light, as a server with no screen
- * has. A phone never gets it. A failed read of the lights skips the welcome: Home shows the fault.
- */
+/** Another computer gets it only while the server knows no light. A phone never gets it. A failed read skips it. */
 export async function needsWelcome(): Promise<boolean> {
   if (readText(SEEN) !== null) return false;
   if (!remoteClient()) return true;
@@ -66,10 +63,9 @@ function actionButton(primary: boolean, action: Action, arrow: boolean): HTMLBut
   return node;
 }
 
-/** The flow that a step gets. `finish` closes the flow and answers `path`. */
+/** `finish` closes the flow and answers `path`. */
 type Flowing = Steps & { finish: (path: string) => void };
 
-/** A step of a flow in the style of the welcome. */
 export type Step = (flow: Flowing) => void;
 
 class Flow implements Steps {
@@ -252,7 +248,7 @@ function stepsFor(os: System | null): Step[] {
 }
 
 
-/** Cover the shell with the steps of `steps` until the user goes on. `label` names the dialog. Answer the path to show next. */
+/** `label` names the dialog. Answers the path to show next. */
 export function covered(label: string, steps: Step[]): Promise<string> {
   const screen = element("div", "welcome");
   screen.setAttribute("role", "dialog");
@@ -271,7 +267,6 @@ export function covered(label: string, steps: Step[]): Promise<string> {
   });
 }
 
-/** Cover the shell with the welcome until the user goes on. Answer the path to show next. */
 export async function welcome(): Promise<string> {
   const path = await covered(t("welcome.title"), stepsFor(system()));
   writeLocal(SEEN, "1");

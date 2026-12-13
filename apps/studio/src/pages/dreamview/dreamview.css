@@ -26,7 +26,7 @@
 .dreamview-side .dreamview-row > .grow .help { margin-left: 4px; }
 .dreamview-side .dreamview-row > select, .dreamview-side .dreamview-row > .button { width: 100%; }
 .dreamview-side .dreamview-row > .seg-pick > .seg { align-self: flex-start; max-width: 100%; }
-/* A control on the line of its label, as in the panel of a light. Every control starts in the same column. */
+/* Every control starts in the same column, as in the panel of a light. */
 .dreamview-side .list .dreamview-row:is(.inline, :has(> .dreamview-slider)) { flex-flow: row wrap; align-items: center; gap: 6px 12px; }
 .dreamview-side .list .dreamview-row:has(> .dreamview-slider) { padding-block: 10px; }
 .dreamview-side .dreamview-row:is(.inline, :has(> .dreamview-slider)) > .grow {
@@ -104,7 +104,6 @@
 .dreamview-bands { display: flex; align-items: flex-end; gap: 2px; height: 72px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
 .dreamview-bands i { flex: 1; height: calc(4% + var(--level, 0) * 96%); border-radius: 2px; background: linear-gradient(to top, var(--accent-ember), var(--accent-violet)); transition: height .1s linear; }
 
-/* The palette stays in the column of the controls: the colors wrap under each other. */
 .dreamview-palette { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .dreamview-swatch { position: relative; display: inline-flex; }
 .dreamview-swatch input { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; cursor: pointer; }
@@ -130,7 +129,6 @@
   border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
 }
 .dreamview-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; }
-/* While Live runs, the grid shows the screen alone. */
 .app[data-dreamview="on"] .dreamview-grid-card { display: none; }
 .app[data-dreamview="on"] .dreamview-grid { height: auto; }
 .dreamview-history, .dreamview-sides, .dreamview-size { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); }

@@ -33,7 +33,6 @@ fn light(device: &str, points: &[[f64; 3]]) -> LightPixels {
     }
 }
 
-/// One light of one zone at each point, named `L0`, `L1`, ...
 fn lamps(points: &[[f64; 3]]) -> (RoomPixels, Vec<Target>) {
     let lights = points
         .iter()
@@ -54,7 +53,6 @@ fn strip() -> Vec<Rgb> {
     (0..STRIP_ZONES).map(|at| [at as f32, 0.0, 0.0]).collect()
 }
 
-/// The strip zone of each one-zone light.
 fn zones(spread: &Spread, count: usize) -> Vec<f32> {
     (0..count)
         .map(|i| spread.colors(&strip(), i)[0][0])
@@ -184,8 +182,7 @@ fn by_light_gives_one_zone_per_light_and_a_strip_follows_the_nearest_light() {
     });
     let room = RoomPixels::from_lights(lights);
     let spread = Spread::room(&room, Direction::Width, &targets, true);
-    // L2 and L3 stand at one width: they share a zone. Each zone of the
-    // strip RR takes the zone of the nearest light.
+    // L2 and L3 stand at one width, so they share a zone.
     assert_eq!(spread.zones(), 3);
     assert_eq!(zones(&spread, 4), vec![0.0, 2.0, 1.0, 1.0]);
     let strip_zones: Vec<f32> = spread.colors(&strip(), 4).iter().map(|c| c[0]).collect();

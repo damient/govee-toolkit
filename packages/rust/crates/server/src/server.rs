@@ -42,17 +42,13 @@ pub(crate) struct ServerSettings {
     pub(crate) catalog_updates: bool,
     #[serde(skip_serializing_if = "remote::Settings::is_empty")]
     pub(crate) remote: remote::Settings,
-    /// The length of a transition of `POST /api/apply`, in milliseconds. 0
-    /// sends each change at once.
+    /// Milliseconds of a transition of `POST /api/apply`. 0: no transition.
     #[serde(skip_serializing_if = "crate::store::is_default")]
     pub(crate) transition_ms: u16,
-    /// Autopilot runs programs. Off by default.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub(crate) autopilot: bool,
-    /// The server sends anonymous statistics: `stats/mod.rs`.
     #[serde(skip_serializing_if = "is_on")]
     pub(crate) stats: bool,
-    /// The access code that a client on the network gives: `access.rs`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) access: Option<access::Code>,
 }

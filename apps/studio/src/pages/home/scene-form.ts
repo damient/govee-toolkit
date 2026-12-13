@@ -194,7 +194,7 @@ function favoriteSwitch(on: boolean): { node: HTMLElement; value: () => boolean 
   return { node: row, value: () => toggle.getAttribute("aria-checked") === "true" };
 }
 
-/** Ask the name, the music, the repeat and the favorite of a scene in a modal. `null` on a cancel. `lights` adds a check box per light. */
+/** `null` on a cancel. `lights` adds a check box per light. */
 export async function askScene(title: string, start: SceneFields, lights?: LightChoice[]): Promise<AskedScene | null> {
   const tracks = library().then(
     (read) => read.tracks,

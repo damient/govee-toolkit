@@ -1,5 +1,4 @@
-//! A small copy of one display. The newest frame wins: a reader that falls
-//! behind skips frames, and nothing queues.
+//! The newest frame wins: a reader that falls behind skips frames.
 
 mod downscale;
 #[cfg(target_os = "macos")]
@@ -12,21 +11,17 @@ use std::sync::{Arc, Mutex};
 
 use crate::{CaptureError, Result, lock};
 
-/// The widths that [`ScreenOptions::width`] accepts, in pixels.
 const WIDTHS: RangeInclusive<u32> = 64..=512;
-/// The rates that [`ScreenOptions::fps`] accepts, in frames per second.
 const RATES: RangeInclusive<u32> = 1..=120;
 
 /// One display that the capture can read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Display {
-    /// What [`ScreenOptions::display`] takes. It stays the same while the
-    /// display stays connected.
+    /// For [`ScreenOptions::display`]. Stable while the display is connected.
     pub id: String,
     /// A name for a list: "Display 1", "Display 2".
     pub name: String,
-    /// The width that the system gives the display: pixels on Windows,
-    /// points on macOS.
+    /// Pixels on Windows, points on macOS.
     pub width: u32,
     /// The height, in the unit of [`Self::width`].
     pub height: u32,
@@ -39,11 +34,9 @@ pub struct Display {
 pub struct ScreenOptions {
     /// The [`Display::id`] to capture. `None` is the primary display.
     pub display: Option<String>,
-    /// The width of each [`Image`], from 64 to 512 pixels. The height keeps
-    /// the shape of the display.
+    /// Of each [`Image`], 64 to 512 pixels. The height keeps the shape.
     pub width: u32,
-    /// The most frames per second, from 1 to 120. A display that does not
-    /// change gives fewer.
+    /// The most frames per second, 1 to 120. A still display gives fewer.
     pub fps: u32,
 }
 
@@ -61,14 +54,12 @@ pub struct Image {
 /// The newest image of a capture.
 #[derive(Debug, Clone)]
 pub struct Frame {
-    /// Grows by 1 at each change of the display. A frame that only moves the
-    /// pointer is no change.
+    /// Grows by 1 at each change of the display, not at a move of the pointer.
     pub seq: u64,
-    /// The image. A clone shares it.
+    /// A clone shares it.
     pub image: Arc<Image>,
 }
 
-/// What the capture threads share with the reader.
 #[derive(Debug, Default)]
 pub(crate) struct Slot {
     frame: Mutex<Option<Frame>>,
@@ -76,7 +67,6 @@ pub(crate) struct Slot {
 }
 
 impl Slot {
-    /// Replace the frame with `image`, as the next change of the display.
     pub(crate) fn publish(&self, image: Image) {
         let mut frame = lock(&self.frame);
         let seq = frame.as_ref().map_or(1, |f| f.seq + 1);
@@ -86,7 +76,7 @@ impl Slot {
         });
     }
 
-    /// Record the fault that stopped the capture. The first fault stays.
+    /// The first fault stays.
     pub(crate) fn fail(&self, error: CaptureError) {
         lock(&self.fault).get_or_insert(error);
     }
@@ -112,14 +102,13 @@ impl ScreenCapture {
     ///
     /// # Errors
     ///
-    /// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported): Linux has
-    ///   no screen capture.
-    /// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): on macOS, the
-    ///   Screen Recording permission is not given.
+    /// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported) on Linux.
+    /// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): macOS has no
+    ///   Screen Recording permission.
     /// - [`ErrorKind::NoDevice`](crate::ErrorKind::NoDevice): no display has
     ///   this ID.
     /// - [`ErrorKind::Failed`](crate::ErrorKind::Failed): `width` or `fps` is
-    ///   out of range, or the system did not start the capture.
+    ///   out of range, or the system failed.
     // The signature is the one that the server takes.
     #[allow(clippy::needless_pass_by_value)]
     pub fn start(options: ScreenOptions) -> Result<Self> {
@@ -143,15 +132,13 @@ impl ScreenCapture {
         })
     }
 
-    /// The newest frame, or `None` before the first one. It never blocks
-    /// for longer than one clone of an `Arc`.
+    /// `None` before the first frame. It blocks for one `Arc` clone at most.
     #[must_use]
     pub fn latest(&self) -> Option<Frame> {
         lock(&self.slot.frame).clone()
     }
 
-    /// The fault that stopped the capture on its own, if any. The last frame
-    /// then stays.
+    /// The fault that stopped the capture on its own. The last frame stays.
     #[must_use]
     pub fn fault(&self) -> Option<CaptureError> {
         lock(&self.slot.fault).clone()
@@ -162,10 +149,9 @@ impl ScreenCapture {
 ///
 /// # Errors
 ///
-/// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported): Linux has no
-///   screen capture.
-/// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): on macOS, the
-///   Screen Recording permission is not given.
+/// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported) on Linux.
+/// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): macOS has no
+///   Screen Recording permission.
 /// - [`ErrorKind::Failed`](crate::ErrorKind::Failed): the system did not list
 ///   its displays.
 pub fn displays() -> Result<Vec<Display>> {

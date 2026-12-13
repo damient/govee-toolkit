@@ -1,6 +1,5 @@
-//! The run of one action. `data` values go to the web page through the
-//! relay. They carry counts and reasons, and no name, address or error text
-//! of a light.
+//! The run of one action. `data` goes to the web page through the relay: it
+//! carries counts and reasons, never the name, address or error of a light.
 
 use std::time::Instant;
 
@@ -16,7 +15,6 @@ use crate::inproc::{
     running, segment, stage_load,
 };
 
-/// The `data` of the events before the end.
 pub(crate) type Progress = mpsc::UnboundedSender<Value>;
 
 fn failed(refused: &Refused) -> Value {
@@ -28,7 +26,6 @@ fn failed(refused: &Refused) -> Value {
     json!({ "state": "failed", "reason": reason })
 }
 
-/// What the player plays is what `run` started.
 fn playing(run: &Kind, player: &Value, scene: Option<&Value>, active: Option<&str>) -> bool {
     let track = at(player, "track").as_str();
     let alone = at(player, "scene").is_null();
@@ -49,7 +46,6 @@ fn playing(run: &Kind, player: &Value, scene: Option<&Value>, active: Option<&st
         }
 }
 
-/// Answers the `data` of the end. `all` holds the limits of all the actions.
 pub(crate) async fn run(
     api: &Api,
     guard: &Guard,
@@ -162,7 +158,6 @@ async fn start(
     }
 }
 
-/// The basic scene `id`, and the id of the active basic scene.
 async fn basic_scene(api: &Api, id: &str) -> Result<(Value, Option<String>), Value> {
     let (found, list) = inproc::basic_scene(api, id)
         .await
@@ -171,7 +166,6 @@ async fn basic_scene(api: &Api, id: &str) -> Result<(Value, Option<String>), Val
     Ok((found, at(&list, "active").as_str().map(str::to_owned)))
 }
 
-/// Stops each player of `reached`, or pauses each one that plays.
 async fn halt(api: &Api, reached: &[Reached], pause: bool) -> Result<(), Value> {
     for one in reached {
         let result = if pause {
@@ -191,16 +185,13 @@ async fn halt(api: &Api, reached: &[Reached], pause: bool) -> Result<(), Value> 
     Ok(())
 }
 
-/// A failed clear leaves the mark of a basic scene on the card, and the run
-/// goes on.
+/// A failed clear leaves the basic scene mark on the card. The run goes on.
 async fn clear(api: &Api) {
     api.put("/basic-scenes/active", json!({ "id": null }))
         .await
         .ok();
 }
 
-/// Each light, or each light of `room`. A room that is gone fails with
-/// `missing`.
 async fn every(
     api: &Api,
     room: Option<&str>,
@@ -237,7 +228,6 @@ async fn find_room(api: &Api, room: &str) -> Result<Value, Value> {
         .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))
 }
 
-/// A player that a stop or a pause reaches, and its state.
 struct Reached {
     key: &'static str,
     value: Option<String>,
@@ -250,7 +240,6 @@ impl Reached {
     }
 }
 
-/// The player of `room`, whose state is `player`, or every player.
 async fn reach(api: &Api, room: Option<&str>, player: &Value) -> Result<Vec<Reached>, Value> {
     if let Some(room) = room {
         return Ok(vec![Reached {

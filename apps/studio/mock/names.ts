@@ -1,5 +1,4 @@
-// The invented names of the fixtures in the language of Studio, from `names.json`.
-// A key can hold `{n}` (a number) or `{x}` (a name that is itself translated).
+// A key of `names.json` can hold `{n}` (a number) or `{x}` (a name that is itself translated).
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,7 +34,6 @@ function name(text: string, list: Rule[]): string {
   return text;
 }
 
-/** `value` with each string that the table names in `language`. Keys stay as they are. */
 export function translate(value: unknown, language: string): unknown {
   if (language === "en") return value;
   let list = cache.get(language);

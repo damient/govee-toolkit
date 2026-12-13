@@ -1,6 +1,5 @@
-//! The screen on macOS, through `ScreenCaptureKit` (macOS 12.3 and later).
-//! The framework scales the display to the width asked for, and hands only
-//! the frames in which the display changed.
+//! `ScreenCaptureKit` needs macOS 12.3. It scales the display to the width
+//! asked for, and hands only the frames in which the display changed.
 #![allow(unsafe_code)]
 
 use std::sync::Arc;
@@ -20,7 +19,6 @@ use crate::{Access, CaptureError, ErrorKind, Result, screen_access};
 /// The frames that the framework keeps ready. A deeper queue adds latency.
 const QUEUE: u32 = 3;
 
-/// The running stream. Drop stops it.
 pub(crate) struct Running(pub(crate) SCStream);
 
 impl std::fmt::Debug for Running {
@@ -114,7 +112,6 @@ fn primary(display: &SCDisplay) -> bool {
     frame.origin.x == 0.0 && frame.origin.y == 0.0
 }
 
-/// A fault of the framework, as a [`CaptureError`].
 // By value, so that `map_err(convert)` reads.
 #[allow(clippy::needless_pass_by_value)]
 pub(crate) fn convert(error: SCError) -> CaptureError {
@@ -161,8 +158,7 @@ impl SCStreamOutputTrait for Frames {
         let Ok(pixels) = buffer.lock(CVPixelBufferLockFlags::READ_ONLY) else {
             return;
         };
-        // SAFETY: the guard keeps the buffer locked, and the slice borrows
-        // the guard. The stream asks for BGRA, which has one plane.
+        // SAFETY: the slice borrows the guard of the lock. BGRA has one plane.
         let Some(bgra) = (unsafe { pixels.as_slice() }) else {
             return;
         };

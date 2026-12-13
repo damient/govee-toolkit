@@ -16,7 +16,6 @@ export interface Notice {
   tone?: "plain" | "ember" | "dashed";
   /** Buttons or links under the text. */
   actions?: Node[];
-  /** Put the actions one under the other. */
   stack?: boolean;
   /** `h1` when the card is the whole view. */
   level?: "h1" | "h2";

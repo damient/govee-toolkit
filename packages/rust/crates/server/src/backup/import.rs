@@ -1,5 +1,4 @@
-//! `POST /api/backup`: a zip from `GET /api/backup`, or the JSON document
-//! that an older server exported.
+//! `POST /api/backup`: a zip, or the JSON document of an older server.
 
 use std::fs::File;
 use std::io::{self, Read, Seek};
@@ -97,8 +96,7 @@ fn damaged(error: io::Error) -> Failure {
     }
 }
 
-/// Nothing is written unless the whole file is valid and the work folder of
-/// the zip is on the disk. The setting `work_folder` of this server stays.
+/// Writes nothing unless the file is valid and its work folder is on the disk.
 fn apply(backup: &Backup, storage: &Storage, upload: &Path) -> Result<bool, Failure> {
     let (mut plan, archive) = read_plan(upload, storage)?;
     // A path of another machine: the import keeps the folder of this one.

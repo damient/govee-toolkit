@@ -25,21 +25,17 @@ pub(crate) enum LightState {
     Unreachable,
     /// `config.yaml` does not enable `lan` for the light.
     NoLan,
-    /// The device file gives the light no segment channel and no `color`
-    /// command over `lan`.
+    /// No segment channel and no `color` command over `lan`.
     NoColor,
 }
 
-/// One entry of `Status.lights`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct Light {
     pub(crate) device: String,
     pub(crate) name: String,
     pub(crate) state: LightState,
-    /// The rate of the open stream.
     pub(crate) rate_hz: Option<f64>,
-    /// The zones that the stream sends, and that the mapping and the effects
-    /// paint: see [`streamed`].
+    /// The zones that the stream sends: see [`streamed`].
     pub(crate) zones: Option<usize>,
     /// Why the light did not open, for the "More details" of Studio.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -49,9 +45,6 @@ pub(crate) struct Light {
 /// The lowest rate that `DreamView` accepts when a measured row gives a choice.
 const MIN_HZ: f64 = 10.0;
 
-/// The zones that the stream sends: the largest measured row that keeps
-/// [`MIN_HZ`], else the smallest row. Without a row, `logical`. A lamp that
-/// shows 132 zones at 3 Hz shows 33 at 20 Hz.
 pub(crate) fn stream_zones(rows: &[FrameRate], logical: usize) -> usize {
     let fits = rows
         .iter()
@@ -75,7 +68,6 @@ pub(crate) fn stream_zones(rows: &[FrameRate], logical: usize) -> usize {
 }
 
 /// The mean of each run of `colors` that falls in one of `out` zones.
-/// Borrowed when the count already fits.
 pub(crate) fn resample(colors: &[[u8; 3]], out: usize) -> Cow<'_, [[u8; 3]]> {
     if out == 0 || colors.len() == out {
         return Cow::Borrowed(colors);
@@ -83,19 +75,17 @@ pub(crate) fn resample(colors: &[[u8; 3]], out: usize) -> Cow<'_, [[u8; 3]]> {
     Cow::Owned(mean_runs(colors, out))
 }
 
-/// Every call returns at once or awaits the network. A light that fails
-/// stops no other light.
+/// Every call returns at once or awaits the network. When a light fails, the
+/// others go ahead.
 pub(crate) trait Rig: Send + Sync + fmt::Debug {
-    /// The lights of `chosen`, in its order. An empty `chosen` gives every
-    /// light that takes colors over `lan`: [`LightState::Ok`].
+    /// The lights of `chosen`, in order. Empty: every light in
+    /// [`LightState::Ok`].
     fn lights<'a>(&'a self, chosen: &'a [String]) -> Boxed<'a, Result<Vec<Light>, String>>;
-    /// Reads the state of the light, powers it on and opens its stream at
-    /// `hz`, or at the rate that its device file measured where that is
-    /// lower.
+    /// Reads the state, powers the light on and opens its stream at `hz`, or
+    /// at the lower rate that the device file measured.
     fn open<'a>(&'a self, light: &'a Light, hz: f64) -> Boxed<'a, Result<Box<dyn Sink>, String>>;
 }
 
-/// The stream of one light.
 pub(crate) trait Sink: Send + Sync + fmt::Debug {
     fn zones(&self) -> usize;
     fn rate_hz(&self) -> f64;
@@ -111,7 +101,6 @@ pub(crate) struct Hardware {
     pub(crate) sdk: Arc<Sdk>,
 }
 
-/// The device file of the model that the configuration gives the light.
 fn file_of<'a>(govee: &'a Govee, config: &Config, id: &DeviceId) -> Option<&'a Device> {
     config
         .sku_for(id)
@@ -148,8 +137,6 @@ fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
     }
 }
 
-/// True when the light takes its colors as `color` commands: the device file
-/// gives no segment channel over `lan`, and a `color` command.
 fn commands(file: &Device) -> bool {
     reach(file, MODE).is_none() && file.entry_for(MODE, Role::Color).is_some()
 }
@@ -159,7 +146,6 @@ fn text(error: govee_toolkit::Error) -> String {
     error.to_string()
 }
 
-/// The `gradient` default of the segment channel in the device file.
 pub(crate) fn gradient(file: &Device) -> bool {
     file.entry_for(MODE, Role::SegmentColor)
         .and_then(|(_, command)| command.args.get(command.arg_for(ArgRole::Gradient)?))
@@ -167,8 +153,6 @@ pub(crate) fn gradient(file: &Device) -> bool {
         == Some(1)
 }
 
-/// The zones that `DreamView` streams: `reactive_zones` of the device file
-/// where it gives one, else [`stream_zones`].
 pub(crate) fn live_zones(file: Option<&Device>, logical: usize) -> usize {
     let Some(file) = file else {
         return logical;
@@ -180,16 +164,14 @@ pub(crate) fn live_zones(file: Option<&Device>, logical: usize) -> usize {
     }
 }
 
-/// True when the device file lays the zones out on a grid of cells
-/// (`segment_grid`), as a lamp of stacked rings. `DreamView` gives such a
-/// light one zone: no screen area or effect maps to a ring.
+/// A grid of cells (`segment_grid`) is a lamp of stacked rings. No screen area
+/// or effect maps to a ring, so the light gets one zone.
 fn grid(file: &Device) -> bool {
     file.measurements.extra.contains_key("segment_grid")
 }
 
-/// The zones that `DreamView` streams. A [`grid`] light gets one zone. Else
-/// [`live_zones`], and a unit that renders this count as a smaller one
-/// refuses the stream, so the smaller count wins.
+/// A unit that renders this count as a smaller one refuses the stream, so the
+/// smaller count wins.
 pub(crate) fn streamed(file: Option<&Device>, logical: usize) -> usize {
     if file.is_some_and(grid) {
         return logical.min(1);

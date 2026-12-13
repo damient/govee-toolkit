@@ -47,8 +47,7 @@ pub(crate) struct Apply {
     transition: Transition,
 }
 
-/// `true` runs the change over the `transition_ms` of `server.json`, a
-/// number over that many milliseconds.
+/// `true` takes the `transition_ms` of `server.json`. A number is milliseconds.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(untagged)]
 pub(crate) enum Transition {
@@ -164,8 +163,7 @@ pub(crate) async fn apply(
     let solid = verbs.iter().any(Verb::repaints);
     let claim = claimed(&body, colors.is_some(), events::client(&headers));
     if let Some(hold) = claim {
-        // A stream that closes after the change puts back the color before
-        // the scene over it.
+        // A stream that closes here puts back the color from before the scene.
         for closing in players.claim(&ids, hold) {
             closing.await.ok();
         }
@@ -235,8 +233,7 @@ pub(crate) async fn apply(
 
 type Sent = (govee_toolkit::Applied, Vec<govee_toolkit::Outcome<()>>);
 
-/// Run the change over the transition on each light that takes one, and send
-/// it at once to the others. `None` when every light took a transition.
+/// `None` when every light took a transition.
 async fn deliver(
     sdk: &Arc<Sdk>,
     server: &server::Store,
@@ -277,8 +274,7 @@ pub(crate) fn route(server: &Arc<server::Store>, players: &Arc<Players>) -> Meth
     post(apply).layer(Extension((Arc::clone(server), Arc::clone(players))))
 }
 
-/// What a change by a user takes from a scene of the player: the whole
-/// light, or its brightness alone. The changes of Autopilot take nothing.
+/// The changes of Autopilot take nothing from a scene of the player.
 fn claimed(body: &Apply, drawing: bool, client: Option<&str>) -> Option<Hold> {
     if client == Some(crate::autopilot::AUTOPILOT) {
         return None;
@@ -303,8 +299,7 @@ fn claimed(body: &Apply, drawing: bool, client: Option<&str>) -> Option<Hold> {
     )
 }
 
-/// The zones of each light after a paint, by device ID: each light keeps
-/// its own zones, so one paint gives each light other colors.
+/// By device ID: one paint gives each light other colors.
 fn painted(sdk: &Sdk, taken: &[&DeviceId]) -> Value {
     let lights = taken.iter().map(|id| {
         let mut fields = serde_json::Map::new();
@@ -315,14 +310,10 @@ fn painted(sdk: &Sdk, taken: &[&DeviceId]) -> Value {
     Value::Object(lights.collect())
 }
 
-/// What a change does to the [`Look`] of each light that took it.
 enum Effect {
     Keep,
-    /// A solid change replaces the look.
     Clear,
     Set(Look),
-    /// The look of each light holds its own zones: the event carries them by
-    /// device ID.
     Paint(crate::change::Zones, bool),
 }
 

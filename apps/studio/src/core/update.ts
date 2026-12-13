@@ -36,7 +36,6 @@ export interface Running {
   prefix: string;
 }
 
-/** False when the build of the server turns off the update check. */
 export function checks(): boolean {
   return server()?.updates !== false;
 }

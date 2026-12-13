@@ -4,12 +4,10 @@ import { BACK, icon } from "../icon/icon.ts";
 import { type PageId, pageIcon } from "../icon/pages.ts";
 
 
-/** A title that the user edits in place. Enter leaves the field. */
+/** Enter leaves the field. */
 export interface TitleEdit {
-  /** The name of the field for a screen reader. */
   label: string;
   maxLength: number;
-  /** Gets the value at each key. */
   input: (value: string, field: HTMLInputElement) => void;
   blur?: (field: HTMLInputElement) => void;
 }
@@ -18,11 +16,9 @@ export interface Title {
   text: string;
   /** The path of the back link, on the left of the title. */
   back?: string;
-  /** The page whose icon goes before the text: the icon of the navigation. */
   page?: PageId;
   /** The content on the right: steps, buttons. */
   end?: Node[];
-  /** Shows `text` in a field in place of the heading. */
   edit?: TitleEdit;
 }
 

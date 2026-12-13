@@ -33,10 +33,6 @@ function show(): void {
   changed();
 }
 
-/**
- * Show the page at `path`, which can carry a query. `replace` changes the current entry of the history.
- * `force` skips the guard: use it when the page has nothing left to save.
- */
 /** The part of the address under `/<base>/`, or `null` on `/<base>`. */
 export function partOfPath(base: string): string | null {
   const part = new RegExp(`^/${base}/([^/]+)/?$`, "u").exec(location.pathname)?.[1];
@@ -48,6 +44,7 @@ export function partOfPath(base: string): string | null {
   }
 }
 
+/** `replace` changes the current entry of the history. `force` skips the guard: use it when nothing is left to save. */
 export function go(path: string, replace = false, force = false): void {
   void (force ? Promise.resolve(true) : allowed(path)).then((yes) => {
     if (!yes) return;

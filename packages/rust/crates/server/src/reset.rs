@@ -27,7 +27,6 @@ pub(crate) struct Reset {
     presets: bool,
     #[serde(default)]
     wifi: bool,
-    /// The studio ID, the key and the actions of remote access.
     #[serde(default)]
     remote: bool,
     /// The programs of Autopilot. A program that runs stops.

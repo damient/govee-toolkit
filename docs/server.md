@@ -25,9 +25,10 @@ alone. Two ways open Studio to a phone or a tablet:
 
 - The Mobile page of Studio, or `POST /api/share`, adds a listener on the
   network address of this machine, on the same port when it is free.
-  Sharing is off by default. The server keeps the switch and shares again at its next start. When
-  the network is not up yet, as at boot, it tries again every 5 s. When
-  sharing stops, the server refuses the network again.
+  Sharing is off by default. The server keeps the switch and shares again
+  at its next start. When the network is not up yet, as at boot, it tries
+  again every 5 s. When sharing stops, the server refuses the network
+  again.
 - `--listen 0.0.0.0:4080` opens the server to the network for as long as it
   runs.
 
@@ -82,8 +83,9 @@ GOVEE_HTTPS_PORT=443 cargo build --release -p govee-toolkit-server
   the server at the start.
 - At the first start, the server makes a self-signed certificate and keeps
   it in the `tls` folder of the configuration folder, with its key readable
-  by the owner alone. It covers `localhost`, `127.0.0.1`, `::1`, the address
-  of this machine on the network and the host of `GOVEE_SHARE_URL`. When
+  by the owner alone. It covers `localhost`, `127.0.0.1`, `::1`, the IP
+  address of `--listen` when it is not `0.0.0.0`, the address of this
+  machine on the network and the host of `GOVEE_SHARE_URL`. When
   that list changes, the server makes a new certificate.
 - A browser warns at the first visit over HTTPS, and the user accepts the
   certificate. A new certificate makes it warn again.
@@ -132,13 +134,14 @@ The server keeps its files in the configuration folder of the system, which
   `settings`: the share switch, `work_folder`, `wifi`, the network that
   the server puts a light on, `catalog_updates`, the daily check of the
   catalog (on by default), `remote`, remote access
-  ([`remote.md`](remote.md)), and `transition_ms`, the length of a
-  transition of `POST /api/apply` (0 by default), and `autopilot`, the
-  switch of [Autopilot](autopilot.md) (off by default), and `stats`, the
-  anonymous statistics ([`stats.md`](stats.md), on by default). Only a client on this
-  machine can change them, except `transition_ms`, which
-  `PUT /api/settings` takes from every client. With a network or a remote access key saved, the server writes the
-  file with the permissions `0600`. At start, the server moves the `server` part of a
+  ([`remote.md`](remote.md)), `transition_ms`, the length of a
+  transition of `POST /api/apply` (0 by default), `autopilot`, the
+  switch of [Autopilot](autopilot.md) (off by default), `stats`, the
+  anonymous statistics ([`stats.md`](stats.md), on by default), and
+  `access`, the hash of the [access code](#access-code). Every client that
+  the server admits can change them. With a network or a remote access key
+  saved, the server writes the file with the permissions `0600`. At start,
+  the server moves the `server` part of a
   `studio.json` from server 0.3.0 or earlier to `server.json`, unless
   `server.json` exists. A file that does not parse stops the start.
 - `stats.json`: the events of the anonymous statistics that wait for the
@@ -268,7 +271,7 @@ shape of the settings adds a row.
 | `GET /api/audio/outputs` | `{ "outputs": [{ "id", "name" }], "default" }`: the audio outputs of this computer, and the id of the default output or `null`. A build with no audio gives none |
 | `GET /api/players` | `{ "players": [<state>] }`: the state of each player, as `GET /api/player`, the player of the default output first |
 | `GET /api/player` | `{ "state", "t", "duration", "track", "scene", "room", "repeat", "output", "faults", "under", "device" }`: there is one player per audio output. Each route of `/api/player` takes `?room=<id>`, the player of the output of the room, or `?device=<id>`, the player of that output. With neither, the player of the default output. `device` is the id of the output of the player, or `null` for the default output. `under` is the track that plays alone under a scene with no track, or `null`. `state` is `empty` (nothing loaded), `stopped`, `playing` or `paused`, `t` the position of the audio in seconds, `output` `{ "lights", "audio" }`, `faults` `[{ "light", "effect", "error" }]` |
-| `POST /api/player/load` | `{ "track", "scene" }`: a scene goes to the player of its room, and a track alone to the player that the query names. The route decodes the audio, builds the pixels of the room, creates the effects, opens no output, and answers as `GET`. An unknown track or scene gets 404, a room with no layout 409, and audio that does not decode 400. A layer whose effect fails shows in `faults` and renders nothing. Without `scene`, the track plays alone: the session decodes the audio, opens no light, sends frames of no pixel, and `scene` and `room` are `null`. `PUT /api/player/scene` then gets 400. `"repeat": true` starts the track again at its end, until a stop or another load. `"blackout": true` makes a `stream` scene show black for the lead-in and at the stop. Without it, the lead-in shows the first frame of the scene, and with a `transition_ms` above 0 the scene comes in from the look of each light over that time. It takes a track alone: with `scene`, 400. Without `track`, `scene` is a scene with no track: the session plays no audio, its clock runs for the `duration` of the scene, and `track` is `null`. A body with neither gets 400. `"mix": true` keeps a track that plays alone. A scene with no track goes over a track alone that plays or is paused, and a track alone goes under a scene with no track. The track goes on under the scene, and `under` names it. Play, pause and stop act on both, and seek on the scene. At the end of the scene, the track becomes what the player holds. With any other pair, `mix` changes nothing |
+| `POST /api/player/load` | `{ "track", "scene" }`: a scene goes to the player of its room, and a track alone to the player that the query names. The route decodes the audio, builds the pixels of the room, creates the effects, opens no output, and answers as `GET`. An unknown track or scene gets 404, a room with no layout 409, and audio that does not decode 400. A layer whose effect fails shows in `faults` and renders nothing. Without `scene`, the track plays alone: the session decodes the audio, opens no light, sends frames of no pixel, and `scene` and `room` are `null`. `PUT /api/player/scene` then gets 400. `"repeat": true` starts the track again at its end, until a stop or another load. It takes a track alone: with `scene`, 400. `"blackout": true` makes a `stream` scene show black for the lead-in and at the stop. Without it, the lead-in shows the first frame of the scene, and with a `transition_ms` above 0 the scene comes in from the look of each light over that time. Without `track`, `scene` is a scene with no track: the session plays no audio, its clock runs for the `duration` of the scene, and `track` is `null`. A body with neither gets 400. `"mix": true` keeps a track that plays alone. A scene with no track goes over a track alone that plays or is paused, and a track alone goes under a scene with no track. The track goes on under the scene, and `under` names it. Play, pause and stop act on both, and seek on the scene. At the end of the scene, the track becomes what the player holds. With any other pair, `mix` changes nothing |
 | `POST /api/player/lift` | stops the scene and keeps the track under it, as it was: the player then holds the track alone. With no track under the scene, the same as `stop` |
 | `POST /api/player/play`, `/pause`, `/stop` | starts, holds, or stops and closes the streams. The answer is the one of `GET`. With nothing loaded, 409. With `output.lights`, `play` powers each light of the room over `lan`, sets the `brightness` of the scene, opens one stream per light with segments (the zones and `rate_hz` of the scene, capped by the clean rate of the device file, and `gradient`. Without `zones`, the count that `docs/stage.md` gives), and holds 1 s before the audio starts, in black with `blackout`. A bulb takes a color `bulbs.lead` of the scene (0.25 s by default) before each beat, one each 0.45 s at most. `stop` paints black with `blackout`, closes the streams and puts each light back as it was. Without `blackout` and with a `transition_ms` above 0, each light first goes back to its look before the scene over that time. A light that fails shows in `faults`, and the others go ahead. The audio plays on this computer. Its position, less the output delay that the system reports, is the clock, and a frame renders the music at that position minus `offset_ms`. A `cues` scene opens no stream: `play` reads the state of each light of the room, placed in the layout or not, sends it its state at `t`, and holds 1 s before the audio starts. Each frame then sends each cue that the clock passed, `lights.<id>.lead` early, one command per light, in the order of `at`. The preview paints the state at `t` on the placed lights, grey for a scene of the device or a look that no cue set. `stop` puts each light back as it was, with a native color for a light that showed a scene of the device or a drawing |
 | `POST /api/player/seek` | `{ "t" }`, in seconds, from 0 to the duration, or 400. The engine renders the 1.5 s before `t` first, so that a frame held in a pause shows the colors of the scene. With the lights on, a `cues` scene sends each light its state at `t`, with no replay of the cues before it |

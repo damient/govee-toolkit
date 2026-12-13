@@ -1,5 +1,3 @@
-// The head of the page: the mode, and Start or Stop.
-
 import { type Key, explain, t } from "../../core/i18n.ts";
 import type { Mode, Status } from "../../core/dreamview.ts";
 import { PLAY, STOP, icon } from "../../components/icon/icon.ts";
@@ -18,7 +16,6 @@ const FAULTS: Record<string, Key> = {
   unsupported: "dreamview.fault.unsupported",
 };
 
-/** The toast of a start that the server answered with `failed`. */
 export function failedToast(status: Status): void {
   const fault = status.fault;
   const key = fault === null ? undefined : FAULTS[fault.code];
@@ -30,7 +27,7 @@ export function failedToast(status: Status): void {
   });
 }
 
-/** The user stopped the share from the browser: Live stops, as it does when the server loses its display. */
+/** Live stops, as it does when the server loses its display. */
 function shareEnded(): void {
   if (!running(current())) return;
   stopDreamview().catch((failure: unknown) => {
@@ -38,7 +35,7 @@ function shareEnded(): void {
   });
 }
 
-/** `false` when the screen of this browser does not reach the server: Live does not start. */
+/** `false`: Live does not start. */
 function shared(mode: Mode): Promise<boolean> {
   if (mode !== "screen" || model().screen.display !== BROWSER) {
     stopShare();
@@ -57,13 +54,12 @@ async function begin(mode: Mode): Promise<void> {
 
 export interface Head {
   nodes: HTMLElement[];
-  /** Show the state of DreamView on the buttons. A DreamView that runs in another mode sets the mode of the page. */
+  /** A DreamView that runs in another mode sets the mode of the page. */
   show(status: Status | null): void;
-  /** Take the lights of the settings: start again while DreamView runs, read the status again while it is off. */
+  /** Start again while DreamView runs, read the status again while it is off. */
   again(): void;
 }
 
-/** Start or Stop, after the state that `status` gives. */
 function actionButton(status: () => Status | null): HTMLButtonElement {
   const action = element("button", "dreamview-action");
   action.type = "button";

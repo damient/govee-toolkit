@@ -1,5 +1,3 @@
-// One line of the player bar: the state of one player, with its controls.
-
 import { PAUSE, PLAY, STOP, icon } from "../components/icon/icon.ts";
 import { type Library, type Player, type Target, pause, play, running, seek, stop, targetOf, timeOf } from "../core/library.ts";
 import { fill, range } from "../components/range/range.ts";
@@ -28,7 +26,6 @@ export function loaded(state: Player | null): state is Player {
   return state !== null && state.state !== "empty" && (state.track !== null || state.scene !== null);
 }
 
-/** True when `names` holds the track and the scene of `state`. */
 export function knows(names: Library, state: Player): boolean {
   const track = names.tracks.find((item) => item.id === state.track);
   if (state.track !== null && track === undefined) return false;
@@ -46,11 +43,11 @@ export class Row {
   private readonly toggle = button(PLAY);
   private readonly halt = button(STOP);
   state: Player | null = null;
-  /** The name of the room, shown while the bar holds more than one line. */
+  /** Shown while the bar holds more than one line. */
   private place: string | null = null;
   private names: Library | null = null;
   private timer = 0;
-  /** True from the first move of the knob to its release: the tick leaves the knob to the user. */
+  /** From the first move of the knob to its release, the tick leaves the knob alone. */
   private dragging = false;
 
   constructor() {
@@ -100,7 +97,6 @@ export class Row {
     return this.state === null ? undefined : targetOf(this.state);
   }
 
-  /** True while the line shows: its player plays or pauses a track or a scene. */
   get shown(): boolean {
     return running(this.state) && loaded(this.state);
   }
@@ -110,20 +106,18 @@ export class Row {
     this.paint();
   }
 
-  /** The names of the tracks and the scenes, that the bar reads once for every line. */
   useNames(names: Library): void {
     this.names = names;
     this.paint();
   }
 
-  /** Name the room before the track, or show no room with `null`. */
   room(place: string | null): void {
     if (place === this.place) return;
     this.place = place;
     this.paint();
   }
 
-  /** Play or pause. Answer false when the bar is hidden. */
+  /** False when the bar is hidden. */
   toggleState(): boolean {
     const state = this.state;
     if (!running(state)) return false;

@@ -147,15 +147,13 @@ fn chain(error: &dyn std::error::Error) -> String {
     text
 }
 
-/// An output of this computer: its stable id, which a room stores, and its
-/// name.
+/// `id` is stable: a room stores it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub(crate) struct Output {
     pub(crate) id: String,
     pub(crate) name: String,
 }
 
-/// The outputs of this computer, and the id of the default output.
 pub(crate) fn outputs() -> (Vec<Output>, Option<String>) {
     let host = rodio::cpal::default_host();
     let id = |device: &rodio::cpal::Device| device.id().ok().map(|id| id.to_string());
@@ -177,8 +175,7 @@ pub(crate) fn outputs() -> (Vec<Output>, Option<String>) {
 }
 
 impl Speaker {
-    /// Opens the output `device`, or the default output with `None`, paused
-    /// at `at` seconds.
+    /// `None` opens the default output. `at` is in seconds.
     pub(crate) fn open(pcm: &Pcm, at: f64, device: Option<&str>) -> Result<Self, String> {
         let channels = NonZero::new(pcm.channels).ok_or("the audio has no channel")?;
         let rate = NonZero::new(pcm.rate).ok_or("the audio has no sample rate")?;
@@ -247,7 +244,6 @@ impl Speaker {
         self.floor.store(at.to_bits(), Ordering::Relaxed);
     }
 
-    /// The player wrote the last sample of the source.
     pub(crate) fn finished(&self) -> bool {
         self.player.empty()
     }
@@ -255,9 +251,8 @@ impl Speaker {
     /// The player position less the delay. Paused, the tail plays out.
     pub(crate) fn position(&self) -> f64 {
         let at = self.player.get_pos().as_secs_f64();
-        // An empty player wrote its last sample and holds the position of the
-        // end: less the delay, the clock would stop short of the end and the
-        // playback would never end.
+        // An empty player holds the position of the end. Less the delay, the
+        // clock stops short of the end and the playback never ends.
         if self.player.is_paused() || self.player.empty() {
             return at;
         }

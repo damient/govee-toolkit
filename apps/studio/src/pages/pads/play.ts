@@ -13,7 +13,7 @@ const stageOf = (player: Player | null, pad: Pad): Mark => stageMark(player, pad
 
 const silent = (player: Player): boolean => player.state !== "empty" && player.scene !== null && player.track === null;
 
-/** Play the track of `pad`. Under a scene with no track, the track joins the scene. A second press pauses, or resumes. */
+/** Under a scene with no track, the track joins the scene. A second press pauses, or resumes. */
 async function pressTrackPad(pad: Pad): Promise<Player> {
   const now = await readState();
   const track = pad.track ?? "";
@@ -33,7 +33,6 @@ export function padState(pad: Pad): Mark {
   return pad.kind === "track" ? trackMark(player, pad.track ?? "") : NO_MARK;
 }
 
-/** The player of the room of the Stage scene of `pad`. */
 function stageTarget(pad: Pad, catalog: Catalog): Target {
   const shelf = catalog.library;
   const scenes = pad.track === undefined ? shelf.scenes : (shelf.tracks.find((track) => track.id === pad.track)?.scenes ?? []);
@@ -49,8 +48,7 @@ async function pressStage(pad: Pad, catalog: Catalog): Promise<void> {
     return;
   }
   clearActiveScene();
-  // A scene with no track goes over a track that plays alone. This differs on purpose from `pressStageScene`, which
-  // Home and the tray panel use.
+  // This differs on purpose from `pressStageScene`, which Home and the tray panel use.
   await play(targetOf(await loadScene(pad.track ?? null, pad.scene ?? "", true)));
 }
 
@@ -73,7 +71,7 @@ async function runAction(action: PadAction, catalog: Catalog): Promise<void> {
   if (action === "stop" && running(now)) await stop(target);
 }
 
-/** The cells that wait for their press. As a card of the Library, a pad waits: a second press would pause what the first one loads. */
+/** A second press would pause what the first one loads, as on a card of the Library. */
 const pressing = new Set<number>();
 
 export async function pressPad(pad: Pad, catalog: Catalog, name: string): Promise<void> {
@@ -99,7 +97,7 @@ export async function pressPad(pad: Pad, catalog: Catalog, name: string): Promis
   }
 }
 
-/** The key of a pad presses it, with a short squeeze of its cell in `board`. Answers `false` for a key with no pad. */
+/** Answers `false` for a key with no pad. */
 export function pressKey(event: KeyboardEvent, grid: Grid, catalog: Catalog, board: HTMLElement): boolean {
   const at = cellOf(event.code, grid.columns, grid.rows);
   const pad: Pad | undefined = at === null ? undefined : grid.pads.find((item) => item.at === at);

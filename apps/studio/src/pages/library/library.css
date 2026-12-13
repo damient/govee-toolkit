@@ -87,7 +87,6 @@
   .library-art svg { width: 36px; height: 36px; }
 }
 
-/* Phone: a row scrolls sideways, from one edge of the screen to the other. */
 @media (max-width: 700px) {
   .library-row {
     grid-template-columns: none; grid-auto-columns: 42%; grid-auto-flow: column; overflow-x: auto;

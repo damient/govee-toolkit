@@ -1,6 +1,4 @@
-//! Remote access and Autopilot send the requests that a Studio tab sends,
-//! through the router in process: the checks, the player and the events stay
-//! the same.
+//! Remote access and Autopilot call the router in process, as a Studio tab.
 
 use std::borrow::Cow;
 use std::fmt::Write as _;
@@ -16,17 +14,14 @@ use crate::events::CLIENT;
 /// A list of basic scenes can hold 256 scenes of 512 lights.
 const BODY_MAX: usize = 32 * 1024 * 1024;
 
-/// `client` goes in the `X-Studio-Client` header of each request, and so in
-/// the `client` of the events that the request causes. Empty: no header.
+/// `client` goes in `X-Studio-Client` and the events. Empty: no header.
 #[derive(Debug, Clone)]
 pub(crate) struct Api {
     pub(crate) app: Router,
     pub(crate) client: Cow<'static, str>,
-    /// The `X-Studio-Origin` of each request: what the requests come from.
     pub(crate) origin: Option<String>,
 }
 
-/// The status and the `error` of a refused request.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Refused(pub(crate) StatusCode, pub(crate) String);
 
@@ -90,12 +85,10 @@ pub(crate) fn running(player: &Value) -> bool {
     matches!(at(player, "state").as_str(), Some("playing" | "paused"))
 }
 
-/// `path` on the player of `room`. `None`: the player of the default output.
 pub(crate) fn of_room(path: &str, room: Option<&str>) -> String {
     of_player(path, "room", room)
 }
 
-/// `path` with the query `key=value`, or `path` alone for `None`.
 pub(crate) fn of_player(path: &str, key: &str, value: Option<&str>) -> String {
     match value {
         Some(value) => format!("{path}?{key}={}", encode(value, b"-._~")),
@@ -103,7 +96,6 @@ pub(crate) fn of_player(path: &str, key: &str, value: Option<&str>) -> String {
     }
 }
 
-/// The bytes outside ASCII letters, digits and `keep` go as `%XX`.
 fn encode(text: &str, keep: &[u8]) -> String {
     let mut out = String::with_capacity(text.len());
     for byte in text.bytes() {
@@ -116,7 +108,6 @@ fn encode(text: &str, keep: &[u8]) -> String {
     out
 }
 
-/// The body of `/player/load` for a Stage scene.
 pub(crate) fn stage_load(track: Option<&str>, scene: &str) -> Value {
     match track {
         Some(track) => json!({ "track": track, "scene": scene }),
@@ -124,8 +115,6 @@ pub(crate) fn stage_load(track: Option<&str>, scene: &str) -> Value {
     }
 }
 
-/// The basic scene `id`, and the answer of `/basic-scenes`. `None`: no
-/// scene has this id.
 pub(crate) async fn basic_scene(api: &Api, id: &str) -> Result<Option<(Value, Value)>, Refused> {
     let answer = api.get("/basic-scenes").await?;
     let found = at(&answer, "scenes")
@@ -139,7 +128,6 @@ pub(crate) async fn basic_scene(api: &Api, id: &str) -> Result<Option<(Value, Va
     Ok(found.map(|scene| (scene, answer)))
 }
 
-/// `true` when `/apply` sets `change` on `device`.
 pub(crate) async fn apply_one(api: &Api, device: &str, change: Value, transition: Value) -> bool {
     let mut body = change;
     if let Some(fields) = body.as_object_mut() {
@@ -158,11 +146,7 @@ pub(crate) async fn play(api: &Api, load: Value, room: Option<&str>) -> Result<(
         .map(drop)
 }
 
-/// The music of a basic scene: a scene with
-/// no track stops a Stage scene, and the track of a scene starts or resumes.
-/// With `keep_show`, a scene with no track leaves the show of the player:
-/// the show of a program of Autopilot goes on around the scene. `player` is
-/// the state of the player of `room`.
+/// A track starts or resumes. No track stops a Stage scene, unless `keep_show`.
 pub(crate) async fn basic(
     api: &Api,
     scene: &Value,
@@ -195,8 +179,7 @@ pub(crate) async fn basic(
     }
 }
 
-/// The change of each light of a basic scene. A light with no `on` did not
-/// answer at the save, and gets nothing.
+/// A light with no `on` did not answer at the save, and gets nothing.
 pub(crate) fn changes(scene: &Value) -> Vec<(String, Value)> {
     let lights = at(scene, "lights")
         .as_array()
@@ -217,8 +200,7 @@ pub(crate) fn changes(scene: &Value) -> Vec<(String, Value)> {
         .collect()
 }
 
-/// The brightness, then the first look that the light holds. A drawing, a
-/// paint of zones, a scene and a music effect take the whole light.
+/// A drawing, a zone paint, a scene and a music effect take the whole light.
 fn look(light: &Value, change: &mut serde_json::Map<String, Value>) {
     let field = |key: &str| Some(at(light, key)).filter(|value| !value.is_null());
     if let Some(level) = field("brightness") {
@@ -246,8 +228,7 @@ fn look(light: &Value, change: &mut serde_json::Map<String, Value>) {
     }
 }
 
-/// A program of Autopilot plays its show: a basic scene goes on its lights
-/// and leaves the show on the others.
+/// A basic scene goes on its lights and leaves the show on the others.
 pub(crate) async fn program_show(api: &Api) -> bool {
     let Ok(autopilot) = api.get("/autopilot").await else {
         return false;
@@ -264,8 +245,7 @@ pub(crate) async fn program_show(api: &Api) -> bool {
     })
 }
 
-/// A device id is a MAC address or a name: the bytes outside the unreserved
-/// set of RFC 3986 go as `%XX`.
+/// A device id can be a name: encode it as an RFC 3986 path segment.
 pub(crate) fn segment(text: &str) -> String {
     encode(text, b"-._~:")
 }

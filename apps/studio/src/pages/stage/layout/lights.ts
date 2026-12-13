@@ -47,7 +47,6 @@ function glow(ctx: CanvasRenderingContext2D, [x, y]: Pt, id: string, radius: num
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-/** A dashed line from `pt` down to the floor, and a ring where it meets the floor. The view draws it for the selection. */
 export function drop(ctx: CanvasRenderingContext2D, pt: Vec3, p: Paint): void {
   if (pt[2] <= 0) return;
   const top = project(pt, state.view);

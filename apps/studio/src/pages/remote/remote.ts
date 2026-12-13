@@ -1,5 +1,3 @@
-// Remote access: the link to the relay, and the actions that a web page outside the LAN can run.
-
 import { reloader } from "../../core/reload.ts";
 import "./remote.css";
 import { explain, t } from "../../core/i18n.ts";
@@ -20,7 +18,6 @@ import { addButton } from "./add.ts";
 import { type Targets, none, targets } from "./targets.ts";
 import { CONTACT } from "../../core/version.ts";
 
-/** What remote access is for, and how to ask for it. `open` shows the fields of the studio ID and the key. */
 function intro(open: () => void): HTMLElement {
   const mail = element("a", "button primary", t("remote.intro.ask"));
   mail.href = `mailto:${CONTACT}?subject=${encodeURIComponent(t("remote.intro.subject"))}`;
@@ -36,7 +33,7 @@ function actionsTitle(add: HTMLElement): HTMLElement {
   return row;
 }
 
-/** The limits of all the actions, on top of the limits of each one. */
+/** On top of the limits of each action. */
 function globalLimits(state: Remote, shown: (next: Remote) => void): HTMLElement {
   const box = element("div", "remote-panel remote-global");
   const save = (change: LinkChange): void => {

@@ -64,10 +64,7 @@
 .pads-pad.dragging { opacity: .4; }
 .pads-pad.over { border-color: var(--ember); border-style: solid; }
 
-/*
- * A phone, upright or on its side: the board takes the width of the view and scrolls, and a pad shows
- * its art and the badge of its kind. A cell is too small for a text.
- */
+/* A phone cell is too small for a text: a pad shows its art and the badge of its kind. */
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .pads-board { gap: 8px; width: 100%; }
   .pads-pad { padding: 8px; border-radius: 10px; }

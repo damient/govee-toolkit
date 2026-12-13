@@ -1,5 +1,4 @@
-//! `/api/basic-scenes`. The server keeps the list, so that every client shows
-//! the same one, and plays a scene: `play.rs`.
+//! `/api/basic-scenes`. The server keeps the list for every client.
 
 use std::sync::Arc;
 
@@ -231,7 +230,6 @@ fn look(light: &LightState, name: &str) -> Result<(), String> {
 pub(crate) type Store = JsonStore<BasicScenes>;
 
 impl BasicScenes {
-    /// The ids of the scenes that Home saved from the room `room`.
     pub(crate) fn of_room(&self, room: &str) -> Vec<String> {
         self.scenes
             .iter()

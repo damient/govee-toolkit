@@ -10,7 +10,6 @@ export function switchButton(on: boolean, label?: string): HTMLButtonElement {
   return node;
 }
 
-/** A switch that flips on a click and gives `change` the new value. */
 export function toggle(on: boolean, change: (on: boolean) => void, label?: string): HTMLButtonElement {
   const node = switchButton(on, label);
   node.addEventListener("click", () => {

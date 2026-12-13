@@ -1,5 +1,5 @@
-//! The end of a scene without a blackout: each light goes back to its look
-//! before the scene over the transition, then takes back its state.
+//! The end of a scene without a blackout: each light mixes back to its look
+//! before the scene.
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -21,9 +21,7 @@ pub(super) struct Outro {
     /// `None` for a bulb.
     pub(super) stream: Option<Arc<SegmentStream>>,
     pub(super) before: Before,
-    /// The colors that the light received last.
     pub(super) last: Vec<[u8; 3]>,
-    /// The verbs that put the light back.
     pub(super) verbs: Vec<Verb>,
     pub(super) time: Duration,
 }
@@ -49,7 +47,6 @@ pub(super) async fn play(govee: Arc<Govee>, outro: Outro, faults: Arc<Mutex<Vec<
         if f >= 1.0 {
             break;
         }
-        // The light runs at the brightness of the scene until the end.
         let colors = before.mix(&last, 1.0 - f, true);
         match &stream {
             Some(stream) if stream.set_all(&colors).is_err() => break,

@@ -1,5 +1,4 @@
-// `npm run dev:mock`: answer `/api` from the fixtures in `mock/api/`, with no govee-server and no light.
-// The fixtures hold invented lights and rooms. A write changes nothing, except the settings, which stay in memory.
+// `npm run dev:mock`. A write changes nothing, except the settings, which stay in memory.
 
 import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -67,7 +66,6 @@ function sent(incoming: IncomingMessage): Promise<unknown> {
   });
 }
 
-/** The answer of a GET, or `undefined` for a path that no fixture covers. */
 function read(path: string): unknown {
   const device = /^devices\/([^/]+)\/(status|scenes)$/u.exec(path);
   if (device !== null) {
@@ -125,7 +123,6 @@ async function asset(response: ServerResponse, dist: string, path: string): Prom
   }
 }
 
-/** Answer `incoming` from the fixtures or from `dist`. `page` adds the reload script to an HTML answer. */
 export function mock(incoming: IncomingMessage, response: ServerResponse, dist: string, page: (html: string) => string): void {
   const path = new URL(incoming.url ?? "/", "http://mock").pathname;
   if (path.startsWith("/api/")) {

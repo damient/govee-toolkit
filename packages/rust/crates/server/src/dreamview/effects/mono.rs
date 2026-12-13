@@ -1,32 +1,18 @@
-//! The effect of a light of one zone, whatever `music.effect` is: a lamp of
-//! stacked rings, or a light that takes `color` commands. The effects of a
-//! strip move along the zones, and one zone shows them as jumps of color.
+//! The effect of a light of one zone: `docs/dreamview.md`, "Music".
 
 use super::super::color::{Rgb, mix};
 use super::super::commands::COMMAND_HZ;
 use super::{Cx, Fx, QUANTUM_MS, lerp, shade};
 
-/// The steps between two changes of color on beats, before the factor of
-/// `sensitivity`: about 0.75 s at speed 50.
 const HOLD: usize = 48;
-/// The steps between two changes of color with no beat: about 4 s.
 const IDLE_HOLD: usize = 256;
-/// The share of the way to the new color at each step. 95 % after about 0.75 s.
 const FADE: f32 = 0.06;
-/// The same in the idle animation: about 3 s.
 const IDLE_FADE: f32 = 0.015;
-/// The share of the way to the floor at each step, after a beat.
 const DECAY: f32 = 0.03;
-/// The lowest brightness. The color stays visible between two beats.
 const FLOOR: f32 = 0.55;
 
-/// Each beat takes the light toward the next palette color, one change per
-/// [`HOLD`] at most, and lifts its brightness to the energy. The color fades,
-/// and the brightness falls back to [`FLOOR`]. With no beat, the palette
-/// turns slowly.
 #[derive(Default)]
 pub(crate) struct Mono {
-    /// `None` before the first step.
     color: Option<Rgb>,
     index: usize,
     value: f32,
@@ -60,20 +46,19 @@ impl Fx for Mono {
     }
 }
 
-/// A stream of one zone in both modes, timed as a light that takes `color`
-/// commands: a new color at [`COMMAND_HZ`], and a fade to it over one
-/// period. The fade of the firmware is not measured: one period is a choice.
+/// The timing of `color` commands: a new color at [`COMMAND_HZ`], and a fade
+/// over one period. The fade of the firmware is not measured: one period is a
+/// choice.
 #[derive(Debug, Default)]
 pub(crate) struct Glide {
-    /// `None` before the first color.
     span: Option<(Rgb, Rgb)>,
-    /// The seconds since the last color.
+    /// In seconds.
     at: f32,
 }
 
 impl Glide {
-    /// The color to show `dt` seconds after the last call, with `now` the
-    /// newest color of the effect.
+    /// `now` is the newest color of the effect, `dt` the seconds since the last
+    /// call.
     pub(crate) fn next(&mut self, now: Rgb, dt: f32) -> Rgb {
         #[allow(clippy::cast_possible_truncation)]
         let period = (1.0 / COMMAND_HZ) as f32;

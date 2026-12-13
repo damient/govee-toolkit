@@ -1,4 +1,4 @@
-// `/api/dreamview`: the colors of the screen or of the sound, sent to the lights over `lan`.
+// `docs/dreamview.md` gives the fields of `/api/dreamview`.
 
 import { Failure, request, send } from "./http.ts";
 import { type Field, fieldsOf, numberOr, oneOf, stringOr, strings } from "./read.ts";
@@ -11,15 +11,12 @@ export interface Light {
   device: string;
   name: string;
   state: LightState;
-  /** The frames per second that reach the light, or `null` while it gets none. */
   rate: number | null;
-  /** The zone count of the stream, or of the device file before a start. */
   zones: number | null;
-  /** Why the light did not open: the raw text for "More details". */
+  /** The raw text for "More details". */
   error: string | null;
 }
 
-/** `code` is `permission`, `unsupported` or another code of the server. */
 export interface Fault {
   code: string;
   message: string;
@@ -32,7 +29,6 @@ export interface Status {
   fault: Fault | null;
 }
 
-/** One cell of the grid. `from` and `to` are zero-based zones, both included. */
 export interface Cell {
   col: number;
   row: number;
@@ -62,16 +58,13 @@ export type Effect = (typeof EFFECTS)[number];
 
 export interface Source {
   kind: "output" | "input";
-  /** `null`: the default device of the kind. */
   id: string | null;
 }
 
 export interface Settings {
   version: string;
   mode: Mode;
-  /** Empty: every light with a `lan` segment channel. */
   lights: string[];
-  /** The room whose lights DreamView takes, and the room of the `room` mapping. `null`: every room. */
   room: string | null;
   brightness: number;
   light_brightness: Record<string, number>;
@@ -89,7 +82,6 @@ export interface Settings {
     sensitivity: number;
     palette: string[];
     speed: number;
-    /** `lights`: each light runs the effect. `room`: the effect runs once along `direction` over the 3D room. */
     mapping: "lights" | "room";
     direction: Direction;
   };
@@ -130,7 +122,6 @@ function readFault(value: unknown): Fault | null {
   return { code: stringOr(field("code"), "") ?? "", message: stringOr(field("message"), "") ?? "" };
 }
 
-/** `null` when `body` is not a status. */
 export function readStatus(body: unknown): Status | null {
   const field = fieldsOf(body);
   if (field === null || typeof field("state") !== "string") return null;
@@ -215,27 +206,24 @@ function asSettings(body: unknown): Settings {
   };
 }
 
-/** `GET /api/dreamview`. */
 export async function dreamview(): Promise<Status> {
   return asStatus(await request("/api/dreamview"));
 }
 
-/** `POST /api/dreamview/start`. The answer can say `failed`, with its `fault`. */
+/** The answer can say `failed`, with its `fault`. */
 export async function start(mode: Mode): Promise<Status> {
   return asStatus(await send("/api/dreamview/start", "POST", JSON.stringify({ mode })));
 }
 
-/** `POST /api/dreamview/stop`: the lights go back to the state that they had at the start. */
+/** The lights go back to the state that they had at the start. */
 export async function stop(): Promise<Status> {
   return asStatus(await send("/api/dreamview/stop", "POST", ""));
 }
 
-/** `GET /api/dreamview/settings`. */
 export async function settings(): Promise<Settings> {
   return asSettings(await request("/api/dreamview/settings"));
 }
 
-/** `PUT /api/dreamview/settings`. A bad value fails as `refused`, and its message names the field. */
 export async function saveSettings(next: Settings): Promise<Settings> {
   return asSettings(await send("/api/dreamview/settings", "PUT", JSON.stringify(next)));
 }

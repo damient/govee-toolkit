@@ -1,5 +1,3 @@
-// Autopilot: the programs that show a room on their own, the switch, and the programs that run.
-
 import { reloader } from "../../core/reload.ts";
 import "./autopilot.css";
 import { type Autopilot, autopilot, setEnabled } from "../../core/autopilot.ts";
@@ -22,10 +20,9 @@ import { programList } from "./programs.ts";
 import { title } from "../../components/title/title.ts";
 import { switchButton } from "../../components/switch/switch.ts";
 
-/** The areas whose change the page reads again. */
 const AREAS: ReadonlySet<string> = new Set(["autopilot", "rooms", "basic-scenes", "library", "all"]);
 
-/** The switch of the schedules. A start by hand runs with the switch on or off. */
+/** A start by hand runs with the switch on or off. */
 function switchOf(state: Autopilot, shown: (next: Autopilot) => void): HTMLElement {
   const box = element("div", "autopilot-panel autopilot-switch");
   const toggle = switchButton(state.enabled, t("autopilot.switch"));
@@ -100,7 +97,6 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
   load();
 }
 
-/** `/autopilot` lists the programs. A path under it shows the page of one program. */
 export function autopilotPage(view: HTMLElement, signal: AbortSignal): void {
   if (location.pathname.replace(/\/+$/u, "") === "/autopilot") listPage(view, signal);
   else programPage(view, signal);

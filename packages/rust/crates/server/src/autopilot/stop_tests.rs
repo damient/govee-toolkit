@@ -1,5 +1,4 @@
-//! A stop from the page: what the engine stops, and the status that it
-//! answers before the next tick.
+//! A stop from the page, and the status before the next tick.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 

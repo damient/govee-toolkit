@@ -26,7 +26,7 @@ function section(title: string, ...nodes: (Node | null)[]): HTMLElement {
   return box;
 }
 
-/** The lights of the room with no position. A click picks one, a click in the view puts it there. The plus opens the list of the lights of the room. */
+/** A click picks a light, a click in the view puts it there. */
 function toPlace(all: Fixture[]): HTMLElement {
   const placed = new Set(state.lights.map((l) => l.device));
   const loose = state.devices.filter((d) => !placed.has(d.id));
@@ -170,7 +170,6 @@ function lightFields(l: Placed): HTMLElement {
   });
 }
 
-/** The section of the selection: Back, its name and its actions, then its fields. */
 function inspector(): HTMLElement | null {
   const item = selected();
   if (!item) return null;

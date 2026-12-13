@@ -1,7 +1,4 @@
-//! The second listener, over HTTPS: `GOVEE_HTTPS_PORT` at build time. The
-//! listener of `--listen` stays plain HTTP. The certificate is self-signed:
-//! a browser warns once, and the user accepts it. `docs/server.md`, "Serve
-//! HTTPS too".
+//! HTTPS on `GOVEE_HTTPS_PORT`. `docs/server.md`, "Serve HTTPS too".
 
 use std::convert::Infallible;
 use std::future::{Ready, ready};
@@ -30,15 +27,9 @@ use tower::{Layer, Service};
 use crate::share;
 use crate::storage::{self, invalid};
 
-/// A client that does not finish the handshake in this time loses the
-/// connection.
 const HANDSHAKE: Duration = Duration::from_secs(10);
 
-/// The port of `GOVEE_HTTPS_PORT`, `None` when it is empty or not set.
-///
-/// # Errors
-///
-/// A value that is not a port from 1 to 65535.
+/// `None` when `GOVEE_HTTPS_PORT` is empty or unset. Errors on a bad port.
 pub(crate) fn port() -> io::Result<Option<u16>> {
     match option_env!("GOVEE_HTTPS_PORT") {
         None | Some("") => Ok(None),
@@ -52,8 +43,6 @@ pub(crate) fn port() -> io::Result<Option<u16>> {
     }
 }
 
-/// The names that the certificate covers: this machine, its address on the
-/// network and the host of `GOVEE_SHARE_URL`.
 fn names(listen: IpAddr) -> Vec<String> {
     let mut names = vec![
         "localhost".to_owned(),
@@ -83,8 +72,7 @@ fn names(listen: IpAddr) -> Vec<String> {
     names
 }
 
-/// The certificate of `dir`, made again when the names that it covers
-/// change: a new address on the network makes the browser warn once more.
+/// Made again when its names change. A new address makes the browser warn.
 fn certificate(
     dir: &Path,
     names: &[String],
@@ -125,8 +113,7 @@ fn acceptor(dir: &Path, listen: IpAddr) -> io::Result<TlsAcceptor> {
     Ok(TlsAcceptor::from(Arc::new(config)))
 }
 
-/// Takes the connections that finished their handshake. A slow handshake
-/// does not hold the next connection.
+/// A slow handshake does not hold the next connection.
 pub(crate) struct TlsListener {
     ready: mpsc::Receiver<(TlsStream<TcpStream>, SocketAddr)>,
     local: SocketAddr,
@@ -134,8 +121,6 @@ pub(crate) struct TlsListener {
 }
 
 impl TlsListener {
-    /// Binds `port` on the address of `listen`, with the certificate of
-    /// `dir`.
     pub(crate) async fn bind(dir: &Path, listen: IpAddr, port: u16) -> io::Result<Self> {
         let acceptor = acceptor(dir, listen)?;
         let listener = TcpListener::bind((listen, port)).await?;
@@ -183,8 +168,7 @@ impl Listener for TlsListener {
     }
 }
 
-/// The router of each connection, with the peer as `ConnectInfo`: axum
-/// gives it for a plain `TcpListener` alone.
+/// The peer as `ConnectInfo`: axum gives it for a plain `TcpListener` alone.
 #[derive(Clone)]
 pub(crate) struct WithPeer(pub(crate) Router);
 

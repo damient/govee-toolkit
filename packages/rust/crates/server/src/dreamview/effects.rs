@@ -1,8 +1,7 @@
 //! The music effects: `docs/dreamview.md`, "Music".
 //!
-//! Each effect is a machine of steps. A step draws a frame and gives the
-//! wait before the next step, so that the effects keep their timing at any
-//! rate of the engine.
+//! A step draws a frame and gives the wait before the next step, so that an
+//! effect keeps its timing at any rate of the engine.
 
 mod beat;
 mod bounce;
@@ -26,20 +25,15 @@ pub(crate) fn gain(sensitivity: u8) -> f32 {
 
 /// The waits of the effects are multiples of this, in ms.
 const QUANTUM_MS: f32 = 1000.0 / 64.0;
-/// The most steps of one tick, so that a short wait cannot hold the engine.
+/// Bounds the steps of one tick, so that a short wait cannot hold the engine.
 const MOST_STEPS: usize = 64;
-/// The time with no beat after which an effect shows its idle animation.
 pub(super) const IDLE_S: f32 = 2.0;
 
-/// What every light of an effect shares.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Look {
     pub(crate) effect: Effect,
     pub(crate) palette: Vec<Rgb>,
-    /// The factor on the step count of an animation: 2 at sensitivity 0, 1
-    /// at 50, 0.5 at 100. A higher sensitivity answers faster.
     pub(crate) steps: f32,
-    /// The factor on each wait: 2 at speed 0, 1 at 50, 0.5 at 100.
     pub(crate) pace: f32,
 }
 
@@ -72,14 +66,12 @@ impl Look {
         self.palette.len().max(1)
     }
 
-    /// The color at `turn`, then `turn` moves to the next color.
     pub(super) fn next(&self, turn: &mut usize) -> Rgb {
         let color = self.color(*turn);
         *turn = (*turn + 1) % self.count();
         color
     }
 
-    /// `base` step count times [`Self::steps`], 1 at least.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     pub(super) fn scaled(&self, base: usize) -> usize {
         #[allow(clippy::cast_precision_loss)]
@@ -87,8 +79,7 @@ impl Look {
         steps.max(1)
     }
 
-    /// `count` colors along the palette. Fewer colors than the palette take
-    /// its first and last color only.
+    /// Fewer colors than the palette take its first and last color only.
     pub(super) fn gradient(&self, count: usize) -> Vec<Rgb> {
         let last = self.count() - 1;
         (0..count)
@@ -130,8 +121,7 @@ impl Look {
     }
 }
 
-/// `color` with its HSV value set to `value`, from 0 to 1. Hue and
-/// saturation stay, and black stays black.
+/// `color` with its HSV value set to `value`, from 0 to 1.
 pub(super) fn shade(color: Rgb, value: f32) -> Rgb {
     let top = color.iter().copied().fold(0.0, f32::max);
     if top <= 0.0 {
@@ -140,12 +130,10 @@ pub(super) fn shade(color: Rgb, value: f32) -> Rgb {
     scale(color, value.clamp(0.0, 1.0) * 255.0 / top)
 }
 
-/// `a` to `b` by `t`.
 pub(super) fn lerp(a: f32, b: f32, t: f32) -> f32 {
     a + (b - a) * t
 }
 
-/// `part / whole` as `f32`, 0 when `whole` is 0.
 #[allow(clippy::cast_precision_loss)]
 pub(super) fn ratio(part: usize, whole: usize) -> f32 {
     if whole == 0 {
@@ -155,23 +143,20 @@ pub(super) fn ratio(part: usize, whole: usize) -> f32 {
     }
 }
 
-/// What a step reads and writes.
 pub(super) struct Cx<'a> {
     pub(super) look: &'a Look,
     pub(super) zones: usize,
     /// The energy of a beat that no step took yet.
     pub(super) beat: Option<f32>,
-    /// The seconds since the last beat that a step took.
+    /// In seconds, since the last beat that a step took.
     pub(super) quiet: f32,
-    /// The seconds since the start of the effect.
+    /// In seconds, since the start of the effect.
     pub(super) clock: f32,
     pub(super) seed: &'a mut u64,
-    /// The frame that the light shows.
     pub(super) frame: &'a mut Vec<Rgb>,
 }
 
 impl Cx<'_> {
-    /// Take the beat that waits, and start the quiet time again.
     pub(super) fn take(&mut self) -> Option<f32> {
         let beat = self.beat.take();
         if beat.is_some() {
@@ -184,13 +169,11 @@ impl Cx<'_> {
         self.quiet >= IDLE_S
     }
 
-    /// Below `bound`. 0 when `bound` is 0.
     pub(super) fn random(&mut self, bound: usize) -> usize {
         let x = xorshift(self.seed);
         usize::try_from(x % bound.max(1) as u64).unwrap_or(0)
     }
 
-    /// `0..count` in a random order.
     pub(super) fn shuffled(&mut self, count: usize) -> Vec<usize> {
         let mut order: Vec<usize> = (0..count).collect();
         for at in (1..count).rev() {
@@ -200,7 +183,6 @@ impl Cx<'_> {
         order
     }
 
-    /// Every zone in one color.
     pub(super) fn fill(&mut self, color: Rgb) {
         self.frame.clear();
         self.frame.resize(self.zones, color);
@@ -213,14 +195,12 @@ impl Cx<'_> {
     }
 }
 
-/// One effect.
 pub(super) trait Fx: Send {
-    /// Draw the next frame into [`Cx::frame`] if it changes, and give the
-    /// wait before the next step, in ms.
+    /// Draws the next frame into [`Cx::frame`] if it changes. Returns the wait
+    /// before the next step, in ms.
     fn step(&mut self, cx: &mut Cx<'_>) -> f32;
 }
 
-/// A light of one zone takes [`mono::Mono`] for every effect.
 fn start(effect: Effect, zones: usize) -> Box<dyn Fx> {
     if zones == 1 {
         return Box::new(mono::Mono::default());
@@ -244,17 +224,16 @@ fn start(effect: Effect, zones: usize) -> Box<dyn Fx> {
     }
 }
 
-/// The state of one light from tick to tick.
 #[derive(Default)]
 pub(crate) struct State {
-    /// The beat count of the last tick. `None` before the first tick.
+    /// `None` before the first tick.
     beats: Option<u64>,
     seed: u64,
     running: Option<(Effect, usize, Box<dyn Fx>)>,
     beat: Option<f32>,
     quiet: f32,
     clock: f32,
-    /// The time to the next step, in seconds.
+    /// In seconds.
     wait: f32,
     frame: Vec<Rgb>,
 }
@@ -333,7 +312,6 @@ pub(crate) fn render(
     state.frame.clone()
 }
 
-/// One step of xorshift: the next value, which is also the new seed.
 pub(crate) fn xorshift(seed: &mut u64) -> u64 {
     let mut x = *seed;
     x ^= x << 13;

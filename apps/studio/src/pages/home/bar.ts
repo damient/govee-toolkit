@@ -111,7 +111,6 @@ function optionsButton(end: HTMLElement): HTMLButtonElement {
   return node;
 }
 
-/** The slider of the transition between two looks, from none to `TRANSITION_MAX`. */
 function transitionSlide(): HTMLElement {
   return slide({
     icon: FADE,

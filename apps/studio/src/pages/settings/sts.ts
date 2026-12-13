@@ -7,7 +7,6 @@ import { switchButton } from "../../components/switch/switch.ts";
 import { row } from "./row.ts";
 
 
-/** The switch of the anonymous statistics. */
 export function statsRow(): HTMLLIElement {
   const toggle = switchButton(false, t("settings.stats"));
   toggle.disabled = true;
@@ -34,7 +33,7 @@ export function statsRow(): HTMLLIElement {
   return row("settings.stats", toggle, "settings.stats.help");
 }
 
-/** Opens the mail app. The desktop app hands a `mailto:` link to the system. */
+/** The desktop app hands a `mailto:` link to the system. */
 export function contactLine(): HTMLParagraphElement {
   const link = element("a", "", CONTACT);
   link.href = `mailto:${CONTACT}`;

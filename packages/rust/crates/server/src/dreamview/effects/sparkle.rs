@@ -8,7 +8,6 @@ const CALM_STEPS: u32 = 1000;
 /// The lowest brightness of a lit group, 0 to 255.
 const FLOOR: f32 = 20.0;
 
-/// The zones of one group of Mosaic.
 fn group_size(zones: usize) -> usize {
     let first = |sizes: &[usize], or: usize| {
         sizes
@@ -28,8 +27,6 @@ fn group_size(zones: usize) -> usize {
     }
 }
 
-/// Groups of zones in palette colors that differ from their neighbors. Each
-/// beat lights groups to the energy of the beat, and they fade to the floor.
 #[derive(Debug)]
 pub(crate) struct Mosaic {
     size: usize,
@@ -209,13 +206,10 @@ struct Spot {
     rising: bool,
 }
 
-/// Each beat lights a blob at a random free place, in the next palette
-/// color. The center flashes, and the light spreads to the sides.
 #[derive(Debug)]
 pub(crate) struct Sparks {
     /// The brightness of the blob, from its center out, 0 to 255.
     shape: &'static [f32],
-    /// The change of the brightness per step.
     pace: f32,
     /// Above this start value, a zone falls at once.
     falls_from: f32,

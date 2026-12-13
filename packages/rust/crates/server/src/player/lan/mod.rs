@@ -39,7 +39,6 @@ struct Saved {
 #[derive(Debug, Default)]
 struct Shared {
     govee: Mutex<Option<Arc<Govee>>>,
-    /// One per plan.
     slots: Mutex<Vec<Slot>>,
     saved: Mutex<Vec<Saved>>,
     faults: Arc<Mutex<Vec<Fault>>>,
@@ -52,13 +51,11 @@ pub(crate) struct Lan {
     sdk: Arc<Sdk>,
     plans: Arc<[LightPlan]>,
     shared: Arc<Shared>,
-    /// One per plan.
     lights: Vec<Light>,
     /// A bulb follows the beats until this time.
     last_beat: Option<f64>,
     entry: Entry,
     held: Holds,
-    /// The room level, in percent of the brightness of each plan.
     level: u8,
 }
 
@@ -107,8 +104,6 @@ impl Lan {
         self.held.get(&plan.device).copied()
     }
 
-    /// Takes the stream and the saved state of each light that goes back to
-    /// its look before the scene over the transition.
     fn outros(
         &self,
         taken: &mut [(Option<Arc<SegmentStream>>, Option<Before>)],
@@ -258,7 +253,6 @@ impl Lights for Lan {
             if hold == Some(Hold::Out) || !light.pacer.due(t, beat, *last_beat) {
                 continue;
             }
-            // A bulb takes its brightness with its colors.
             let Some((colors, mix)) = colors(slot, light, entry.transition, resample(rgb(), 1))
             else {
                 continue;

@@ -1,12 +1,10 @@
-// The ready-made palettes of the Music mode. Each one holds 8 colors: a pick spreads over the 8.
+// Each palette holds 8 colors: a pick spreads over the 8.
 
 const PALETTES: readonly (readonly string[])[] = [
-  // Seasons.
   ["#ff6fb5", "#ffa0d0", "#ffe45c", "#d4f56b", "#6ee07a", "#5cc8ff", "#a98bff", "#ffd6ea"],
   ["#ff3b30", "#ff8a00", "#ffd60a", "#34e07a", "#00d4c8", "#00a8ff", "#ff4fa3", "#fff3b0"],
   ["#8b1e00", "#c43a00", "#e86a00", "#ffa31a", "#d9b300", "#8a8f00", "#a83232", "#ff5a1f"],
   ["#ffffff", "#d4ecff", "#8fd3ff", "#3d9bff", "#1a4dff", "#7a6bff", "#b8c8ff", "#00e0ff"],
-  // Holidays.
   ["#ff6a00", "#ff8c00", "#ffb000", "#7a00ff", "#a300ff", "#39ff14", "#c800ff", "#ff3d00"],
   ["#d10000", "#ff1a1a", "#ffcc33", "#fff4e0", "#33cc33", "#00a32a", "#006b1f", "#ff4040"],
   ["#ff0040", "#ff2e6a", "#ff5c8a", "#ff8fb0", "#ffc2d4", "#c8003a", "#ff3db0", "#ffffff"],
@@ -14,13 +12,11 @@ const PALETTES: readonly (readonly string[])[] = [
   ["#ffd700", "#ffc300", "#fff4c2", "#ffffff", "#c0c8ff", "#8a6bff", "#ff3db0", "#00e5ff"],
   ["#ff0080", "#ffcc00", "#00d4ff", "#7a00ff", "#00ff66", "#ff6a00", "#ff00ff", "#00ffcc"],
   ["#ffb000", "#ff8000", "#ff4d00", "#ff0066", "#d1009e", "#8a00ff", "#ffd700", "#ff3d8b"],
-  // Places and styles.
   ["#00e0d0", "#00b3ff", "#0066ff", "#fff0b3", "#ffd27a", "#ff9f6b", "#00ffb3", "#66f0ff"],
   ["#ff7a00", "#ff9a3d", "#ffb870", "#ffd6a5", "#e0603a", "#c0402a", "#ff5c3d", "#ffe4c2"],
   ["#00ff66", "#00cc44", "#66ff00", "#ffcc00", "#ff6a00", "#00b38f", "#ccff33", "#ff3366"],
   ["#ff00aa", "#ff3d7f", "#ff8a00", "#ffd000", "#00e5ff", "#3d4dff", "#8a00ff", "#ff4fd8"],
   ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "#ff8000", "#8000ff"],
-  // Gradients.
   ["#ff1a00", "#ff3300", "#ff4d00", "#ff6600", "#ff8000", "#ff9900", "#ffb300", "#ffcc00"],
   ["#7a2cff", "#b02cff", "#ff2d95", "#ff4a5a", "#ff6b2e", "#ff8f1f", "#ffb21a", "#ffd23f"],
   ["#001aff", "#0040ff", "#0066ff", "#008cff", "#00b3ff", "#00ccee", "#00e0d0", "#00f0b0"],
@@ -42,7 +38,6 @@ const PALETTES: readonly (readonly string[])[] = [
   ["#ffffff", "#e6f6ff", "#ccecff", "#b3e2ff", "#8fd3ff", "#66c2ff", "#3daeff", "#1a94ff"],
   ["#ff6a00", "#ff7c1a", "#ff8e33", "#ffa04d", "#ffb266", "#ffc285", "#ffd2a3", "#ffe2c2"],
   ["#ffb46b", "#ffc58f", "#ffd6aa", "#ffe4c8", "#fff1e0", "#ffffff", "#e8f0ff", "#d4e4ff"],
-  // Shades of one hue.
   ["#c0001a", "#e0001f", "#ff0022", "#ff2a3d", "#ff4a55", "#ff6a6a", "#ff8a85", "#ffaaa0"],
   ["#ff8c00", "#ff9f0a", "#ffb214", "#ffc21f", "#ffd12e", "#ffde45", "#ffe866", "#fff08f"],
   ["#00a35a", "#00b862", "#00cc6a", "#1ad97a", "#3de68c", "#66f0a0", "#8ff7b8", "#b8fcd0"],
@@ -61,7 +56,7 @@ function mix(colors: string[]): string[] {
   });
 }
 
-/** The ready-made palettes with `count` colors each, spread over the 8 and mixed. `count` runs from 1 to 8. */
+/** `count` runs from 1 to 8. */
 export function presets(count: number): string[][] {
   return PALETTES.map((colors) => {
     const last = colors.length - 1;

@@ -1,11 +1,8 @@
 //! The steps of a transition. No I/O: [`super`] sends them.
 //!
-//! The firmware fades nothing on `lan`, so a transition sends a ramp of
-//! brightness and color values. A look that a light plays on its own (a
-//! scene, a music effect, a drawing, a paint of zones) has no value to ramp
-//! between. From a solid color, the light ramps to the main color of the look
-//! and then takes it. Else the light dims to its lowest level, takes the
-//! look, and comes back up.
+//! The firmware fades nothing on `lan`, so a transition sends a ramp of values.
+//! A look that a light plays on its own has no value to ramp: the light ramps
+//! to its main color, or dims through the change.
 
 use std::time::Duration;
 
@@ -58,33 +55,25 @@ pub(crate) fn level(a: i64, b: i64, f: f64) -> i64 {
     (a as f64 + (b - a) as f64 * f).round() as i64
 }
 
-/// What the light shows when the transition starts.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Start {
     pub(crate) on: bool,
     pub(crate) brightness: i64,
-    /// `None` when the light reported neither a color nor a white.
     pub(crate) tone: Option<Tone>,
-    /// The light plays a look of its own: a scene, a music effect, a drawing
-    /// or a paint of zones.
+    /// A scene, a music effect, a drawing or a paint of zones.
     pub(crate) look: bool,
 }
 
-/// A change of `POST /api/apply`, split for the plan.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Want {
     pub(crate) power: Option<bool>,
     pub(crate) brightness: Option<i64>,
     pub(crate) tone: Option<Tone>,
-    /// Each other verb: a scene, a music effect, a paint of zones, a gradient.
     pub(crate) look: Vec<Verb>,
     pub(crate) draw: Option<Vec<[u8; 3]>>,
-    /// The main color of the look, for each light: [`main`].
     pub(crate) main: Option<[u8; 3]>,
 }
 
-/// The color that most of `colors` are near, as the mean of those colors.
-/// Black is left out. `None` with no color left.
 pub(crate) fn main(colors: &[[u8; 3]]) -> Option<[u8; 3]> {
     let lit: Vec<[u8; 3]> = colors
         .iter()
@@ -136,7 +125,6 @@ impl Want {
         !self.look.is_empty() || self.draw.is_some()
     }
 
-    /// The verbs of the look and the tone, sent at once.
     fn look_verbs(&self) -> Vec<Verb> {
         let mut verbs: Vec<Verb> = self.tone.map(Tone::verb).into_iter().collect();
         verbs.extend(self.look.iter().cloned());
@@ -150,7 +138,6 @@ pub(crate) enum Segment {
         verbs: Vec<Verb>,
         draw: Option<Vec<[u8; 3]>>,
     },
-    /// The brightness, and the tone when both ends have one, move together.
     Ramp {
         from: i64,
         to: i64,
@@ -162,14 +149,11 @@ pub(crate) enum Segment {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Plan {
     pub(crate) segments: Vec<Segment>,
-    /// The level that the light had before a power off: the next power on
-    /// comes back to it.
+    /// The next power on comes back to this level.
     pub(crate) keep: Option<i64>,
 }
 
 /// `None` when the change has nothing to ramp: the server sends it at once.
-/// `low` is the lowest brightness of the light. `kept` is the level of the
-/// last power off with a transition.
 pub(crate) fn plan(
     start: Start,
     want: &Want,

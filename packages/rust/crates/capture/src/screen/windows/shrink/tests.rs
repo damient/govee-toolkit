@@ -62,8 +62,6 @@ fn each_pixel_is_the_mean_of_its_block() {
     let (Some(device), Some(context)) = (device, context) else {
         panic!("no device");
     };
-    // 16 by 8 pixels, BGRA. Blue counts the column, green the row, red is
-    // 0 or 200 on alternate columns.
     let (width, height) = (16u32, 8u32);
     let mut pixels = Vec::new();
     for y in 0..height {
@@ -85,8 +83,7 @@ fn each_pixel_is_the_mean_of_its_block() {
         SysMemSlicePitch: 0,
     };
     let mut desktop = None;
-    // SAFETY: the pixels and the out pointer are locals that outlive the
-    // call.
+    // SAFETY: the pixels and the out pointer outlive the call.
     unsafe {
         device.CreateTexture2D(
             &raw const desc,
@@ -97,7 +94,6 @@ fn each_pixel_is_the_mean_of_its_block() {
     .unwrap_or_else(|e| panic!("{e}"));
     let desktop = desktop.unwrap_or_else(|| panic!("no texture"));
 
-    // Blocks of 4 by 4: a 4 by 2 result.
     let mut shrink = Shrink::new(&device, width, height, 2).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(shrink.size, (4, 2));
     shrink
@@ -113,8 +109,6 @@ fn each_pixel_is_the_mean_of_its_block() {
     for row in 0..2usize {
         for col in 0..4usize {
             let pixel = &out[row * pitch + col * 4..row * pitch + col * 4 + 4];
-            // Columns 4c..4c+3 give blue 10 * (4c + 1.5). Rows 4r..4r+3 give
-            // green 20 * (4r + 1.5). Red is half 0, half 200.
             let blue = 10.0 * (4.0 * col as f32 + 1.5);
             let green = 20.0 * (4.0 * row as f32 + 1.5);
             let expect = [blue, green, 100.0, 255.0];
@@ -126,6 +120,6 @@ fn each_pixel_is_the_mean_of_its_block() {
             }
         }
     }
-    // SAFETY: the texture was mapped above, and `out` is no longer read.
+    // SAFETY: the texture was mapped above, and `out` is not read after it.
     unsafe { context.Unmap(&shrink.staging, 0) };
 }

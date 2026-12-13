@@ -19,7 +19,7 @@ interface Row {
   mark: () => Mark;
 }
 
-/** As a card of the Library, the button waits for its press: a second click would pause what the first one loads. */
+/** A second click would pause what the first one loads, as on a card of the Library. */
 function button(art: HTMLElement, name: string, music: boolean, run: () => Promise<unknown>): HTMLButtonElement {
   const node = element("button", "tray-scene");
   node.type = "button";

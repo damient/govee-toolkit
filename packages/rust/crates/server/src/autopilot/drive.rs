@@ -1,5 +1,4 @@
-//! The loop of the engine: the ticks, and the events of `/api/events` that
-//! tell it of a change by a user.
+//! The loop of the engine: the ticks, and the events of `/api/events`.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,13 +14,11 @@ use super::lane::Touch;
 use super::out::{AUTOPILOT, Out};
 use crate::inproc::{Api, running};
 
-/// The engine works out the state of the room this often, and at once
-/// after a change.
+/// The engine also ticks at once after a change.
 const TICK: Duration = Duration::from_secs(1);
 
 impl Autopilot {
-    /// An event of `/api/events`: a change by a user of a light that a
-    /// program holds, a change of the library, or the state of a player.
+    /// A light change by a user, a library change, or a player state.
     pub(super) fn heard(&self, text: &str) {
         let Ok(event) = serde_json::from_str::<Value>(text) else {
             return;
@@ -64,7 +61,6 @@ impl Autopilot {
         }
     }
 
-    /// Runs the engine on the router in process, until the server stops.
     pub(crate) fn launch(self: &Arc<Self>, app: Router) {
         let engine = Arc::clone(self);
         tokio::spawn(async move {

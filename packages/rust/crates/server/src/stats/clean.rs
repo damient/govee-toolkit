@@ -1,10 +1,9 @@
 //! What an event loses before it leaves the computer: the name of the user
 //! in a path, the IP addresses and the MAC addresses (`docs/stats.md`).
 
-/// The folders that hold the home folder of a user, on each system.
 const ROOTS: [&str; 3] = ["/Users/", "/home/", "\\Users\\"];
 
-/// `home` is the home folder of the server. A path under it becomes `~`.
+/// A path under `home`, the home folder of the server, becomes `~`.
 pub(crate) fn scrub(text: &str, home: Option<&str>) -> String {
     let mut text = text.to_owned();
     if let Some(home) = home.filter(|home| home.len() > 1) {
@@ -15,7 +14,6 @@ pub(crate) fn scrub(text: &str, home: Option<&str>) -> String {
     addresses(&users(&text))
 }
 
-/// Cuts `text` to `max` bytes at most, on a character boundary.
 pub(crate) fn cut(text: &mut String, max: usize) {
     if text.len() <= max {
         return;
@@ -51,7 +49,6 @@ fn users(text: &str) -> String {
     }
 }
 
-/// `head` without a drive letter at its end, such as `C:`.
 fn drive(head: &str) -> &str {
     let bytes = head.as_bytes();
     match bytes {

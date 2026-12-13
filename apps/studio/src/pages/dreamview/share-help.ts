@@ -1,11 +1,9 @@
-// The dialog that tells why this browser cannot share its screen yet, and how to get there.
-
 import { ask } from "../../components/modal/modal.ts";
 import { LOCK, MAXIMIZE } from "../../components/icon/icon.ts";
 import { t } from "../../core/i18n.ts";
 import { server } from "../../core/prefs.ts";
 
-/** The address of this page over the HTTPS listener of the server, or `null` when the server has none. */
+/** `null` when the server has no HTTPS listener. */
 function secureUrl(): string | null {
   const port = server()?.https;
   if (typeof port !== "number") return null;
@@ -15,7 +13,7 @@ function secureUrl(): string | null {
   return url.href;
 }
 
-/** Explain how to share the screen of this browser. Over HTTPS, the button opens the page there. */
+/** Over HTTPS, the button opens the page there. */
 export async function shareHelp(): Promise<void> {
   if (window.isSecureContext) {
     await ask({

@@ -7,11 +7,8 @@ export interface CodeField {
   /** Fires `input` on each change of a box. */
   node: HTMLElement;
   value: () => string;
-  /** True when every box holds a digit. */
   complete: () => boolean;
-  /** Focuses the first empty box, or the last box. */
   focus: () => void;
-  /** Empties every box and focuses the first one. */
   clear: () => void;
 }
 
@@ -30,7 +27,6 @@ function go(boxes: HTMLInputElement[], index: number): void {
   box?.select();
 }
 
-/** Writes `digits` from the box `from`, and focuses the box after the last digit. */
 function fill(boxes: HTMLInputElement[], from: number, digits: string): void {
   let at = from;
   for (const digit of digits) {
@@ -85,10 +81,7 @@ function wire(boxes: HTMLInputElement[], index: number, node: HTMLElement): void
   });
 }
 
-/**
- * 6 boxes of one digit. A digit moves the focus to the next box. Backspace in an empty box empties the box
- * before it and moves there. A paste or an autofill of several digits fills the boxes from the one that takes it.
- */
+/** Backspace in an empty box empties the box before it. A paste of several digits fills the boxes from that box. */
 export function codeField(label: string, autocomplete: "one-time-code" | "off"): CodeField {
   const node = element("div", "code-field");
   node.setAttribute("role", "group");

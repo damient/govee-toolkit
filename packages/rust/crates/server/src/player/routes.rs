@@ -153,8 +153,6 @@ fn read(
 
 type Opened = Result<Box<dyn Session>, Refusal>;
 
-/// A scene goes to the player of its room. A track alone goes to the
-/// player that `target` names.
 fn open(
     sources: &Sources,
     body: LoadBody,
@@ -247,7 +245,6 @@ async fn seek(
     answer(sources.players.of(&target).seek(body.t, client(&headers)))
 }
 
-/// The player of the room of `scene`.
 async fn scene(State(sources): State<Sources>, Json(scene): Json<Scene>) -> Response {
     let player = sources.players.of_room(&scene.room);
     let place = player.track().map_or(Place::Free, Place::Track);
@@ -282,8 +279,7 @@ const fn full() -> u8 {
     FULL
 }
 
-/// Autopilot sends it. The answer comes when each light that left the
-/// scene closed its stream.
+/// The answer comes when each light that left the scene closed its stream.
 async fn holds(
     State(sources): State<Sources>,
     Query(target): At,

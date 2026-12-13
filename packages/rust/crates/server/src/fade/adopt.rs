@@ -10,9 +10,7 @@ use super::plan::Tone;
 use super::{Running, Target, lock};
 use crate::devices::Sdk;
 
-/// Run `task` as the transition of `id`, in place of the one that runs:
-/// [`Fades::stop`] aborts it. Meanwhile the status of the light gives the
-/// values of `status`.
+/// [`Fades::stop`] aborts `task`. The status of the light gives `status`.
 pub(crate) fn run<F>(sdk: &Arc<Sdk>, id: &DeviceId, status: &DeviceStatus, task: F)
 where
     F: Future<Output = ()> + Send + 'static,
@@ -28,9 +26,7 @@ where
     spawn(sdk, id, target, task);
 }
 
-/// Ramp the brightness of `id` from `from` to `to` over `time`, as the
-/// transition of the light. The light must be on. A stream that runs on the
-/// light keeps its colors.
+/// The light must be on. A stream that runs on the light keeps its colors.
 pub(crate) fn ramp(sdk: &Arc<Sdk>, id: &DeviceId, (from, to): (i64, i64), time: Duration) {
     let target = Target {
         on: true,

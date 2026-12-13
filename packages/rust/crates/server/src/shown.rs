@@ -18,14 +18,13 @@ pub(crate) enum Look {
     /// The name or the code as the client sent it, and the `hue`, 0 for none.
     Scene(String, u16),
     Music(MusicChange),
-    /// One color per zone, `None` for a zone that no paint since the last
-    /// solid change reached, and the gradient of the last paint.
+    /// One color per zone, `None` with no paint since the last solid change,
+    /// and the gradient.
     Painted(Vec<Option<Hex>>, bool),
 }
 
 impl Look {
-    /// `before` is the look of the light before the paint: a paint of some
-    /// zones keeps the colors of the others.
+    /// A paint of some zones keeps the colors of `before` for the others.
     pub(crate) fn painted(before: Option<Self>, zones: &Zones, gradient: bool) -> Self {
         let colors = match zones {
             Zones::Every(every) => every.colors.iter().cloned().map(Some).collect(),

@@ -17,8 +17,7 @@ use crate::events::Events;
 use crate::rooms;
 use crate::stage::Scene;
 
-/// The player that a request names. `device` wins over `room`. With
-/// neither, the player of the default output.
+/// `device` wins over `room`. With neither, the player of the default output.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Target {
@@ -57,7 +56,6 @@ impl Players {
         Arc::clone(&self.engine)
     }
 
-    /// The player of the output `device`. The first request opens it.
     pub(crate) fn of_device(&self, device: Option<&str>) -> Arc<Player> {
         let key = device.map(str::to_owned);
         let mut players = self.lock();
@@ -67,7 +65,6 @@ impl Players {
         Arc::clone(player)
     }
 
-    /// The audio output of `room`. `None` for the default output.
     pub(crate) fn device_of(&self, room: &str) -> Option<String> {
         self.rooms.get().audio(room)
     }
@@ -84,7 +81,6 @@ impl Players {
         }
     }
 
-    /// The player of the default output first, then the others.
     pub(crate) fn all(&self) -> Vec<Arc<Player>> {
         let mut all: Vec<Arc<Player>> = self.lock().values().cloned().collect();
         if all.is_empty() {
@@ -93,22 +89,19 @@ impl Players {
         all
     }
 
-    /// Stops and unloads the scene of `room` on each player.
     pub(crate) fn eject(&self, room: &str) {
         for player in self.all() {
             player.eject(room);
         }
     }
 
-    /// A saved scene goes to each player that plays it.
     pub(crate) fn saved(&self, track: Option<&str>, id: &str, scene: &Scene) {
         for player in self.all() {
             player.saved(track, id, scene);
         }
     }
 
-    /// [`Player::claim`] on each player. Each task ends when the streams of
-    /// `ids` on that player are closed.
+    /// Each task ends when the streams of `ids` on that player are closed.
     pub(crate) fn claim(&self, ids: &[DeviceId], hold: Hold) -> Vec<JoinHandle<()>> {
         self.all()
             .iter()
@@ -122,14 +115,12 @@ impl Players {
         }
     }
 
-    /// The state of each player.
     pub(crate) fn states(&self) -> Value {
         let states: Vec<Value> = self.all().iter().map(|player| player.state()).collect();
         json!({ "players": states })
     }
 }
 
-/// `GET /api/audio/outputs`: the outputs of this computer, and the default.
 pub(crate) async fn outputs() -> Response {
     #[cfg(feature = "audio")]
     let (outputs, default) = crate::storage::blocking(|| Ok::<_, std::io::Error>(super::outputs()))

@@ -69,7 +69,6 @@ async fn export(dir: &Path) -> Vec<u8> {
         .to_vec()
 }
 
-/// The `backup.json` and the other files of a backup zip, by name.
 fn unzip(bytes: &[u8]) -> (Value, BTreeMap<String, Vec<u8>>) {
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     let mut files = BTreeMap::new();
@@ -100,7 +99,6 @@ fn upload(bytes: Vec<u8>) -> Request<Body> {
         .unwrap()
 }
 
-/// Writes `files` under `dir`, folders included.
 fn put_files(dir: &Path, files: &[(&str, &[u8])]) {
     for (name, data) in files {
         let path = dir.join(name);

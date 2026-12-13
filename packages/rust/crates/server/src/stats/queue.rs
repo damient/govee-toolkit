@@ -1,5 +1,5 @@
-//! The events that wait for the next send. `stats.json` in the settings
-//! folder keeps them across a restart.
+//! The events that wait for the next send. `stats.json` keeps them across a
+//! restart.
 
 use std::collections::VecDeque;
 use std::time::Duration;
@@ -8,9 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use super::clean::{cut, scrub};
 
-/// The queue keeps this many events at most. The oldest go first.
 pub(crate) const MAX: usize = 500;
-/// An event older than this goes.
 pub(crate) const AGE: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// A batch stays under the 256 KiB that the endpoint accepts.
 const BATCH_BYTES: usize = 200 * 1024;
@@ -40,8 +38,8 @@ pub(crate) struct Fault {
     pub(crate) at: Option<String>,
 }
 
-/// One event of the API contract of the endpoint. `t` is in ms since the
-/// Unix epoch, on the clock of the client that made the event.
+/// `t` is in ms since the Unix epoch, on the clock of the client that made the
+/// event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Event {
     pub(crate) sid: String,
@@ -56,7 +54,6 @@ pub(crate) struct Event {
 }
 
 impl Event {
-    /// Cuts each field to the limit of the endpoint, and scrubs the text.
     pub(crate) fn cleaned(mut self, home: Option<&str>) -> Self {
         cut(&mut self.sid, 64);
         for (field, max) in [(&mut self.p, 300), (&mut self.lang, 16)] {
@@ -79,7 +76,6 @@ impl Event {
     }
 }
 
-/// The browser that made an event. The events of one batch share it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Client {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -102,7 +98,6 @@ struct Item {
     #[serde(default)]
     client: Client,
     event: Event,
-    /// Names the item while a batch is on its way.
     #[serde(skip)]
     id: u64,
 }
@@ -113,7 +108,6 @@ pub(crate) struct Queue {
     next: u64,
 }
 
-/// The oldest events that share one client.
 #[derive(Debug)]
 pub(crate) struct Batch {
     pub(crate) client: Client,
@@ -122,8 +116,6 @@ pub(crate) struct Batch {
 }
 
 impl Queue {
-    /// A file that does not parse gives an empty queue: the events are not
-    /// worth an error.
     pub(crate) fn parse(text: &str) -> Self {
         let items: Vec<Item> = serde_json::from_str(text).unwrap_or_default();
         let mut queue = Self::default();
@@ -165,7 +157,6 @@ impl Queue {
         });
     }
 
-    /// Drops the events older than [`AGE`], then the oldest over [`MAX`].
     /// `true` when an event went.
     pub(crate) fn prune(&mut self, now: u64) -> bool {
         let before = self.items.len();
@@ -178,7 +169,6 @@ impl Queue {
         self.items.len() != before
     }
 
-    /// The oldest event, and the events after it that share its client.
     pub(crate) fn batch(&self) -> Option<Batch> {
         let first = self.items.front()?;
         let mut batch = Batch {
@@ -198,7 +188,6 @@ impl Queue {
         Some(batch)
     }
 
-    /// Drops the events of `batch` that are still here.
     pub(crate) fn remove(&mut self, batch: &Batch) {
         self.items.retain(|item| !batch.ids.contains(&item.id));
     }

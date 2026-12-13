@@ -4,7 +4,6 @@ import { help } from "../help/help.ts";
 import { t } from "../../core/i18n.ts";
 
 export interface CodePair {
-  /** Fires `input` on each change of a box. */
   node: HTMLElement;
   /** The code, once the two fields hold the same 6 digits. Else `null`. */
   value: () => string | null;
@@ -19,10 +18,7 @@ function row(text: string, field: CodeField, hint?: string): HTMLElement {
   return node;
 }
 
-/**
- * A new code and the same code again, so that a typo does not lock out the user. The message under the second field
- * shows when it holds 6 digits that differ from the first.
- */
+/** The second field shows a message when it holds 6 digits that differ from the first. */
 export function codePair(hint?: string): CodePair {
   const first = codeField(t("access.code"), "off");
   const again = codeField(t("access.confirm"), "off");

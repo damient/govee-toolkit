@@ -1,14 +1,12 @@
-// The anonymous statistics of Studio: `docs/stats.md`. govee-server keeps the events and sends them.
+// `docs/stats.md`. govee-server keeps the events and sends them.
 
 import { Failure, request, send } from "./http.ts";
 import { language } from "./i18n.ts";
 import { server } from "./prefs.ts";
 
-/** A session ends after this long with no event. */
 const IDLE_MS = 10 * 60 * 1000;
-/** A run of the page reports this many distinct errors at most. */
 const ERRORS_MAX = 50;
-/** The events that wait for the answer of `GET /api/sts`. */
+/** Events kept until `GET /api/sts` answers. */
 const WAITING_MAX = 20;
 
 interface Fault {
@@ -29,16 +27,15 @@ interface Event {
 
 let sid = "";
 let last = 0;
-/** The route of the screen, with no ID of a light or a room. */
+/** With no ID of a light or a room. */
 let here = "/";
-/** The address of the last `view`: a new drawing of the same screen is no new view. */
+/** A new drawing of the same screen is no new view. */
 let shown: string | null = null;
 const seen = new Set<string>();
-/** `null` until the server answers. A debug build of the server sends nothing, and answers `sending: false`. */
 let sending: boolean | null = null;
 const waiting: Event[] = [];
 
-/** Takes an answer of `GET` or `PUT /api/sts`. With the statistics off, the page posts nothing. */
+/** With the statistics off, the page posts nothing. */
 export function statsState(body: unknown): void {
   const on = typeof body === "object" && body !== null && "on" in body && "sending" in body && body.on === true && body.sending === true;
   sending = on;
@@ -51,12 +48,10 @@ function onOf(body: unknown): boolean {
   return body.on;
 }
 
-/** The switch of the statistics, as the server holds it. */
 export async function statsOn(): Promise<boolean> {
   return onOf(await request("/api/sts"));
 }
 
-/** Sets the switch of the statistics, and gives the value that the server holds. */
 export async function setStats(on: boolean): Promise<boolean> {
   const body = await send("/api/sts", "PUT", JSON.stringify({ on }));
   statsState(body);
@@ -80,7 +75,6 @@ const MAC = /(?<![\w:])[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}(?:(?::[0-9A-Fa-f]{2}
 const IPV4 = /(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\.?\w)/gu;
 const IPV6 = /(?<![\w:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])/gu;
 
-/** The home folder becomes `~`, an IP address `<ip>` and a MAC address `<mac>`. */
 export function scrub(text: string): string {
   return text
     .replaceAll(ROOTS, "~")
@@ -110,7 +104,6 @@ function record(k: Event["k"], err?: Fault): void {
   else if (sending === null && waiting.length < WAITING_MAX) waiting.push(event);
 }
 
-/** A screen opened. `route` is its path with a fixed token in place of an ID. */
 export function viewed(route: string): void {
   here = route;
   const address = location.pathname;
@@ -119,7 +112,6 @@ export function viewed(route: string): void {
   record("view");
 }
 
-/** The path and the line of `file`, with no origin. */
 function place(file: string, line: number): string | undefined {
   if (file === "") return undefined;
   try {
@@ -147,7 +139,6 @@ function fault(error: unknown, fallback: string, at?: string): void {
 
 let started = false;
 
-/** Reports a return to the window and the errors of the page. Call it once. */
 export function startStats(): void {
   if (started) return;
   started = true;

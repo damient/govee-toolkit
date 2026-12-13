@@ -1,5 +1,3 @@
-// The drawing of the grid: the frame of the screen, the cells of each light, the lines, the marked cells and the box of a drag.
-
 import type { Cell } from "../../core/dreamview.ts";
 import type { Box } from "./grid-fill.ts";
 import type { Thumbnail } from "../../core/dreamview-live.ts";
@@ -8,7 +6,6 @@ const frame = document.createElement("canvas");
 /** The thumbnail that `frame` holds: a redraw with no new frame copies nothing. */
 let loaded: Thumbnail | null = null;
 
-/** Copy the RGB8 frame into `frame`, as RGBA. */
 function load(thumb: Thumbnail): void {
   if (thumb === loaded) return;
   loaded = thumb;
@@ -34,12 +31,10 @@ export interface Scene {
   cols: number;
   rows: number;
   cells: Cell[];
-  /** The color of the cells of each light. */
   colorOf: (device: string) => string;
-  /** The light that the brush places. Empty: every light shows. Else the other lights show faded, with no zone numbers. */
+  /** Empty: every light shows. Else the other lights show faded, with no zone numbers. */
   device: string;
   box: Box | null;
-  /** The cells that the zone under the pointer feeds: they get a frame. */
   marked: (cell: Cell) => boolean;
 }
 
@@ -49,7 +44,6 @@ const LABEL_MIN = 18;
 const label = (cell: Cell): string =>
   cell.from === cell.to ? String(cell.from + 1) : `${String(cell.from + 1)}-${String(cell.to + 1)}`;
 
-/** The alpha of the cells of the other lights while one light is picked. */
 const FADED = 0.15;
 
 const LINE_ALPHA = 0.22;
@@ -103,7 +97,6 @@ function lines(context: CanvasRenderingContext2D, scene: Scene, ink: string, w: 
   context.globalAlpha = 1;
 }
 
-/** Draw `scene` over the whole of `canvas`, at the pixel ratio of the screen. */
 export function draw(canvas: HTMLCanvasElement, scene: Scene): void {
   const ratio = devicePixelRatio;
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];

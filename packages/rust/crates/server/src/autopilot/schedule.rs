@@ -13,8 +13,7 @@ pub(crate) struct Start {
     pub(crate) until: Option<i64>,
 }
 
-/// The schedules go back this many days: a week, and the night of the day
-/// before.
+/// A week, and the night of the day before.
 const BACK: u8 = 8;
 
 const fn day(weekday: Weekday) -> Day {

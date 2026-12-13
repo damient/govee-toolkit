@@ -1,5 +1,4 @@
-//! The WebSocket link to the relay. The server opens it, and opens it again
-//! after a fault, with a delay that doubles up to [`DELAY_MAX`].
+//! The link to the relay. A retry delay doubles up to [`DELAY_MAX`].
 
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -29,11 +28,9 @@ const DELAY: Duration = Duration::from_secs(1);
 const DELAY_MAX: Duration = Duration::from_secs(60);
 const CONNECT: Duration = Duration::from_secs(10);
 const HELLO: Duration = Duration::from_secs(10);
-/// The relay sends a ping every 30 s: a link with no frame for this long is
-/// dead.
+/// The relay pings every 30 s: a link with no frame for this long is dead.
 const QUIET: Duration = Duration::from_secs(75);
 
-/// The close codes of the relay.
 const KEY_REFUSED: u16 = 4001;
 const REPLACED: u16 = 4002;
 const PROTOCOL: u16 = 4003;
@@ -203,8 +200,7 @@ fn kind(text: &str) -> String {
         .unwrap_or_default()
 }
 
-/// Each run goes on in a task of its own, so that a slow light holds no other
-/// run.
+/// One task per run, so that a slow light holds no other run.
 fn dispatch(remote: &Arc<Remote>, api: &Api, text: &str, out: &mpsc::UnboundedSender<String>) {
     let Ok(Incoming {
         kind,
@@ -245,8 +241,7 @@ fn dispatch(remote: &Arc<Remote>, api: &Api, text: &str, out: &mpsc::UnboundedSe
     });
 }
 
-/// Built once: on Linux, the build reads the trust store of the system. A
-/// failed build is tried again at the next connection.
+/// Built once, as Linux reads the system trust store. A failure retries.
 fn tls_config() -> Result<Arc<ClientConfig>, String> {
     static CONFIG: OnceLock<Arc<ClientConfig>> = OnceLock::new();
     if let Some(config) = CONFIG.get() {

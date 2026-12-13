@@ -3,11 +3,8 @@
 use super::{Cx, Fx, lerp, ratio, shade};
 use crate::dreamview::color::{BLACK, Rgb};
 
-/// A meter: on each beat it fills to `zones * energy` along the palette,
-/// then falls. A louder beat fills faster.
 #[derive(Debug, Default)]
 pub(crate) struct Level {
-    /// The last zone that the meter lights.
     top: usize,
     /// The step, the step count and the last zone to reach.
     rise: Option<(usize, usize, usize)>,
@@ -72,7 +69,6 @@ impl Fx for Level {
             return self.step(cx);
         }
         if cx.idle() {
-            // The first fifth of the light breathes in the next palette color.
             let step = if let Some(step) = self.idle {
                 step
             } else {
@@ -100,8 +96,6 @@ impl Fx for Level {
     }
 }
 
-/// The light in 1 to 4 groups. On each beat, one group in turn sweeps in a
-/// random palette color, and the groups that swept before keep a glow.
 #[derive(Debug)]
 pub(crate) struct Sweep {
     groups: Vec<std::ops::Range<usize>>,
@@ -110,7 +104,6 @@ pub(crate) struct Sweep {
     colors: Vec<usize>,
     deck: Vec<usize>,
     current: usize,
-    /// The step of the sweep, from 0 to the size of the smallest group.
     step_at: Option<usize>,
     hurry: bool,
     /// The ms that a hurried sweep takes off each wait.
@@ -235,8 +228,6 @@ impl Fx for Sweep {
     }
 }
 
-/// From the center, a main color grows over a background color that peaks
-/// at the center. Each beat shrinks the main color and grows the next one.
 #[derive(Debug, Default)]
 pub(crate) struct Bloom {
     /// How far the main color reaches, 0 to 1.
@@ -248,7 +239,6 @@ pub(crate) struct Bloom {
     /// The steps that remain: down to 0, then up to the count.
     shrink: Option<(usize, usize)>,
     grow: Option<(usize, usize)>,
-    /// Whether the animation runs with no beat.
     calm: bool,
 }
 

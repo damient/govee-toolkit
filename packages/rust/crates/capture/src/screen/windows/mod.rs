@@ -23,9 +23,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//! The screen on Windows: a thread that owns the duplication and publishes
-//! each change of the display.
-
 mod dxgi;
 mod shrink;
 
@@ -42,7 +39,6 @@ const RETRY: Duration = Duration::from_millis(250);
 /// After this long with no duplication, the capture stops with a fault.
 const GIVE_UP: Duration = Duration::from_secs(10);
 
-/// The capture thread. Drop stops it.
 #[derive(Debug)]
 pub(crate) struct Running {
     stop: Arc<AtomicBool>,
@@ -118,8 +114,7 @@ fn run(duplicator: dxgi::Duplicator, options: &ScreenOptions, slot: &Slot, stop:
     while !stop.load(Ordering::Relaxed) {
         let started = Instant::now();
         let Some(duplicator) = current.as_mut() else {
-            // Access is lost on a mode change and on the secure desktop. A
-            // new duplication picks the display up again.
+            // Access is lost on a mode change and on the secure desktop.
             match open(options) {
                 Ok(opened) => {
                     current = Some(opened);
@@ -138,7 +133,6 @@ fn run(duplicator: dxgi::Duplicator, options: &ScreenOptions, slot: &Slot, stop:
         };
         match duplicator.next(period) {
             Ok(Some(image)) => slot.publish(image),
-            // The display did not change: the last frame stays.
             Ok(None) => {}
             Err(_) => {
                 lost.get_or_insert_with(Instant::now);

@@ -1,6 +1,5 @@
-//! The one check that keeps the lights for `DreamView`: a middleware on every
-//! route of `/api`. Autopilot and remote access send through the same
-//! router, so their requests meet it too.
+//! A middleware on every route of `/api` keeps the lights for `DreamView`.
+//! Autopilot and remote access send through the same router, so it sees them.
 
 use std::sync::Arc;
 
@@ -26,8 +25,7 @@ const SENDS: &[(&Method, &str)] = &[
     (&Method::PUT, "/autopilot/level"),
 ];
 
-/// Under `/player`, every change sends to the lights or prepares a send,
-/// except the stop.
+/// Under `/player`, every change except the stop sends or prepares a send.
 fn player(method: &Method, path: &str) -> bool {
     (*method == Method::POST || *method == Method::PUT)
         && path.starts_with("/player/")

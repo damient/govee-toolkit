@@ -1,5 +1,3 @@
-// The modal that replaces the palette of the Music mode with a ready-made one.
-
 import { LIMITS } from "../../core/dreamview.ts";
 import { presets } from "../../core/palettes.ts";
 import { t } from "../../core/i18n.ts";
@@ -10,7 +8,7 @@ import { toneButton } from "../../components/tone/tone.ts";
 
 const FEWEST = 2;
 
-/** Asks for a palette. Answers `null` when the user cancels. `current` gives the first count. */
+/** `null` when the user cancels. `current` gives the first count. */
 export async function pickPreset(current: number): Promise<string[] | null> {
   const most = LIMITS.palette[1];
   let count = Math.min(most, Math.max(FEWEST, current));

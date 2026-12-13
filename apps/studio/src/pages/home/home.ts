@@ -240,7 +240,6 @@ export function home(view: HTMLElement, signal: AbortSignal): void {
   const box = document.createElement("div");
   box.className = "home";
   view.append(box);
-  // The alerts of the programs that run show under the rooms and the actions.
   const running = runningAlert(signal);
   const cards: HomeCard[] = [];
   let setRooms: ((next: Room[]) => void) | null = null;

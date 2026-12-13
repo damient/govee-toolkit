@@ -149,8 +149,7 @@ async fn a_light_that_a_user_holds_takes_no_cue_and_comes_back_at_the_state_of_n
     assert_eq!(
         take(&log),
         [
-            // The level changed: each light that the scene drives takes its
-            // state.
+            // The level changed: each light of the scene takes its state.
             r##"send BB {"power":true,"color":"#ff0000"}"##,
             r##"send CC {"power":true,"color":"#ff0000"}"##,
             r#"send BB {"power":true,"brightness":25,"scene":"Aurora"}"#,

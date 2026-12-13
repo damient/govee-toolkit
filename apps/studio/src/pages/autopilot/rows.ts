@@ -1,5 +1,3 @@
-// The lists of the form of a program: the random scenes, the timed scenes and the schedules.
-
 import { type Day, DAYS, type ProgramScene, type RandomScene, type Schedule, type TimedScene } from "../../core/autopilot.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { PLAY, PLUS, TRASH } from "../../components/icon/icon.ts";
@@ -26,7 +24,7 @@ interface Row<T> {
   node: HTMLElement;
   /** `null` while a field is not valid. */
   read(): T | null;
-  /** The scene of a row of scenes, with its length. Such a row gets Play, and its Remove asks first. */
+  /** Such a row gets Play, and its Remove asks first. */
   scene?: () => Played | null;
 }
 
@@ -53,7 +51,6 @@ function number(value: number, min: number, max: number): HTMLInputElement {
   return input;
 }
 
-/** A whole number in the bounds of the field, or `null`. */
 function whole(input: HTMLInputElement): number | null {
   const value = Number(input.value);
   const valid = input.value !== "" && Number.isInteger(value) && value >= Number(input.min) && value <= Number(input.max);
@@ -70,10 +67,7 @@ function sceneSelect(list: Choices, scene: ProgramScene): HTMLSelectElement {
 
 const pickedOf = (list: Choices, select: HTMLSelectElement): ProgramScene | null => list.find((item) => item.key === select.value)?.scene ?? null;
 
-/**
- * The minutes of a basic scene, read in seconds. A Stage scene plays for its own length: the field hides and
- * reads 0.
- */
+/** A Stage scene plays for its own length: the field hides and reads 0. */
 function length(list: Choices, select: HTMLSelectElement, seconds: number | undefined, hint?: Key): { node: HTMLElement; read(): number | null } {
   const input = number(Math.max(1, Math.round((seconds ?? 300) / 60)), 1, 1440);
   const node = small("autopilot.row.for", input, hint);
@@ -194,7 +188,7 @@ function playButton(scene: () => Played | null, play: (scene: Played) => void): 
   return node;
 }
 
-/** A title with its help and an Add button, then one row per item. `play` gives a row of scenes its Play button. */
+/** `play` gives a row of scenes its Play button. */
 export function section<T>(heading: Key, hint: Key, start: T[], fresh: () => T | null, row: (item: T) => Row<T>, play?: (scene: Played) => void): Section<T> {
   const node = element("section", "autopilot-section");
   const head = element("div", "autopilot-section-head");

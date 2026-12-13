@@ -1,13 +1,9 @@
-//! From the BGRA rows that a capture hands, to an RGB [`Image`] of the width
-//! asked for. Each output pixel is the mean of the source pixels that it
-//! covers, so a small detail of the screen still counts.
+//! Each output pixel is the mean of the source pixels that it covers.
 
 use super::Image;
 
-/// Shrink a BGRA image of `width` by `height` pixels, with `pitch` bytes per
-/// row, to `target` pixels wide. The height keeps the shape. An image that
-/// is already narrower keeps its size. `None` where `bgra` is too short for
-/// the size.
+/// `pitch` is in bytes per row. An image narrower than `target` keeps its size.
+/// `None` where `bgra` is too short for the size.
 #[allow(clippy::cast_possible_truncation)]
 pub(crate) fn shrink(
     bgra: &[u8],
@@ -83,7 +79,6 @@ mod tests {
 
     #[test]
     fn each_pixel_is_the_mean_of_its_block() {
-        // 4 by 2: red 0 or 200 on alternate columns, green counts the row.
         let source = bgra(4, 2, 8, |x, y| {
             [if x % 2 == 0 { 0 } else { 200 }, (y * 100) as u8, 7]
         });

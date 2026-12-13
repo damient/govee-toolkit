@@ -1,6 +1,4 @@
-//! Remote access. This server opens a WebSocket link to a relay, and a web
-//! page outside the LAN runs an action through the relay. The relay knows no
-//! action: this server decides. `docs/remote.md` gives the protocol.
+//! Remote access through a relay that knows no action: `docs/remote.md`.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -30,10 +28,8 @@ mod tests;
 pub(crate) use action::{Settings, check};
 pub(crate) use routes::routes;
 
-/// The `client` of the events that a remote action causes.
 pub(crate) const REMOTE: &str = "remote";
 
-/// The state of the link, for the page of Studio and `/api/events`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub(crate) enum Status {
@@ -41,7 +37,6 @@ pub(crate) enum Status {
     Off,
     Connecting,
     Online,
-    /// The link failed and opens again after a delay.
     Offline {
         error: String,
     },
@@ -49,7 +44,6 @@ pub(crate) enum Status {
     Refused,
     /// The same identifier opened a link from another server.
     Replaced,
-    /// The relay did not understand this server.
     Rejected {
         error: String,
     },
@@ -115,8 +109,6 @@ impl Remote {
         }
     }
 
-    /// Keeps in `server.json` whether the relay accepts the studio ID and the
-    /// key.
     fn verify(&self, verified: bool) {
         if self.settings().verified == verified {
             return;
@@ -130,14 +122,12 @@ impl Remote {
         });
     }
 
-    /// An action that went away loses its limits.
     pub(crate) fn tidy(&self) {
         let settings = self.settings();
         let ids: Vec<&str> = settings.actions.iter().map(|a| a.id.as_str()).collect();
         self.guard.keep(&ids);
     }
 
-    /// Closes the link, and opens a new one when the settings allow it.
     pub(crate) fn restart(self: &Arc<Self>) {
         if let Some(task) = lock(&self.task).take() {
             task.abort();
