@@ -1985,6 +1985,7 @@ name = "govee-toolkit-server"
 version = "0.5.0"
 dependencies = [
  "axum",
+ "base64 0.23.1",
  "clap",
  "dirs",
  "futures-util",
