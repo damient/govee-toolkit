@@ -191,6 +191,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   program, Remote before the link. The page shows its title and the block,
   and nothing else. Each block says in two short sentences what the page
   gives and how to start.
+- Shorter and plainer texts: the errors, the hints of the light panel, the
+  setup, Stage and Autopilot, the status of Remote, and the search field of
+  Home. "relay" and "SKU" leave the screens, and "govee-server" stays only
+  in the update command.
 - The rooms step of the setup ends with Continue, which opens the new access
   step.
 - A basic scene plays in one request to the server, which runs the music

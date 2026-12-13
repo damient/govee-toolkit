@@ -92,7 +92,14 @@ SKU.
   `loading.ts`, `notice.ts`, `alert.ts`, `help.ts`, `tooltip.ts`,
   `menu.ts`, `popover.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`,
   `seg.ts`.
-- **An error in Studio speaks to a user who is not technical.** The text says
+- **Studio speaks to a user who is not technical.** This applies to every
+  string of `apps/studio/src/assets/locales/`:
+  - Use everyday words. Say what the user gets or does, not how it works.
+  - Keep a sentence short. A body has two sentences at most.
+  - Name a protocol, a file, a port or a mode only when the user must act
+    on it.
+  - Delete each word that the user does not need. When in doubt, cut.
+- **An error in Studio follows the same rule.** The text says
   what happened and what the user can do, in plain words. The raw message (a
   socket error, an address, an error code of the system) goes under a "More
   details" toggle, never in the title or the body: `explain()` gives the
