@@ -66,6 +66,10 @@
 .dreamview-head.static { cursor: default; }
 .dreamview-head.static::after { display: none; }
 .dreamview-head.static > select { width: auto; max-width: 60%; }
+.dreamview-display { display: flex; align-items: center; gap: 8px; max-width: 60%; }
+.dreamview-display > select { width: auto; min-width: 0; }
+.dreamview-warning { display: inline-flex; flex: none; color: light-dark(#b26b00, #f5a524); cursor: help; }
+.dreamview-warning svg { width: 18px; height: 18px; }
 .dreamview-body:has(> .dreamview-mapping:only-child:empty) { display: none; }
 .dreamview-body { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .dreamview-row .help { margin-left: 6px; vertical-align: middle; }

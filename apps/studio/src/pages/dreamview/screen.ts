@@ -15,6 +15,8 @@ import { seg } from "../../components/seg/seg.ts";
 import { sizeFields } from "./grid-tools.ts";
 import { BROWSER, canShare } from "../../core/screen-share.ts";
 import { shareHelp } from "./share-help.ts";
+import { ALERT, icon } from "../../components/icon/icon.ts";
+import { tooltip } from "../../components/tooltip/tooltip.ts";
 
 export type Mapping = Settings["screen"]["mapping"];
 
@@ -36,6 +38,20 @@ function displayPicker(found: Sources): HTMLSelectElement {
     node.value = value;
   }
   return node;
+}
+
+/** The picker, with a warning before it when the server could not list its displays. */
+function displayControl(found: Sources): HTMLElement {
+  const picker = displayPicker(found);
+  if (found.faults.displays === undefined) return picker;
+  const mark = element("span", "dreamview-warning");
+  mark.tabIndex = 0;
+  mark.setAttribute("aria-label", t("dreamview.display.fault"));
+  mark.append(icon(ALERT));
+  tooltip(mark, t("dreamview.display.fault"));
+  const box = element("div", "dreamview-display");
+  box.append(mark, picker);
+  return box;
 }
 
 function tuning(): HTMLUListElement {
@@ -121,12 +137,10 @@ export function screenPanel(found: Sources, rooms: Room[], layouts: Layouts, map
     },
   });
   draw(screen.mapping);
-  const screenTitle =
-    found.faults.displays === undefined ? t("dreamview.screen") : { text: t("dreamview.screen"), hint: t("dreamview.display.fault") };
   const heading = { text: t("dreamview.mapping"), hint: t("dreamview.mapping.help") };
   return [
     bar(heading, mapping.node, "mapping", place),
-    bar(screenTitle, displayPicker(found), "display"),
+    bar(t("dreamview.screen"), displayControl(found), "display"),
     section("settings", t("dreamview.settings"), true, tuning()),
   ];
 }

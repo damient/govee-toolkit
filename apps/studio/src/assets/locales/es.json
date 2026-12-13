@@ -781,7 +781,7 @@
   "dreamview.share.open": "Abrir por https",
   "dreamview.share.later": "Más tarde",
   "dreamview.share.ok": "OK",
-  "dreamview.display.fault": "El ordenador no ha listado sus pantallas. Se usa la pantalla principal.",
+  "dreamview.display.fault": "La app no puede leer las pantallas de su ordenador. Elige Pantalla de este navegador.",
   "dreamview.fault.screen": "La app no puede leer la pantalla",
   "dreamview.fault.audio": "La app no oye la fuente de sonido elegida",
   "dreamview.mapping": "Asignación",

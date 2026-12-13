@@ -781,7 +781,7 @@
   "dreamview.share.open": "Open over https",
   "dreamview.share.later": "Later",
   "dreamview.share.ok": "OK",
-  "dreamview.display.fault": "The computer didn't list its displays. The main display plays.",
+  "dreamview.display.fault": "The app can't read the screens of its computer. Choose This browser's screen.",
   "dreamview.fault.screen": "The app can't read the screen",
   "dreamview.fault.audio": "The app can't hear the chosen sound source",
   "dreamview.mapping": "Mapping",

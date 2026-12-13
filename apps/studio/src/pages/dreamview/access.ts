@@ -193,6 +193,8 @@ export function sourceLines(found: Sources, access: Permissions | null, mode: Mo
   if (fault === undefined || (mode === "screen" && settings.screen.display === BROWSER)) return [];
   const [permission] = needs(mode, settings);
   const given = access === null || permission === undefined || ["granted", "not_required"].includes(access[permission]);
+  // The Screen block marks a display fault beside its picker. A line stays when the user must give a permission.
+  if (mode === "screen" && given) return [];
   const link = button(t("welcome.open.macos"));
   if (permission !== undefined) link.addEventListener("click", open(ITEMS[permission].pane));
   return [

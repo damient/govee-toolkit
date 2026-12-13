@@ -781,7 +781,7 @@
   "dreamview.share.open": "Ouvrir en https",
   "dreamview.share.later": "Plus tard",
   "dreamview.share.ok": "OK",
-  "dreamview.display.fault": "L'ordinateur n'a pas listé ses écrans. L'écran principal joue.",
+  "dreamview.display.fault": "L'app ne peut pas lire les écrans de son ordinateur. Choisissez Écran de ce navigateur.",
   "dreamview.fault.screen": "L'app ne peut pas lire l'écran",
   "dreamview.fault.audio": "L'app n'entend pas la source sonore choisie",
   "dreamview.mapping": "Placement",

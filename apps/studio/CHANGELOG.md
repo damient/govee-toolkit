@@ -15,6 +15,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   https or on the computer of the server: on a page over http, a dialog
   explains it, and opens the page over https when the server has an HTTPS
   listener.
+- Live: when the server cannot read its own screens, a warning beside the
+  Screen picker says so in a tooltip, in place of an alert over the page.
 - A server built with `GOVEE_NO_UPDATE_CHECK` turns off the update check:
   Studio asks GitHub nothing, and Settings shows the versions with no update
   button.
