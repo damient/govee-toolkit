@@ -17,7 +17,8 @@ use self::analysis::{Analyser, Ring};
 pub use self::beat::RANGES;
 pub use self::device::{inputs, outputs};
 pub use self::spectrum::BANDS;
-use crate::{CaptureError, Result, lock};
+use crate::capture::{CaptureError, Result};
+use crate::sync::lock;
 
 /// The history of the beats counts in hops.
 const HOP: Duration = Duration::from_millis(10);
@@ -106,14 +107,14 @@ impl AudioCapture {
     ///
     /// # Errors
     ///
-    /// - [`ErrorKind::Unsupported`](crate::ErrorKind::Unsupported): an output
-    ///   on Linux.
-    /// - [`ErrorKind::Permission`](crate::ErrorKind::Permission): on macOS.
-    ///   Request it first.
-    /// - [`ErrorKind::NoDevice`](crate::ErrorKind::NoDevice): no device has
-    ///   this ID or is the default.
-    /// - [`ErrorKind::Failed`](crate::ErrorKind::Failed): the system did not
-    ///   open the device.
+    /// - [`ErrorKind::Unsupported`](crate::capture::ErrorKind::Unsupported): an
+    ///   output on Linux.
+    /// - [`ErrorKind::Permission`](crate::capture::ErrorKind::Permission): on
+    ///   macOS. Request it first.
+    /// - [`ErrorKind::NoDevice`](crate::capture::ErrorKind::NoDevice): no
+    ///   device has this ID or is the default.
+    /// - [`ErrorKind::Failed`](crate::capture::ErrorKind::Failed): the system
+    ///   did not open the device.
     pub fn start(source: AudioSource) -> Result<Self> {
         let shared = Arc::new(Shared {
             ring: Mutex::new(Ring::new()),

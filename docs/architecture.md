@@ -196,7 +196,7 @@ Studio, the app that controls the lights, has these parts:
   `apps/studio/dist`. On crates.io it reads `web/`, which the release
   workflow copies beside the manifest. A build with neither serves the API
   alone.
-- `packages/rust/crates/capture` captures the screen and the sound for
+- The `capture` module of the server captures the screen and the sound for
   DreamView ([`dreamview.md`](dreamview.md)). The `capture` feature of the
   server, on by default, builds it in.
 - `apps/studio` is the web UI, in TypeScript with no framework. It talks to

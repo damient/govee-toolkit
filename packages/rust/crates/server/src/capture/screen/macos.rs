@@ -14,7 +14,7 @@ use screencapturekit::prelude::{
 };
 
 use super::{Display, ScreenOptions, Slot, downscale};
-use crate::{Access, CaptureError, ErrorKind, Result, screen_access};
+use crate::capture::{Access, CaptureError, ErrorKind, Result, screen_access};
 
 /// The frames that the framework keeps ready. A deeper queue adds latency.
 const QUEUE: u32 = 3;

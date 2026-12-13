@@ -1,13 +1,12 @@
-//! [`Sources`] over the `govee-capture` crate.
+//! [`Sources`] over [`crate::capture`].
 
 use std::sync::Mutex;
-
-use govee_capture as cap;
 
 use super::source::{
     Access, Analysis, AudioDevice, AudioFeed, AudioSource, CaptureError, Display, FaultKind, Frame,
     ScreenFeed, ScreenOptions, Sources,
 };
+use crate::capture as cap;
 use crate::sync::lock;
 
 #[derive(Debug, Clone, Copy, Default)]

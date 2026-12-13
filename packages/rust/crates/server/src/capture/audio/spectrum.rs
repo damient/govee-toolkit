@@ -27,7 +27,8 @@ use std::f32::consts::PI;
 
 /// About 43 ms at 48 kHz.
 pub(crate) const SIZE: usize = 2048;
-/// Of [`Analysis::bands`](crate::Analysis::bands): 30 Hz to 16 kHz, log scale.
+/// Of [`Analysis::bands`](crate::capture::Analysis::bands): 30 Hz to 16 kHz,
+/// log scale.
 pub const BANDS: usize = 48;
 const LOW_HZ: f32 = 30.0;
 const HIGH_HZ: f32 = 16_000.0;
