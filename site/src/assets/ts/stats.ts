@@ -48,12 +48,27 @@ function referrer(): string | undefined {
 }
 
 /** `name` is the action of a `click`, such as `download:windows`. */
+const UTM = ["source", "medium", "campaign", "term", "content"] as const;
+
+/** The `utm_*` parameters of the address, or undefined when it carries none. */
+function utm(): Record<string, string> | undefined {
+  const params = new URLSearchParams(location.search);
+  const found: Record<string, string> = {};
+  for (const key of UTM) {
+    const value = params.get(`utm_${key}`);
+    if (value !== null && value !== "") found[key] = value;
+  }
+  return Object.keys(found).length > 0 ? found : undefined;
+}
+
 function send(k: Kind, name?: string): void {
   try {
     const now = Date.now();
     const event: Record<string, unknown> = { sid: sid(now), t: now, k, p: location.pathname, lang: document.documentElement.lang };
     const ref = k === "view" ? referrer() : undefined;
     if (ref !== undefined) event.ref = ref;
+    const tags = k === "view" ? utm() : undefined;
+    if (tags !== undefined) event.utm = tags;
     if (name !== undefined) event.n = name;
     const body = JSON.stringify({ app: "site", sent_at: now, ctx: { wd: navigator.webdriver }, events: [event] });
     const blob = new Blob([body], { type: "text/plain" });
@@ -65,7 +80,7 @@ function send(k: Kind, name?: string): void {
 }
 
 /**
- * Sends `view` once, `focus` each time the tab shows again after it was hidden, and `click` with the
+ * Sends `view` once, with the `utm_*` parameters of the address, `focus` each time the tab shows again after it was hidden, and `click` with the
  * `data-click` of a link or a button that the reader clicks. Only on `HOST`.
  */
 export function stats(): void {
