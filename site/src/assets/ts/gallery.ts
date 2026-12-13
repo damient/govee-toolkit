@@ -48,18 +48,24 @@ function show(shots: Shot[], first: number): void {
   draw();
 }
 
+/** The image of the theme of the page: `data-light` holds the light one. */
+function source(link: HTMLAnchorElement): string {
+  const light = link.dataset.light;
+  return document.documentElement.dataset.theme === "light" && light !== undefined && light !== "" ? new URL(light, location.href).href : link.href;
+}
+
 export function gallery(root: HTMLElement): void {
   const links = [...root.querySelectorAll<HTMLAnchorElement>("a[data-shot]")];
-  // The large image and its thumbnail open the same file: the lightbox shows it once.
-  const shots: Shot[] = [];
-  for (const link of links) {
-    if (shots.some((shot) => shot.src === link.href)) continue;
-    shots.push({ src: link.href, alt: link.querySelector("img")?.alt ?? "" });
-  }
   for (const link of links) {
     link.addEventListener("click", (event) => {
       event.preventDefault();
-      show(shots, shots.findIndex((shot) => shot.src === link.href));
+      // The large image and its thumbnail open the same file: the lightbox shows it once.
+      const shots: Shot[] = [];
+      for (const other of links) {
+        const src = source(other);
+        if (!shots.some((shot) => shot.src === src)) shots.push({ src, alt: other.querySelector("img")?.alt ?? "" });
+      }
+      show(shots, shots.findIndex((shot) => shot.src === source(link)));
     });
   }
 }

@@ -174,6 +174,7 @@ function sourcePages(list: Source[], devices: Device[], locale: Locale): Promise
     const jsonld = page.url === "" ? homeData(locale) : [...trailData, ...(page.jsonld ?? [])];
     const body = fill(page.render ? page.render(source, devices) : source, {
       crumbs: page.trail ? crumbs(page.trail, t) : "",
+      lang: locale.id,
     });
     return Object.assign({}, page, { jsonld, body, sources: [join(root, "src/pages", page.src), ...(page.sources ?? [])] });
   }));

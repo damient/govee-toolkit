@@ -11,12 +11,12 @@
       </div>
     </div>
     <div class="shots" data-gallery>
-      <a class="shot-open" href="{{base}}assets/img/govee-toolkit-studio-home.jpg" data-shot><img class="shot" src="{{base}}assets/img/govee-toolkit-studio-home.jpg" width="1440" height="900" alt="{{t:pstudio.shot_home}}"></a>
+      <a class="shot-open" href="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-home-dark.jpg" data-light="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-home-light.jpg" data-shot><img class="shot on-dark" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-home-dark.jpg" width="1440" height="900" alt="{{t:pstudio.shot_home}}"><img class="shot on-light" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-home-light.jpg" width="1440" height="900" alt="{{t:pstudio.shot_home}}" loading="lazy"></a>
       <ul class="shot-thumbs">
-        <li><a href="{{base}}assets/img/govee-toolkit-studio-panel.jpg" data-shot><img src="{{base}}assets/img/govee-toolkit-studio-panel-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_panel}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_panel}}</span></a></li>
-        <li><a href="{{base}}assets/img/govee-toolkit-studio-library.jpg" data-shot><img src="{{base}}assets/img/govee-toolkit-studio-library-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_library}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_library}}</span></a></li>
-        <li><a href="{{base}}assets/img/govee-toolkit-studio-pads.jpg" data-shot><img src="{{base}}assets/img/govee-toolkit-studio-pads-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_pads}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_pads}}</span></a></li>
-        <li><a href="{{base}}assets/img/govee-toolkit-studio-stage.jpg" data-shot><img src="{{base}}assets/img/govee-toolkit-studio-stage-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_stage}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_stage}}</span></a></li>
+        <li><a href="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-panel-dark.jpg" data-light="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-panel-light.jpg" data-shot><img class="on-dark" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-panel-dark-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_panel}}" loading="lazy"><img class="on-light" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-panel-light-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_panel}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_panel}}</span></a></li>
+        <li><a href="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-library-dark.jpg" data-light="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-library-light.jpg" data-shot><img class="on-dark" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-library-dark-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_library}}" loading="lazy"><img class="on-light" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-library-light-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_library}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_library}}</span></a></li>
+        <li><a href="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-live-dark.jpg" data-light="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-live-light.jpg" data-shot><img class="on-dark" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-live-dark-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_live}}" loading="lazy"><img class="on-light" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-live-light-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_live}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_live}}</span></a></li>
+        <li><a href="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-stage-dark.jpg" data-light="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-stage-light.jpg" data-shot><img class="on-dark" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-stage-dark-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_stage}}" loading="lazy"><img class="on-light" src="{{base}}assets/img/studio/{{lang}}/govee-toolkit-studio-stage-light-small.jpg" width="720" height="450" alt="{{t:pstudio.shot_stage}}" loading="lazy"><span aria-hidden="true">{{t:pstudio.screen_stage}}</span></a></li>
       </ul>
     </div>
   </div>
@@ -25,7 +25,7 @@
 <section class="slab tight">
   <div class="shell">
     <h2 class="big">{{t:pstudio.today}}</h2>
-    <div class="cards three" data-halo>
+    <div class="cards" data-halo>
       <div class="card">
         <div class="card-head"><span class="card-chip">{{card_icon.color}}</span><h3>{{t:pstudio.control_title}}</h3></div>
         <p>{{t:pstudio.control_text}}</p>
@@ -39,12 +39,20 @@
         <p>{{t:pstudio.library_text}}</p>
       </div>
       <div class="card">
-        <div class="card-head"><span class="card-chip">{{card_icon.pads}}</span><h3>{{t:pstudio.pads_title}}</h3></div>
-        <p>{{t:pstudio.pads_text}}</p>
+        <div class="card-head"><span class="card-chip">{{card_icon.live}}</span><h3>{{t:pstudio.live_title}}</h3></div>
+        <p>{{t:pstudio.live_text}}</p>
       </div>
       <div class="card">
         <div class="card-head"><span class="card-chip">{{card_icon.timeline}}</span><h3>{{t:pstudio.stage_title}}</h3></div>
         <p>{{t:pstudio.stage_text}}</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-chip">{{card_icon.autopilot}}</span><h3>{{t:pstudio.autopilot_title}}</h3></div>
+        <p>{{t:pstudio.autopilot_text}}</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-chip">{{card_icon.remote}}</span><h3>{{t:pstudio.remote_title}}</h3></div>
+        <p>{{t:pstudio.remote_text}}</p>
       </div>
       <div class="card">
         <div class="card-head"><span class="card-chip">{{card_icon.phone}}</span><h3>{{t:pstudio.phone_title}}</h3></div>

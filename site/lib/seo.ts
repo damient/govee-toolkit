@@ -43,7 +43,7 @@ export function homeData(locale: Locale): LinkedData[] {
 }
 
 // The screens of Studio, in the order of the gallery on its page.
-const STUDIO_SCREENS = ["home", "panel", "library", "pads", "stage"];
+const STUDIO_SCREENS = ["home", "panel", "library", "live", "stage"];
 
 /** The Studio page: the app, its platforms and its screenshots. */
 export function studioData(locale: Locale): LinkedData {
@@ -61,7 +61,7 @@ export function studioData(locale: Locale): LinkedData {
     license: "https://opensource.org/licenses/MIT",
     screenshot: STUDIO_SCREENS.map((screen) => ({
       "@type": "ImageObject",
-      url: `${SITE_URL}${base}assets/img/govee-toolkit-studio-${screen}.jpg`,
+      url: `${SITE_URL}${base}assets/img/studio/${locale.id}/govee-toolkit-studio-${screen}-dark.jpg`,
       caption: t(`pstudio.shot_${screen}`),
     })),
   };

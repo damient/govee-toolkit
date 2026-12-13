@@ -46,6 +46,10 @@
 }
 .shots { display: grid; gap: 12px; min-width: 0; }
 .shot-open { display: block; border-radius: var(--radius); }
+/* Each screenshot exists in both themes: the page shows the one of its theme. */
+:root:not([data-theme="light"]) .on-light, :root[data-theme="light"] .on-dark { display: none; }
+:root[data-theme="light"] :is(.shot, .shot-thumbs img) { border-color: var(--line); background: #f6f5f8; }
+:root[data-theme="light"] .shot { box-shadow: 0 24px 60px -24px rgb(16 14 20 / 22%); }
 .shot-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .shot-thumbs a { display: grid; gap: 6px; color: var(--muted); font-size: .85rem; text-decoration: none; text-align: center; }
 .shot-thumbs img {
