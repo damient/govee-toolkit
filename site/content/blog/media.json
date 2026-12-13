@@ -10,6 +10,17 @@
         "it"
       ],
       "shared": true
+    },
+    "cover.jpg": {
+      "width": 1200,
+      "height": 630,
+      "shared": true,
+      "langs": [
+        "fr",
+        "de",
+        "es",
+        "it"
+      ]
     }
   }
 }

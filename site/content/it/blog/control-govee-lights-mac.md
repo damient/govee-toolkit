@@ -2,8 +2,8 @@
 title: Come controllare le mie luci Govee da un Mac
 description: Controlla le tue luci Govee da un Mac via Wi-Fi con Studio, un'app gratuita per macOS: installala, attiva LAN Control, trova le luci, colori e scene.
 summary: Installa Govee Toolkit Studio, un'app gratuita per macOS su Apple silicon, e attiva LAN Control per ogni luce nell'app Govee Home. Al primo avvio, scegli Consenti quando macOS chiede l'accesso alla rete locale. Studio trova poi le luci sul tuo Wi-Fi e gestisce accensione, luminosità, colore e scene dal Mac.
-image_alt: Studio su un Mac, con le luci Govee di due stanze e i loro colori
-source: 0c89e1fd0a87ea7eaad900431dc9b80982ea402a
+image_alt: Come controllare le mie luci Govee da un Mac, accanto a un portatile con il pannello di Studio nella barra dei menu e una striscia di luci colorate
+source: 297196d93eb4608f5c1a7c4e3ec6e5506c4639c2
 ---
 
 Per controllare le luci Govee da un Mac, installa Studio, attiva

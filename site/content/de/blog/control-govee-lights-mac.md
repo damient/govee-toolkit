@@ -2,8 +2,8 @@
 title: Meine Govee-Lichter am Mac steuern
 description: Steuere Govee-Lichter vom Mac über WLAN mit Studio, einer kostenlosen App für macOS: installieren, LAN Control einschalten, Lichter finden, Farben und Szenen.
 summary: Installiere Govee Toolkit Studio, eine kostenlose App für macOS auf Apple Silicon, und schalte in der Govee Home App für jedes Licht LAN Control ein. Wähle beim ersten Start Erlauben, wenn macOS nach dem lokalen Netzwerk fragt. Studio findet dann die Lichter in deinem WLAN und steuert Ein und Aus, Helligkeit, Farbe und Szenen vom Mac aus.
-image_alt: Studio auf einem Mac, mit den Govee-Lichtern von zwei Räumen und ihren Farben
-source: 0c89e1fd0a87ea7eaad900431dc9b80982ea402a
+image_alt: Meine Govee-Lichter am Mac steuern, neben einem Laptop mit dem Menüleisten-Fenster von Studio und einem Streifen farbiger Lichter
+source: 297196d93eb4608f5c1a7c4e3ec6e5506c4639c2
 ---
 
 Um Govee-Lichter vom Mac aus zu steuern, installierst du Studio, schaltest

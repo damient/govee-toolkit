@@ -5,8 +5,8 @@ summary: Install Govee Toolkit Studio, a free app for macOS on Apple silicon, an
 date: 2026-12-02
 category: guides
 tags: macos, studio, setup, lan
-image: studio:home
-image_alt: Studio on a Mac, with the Govee lights of two rooms and their colors
+image: cover.jpg
+image_alt: How to control my Govee lights on a Mac, beside a laptop with the menu bar panel of Studio and a strip of colored lights
 cta: studio
 ---
 
