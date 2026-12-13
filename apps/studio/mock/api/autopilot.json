@@ -1,0 +1,59 @@
+{
+ "active": [],
+ "enabled": false,
+ "programs": [
+  {
+   "base": "scene-4",
+   "id": "program-1",
+   "name": "Friday night",
+   "random": [
+    {
+     "duration_s": 300,
+     "max_s": 1800,
+     "min_s": 900,
+     "scene": {
+      "kind": "basic",
+      "scene": "scene-1"
+     },
+     "weight": 1
+    },
+    {
+     "max_s": 1800,
+     "min_s": 900,
+     "scene": {
+      "kind": "stage",
+      "scene": "sunset-drive",
+      "track": "sunset-drive"
+     },
+     "weight": 1
+    },
+    {
+     "max_s": 1800,
+     "min_s": 900,
+     "scene": {
+      "kind": "stage",
+      "scene": "night-run",
+      "track": "night-run"
+     },
+     "weight": 1
+    }
+   ],
+   "room": "room-1",
+   "schedules": [
+    {
+     "days": [
+      "fri",
+      "sat"
+     ],
+     "start": "19:00"
+    }
+   ],
+   "timed": [],
+   "transition_ms": 1000
+  }
+ ],
+ "status": {
+  "running": [],
+  "state": "off"
+ }
+}

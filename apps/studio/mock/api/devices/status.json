@@ -1,0 +1,1867 @@
+{
+ "D0:00:00:00:00:00:00:01": {
+  "brightness": 80,
+  "brightness_range": [
+   0,
+   100
+  ],
+  "color": "#ffb347",
+  "color_temp_kelvin": 0,
+  "drawing": null,
+  "features": {
+   "color": true,
+   "color_temp": [
+    2700,
+    6500
+   ],
+   "draw": {
+    "cells": 132,
+    "grid": [
+     12,
+     11
+    ]
+   },
+   "gradient": true,
+   "music": {
+    "color": true,
+    "effects": [
+     {
+      "code": 57,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "style",
+         "default": 1,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Effekttyp",
+          "en": "Effect type",
+          "es": "Tipo de efecto",
+          "fr": "Type d'effet",
+          "it": "Tipo di effetto"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Dynamisch",
+            "en": "Dynamic",
+            "es": "Dinámico",
+            "fr": "Dynamique",
+            "it": "Dinamico"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Weich",
+            "en": "Soft",
+            "es": "Suave",
+            "fr": "Douce",
+            "it": "Morbido"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "energetic",
+      "names": {
+       "de": "Energie",
+       "en": "Energic",
+       "es": "Enérgico",
+       "fr": "Énergique",
+       "it": "Energia"
+      }
+     },
+     {
+      "code": 56,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "style",
+         "default": 1,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Effekttyp",
+          "en": "Effect type",
+          "es": "Tipo de efecto",
+          "fr": "Type d'effet",
+          "it": "Tipo di effetto"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Dynamisch",
+            "en": "Dynamic",
+            "es": "Dinámico",
+            "fr": "Dynamique",
+            "it": "Dinamico"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Weich",
+            "en": "Soft",
+            "es": "Suave",
+            "fr": "Douce",
+            "it": "Morbido"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "rhythm",
+      "names": {
+       "de": "Rhythmus",
+       "en": "Rhythm",
+       "es": "Ritmo",
+       "fr": "Rythme",
+       "it": "Ritmo"
+      }
+     },
+     {
+      "code": 84,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         3,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "colorful",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Farbenfrohe Effekte",
+          "en": "Colorful Effects",
+          "es": "Efectos coloridos",
+          "fr": "Effets colorés",
+          "it": "Effetti colorati"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "spectrum",
+      "names": {
+       "de": "Spektrum",
+       "en": "Spectrum",
+       "es": "Espectro",
+       "fr": "Spectre",
+       "it": "Spettro"
+      }
+     },
+     {
+      "code": 99,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         2,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "fault",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Fehlereffekt",
+          "en": "Fault Effect",
+          "es": "Efecto de error",
+          "fr": "Effet de défaut",
+          "it": "Rottura"
+         },
+         "options": []
+        },
+        {
+         "control": "vertical",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Richtung",
+          "en": "Direction",
+          "es": "Dirección",
+          "fr": "Direction",
+          "it": "Direzione"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Oben",
+            "en": "Up",
+            "es": "Arriba",
+            "fr": "Haut",
+            "it": "Su"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Unten",
+            "en": "Down",
+            "es": "Abajo",
+            "fr": "Bas",
+            "it": "Giù"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "light_waves",
+      "names": {
+       "de": "Lichtwellen",
+       "en": "Light Waves",
+       "es": "Olas de luz",
+       "fr": "Ondes de lumière",
+       "it": "Onde luminose"
+      }
+     },
+     {
+      "code": 85,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         2,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "disperse",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Dispergierwirkung",
+          "en": "Disperse Effect",
+          "es": "Efecto de dispersión",
+          "fr": "Effet dispersé",
+          "it": "Dispersione"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "color_painting",
+      "names": {
+       "de": "Farbmalerei",
+       "en": "Color Painting",
+       "es": "Pintura de color",
+       "fr": "Peinture couleur",
+       "it": "Dipinto colorato"
+      }
+     },
+     {
+      "code": 51,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "colorful",
+         "default": 0,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Farbenfrohe Effekte",
+          "en": "Colorful Effects",
+          "es": "Efectos coloridos",
+          "fr": "Effets colorés",
+          "it": "Effetti colorati"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "joy",
+      "names": {
+       "de": "Hüpfen",
+       "en": "Hopping",
+       "es": "Saltando",
+       "fr": "Sautillant",
+       "it": "Saltellante"
+      }
+     },
+     {
+      "code": 100,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         2,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "colorful",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Farbenfrohe Effekte",
+          "en": "Colorful Effects",
+          "es": "Efectos coloridos",
+          "fr": "Effets colorés",
+          "it": "Effetti colorati"
+         },
+         "options": []
+        },
+        {
+         "control": "vertical",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Richtung",
+          "en": "Direction",
+          "es": "Dirección",
+          "fr": "Direction",
+          "it": "Direzione"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Oben",
+            "en": "Up",
+            "es": "Arriba",
+            "fr": "Haut",
+            "it": "Su"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Unten",
+            "en": "Down",
+            "es": "Abajo",
+            "fr": "Bas",
+            "it": "Giù"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "dandelion",
+      "names": {
+       "de": "Löwenzahn",
+       "en": "Dandelion",
+       "es": "Diente de león",
+       "fr": "Pissenlit",
+       "it": "Dente di leone"
+      }
+     },
+     {
+      "code": 101,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "horizontal",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Richtung",
+          "en": "Direction",
+          "es": "Dirección",
+          "fr": "Direction",
+          "it": "Direzione"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Links",
+            "en": "Left",
+            "es": "Izquierda",
+            "fr": "Gauche",
+            "it": "Sinistra"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Rechts",
+            "en": "Right",
+            "es": "Derecha",
+            "fr": "Droite",
+            "it": "Destra"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "meteor_shower",
+      "names": {
+       "de": "Meteorregen",
+       "en": "Meteor shower",
+       "es": "Lluvia de meteoritos",
+       "fr": "Pluie de météores",
+       "it": "Pioggia di stelle"
+      }
+     }
+    ],
+    "sensitivity": [
+     0,
+     99
+    ]
+   },
+   "scene": true,
+   "segments": 15
+  },
+  "hue": 0,
+  "id": "D0:00:00:00:00:00:00:01",
+  "music": null,
+  "music_change": null,
+  "on": true,
+  "online": true,
+  "scene": "8478",
+  "zones": null
+ },
+ "D0:00:00:00:00:00:00:06": {
+  "brightness": 80,
+  "brightness_range": [
+   1,
+   100
+  ],
+  "color": "#ffd166",
+  "color_temp_kelvin": 0,
+  "drawing": null,
+  "features": {
+   "color": true,
+   "color_temp": [
+    2000,
+    9000
+   ],
+   "draw": {
+    "cells": 42,
+    "grid": null
+   },
+   "gradient": true,
+   "music": {
+    "color": true,
+    "effects": [
+     {
+      "code": 5,
+      "controls": {
+       "color": false,
+       "kind": "frame",
+       "soft": null
+      },
+      "effect": "energetic",
+      "names": {
+       "de": "Energie",
+       "en": "Energic",
+       "es": "Enérgico",
+       "fr": "Énergique",
+       "it": "Energia"
+      }
+     },
+     {
+      "code": 3,
+      "controls": {
+       "color": true,
+       "kind": "frame",
+       "soft": {
+        "kind": "choice",
+        "names": {
+         "de": "Effekttyp",
+         "en": "Effect type",
+         "es": "Tipo de efecto",
+         "fr": "Type d'effet",
+         "it": "Tipo di effetto"
+        },
+        "options": [
+         {
+          "names": {
+           "de": "Dynamisch",
+           "en": "Dynamic",
+           "es": "Dinámico",
+           "fr": "Dynamique",
+           "it": "Dinamico"
+          },
+          "value": 0
+         },
+         {
+          "names": {
+           "de": "Weich",
+           "en": "Soft",
+           "es": "Suave",
+           "fr": "Douce",
+           "it": "Morbido"
+          },
+          "value": 1
+         }
+        ]
+       }
+      },
+      "effect": "rhythm",
+      "names": {
+       "de": "Rhythmus",
+       "en": "Rhythm",
+       "es": "Ritmo",
+       "fr": "Rythme",
+       "it": "Ritmo"
+      }
+     },
+     {
+      "code": 4,
+      "controls": {
+       "color": true,
+       "kind": "frame",
+       "soft": null
+      },
+      "effect": "spectrum",
+      "names": {
+       "de": "Spektrum",
+       "en": "Spectrum",
+       "es": "Espectro",
+       "fr": "Spectre",
+       "it": "Spettro"
+      }
+     },
+     {
+      "code": 6,
+      "controls": {
+       "color": true,
+       "kind": "frame",
+       "soft": null
+      },
+      "effect": "rolling",
+      "names": {
+       "de": "Rollen",
+       "en": "Rolling",
+       "es": "Vibrante",
+       "fr": "Roulement",
+       "it": "Lampo"
+      }
+     },
+     {
+      "code": 50,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "point",
+         "default": 3,
+         "kind": "int",
+         "max": 5,
+         "min": 1,
+         "names": {
+          "de": "Trennpunkt",
+          "en": "Separation point",
+          "es": "Punto de separación",
+          "fr": "Point de séparation",
+          "it": "Punto di separazione"
+         },
+         "options": []
+        },
+        {
+         "control": "gradient",
+         "default": 0,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Gradient",
+          "en": "Gradient",
+          "es": "Gradiente",
+          "fr": "Dégradé",
+          "it": "Gradiente"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "separation",
+      "names": {
+       "de": "Trennung",
+       "en": "Separation",
+       "es": "Separación",
+       "fr": "Séparation",
+       "it": "Separazione"
+      }
+     },
+     {
+      "code": 51,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "background",
+         "default": 65793,
+         "kind": "rgb",
+         "max": 16777215,
+         "min": 0,
+         "names": {
+          "de": "Hintergrundfarbe",
+          "en": "Background color",
+          "es": "Color de fondo",
+          "fr": "Couleur de fond",
+          "it": "Colore sfondo"
+         },
+         "options": []
+        },
+        {
+         "control": "relative_brightness",
+         "default": 25,
+         "kind": "int",
+         "max": 50,
+         "min": 0,
+         "names": {
+          "de": "Relative Helligkeit",
+          "en": "Relative brightness",
+          "es": "Brillo relativo",
+          "fr": "Luminosité relative",
+          "it": "Luminosità relativa"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "joy",
+      "names": {
+       "de": "Hüpfen",
+       "en": "Hopping",
+       "es": "Saltando",
+       "fr": "Sautillant",
+       "it": "Saltellante"
+      }
+     },
+     {
+      "code": 52,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "keys",
+         "default": 15,
+         "kind": "int",
+         "max": 26,
+         "min": 9,
+         "names": {
+          "de": "Anzahl der Tasten",
+          "en": "Number of keys",
+          "es": "Número de teclas",
+          "fr": "Nombre de touches",
+          "it": "Numero di tasti"
+         },
+         "options": []
+        },
+        {
+         "control": "gradient",
+         "default": 0,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Gradient",
+          "en": "Gradient",
+          "es": "Gradiente",
+          "fr": "Dégradé",
+          "it": "Gradiente"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "piano_keys",
+      "names": {
+       "de": "Klaviertasten",
+       "en": "Piano Keys",
+       "es": "Teclas del piano",
+       "fr": "Touches de piano",
+       "it": "Tasti pianoforte"
+      }
+     },
+     {
+      "code": 53,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "direction",
+         "default": 1,
+         "kind": "choice",
+         "max": 2,
+         "min": 0,
+         "names": {
+          "de": "Richtung",
+          "en": "Direction",
+          "es": "Dirección",
+          "fr": "Direction",
+          "it": "Direzione"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Im Uhrzeigersinn",
+            "en": "Clockwise",
+            "es": "Sentido horario",
+            "fr": "Sens horaire",
+            "it": "Senso orario"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Zweiweg",
+            "en": "Two-way",
+            "es": "Bidireccional",
+            "fr": "Double sens",
+            "it": "Doppio senso"
+           },
+           "value": 1
+          },
+          {
+           "names": {
+            "de": "Gegen Uhrzeigersinn",
+            "en": "Counterclockwise",
+            "es": "Sentido antihorario",
+            "fr": "Sens antihoraire",
+            "it": "Senso antiorario"
+           },
+           "value": 2
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "fountain",
+      "names": {
+       "de": "Brunnen",
+       "en": "Fountain",
+       "es": "Fuente",
+       "fr": "Fontaine",
+       "it": "Fontana"
+      }
+     },
+     {
+      "code": 55,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "segments",
+         "default": 7,
+         "kind": "int",
+         "max": 9,
+         "min": 1,
+         "names": {
+          "de": "Anzahl der Segmente",
+          "en": "Number of segments",
+          "es": "Número de segmentos",
+          "fr": "Nombre de segments",
+          "it": "Numero di segmenti"
+         },
+         "options": []
+        },
+        {
+         "control": "speed",
+         "default": 20,
+         "kind": "int",
+         "max": 100,
+         "min": 1,
+         "names": {
+          "de": "Geschwindigkeit",
+          "en": "Speed",
+          "es": "Velocidad",
+          "fr": "Vitesse",
+          "it": "Velocità"
+         },
+         "options": []
+        },
+        {
+         "control": "gradient",
+         "default": 0,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Gradient",
+          "en": "Gradient",
+          "es": "Gradiente",
+          "fr": "Dégradé",
+          "it": "Gradiente"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "day_and_night",
+      "names": {
+       "de": "Tag und Nacht",
+       "en": "Day and Night",
+       "es": "Día y noche",
+       "fr": "Jour et nuit",
+       "it": "Giorno e notte"
+      }
+     },
+     {
+      "code": 48,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "style",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Effekttyp",
+          "en": "Effect type",
+          "es": "Tipo de efecto",
+          "fr": "Type d'effet",
+          "it": "Tipo di effetto"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Dynamisch",
+            "en": "Dynamic",
+            "es": "Dinámico",
+            "fr": "Dynamique",
+            "it": "Dinamico"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Weich",
+            "en": "Soft",
+            "es": "Suave",
+            "fr": "Douce",
+            "it": "Morbido"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "bloom",
+      "names": {
+       "de": "Blüte",
+       "en": "Bloom",
+       "es": "Florecimiento",
+       "fr": "Floraison",
+       "it": "Fioritura"
+      }
+     },
+     {
+      "code": 49,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "style",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Effekttyp",
+          "en": "Effect type",
+          "es": "Tipo de efecto",
+          "fr": "Type d'effet",
+          "it": "Tipo di effetto"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Dynamisch",
+            "en": "Dynamic",
+            "es": "Dinámico",
+            "fr": "Dynamique",
+            "it": "Dinamico"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Weich",
+            "en": "Soft",
+            "es": "Suave",
+            "fr": "Douce",
+            "it": "Morbido"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "shiny",
+      "names": {
+       "de": "Glänzend",
+       "en": "Shiny",
+       "es": "Brillante",
+       "fr": "Lumineux",
+       "it": "Spendente"
+      }
+     }
+    ],
+    "sensitivity": [
+     0,
+     99
+    ]
+   },
+   "scene": true,
+   "segments": 15
+  },
+  "hue": null,
+  "id": "D0:00:00:00:00:00:00:06",
+  "music": null,
+  "music_change": null,
+  "on": true,
+  "online": true,
+  "scene": null,
+  "zones": null
+ },
+ "D0:00:00:00:00:00:00:02": {
+  "brightness": 80,
+  "brightness_range": [
+   0,
+   100
+  ],
+  "color": "#ff7a3d",
+  "color_temp_kelvin": 0,
+  "drawing": null,
+  "features": {
+   "color": true,
+   "color_temp": [
+    2700,
+    6500
+   ],
+   "draw": {
+    "cells": 132,
+    "grid": [
+     12,
+     11
+    ]
+   },
+   "gradient": true,
+   "music": {
+    "color": true,
+    "effects": [
+     {
+      "code": 57,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "style",
+         "default": 1,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Effekttyp",
+          "en": "Effect type",
+          "es": "Tipo de efecto",
+          "fr": "Type d'effet",
+          "it": "Tipo di effetto"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Dynamisch",
+            "en": "Dynamic",
+            "es": "Dinámico",
+            "fr": "Dynamique",
+            "it": "Dinamico"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Weich",
+            "en": "Soft",
+            "es": "Suave",
+            "fr": "Douce",
+            "it": "Morbido"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "energetic",
+      "names": {
+       "de": "Energie",
+       "en": "Energic",
+       "es": "Enérgico",
+       "fr": "Énergique",
+       "it": "Energia"
+      }
+     },
+     {
+      "code": 56,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "style",
+         "default": 1,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Effekttyp",
+          "en": "Effect type",
+          "es": "Tipo de efecto",
+          "fr": "Type d'effet",
+          "it": "Tipo di effetto"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Dynamisch",
+            "en": "Dynamic",
+            "es": "Dinámico",
+            "fr": "Dynamique",
+            "it": "Dinamico"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Weich",
+            "en": "Soft",
+            "es": "Suave",
+            "fr": "Douce",
+            "it": "Morbido"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "rhythm",
+      "names": {
+       "de": "Rhythmus",
+       "en": "Rhythm",
+       "es": "Ritmo",
+       "fr": "Rythme",
+       "it": "Ritmo"
+      }
+     },
+     {
+      "code": 84,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         3,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "colorful",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Farbenfrohe Effekte",
+          "en": "Colorful Effects",
+          "es": "Efectos coloridos",
+          "fr": "Effets colorés",
+          "it": "Effetti colorati"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "spectrum",
+      "names": {
+       "de": "Spektrum",
+       "en": "Spectrum",
+       "es": "Espectro",
+       "fr": "Spectre",
+       "it": "Spettro"
+      }
+     },
+     {
+      "code": 99,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         2,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "fault",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Fehlereffekt",
+          "en": "Fault Effect",
+          "es": "Efecto de error",
+          "fr": "Effet de défaut",
+          "it": "Rottura"
+         },
+         "options": []
+        },
+        {
+         "control": "vertical",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Richtung",
+          "en": "Direction",
+          "es": "Dirección",
+          "fr": "Direction",
+          "it": "Direzione"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Oben",
+            "en": "Up",
+            "es": "Arriba",
+            "fr": "Haut",
+            "it": "Su"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Unten",
+            "en": "Down",
+            "es": "Abajo",
+            "fr": "Bas",
+            "it": "Giù"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "light_waves",
+      "names": {
+       "de": "Lichtwellen",
+       "en": "Light Waves",
+       "es": "Olas de luz",
+       "fr": "Ondes de lumière",
+       "it": "Onde luminose"
+      }
+     },
+     {
+      "code": 85,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         2,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "disperse",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Dispergierwirkung",
+          "en": "Disperse Effect",
+          "es": "Efecto de dispersión",
+          "fr": "Effet dispersé",
+          "it": "Dispersione"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "color_painting",
+      "names": {
+       "de": "Farbmalerei",
+       "en": "Color Painting",
+       "es": "Pintura de color",
+       "fr": "Peinture couleur",
+       "it": "Dipinto colorato"
+      }
+     },
+     {
+      "code": 51,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "colorful",
+         "default": 0,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Farbenfrohe Effekte",
+          "en": "Colorful Effects",
+          "es": "Efectos coloridos",
+          "fr": "Effets colorés",
+          "it": "Effetti colorati"
+         },
+         "options": []
+        }
+       ]
+      },
+      "effect": "joy",
+      "names": {
+       "de": "Hüpfen",
+       "en": "Hopping",
+       "es": "Saltando",
+       "fr": "Sautillant",
+       "it": "Saltellante"
+      }
+     },
+     {
+      "code": 100,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         2,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "colorful",
+         "default": 1,
+         "kind": "switch",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Farbenfrohe Effekte",
+          "en": "Colorful Effects",
+          "es": "Efectos coloridos",
+          "fr": "Effets colorés",
+          "it": "Effetti colorati"
+         },
+         "options": []
+        },
+        {
+         "control": "vertical",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Richtung",
+          "en": "Direction",
+          "es": "Dirección",
+          "fr": "Direction",
+          "it": "Direzione"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Oben",
+            "en": "Up",
+            "es": "Arriba",
+            "fr": "Haut",
+            "it": "Su"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Unten",
+            "en": "Down",
+            "es": "Abajo",
+            "fr": "Bas",
+            "it": "Giù"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "dandelion",
+      "names": {
+       "de": "Löwenzahn",
+       "en": "Dandelion",
+       "es": "Diente de león",
+       "fr": "Pissenlit",
+       "it": "Dente di leone"
+      }
+     },
+     {
+      "code": 101,
+      "controls": {
+       "colors": {
+        "default": [
+         "#ff0000",
+         "#ff7f00",
+         "#ffff00",
+         "#00ff00",
+         "#0000ff",
+         "#00ffff",
+         "#8b00ff"
+        ],
+        "range": [
+         1,
+         8
+        ]
+       },
+       "kind": "transfer",
+       "params": [
+        {
+         "control": "horizontal",
+         "default": 0,
+         "kind": "choice",
+         "max": 1,
+         "min": 0,
+         "names": {
+          "de": "Richtung",
+          "en": "Direction",
+          "es": "Dirección",
+          "fr": "Direction",
+          "it": "Direzione"
+         },
+         "options": [
+          {
+           "names": {
+            "de": "Links",
+            "en": "Left",
+            "es": "Izquierda",
+            "fr": "Gauche",
+            "it": "Sinistra"
+           },
+           "value": 0
+          },
+          {
+           "names": {
+            "de": "Rechts",
+            "en": "Right",
+            "es": "Derecha",
+            "fr": "Droite",
+            "it": "Destra"
+           },
+           "value": 1
+          }
+         ]
+        }
+       ]
+      },
+      "effect": "meteor_shower",
+      "names": {
+       "de": "Meteorregen",
+       "en": "Meteor shower",
+       "es": "Lluvia de meteoritos",
+       "fr": "Pluie de météores",
+       "it": "Pioggia di stelle"
+      }
+     }
+    ],
+    "sensitivity": [
+     0,
+     99
+    ]
+   },
+   "scene": true,
+   "segments": 15
+  },
+  "hue": null,
+  "id": "D0:00:00:00:00:00:00:02",
+  "music": null,
+  "music_change": null,
+  "on": true,
+  "online": true,
+  "scene": null,
+  "zones": null
+ },
+ "D0:00:00:00:00:00:00:03": {
+  "id": "D0:00:00:00:00:00:00:03",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#9b5cff",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:00:05": {
+  "id": "D0:00:00:00:00:00:00:05",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ff4f8b",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:00:04": {
+  "id": "D0:00:00:00:00:00:00:04",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#3dd6ff",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:01:01": {
+  "id": "D0:00:00:00:00:00:01:01",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ff7a3d",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:01:02": {
+  "id": "D0:00:00:00:00:00:01:02",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ffb347",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:01:03": {
+  "id": "D0:00:00:00:00:00:01:03",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#9b5cff",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:01:04": {
+  "id": "D0:00:00:00:00:00:01:04",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ff4f8b",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:01:05": {
+  "id": "D0:00:00:00:00:00:01:05",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ffd166",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:01:06": {
+  "id": "D0:00:00:00:00:00:01:06",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#3dd6ff",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:02:01": {
+  "id": "D0:00:00:00:00:00:02:01",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ff7a3d",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:02:02": {
+  "id": "D0:00:00:00:00:00:02:02",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ffb347",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:02:03": {
+  "id": "D0:00:00:00:00:00:02:03",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#9b5cff",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:02:04": {
+  "id": "D0:00:00:00:00:00:02:04",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ff4f8b",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:02:05": {
+  "id": "D0:00:00:00:00:00:02:05",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#ffd166",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ },
+ "D0:00:00:00:00:00:02:06": {
+  "id": "D0:00:00:00:00:00:02:06",
+  "online": true,
+  "on": true,
+  "brightness": 80,
+  "color": "#3dd6ff",
+  "color_temp_kelvin": 0,
+  "scene": null,
+  "music": null,
+  "drawing": null
+ }
+}

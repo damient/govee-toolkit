@@ -1,0 +1,204 @@
+{
+ "active": null,
+ "scenes": [
+  {
+   "favorite": true,
+   "id": "scene-1",
+   "lights": [
+    {
+     "device": "D0:00:00:00:00:00:00:02"
+    },
+    {
+     "brightness": 9,
+     "device": "D0:00:00:00:00:00:00:01",
+     "kelvin": 2700,
+     "on": true
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:03"
+    },
+    {
+     "brightness": 13,
+     "color": "#8a2bff",
+     "device": "D0:00:00:00:00:00:00:06",
+     "on": true
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:04"
+    },
+    {
+     "device": "D0:00:00:00:00:00:01:01"
+    },
+    {
+     "device": "D0:00:00:00:00:00:01:02"
+    },
+    {
+     "device": "D0:00:00:00:00:00:01:03"
+    },
+    {
+     "device": "D0:00:00:00:00:00:01:04"
+    },
+    {
+     "device": "D0:00:00:00:00:00:01:05"
+    },
+    {
+     "device": "D0:00:00:00:00:00:01:06"
+    },
+    {
+     "device": "D0:00:00:00:00:00:02:01"
+    },
+    {
+     "device": "D0:00:00:00:00:00:02:02"
+    },
+    {
+     "device": "D0:00:00:00:00:00:02:03"
+    },
+    {
+     "device": "D0:00:00:00:00:00:02:04"
+    },
+    {
+     "device": "D0:00:00:00:00:00:02:05"
+    },
+    {
+     "device": "D0:00:00:00:00:00:02:06"
+    }
+   ],
+   "name": "Evening",
+   "repeat": true,
+   "track": "night-run"
+  },
+  {
+   "favorite": true,
+   "id": "scene-3",
+   "lights": [
+    {
+     "brightness": 0,
+     "device": "D0:00:00:00:00:00:00:01",
+     "kelvin": 2808,
+     "on": true
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:03"
+    },
+    {
+     "brightness": 13,
+     "color": "#ff0000",
+     "device": "D0:00:00:00:00:00:00:06",
+     "on": true
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:04"
+    }
+   ],
+   "name": "Intimate",
+   "repeat": false,
+   "room": "room-1"
+  },
+  {
+   "favorite": true,
+   "id": "scene-4",
+   "lights": [
+    {
+     "brightness": 1,
+     "color": "#9b2bff",
+     "device": "D0:00:00:00:00:00:00:01",
+     "on": true
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:03"
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:05"
+    },
+    {
+     "brightness": 5,
+     "color": "#9b2bff",
+     "device": "D0:00:00:00:00:00:00:06",
+     "on": true
+    },
+    {
+     "brightness": 1,
+     "color": "#ff0000",
+     "device": "D0:00:00:00:00:00:00:04",
+     "on": true
+    }
+   ],
+   "name": "Dream",
+   "repeat": false,
+   "room": "room-1"
+  },
+  {
+   "favorite": true,
+   "id": "scene-5",
+   "lights": [
+    {
+     "brightness": 8,
+     "device": "D0:00:00:00:00:00:00:01",
+     "kelvin": 2808,
+     "on": true
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:03"
+    },
+    {
+     "brightness": 8,
+     "color": "#ff0000",
+     "device": "D0:00:00:00:00:00:00:05",
+     "on": true
+    },
+    {
+     "brightness": 42,
+     "color": "#00ff14",
+     "device": "D0:00:00:00:00:00:00:06",
+     "on": true
+    },
+    {
+     "brightness": 1,
+     "color": "#87ff53",
+     "device": "D0:00:00:00:00:00:00:04",
+     "on": true
+    }
+   ],
+   "name": "Nature",
+   "repeat": false,
+   "room": "room-1"
+  },
+  {
+   "favorite": false,
+   "id": "scene-6",
+   "lights": [
+    {
+     "brightness": 0,
+     "device": "D0:00:00:00:00:00:00:01",
+     "hue": 120,
+     "on": true,
+     "scene": "8504"
+    },
+    {
+     "device": "D0:00:00:00:00:00:00:03"
+    },
+    {
+     "brightness": 8,
+     "color": "#ff0000",
+     "device": "D0:00:00:00:00:00:00:05",
+     "on": true
+    },
+    {
+     "brightness": 13,
+     "device": "D0:00:00:00:00:00:00:06",
+     "on": true,
+     "scene": "16184"
+    },
+    {
+     "brightness": 1,
+     "color": "#ff0000",
+     "device": "D0:00:00:00:00:00:00:04",
+     "on": true
+    }
+   ],
+   "name": "Focus",
+   "repeat": false,
+   "room": "room-1"
+  }
+ ]
+}

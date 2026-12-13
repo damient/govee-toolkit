@@ -1,0 +1,21 @@
+{
+ "advanced": false,
+ "favorites": [
+  "#ff6b3d",
+  "#ffd166",
+  "#06d6a0",
+  "#118ab2",
+  "#8338ec"
+ ],
+ "language": "en",
+ "server": {
+  "desktop": null,
+  "local": true,
+  "os": "macos",
+  "sdk": "1.21.0",
+  "version": "0.5.0"
+ },
+ "theme": "dark",
+ "transition_ms": 0,
+ "work_folder": "/Users/you/Documents/Govee Studio"
+}

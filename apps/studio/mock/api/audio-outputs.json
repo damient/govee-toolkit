@@ -1,0 +1,9 @@
+{
+ "default": "system",
+ "outputs": [
+  {
+   "id": "system",
+   "name": "Speakers"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "actions": [
+  {
+   "id": "378ca283-0007-4253-b35d-1c13cacb4d8d",
+   "pause": 0,
+   "run": {
+    "kind": "basic_scene",
+    "scene": "scene-3"
+   },
+   "single": true
+  },
+  {
+   "id": "ec68ebc1-6be6-433c-b643-2f3a0b3fe6aa",
+   "pause": 0,
+   "run": {
+    "kind": "stage_scene",
+    "scene": "night-run",
+    "track": "night-run"
+   },
+   "single": true
+  },
+  {
+   "id": "022eb408-56a1-4a01-a799-f0d4627b3138",
+   "pause": 0,
+   "run": {
+    "kind": "power",
+    "on": false
+   },
+   "single": true
+  },
+  {
+   "id": "e9496963-9ba7-4905-bf59-817ba1498bee",
+   "pause": 0,
+   "run": {
+    "kind": "brightness",
+    "level": 50
+   },
+   "single": true
+  },
+  {
+   "id": "4783d4a9-8dae-4f08-a641-6197afafa4a8",
+   "pause": 0,
+   "run": {
+    "kind": "power",
+    "on": true
+   },
+   "single": true
+  }
+ ],
+ "enabled": true,
+ "key_end": "0000",
+ "key_saved": true,
+ "pause": 0,
+ "relay": "wss://lv.gvetk.com/v1/studio",
+ "single": true,
+ "status": {
+  "state": "on"
+ },
+ "studio_id": "st_0000000000000000000000000000000",
+ "verified": true
+}

@@ -1,0 +1,166 @@
+{
+ "devices": [
+  {
+   "category": null,
+   "family": "rgbic-table-lamp",
+   "id": "D0:00:00:00:00:00:00:02",
+   "length_m": null,
+   "name": "Shelf lamp",
+   "reachable": true,
+   "sku": "H6022"
+  },
+  {
+   "category": null,
+   "family": "rgbic-table-lamp",
+   "id": "D0:00:00:00:00:00:00:01",
+   "length_m": null,
+   "name": "Desk lamp",
+   "reachable": true,
+   "sku": "H6022"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:00:03",
+   "length_m": null,
+   "name": "Floor lamp",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:00:05",
+   "length_m": null,
+   "name": "Ceiling light",
+   "reachable": true,
+   "sku": "H14B1"
+  },
+  {
+   "category": null,
+   "family": "rgbic-neon-rope",
+   "id": "D0:00:00:00:00:00:00:06",
+   "length_m": 3,
+   "name": "Neon rope",
+   "reachable": true,
+   "sku": "H61A0"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:00:04",
+   "length_m": null,
+   "name": "Reading lamp",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:01:01",
+   "length_m": null,
+   "name": "Pendant 1",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:01:02",
+   "length_m": null,
+   "name": "Pendant 2",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:01:03",
+   "length_m": null,
+   "name": "Pendant 3",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:01:04",
+   "length_m": null,
+   "name": "Pendant 4",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:01:05",
+   "length_m": null,
+   "name": "Pendant 5",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:01:06",
+   "length_m": null,
+   "name": "Pendant 6",
+   "reachable": true,
+   "sku": "H6008"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:02:01",
+   "length_m": null,
+   "name": "Wall light 1",
+   "reachable": true,
+   "sku": "H14B1"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:02:02",
+   "length_m": null,
+   "name": "Wall light 2",
+   "reachable": true,
+   "sku": "H14B1"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:02:03",
+   "length_m": null,
+   "name": "Wall light 3",
+   "reachable": true,
+   "sku": "H14B1"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:02:04",
+   "length_m": null,
+   "name": "Wall light 4",
+   "reachable": true,
+   "sku": "H14B1"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:02:05",
+   "length_m": null,
+   "name": "Wall light 5",
+   "reachable": true,
+   "sku": "H14B1"
+  },
+  {
+   "category": null,
+   "family": "rgbww-bulb",
+   "id": "D0:00:00:00:00:00:02:06",
+   "length_m": null,
+   "name": "Wall light 6",
+   "reachable": true,
+   "sku": "H14B1"
+  }
+ ]
+}

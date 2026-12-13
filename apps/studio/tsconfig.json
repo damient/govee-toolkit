@@ -17,5 +17,5 @@
     "noUnusedParameters": true,
     "skipLibCheck": true
   },
-  "include": ["build.ts", "dev.ts"]
+  "include": ["build.ts", "dev.ts", "mock/mock.ts", "mock/icons.ts", "mock/names.ts"]
 }

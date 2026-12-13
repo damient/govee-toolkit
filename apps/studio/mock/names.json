@@ -1,0 +1,42 @@
+{
+  "fr": {
+    "Living room": "Salon", "Dining room": "Salle à manger", "Bedroom": "Chambre", "Office": "Bureau", "Terrace": "Terrasse", "Kitchen": "Cuisine",
+    "Desk lamp": "Lampe de bureau", "Shelf lamp": "Lampe d'étagère", "Floor lamp": "Lampadaire", "Reading lamp": "Liseuse", "Ceiling light": "Plafonnier", "Neon rope": "Néon",
+    "Pendant {n}": "Suspension {n}", "Wall light {n}": "Applique {n}",
+    "Evening": "Soirée", "Intimate": "Intime", "Dream": "Rêve", "Nature": "Nature", "Focus": "Concentration",
+    "Sunset drive": "Couchant", "Night run": "Course de nuit", "Glow": "Lueur", "Neon heart": "Cœur néon", "Under the trees": "Sous les arbres",
+    "{x} (dining)": "{x} (salle à manger)",
+    "Party": "Fête", "Movie night": "Soirée film", "Friday night": "Vendredi soir",
+    "Lime": "Citron vert", "Warm white": "Blanc chaud", "Checkers": "Damier", "Rose": "Rose"
+  },
+  "de": {
+    "Living room": "Wohnzimmer", "Dining room": "Esszimmer", "Bedroom": "Schlafzimmer", "Office": "Büro", "Terrace": "Terrasse", "Kitchen": "Küche",
+    "Desk lamp": "Schreibtischlampe", "Shelf lamp": "Regallampe", "Floor lamp": "Stehlampe", "Reading lamp": "Leselampe", "Ceiling light": "Deckenlicht", "Neon rope": "Neonschlauch",
+    "Pendant {n}": "Pendelleuchte {n}", "Wall light {n}": "Wandleuchte {n}",
+    "Evening": "Abend", "Intimate": "Gemütlich", "Dream": "Traum", "Nature": "Natur", "Focus": "Fokus",
+    "Sunset drive": "Abendfahrt", "Night run": "Nachtlauf", "Glow": "Glühen", "Neon heart": "Neonherz", "Under the trees": "Unter den Bäumen",
+    "{x} (dining)": "{x} (Esszimmer)",
+    "Party": "Party", "Movie night": "Filmabend", "Friday night": "Freitagabend",
+    "Lime": "Limette", "Warm white": "Warmweiß", "Checkers": "Schachbrett", "Rose": "Rosa"
+  },
+  "es": {
+    "Living room": "Salón", "Dining room": "Comedor", "Bedroom": "Dormitorio", "Office": "Despacho", "Terrace": "Terraza", "Kitchen": "Cocina",
+    "Desk lamp": "Lámpara de escritorio", "Shelf lamp": "Lámpara de estante", "Floor lamp": "Lámpara de pie", "Reading lamp": "Lámpara de lectura", "Ceiling light": "Luz de techo", "Neon rope": "Neón",
+    "Pendant {n}": "Colgante {n}", "Wall light {n}": "Aplique {n}",
+    "Evening": "Noche", "Intimate": "Íntimo", "Dream": "Sueño", "Nature": "Naturaleza", "Focus": "Enfoque",
+    "Sunset drive": "Ruta al atardecer", "Night run": "Carrera nocturna", "Glow": "Brillo", "Neon heart": "Corazón neón", "Under the trees": "Bajo los árboles",
+    "{x} (dining)": "{x} (comedor)",
+    "Party": "Fiesta", "Movie night": "Noche de cine", "Friday night": "Viernes noche",
+    "Lime": "Lima", "Warm white": "Blanco cálido", "Checkers": "Damero", "Rose": "Rosa"
+  },
+  "it": {
+    "Living room": "Soggiorno", "Dining room": "Sala da pranzo", "Bedroom": "Camera", "Office": "Studio", "Terrace": "Terrazza", "Kitchen": "Cucina",
+    "Desk lamp": "Lampada da scrivania", "Shelf lamp": "Lampada da mensola", "Floor lamp": "Lampada da terra", "Reading lamp": "Lampada da lettura", "Ceiling light": "Plafoniera", "Neon rope": "Neon",
+    "Pendant {n}": "Sospensione {n}", "Wall light {n}": "Applique {n}",
+    "Evening": "Sera", "Intimate": "Intimo", "Dream": "Sogno", "Nature": "Natura", "Focus": "Concentrazione",
+    "Sunset drive": "Strada al tramonto", "Night run": "Corsa notturna", "Glow": "Bagliore", "Neon heart": "Cuore neon", "Under the trees": "Sotto gli alberi",
+    "{x} (dining)": "{x} (sala da pranzo)",
+    "Party": "Festa", "Movie night": "Serata film", "Friday night": "Venerdì sera",
+    "Lime": "Lime", "Warm white": "Bianco caldo", "Checkers": "Scacchiera", "Rose": "Rosa"
+  }
+}

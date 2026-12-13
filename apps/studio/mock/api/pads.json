@@ -1,0 +1,339 @@
+{
+ "grids": [
+  {
+   "columns": 4,
+   "id": "grid-1",
+   "name": "Living room",
+   "pads": [
+    {
+     "at": 0,
+     "kind": "basic",
+     "scene": "scene-3"
+    },
+    {
+     "at": 1,
+     "kind": "basic",
+     "scene": "scene-4"
+    },
+    {
+     "at": 2,
+     "kind": "basic",
+     "scene": "scene-5"
+    },
+    {
+     "action": "on",
+     "at": 4,
+     "kind": "action"
+    },
+    {
+     "action": "off",
+     "at": 5,
+     "kind": "action"
+    },
+    {
+     "action": "pause",
+     "at": 6,
+     "kind": "action"
+    },
+    {
+     "action": "stop",
+     "at": 7,
+     "kind": "action"
+    },
+    {
+     "at": 8,
+     "kind": "stage",
+     "scene": "night-run",
+     "track": "night-run"
+    },
+    {
+     "at": 9,
+     "kind": "stage",
+     "scene": "neon-heart",
+     "track": "neon-heart"
+    },
+    {
+     "at": 10,
+     "kind": "stage",
+     "scene": "glow",
+     "track": "glow"
+    },
+    {
+     "at": 11,
+     "kind": "stage",
+     "scene": "sunset-drive",
+     "track": "sunset-drive"
+    }
+   ],
+   "rows": 3
+  },
+  {
+   "columns": 4,
+   "id": "grid-2",
+   "name": "Dining room",
+   "pads": [
+    {
+     "at": 0,
+     "kind": "basic",
+     "scene": "scene-3"
+    },
+    {
+     "at": 1,
+     "kind": "basic",
+     "scene": "scene-4"
+    },
+    {
+     "at": 2,
+     "kind": "basic",
+     "scene": "scene-5"
+    },
+    {
+     "action": "on",
+     "at": 4,
+     "kind": "action"
+    },
+    {
+     "action": "off",
+     "at": 5,
+     "kind": "action"
+    },
+    {
+     "action": "pause",
+     "at": 6,
+     "kind": "action"
+    },
+    {
+     "action": "stop",
+     "at": 7,
+     "kind": "action"
+    },
+    {
+     "at": 8,
+     "kind": "stage",
+     "scene": "night-run",
+     "track": "night-run"
+    },
+    {
+     "at": 9,
+     "kind": "stage",
+     "scene": "neon-heart",
+     "track": "neon-heart"
+    },
+    {
+     "at": 10,
+     "kind": "stage",
+     "scene": "glow",
+     "track": "glow"
+    },
+    {
+     "at": 11,
+     "kind": "stage",
+     "scene": "sunset-drive",
+     "track": "sunset-drive"
+    }
+   ],
+   "rows": 4
+  },
+  {
+   "columns": 4,
+   "id": "grid-3",
+   "name": "Party",
+   "pads": [
+    {
+     "at": 0,
+     "kind": "basic",
+     "scene": "scene-3"
+    },
+    {
+     "at": 1,
+     "kind": "basic",
+     "scene": "scene-4"
+    },
+    {
+     "at": 2,
+     "kind": "basic",
+     "scene": "scene-5"
+    },
+    {
+     "action": "on",
+     "at": 4,
+     "kind": "action"
+    },
+    {
+     "action": "off",
+     "at": 5,
+     "kind": "action"
+    },
+    {
+     "action": "pause",
+     "at": 6,
+     "kind": "action"
+    },
+    {
+     "action": "stop",
+     "at": 7,
+     "kind": "action"
+    },
+    {
+     "at": 8,
+     "kind": "stage",
+     "scene": "night-run",
+     "track": "night-run"
+    },
+    {
+     "at": 9,
+     "kind": "stage",
+     "scene": "neon-heart",
+     "track": "neon-heart"
+    },
+    {
+     "at": 10,
+     "kind": "stage",
+     "scene": "glow",
+     "track": "glow"
+    },
+    {
+     "at": 11,
+     "kind": "stage",
+     "scene": "sunset-drive",
+     "track": "sunset-drive"
+    }
+   ],
+   "rows": 3
+  },
+  {
+   "columns": 4,
+   "id": "grid-4",
+   "name": "Movie night",
+   "pads": [
+    {
+     "at": 0,
+     "kind": "basic",
+     "scene": "scene-3"
+    },
+    {
+     "at": 1,
+     "kind": "basic",
+     "scene": "scene-4"
+    },
+    {
+     "at": 2,
+     "kind": "basic",
+     "scene": "scene-5"
+    },
+    {
+     "action": "on",
+     "at": 4,
+     "kind": "action"
+    },
+    {
+     "action": "off",
+     "at": 5,
+     "kind": "action"
+    },
+    {
+     "action": "pause",
+     "at": 6,
+     "kind": "action"
+    },
+    {
+     "action": "stop",
+     "at": 7,
+     "kind": "action"
+    },
+    {
+     "at": 8,
+     "kind": "stage",
+     "scene": "night-run",
+     "track": "night-run"
+    },
+    {
+     "at": 9,
+     "kind": "stage",
+     "scene": "neon-heart",
+     "track": "neon-heart"
+    },
+    {
+     "at": 10,
+     "kind": "stage",
+     "scene": "glow",
+     "track": "glow"
+    },
+    {
+     "at": 11,
+     "kind": "stage",
+     "scene": "sunset-drive",
+     "track": "sunset-drive"
+    }
+   ],
+   "rows": 4
+  },
+  {
+   "columns": 4,
+   "id": "grid-5",
+   "name": "Bedroom",
+   "pads": [
+    {
+     "at": 0,
+     "kind": "basic",
+     "scene": "scene-3"
+    },
+    {
+     "at": 1,
+     "kind": "basic",
+     "scene": "scene-4"
+    },
+    {
+     "at": 2,
+     "kind": "basic",
+     "scene": "scene-5"
+    },
+    {
+     "action": "on",
+     "at": 4,
+     "kind": "action"
+    },
+    {
+     "action": "off",
+     "at": 5,
+     "kind": "action"
+    },
+    {
+     "action": "pause",
+     "at": 6,
+     "kind": "action"
+    },
+    {
+     "action": "stop",
+     "at": 7,
+     "kind": "action"
+    },
+    {
+     "at": 8,
+     "kind": "stage",
+     "scene": "night-run",
+     "track": "night-run"
+    },
+    {
+     "at": 9,
+     "kind": "stage",
+     "scene": "neon-heart",
+     "track": "neon-heart"
+    },
+    {
+     "at": 10,
+     "kind": "stage",
+     "scene": "glow",
+     "track": "glow"
+    },
+    {
+     "at": 11,
+     "kind": "stage",
+     "scene": "sunset-drive",
+     "track": "sunset-drive"
+    }
+   ],
+   "rows": 3
+  }
+ ]
+}

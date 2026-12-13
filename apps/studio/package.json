@@ -17,6 +17,7 @@
   "scripts": {
     "build": "node build.ts",
     "dev": "node dev.ts",
+    "dev:mock": "node dev.ts --mock",
     "serve": "npm run build && cargo run --manifest-path ../../packages/rust/Cargo.toml -p govee-toolkit-server -- --web dist",
     "lint": "npm run lint:types && npm run lint:js && npm run lint:css && npm run lint:html",
     "lint:types": "tsc -p tsconfig.json && tsc -p src/tsconfig.json",
