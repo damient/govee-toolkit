@@ -1,4 +1,4 @@
-import { Failure, request, send } from "./http.ts";
+import { Failure, request, send, socketUrl } from "./http.ts";
 import { type Player, type Target, query, readPlayer } from "./library.ts";
 
 export { library } from "./library.ts";
@@ -114,8 +114,7 @@ export function preview(listener: Preview, signal: AbortSignal, target?: Target)
   let socket: WebSocket | null = null;
   const open = (): void => {
     if (signal.aborted) return;
-    const scheme = location.protocol === "https:" ? "wss:" : "ws:";
-    socket = new WebSocket(`${scheme}//${location.host}/api/player/ws${query(target)}`);
+    socket = new WebSocket(socketUrl(`/api/player/ws${query(target)}`));
     socket.binaryType = "arraybuffer";
     socket.addEventListener("message", (message: MessageEvent<unknown>) => {
       if (message.data instanceof ArrayBuffer) {

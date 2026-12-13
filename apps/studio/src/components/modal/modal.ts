@@ -86,6 +86,8 @@ export function ask<T>(modal: Modal<T>): Promise<T> {
       const ready = modal.ready?.() ?? true;
       for (const button of primaries) button.disabled = !ready;
     };
+    // A text field fires `change` only on blur: `input` keeps the button in step with each key.
+    modal.content?.addEventListener("input", check);
     modal.content?.addEventListener("change", check);
     check();
     if (modal.outside === true) {

@@ -2,6 +2,7 @@
 
 import { type Mode, type Status, dreamview, start, stop } from "./dreamview.ts";
 import { listen } from "./events.ts";
+import { socketUrl } from "./http.ts";
 import { stopShare } from "./screen-share.ts";
 
 let status: Status | null = null;
@@ -141,8 +142,7 @@ export function preview(watching: Watch[], listener: (frame: Frame) => void, sig
   };
   const open = (): void => {
     if (signal.aborted) return;
-    const scheme = location.protocol === "https:" ? "wss:" : "ws:";
-    socket = new WebSocket(`${scheme}//${location.host}/api/dreamview/preview`);
+    socket = new WebSocket(socketUrl("/api/dreamview/preview"));
     screen = null;
     socket.addEventListener("open", tell);
     socket.addEventListener("message", (message: MessageEvent<unknown>) => {

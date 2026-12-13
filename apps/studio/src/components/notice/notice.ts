@@ -16,6 +16,8 @@ export interface Notice {
   tone?: "plain" | "ember" | "dashed";
   /** Buttons or links under the text. */
   actions?: Node[];
+  /** Put the actions one under the other. */
+  stack?: boolean;
   /** `h1` when the card is the whole view. */
   level?: "h1" | "h2";
 }
@@ -31,7 +33,7 @@ export function notice(card: Notice): HTMLElement {
   const link = more(card.failure);
   if (link) box.append(link);
   if (card.actions !== undefined && card.actions.length > 0) {
-    const actions = element("div", "notice-actions");
+    const actions = element("div", card.stack === true ? "notice-actions stack" : "notice-actions");
     actions.append(...card.actions);
     box.append(actions);
   }

@@ -9,6 +9,8 @@ export interface Empty {
   body: string;
   /** Buttons or links under the text. */
   actions?: Node[];
+  /** Put the actions one under the other. */
+  stack?: boolean;
 }
 
 /**

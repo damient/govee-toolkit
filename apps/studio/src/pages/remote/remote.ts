@@ -26,7 +26,7 @@ function intro(open: () => void): HTMLElement {
   mail.href = `mailto:${CONTACT}?subject=${encodeURIComponent(t("remote.intro.subject"))}`;
   const connect = button(t("remote.connect"));
   connect.addEventListener("click", open);
-  return empty({ icon: PAGE_ICONS.remote.d, title: t("remote.intro.title"), body: t("remote.intro.body", { mail: CONTACT }), actions: [mail, connect] });
+  return empty({ icon: PAGE_ICONS.remote.d, title: t("remote.intro.title"), body: t("remote.intro.body", { mail: CONTACT }), actions: [mail, connect], stack: true });
 }
 
 function actionsTitle(add: HTMLElement): HTMLElement {

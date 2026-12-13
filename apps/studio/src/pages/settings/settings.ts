@@ -11,6 +11,7 @@ import { title } from "../../components/title/title.ts";
 import { contactLine, statsRow } from "./sts.ts";
 import { wifiControl } from "./wifi.ts";
 import { accessRow } from "./access.ts";
+import { row } from "./row.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
 import { checkNow } from "../../shell/update.ts";
@@ -46,14 +47,6 @@ const THEME_LABELS: Record<Theme, Key> = {
   auto: "settings.theme.auto",
 };
 
-function row(name: Key, control: HTMLElement): HTMLLIElement {
-  const li = document.createElement("li");
-  const label = document.createElement("span");
-  label.className = "grow";
-  label.textContent = t(name);
-  li.append(label, control);
-  return li;
-}
 
 function card(...rows: HTMLLIElement[]): HTMLUListElement {
   const list = document.createElement("ul");

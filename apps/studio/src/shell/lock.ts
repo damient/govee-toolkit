@@ -30,6 +30,8 @@ export function lock(): void {
   field.node.addEventListener("input", () => {
     go.disabled = !field.complete();
     message.textContent = "";
+    // The right code needs no click.
+    if (field.complete()) content.requestSubmit();
   });
   content.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -55,8 +57,4 @@ export function lock(): void {
   screen.append(step);
   document.body.append(screen);
   field.focus();
-  // The right code needs no click.
-  field.node.addEventListener("input", () => {
-    if (field.complete()) content.requestSubmit();
-  });
 }

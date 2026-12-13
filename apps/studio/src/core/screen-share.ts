@@ -1,6 +1,7 @@
 // The screen of this browser for Live, sent to `/api/dreamview/screen`. `docs/dreamview.md`, "Browser screen".
 
-import { Failure } from "./http.ts";
+import { Failure, socketUrl } from "./http.ts";
+import { fieldsOf } from "./read.ts";
 
 /** The `screen.display` of the settings that reads the screen of this browser. */
 export const BROWSER = "browser";
@@ -24,6 +25,7 @@ class Share {
   private socket: WebSocket | null = null;
   private width: number | null = null;
   private closed = false;
+  private frame = new Uint8Array(0);
   private readonly video = document.createElement("video");
   private readonly canvas = document.createElement("canvas");
   private readonly context = this.canvas.getContext("2d", { willReadFrequently: true });
@@ -55,8 +57,7 @@ class Share {
   /** Resolve at the first message: the server then takes the frames of this link. */
   open(): Promise<void> {
     return new Promise((resolve, reject) => {
-      const scheme = location.protocol === "https:" ? "wss:" : "ws:";
-      const socket = new WebSocket(`${scheme}//${location.host}/api/dreamview/screen`);
+      const socket = new WebSocket(socketUrl("/api/dreamview/screen"));
       socket.binaryType = "arraybuffer";
       this.socket = socket;
       const late = setTimeout(() => {
@@ -111,9 +112,10 @@ class Share {
     } catch {
       return;
     }
-    if (typeof body !== "object" || body === null) return;
-    const width: unknown = Reflect.get(body, "width");
-    const fps: unknown = Reflect.get(body, "fps");
+    const field = fieldsOf(body);
+    if (field === null) return;
+    const width = field("width");
+    const fps = field("fps");
     this.width = typeof width === "number" ? Math.min(width, MAX_SIDE) : null;
     const rate = typeof fps === "number" && fps > 0 && this.width !== null ? 1000 / fps : 0;
     // A worker takes no target origin: the second argument is the list of transferred objects.
@@ -126,13 +128,18 @@ class Share {
     if (width === null || socket?.readyState !== WebSocket.OPEN || context === null) return;
     if (socket.bufferedAmount > BACKLOG || video.videoWidth === 0) return;
     const height = Math.max(1, Math.min(MAX_SIDE, Math.round((width * video.videoHeight) / video.videoWidth)));
-    this.canvas.width = width;
-    this.canvas.height = height;
+    // A new size clears the canvas and its context, so a frame of the same size keeps them.
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+      this.frame = new Uint8Array(4 + width * height * 3);
+      const head = new DataView(this.frame.buffer);
+      head.setUint16(0, width, true);
+      head.setUint16(2, height, true);
+    }
+    const { frame } = this;
     context.drawImage(video, 0, 0, width, height);
     const rgba = context.getImageData(0, 0, width, height).data;
-    const frame = new Uint8Array(4 + width * height * 3);
-    new DataView(frame.buffer).setUint16(0, width, true);
-    new DataView(frame.buffer).setUint16(2, height, true);
     for (let from = 0, to = 4; from < rgba.length; from += 4, to += 3) {
       frame[to] = rgba[from] ?? 0;
       frame[to + 1] = rgba[from + 1] ?? 0;

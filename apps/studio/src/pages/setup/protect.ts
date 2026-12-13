@@ -39,7 +39,7 @@ export function protectStep(): HTMLElement {
       faultToast(failure);
     });
   });
-  const card = notice({ icon: LOCK, title: t("access.setup.title"), actions: [pair.node, state] });
+  const card = notice({ icon: LOCK, title: t("access.setup.title"), actions: [pair.node, state], stack: true });
   const buttons = element("div", "buttons end");
   buttons.append(skip, save);
   section.append(card, buttons);

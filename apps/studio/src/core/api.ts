@@ -1,4 +1,4 @@
-import { CLIENT, Failure, request, send } from "./http.ts";
+import { Failure, request, send } from "./http.ts";
 
 export interface Share {
   /** `--listen` opens the server to the network already: the switch does nothing. */
@@ -8,8 +8,6 @@ export interface Share {
   url: string | null;
   /** This client can switch sharing: `--listen` is not on a network address. */
   control: boolean;
-  /** This client runs on the computer of the server. */
-  local: boolean;
 }
 
 function isShare(value: unknown): value is Share {
@@ -22,9 +20,7 @@ function isShare(value: unknown): value is Share {
     "url" in value &&
     (value.url === null || typeof value.url === "string") &&
     "control" in value &&
-    typeof value.control === "boolean" &&
-    "local" in value &&
-    typeof value.local === "boolean"
+    typeof value.control === "boolean"
   );
 }
 
@@ -45,8 +41,7 @@ export async function setShare(shared: boolean): Promise<Share> {
 
 /** `POST /api/backup`: replace every file of the server, the work folder included, with the backup `file`: a zip, or the JSON file of an older server. */
 export async function restore(file: Blob): Promise<void> {
-  const headers = { "Content-Type": "application/octet-stream", "X-Studio-Client": CLIENT };
-  await request("/api/backup", { method: "POST", headers, body: file });
+  await send("/api/backup", "POST", file, { "Content-Type": "application/octet-stream" });
 }
 
 /** `GET /api/backup/restore`: the server keeps the files from before an import. */

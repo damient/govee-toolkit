@@ -184,11 +184,7 @@ export async function importTrack(files: TrackFiles): Promise<string> {
 }
 
 export async function importEffect(file: File): Promise<void> {
-  await request("/api/library/effects", {
-    method: "POST",
-    headers: { "Content-Type": "text/plain; charset=utf-8", "X-Studio-Client": CLIENT },
-    body: file,
-  });
+  await send("/api/library/effects", "POST", file, { "Content-Type": "text/plain; charset=utf-8" });
 }
 
 export const effectFile = (module: string): string => `/api/library/effects/${part(module)}`;

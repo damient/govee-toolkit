@@ -1,16 +1,11 @@
-import { help } from "../../components/help/help.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { element } from "../../core/dom.ts";
-import { type Key, t } from "../../core/i18n.ts";
+import { t } from "../../core/i18n.ts";
 import { setStats, statsOn } from "../../core/sts.ts";
 import { CONTACT } from "../../core/version.ts";
 import { switchButton } from "../../components/switch/switch.ts";
+import { row } from "./row.ts";
 
-function title(text: Key, hint?: Key): HTMLSpanElement {
-  const node = element("span", "grow", t(text));
-  if (hint) node.append(" ", help(t(hint)));
-  return node;
-}
 
 /** The switch of the anonymous statistics. */
 export function statsRow(): HTMLLIElement {
@@ -36,9 +31,7 @@ export function statsRow(): HTMLLIElement {
         toggle.disabled = false;
       });
   });
-  const li = document.createElement("li");
-  li.append(title("settings.stats", "settings.stats.help"), toggle);
-  return li;
+  return row("settings.stats", toggle, "settings.stats.help");
 }
 
 /** Opens the mail app. The desktop app hands a `mailto:` link to the system. */

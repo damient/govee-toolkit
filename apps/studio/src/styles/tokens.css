@@ -23,6 +23,8 @@
   --control-h: 34px;
   /* The filled part of a slider and a switch that is on. */
   --control-fill: color-mix(in oklab, var(--accent-ember) 55%, var(--panel-2));
+  /* The padding of the one block of a page under its title: the empty block, the card of Mobile. */
+  --block-pad: 48px 0 24px;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   /* An image cannot read a token: one chevron per scheme, in the --muted color. */
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239694a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");

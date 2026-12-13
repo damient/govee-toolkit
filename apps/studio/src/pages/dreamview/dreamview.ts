@@ -48,12 +48,11 @@ function lampsOf(status: Status | null, known: { id: string; name: string }[]): 
   return lights.filter((light) => pickable(light)).map((light) => ({ id: light.device, name: light.name }));
 }
 
-async function read(): Promise<Found> {
-  const [next, found, list, known, access, layouts] = await Promise.all([
+async function read(known: Awaited<ReturnType<typeof devices>>): Promise<Found> {
+  const [next, found, list, access, layouts] = await Promise.all([
     settings(),
     sources().catch(() => NO_SOURCES),
     rooms().catch(() => []),
-    devices().catch(() => []),
     permissions().catch(() => null),
     Promise.all([stages(), fixtures()]).then(
       ([found3d, all]): Layouts => ({ stages: found3d, fixtures: all }),
@@ -249,9 +248,10 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
 
 /** `null` while the server knows no light: the page then asks for no permission. */
 async function load(): Promise<Found | null> {
-  if ((await devices()).length === 0) return null;
+  const known = await devices();
+  if (known.length === 0) return null;
   await introduce();
-  return read();
+  return read(known);
 }
 
 export function dreamviewPage(view: HTMLElement, signal: AbortSignal): void {

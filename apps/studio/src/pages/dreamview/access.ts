@@ -190,7 +190,7 @@ export function deniedLines(found: Permissions, kinds: Permission[]): HTMLElemen
 export function sourceLines(found: Sources, access: Permissions | null, mode: Mode, settings: Settings): HTMLElement[] {
   const kind = settings.music.source.kind;
   const fault = mode === "screen" ? found.faults.displays : kind === "input" ? found.faults.inputs : found.faults.outputs;
-  if (fault === undefined || (mode === "screen" && settings.screen.display === BROWSER)) return [];
+  if (fault === undefined) return [];
   const [permission] = needs(mode, settings);
   const given = access === null || permission === undefined || ["granted", "not_required"].includes(access[permission]);
   // The Screen block marks a display fault beside its picker. A line stays when the user must give a permission.

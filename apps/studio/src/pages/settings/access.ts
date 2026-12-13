@@ -4,18 +4,15 @@ import { button } from "../../components/button/button.ts";
 import { codePair } from "../../components/code/pair.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
-import { help } from "../../components/help/help.ts";
 import { LOCK } from "../../components/icon/icon.ts";
 import { t } from "../../core/i18n.ts";
+import { row } from "./row.ts";
 
 /** `undefined` when the user cancels. */
 async function askCode(): Promise<string | undefined> {
   const pair = codePair();
   const form = element("form", "access-form");
   form.append(pair.node);
-  form.addEventListener("input", () => {
-    form.dispatchEvent(new Event("change"));
-  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
   });
@@ -73,9 +70,5 @@ export function accessRow(): HTMLLIElement {
   const actions = element("span", "wifi-actions");
   actions.append(change, remove);
   box.append(state, actions);
-  const name = element("span", "grow", t("settings.access"));
-  name.append(" ", help(t("access.help")));
-  const li = document.createElement("li");
-  li.append(name, box);
-  return li;
+  return row("settings.access", box, "access.help");
 }

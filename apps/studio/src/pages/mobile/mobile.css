@@ -1,5 +1,4 @@
-/* The gap under the title is the one of the empty block (`components/empty`). */
-.mobile-box { display: flex; justify-content: center; padding: 48px 0 24px; }
+.mobile-box { display: flex; justify-content: center; padding: var(--block-pad); }
 
 /* The QR code is on a light tile in both themes, so that a camera reads it. */
 .share-card {

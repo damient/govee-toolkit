@@ -35,5 +35,4 @@
 .nearby-state.done { color: var(--accent-cyan); }
 
 .protect { align-items: center; }
-.protect .notice-actions { flex-direction: column; align-items: center; }
 .protect .buttons { align-self: stretch; }
