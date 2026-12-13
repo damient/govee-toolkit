@@ -23,6 +23,7 @@ import { roomSection } from "./room-fields.ts";
 import { type Layouts, roomView } from "./room.ts";
 import { type LitRoom, litRoom } from "./room-live.ts";
 import { fixtures, stages } from "../../core/stage.ts";
+import { setupFirst } from "../setup/first.ts";
 import { title } from "../../components/title/title.ts";
 
 interface Found {
@@ -246,7 +247,9 @@ function draw(view: HTMLElement, found: Found, signal: AbortSignal): void {
   signal.addEventListener("abort", stop);
 }
 
-async function load(): Promise<Found> {
+/** `null` while the server knows no light: the page then asks for no permission. */
+async function load(): Promise<Found | null> {
+  if ((await devices()).length === 0) return null;
   await introduce();
   return read();
 }
@@ -257,8 +260,11 @@ export function dreamviewPage(view: HTMLElement, signal: AbortSignal): void {
   load().then(
     (found) => {
       if (signal.aborted) return;
-      wait.remove();
-      draw(view, found, signal);
+      if (found === null) wait.replaceWith(title({ text: t("nav.live"), page: "live" }), setupFirst("dreamview.empty.body"));
+      else {
+        wait.remove();
+        draw(view, found, signal);
+      }
     },
     (failure: unknown) => {
       if (signal.aborted) return;

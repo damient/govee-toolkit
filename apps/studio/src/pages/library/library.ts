@@ -1,4 +1,4 @@
-import { MUSIC } from "../../components/icon/icon.ts";
+import { PAGE_ICONS } from "../../components/icon/pages.ts";
 import { reloader } from "../../core/reload.ts";
 import "./library.css";
 import { type Context, presetCard, trackCard } from "./cards.ts";
@@ -12,7 +12,7 @@ import { type Found, devices, labelOf } from "../../core/api.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { notice } from "../../components/notice/notice.ts";
+import { empty as emptyBlock } from "../../components/empty/empty.ts";
 import { title } from "../../components/title/title.ts";
 
 type Segment = "scenes" | "presets" | "tracks";
@@ -39,12 +39,7 @@ function content(data: Data, context: Context): Section<Segment>[] {
 }
 
 function empty(): HTMLElement {
-  return notice({
-    icon: MUSIC,
-    title: t("library.empty.title"),
-    body: t("library.empty.body"),
-    tone: "ember",
-  });
+  return emptyBlock({ icon: PAGE_ICONS.library.d, title: t("library.empty.title"), body: t("library.empty.body") });
 }
 
 interface Names {

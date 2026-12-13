@@ -186,6 +186,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Every action works from every device that opens Studio: Wi-Fi of the
   lights, statistics, catalog updates, export, import, reset and Remote. No
   button stays disabled on a device that is not the computer of the server.
+- One empty block for every page with nothing to show yet: Home and Live with
+  no light, the Library with no scene, Stage with no room, Autopilot with no
+  program, Remote before the link. The page shows its title and the block,
+  and nothing else. Each block says in two short sentences what the page
+  gives and how to start.
 - The rooms step of the setup ends with Continue, which opens the new access
   step.
 - A basic scene plays in one request to the server, which runs the music

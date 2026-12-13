@@ -16,7 +16,7 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { help } from "../../components/help/help.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { notice } from "../../components/notice/notice.ts";
+import { empty } from "../../components/empty/empty.ts";
 import { nowCards } from "./now.ts";
 import { programList } from "./programs.ts";
 import { title } from "../../components/title/title.ts";
@@ -52,7 +52,8 @@ function create(): void {
 }
 
 function listPage(view: HTMLElement, signal: AbortSignal): void {
-  view.append(title({ text: t("autopilot.title"), page: "autopilot", end: [addButton(create)] }));
+  const add = addButton(create);
+  view.append(title({ text: t("autopilot.title"), page: "autopilot", end: [add] }));
   const body = element("div", "autopilot");
   body.append(loading());
   view.append(body);
@@ -62,12 +63,19 @@ function listPage(view: HTMLElement, signal: AbortSignal): void {
     if (signal.aborted) return;
     state = next;
     const context = { ...found, shown: show };
+    add.hidden = next.programs.length === 0;
+    if (next.programs.length === 0) {
+      body.replaceChildren(empty({ icon: AUTOPILOT, title: t("autopilot.empty.title"), body: t("autopilot.empty.body"), actions: [addButton(create)] }));
+      return;
+    }
     const parts: HTMLElement[] = [];
     if (!next.enabled) parts.push(alert({ tone: "info", title: t("autopilot.off") }));
-    parts.push(switchOf(next, show), ...nowCards(next, found.known, show), element("h2", "section-title autopilot-list-title", t("autopilot.programs")));
-    if (next.programs.length === 0) {
-      parts.push(notice({ icon: AUTOPILOT, title: t("autopilot.empty.title"), body: t("autopilot.empty.body"), tone: "ember", actions: [addButton(create)] }));
-    } else parts.push(programList(next, context));
+    parts.push(
+      switchOf(next, show),
+      ...nowCards(next, found.known, show),
+      element("h2", "section-title autopilot-list-title", t("autopilot.programs")),
+      programList(next, context),
+    );
     body.replaceChildren(...parts);
   };
   const load = reloader(

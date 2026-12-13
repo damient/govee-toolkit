@@ -10,11 +10,10 @@ import { title } from "../../components/title/title.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { element } from "../../core/dom.ts";
-import { notice } from "../../components/notice/notice.ts";
+import { empty } from "../../components/empty/empty.ts";
+import { PAGE_ICONS } from "../../components/icon/pages.ts";
 import { help } from "../../components/help/help.ts";
-import { WIFI } from "../../components/icon/icon.ts";
 import { button } from "../../components/button/button.ts";
-import { Failure } from "../../core/http.ts";
 import { linkCard, statusLine } from "./link.ts";
 import { actionList, pauseLimit, singleLimit } from "./actions.ts";
 import { addButton } from "./add.ts";
@@ -27,9 +26,7 @@ function intro(open: () => void): HTMLElement {
   mail.href = `mailto:${CONTACT}?subject=${encodeURIComponent(t("remote.intro.subject"))}`;
   const connect = button(t("remote.connect"));
   connect.addEventListener("click", open);
-  const card = notice({ icon: WIFI, title: t("remote.intro.title"), body: t("remote.intro.body", { mail: CONTACT }), tone: "ember", actions: [mail, connect] });
-  card.classList.add("remote-intro");
-  return card;
+  return empty({ icon: PAGE_ICONS.remote.d, title: t("remote.intro.title"), body: t("remote.intro.body", { mail: CONTACT }), actions: [mail, connect] });
 }
 
 function actionsTitle(add: HTMLElement): HTMLElement {
@@ -62,8 +59,7 @@ function globalLimits(state: Remote, shown: (next: Remote) => void): HTMLElement
 }
 
 function loadFault(failure: unknown): HTMLElement {
-  const local = failure instanceof Failure && failure.code === "local_only";
-  return alert({ tone: "error", title: local ? t("remote.local") : explain(failure), failure: local ? undefined : failure });
+  return alert({ tone: "error", title: explain(failure), failure });
 }
 
 export function remotePage(view: HTMLElement, signal: AbortSignal): void {

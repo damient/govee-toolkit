@@ -5,12 +5,11 @@ import { alert } from "../../components/alert/alert.ts";
 import type { IndexData } from "./index.ts";
 import { element } from "../../core/dom.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { notice } from "../../components/notice/notice.ts";
+import { empty as emptyBlock } from "../../components/empty/empty.ts";
+import { PAGE_ICONS } from "../../components/icon/pages.ts";
 import { NEW_ROOM, stageHref } from "./paths.ts";
 import { partOfPath } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
-
-const ROOMS_ICON = "M4 4h16v16H4zM4 12h8M12 4v16";
 
 export interface Data extends IndexData {
   fixtures: Fixture[];
@@ -32,10 +31,10 @@ export const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
 
 export const stageOf = (data: Data, room: string): Stage => data.stages.get(room) ?? { room, size: [4, 3.5, 2.5], objects: [], lights: [] };
 
-function empty(root: HTMLElement): void {
+function empty(root: HTMLElement, head: HTMLElement): void {
   const add = element("a", "button primary", t("stage.add.room"));
   add.href = stageHref(NEW_ROOM);
-  root.replaceChildren(notice({ icon: ROOMS_ICON, title: t("stage.rooms.none"), body: t("stage.rooms.body"), actions: [add], level: "h1" }));
+  root.replaceChildren(head, emptyBlock({ icon: PAGE_ICONS.stage.d, title: t("stage.rooms.none"), body: t("stage.rooms.body"), actions: [add] }));
 }
 
 /** `head` holds the place of the title until `show` gives the page its own. */
@@ -49,7 +48,7 @@ export function boot(view: HTMLElement, signal: AbortSignal, head: HTMLElement, 
       if (signal.aborted) return;
       // A pad grid needs no room: with one, the list shows.
       const grids = "failure" in data.grids ? 0 : data.grids.length;
-      if (data.rooms.length === 0 && grids === 0 && partOfPath("stage") !== NEW_ROOM) empty(root);
+      if (data.rooms.length === 0 && grids === 0 && partOfPath("stage") !== NEW_ROOM) empty(root, head);
       else show(root, data);
     })
     .catch((error: unknown) => {

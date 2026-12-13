@@ -103,8 +103,9 @@ A rule that two pages apply has one source, which both pages call:
     page. A read when a card opens does not: just after power on, a light
     can still answer `on: false`. The open panel does not follow these
     events.
-  - A card after the lights opens the setup. With no light, Home shows a
-    welcome card that opens the setup. Settings also opens the setup.
+  - A card after the lights opens the setup. With no light, Home and Live
+    show the block of `setup/first.ts`, which opens the setup. Settings also
+    opens the setup.
 - A click on a light that answers opens its panel (`panel/`), on the right of
   the page, or full screen on a phone (`components/sheet/`):
   - The head holds the power button. The body holds icon tabs: Color, Draw
@@ -256,7 +257,11 @@ A rule that two pages apply has one source, which both pages call:
   - `alert.ts`: a line in the flow of a view, with a tone: success,
     info, warning or error. The tone sets the color and the icon.
   - `notice.ts`: a centered card with an icon, a title, a text and
-    actions. The welcome card and an empty result use it.
+    actions. An empty result uses it.
+  - `empty.ts`: the view of a page that has nothing to show yet. The page
+    shows its title and this block, and no other content: Home and Live with
+    no light, the Library with no scene, Stage with no room, Autopilot with no
+    program, and Remote before the link.
   - `help.ts`: a "?" badge with a tooltip, on hover, on focus and on a
     tap. A view puts its hints there, not in a paragraph.
   - `menu.ts`: a button with three dots that opens a list of actions.
