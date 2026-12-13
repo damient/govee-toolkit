@@ -136,7 +136,7 @@ async-trait = "0.1"
 # What joins the simulator to `ble::wire`.
 futures-util = { version = "0.3", default-features = false }
 # Signs the catalog bundles of `tests/catalog_bundle.rs` with a key made there.
-minisign = "0.10"
+minisign = "0.11"
 uuid = "1"
 # Path-only on purpose: `cargo package` drops a dev-dependency that carries no
 # version, which keeps the simulator off crates.io.
