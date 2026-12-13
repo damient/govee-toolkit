@@ -1,4 +1,5 @@
-//! `/api/backup/restore`: put back the files from before the last import.
+//! `/api/backup/restore`: put back the files and the work folder from before
+//! the last import.
 
 use std::io;
 use std::path::Path;
@@ -9,12 +10,12 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
-use crate::backup::{Backup, Plan, parse_config, settle, write};
+use crate::backup::{Backup, Plan, folder, parse_config, settle, write};
 use crate::storage::{self, Storage};
 use crate::studio::Studio;
 use crate::{events, refuse, store};
 
-fn copies(storage: &Storage) -> [std::path::PathBuf; 9] {
+fn copies(storage: &Storage) -> [std::path::PathBuf; 11] {
     [
         storage.credentials(),
         storage.config.clone(),
@@ -25,6 +26,8 @@ fn copies(storage: &Storage) -> [std::path::PathBuf; 9] {
         storage.stages(),
         storage.autopilot(),
         storage.dreamview(),
+        storage.basic_scenes(),
+        storage.pads(),
     ]
 }
 
@@ -34,8 +37,10 @@ pub(crate) async fn restorable(State(backup): State<Arc<Backup>>) -> Response {
         Err(answer) => return answer,
     };
     let files = copies(storage);
+    let storage = storage.clone();
     let found = storage::blocking::<_, io::Error>(move || {
-        Ok(files.iter().any(|path| storage::bak(path).exists()))
+        let any = files.iter().any(|path| storage::bak(path).exists());
+        Ok(any || folder::kept(&storage)?.is_some())
     });
     match found.await {
         Ok(restorable) => axum::Json(json!({ "restorable": restorable })).into_response(),
@@ -44,10 +49,10 @@ pub(crate) async fn restorable(State(backup): State<Arc<Backup>>) -> Response {
 }
 
 fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
-    if !copies(storage)
+    let files = copies(storage)
         .iter()
-        .any(|path| storage::bak(path).exists())
-    {
+        .any(|path| storage::bak(path).exists());
+    if !files && folder::kept(storage)?.is_none() {
         return Ok(None);
     }
     let read = |path: &Path| storage::read(&storage::bak(path));
@@ -77,6 +82,8 @@ fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
         stages: store::read(&storage::bak(&storage.stages()))?,
         autopilot: store::read(&storage::bak(&storage.autopilot()))?,
         dreamview: store::read(&storage::bak(&storage.dreamview()))?,
+        basic_scenes: store::read(&storage::bak(&storage.basic_scenes()))?,
+        pads: store::read(&storage::bak(&storage.pads()))?,
     }))
 }
 
@@ -96,6 +103,7 @@ pub(crate) async fn restore(State(backup): State<Arc<Backup>>) -> Response {
         for path in copies(&storage) {
             storage::remove(&storage::bak(&path))?;
         }
+        folder::undo(&storage)?;
         Ok(Some(share))
     })
     .await;

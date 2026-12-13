@@ -1,20 +1,26 @@
-//! `/api/backup`. The document can carry the API key.
+//! `/api/backup`: a zip of `backup.json` and of the work folder. The document
+//! can carry the API key.
+
+mod archive;
+pub(crate) mod folder;
+mod import;
 
 use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
 use std::sync::Arc;
 
-use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use govee_toolkit::config::{CloudConfig, KEY_ENV};
 use govee_toolkit::{Config, Env};
+pub(crate) use import::import;
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 
+use crate::basic_scenes::{self, BasicScenes};
 use crate::devices::Sdk;
+use crate::pads::{self, Pads};
 use crate::presets::{self, Presets};
 use crate::rooms::{self, Rooms};
 use crate::server::{self, Server};
@@ -23,11 +29,11 @@ use crate::stages::Layouts;
 use crate::storage::{self, Storage};
 use crate::store::Checked;
 use crate::studio::{Store, Studio};
-use crate::{compat, dreamview, events, refuse, stages};
+use crate::{compat, dreamview, refuse, stages};
 
 const FORMAT: &str = "govee-toolkit-backup";
 /// The parse error names fields that a user does not know.
-const NOT_A_BACKUP: &str = "this file is not a backup of govee-toolkit";
+pub(crate) const NOT_A_BACKUP: &str = "this file is not a backup of govee-toolkit";
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document<Server = serde_json::Value, Part = serde_json::Value> {
@@ -55,6 +61,12 @@ struct Document<Server = serde_json::Value, Part = serde_json::Value> {
     /// defaults.
     #[serde(default)]
     dreamview: Option<dreamview::Settings>,
+    /// The content of `basic-scenes.json`. A backup without it holds none.
+    #[serde(default)]
+    basic_scenes: Option<BasicScenes>,
+    /// The content of `pads.json`. A backup without it holds no grid.
+    #[serde(default)]
+    pads: Option<Pads>,
 }
 
 #[derive(Debug)]
@@ -70,6 +82,9 @@ pub(crate) struct Backup {
     pub(crate) remote: Arc<crate::remote::Remote>,
     pub(crate) autopilot: Arc<crate::autopilot::Store>,
     pub(crate) dreamview: Arc<dreamview::Store>,
+    pub(crate) basic: Arc<basic_scenes::Store>,
+    pub(crate) pads: Arc<pads::Store>,
+    pub(crate) folder: Arc<crate::work::Folder>,
 }
 
 impl Backup {
@@ -93,6 +108,7 @@ fn key(storage: &Storage, config: Option<&str>) -> Result<Option<String>, String
     cloud.key(&env).map_err(|e| e.to_string())
 }
 
+/// The zip streams: the audio of the work folder does not stay in memory.
 pub(crate) async fn export(State(backup): State<Arc<Backup>>) -> Response {
     let storage = match backup.admit() {
         Ok(storage) => storage,
@@ -100,7 +116,7 @@ pub(crate) async fn export(State(backup): State<Arc<Backup>>) -> Response {
     };
     let storage = storage.clone();
     let shared = Arc::clone(&backup);
-    let document = storage::blocking(move || {
+    let parts = storage::blocking(move || {
         let config = storage::read(&storage.config)?;
         let key = key(&storage, config.as_deref()).map_err(storage::invalid)?;
         let backup = shared;
@@ -116,19 +132,23 @@ pub(crate) async fn export(State(backup): State<Arc<Backup>>) -> Response {
             stages: Some(Layouts::clone(&backup.stages.get())),
             autopilot: Some(backup.autopilot.get().programs_only()),
             dreamview: Some(dreamview::Settings::clone(&backup.dreamview.get())),
+            basic_scenes: Some(BasicScenes::clone(&backup.basic.get())),
+            pads: Some(Pads::clone(&backup.pads.get())),
         };
-        serde_json::to_string_pretty(&document).map_err(storage::invalid)
+        let text = serde_json::to_string_pretty(&document).map_err(storage::invalid)?;
+        let work = backup.folder.path().unwrap_or_else(|| storage.work.clone());
+        Ok::<_, io::Error>((text, archive::files(&work)?))
     })
     .await;
-    match document {
-        Ok(text) => (
+    match parts {
+        Ok((text, files)) => (
             [
-                (header::CONTENT_TYPE, "application/json"),
+                (header::CONTENT_TYPE, "application/zip"),
                 // A name here wins over the local date that Studio gives.
                 (header::CONTENT_DISPOSITION, "attachment"),
                 (header::CACHE_CONTROL, "no-store"),
             ],
-            text,
+            archive::stream(text, files),
         )
             .into_response(),
         Err(error) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
@@ -146,9 +166,11 @@ pub(crate) struct Plan {
     pub(crate) stages: Option<Layouts>,
     pub(crate) autopilot: Option<crate::autopilot::File>,
     pub(crate) dreamview: Option<dreamview::Settings>,
+    pub(crate) basic_scenes: Option<BasicScenes>,
+    pub(crate) pads: Option<Pads>,
 }
 
-fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
+pub(crate) fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
     let value: serde_json::Value =
         serde_json::from_slice(body).map_err(|_| NOT_A_BACKUP.to_owned())?;
     if value.get("format").and_then(serde_json::Value::as_str) != Some(FORMAT) {
@@ -196,6 +218,11 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
         .dreamview
         .map(dreamview::Settings::checked)
         .transpose()?;
+    let basic_scenes = document
+        .basic_scenes
+        .map(BasicScenes::checked)
+        .transpose()?;
+    let pads = document.pads.map(Pads::checked).transpose()?;
     Ok(Plan {
         config: document.config,
         studio,
@@ -206,6 +233,8 @@ fn validate(body: &[u8], credentials: &Path) -> Result<Plan, String> {
         stages,
         autopilot,
         dreamview,
+        basic_scenes,
+        pads,
     })
 }
 
@@ -222,15 +251,21 @@ pub(crate) fn write(backup: &Backup, storage: &Storage, plan: Plan, keep: bool) 
     backup.stages.set(plan.stages, keep)?;
     backup.autopilot.set(plan.autopilot, keep)?;
     backup.dreamview.set(plan.dreamview, keep)?;
+    backup.basic.set(plan.basic_scenes, keep)?;
+    backup.pads.set(plan.pads, keep)?;
     backup.stages.keep_rooms(&backup.rooms.get().ids())?;
     backup.server.set(Some(plan.server), keep)?;
     backup.store.set(Some(plan.studio), keep)
 }
 
 pub(crate) fn routes(backup: Arc<Backup>) -> axum::Router {
+    use axum::extract::DefaultBodyLimit;
     use axum::routing::{get, post};
     axum::Router::new()
-        .route("/backup", get(export).post(import))
+        .route(
+            "/backup",
+            get(export).post(import).layer(DefaultBodyLimit::disable()),
+        )
         .route(
             "/backup/restore",
             get(crate::restore::restorable).post(crate::restore::restore),
@@ -246,32 +281,11 @@ pub(crate) async fn settle(backup: &Backup, share: bool) {
     backup.sdk.reload().await;
 }
 
-/// Nothing is written unless the whole document is valid.
-pub(crate) async fn import(State(backup): State<Arc<Backup>>, body: Bytes) -> Response {
-    let storage = match backup.admit() {
-        Ok(storage) => storage,
-        Err(answer) => return answer,
-    };
-    let plan = match validate(&body, &storage.credentials()) {
-        Ok(plan) => plan,
-        Err(error) => return refuse(StatusCode::BAD_REQUEST, &error),
-    };
-    let share = plan.server.settings.share;
-    let (shared, storage) = (Arc::clone(&backup), storage.clone());
-    let written = storage::blocking(move || write(&shared, &storage, plan, true)).await;
-    if let Err(error) = written {
-        return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
-    }
-    settle(&backup, share).await;
-    events::changed(
-        axum::Json(json!({ "imported": true })).into_response(),
-        vec!["all"],
-    )
-}
-
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
+
+    use serde_json::json;
 
     use super::*;
 

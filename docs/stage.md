@@ -52,8 +52,9 @@ Two places hold the files:
 The work folder is `~/Documents/Govee Studio` by default, on every platform
 (the documents folder of the system). The setting `work_folder` changes
 it. The server keeps it in `server.json`, beside the sharing switch. A
-backup carries the setting, but not the files of the folder. A reset of the
-settings keeps it. The server creates the folder at the first write.
+backup carries the `tracks`, `scenes` and `effects` folders. An import puts
+them in the work folder of the server that imports, and keeps its setting. A
+reset of the settings keeps it. The server creates the folder at the first write.
 
 ```
 <work folder>/

@@ -137,13 +137,13 @@ The server keeps its files in the configuration folder of the system, which
 - `credentials.env`: the API key, written on an import with the
   permissions `0600`.
 
-A backup from `GET /api/backup` holds all of them except `basic-scenes.json`
-and `pads.json`. It holds the API key when one is set. Keep the file private.
+A backup from `GET /api/backup` holds all of them, and the work folder. It
+holds the API key when one is set. Keep the file private.
 
 The tracks, the scenes and the effect modules of Stage are in the work
 folder, `Govee Studio` in the documents folder by default. The setting
-`work_folder` changes it. A backup does not carry the work folder. A
-deletion there moves the item to the trash of the system.
+`work_folder` changes it. A deletion there moves the item to the trash of
+the system.
 
 ## Compatibility
 
@@ -254,10 +254,10 @@ shape of the settings adds a row.
 | `PUT /api/autopilot/level` | `{ "program", "level" }`, `level` 1 to 100: the room level, the percent of each brightness that the program sends, also in a Stage scene. Out of range, 400. `program` acts as for `play`, with the same 409 |
 | `POST /api/autopilot/programs`, `PUT` or `DELETE /api/autopilot/programs/{id}` | adds, replaces or deletes a program. A program that is not valid gets 400 and `{ "error" }`. The deletion of the program that runs stops it |
 | `/api/remote` | remote access: the link to a relay and the actions. [`remote.md`](remote.md#routes) gives the routes. |
-| `GET /api/backup` | one JSON file to download: `{ "format": "govee-toolkit-backup", "server", "studio", "config", "credentials", "rooms", "presets", "stages", "autopilot", "dreamview" }`. `server` is the content of `server.json` and `studio` the `studio` part of `studio.json`, each with its `version` (see [Compatibility](#compatibility)). The answer names no file: Studio names it `govee-toolkit-studio-<date>-<time>.json`. `config` is the text of `config.yaml` or `null`, `credentials` holds `GOVEE_API_KEY` or is `null`, `rooms` is the content of `rooms.json`, `presets` the content of `presets.json`, `stages` the content of `stages.json`, `autopilot` the programs of `autopilot.json`, with no program that runs, `dreamview` the content of `dreamview.json`. |
-| `POST /api/backup` | that file. The server checks all of it, keeps a `.import.bak` copy of each file, replaces the files and gives them to the SDK. A file that is not valid gets 400 and changes nothing. |
-| `GET /api/backup/restore` | `{ "restorable": bool }`: `true` while a `.import.bak` copy exists, so that `POST` can undo the last import. |
-| `POST /api/backup/restore` | puts back the files from the `.import.bak` copies of the last import, then deletes the copies. With no copy, 409. |
+| `GET /api/backup` | one zip file to download, which the server writes while the client reads it. `work/` holds the `tracks`, `scenes` and `effects` folders of the work folder, with no hidden file and no link. `backup.json` is `{ "format": "govee-toolkit-backup", "server", "studio", "config", "credentials", "rooms", "presets", "stages", "autopilot", "dreamview", "basic_scenes", "pads" }`. `server` is the content of `server.json` and `studio` the `studio` part of `studio.json`, each with its `version` (see [Compatibility](#compatibility)). The answer names no file: Studio names it `govee-toolkit-studio-<date>-<time>.zip`. `config` is the text of `config.yaml` or `null`, `credentials` holds `GOVEE_API_KEY` or is `null`, `rooms` is the content of `rooms.json`, `presets` the content of `presets.json`, `stages` the content of `stages.json`, `autopilot` the programs of `autopilot.json`, with no program that runs, `dreamview` the content of `dreamview.json`, `basic_scenes` the content of `basic-scenes.json`, `pads` the content of `pads.json`. |
+| `POST /api/backup` | that zip, or the `backup.json` alone of an older server, which keeps the work folder as it is. The server checks all of it, keeps a `.import.bak` copy of each file, replaces the files and gives them to the SDK. An import keeps the setting `work_folder` of this server, because the path of another machine can be absent here. A zip replaces the `tracks`, `scenes` and `effects` folders of that work folder: the old ones move to `<work folder>/.import.bak`, and `work.import.bak` in the configuration folder holds the path of that folder. A file that is not valid, or a zip with a name outside `backup.json` and `work/`, gets 400 and changes nothing. A zip whose work folder is larger than 32 GiB gets 400. |
+| `GET /api/backup/restore` | `{ "restorable": bool }`: `true` while a `.import.bak` copy of a file or of the work folder exists, so that `POST` can undo the last import. |
+| `POST /api/backup/restore` | puts back the files and the work folder from the `.import.bak` copies of the last import, then deletes the copies. The imported folders of the work folder move to the trash. With no copy, 409. |
 | `POST /api/reset` | `{ "prefs": true, "devices": true, "presets": true, "wifi": true, "remote": true, "autopilot": true }`, one key or more. `prefs` puts the settings of `GET /api/settings` back to the defaults. `devices` removes the `devices:` key of `config.yaml` and every room, and gives the change to the SDK. `presets` removes every preset. `devices` also removes every layout of `stages.json` and the settings of `dreamview.json`. `wifi` deletes the saved network. `remote` deletes the studio ID, the key and the actions of remote access, and closes the link. `autopilot` deletes every program and stops the one that runs. The other keys stay, without their comments. The API key and the sharing switch stay. With no key, 400. |
 | any other path | a file of the web UI: the copy in the binary, or the directory that `--web` names. A file of the binary carries an `ETag` and `Cache-Control: no-cache`, and a request with a matching `If-None-Match` gets 304 |
 

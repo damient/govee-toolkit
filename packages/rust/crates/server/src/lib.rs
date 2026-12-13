@@ -251,6 +251,9 @@ fn routes(
         remote: Arc::clone(&remote),
         autopilot: autopilot.store(),
         dreamview: Arc::clone(&dreamview_settings),
+        basic: Arc::clone(&basic),
+        pads: Arc::clone(&pads),
+        folder: Arc::clone(&folder),
     });
     let (stage, library, players) = stage(&folder, &sdk, &rooms, &stages, &events, &server, engine);
     let links = Arc::new(rooms::Links {

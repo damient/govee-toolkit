@@ -45,6 +45,21 @@ async fn call(dir: &Path, method: &str, uri: &str, body: &Value) -> (StatusCode,
     (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
 }
 
+/// The `backup.json` of the zip of `GET /api/backup`.
+async fn backup_document(dir: &Path) -> Value {
+    let options = Options {
+        web: Web::None,
+        storage: Some(Storage::in_dir(dir)),
+        ..Options::default()
+    };
+    let request = Request::get("/api/backup").body(Body::empty()).unwrap();
+    let response = router(&options).unwrap().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(body)).unwrap();
+    serde_json::from_reader(zip.by_name("backup.json").unwrap()).unwrap()
+}
+
 fn program() -> Value {
     json!({
         "name": "Evening", "room": "room-1", "base": "scene-1", "transition_ms": 1000,
@@ -115,8 +130,7 @@ async fn a_delete_of_the_program_that_runs_stops_it() {
 async fn a_backup_carries_the_programs_and_a_reset_clears_them() {
     let dir = folder("backup");
     call(&dir, "POST", "/api/autopilot/programs", &program()).await;
-    let (status, backup) = call(&dir, "GET", "/api/backup", &Value::Null).await;
-    assert_eq!(status, StatusCode::OK);
+    let backup = backup_document(&dir).await;
     assert_eq!(backup["autopilot"]["programs"][0]["name"], "Evening");
     let reset = json!({ "autopilot": true });
     let (status, answer) = call(&dir, "POST", "/api/reset", &reset).await;
