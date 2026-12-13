@@ -1,5 +1,7 @@
 //! The newest frame wins: a reader that falls behind skips frames.
 
+// Only macOS and Windows read a screen.
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 mod downscale;
 #[cfg(target_os = "macos")]
 pub(crate) mod macos;
@@ -66,6 +68,7 @@ pub(crate) struct Slot {
     fault: Mutex<Option<CaptureError>>,
 }
 
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 impl Slot {
     pub(crate) fn publish(&self, image: Image) {
         let mut frame = lock(&self.frame);
