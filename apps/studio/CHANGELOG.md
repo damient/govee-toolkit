@@ -194,10 +194,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
-- Settings > Data exports one zip file with everything: the lights, the
-  settings, the basic scenes, the pads, and the tracks, scenes and effects
-  of Stage. An import of it brings back that exact state, and Restore
-  undoes it. The JSON file of an older version still imports.
+- Settings > Data: Export asks what goes in the zip file, everything by
+  default. Import replaces only what the file holds, and Restore undoes it.
 - Every action works from every device that opens Studio: Wi-Fi of the
   lights, statistics, catalog updates, export, import, reset and Remote. No
   button stays disabled on a device that is not the computer of the server.

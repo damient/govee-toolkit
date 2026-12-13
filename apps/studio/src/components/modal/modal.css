@@ -12,6 +12,7 @@
 .modal p { margin: 0 0 22px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .modal .buttons { justify-content: flex-end; }
 .modal .choices { display: flex; flex-direction: column; gap: 2px; margin: 0 0 22px; padding: 0; border: 0; }
+.modal .choices .choice { display: flex; gap: 8px; align-items: center; }
 .modal .choices label { display: flex; gap: 12px; align-items: center; padding: 8px 0; font-size: 17px; cursor: pointer; }
 .modal .choices input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--ember); }
 .modal .summary { margin: -10px 0 22px; padding-left: 20px; font-size: 14px; line-height: 1.6; }

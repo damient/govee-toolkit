@@ -39,7 +39,15 @@ export async function setShare(shared: boolean): Promise<Share> {
   return asShare(await send("/api/share", "POST", JSON.stringify({ shared })));
 }
 
-/** Replaces every file of the server, the work folder included. `file` is a zip, or the JSON file of an older server. */
+/** A group of a backup. The names are the ones of `GET /api/backup?content=`. */
+export type BackupPart = "devices" | "library" | "live" | "stage" | "autopilot" | "remote" | "settings";
+
+/** The address of the zip that holds `parts`. */
+export function backupUrl(parts: readonly BackupPart[]): string {
+  return `/api/backup?content=${parts.join(",")}`;
+}
+
+/** Writes the groups that the file holds and keeps the others. `file` is a zip, or the JSON file of an older server, which holds every group. */
 export async function restore(file: Blob): Promise<void> {
   await send("/api/backup", "POST", file, { "Content-Type": "application/octet-stream" });
 }

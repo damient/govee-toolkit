@@ -2,6 +2,7 @@ import { restorable, restore, undoImport } from "../../core/api.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
+import { exportButton } from "./export.ts";
 
 function confirmImport(name: string): Promise<boolean> {
   return ask({
@@ -56,16 +57,6 @@ function undo(): HTMLButtonElement {
   return node;
 }
 
-function two(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
-/** `govee-toolkit-studio-2026-11-22-1430.zip`, in the local time of `at`. */
-export function fileName(at: Date): string {
-  const day = `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
-  return `govee-toolkit-studio-${day}-${two(at.getHours())}${two(at.getMinutes())}.zip`;
-}
-
 function picker(): [HTMLButtonElement, HTMLInputElement] {
   const load = button(t("settings.data.import"));
   const file = document.createElement("input");
@@ -96,18 +87,10 @@ function picker(): [HTMLButtonElement, HTMLInputElement] {
   return [load, file];
 }
 
-/** The backup can hold the API key. */
 export function backup(): HTMLElement {
   const group = document.createElement("div");
   group.className = "buttons";
-  const save = document.createElement("a");
-  save.className = "button";
-  save.href = "/api/backup";
-  save.download = fileName(new Date());
-  save.textContent = t("settings.data.export");
-  save.addEventListener("click", () => {
-    save.download = fileName(new Date());
-  });
+  const save = exportButton();
   const [load, file] = picker();
   const back = undo();
   void restorable().then(

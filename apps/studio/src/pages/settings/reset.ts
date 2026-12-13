@@ -1,57 +1,30 @@
 import { type ResetChoice, reset } from "../../core/api.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { type Key, t } from "../../core/i18n.ts";
+import { t } from "../../core/i18n.ts";
+import { type Part, choices } from "./choices.ts";
 import { ask } from "../../components/modal/modal.ts";
 
-const PARTS: readonly { key: Key; part: keyof ResetChoice }[] = [
-  { key: "reset.prefs", part: "prefs" },
-  { key: "reset.devices", part: "devices" },
+const PARTS: readonly Part<keyof ResetChoice>[] = [
+  { key: "reset.prefs", help: "reset.prefs.help", part: "prefs" },
+  { key: "reset.devices", help: "reset.devices.help", part: "devices" },
   { key: "reset.presets", part: "presets" },
-  { key: "reset.wifi", part: "wifi" },
-  { key: "reset.remote", part: "remote" },
+  { key: "reset.wifi", help: "reset.wifi.help", part: "wifi" },
+  { key: "reset.remote", help: "reset.remote.help", part: "remote" },
 ];
-
-function checkbox(group: HTMLElement, key: Key): HTMLInputElement {
-  const label = document.createElement("label");
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  label.append(input, t(key));
-  group.append(label);
-  return input;
-}
-
-/** All checks or clears every part. */
-function choices(): [HTMLElement, () => ResetChoice] {
-  const group = document.createElement("fieldset");
-  group.className = "choices";
-  const inputs = PARTS.map(({ key }) => checkbox(group, key));
-  const all = checkbox(group, "reset.all");
-  all.addEventListener("change", () => {
-    for (const input of inputs) input.checked = all.checked;
-  });
-  for (const input of inputs) {
-    input.addEventListener("change", () => {
-      const checked = inputs.filter((item) => item.checked).length;
-      all.checked = checked === inputs.length;
-      all.indeterminate = checked > 0 && checked < inputs.length;
-    });
-  }
-  const chosen = (): ResetChoice => {
-    const choice: ResetChoice = { prefs: false, devices: false, presets: false, wifi: false, remote: false };
-    PARTS.forEach(({ part }, i) => {
-      choice[part] = inputs[i]?.checked === true;
-    });
-    return choice;
-  };
-  return [group, chosen];
-}
 
 function some(choice: ResetChoice): boolean {
   return Object.values(choice).some(Boolean);
 }
 
+function choiceOf(parts: readonly (keyof ResetChoice)[]): ResetChoice {
+  const choice: ResetChoice = { prefs: false, devices: false, presets: false, wifi: false, remote: false };
+  for (const part of parts) choice[part] = true;
+  return choice;
+}
+
 async function choose(): Promise<ResetChoice | undefined> {
-  const [content, chosen] = choices();
+  const [content, checked] = choices(PARTS);
+  const chosen = (): ResetChoice => choiceOf(checked());
   const yes = await ask({
     title: t("reset.title"),
     content,
