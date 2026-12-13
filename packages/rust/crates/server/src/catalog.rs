@@ -8,13 +8,12 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use axum::{Extension, Json, Router};
+use axum::{Json, Router};
 use govee_toolkit::installed::{self, Installed};
 use serde::Serialize;
 use serde_json::Value;
 
 use crate::devices::Sdk;
-use crate::share::Local;
 use crate::{refuse, server, storage};
 
 /// The first check waits for the start of the server to settle.
@@ -160,17 +159,7 @@ async fn update(State(updater): State<Arc<Updater>>) -> Response {
     status(State(updater)).await
 }
 
-async fn set(
-    State(updater): State<Arc<Updater>>,
-    Extension(local): Extension<Local>,
-    Json(body): Json<Value>,
-) -> Response {
-    if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can switch catalog updates",
-        );
-    }
+async fn set(State(updater): State<Arc<Updater>>, Json(body): Json<Value>) -> Response {
     let Some(on) = body.get("auto").and_then(Value::as_bool) else {
         return refuse(
             StatusCode::BAD_REQUEST,

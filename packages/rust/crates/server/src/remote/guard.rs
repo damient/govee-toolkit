@@ -1,0 +1,138 @@
+//! The limits of each action, in memory: a restart clears them.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+
+use super::action::Action;
+use crate::sync::lock;
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Guard(Arc<Mutex<Inner>>);
+
+#[derive(Debug, Default)]
+struct Inner {
+    started: HashMap<String, Instant>,
+    running: HashSet<String>,
+    timed: HashSet<String>,
+    last: Option<Instant>,
+}
+
+/// An action with `single` off, or a shorter nonzero pause, sets these aside.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Limits {
+    pub(crate) single: bool,
+    pub(crate) pause: u32,
+}
+
+impl Limits {
+    /// A pause of 0 on the action keeps the pause of all the actions.
+    const fn pause_for(self, action: &Action) -> u32 {
+        if action.pause > 0 && action.pause < self.pause {
+            0
+        } else {
+            self.pause
+        }
+    }
+}
+
+/// Seconds until `minutes` after `started`, or `None` when they passed.
+fn left(started: Instant, minutes: u32, now: Instant) -> Option<u64> {
+    let ready = started + Duration::from_secs(u64::from(minutes) * 60);
+    let left = ready
+        .checked_duration_since(now)
+        .filter(|left| !left.is_zero())?;
+    Some(left.as_secs() + u64::from(left.subsec_nanos() > 0))
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Load {
+    /// `false` for an action that ends when the lights answer: no `single`.
+    pub(crate) timed: bool,
+    /// The player plays what the action started.
+    pub(crate) playing: bool,
+    /// The player plays a show, whatever started it.
+    pub(crate) busy: bool,
+    pub(crate) all: Limits,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Refusal {
+    Unknown,
+    Busy,
+    /// Seconds until the next start.
+    Pause(u64),
+}
+
+impl Refusal {
+    pub(crate) fn data(&self) -> Value {
+        match self {
+            Self::Unknown => json!({ "state": "refused", "reason": "unknown" }),
+            Self::Busy => json!({ "state": "refused", "reason": "busy" }),
+            Self::Pause(seconds) => {
+                json!({ "state": "refused", "reason": "cooldown", "retry_after": seconds })
+            }
+        }
+    }
+}
+
+/// The drop frees the action.
+#[derive(Debug)]
+pub(crate) struct Ticket {
+    inner: Arc<Mutex<Inner>>,
+    id: String,
+}
+
+impl Drop for Ticket {
+    fn drop(&mut self) {
+        let mut inner = lock(&self.inner);
+        inner.running.remove(&self.id);
+        inner.timed.remove(&self.id);
+    }
+}
+
+impl Guard {
+    pub(crate) fn admit(
+        &self,
+        action: &Action,
+        load: Load,
+        now: Instant,
+    ) -> Result<Ticket, Refusal> {
+        let mut inner = lock(&self.0);
+        let own = inner
+            .started
+            .get(&action.id)
+            .and_then(|started| left(*started, action.pause, now));
+        let all = inner
+            .last
+            .and_then(|started| left(started, load.all.pause_for(action), now));
+        if let Some(seconds) = own.max(all) {
+            return Err(Refusal::Pause(seconds));
+        }
+        let running = inner.running.contains(&action.id);
+        if load.timed && action.single && (running || load.playing) {
+            return Err(Refusal::Busy);
+        }
+        if load.all.single && action.single && (!inner.timed.is_empty() || load.busy) {
+            return Err(Refusal::Busy);
+        }
+        inner.started.insert(action.id.clone(), now);
+        inner.last = Some(now);
+        inner.running.insert(action.id.clone());
+        if load.timed {
+            inner.timed.insert(action.id.clone());
+        }
+        Ok(Ticket {
+            inner: Arc::clone(&self.0),
+            id: action.id.clone(),
+        })
+    }
+
+    pub(crate) fn keep(&self, ids: &[&str]) {
+        lock(&self.0)
+            .started
+            .retain(|id, _| ids.contains(&id.as_str()));
+    }
+}

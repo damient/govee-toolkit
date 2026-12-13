@@ -42,6 +42,10 @@ pub(crate) trait Checked:
         false
     }
 
+    fn backed_up(&self) -> Self {
+        self.clone()
+    }
+
     fn parse(text: &str) -> Result<Self, String> {
         let value: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
         value.checked()
@@ -70,6 +74,10 @@ impl<T: Checked> JsonStore<T> {
             data: Mutex::new(Arc::new(data)),
             writer: Mutex::new(()),
         })
+    }
+
+    pub(crate) fn path(&self) -> Option<&Path> {
+        self.path.as_deref()
     }
 
     pub(crate) fn get(&self) -> Arc<T> {
@@ -308,4 +316,8 @@ pub(crate) async fn remove<T: Listed>(
         Ok(())
     })
     .await
+}
+
+pub(crate) fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
 }

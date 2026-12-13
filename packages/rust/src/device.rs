@@ -74,6 +74,16 @@ impl<'a> DeviceHandle<'a> {
         }
     }
 
+    /// True when the transport of a mode that this handle can drive over
+    /// heard from the device: [`DeviceHandle::ensure_known`] then scans
+    /// nothing. It sends no packet.
+    pub(crate) fn is_heard(&self) -> bool {
+        match self.pinned {
+            Some(mode) => self.health(mode).is_some(),
+            None => self.modes().iter().any(|&mode| self.health(mode).is_some()),
+        }
+    }
+
     /// The modes enabled for it, in preference order.
     #[must_use]
     pub fn modes(&self) -> &[Mode] {

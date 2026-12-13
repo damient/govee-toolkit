@@ -1,6 +1,6 @@
 import { CLIENT, Failure, request, send } from "./http.ts";
 import { devicePath, listOf } from "./api.ts";
-import { type MusicChange, type MusicFeatures, musicFeatures } from "./music.ts";
+import { type MusicChange, type MusicFeatures, musicFeatures, readMusicChange } from "./music.ts";
 
 /** What the mode that answered can take, beside power and brightness. */
 export interface Features {
@@ -71,6 +71,22 @@ export interface Status {
   hue: number | null;
   /** The code of the last `Change.music` that the server sent, as `scene`. */
   music: number | null;
+  /** The last `Change.music` that the server sent, with its controls. */
+  musicChange: MusicChange | null;
+  /** The zones that the server painted since the last solid change. */
+  zones: Painted | null;
+}
+
+/** One `#RRGGBB` per zone, `null` for a zone that no paint reached, and the gradient of the last paint. */
+export interface Painted {
+  colors: (string | null)[];
+  gradient: boolean;
+}
+
+export function readPainted(value: unknown): Painted | null {
+  if (typeof value !== "object" || value === null || !("colors" in value) || !Array.isArray(value.colors)) return null;
+  const colors = value.colors.map((item: unknown) => (typeof item === "string" ? item : null));
+  return { colors, gradient: "gradient" in value && value.gradient === true };
 }
 
 const field = <T>(body: object, key: string, check: (value: unknown) => value is T): T | null => {
@@ -96,6 +112,8 @@ export function readStatus(body: object): Status | null {
     scene: field(body, "scene", isString),
     hue: field(body, "hue", isNumber),
     music: field(body, "music", isNumber),
+    musicChange: readMusicChange(Reflect.get(body, "music_change")),
+    zones: readPainted(Reflect.get(body, "zones")),
   };
 }
 
@@ -113,7 +131,7 @@ export interface Outcome {
   error: string | null;
 }
 
-function asOutcome(value: unknown): Outcome {
+export function readOutcome(value: unknown): Outcome {
   if (typeof value !== "object" || value === null || !("id" in value) || typeof value.id !== "string") {
     throw new Failure("unreadable");
   }
@@ -145,11 +163,11 @@ export interface Change {
   music?: MusicChange;
 }
 
-/** `POST /api/apply`: change the lights of `ids` at once. A light that fails does not stop the others. */
-export async function apply(ids: string[], change: Change): Promise<Outcome[]> {
+/** When a light fails, the others go ahead. `transition` uses the transition of the settings. */
+export async function apply(ids: string[], change: Change, transition = true): Promise<Outcome[]> {
   const { kelvin, ...rest } = change;
-  const body = JSON.stringify({ ids, ...rest, color_temp: kelvin });
-  return listOf(await send("/api/apply", "POST", body)).map((item) => asOutcome(item));
+  const body = JSON.stringify({ ids, ...rest, color_temp: kelvin, transition });
+  return listOf(await send("/api/apply", "POST", body)).map((item) => readOutcome(item));
 }
 
 export async function applyOne(id: string, change: Change): Promise<void> {

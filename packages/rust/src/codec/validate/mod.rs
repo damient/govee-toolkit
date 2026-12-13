@@ -136,6 +136,13 @@ pub fn device(device: &Device) -> Vec<Problem> {
         ));
     }
 
+    if device.measurements.reactive_zones == Some(0) {
+        problems.push(at(
+            "measurements.reactive_zones",
+            "must be a zone count above zero".to_owned(),
+        ));
+    }
+
     problems.extend(groups(device));
 
     problems

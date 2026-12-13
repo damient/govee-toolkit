@@ -168,12 +168,31 @@ impl Devices<'_> {
     /// Scan for the members, then send the verbs, power on first and power off
     /// last. A member that fails takes no later step. Two steps are
     /// [`DeviceHandle::command_gap`] apart, the longest gap of the members.
+    /// The members that a transport already heard from go at once: a member
+    /// that waits for a scan holds back no other member.
     pub async fn apply(&self, mut verbs: Vec<Verb>) -> Applied {
         verbs.sort_by_key(Verb::rank);
+        let (known, unknown): (Vec<_>, Vec<_>) = self
+            .members()
+            .iter()
+            .cloned()
+            .partition(DeviceHandle::is_heard);
+        if known.is_empty() || unknown.is_empty() {
+            return self.steps(&verbs).await;
+        }
+        let (fast, slow) = futures_util::future::join(
+            Devices::new(known).steps(&verbs),
+            Devices::new(unknown).steps(&verbs),
+        )
+        .await;
+        merge(self.members(), fast, slow)
+    }
+
+    async fn steps(&self, verbs: &[Verb]) -> Applied {
         let reached = self.ensure_known().await;
         let mut live = passed(self.members(), &reached);
         let mut steps = Vec::with_capacity(verbs.len());
-        for verb in &verbs {
+        for verb in verbs {
             if live.is_empty() {
                 break;
             }
@@ -191,6 +210,29 @@ impl Devices<'_> {
         }
         Applied { reached, steps }
     }
+}
+
+/// `reached` in the order of `members`. Step `n` of each part sends the same
+/// verb, so the outcomes of the two parts join step by step.
+fn merge(members: &[DeviceHandle<'_>], fast: Applied, slow: Applied) -> Applied {
+    let mut parts: Vec<Outcome<Mode>> = fast.reached.into_iter().chain(slow.reached).collect();
+    let reached = members
+        .iter()
+        .filter_map(|member| {
+            let at = parts
+                .iter()
+                .position(|outcome| &outcome.id == member.id())?;
+            Some(parts.swap_remove(at))
+        })
+        .collect();
+    let mut steps = fast.steps;
+    for (at, step) in slow.steps.into_iter().enumerate() {
+        match steps.get_mut(at) {
+            Some(joined) => joined.outcomes.extend(step.outcomes),
+            None => steps.push(step),
+        }
+    }
+    Applied { reached, steps }
 }
 
 /// A member whose mode is unknown adds no wait: its send fails on its own.

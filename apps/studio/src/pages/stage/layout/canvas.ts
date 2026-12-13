@@ -1,5 +1,6 @@
 import { fit as fitView } from "./iso.ts";
 import { element } from "../../../core/dom.ts";
+import { onTheme } from "../../../core/theme.ts";
 import { type Paint, paint } from "./paint.ts";
 import { type Layers, render } from "./render.ts";
 import { state } from "./model.ts";
@@ -61,13 +62,4 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx:
     cancelAnimationFrame(frame);
   });
   return { canvas, draw, fit, rotate };
-}
-
-function onTheme(run: () => void, signal: AbortSignal): void {
-  const themes = new MutationObserver(run);
-  themes.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-  matchMedia("(prefers-color-scheme: light)").addEventListener("change", run, { signal });
-  signal.addEventListener("abort", () => {
-    themes.disconnect();
-  });
 }

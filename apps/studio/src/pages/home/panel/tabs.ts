@@ -39,18 +39,25 @@ function tabBar(label: string): HTMLElement {
   return bar;
 }
 
+function tabSelect(label: string): HTMLSelectElement {
+  const menu = element("select", "panel-tabselect");
+  menu.setAttribute("aria-label", label);
+  return menu;
+}
+
 function neighbour(open: Tab[], id: string, step: number): Tab | undefined {
   const at = open.findIndex((tab) => tab.id === id);
   return open[(at + step + open.length) % open.length];
 }
 
-/** With one tab shown, the bar hides. The arrow keys move between the tabs shown. */
+/** With one tab shown, the bar hides. The arrow keys move between the tabs shown. A phone shows a select in place of the bar. */
 export function tabs(list: Tab[], start: string, label: string): Tabs {
   const wrap = element("div", "panel-tabs");
   const bar = tabBar(label);
   next += 1;
   const shown = new Set(list.filter((tab) => tab.hidden !== true).map((tab) => tab.id));
   const buttons = list.map((tab) => tabButton(tab));
+  const menu = tabSelect(label);
   const visible = (): Tab[] => list.filter((tab) => shown.has(tab.id));
   const first = (): string => visible()[0]?.id ?? "";
   let selected = "";
@@ -67,6 +74,8 @@ export function tabs(list: Tab[], start: string, label: string): Tabs {
       if (on && focus) button.focus();
     });
     bar.hidden = visible().length < 2;
+    menu.hidden = bar.hidden;
+    menu.replaceChildren(...visible().map((tab) => new Option(tab.label, tab.id, false, tab.id === id)));
   };
   buttons.forEach((button, index) => {
     const id = list[index]?.id ?? "";
@@ -80,11 +89,10 @@ export function tabs(list: Tab[], start: string, label: string): Tabs {
     });
   });
   bar.append(...buttons);
-  wrap.append(bar, ...list.map((tab) => tab.node));
+  wrap.append(bar, menu, ...list.map((tab) => tab.node));
   select(shown.has(start) ? start : first(), false);
-  const pick = (id: string): void => {
-    select(id, false);
-  };
+  const pick = (id: string): void => { select(id, false); };
+  menu.addEventListener("change", () => { pick(menu.value); });
   const show = (id: string, on: boolean): void => {
     if (on) shown.add(id);
     else shown.delete(id);

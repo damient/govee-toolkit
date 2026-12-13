@@ -18,7 +18,7 @@ publish = false
 # view of `govee_toolkit::profile` and never a second derivation.
 govee-toolkit = { path = "../..", default-features = false }
 # `xtask bundle` signs a catalog release, and `xtask keygen` makes its key.
-minisign = "0.10"
+minisign = "0.11"
 serde_json.workspace = true
 serde_norway = "0.9"
 # `xtask api` needs the default `printing` feature to print a parsed type.

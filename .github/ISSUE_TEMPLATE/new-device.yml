@@ -28,7 +28,7 @@ body:
     attributes:
       label: Exact model name
       description: The full product name, copied rather than paraphrased.
-      placeholder: RGBIC LED Neon Rope Lights
+      placeholder: LED Neon Rope Lights RGBIC
     validations:
       required: true
 

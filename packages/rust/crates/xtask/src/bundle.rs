@@ -9,7 +9,7 @@ use std::{env, fs, process};
 use govee_toolkit::codec::{
     BUNDLE_FILE, BUNDLE_FORMAT, Bundle, CATALOG_VERSION, SCHEMA_VERSION, SIGNATURE_FILE,
 };
-use minisign::{KeyPair, PublicKeyBox, SecretKeyBox};
+use minisign::{KeyAlgorithm, KeyPair, PublicKeyBox, SecretKeyBox};
 
 use crate::{build_catalog, read, value, yaml_files};
 
@@ -107,7 +107,10 @@ pub(crate) fn keygen(root: &Path, args: &[String]) {
         eprintln!("error: {} is inside the repository", secret.display());
         process::exit(2);
     }
-    let pair = KeyPair::generate_unencrypted_keypair().expect("generate a key pair");
+    // Ed25519: a release of the SDK before minisign-verify 0.3.2 cannot verify
+    // SLH-DSA.
+    let pair =
+        KeyPair::generate_unencrypted_keypair(KeyAlgorithm::Ed25519).expect("generate a key pair");
     let secret_box: SecretKeyBox = pair
         .sk
         .to_box(Some("govee-toolkit catalog signing key"))

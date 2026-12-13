@@ -3,6 +3,7 @@ import type { Shown } from "../../../core/shown.ts";
 import type { LightScene, SceneTone } from "../../../core/light-scenes.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
+import { toneButton } from "../../../components/tone/tone.ts";
 
 export interface TonePane {
   node: HTMLElement;
@@ -37,18 +38,9 @@ export function sceneSender(run: (change: Change) => Promise<void>, fail: (failu
   return { hueOf, hold, send, play };
 }
 
-function toneButton(tone: SceneTone, place: number, pick: (hue: number) => void): HTMLButtonElement {
-  const button = element("button", "panel-tone");
-  button.type = "button";
+function sceneTone(tone: SceneTone, place: number, pick: (hue: number) => void): HTMLButtonElement {
+  const button = toneButton(tone.colors, place, t("panel.scene.tone", { n: String(place + 1) }));
   button.dataset["hue"] = String(tone.hue);
-  button.setAttribute("aria-label", t("panel.scene.tone", { n: String(place + 1) }));
-  const dots = element("span", "panel-tone-dots");
-  for (const color of tone.colors) {
-    const dot = element("span", "panel-tone-dot");
-    dot.style.background = color;
-    dots.append(dot);
-  }
-  button.append(element("span", "panel-tone-place", String(place + 1)), dots);
   button.addEventListener("click", () => {
     pick(tone.hue);
   });
@@ -76,9 +68,9 @@ export function tonePane(hueOf: (code: number) => number, pick: (scene: LightSce
   let drawn: LightScene | undefined;
   const press = (): void => {
     const hue = drawn === undefined ? null : String(hueOf(drawn.code));
-    for (const button of grid.querySelectorAll<HTMLButtonElement>(".panel-tone"))
+    for (const button of grid.querySelectorAll<HTMLButtonElement>(".tone"))
       button.setAttribute("aria-pressed", String(button.dataset["hue"] === hue));
-    const pressed = grid.querySelector<HTMLButtonElement>('.panel-tone[aria-pressed="true"]');
+    const pressed = grid.querySelector<HTMLButtonElement>('.tone[aria-pressed="true"]');
     if (pressed !== null) reveal(grid, pressed);
   };
   const draw = (scene: LightScene | undefined): void => {
@@ -87,7 +79,7 @@ export function tonePane(hueOf: (code: number) => number, pick: (scene: LightSce
     if (scene !== undefined && scene !== drawn) {
       grid.replaceChildren(
         ...scene.tones.map((tone, place) =>
-          toneButton(tone, place, (hue) => {
+          sceneTone(tone, place, (hue) => {
             pick(scene, hue);
             press();
           }),

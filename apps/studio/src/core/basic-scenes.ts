@@ -1,8 +1,9 @@
 // `/api/basic-scenes`: the server keeps the basic scenes, so every client shows the same list.
 
-import { type Change, type Outcome, type Status, apply, isStrings, status } from "./control.ts";
-import { type Player, lift, pause, play, playTrack, readState, running, stop } from "./library.ts";
-import { request, send } from "./http.ts";
+import { type Outcome, type Status, isStrings, readOutcome } from "./control.ts";
+import { type MusicChange, readMusicChange } from "./music.ts";
+import { type Player, readPlayer, running } from "./library.ts";
+import { Failure, request, send } from "./http.ts";
 
 /** What a light showed at the save. A light with no `on` did not answer: a play sends it nothing. */
 export interface LightState {
@@ -13,6 +14,11 @@ export interface LightState {
   kelvin?: number;
   /** One `#RRGGBB` per LED. */
   drawing?: string[];
+  zones?: { colors: string[]; gradient: boolean };
+  /** A code of `GET /api/devices/{id}/scenes`, and its color choice. */
+  scene?: string;
+  hue?: number;
+  music?: MusicChange;
 }
 
 export interface BasicScene {
@@ -43,8 +49,14 @@ function isLight(value: unknown): value is LightState {
     optional(value, "brightness", "number"),
     optional(value, "color", "string"),
     optional(value, "kelvin", "number"),
+    optional(value, "scene", "string"),
+    optional(value, "hue", "number"),
   ];
-  return checks.every(Boolean) && (!("drawing" in value) || isStrings(value["drawing"]));
+  if (!checks.every(Boolean)) return false;
+  if ("music" in value && readMusicChange(value["music"]) === null) return false;
+  const zones = value["zones"];
+  if (zones !== undefined && !(isObject(zones) && isStrings(zones["colors"]) && typeof zones["gradient"] === "boolean")) return false;
+  return !("drawing" in value) || isStrings(value["drawing"]);
 }
 
 function isScene(value: unknown): value is BasicScene {
@@ -115,45 +127,34 @@ export async function deleteBasicScene(id: string): Promise<void> {
   answer(await send(path(id), "DELETE", ""));
 }
 
+/** A zone that no paint reached shows the solid color. */
+function zonesOf(state: Status): LightState["zones"] {
+  if (state.zones === null) return undefined;
+  const colors = state.zones.colors.map((color) => color ?? state.color);
+  if (!colors.every((color) => color !== null)) return undefined;
+  return { colors: colors.map((color) => color.toLowerCase()), gradient: state.zones.gradient };
+}
+
+/** A scene or a music effect plays on the light alone, so the color stays out. */
+function lookOf(state: Status): Partial<LightState> {
+  const zones = zonesOf(state);
+  if (zones !== undefined) return { zones };
+  if (state.scene !== null) return state.hue !== null && state.hue > 0 ? { scene: state.scene, hue: state.hue } : { scene: state.scene };
+  if (state.music !== null) return { music: state.musicChange ?? { effect: state.music } };
+  return {};
+}
+
 /** The state of a light for a save. `null` when the light does not answer. `drawing` is the drawing on the screen. */
 export function stateOf(device: string, state: Status | null, drawing: string[] | null): LightState {
   if (state === null || state.on === null) return { device };
   const light: LightState = { device, on: state.on };
   if (state.brightness !== null) light.brightness = state.brightness;
+  if (drawing !== null && drawing.length > 0) return { ...light, drawing };
+  const look = lookOf(state);
+  if (Object.keys(look).length > 0) return { ...light, ...look };
   if (state.kelvin !== null && state.kelvin > 0) light.kelvin = state.kelvin;
   else if (state.color !== null) light.color = state.color.toLowerCase();
-  if (drawing !== null && drawing.length > 0) light.drawing = drawing;
   return light;
-}
-
-function changeOf(light: LightState): Change | null {
-  if (light.on === undefined) return null;
-  if (!light.on) return { power: false };
-  const change: Change = { power: true };
-  if (light.brightness !== undefined) change.brightness = light.brightness;
-  if (light.drawing !== undefined) change.draw = light.drawing;
-  else if (light.kelvin !== undefined) change.kelvin = light.kelvin;
-  else if (light.color !== undefined) change.color = light.color;
-  return change;
-}
-
-/** A light that does not answer now gets nothing. Answer the outcome of each light that got its state. */
-async function applyLights(scene: BasicScene): Promise<Outcome[]> {
-  const sent = await Promise.all(
-    scene.lights.map(async (light) => {
-      const change = changeOf(light);
-      if (change === null) return [];
-      const now = await status(light.device).catch(() => null);
-      return now === null ? [] : apply([light.device], change);
-    }),
-  );
-  return sent.flat();
-}
-
-/** Mark `id` at once, then tell the server. A failed write keeps the mark of this page. */
-function activate(id: string): void {
-  mark(id);
-  send("/api/basic-scenes/active", "PUT", JSON.stringify({ id })).then(answer, () => null);
 }
 
 /** Clear the active scene: the player takes a track or a Stage scene from another card. */
@@ -163,33 +164,10 @@ export function clearActiveScene(): void {
   send("/api/basic-scenes/active", "PUT", JSON.stringify({ id: null })).then(answer, () => null);
 }
 
-/** Stop a Stage scene, which would paint over the lights. A track that plays alone, or under the scene, goes on. */
-function halt(state: Player): Promise<Player> {
-  if (state.under !== null) return lift();
-  return running(state) && state.scene !== null ? stop() : Promise.resolve(state);
-}
-
-/** When the player already holds `track` alone, keep its position: a scene with no track left it there. */
-function keepTrack(track: string, repeat: boolean, now: Player): Promise<Player> {
-  if (now.track !== track || now.scene !== null || now.under !== null) return playTrack(track, repeat);
-  if (now.state === "playing") return Promise.resolve(now);
-  return now.state === "paused" ? play() : playTrack(track, repeat);
-}
-
 export interface Played {
   player: Player;
   failed: Outcome[];
   lights: LightState[];
-}
-
-/** The music goes first: a load stops the old session, which puts its bulbs back. */
-async function playBasicScene(scene: BasicScene, now: Player): Promise<Played> {
-  // The card shows the scene as active at the click: the lights can take seconds.
-  activate(scene.id);
-  const player = scene.track === undefined ? await halt(now) : await keepTrack(scene.track, scene.repeat, now);
-  const outcomes = await applyLights(scene);
-  const done = new Set(outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.id));
-  return { player, failed: outcomes.filter((outcome) => !outcome.ok), lights: scene.lights.filter((light) => done.has(light.device)) };
 }
 
 export function holdsTrack(scene: BasicScene, player: Player | null): player is Player {
@@ -201,14 +179,16 @@ export function showsScene(scene: BasicScene, player: Player | null): boolean {
   return active === scene.id && (scene.track === undefined || holdsTrack(scene, player));
 }
 
-/** When `scene` is active and the player holds its track, pause or resume the track: the lights keep their state. */
-export async function pressBasicScene(scene: BasicScene): Promise<Played> {
-  const now = await readState();
-  if (active === scene.id && scene.track !== undefined && now.track === scene.track && now.scene === null) {
-    if (now.state === "playing") return { player: await pause(), failed: [], lights: [] };
-    if (now.state === "paused") return { player: await play(), failed: [], lights: [] };
-  }
-  return playBasicScene(scene, now);
+/** On the active scene whose track the player holds, a press pauses or resumes the track. The lights keep their state. */
+export async function pressBasicScene(scene: BasicScene, transition = true): Promise<Played> {
+  // The card shows the scene as active at the click: the lights can take seconds.
+  mark(scene.id);
+  const body = await send(`${path(scene.id)}/play`, "POST", JSON.stringify({ transition }));
+  const player = isObject(body) ? readPlayer(body["player"]) : null;
+  if (!isObject(body) || player === null || !Array.isArray(body["devices"])) throw new Failure("unreadable");
+  const outcomes = body["devices"].map((item) => readOutcome(item));
+  const done = new Set(outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.id));
+  return { player, failed: outcomes.filter((outcome) => !outcome.ok), lights: scene.lights.filter((light) => done.has(light.device)) };
 }
 
 export async function setFavorite(scene: BasicScene, favorite: boolean): Promise<void> {

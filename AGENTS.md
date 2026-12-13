@@ -50,8 +50,7 @@ chooses a transport.
 | Full feature list | `docs/features.md` |
 | The DMX bridge: channels, patch, send policy | `docs/dmx.md` |
 | The MCP server | `integrations/mcp/` |
-| The site in another language | `site/content/i18n/<lang>.json` (strings), `site/content/<lang>/` (pages) |
-| Studio, the app that controls the lights: server, web UI, desktop app | `packages/rust/crates/server/`, `apps/studio/`, `apps/desktop/` |
+| Studio, the app that controls the lights: server, capture, web UI, desktop app | `packages/rust/crates/server/`, `packages/rust/crates/capture/`, `apps/studio/`, `apps/desktop/` |
 | Why the code is shaped this way | `docs/architecture.md` |
 | Arguments in, exact bytes out | `tests/fixtures/golden/<mode>/<SKU>.json` |
 | What a package's release changed | `packages/<pkg>/CHANGELOG.md` |
@@ -91,8 +90,16 @@ SKU.
   text in a tooltip. Keep a security warning visible on the screen. Do not
   put a card in a card. Use the shared parts before a new one: `title.ts`,
   `loading.ts`, `notice.ts`, `alert.ts`, `help.ts`, `tooltip.ts`,
-  `menu.ts`, `popover.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`.
-- **An error in Studio speaks to a user who is not technical.** The text says
+  `menu.ts`, `popover.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`,
+  `seg.ts`.
+- **Studio speaks to a user who is not technical.** This applies to every
+  string of `apps/studio/src/assets/locales/`:
+  - Use everyday words. Say what the user gets or does, not how it works.
+  - Keep a sentence short. A body has two sentences at most.
+  - Name a protocol, a file, a port or a mode only when the user must act
+    on it.
+  - Delete each word that the user does not need. When in doubt, cut.
+- **An error in Studio follows the same rule.** The text says
   what happened and what the user can do, in plain words. The raw message (a
   socket error, an address, an error code of the system) goes under a "More
   details" toggle, never in the title or the body: `explain()` gives the
@@ -108,19 +115,17 @@ SKU.
 - **No typographic marks that a keyboard does not type.** Do not write an em
   dash (—), an en dash (–), an ellipsis character (…) or a curly quote. Do not
   join two sentences with a semicolon. Use a period, a comma, a colon or
-  parentheses. This applies to all text, the site and Studio included. Fix an
+  parentheses. This applies to all text, Studio included. Fix an
   old one in the lines that you change.
-- **The site and the text of Studio are an exception to ASD-STE100.** Copy
-  under `site/` and the strings of `apps/studio/src/assets/locales/` speak to a
-  reader who wants a light to work, so a heading can carry a contrast or a
-  rhythm, and a sentence can run past the word count. The other rules hold:
+- **The text of Studio is an exception to ASD-STE100.** The strings of
+  `apps/studio/src/assets/locales/` speak to a reader who wants a light to
+  work, so a heading can carry a contrast or a rhythm, and a sentence can
+  run past the word count. The other rules hold:
   plain, concise, English, no company name, no invented verification. The
   code, the comments and `apps/studio/README.md` stay in ASD-STE100.
-- **Site and Studio copy states what a thing does.** This applies to every
-  page under `site/`, the documentation pages included, and to every string
-  of Studio. Write the positive form: name
-  what a mode reaches, not what it misses. The limit of a mode belongs on the
-  documentation page that owns it, so the landing pages carry none.
+- **Studio copy states what a thing does.** This applies to every string
+  of Studio. Write the positive form: name what a mode reaches, not what it
+  misses. The limit of a mode belongs on the documentation page that owns it.
   - Replace a negation that only reassures with the fact behind it. "Needs no
     code" becomes "works straight from a terminal". "A member that fails stops
     no other one" becomes "when a member fails, the others go ahead". "There
@@ -142,15 +147,10 @@ SKU.
   (errors, units, what it does not do) or one short line, never a paragraph.
 - **A kept comment states its fact and stops.** No preamble, no second sentence
   repeating the first, no re-describing the mechanism the reader is looking at.
-- **English throughout**, including code comments. The translations of the
-  site and of Studio are the one exception: `site/content/i18n/<lang>.json`,
-  `site/content/<lang>/` and `apps/studio/src/assets/locales/<lang>.json`.
-- **A translation follows its English text.** The site carries `fr`, `de`,
-  `es` and `it` beside English. The rules of this section apply to a
-  translation as they apply to the English text. After a change to an English
-  page or to `site/content/i18n/en.json`, update each language and stamp it
-  with `node translations.ts --stamp <file>` in `site/`. The check fails on a
-  page or a string that does not follow the English text.
+- **English throughout**, including code comments. The translations of
+  Studio are the one exception: `apps/studio/src/assets/locales/<lang>.json`.
+- **A translation follows its English text.** The rules of this section apply
+  to a translation as they apply to the English text.
 - **Name no company.** Do not write "company", "manufacturer" or "vendor".
   The software a user drives these devices with is "the phone controller", or
   "another controller" where it competes for the link. "Govee" stays where it
@@ -168,7 +168,7 @@ SKU.
   "Untested rather than unsupported" over "nothing works yet". Keep the blunt
   version when it is a real technical caveat: silent clamping, cloud-only
   features, and explicit failures must stay unambiguous.
-- Do not claim affiliation with Govee anywhere; the trademark is used
+- Do not claim affiliation with Govee anywhere. The trademark is used
   descriptively.
 
 ## Device files
@@ -189,7 +189,7 @@ SKU.
   configuration: describe the result, never commit the resource.
 - `modes:` declares what the hardware supports. What the user enables is runtime
   configuration and never lives here. `none` says somebody established the
-  hardware cannot do it; a mode nobody probed stays `unknown`, which is the
+  hardware cannot do it. A mode nobody probed stays `unknown`, which is the
   default.
 - Describe every undocumented command in the matching section of
   `docs/protocol/lan.md`.
@@ -209,15 +209,17 @@ SKU.
   `tests/fixtures/README.md` and `tools/check-captures.sh` re-checks what it can.
   Git keeps a leaked capture after the fix.
 - `docs/compatibility.md` holds two generated tables. After a device file
-  changes, run `cargo run -p xtask -- compat`; CI fails on drift.
+  changes, run `cargo run -p xtask -- compat`. CI fails on drift.
 - The table in `docs/lan-supported-devices.md` is generated from
   `docs/lan-supported-devices.json`. `tools/fetch-lan-list.py` refreshes both.
-  After a change by hand to the JSON file, run `cargo run -p xtask -- lan`;
+  After a change by hand to the JSON file, run `cargo run -p xtask -- lan`.
   CI fails on drift.
-- **The site reads the device files too.** After a change to `devices/*.yaml`
-  or to `docs/compatibility.md`, run `tools/qa-site.sh`. It rebuilds
-  `dist/catalog.json`, which the devices page reads, and then the site.
-- **A family carries the layout; a `notes:` there is optional.** In
+- **The site reads the device files too.** gvetk.com is built outside this
+  repository from `dist/catalog.json` and `dist/api.json` (`xtask catalog`,
+  `xtask api`), `docs/lan-supported-devices.json`, the package manifests and
+  the history of `devices/`. A change to the shape of one of them breaks
+  that build.
+- **A family carries the layout, and a `notes:` there is optional.** In
   `devices/families/*.yaml`, leave the note out unless it gives a trap, a unit
   or a bound. Never write a cross-reference to `docs/protocol/*.md` in one: the
   `description:` already points at the page, and the note is what
@@ -273,7 +275,9 @@ None of them holds protocol logic. `govee-server` embeds the build of
 upload. The scene engine of Stage is the `stage` module of `crates/server`
 (`docs/stage.md`). An effect is a Luau script in the work folder of Studio,
 never in the repository: `docs/stage.md` gives examples, and the server
-ships none. `crates/sim` and
+ships none. `crates/capture` holds the screen and audio capture of
+DreamView, which the `capture` feature of `crates/server` builds in
+(`docs/dreamview.md`). `crates/capture`, `crates/sim` and
 `crates/xtask` carry `publish = false`. A transport is a cargo feature: the library defaults to `lan` alone, and the CLI
 to all three.
 
@@ -286,7 +290,7 @@ The codec keeps building on its own (`cargo check --no-default-features`), and
 `tools/check-no-io.sh` fails the build if anything under `src/codec/` or
 `src/profile/` imports `std::net`, `std::fs`, `std::thread`, `tokio` or
 `socket2`, or goes async. That check is what keeps the two modules I/O-free in
-a single crate; do not weaken it.
+a single crate. Do not weaken it.
 
 Node and Python wrap the crate (napi-rs, PyO3). Each package versions and
 releases independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`,
@@ -317,15 +321,14 @@ module and no match arm: see `docs/architecture.md`.
 
 Format with `cargo +nightly fmt`. `rustfmt.toml` uses nightly-only options and
 stable rustfmt produces a different result. A Rust source file stays under 400
-lines, and a site or Studio source file under 300
-(`tools/check-file-length.sh`); split
+lines, and a Studio source file under 300
+(`tools/check-file-length.sh`). Split
 along responsibilities rather than trimming to fit. The MSRV is checked in CI,
 so a feature that needs a newer compiler raises `rust-version` in the same
 commit.
 
 `tools/qa.sh` runs the CI checks locally. Use it before pushing rather than
-reading the result off a pull request. `tools/qa-site.sh` does the same for the
-site, and `qa.sh` runs it as one of its checks.
+reading the result off a pull request.
 
 **Ask the person before you run `tools/qa*.sh`.** A run takes minutes and
 rebuilds several targets. Do not start one on your own initiative, also not at
@@ -355,7 +358,6 @@ push:
 | ----------------------- | ------- |
 | `src/` of one crate | `tools/qa.sh -p rust`, `-p cli`, `-p dmx`, `-p server`, `-p sim` or `-p xtask` |
 | `devices/*.yaml`, `docs/compatibility.md` | `tools/qa.sh` |
-| `site/` | `tools/qa-site.sh` |
 | `packages/python/` | `tools/qa-python.sh` |
 | `packages/node/` | `tools/qa-node.sh` |
 | `integrations/mcp/` | `tools/qa-mcp.sh` |
@@ -370,9 +372,9 @@ repository. A bare name is a substring filter on the check names, so
 and on pull request, skipping every job while the pull request is a draft, and
 tests on Linux, macOS and Windows because the multicast socket differs on each.
 On a pull request, a job runs only when a changed file is in its zone.
-`tools/ci-changes.sh` maps a path to its zones; give a new directory a rule
+`tools/ci-changes.sh` maps a path to its zones. Give a new directory a rule
 there. A path with no rule runs every job.
-Every third-party action is pinned to a commit SHA; keep it that way. The
+Every third-party action is pinned to a commit SHA. Keep it that way. The
 release workflows publish through trusted publishing: the registry trades the
 job's OIDC identity for a short-lived token, so no registry token is stored in
 the repository. A version already on the registry is skipped rather than failing

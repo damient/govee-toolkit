@@ -10,9 +10,9 @@ use super::audio::Clock;
 use super::audio::Silent;
 use super::commands::{Commands, LanCommands};
 use super::cues::Cueing;
-use super::engine::{Audio, Engine, Fault, Frame, Load, Output, Refusal, Session};
+use super::engine::{Audio, Engine, Fault, Frame, Holds, Load, Output, Refusal, Session};
 use super::lan::Lan;
-use super::lights::{LightPlan, Lights};
+use super::lights::{Entry, LightPlan, Lights};
 use super::listen::Listening;
 use super::timeline::{Lead, Switch, Timeline, music_time};
 use crate::devices::Sdk;
@@ -25,7 +25,12 @@ const SETTLE_STEP: f64 = 1.0 / 30.0;
 
 pub(crate) trait Outputs: Send + Sync + fmt::Debug {
     fn clock(&self, audio: &Audio) -> Result<Box<dyn Clock>, String>;
-    fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights>;
+    fn lights(
+        &self,
+        plans: Vec<LightPlan>,
+        last_beat: Option<f64>,
+        entry: Entry,
+    ) -> Box<dyn Lights>;
     fn commands(&self, devices: Vec<DeviceId>) -> Box<dyn Commands>;
 }
 
@@ -41,7 +46,10 @@ impl Outputs for Hardware {
             return Ok(Box::new(super::audio::Silent::new(audio.duration)));
         };
         let pcm = super::decode::decode(path)?;
-        Ok(Box::new(super::audio::Track::new(pcm)))
+        Ok(Box::new(super::audio::Track::new(
+            pcm,
+            audio.device.clone(),
+        )))
     }
 
     #[cfg(not(feature = "audio"))]
@@ -49,11 +57,22 @@ impl Outputs for Hardware {
         Ok(Box::new(Silent::new(audio.duration)))
     }
 
-    fn lights(&self, plans: Vec<LightPlan>, last_beat: Option<f64>) -> Box<dyn Lights> {
-        Box::new(Lan::new(Arc::clone(&self.sdk), plans, last_beat))
+    fn lights(
+        &self,
+        plans: Vec<LightPlan>,
+        last_beat: Option<f64>,
+        entry: Entry,
+    ) -> Box<dyn Lights> {
+        for plan in &plans {
+            self.sdk.fades().stop(&plan.device);
+        }
+        Box::new(Lan::new(Arc::clone(&self.sdk), plans, last_beat, entry))
     }
 
     fn commands(&self, devices: Vec<DeviceId>) -> Box<dyn Commands> {
+        for device in &devices {
+            self.sdk.fades().stop(device);
+        }
         Box::new(LanCommands::new(Arc::clone(&self.sdk), devices))
     }
 }
@@ -76,7 +95,14 @@ impl Engine for Stage {
             let commands = self.outputs.commands(load.devices.clone());
             return Ok(Box::new(Cueing::new(load, clock, commands)));
         }
-        let lights = self.outputs.lights(load.plans, last_beat(&load.music));
+        let entry = Entry {
+            blackout: load.blackout,
+            transition: load.transition,
+            scenes: load.scenes,
+        };
+        let lights = self
+            .outputs
+            .lights(load.plans, last_beat(&load.music), entry);
         let renderer = Renderer::new(
             load.scene,
             &load.room,
@@ -92,6 +118,7 @@ impl Engine for Stage {
             lights_open: false,
             reported: Vec::new(),
             beats: Vec::new(),
+            blackout: load.blackout,
         }))
     }
 
@@ -112,6 +139,8 @@ struct Playing {
     /// The layer faults that the state carries already.
     reported: Vec<(String, FaultKind)>,
     beats: Vec<crate::stage::fx::Event>,
+    /// Without it, the lead-in sends the first frame of the scene.
+    blackout: bool,
 }
 
 impl Playing {
@@ -189,7 +218,7 @@ impl Session for Playing {
 
     fn frame(&mut self) -> Frame {
         let t = self.timeline.position();
-        if self.timeline.lead() == Lead::Holds {
+        if self.timeline.lead() == Lead::Holds && self.blackout {
             return Frame {
                 t,
                 rgb: vec![0; 3 * self.pixels],
@@ -207,6 +236,16 @@ impl Session for Playing {
             t,
             rgb: output.rgb().to_vec(),
         }
+    }
+
+    fn hold(&mut self, holds: &Holds, level: u8) -> Option<tokio::task::JoinHandle<()>> {
+        let closing = self.lights.hold(holds, level);
+        if closing.is_empty() {
+            return None;
+        }
+        Some(tokio::spawn(async move {
+            futures_util::future::join_all(closing).await;
+        }))
     }
 
     fn faults(&mut self) -> Vec<Fault> {

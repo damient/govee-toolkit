@@ -40,6 +40,8 @@ const whiteStatus = (bounds: [number, number], kelvin: number | undefined): Stat
   scene: null,
   hue: null,
   music: null,
+  musicChange: null,
+  zones: null,
 });
 
 /** `look` replaces the Look keys of the cue with `next`. */

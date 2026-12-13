@@ -8,14 +8,15 @@ use std::process::ExitCode;
 
 use clap::Parser;
 use govee_toolkit::exit::{Failure, Writer};
-use govee_toolkit_server::{DEFAULT_LISTEN, Options, Storage, Web, Welcomed};
+use govee_toolkit_server::{Awake, DEFAULT_LISTEN, Options, Storage, Web, Welcomed};
 
 /// Serve Studio: its API and its web UI.
 #[derive(Debug, Parser)]
 #[command(version)]
 struct Cli {
     /// The address to listen on. Use `0.0.0.0:<port>` to reach Studio
-    /// from another device on the network. The API has no authentication.
+    /// from another device on the network. Set an access code in Studio to
+    /// protect it.
     #[arg(long, default_value = DEFAULT_LISTEN)]
     listen: SocketAddr,
     /// Serve the web UI from this directory, such as `apps/studio/dist`,
@@ -35,7 +36,9 @@ fn main() -> ExitCode {
         Ok(runtime) => runtime,
         Err(e) => return writer.failure(&Failure::internal(e.to_string())),
     };
-    match runtime.block_on(run(cli)) {
+    let served = runtime.block_on(run(cli));
+    govee_toolkit_server::flush();
+    match served {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => writer.failure(&Failure::internal(e.to_string())),
     }
@@ -49,6 +52,7 @@ async fn run(cli: Cli) -> std::io::Result<()> {
         storage: Some(Storage::system()?),
         desktop: None,
         welcomed: Welcomed::default(),
+        awake: Awake::default(),
     };
     tokio::select! {
         served = govee_toolkit_server::serve(listener, &options) => served,

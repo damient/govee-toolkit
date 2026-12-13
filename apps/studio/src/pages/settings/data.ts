@@ -2,6 +2,7 @@ import { restorable, restore, undoImport } from "../../core/api.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
+import { exportButton } from "./export.ts";
 
 function confirmImport(name: string): Promise<boolean> {
   return ask({
@@ -16,7 +17,7 @@ function confirmImport(name: string): Promise<boolean> {
 
 async function importFile(file: File): Promise<boolean> {
   if (!(await confirmImport(file.name))) return false;
-  await restore(await file.text());
+  await restore(file);
   location.reload();
   return true;
 }
@@ -24,7 +25,7 @@ async function importFile(file: File): Promise<boolean> {
 function button(text: string): HTMLButtonElement {
   const node = document.createElement("button");
   node.type = "button";
-  node.className = "button xs";
+  node.className = "button";
   node.textContent = text;
   return node;
 }
@@ -56,21 +57,12 @@ function undo(): HTMLButtonElement {
   return node;
 }
 
-function two(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
-/** `govee-toolkit-studio-2026-11-22-1430.json`, in the local time of `at`. */
-export function fileName(at: Date): string {
-  const day = `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
-  return `govee-toolkit-studio-${day}-${two(at.getHours())}${two(at.getMinutes())}.json`;
-}
-
 function picker(): [HTMLButtonElement, HTMLInputElement] {
   const load = button(t("settings.data.import"));
   const file = document.createElement("input");
   file.type = "file";
-  file.accept = "application/json,.json";
+  // `.json`: the backup of an older server.
+  file.accept = "application/zip,.zip,application/json,.json";
   file.hidden = true;
   load.addEventListener("click", () => {
     file.click();
@@ -95,33 +87,17 @@ function picker(): [HTMLButtonElement, HTMLInputElement] {
   return [load, file];
 }
 
-/** Only the computer of the server can export or import: the backup can hold the API key. */
-export function backup(note: HTMLElement, local: Promise<boolean>): HTMLElement {
+export function backup(): HTMLElement {
   const group = document.createElement("div");
   group.className = "buttons";
-  const save = document.createElement("a");
-  save.className = "button xs";
-  save.href = "/api/backup";
-  save.download = fileName(new Date());
-  save.textContent = t("settings.data.export");
-  save.addEventListener("click", () => {
-    save.download = fileName(new Date());
-  });
+  const save = exportButton();
   const [load, file] = picker();
   const back = undo();
-  local.then(
-    async (here) => {
-      if (here) {
-        back.hidden = !(await restorable().catch(() => false));
-        return;
-      }
-      save.removeAttribute("href");
-      save.setAttribute("aria-disabled", "true");
-      load.disabled = true;
-      note.textContent = t("settings.data.elsewhere");
+  void restorable().then(
+    (kept) => {
+      back.hidden = !kept;
     },
-    () => {
-    },
+    () => {},
   );
   group.append(save, load, back, file);
   return group;

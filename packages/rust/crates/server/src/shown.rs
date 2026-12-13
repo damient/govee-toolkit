@@ -1,5 +1,6 @@
 //! What the server last sent to each light. The light answers no read of a
-//! drawing, a scene or a music effect, so a new client reads it here.
+//! drawing, a scene, a music effect or a paint of zones, so a new client reads
+//! it here.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -7,6 +8,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use govee_toolkit::DeviceId;
 use serde_json::{Map, Value, json};
 
+use crate::change::Zones;
+use crate::music::MusicChange;
 use crate::studio::Hex;
 
 #[derive(Debug, Clone)]
@@ -14,42 +17,59 @@ pub(crate) enum Look {
     Drawing(Arc<[Hex]>),
     /// The name or the code as the client sent it, and the `hue`, 0 for none.
     Scene(String, u16),
-    Music(i64),
+    Music(MusicChange),
+    /// One color per zone, `None` with no paint since the last solid change,
+    /// and the gradient.
+    Painted(Vec<Option<Hex>>, bool),
 }
 
 impl Look {
+    /// A paint of some zones keeps the colors of `before` for the others.
+    pub(crate) fn painted(before: Option<Self>, zones: &Zones, gradient: bool) -> Self {
+        let colors = match zones {
+            Zones::Every(every) => every.colors.iter().cloned().map(Some).collect(),
+            Zones::Listed(listed) => {
+                let mut colors = match before {
+                    Some(Self::Painted(colors, _)) => colors,
+                    _ => Vec::new(),
+                };
+                for zone in listed.zones.iter().map(|zone| usize::from(*zone)) {
+                    if colors.len() <= zone {
+                        colors.resize(zone + 1, None);
+                    }
+                    if let Some(slot) = colors.get_mut(zone) {
+                        *slot = Some(listed.color.clone());
+                    }
+                }
+                colors
+            }
+        };
+        Self::Painted(colors, gradient)
+    }
+
     pub(crate) fn fields(look: Option<&Self>, fields: &mut Map<String, Value>) {
-        fields.insert("drawing".to_owned(), Self::drawing(look));
-        fields.insert("scene".to_owned(), Self::scene(look));
-        fields.insert("hue".to_owned(), Self::hue(look));
-        fields.insert("music".to_owned(), Self::music(look));
-    }
-
-    fn drawing(look: Option<&Self>) -> Value {
-        match look {
-            Some(Self::Drawing(colors)) => json!(&colors[..]),
-            _ => Value::Null,
+        for key in ["drawing", "scene", "hue", "music", "music_change", "zones"] {
+            fields.insert(key.to_owned(), Value::Null);
         }
-    }
-
-    fn scene(look: Option<&Self>) -> Value {
         match look {
-            Some(Self::Scene(scene, _)) => json!(scene),
-            _ => Value::Null,
-        }
-    }
-
-    fn hue(look: Option<&Self>) -> Value {
-        match look {
-            Some(Self::Scene(_, hue)) => json!(hue),
-            _ => Value::Null,
-        }
-    }
-
-    fn music(look: Option<&Self>) -> Value {
-        match look {
-            Some(Self::Music(code)) => json!(code),
-            _ => Value::Null,
+            Some(Self::Drawing(colors)) => {
+                fields.insert("drawing".to_owned(), json!(&colors[..]));
+            }
+            Some(Self::Scene(scene, hue)) => {
+                fields.insert("scene".to_owned(), json!(scene));
+                fields.insert("hue".to_owned(), json!(hue));
+            }
+            Some(Self::Music(music)) => {
+                fields.insert("music".to_owned(), json!(music.effect));
+                fields.insert("music_change".to_owned(), json!(music));
+            }
+            Some(Self::Painted(colors, gradient)) => {
+                fields.insert(
+                    "zones".to_owned(),
+                    json!({ "colors": colors, "gradient": gradient }),
+                );
+            }
+            None => {}
         }
     }
 }
@@ -60,8 +80,8 @@ impl Look {
 pub(crate) struct Shown(Mutex<HashMap<DeviceId, Look>>);
 
 impl Shown {
-    pub(crate) fn set(&self, id: &DeviceId, look: &Look) {
-        self.lock().insert(id.clone(), look.clone());
+    pub(crate) fn set(&self, id: &DeviceId, look: Look) {
+        self.lock().insert(id.clone(), look);
     }
 
     pub(crate) fn clear(&self, id: &DeviceId) {
@@ -79,14 +99,57 @@ impl Shown {
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+
     use super::*;
+
+    fn fields(look: &Look) -> Map<String, Value> {
+        let mut fields = Map::new();
+        Look::fields(Some(look), &mut fields);
+        fields
+    }
 
     #[test]
     fn the_hue_follows_the_scene_and_nothing_else() {
-        let scene = Look::Scene("2867".to_owned(), 120);
-        assert_eq!(Look::hue(Some(&scene)), json!(120));
-        assert_eq!(Look::scene(Some(&scene)), json!("2867"));
-        assert_eq!(Look::hue(Some(&Look::Music(3))), Value::Null);
-        assert_eq!(Look::hue(None), Value::Null);
+        let scene = fields(&Look::Scene("2867".to_owned(), 120));
+        assert_eq!(scene["hue"], json!(120));
+        assert_eq!(scene["scene"], json!("2867"));
+        let music: MusicChange =
+            serde_json::from_value(json!({ "effect": 3, "sensitivity": 80 })).unwrap();
+        let music = fields(&Look::Music(music));
+        assert_eq!(music["hue"], Value::Null);
+        assert_eq!(music["music"], json!(3));
+        assert_eq!(
+            music["music_change"],
+            json!({ "effect": 3, "sensitivity": 80 })
+        );
+    }
+
+    #[test]
+    fn a_paint_of_some_zones_keeps_the_others() {
+        let zones = |value: Value| -> Zones { serde_json::from_value(value).unwrap() };
+        let every = Look::painted(
+            None,
+            &zones(json!({ "colors": ["#ff0000", "#00ff00", "#0000ff"] })),
+            true,
+        );
+        let some = Look::painted(
+            Some(every),
+            &zones(json!({ "zones": [1], "color": "#ffffff" })),
+            false,
+        );
+        assert_eq!(
+            fields(&some)["zones"],
+            json!({ "colors": ["#ff0000", "#ffffff", "#0000ff"], "gradient": false })
+        );
+        let first = Look::painted(
+            None,
+            &zones(json!({ "zones": [2], "color": "#ffffff" })),
+            false,
+        );
+        assert_eq!(
+            fields(&first)["zones"]["colors"],
+            json!([null, null, "#ffffff"])
+        );
     }
 }

@@ -1,21 +1,26 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
+use axum::routing::{MethodRouter, post};
 use axum::{Extension, Json};
 use govee_toolkit::{DeviceId, Error, Supported, Verb};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
+use crate::autopilot::Part;
 use crate::change::{self, Set};
 use crate::devices::Sdk;
 use crate::events::{self, Events};
+use crate::fade::{self, Want};
 use crate::fault::failed;
 use crate::music::MusicChange;
-use crate::refuse;
+use crate::player::{Hold, Players};
 use crate::shown::Look;
 use crate::studio::Hex;
+use crate::{refuse, server};
 
 pub(crate) fn features(supported: &Supported, sku: &str) -> Value {
     let segments = supported.segments.map(|segments| segments.zones);
@@ -38,6 +43,38 @@ pub(crate) struct Apply {
     set: Set,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     music: Option<MusicChange>,
+    #[serde(default, skip_serializing_if = "Transition::is_none")]
+    transition: Transition,
+}
+
+/// `true` takes the `transition_ms` of `server.json`. A number is milliseconds.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(untagged)]
+pub(crate) enum Transition {
+    Server(bool),
+    Ms(u16),
+    #[default]
+    #[serde(skip)]
+    None,
+}
+
+impl Transition {
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "the signature of `skip_serializing_if`"
+    )]
+    const fn is_none(&self) -> bool {
+        matches!(*self, Self::None | Self::Server(false))
+    }
+
+    fn time(self, server: &server::Store) -> Duration {
+        let ms = match self {
+            Self::Server(true) => server.get().settings.transition_ms,
+            Self::Ms(ms) => ms,
+            Self::Server(false) | Self::None => 0,
+        };
+        Duration::from_millis(u64::from(ms))
+    }
 }
 
 /// `flatten` would pass `ids` to the `deny_unknown_fields` of [`Set`].
@@ -49,7 +86,21 @@ impl TryFrom<Map<String, Value>> for Apply {
             .remove("ids")
             .ok_or_else(|| serde::de::Error::missing_field("ids"))?;
         let music = fields.remove("music").filter(|music| !music.is_null());
+        let transition = fields
+            .remove("transition")
+            .map(serde_json::from_value)
+            .transpose()?
+            .unwrap_or_default();
+        if let Transition::Ms(ms) = transition
+            && ms > crate::fade::MAX_MS
+        {
+            return Err(serde::de::Error::custom(format!(
+                "`transition` takes 0 to {} ms",
+                crate::fade::MAX_MS
+            )));
+        }
         Ok(Self {
+            transition,
             ids: serde_json::from_value(ids)?,
             music: music.map(serde_json::from_value).transpose()?,
             set: serde_json::from_value(Value::Object(fields))?,
@@ -78,6 +129,7 @@ fn outcome(id: &DeviceId, error: Option<&Error>) -> Value {
 pub(crate) async fn apply(
     State(sdk): State<Arc<Sdk>>,
     Extension(events): Extension<Events>,
+    Extension((server, players)): Extension<(Arc<server::Store>, Arc<Players>)>,
     headers: HeaderMap,
     Json(mut body): Json<Apply>,
 ) -> Response {
@@ -98,32 +150,49 @@ pub(crate) async fn apply(
         .scene
         .clone()
         .map(|scene| (scene, body.set.hue.unwrap_or(0)));
-    let music = body.music.as_ref().map(|music| music.effect);
+    let music = body.music.clone();
+    let paint = body
+        .set
+        .segment
+        .clone()
+        .map(|zones| (zones, body.set.gradient.unwrap_or(false)));
     let verbs = body.verbs();
     if verbs.is_empty() && colors.is_none() {
         return refuse(StatusCode::BAD_REQUEST, "the request changes nothing");
     }
     let solid = verbs.iter().any(Verb::repaints);
-    let applied = async {
-        let govee = sdk.get().await?;
-        change::send(&govee, ids.clone(), verbs, colors.as_deref()).await
+    let claim = claimed(&body, colors.is_some(), events::client(&headers));
+    if let Some(hold) = claim {
+        // A stream that closes here puts back the color from before the scene.
+        for closing in players.claim(&ids, hold) {
+            closing.await.ok();
+        }
     }
-    .await;
-    let (applied, drawn) = match applied {
-        Ok(answer) => answer,
-        Err(error) => return failed(&error),
+    let sent = match deliver(&sdk, &server, &ids, &body, verbs, colors).await {
+        Ok(sent) => sent,
+        Err(error) => {
+            if claim.is_some() {
+                players.unclaim(&ids.iter().collect::<Vec<_>>());
+            }
+            return failed(&error);
+        }
     };
-    let drawn = drawn
+    let errors: Vec<(&DeviceId, &Error)> = sent
         .iter()
-        .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
-    let errors: Vec<(&DeviceId, &Error)> = applied.failures().chain(drawn).collect();
-    // `Some(None)`: a solid change replaces the drawing or the scene.
-    let effect: Option<Option<Look>> = match (drawing, scene, music, solid) {
-        (Some(drawing), _, _, _) => Some(Some(Look::Drawing(drawing))),
-        (None, Some((scene, hue)), _, _) => Some(Some(Look::Scene(scene, hue))),
-        (None, None, Some(music), _) => Some(Some(Look::Music(music))),
-        (None, None, None, true) => Some(None),
-        (None, None, None, false) => None,
+        .flat_map(|(applied, drawn)| {
+            let drawn = drawn
+                .iter()
+                .filter_map(|done| done.result.as_ref().err().map(|error| (&done.id, error)));
+            applied.failures().chain(drawn)
+        })
+        .collect();
+    let effect = match (drawing, scene, music, paint) {
+        (Some(drawing), ..) => Effect::Set(Look::Drawing(drawing)),
+        (None, Some((scene, hue)), ..) => Effect::Set(Look::Scene(scene, hue)),
+        (None, None, Some(music), _) => Effect::Set(Look::Music(music)),
+        (None, None, None, Some((zones, gradient))) => Effect::Paint(zones, gradient),
+        (None, None, None, None) if solid => Effect::Clear,
+        (None, None, None, None) => Effect::Keep,
     };
     let mut taken: Vec<&DeviceId> = Vec::new();
     let devices: Vec<Value> = ids
@@ -136,36 +205,140 @@ pub(crate) async fn apply(
             if error.is_none() {
                 taken.push(id);
                 match &effect {
-                    Some(Some(look)) => sdk.shown().set(id, look),
-                    Some(None) => sdk.shown().clear(id),
-                    None => {}
+                    Effect::Set(look) => sdk.shown().set(id, look.clone()),
+                    Effect::Paint(zones, gradient) => {
+                        let look = Look::painted(sdk.shown().get(id), zones, *gradient);
+                        sdk.shown().set(id, look);
+                    }
+                    Effect::Clear => sdk.shown().clear(id),
+                    Effect::Keep => {}
                 }
             }
             outcome(id, error)
         })
         .collect();
+    if claim.is_some() {
+        let missed: Vec<&DeviceId> = ids.iter().filter(|id| !taken.contains(id)).collect();
+        players.unclaim(&missed);
+    }
     if !taken.is_empty() {
-        events.publish(
-            "applied",
-            applied_event(change, &taken, effect.as_ref()),
-            events::client(&headers),
-        );
+        let mut event = applied_event(change, &taken, &effect, events::origin(&headers));
+        if let (Effect::Paint(..), Some(fields)) = (&effect, event.as_object_mut()) {
+            fields.insert("zones".to_owned(), painted(&sdk, &taken));
+        }
+        events.publish("applied", event, events::client(&headers));
     }
     Json(json!({ "devices": devices })).into_response()
 }
 
-fn applied_event(change: Value, taken: &[&DeviceId], effect: Option<&Option<Look>>) -> Value {
+type Sent = (govee_toolkit::Applied, Vec<govee_toolkit::Outcome<()>>);
+
+/// `None` when every light took a transition.
+async fn deliver(
+    sdk: &Arc<Sdk>,
+    server: &server::Store,
+    ids: &[DeviceId],
+    body: &Apply,
+    verbs: Vec<Verb>,
+    colors: Option<Vec<[u8; 3]>>,
+) -> Result<Option<Sent>, Error> {
+    for id in ids {
+        sdk.fades().stop(id);
+    }
+    let time = body.transition.time(server);
+    let faded = if time.is_zero() {
+        Vec::new()
+    } else {
+        let want = Want::of(verbs.clone(), colors.clone());
+        fade::launch(sdk, ids, &want, time).await
+    };
+    let now: Vec<DeviceId> = ids
+        .iter()
+        .filter(|id| !faded.contains(id))
+        .cloned()
+        .collect();
+    if now.is_empty() {
+        return Ok(None);
+    }
+    let govee = sdk.get().await?;
+    // A transition that this change stopped can have sent a command just now.
+    sdk.fades().settle(&govee, &now).await;
+    let sent = change::send(&govee, now.clone(), verbs, colors.as_deref()).await;
+    sdk.fades().sent(&now);
+    let sent = sent?;
+    fade::resume(sdk, &govee, &now, &body.set, &sent.0).await;
+    Ok(Some(sent))
+}
+
+pub(crate) fn route(server: &Arc<server::Store>, players: &Arc<Players>) -> MethodRouter<Arc<Sdk>> {
+    post(apply).layer(Extension((Arc::clone(server), Arc::clone(players))))
+}
+
+/// The changes of Autopilot take nothing from a scene of the player.
+fn claimed(body: &Apply, drawing: bool, client: Option<&str>) -> Option<Hold> {
+    if client == Some(crate::autopilot::AUTOPILOT) {
+        return None;
+    }
+    let set = &body.set;
+    let look = drawing
+        || set.color.is_some()
+        || set.color_temp.is_some()
+        || set.segment.is_some()
+        || set.scene.is_some()
+        || body.music.is_some();
+    let parts = [
+        (set.power.is_some(), Part::Power),
+        (set.brightness.is_some(), Part::Brightness),
+        (look, Part::Look),
+    ];
+    Part::hold(
+        &parts
+            .into_iter()
+            .filter_map(|(on, part)| on.then_some(part))
+            .collect(),
+    )
+}
+
+/// By device ID: one paint gives each light other colors.
+fn painted(sdk: &Sdk, taken: &[&DeviceId]) -> Value {
+    let lights = taken.iter().map(|id| {
+        let mut fields = serde_json::Map::new();
+        Look::fields(sdk.shown().get(id).as_ref(), &mut fields);
+        let zones = fields.remove("zones").unwrap_or(Value::Null);
+        (id.to_string(), zones)
+    });
+    Value::Object(lights.collect())
+}
+
+enum Effect {
+    Keep,
+    Clear,
+    Set(Look),
+    Paint(crate::change::Zones, bool),
+}
+
+fn applied_event(
+    change: Value,
+    taken: &[&DeviceId],
+    effect: &Effect,
+    origin: Option<&str>,
+) -> Value {
     let mut fields = match change {
         Value::Object(fields) => fields,
         _ => serde_json::Map::new(),
     };
     fields.retain(|_, value| !value.is_null());
+    if let Some(origin) = origin {
+        fields.insert("origin".to_owned(), json!(origin));
+    }
     fields.insert(
         "ids".to_owned(),
         json!(taken.iter().map(ToString::to_string).collect::<Vec<_>>()),
     );
-    if let Some(look) = effect {
-        Look::fields(look.as_ref(), &mut fields);
+    match effect {
+        Effect::Keep => {}
+        Effect::Set(look) => Look::fields(Some(look), &mut fields),
+        Effect::Clear | Effect::Paint(..) => Look::fields(None, &mut fields),
     }
     Value::Object(fields)
 }

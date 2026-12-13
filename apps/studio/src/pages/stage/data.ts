@@ -1,26 +1,29 @@
 import { type Fixture, type Stage, fixtures, library, stages } from "../../core/stage.ts";
 import { type Room, rooms } from "../../core/api.ts";
+import { loadGrids } from "../../core/pads.ts";
 import { alert } from "../../components/alert/alert.ts";
 import type { IndexData } from "./index.ts";
 import { element } from "../../core/dom.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { notice } from "../../components/notice/notice.ts";
+import { empty as emptyBlock } from "../../components/empty/empty.ts";
+import { PAGE_ICONS } from "../../components/icon/pages.ts";
+import { NEW_ROOM, stageHref } from "./paths.ts";
+import { partOfPath } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
-
-const ROOMS_ICON = "M4 4h16v16H4zM4 12h8M12 4v16";
 
 export interface Data extends IndexData {
   fixtures: Fixture[];
 }
 
 async function read(): Promise<Data> {
-  const [list, all, saved, shelf] = await Promise.all([
+  const [list, all, saved, shelf, grids] = await Promise.all([
     rooms(),
     fixtures(),
     stages(),
     library().catch((failure: unknown) => ({ failure })),
+    loadGrids().catch((failure: unknown) => ({ failure })),
   ]);
-  return { rooms: list, fixtures: all, stages: new Map(saved.map((s) => [s.room, s])), library: shelf };
+  return { rooms: list, fixtures: all, stages: new Map(saved.map((s) => [s.room, s])), library: shelf, grids };
 }
 
 export const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
@@ -28,21 +31,24 @@ export const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
 
 export const stageOf = (data: Data, room: string): Stage => data.stages.get(room) ?? { room, size: [4, 3.5, 2.5], objects: [], lights: [] };
 
-function empty(root: HTMLElement): void {
-  const setup = element("a", "button primary", t("stage.rooms.setup"));
-  setup.href = "/setup/rooms";
-  root.replaceChildren(notice({ icon: ROOMS_ICON, title: t("stage.rooms.none"), body: t("stage.rooms.body"), actions: [setup], level: "h1" }));
+function empty(root: HTMLElement, head: HTMLElement): void {
+  const add = element("a", "button primary", t("stage.add.room"));
+  add.href = stageHref(NEW_ROOM);
+  root.replaceChildren(head, emptyBlock({ icon: PAGE_ICONS.stage.d, title: t("stage.rooms.none"), body: t("stage.rooms.body"), actions: [add] }));
 }
 
-export function boot(view: HTMLElement, signal: AbortSignal, show: (root: HTMLElement, data: Data) => void): void {
+/** `head` holds the place of the title until `show` gives the page its own. */
+export function boot(view: HTMLElement, signal: AbortSignal, head: HTMLElement, show: (root: HTMLElement, data: Data) => void): void {
   view.classList.add("stage-view");
   const root = element("div", "stage");
-  root.append(loading({ block: true }));
+  root.append(head, loading({ block: true }));
   view.append(root);
   read()
     .then((data) => {
       if (signal.aborted) return;
-      if (data.rooms.length === 0) empty(root);
+      // A pad grid needs no room: with one, the list shows.
+      const grids = "failure" in data.grids ? 0 : data.grids.length;
+      if (data.rooms.length === 0 && grids === 0 && partOfPath("stage") !== NEW_ROOM) empty(root, head);
       else show(root, data);
     })
     .catch((error: unknown) => {

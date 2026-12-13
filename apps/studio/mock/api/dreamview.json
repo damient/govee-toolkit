@@ -1,0 +1,42 @@
+{
+ "state": "off",
+ "mode": "music",
+ "lights": [
+  {
+   "device": "D0:00:00:00:00:00:00:01",
+   "name": "Desk lamp",
+   "state": "ok",
+   "rate_hz": null,
+   "zones": 1
+  },
+  {
+   "device": "D0:00:00:00:00:00:00:03",
+   "name": "Floor lamp",
+   "state": "ok",
+   "rate_hz": null,
+   "zones": 1
+  },
+  {
+   "device": "D0:00:00:00:00:00:00:05",
+   "name": "Ceiling light",
+   "state": "ok",
+   "rate_hz": null,
+   "zones": 1
+  },
+  {
+   "device": "D0:00:00:00:00:00:00:06",
+   "name": "Neon rope",
+   "state": "ok",
+   "rate_hz": null,
+   "zones": 14
+  },
+  {
+   "device": "D0:00:00:00:00:00:00:04",
+   "name": "Reading lamp",
+   "state": "ok",
+   "rate_hz": null,
+   "zones": 1
+  }
+ ],
+ "fault": null
+}

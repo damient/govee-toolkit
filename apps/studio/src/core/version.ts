@@ -6,3 +6,5 @@ export const VERSION: string = STUDIO_VERSION;
 
 /** `true` in the build of `npm run dev`. */
 export const DEV: boolean = STUDIO_DEV;
+
+export const CONTACT = "contact@gvetk.com";

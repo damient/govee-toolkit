@@ -66,6 +66,10 @@ impl Storage {
         self.dir.join("studio.json")
     }
 
+    pub(crate) fn tls(&self) -> PathBuf {
+        self.dir.join("tls")
+    }
+
     pub(crate) fn server(&self) -> PathBuf {
         self.dir.join("server.json")
     }
@@ -86,7 +90,20 @@ impl Storage {
         self.dir.join("basic-scenes.json")
     }
 
-    pub(crate) fn live(&self) -> PathBuf {
+    pub(crate) fn pads(&self) -> PathBuf {
+        self.dir.join("pads.json")
+    }
+
+    pub(crate) fn autopilot(&self) -> PathBuf {
+        self.dir.join("autopilot.json")
+    }
+
+    pub(crate) fn dreamview(&self) -> PathBuf {
+        self.dir.join("dreamview.json")
+    }
+
+    /// The pad grids of an older server. [`crate::pads::open`] moves the file.
+    pub(crate) fn old_pads(&self) -> PathBuf {
         self.dir.join("live.json")
     }
 

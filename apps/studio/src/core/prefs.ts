@@ -28,6 +28,10 @@ export interface Server {
   os: string;
   /** True when this client runs on the computer of the server. */
   local: boolean;
+  /** False when the server was built with `GOVEE_NO_UPDATE_CHECK`. An older server omits it. */
+  updates?: boolean;
+  /** The port of the HTTPS listener (`GOVEE_HTTPS_PORT`), `null` without one. An older server omits it. */
+  https?: number | null;
 }
 
 export function readText(name: string): string | null {
@@ -81,8 +85,15 @@ function isServer(value: unknown): value is Server {
   );
 }
 
+/** Milliseconds. `server.json` keeps it: it changes what the server sends to the lights. */
+let transitionMs = 0;
+
+/** Milliseconds. The server refuses a longer transition. */
+export const TRANSITION_MAX = 3000;
+
 function answer(body: unknown): void {
   if (!isPrefs(body)) throw new Failure("unreadable");
+  if ("transition_ms" in body && typeof body.transition_ms === "number") transitionMs = body.transition_ms;
   current = { theme: body.theme, language: body.language, advanced: body.advanced, favorites: body.favorites };
   if ("server" in body && isServer(body.server)) facts = body.server;
   keep("theme", current.theme);
@@ -108,6 +119,15 @@ export async function save(change: Partial<Prefs>): Promise<void> {
   current = { ...current, ...change };
   keep("theme", current.theme);
   answer(await send("/api/settings", "PUT", JSON.stringify(change)));
+}
+
+export function transition(): number {
+  return transitionMs;
+}
+
+export async function saveTransition(ms: number): Promise<void> {
+  transitionMs = ms;
+  answer(await send("/api/settings", "PUT", JSON.stringify({ transition_ms: ms })));
 }
 
 /** A layout choice of this screen, which stays in this browser: `fallback` when it is missing or unknown. */

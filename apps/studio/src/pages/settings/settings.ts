@@ -3,14 +3,19 @@ import { backup } from "./data.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { type Key, LANGUAGES, type Language, NAMES, language, t } from "../../core/i18n.ts";
 import { go, pathOf } from "../../core/router.ts";
-import { share } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
 import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
+import { seg } from "../../components/seg/seg.ts";
+import { title } from "../../components/title/title.ts";
+import { contactLine, statsRow } from "./sts.ts";
 import { wifiControl } from "./wifi.ts";
+import { accessRow } from "./access.ts";
+import { row } from "./row.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
 import { checkNow } from "../../shell/update.ts";
+import { checks } from "../../core/update.ts";
 import { welcome } from "../../shell/welcome.ts";
 
 /** Five clicks on the version line, each one this soon after the last, show the welcome again. */
@@ -42,14 +47,6 @@ const THEME_LABELS: Record<Theme, Key> = {
   auto: "settings.theme.auto",
 };
 
-function row(name: Key, control: HTMLElement): HTMLLIElement {
-  const li = document.createElement("li");
-  const title = document.createElement("span");
-  title.className = "grow";
-  title.textContent = t(name);
-  li.append(title, control);
-  return li;
-}
 
 function card(...rows: HTMLLIElement[]): HTMLUListElement {
   const list = document.createElement("ul");
@@ -59,27 +56,16 @@ function card(...rows: HTMLLIElement[]): HTMLUListElement {
 }
 
 function themes(): HTMLElement {
-  const group = document.createElement("div");
-  group.className = "seg";
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-label", t("settings.theme"));
-  const current = theme();
-  for (const value of THEMES) {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "theme";
-    input.value = value;
-    input.checked = value === current;
-    input.addEventListener("change", () => {
+  return seg<Theme>({
+    label: t("settings.theme"),
+    choices: THEMES.map((value) => ({ value, label: t(THEME_LABELS[value]) })),
+    value: theme(),
+    change: (value) => {
       setTheme(value).catch((failure: unknown) => {
         faultToast(failure);
       });
-    });
-    label.append(input, t(THEME_LABELS[value]));
-    group.append(label);
-  }
-  return group;
+    },
+  }).node;
 }
 
 function languages(change: (code: Language) => void): HTMLElement {
@@ -94,7 +80,7 @@ function languages(change: (code: Language) => void): HTMLElement {
 }
 
 function checkButton(): HTMLButtonElement {
-  const node = element("button", "button xs", t("settings.update.check"));
+  const node = element("button", "button", t("settings.update.check"));
   node.type = "button";
   node.addEventListener("click", () => {
     node.disabled = true;
@@ -107,31 +93,26 @@ function checkButton(): HTMLButtonElement {
 
 function link(page: string, text: Key): HTMLAnchorElement {
   const node = document.createElement("a");
-  node.className = "button xs";
+  node.className = "button";
   node.href = pathOf(page);
   node.textContent = t(text);
   return node;
 }
 
-function wifiRow(local: Promise<boolean>): HTMLLIElement {
-  const control = wifiControl(local);
-  control.append(link("wifi", "settings.wifi.update"));
-  return row("settings.wifi", control);
+function wifiRow(): HTMLLIElement {
+  return row("settings.wifi", wifiControl(undefined, [link("wifi", "settings.wifi.update")]));
 }
 
 /** `change` applies a new language. */
 export function settings(view: HTMLElement, change: (code: Language) => void): void {
-  const note = document.createElement("p");
-  note.className = "settings-note";
-  const local = share().then((state) => state.local);
-  const lights = card(row("settings.setup", link("setup", "settings.setup.open")), wifiRow(local));
+  const lights = card(row("settings.setup", link("setup", "settings.setup.open")), wifiRow(), accessRow());
   const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
-  const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(local)));
+  const data = card(row("settings.data", backup()), row("settings.reset", resetButton()));
   const line = document.createElement("p");
   line.className = "settings-versions";
   const facts = server();
   line.textContent = t("settings.versions", { studio: VERSION, server: facts?.version ?? "?", sdk: facts?.sdk ?? "?" });
   secret(line);
-  const update = card(row("settings.update", checkButton()));
-  view.append(lights, look, update, data, note, line);
+  const update = checks() ? card(row("settings.update", checkButton()), statsRow()) : card(statsRow());
+  view.append(title({ text: t("nav.settings"), page: "settings" }), lights, look, update, data, contactLine(), line);
 }

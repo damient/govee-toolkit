@@ -1,4 +1,3 @@
-import { share } from "../../core/api.ts";
 import { type Wifi, saveWifi, wifi } from "../../core/ble.ts";
 import { button } from "../../components/button/button.ts";
 import { faultToast } from "../../components/toast/toast.ts";
@@ -8,14 +7,12 @@ import { ARROW } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { type Fields, wifiFields } from "../settings/wifi-form.ts";
 
-function load(fields: Fields, done: (state: Wifi, local: boolean) => void): void {
-  Promise.all([wifi(), share()]).then(
-    ([state, shared]) => {
+function load(fields: Fields, done: (state: Wifi) => void): void {
+  wifi().then(
+    (state) => {
       fields.network.value = state.network ?? "";
       fields.password.placeholder = state.saved ? t("rejoin.password.kept") : "";
-      fields.network.disabled = !shared.local;
-      fields.password.disabled = !shared.local;
-      done(state, shared.local);
+      done(state);
     },
     (failure: unknown) => {
       faultToast(failure);
@@ -31,16 +28,14 @@ export function networkStep(): HTMLElement {
   const next = button(t("setup.continue"), { primary: true, after: ARROW });
   next.disabled = true;
   let saved: Wifi = { network: null, saved: false };
-  let local = false;
   // An empty password keeps the saved one when the name does not change.
   const kept = (): boolean => saved.saved && network.value.trim() === saved.network && password.value === "";
   const check = (): void => {
-    next.disabled = network.value.trim() === "" || (!local && !kept());
+    next.disabled = network.value.trim() === "";
   };
   form.addEventListener("input", check);
-  load({ form, network, password }, (state, here) => {
+  load({ form, network, password }, (state) => {
     saved = state;
-    local = here;
     check();
   });
   const submit = (): void => {

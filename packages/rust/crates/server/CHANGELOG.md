@@ -4,6 +4,78 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [0.6.0] — 2026-12-13
+
+### Added
+
+- Carries Studio 0.6.0: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
+- DreamView streams the colors of a screen or of an audio source to the
+  lights over `lan`: `/api/dreamview`
+  ([`docs/dreamview.md`](../../../../docs/dreamview.md)).
+- DreamView `screen` mode maps a display on a grid or on the 3D layout of a
+  room. `screen.display` `browser` takes the frames of a browser.
+- DreamView `music` mode runs one of 15 effects on the beats of an audio
+  output or input, per light or over the room (`music.mapping` `room`).
+- A light streams the `reactive_zones` of its device file. A light with no
+  segment channel takes `color` commands, 2 per second at most.
+- While DreamView is on, it owns every light: a route that sends to a light
+  answers 409 `dreamview`.
+- An object of a stage layout takes `"kind": "screen"`, the screen that
+  DreamView maps.
+- The `capture` feature, on by default, reads the screen and the sound of
+  the computer. On macOS, the build needs the Xcode command line tools.
+- Autopilot runs programs on the lights of a room, by hand or on a schedule:
+  `/api/autopilot` ([`docs/autopilot.md`](../../../../docs/autopilot.md)).
+- Autopilot runs one program per room at the same time. A change by a user
+  takes only the parts that it changes, and `/api/autopilot/release` gives
+  them back.
+- Remote access runs listed actions of Studio from a relay: `/api/remote`
+  ([`docs/remote.md`](../../../../docs/remote.md)). No route answers the key.
+- An access code of 6 digits protects the server on the network:
+  `/api/access`. A client on the server's machine needs no code.
+- `POST /api/basic-scenes/{id}/play` plays a basic scene, music included,
+  in one request.
+- A room takes an `audio` output, and each output has a player. The routes
+  of `/api/player` take `?room=` or `?device=`. `GET /api/players` lists them.
+- `DELETE /api/rooms/{id}` deletes a room with what names it.
+  `GET /api/rooms/{id}/links` counts it first.
+- Transitions: `transition` of `POST /api/apply` and `transition_ms` in
+  `server.json`, 0 to 3000 ms.
+- `GET /api/devices` gives `reachable` for each device.
+- `X-Studio-Origin` on `POST /api/apply` names the origin of a change, and
+  the `applied` event carries it.
+- Anonymous statistics: `/api/sts` ([`stats.md`](../../../../docs/stats.md)).
+  `stats` in `server.json`, `GOVEE_STATS=off` and `DO_NOT_TRACK=1` stop them.
+- `Options::awake` and `Awake`: a signal that is on while a program runs.
+- At build time, `GOVEE_NO_UPDATE_CHECK` turns off the update check,
+  `GOVEE_HTTPS_PORT` adds an HTTPS port, `GOVEE_SHARE_URL` sets `/api/share`.
+
+### Changed
+
+- **Breaking:** `GET /api/backup` answers a zip of `backup.json` and the work
+  folder. `?content=` picks the groups. Read the zip in place of the JSON.
+- `POST /api/backup` takes the zip, or the JSON of an older server, and
+  writes only the groups that it lists.
+- **Breaking:** `/api/live` is `/api/pads`, in `pads.json`. The server moves
+  `live.json` at the start. Use the new path.
+- Every client that the server admits can use every route: Wi-Fi, catalog,
+  backup, reset, sharing and the work folder answer no 403.
+- A `stream` scene shows black for the lead-in and the stop only with
+  `"blackout": true` on `POST /api/player/load`.
+- The preview of a `cues` scene paints a scene of the device in the colors of
+  its palette.
+- The `applied` event of a paint of zones gives `zones` by device ID.
+
+### Fixed
+
+- A scene with music ends at the end of its track. The player stayed in
+  `playing` on the last frame.
+- A light of a basic scene takes back its `scene`, `hue`, `music` and
+  `zones`. The status gives `music_change` and `zones`.
+- `GET /api/devices/{id}/status` answers `online: false` for a light that
+  left the network, in place of 500.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

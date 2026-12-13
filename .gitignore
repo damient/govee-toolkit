@@ -4,10 +4,6 @@
 # Node
 node_modules/
 dist/
-# The site's build staging directories.
-site/.dist-build-*/
-site/dist.previous/
-site/dist.lock
 *.tsbuildinfo
 
 # Python
@@ -40,8 +36,8 @@ build/
 
 # Local experiments, kept out of the published tree.
 /.examples/
-# The music-to-light skill, kept local with its venv and its node_modules.
-/.claude/skills/music-sync/
+# The Claude skills, kept local with their venvs and their node_modules.
+/.claude/skills/
 # The dev servers of the desktop app preview, per machine.
 /.claude/launch.json
 

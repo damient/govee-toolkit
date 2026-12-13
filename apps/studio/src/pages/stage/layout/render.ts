@@ -2,7 +2,8 @@ import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
 import { type Box, box, project, projectUV } from "./iso.ts";
 import { type Handle, type LightHit, type Pt, object, state } from "./model.ts";
 import { type Paint, shade } from "./paint.ts";
-import { drawLight, parts } from "./lights.ts";
+import { BODY, frontOf } from "./tv.ts";
+import { drawLight, drop, parts } from "./lights.ts";
 
 const EPS = 1e-6;
 
@@ -155,6 +156,18 @@ function cachedOrder(items: Item[]): Item[] {
   return (sorted?.order ?? []).flatMap((i) => items[i] ?? []);
 }
 
+/** The panel of a TV front that faces the viewer, inside a black bezel of 5 cm or less. */
+function panel(ctx: CanvasRenderingContext2D, b: Box, front: string, fill: string): void {
+  if (front !== "u1" && front !== "v1") return;
+  const [a0, a1] = front === "u1" ? [b.v0, b.v1] : [b.u0, b.u1];
+  const bezel = Math.min(0.05, (a1 - a0) * 0.08, (b.z1 - b.z0) * 0.12);
+  const [s0, s1, z0, z1] = [a0 + bezel, a1 - bezel, b.z0 + bezel, b.z1 - bezel];
+  const at = (along: number, z: number): Pt => (front === "u1" ? uv(b.u1, along, z) : uv(along, b.v1, z));
+  path(ctx, [at(s0, z0), at(s1, z0), at(s1, z1), at(s0, z1)]);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
 function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean, p: Paint, layers: Layers = {}): { id: string; hull: Pt[] } {
   const top = [uv(b.u0, b.v0, b.z1), uv(b.u1, b.v0, b.z1), uv(b.u1, b.v1, b.z1), uv(b.u0, b.v1, b.z1)] as const;
   const faceU = [uv(b.u1, b.v0, b.z0), uv(b.u1, b.v1, b.z0), uv(b.u1, b.v1, b.z1), uv(b.u1, b.v0, b.z1)] as const;
@@ -164,16 +177,24 @@ function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean
   ctx.lineWidth = selected ? 2 : 1;
   ctx.strokeStyle = selected ? p.accent : "rgba(0,0,0,0.35)";
   const [mu, mv] = [(b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2];
+  if (selected && !ghost) drop(ctx, [o.position[0] + o.size[0] / 2, o.position[1] + o.size[1] / 2, o.position[2]], p);
+  // A TV: the faces take the color of the body, the front keeps the color of the block.
+  const front = frontOf(o);
+  const colorOf = (): string => (front === null ? o.color : BODY);
   for (const [pts, k, at, axis] of [
     [faceU, 0.78, [b.u1, mv, (b.z0 + b.z1) / 2], 0],
     [faceV, 0.62, [mu, b.v1, (b.z0 + b.z1) / 2], 1],
     [top, 1.05, [mu, mv, b.z1], 2],
   ] as const) {
     path(ctx, [...pts]);
-    ctx.fillStyle = layers.face ? layers.face(o.color, k, [...at], axis) : shade(o.color, k);
+    const color = colorOf();
+    ctx.fillStyle = layers.face ? layers.face(color, k, [...at], axis) : shade(color, k);
     ctx.fill();
-    if (axis === 2) layers.top?.(b, o.color);
+    if (axis === 2) layers.top?.(b, color);
     ctx.stroke();
+  }
+  if (front !== null) {
+    panel(ctx, b, front, layers.face ? layers.face(o.color, front === "u1" ? 0.78 : 0.62, [mu, mv, (b.z0 + b.z1) / 2], front === "u1" ? 0 : 1) : shade(o.color, front === "u1" ? 0.78 : 0.62));
   }
   ctx.globalAlpha = 1;
   ctx.font = "11px 'IBM Plex Sans', system-ui, sans-serif";
@@ -191,7 +212,8 @@ function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean
 /** One handle per side face, on the edge of the top, and one above the top for the height. */
 function drawHandles(ctx: CanvasRenderingContext2D, p: Paint): Handle[] {
   const o = state.selection?.kind === "object" ? object(state.selection.id) : undefined;
-  if (!o) return [];
+  // A screen takes its size from its diagonal and its ratio: it has no handle.
+  if (!o || o.kind === "screen") return [];
   const [x, y, z] = o.position;
   const [w, d, h] = o.size;
   const top = z + h;

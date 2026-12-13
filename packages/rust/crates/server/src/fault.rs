@@ -24,9 +24,15 @@ pub(crate) fn status_of(error: &Error) -> StatusCode {
     }
 }
 
+#[track_caller]
 pub(crate) fn failed(error: &Error) -> Response {
-    let body = json!({ "error": error.to_string(), "code": error.code() });
-    (status_of(error), Json(body)).into_response()
+    let status = status_of(error);
+    let message = error.to_string();
+    if status == StatusCode::INTERNAL_SERVER_ERROR {
+        crate::stats::fault(&message, std::panic::Location::caller());
+    }
+    let body = json!({ "error": message, "code": error.code() });
+    (status, Json(body)).into_response()
 }
 
 #[cfg(test)]
@@ -41,6 +47,16 @@ mod tests {
             id: DeviceId::new("AA:BB"),
             modes: vec![govee_toolkit::Mode::Lan],
         };
+        assert!(error.is_offline());
+        assert_eq!(status_of(&error), StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    #[test]
+    fn a_host_that_is_down_is_offline_and_answers_503() {
+        let error = Error::Transport(govee_toolkit::transport::Error::Io {
+            context: "sending to 192.0.2.1:4003".to_owned(),
+            source: std::io::ErrorKind::HostUnreachable.into(),
+        });
         assert!(error.is_offline());
         assert_eq!(status_of(&error), StatusCode::SERVICE_UNAVAILABLE);
     }

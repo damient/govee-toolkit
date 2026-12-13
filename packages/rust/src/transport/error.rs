@@ -124,6 +124,15 @@ pub enum Error {
 /// Result alias for this crate.
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// `ErrorKind` has no variant for EHOSTDOWN.
+const EHOSTDOWN: i32 = if cfg!(windows) {
+    10064
+} else if cfg!(any(target_os = "linux", target_os = "android")) {
+    112
+} else {
+    64
+};
+
 impl Error {
     /// A stable, language-neutral identifier for this failure. One namespace
     /// with [`crate::codec::Error::code`].
@@ -157,6 +166,17 @@ impl Error {
         }
     }
 
+    /// The system finds no host at the address of the device. On a local
+    /// network, an ARP request with no answer gives "No route to host" first,
+    /// then "Host is down".
+    pub(crate) fn no_host(&self) -> bool {
+        matches!(
+            self,
+            Self::Io { source, .. } if source.kind() == std::io::ErrorKind::HostUnreachable
+                || source.raw_os_error() == Some(EHOSTDOWN)
+        )
+    }
+
     /// macOS answers "No route to host" while the local network access is not
     /// given.
     #[cfg(any(feature = "lan", test))]
@@ -182,6 +202,14 @@ impl Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_host_that_is_down_is_no_host() {
+        let down = std::io::Error::from_raw_os_error(EHOSTDOWN);
+        assert!(Error::io("sending", down).no_host());
+        assert!(Error::io("sending", std::io::ErrorKind::HostUnreachable.into()).no_host());
+        assert!(!Error::io("sending", std::io::ErrorKind::ConnectionRefused.into()).no_host());
+    }
 
     #[test]
     fn no_route_to_host_is_a_refusal_of_the_system() {

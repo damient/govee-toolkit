@@ -77,6 +77,15 @@ fn a_unit_nobody_measured_waits_the_default_and_never_zero() {
 }
 
 #[test]
+fn the_disarm_settle_is_read_off_the_unit_or_waits_the_default() {
+    let m: Measurements = serde_norway::from_str("disarm_settle_ms: 400").expect("parses");
+    assert_eq!(m.disarm_settle(), Duration::from_millis(400));
+    assert!(!m.extra.contains_key("disarm_settle_ms"));
+    let m: Measurements = serde_norway::from_str("unit_length_m: 5").expect("parses");
+    assert_eq!(m.disarm_settle(), DEFAULT_DISARM_SETTLE);
+}
+
+#[test]
 fn a_status_settle_answers_only_for_the_mode_it_was_measured_over() {
     let m: Measurements = serde_norway::from_str("status_settle_ms: { lan: 400 }").expect("parses");
     assert_eq!(m.status_settle(Mode::Lan), Some(Duration::from_millis(400)));

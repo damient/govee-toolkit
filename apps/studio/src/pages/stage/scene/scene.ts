@@ -106,7 +106,7 @@ function lights(center: HTMLElement, ctx: SceneContext, clock: Clock, signal: Ab
     clock.set(next);
     ctx.faults(next.faults);
   };
-  preview({ frame: lit.frame, state }, signal);
+  preview({ frame: lit.frame, state }, signal, clock.target);
   return lit;
 }
 
@@ -116,7 +116,7 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
   const center = element("div", "stage-area");
   const side = element("aside", "stage-side");
   const bottom = element("div", "stage-bottom");
-  const clock = new Clock();
+  const clock = new Clock(ctx.stage.room);
   const lit = lights(center, ctx, clock, signal);
   root.append(center, side, split(root, lit.fit, signal), bottom);
   host.append(root);

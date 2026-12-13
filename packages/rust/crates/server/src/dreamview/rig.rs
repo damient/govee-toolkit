@@ -1,0 +1,296 @@
+//! The lights of `DreamView` over `lan`, behind [`Rig`] for the tests.
+
+use std::borrow::Cow;
+use std::fmt;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+
+use govee_toolkit::codec::{ArgRole, Device, FrameRate, Role};
+use govee_toolkit::stream::{Rate, Resolution, SegmentStream, StreamOptions, reach};
+use govee_toolkit::{Config, DeviceId, Govee, Verb};
+use serde::Serialize;
+
+use super::commands::Commands;
+use crate::change;
+use crate::devices::{MODE, Sdk};
+use crate::player::{mean_runs, stream_restore_verbs};
+
+pub(crate) type Boxed<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum LightState {
+    Ok,
+    Unreachable,
+    /// `config.yaml` does not enable `lan` for the light.
+    NoLan,
+    /// No segment channel and no `color` command over `lan`.
+    NoColor,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub(crate) struct Light {
+    pub(crate) device: String,
+    pub(crate) name: String,
+    pub(crate) state: LightState,
+    pub(crate) rate_hz: Option<f64>,
+    /// The zones that the stream sends: see [`streamed`].
+    pub(crate) zones: Option<usize>,
+    /// Why the light did not open, for the "More details" of Studio.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) error: Option<String>,
+}
+
+/// The lowest rate that `DreamView` accepts when a measured row gives a choice.
+const MIN_HZ: f64 = 10.0;
+
+pub(crate) fn stream_zones(rows: &[FrameRate], logical: usize) -> usize {
+    let fits = rows
+        .iter()
+        .filter_map(|row| {
+            usize::try_from(row.zones)
+                .ok()
+                .map(|zones| (zones, row.clean_hz))
+        })
+        .filter(|&(zones, _)| zones <= logical);
+    let fitting: Vec<(usize, f64)> = fits.collect();
+    if fitting.is_empty() {
+        return logical;
+    }
+    fitting
+        .iter()
+        .filter(|&&(_, hz)| hz >= MIN_HZ)
+        .map(|&(zones, _)| zones)
+        .max()
+        .or_else(|| fitting.iter().map(|&(zones, _)| zones).min())
+        .unwrap_or(logical)
+}
+
+/// The mean of each run of `colors` that falls in one of `out` zones.
+pub(crate) fn resample(colors: &[[u8; 3]], out: usize) -> Cow<'_, [[u8; 3]]> {
+    if out == 0 || colors.len() == out {
+        return Cow::Borrowed(colors);
+    }
+    Cow::Owned(mean_runs(colors, out))
+}
+
+/// Every call returns at once or awaits the network. When a light fails, the
+/// others go ahead.
+pub(crate) trait Rig: Send + Sync + fmt::Debug {
+    /// The lights of `chosen`, in order. Empty: every light in
+    /// [`LightState::Ok`].
+    fn lights<'a>(&'a self, chosen: &'a [String]) -> Boxed<'a, Result<Vec<Light>, String>>;
+    /// Reads the state, powers the light on and opens its stream at `hz`, or
+    /// at the lower rate that the device file measured.
+    fn open<'a>(&'a self, light: &'a Light, hz: f64) -> Boxed<'a, Result<Box<dyn Sink>, String>>;
+}
+
+pub(crate) trait Sink: Send + Sync + fmt::Debug {
+    fn zones(&self) -> usize;
+    fn rate_hz(&self) -> f64;
+    /// Returns at once. An error means that the stream failed.
+    fn send(&self, colors: &[[u8; 3]]) -> Result<(), String>;
+    /// Closes the stream, then puts back the power and the brightness that
+    /// the light had at the open. The disarm puts back its color.
+    fn close(self: Box<Self>) -> Boxed<'static, ()>;
+}
+
+#[derive(Debug)]
+pub(crate) struct Hardware {
+    pub(crate) sdk: Arc<Sdk>,
+}
+
+fn file_of<'a>(govee: &'a Govee, config: &Config, id: &DeviceId) -> Option<&'a Device> {
+    config
+        .sku_for(id)
+        .and_then(|sku| govee.catalog().device(sku).ok())
+}
+
+fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
+    let name = config.name_for(id).unwrap_or_default().to_owned();
+    let file = file_of(govee, config, id);
+    let zones = file.and_then(|file| {
+        let Some(painted) = reach(file, MODE) else {
+            return commands(file).then_some(1);
+        };
+        let count = file.capabilities.segment_count();
+        let logical = count
+            .and_then(|c| usize::try_from(c).ok())
+            .unwrap_or(painted.zones);
+        Some(streamed(Some(file), logical))
+    });
+    let state = if !config.modes_for(id).contains(&MODE) {
+        LightState::NoLan
+    } else if zones.is_none() {
+        LightState::NoColor
+    } else {
+        LightState::Ok
+    };
+    Light {
+        device: id.to_string(),
+        name,
+        state,
+        rate_hz: None,
+        zones,
+        error: None,
+    }
+}
+
+fn commands(file: &Device) -> bool {
+    reach(file, MODE).is_none() && file.entry_for(MODE, Role::Color).is_some()
+}
+
+#[allow(clippy::needless_pass_by_value, reason = "the signature of `map_err`")]
+fn text(error: govee_toolkit::Error) -> String {
+    error.to_string()
+}
+
+pub(crate) fn gradient(file: &Device) -> bool {
+    file.entry_for(MODE, Role::SegmentColor)
+        .and_then(|(_, command)| command.args.get(command.arg_for(ArgRole::Gradient)?))
+        .and_then(govee_toolkit::codec::ArgSpec::default_value)
+        == Some(1)
+}
+
+pub(crate) fn live_zones(file: Option<&Device>, logical: usize) -> usize {
+    let Some(file) = file else {
+        return logical;
+    };
+    let measurements = &file.measurements;
+    match measurements.reactive_zones {
+        Some(zones) => usize::try_from(zones).map_or(logical, |zones| zones.min(logical)),
+        None => stream_zones(measurements.frame_rate.rows(MODE), logical),
+    }
+}
+
+/// A grid of cells (`segment_grid`) is a lamp of stacked rings. No screen area
+/// or effect maps to a ring, so the light gets one zone.
+fn grid(file: &Device) -> bool {
+    file.measurements.extra.contains_key("segment_grid")
+}
+
+/// A unit that renders this count as a smaller one refuses the stream, so the
+/// smaller count wins.
+pub(crate) fn streamed(file: Option<&Device>, logical: usize) -> usize {
+    if file.is_some_and(grid) {
+        return logical.min(1);
+    }
+    let zones = live_zones(file, logical);
+    let shown = file.and_then(|file| file.measurements.renders_as(u32::try_from(zones).ok()?));
+    shown.map_or(zones, |shown| usize::try_from(shown).unwrap_or(zones))
+}
+
+async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String> {
+    let govee = sdk.get().await.map_err(text)?;
+    let id = DeviceId::new(&light.device);
+    let Some(logical) = light.zones else {
+        return Err("the light has no segment channel and no color command over lan".to_owned());
+    };
+    let file = sdk
+        .config(&govee)
+        .and_then(|config| file_of(&govee, config, &id))
+        .cloned();
+    let measurements = file
+        .as_ref()
+        .map(|file| file.measurements.clone())
+        .unwrap_or_default();
+    let zones = u16::try_from(streamed(file.as_ref(), logical)).map_err(|e| e.to_string())?;
+    sdk.fades().stop(&id);
+    let handle = govee.device(&id, Some(MODE)).map_err(text)?;
+    // Before the arm: a lamp answers no status while its channel is armed.
+    let status = handle.status().await.map_err(text)?;
+    let mut verbs = Vec::new();
+    if status.on != Some(true) {
+        verbs.push(Verb::Power(true));
+    }
+    verbs.push(Verb::Brightness(100));
+    let (applied, _) = change::send(&govee, vec![id.clone()], verbs, None)
+        .await
+        .map_err(text)?;
+    if let Some((_, error)) = applied.failures().next() {
+        return Err(error.to_string());
+    }
+    if file.as_ref().is_some_and(commands) {
+        let rest = stream_restore_verbs(&status);
+        return Ok(Box::new(Commands::open(govee, id, &status, rest, hz)));
+    }
+    let rate = measurements
+        .clean_hz(MODE, u32::from(zones))
+        .map_or(hz, |clean| clean.min(hz));
+    let options = StreamOptions {
+        resolution: Resolution::Exact(zones),
+        rate: Rate::Fixed(rate),
+        gradient: file.as_ref().is_some_and(gradient),
+    };
+    let stream = handle.open_stream(options).await.map_err(text)?;
+    Ok(Box::new(Stream {
+        channel: stream,
+        govee,
+        device: id,
+        restore: stream_restore_verbs(&status),
+    }))
+}
+
+impl Rig for Hardware {
+    fn lights<'a>(&'a self, chosen: &'a [String]) -> Boxed<'a, Result<Vec<Light>, String>> {
+        Box::pin(async move {
+            let govee = self.sdk.get().await.map_err(|e| e.to_string())?;
+            let Some(config) = self.sdk.config(&govee) else {
+                return Ok(Vec::new());
+            };
+            if chosen.is_empty() {
+                let all = config.devices.keys().map(|id| describe(&govee, config, id));
+                return Ok(all.filter(|light| light.state == LightState::Ok).collect());
+            }
+            Ok(chosen
+                .iter()
+                .map(|id| describe(&govee, config, &DeviceId::new(id)))
+                .collect())
+        })
+    }
+
+    fn open<'a>(&'a self, light: &'a Light, hz: f64) -> Boxed<'a, Result<Box<dyn Sink>, String>> {
+        Box::pin(open(&self.sdk, light, hz))
+    }
+}
+
+#[derive(Debug)]
+struct Stream {
+    channel: SegmentStream,
+    govee: Arc<Govee>,
+    device: DeviceId,
+    restore: Vec<Verb>,
+}
+
+impl Sink for Stream {
+    fn zones(&self) -> usize {
+        self.channel.zones()
+    }
+
+    fn rate_hz(&self) -> f64 {
+        self.channel.rate_hz()
+    }
+
+    fn send(&self, colors: &[[u8; 3]]) -> Result<(), String> {
+        let colors = resample(colors, self.channel.zones());
+        self.channel.set_all(&colors).map_err(|e| e.to_string())?;
+        self.channel.error().map_or(Ok(()), |e| Err(e.to_string()))
+    }
+
+    fn close(self: Box<Self>) -> Boxed<'static, ()> {
+        let Self {
+            channel,
+            govee,
+            device,
+            restore,
+            ..
+        } = *self;
+        Box::pin(async move {
+            let _ = channel.close().await;
+            if !restore.is_empty() {
+                let _ = change::send(&govee, vec![device], restore, None).await;
+            }
+        })
+    }
+}

@@ -6,10 +6,8 @@ export interface Share {
   shared: boolean;
   /** The address for the other devices, while sharing is on. */
   url: string | null;
-  /** This client can switch sharing: it runs on the computer of the server. */
+  /** This client can switch sharing: `--listen` is not on a network address. */
   control: boolean;
-  /** This client runs on the computer of the server: it can export and import. */
-  local: boolean;
 }
 
 function isShare(value: unknown): value is Share {
@@ -22,9 +20,7 @@ function isShare(value: unknown): value is Share {
     "url" in value &&
     (value.url === null || typeof value.url === "string") &&
     "control" in value &&
-    typeof value.control === "boolean" &&
-    "local" in value &&
-    typeof value.local === "boolean"
+    typeof value.control === "boolean"
   );
 }
 
@@ -43,9 +39,17 @@ export async function setShare(shared: boolean): Promise<Share> {
   return asShare(await send("/api/share", "POST", JSON.stringify({ shared })));
 }
 
-/** `POST /api/backup`: replace every file of the server with the backup `text`. */
-export async function restore(text: string): Promise<void> {
-  await send("/api/backup", "POST", text);
+/** A group of a backup. The names are the ones of `GET /api/backup?content=`. */
+export type BackupPart = "devices" | "library" | "live" | "stage" | "autopilot" | "remote" | "settings";
+
+/** The address of the zip that holds `parts`. */
+export function backupUrl(parts: readonly BackupPart[]): string {
+  return `/api/backup?content=${parts.join(",")}`;
+}
+
+/** Writes the groups that the file holds and keeps the others. `file` is a zip, or the JSON file of an older server, which holds every group. */
+export async function restore(file: Blob): Promise<void> {
+  await send("/api/backup", "POST", file, { "Content-Type": "application/octet-stream" });
 }
 
 /** `GET /api/backup/restore`: the server keeps the files from before an import. */
@@ -71,6 +75,8 @@ export interface ResetChoice {
   devices: boolean;
   presets: boolean;
   wifi: boolean;
+  /** The studio ID, the key and the actions of remote access. */
+  remote: boolean;
 }
 
 /** `POST /api/reset`. Only the computer of the server can reset. */
@@ -92,6 +98,8 @@ export interface Found {
   configured: boolean;
   /** It answered the scan: `null` until a scan ends. */
   online: boolean | null;
+  /** The server heard from it and sends to it at once. A change that holds a light at `false` waits for a scan. */
+  reachable: boolean;
 }
 
 export const labelOf = (light: Found): string => light.name ?? light.sku ?? light.id;
@@ -125,20 +133,21 @@ export function listOf(body: unknown): unknown[] {
   return body.devices;
 }
 
-const found = (record: Record, configured: boolean, online: boolean | null): Found => ({
+const found = (record: Record, configured: boolean, online: boolean | null, reachable: boolean): Found => ({
   id: record.id,
   sku: record.sku,
   name: record.name,
   family: record.family,
   configured,
   online,
+  reachable,
 });
 
 /** `GET /api/devices`: the devices of the configuration, at once, with no scan. */
 export async function devices(): Promise<Found[]> {
   const list = listOf(await request("/api/devices"));
   if (!list.every((item) => isRecord(item))) throw new Failure("unreadable");
-  return list.map((record) => found(record, true, null));
+  return list.map((record) => found(record, true, null, Reflect.get(record, "reachable") === true));
 }
 
 /** The system can refuse a scan that comes at once after the answer to its dialog. */
@@ -199,7 +208,7 @@ export function dialogAnswer(signal: AbortSignal): Promise<boolean> {
 export async function scan(): Promise<Found[]> {
   const list = listOf(await request("/api/scan"));
   if (!list.every((item) => isScanned(item))) throw new Failure("unreadable");
-  return list.map((record) => found(record, record.configured, true));
+  return list.map((record) => found(record, record.configured, true, true));
 }
 
 /** A device that the configuration keeps. A blank `name` removes the name. */
@@ -229,6 +238,8 @@ export interface Room {
   name: string;
   /** Device IDs. A device can be in more than one room. */
   devices: string[];
+  /** The ID of the audio output of the room. Absent: the default output, which such rooms share. */
+  audio?: string;
 }
 
 function isRoom(value: unknown): value is Room {
@@ -240,7 +251,8 @@ function isRoom(value: unknown): value is Room {
     typeof value.name === "string" &&
     "devices" in value &&
     Array.isArray(value.devices) &&
-    value.devices.every((id: unknown) => typeof id === "string")
+    value.devices.every((id: unknown) => typeof id === "string") &&
+    (!("audio" in value) || typeof value.audio === "string")
   );
 }
 

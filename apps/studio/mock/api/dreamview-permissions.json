@@ -1,0 +1,5 @@
+{
+ "microphone": "granted",
+ "screen": "granted",
+ "system_audio": "granted"
+}

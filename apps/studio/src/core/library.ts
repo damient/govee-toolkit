@@ -31,6 +31,9 @@ export interface Player {
   faults: Fault[];
   /** `output.lights`: off keeps the preview and sends nothing to the lights. */
   lights: boolean;
+  /** The audio output. `null` is the default output. */
+  device: string | null;
+  room: string | null;
   /** `performance.now()` when the client read `t`. */
   at: number;
 }
@@ -48,6 +51,16 @@ function need<T>(value: T | null): T {
 
 export async function library(): Promise<Library> {
   return readLibrary(await request("/api/library"));
+}
+
+let reading: Promise<Library> | null = null;
+
+/** One request for the views that read at the same time. After a write, call `library`: a shared read can predate it. */
+export function sharedLibrary(): Promise<Library> {
+  reading ??= library().finally(() => {
+    reading = null;
+  });
+  return reading;
 }
 
 const STATES: readonly string[] = ["empty", "stopped", "playing", "paused"] satisfies PlayState[];
@@ -69,6 +82,8 @@ export function readPlayer(body: unknown): Player | null {
     under: text(body, "under"),
     faults: (list(body, "faults") ?? []).map((item) => readFault(item)),
     lights: !(isObject(body["output"]) && body["output"]["lights"] === false),
+    device: text(body, "device"),
+    room: text(body, "room"),
     at: performance.now(),
   };
 }
@@ -77,38 +92,63 @@ export function timeOf(player: Player): number {
   return player.state === "playing" ? player.t + (performance.now() - player.at) / 1000 : player.t;
 }
 
-export async function readState(): Promise<Player> {
-  const state = readPlayer(await request("/api/player"));
+/** No target: the player of the default output. */
+export type Target = { room: string } | { device: string } | undefined;
+
+export function query(target: Target): string {
+  if (target === undefined) return "";
+  return "room" in target ? `?room=${encodeURIComponent(target.room)}` : `?device=${encodeURIComponent(target.device)}`;
+}
+
+export const targetOf = (state: Player): Target => (state.device === null ? undefined : { device: state.device });
+
+export const roomTarget = (room: string | undefined): Target => (room === undefined ? undefined : { room });
+
+export async function readState(target?: Target): Promise<Player> {
+  const state = readPlayer(await request(`/api/player${query(target)}`));
   if (state === null) throw new Failure("unreadable");
   return state;
 }
 
-async function command(action: string, body: object = {}): Promise<Player> {
-  return readPlayer(await send(`/api/player/${action}`, "POST", JSON.stringify(body))) ?? readState();
+/** The default output first. */
+export async function readPlayers(): Promise<Player[]> {
+  const body = await request("/api/players");
+  const all = isObject(body) ? list(body, "players") : null;
+  return need(all)
+    .map((item) => readPlayer(item))
+    .filter((item) => item !== null);
 }
 
-export const play = (): Promise<Player> => command("play");
-export const pause = (): Promise<Player> => command("pause");
-export const stop = (): Promise<Player> => command("stop");
-/** Stop the scene and keep the track under it. With no track under the scene, the same as `stop`. */
-export const lift = (): Promise<Player> => command("lift");
-/** `t` is in seconds, from 0 to the duration. Out of range is an error. */
-export const seek = (t: number): Promise<Player> => command("seek", { t });
+async function command(action: string, body: object = {}, target?: Target): Promise<Player> {
+  return readPlayer(await send(`/api/player/${action}${query(target)}`, "POST", JSON.stringify(body))) ?? readState(target);
+}
 
-/** The player reads the files and opens no stream yet. `mix` puts a scene with no track over a track that plays alone. */
+export const play = (target?: Target): Promise<Player> => command("play", {}, target);
+export const pause = (target?: Target): Promise<Player> => command("pause", {}, target);
+export const stop = (target?: Target): Promise<Player> => command("stop", {}, target);
+/** Stop the scene and keep the track under it. With no track under the scene, the same as `stop`. */
+export const lift = (target?: Target): Promise<Player> => command("lift", {}, target);
+/** `t` is in seconds, from 0 to the duration. Out of range is an error. */
+export const seek = (t: number, target?: Target): Promise<Player> => command("seek", { t }, target);
+
+/** Opens no stream yet. `mix` puts a scene with no track over a track that plays alone. */
 export function loadScene(track: string | null, scene: string, mix = false): Promise<Player> {
   return command("load", track === null ? { scene, mix } : { track, scene, mix });
 }
 
-export async function playScene(track: string, scene: string): Promise<Player> {
-  await command("load", { track, scene });
-  return play();
+/** The lights show black for the lead-in and at the stop. */
+export function editScene(track: string | null, scene: string): Promise<Player> {
+  return command("load", track === null ? { scene, blackout: true } : { track, scene, blackout: true });
+}
+
+/** The server loads a scene in the player of its room. */
+export async function playScene(track: string | null, scene: string): Promise<Player> {
+  return play(targetOf(await loadScene(track, scene)));
 }
 
 /** The track alone, with no light. `repeat` starts it again at its end. `mix` puts it under the scene that plays. */
-export async function playTrack(track: string, repeat = false, mix = false): Promise<Player> {
-  await command("load", { track, repeat, mix });
-  return play();
+export async function playTrack(track: string, repeat = false, mix = false, target?: Target): Promise<Player> {
+  return play(targetOf(await command("load", { track, repeat, mix }, target)));
 }
 
 const part = encodeURIComponent;
@@ -133,11 +173,7 @@ export async function importTrack(files: TrackFiles): Promise<string> {
 }
 
 export async function importEffect(file: File): Promise<void> {
-  await request("/api/library/effects", {
-    method: "POST",
-    headers: { "Content-Type": "text/plain; charset=utf-8", "X-Studio-Client": CLIENT },
-    body: file,
-  });
+  await send("/api/library/effects", "POST", file, { "Content-Type": "text/plain; charset=utf-8" });
 }
 
 export const effectFile = (module: string): string => `/api/library/effects/${part(module)}`;

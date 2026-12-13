@@ -66,5 +66,6 @@ pub(super) fn describe(inner: &Inner) -> Value {
         "output": inner.output,
         "faults": inner.faults,
         "under": inner.under.as_ref().map(|u| &u.track),
+        "device": inner.device,
     })
 }

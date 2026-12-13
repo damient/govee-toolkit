@@ -122,21 +122,23 @@ fn param_json(param: &Resolved, control: &Control) -> Value {
 }
 
 /// `color` and `soft` serve a frame effect, `colors` and `params` a transfer.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct MusicChange {
     /// A `code` of `features.music.effects`.
     pub(crate) effect: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) sensitivity: Option<i64>,
     /// `None` leaves the colors to the light.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) color: Option<Hex>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) soft: Option<bool>,
     /// `None` sends the default list.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) colors: Option<Vec<Hex>>,
     /// By `control`. A color is packed as `0xRRGGBB`.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) params: Option<BTreeMap<String, i64>>,
 }
 

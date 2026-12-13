@@ -5,10 +5,12 @@ import { icon } from "../../components/icon/icon.ts";
 const ARROW = "M5 12h14M13 6l6 6-6 6";
 
 const ROWS = 1;
+const ROW_CARDS = 6;
+const PHONE = matchMedia("(max-width: 700px)");
 
 export type Fit = () => void;
 
-/** With `more`, the last cell gives way to a card that runs `more` when the cards do not fit in `ROWS`. */
+/** With `more`, the last cell runs `more` when the cards overflow `ROWS`, or after `ROW_CARDS` on a phone. */
 export function grid(cards: HTMLLIElement[], more?: { label: string; run: () => void }): [HTMLUListElement, Fit] {
   const list = element("ul", "library-grid");
   // A card that an earlier grid of All hid shows again.
@@ -18,6 +20,7 @@ export function grid(cards: HTMLLIElement[], more?: { label: string; run: () => 
     halo(list);
     return [list, () => {}];
   }
+  list.classList.add("library-row");
   const cell = element("li", "library-card library-more halo");
   const button = element("button", "library-more-button");
   button.type = "button";
@@ -31,7 +34,7 @@ export function grid(cards: HTMLLIElement[], more?: { label: string; run: () => 
   const fit = (): void => {
     // The resolved value lists one size for each track that `auto-fill` makes.
     const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
-    const room = columns * ROWS;
+    const room = PHONE.matches ? ROW_CARDS + 1 : columns * ROWS;
     const over = cards.length > room;
     const shown = over ? room - 1 : cards.length;
     cards.forEach((card, index) => {

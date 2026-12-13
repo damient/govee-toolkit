@@ -1,0 +1,9030 @@
+{
+ "scenes": [
+  {
+   "category": "Natural",
+   "code": 8478,
+   "name": "Sunrise",
+   "tones": [
+    {
+     "colors": [
+      "#ffbe0b",
+      "#f8ad9d",
+      "#3a86ff",
+      "#fb5607",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#c5ff0a",
+      "#f8da9d",
+      "#5039ff",
+      "#fbd006",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#4bff0a",
+      "#e7f89d",
+      "#b239ff",
+      "#abfb06",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#0aff44",
+      "#baf89d",
+      "#ff39e8",
+      "#31fb06",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0affbe",
+      "#9df8ad",
+      "#ff3986",
+      "#06fb55",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#0ac5ff",
+      "#9df8da",
+      "#ff5039",
+      "#06fbcf",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#0a4bff",
+      "#9de8f8",
+      "#ffb239",
+      "#06acfb",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#430aff",
+      "#9dbaf8",
+      "#e8ff39",
+      "#0632fb",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#bd0aff",
+      "#ad9df8",
+      "#86ff39",
+      "#5606fb",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff0ac6",
+      "#da9df8",
+      "#39ff50",
+      "#d006fb",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff0a4c",
+      "#f89de8",
+      "#39ffb2",
+      "#fb06ab",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff430a",
+      "#f89dba",
+      "#39e8ff",
+      "#fb0631",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8479,
+   "name": "Sunset",
+   "tones": [
+    {
+     "colors": [
+      "#fb5607",
+      "#ff0000",
+      "#ff9505",
+      "#f70000",
+      "#ff7f00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fbd006",
+      "#ff7f00",
+      "#ecff04",
+      "#f77b00",
+      "#fffe00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#abfb06",
+      "#ffff00",
+      "#6fff04",
+      "#f7f700",
+      "#7fff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#31fb06",
+      "#7fff00",
+      "#04ff17",
+      "#7bf700",
+      "#00ff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#06fb55",
+      "#00ff00",
+      "#04ff94",
+      "#00f700",
+      "#00ff7f"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#06fbcf",
+      "#00ff7f",
+      "#04ecff",
+      "#00f77b",
+      "#00fffe"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#06acfb",
+      "#00ffff",
+      "#046fff",
+      "#00f7f7",
+      "#007fff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0632fb",
+      "#007fff",
+      "#1704ff",
+      "#007bf7",
+      "#0000ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5606fb",
+      "#0000ff",
+      "#9404ff",
+      "#0000f7",
+      "#7f00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#d006fb",
+      "#7f00ff",
+      "#ff04ec",
+      "#7b00f7",
+      "#fe00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#fb06ab",
+      "#ff00ff",
+      "#ff046f",
+      "#f700f7",
+      "#ff007f"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#fb0631",
+      "#ff007f",
+      "#ff1704",
+      "#f7007b",
+      "#ff0000"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 42,
+   "name": "Rainbow"
+  },
+  {
+   "category": "Natural",
+   "code": 8480,
+   "name": "Sunset Glow",
+   "tones": [
+    {
+     "colors": [
+      "#fb5607",
+      "#ff7f00",
+      "#ff9f3c",
+      "#ff0000",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fbd006",
+      "#fffe00",
+      "#fdff3b",
+      "#ff7f00",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#abfb06",
+      "#7fff00",
+      "#9bff3b",
+      "#ffff00",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#31fb06",
+      "#00ff00",
+      "#3bff3d",
+      "#7fff00",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#06fb55",
+      "#00ff7f",
+      "#3bff9f",
+      "#00ff00",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#06fbcf",
+      "#00fffe",
+      "#3bfdff",
+      "#00ff7f",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#06acfb",
+      "#007fff",
+      "#3b9bff",
+      "#00ffff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0632fb",
+      "#0000ff",
+      "#3d3bff",
+      "#007fff",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5606fb",
+      "#7f00ff",
+      "#9f3bff",
+      "#0000ff",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#d006fb",
+      "#fe00ff",
+      "#ff3bfd",
+      "#7f00ff",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#fb06ab",
+      "#ff007f",
+      "#ff3b9b",
+      "#ff00ff",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#fb0631",
+      "#ff0000",
+      "#ff3d3b",
+      "#ff007f",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8481,
+   "name": "Aurora",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#8b00ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#ff00f3"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#ff0073"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#ff0b00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#ff8b00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#f3ff00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#73ff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#00ff0b"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#00ff8b"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#00f3ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#0073ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#0b00ff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 44,
+   "name": "Forest"
+  },
+  {
+   "category": "Natural",
+   "code": 43,
+   "name": "Ocean"
+  },
+  {
+   "category": "Natural",
+   "code": 46,
+   "name": "Wave"
+  },
+  {
+   "category": "Natural",
+   "code": 41,
+   "name": "Snow flake"
+  },
+  {
+   "category": "Natural",
+   "code": 8482,
+   "name": "Spring Wind",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#ff0000",
+      "#ffff00",
+      "#00ffff",
+      "#72ff72"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ff7f00",
+      "#7fff00",
+      "#007fff",
+      "#71ffb8"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ffff00",
+      "#00ff00",
+      "#0000ff",
+      "#71ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7fff00",
+      "#00ff7f",
+      "#7f00ff",
+      "#71b8ff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ff00",
+      "#00ffff",
+      "#ff00ff",
+      "#7171ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#00ff7f",
+      "#007fff",
+      "#ff007f",
+      "#b871ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#00ffff",
+      "#0000ff",
+      "#ff0000",
+      "#ff71ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#007fff",
+      "#7f00ff",
+      "#ff7f00",
+      "#ff71b8"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#0000ff",
+      "#ff00ff",
+      "#ffff00",
+      "#ff7171"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7f00ff",
+      "#ff007f",
+      "#7fff00",
+      "#ffb871"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff00ff",
+      "#ff0000",
+      "#00ff00",
+      "#ffff71"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff007f",
+      "#ff7f00",
+      "#00ff7f",
+      "#b8ff71"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8483,
+   "name": "Sky",
+   "tones": [
+    {
+     "colors": [
+      "#0672ff",
+      "#0088ff",
+      "#0000ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#1605ff",
+      "#0008ff",
+      "#7f00ff"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#9205ff",
+      "#7700ff",
+      "#ff00ff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff05ee",
+      "#f600ff",
+      "#ff007f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0572",
+      "#ff0087",
+      "#ff0000"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff1605",
+      "#ff0008",
+      "#ff7f00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff9205",
+      "#ff7700",
+      "#ffff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#eeff05",
+      "#fff600",
+      "#7fff00"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#72ff05",
+      "#87ff00",
+      "#00ff00"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#05ff16",
+      "#08ff00",
+      "#00ff7f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#05ff92",
+      "#00ff77",
+      "#00ffff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#05eeff",
+      "#00fff6",
+      "#007fff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8484,
+   "name": "Firefly",
+   "tones": [
+    {
+     "colors": [
+      "#005b24",
+      "#e3e516",
+      "#bfd200",
+      "#ffd200"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#005b51",
+      "#7be515",
+      "#56d200",
+      "#acff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00375b",
+      "#15e518",
+      "#00d212",
+      "#2cff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00095b",
+      "#15e57f",
+      "#00d27b",
+      "#00ff52"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#24005b",
+      "#15e2e5",
+      "#00bfd2",
+      "#00ffd2"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#51005b",
+      "#157be5",
+      "#0056d2",
+      "#00acff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#5b0036",
+      "#1715e5",
+      "#1200d2",
+      "#002cff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#5b0009",
+      "#7f15e5",
+      "#7b00d2",
+      "#5200ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5b2400",
+      "#e515e3",
+      "#d200bf",
+      "#d200ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#5b5100",
+      "#e5157b",
+      "#d20056",
+      "#ff00ac"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#365b00",
+      "#e51815",
+      "#d21200",
+      "#ff002c"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#095b00",
+      "#e57f15",
+      "#d27b00",
+      "#ff5200"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 40,
+   "name": "Fire"
+  },
+  {
+   "category": "Natural",
+   "code": 8485,
+   "name": "Falling Petals",
+   "tones": [
+    {
+     "colors": [
+      "#07beb8",
+      "#ff7f00",
+      "#ffff00",
+      "#ff00a6",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#0668be",
+      "#fffe00",
+      "#7fff00",
+      "#ff0026",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#060cbe",
+      "#7fff00",
+      "#00ff00",
+      "#ff5800",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#5c06be",
+      "#00ff00",
+      "#00ff7f",
+      "#ffd800",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#b806be",
+      "#00ff7f",
+      "#00ffff",
+      "#a6ff00",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#be0668",
+      "#00fffe",
+      "#007fff",
+      "#26ff00",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#be060c",
+      "#007fff",
+      "#0000ff",
+      "#00ff58",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#be5c06",
+      "#0000ff",
+      "#7f00ff",
+      "#00ffd8",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#beb706",
+      "#7f00ff",
+      "#ff00ff",
+      "#00a6ff",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#68be06",
+      "#fe00ff",
+      "#ff007f",
+      "#0026ff",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#0dbe06",
+      "#ff007f",
+      "#ff0000",
+      "#5800ff",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#06be5c",
+      "#ff0000",
+      "#ff7f00",
+      "#d800ff",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8486,
+   "name": "Cherry blossoms",
+   "tones": [
+    {
+     "colors": [
+      "#fff090",
+      "#ff006e",
+      "#e98587",
+      "#ff4352"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#d6ff90",
+      "#ff1100",
+      "#e9b485",
+      "#ff9243"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#9fff90",
+      "#ff9000",
+      "#e9e685",
+      "#fff043"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#90ffb8",
+      "#edff00",
+      "#b9e985",
+      "#afff43"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#90ffef",
+      "#6dff00",
+      "#87e985",
+      "#51ff43"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#90d6ff",
+      "#00ff11",
+      "#85e9b4",
+      "#43ff91"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#909fff",
+      "#00ff91",
+      "#85e9e6",
+      "#43fff0"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#b890ff",
+      "#00edff",
+      "#85b9e9",
+      "#43b0ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#f090ff",
+      "#006dff",
+      "#8587e9",
+      "#4352ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff90d6",
+      "#1100ff",
+      "#b585e9",
+      "#9143ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff909e",
+      "#9100ff",
+      "#e785e9",
+      "#f043ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ffb890",
+      "#ff00ed",
+      "#e985b9",
+      "#ff43b0"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8487,
+   "name": "Raining",
+   "tones": [
+    {
+     "colors": [
+      "#00d08e"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00aad0"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#0042d0"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#2500d0"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#8e00d0"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#d000a9"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#d00041"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#d02600"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#d08e00"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#a9d000"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#41d000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#00d026"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8488,
+   "name": "Desert",
+   "tones": [
+    {
+     "colors": [
+      "#cc5803",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ccbc02",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#76cc02",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#12cc02",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#02cc58",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#02ccbc",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#0276cc",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0212cc",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5702cc",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#bc02cc",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#cc0277",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#cc0212",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8489,
+   "name": "Karst Cave",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#8b00ff",
+      "#ff0000",
+      "#00ff00",
+      "#8338ec"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff00f3",
+      "#ff7f00",
+      "#00ff7f",
+      "#dc37ec"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ff0073",
+      "#ffff00",
+      "#00ffff",
+      "#ec37a1"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff0b00",
+      "#7fff00",
+      "#007fff",
+      "#ec3747"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff8b00",
+      "#00ff00",
+      "#0000ff",
+      "#ec8237"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#f3ff00",
+      "#00ff7f",
+      "#7f00ff",
+      "#ecdd37"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#73ff00",
+      "#00ffff",
+      "#ff00ff",
+      "#a1ec37"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#00ff0b",
+      "#007fff",
+      "#ff007f",
+      "#47ec37"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#00ff8b",
+      "#0000ff",
+      "#ff0000",
+      "#37ec83"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#00f3ff",
+      "#7f00ff",
+      "#ff7f00",
+      "#37ecdd"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#0073ff",
+      "#ff00ff",
+      "#ffff00",
+      "#37a0ec"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#0b00ff",
+      "#ff007f",
+      "#7fff00",
+      "#3746ec"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8490,
+   "name": "Mountain Forest",
+   "tones": [
+    {
+     "colors": [
+      "#00ace7",
+      "#00ff00",
+      "#00d08e",
+      "#24f29c",
+      "#fcffa6"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#0038e7",
+      "#00ff7f",
+      "#00aad0",
+      "#23e1f2",
+      "#cfffa6"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#3a00e7",
+      "#00ffff",
+      "#0042d0",
+      "#2379f2",
+      "#a6ffa9"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ae00e7",
+      "#007fff",
+      "#2500d0",
+      "#3523f2",
+      "#a6ffd5"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#e700ac",
+      "#0000ff",
+      "#8e00d0",
+      "#9c23f2",
+      "#a6fcff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#e70038",
+      "#7f00ff",
+      "#d000a9",
+      "#f223e0",
+      "#a6cfff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#e73b00",
+      "#ff00ff",
+      "#d00041",
+      "#f22379",
+      "#a9a6ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#e7ae00",
+      "#ff007f",
+      "#d02600",
+      "#f23523",
+      "#d5a6ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ace700",
+      "#ff0000",
+      "#d08e00",
+      "#f29c23",
+      "#ffa6fc"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#38e700",
+      "#ff7f00",
+      "#a9d000",
+      "#e0f223",
+      "#ffa6cf"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00e73b",
+      "#ffff00",
+      "#41d000",
+      "#79f223",
+      "#ffa8a6"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#00e7ae",
+      "#7fff00",
+      "#00d026",
+      "#23f235",
+      "#ffd5a6"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8491,
+   "name": "Feather",
+   "tones": [
+    {
+     "colors": [
+      "#00a000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00a050"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00a0a0"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#0050a0"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000a0"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#5000a0"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#a000a0"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#a00050"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#a00000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#a05000"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#a0a000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#50a000"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8492,
+   "name": "Spring",
+   "tones": [
+    {
+     "colors": [
+      "#ffff00",
+      "#ffff66",
+      "#00ff00",
+      "#ff7f00",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#b2ff65",
+      "#00ff7f",
+      "#fffe00",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#65ff65",
+      "#00ffff",
+      "#7fff00",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#65ffb2",
+      "#007fff",
+      "#00ff00",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#65ffff",
+      "#0000ff",
+      "#00ff7f",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#65b2ff",
+      "#7f00ff",
+      "#00fffe",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#6565ff",
+      "#ff00ff",
+      "#007fff",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#b265ff",
+      "#ff007f",
+      "#0000ff",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ff65ff",
+      "#ff0000",
+      "#7f00ff",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff65b2",
+      "#ff7f00",
+      "#fe00ff",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff6565",
+      "#ffff00",
+      "#ff007f",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ffb265",
+      "#7fff00",
+      "#ff0000",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8493,
+   "name": "Summer",
+   "tones": [
+    {
+     "colors": [
+      "#ff7f00",
+      "#31ff93",
+      "#fff090",
+      "#ff5f28",
+      "#fff06c"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fffe00",
+      "#30fffa",
+      "#d6ff90",
+      "#ffca27",
+      "#c4ff6b"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#309cff",
+      "#9fff90",
+      "#c8ff27",
+      "#7bff6b"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#3035ff",
+      "#90ffb8",
+      "#5cff27",
+      "#6bffa6"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#9330ff",
+      "#90ffef",
+      "#27ff5e",
+      "#6bfff0"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00fffe",
+      "#fa30ff",
+      "#90d6ff",
+      "#27ffca",
+      "#6bc4ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff309c",
+      "#909fff",
+      "#27c8ff",
+      "#6b7aff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff3035",
+      "#b890ff",
+      "#275cff",
+      "#a66bff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff9330",
+      "#f090ff",
+      "#5f27ff",
+      "#f06bff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#fe00ff",
+      "#fffa30",
+      "#ff90d6",
+      "#ca27ff",
+      "#ff6bc4"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#9cff30",
+      "#ff909e",
+      "#ff27c7",
+      "#ff6b7a"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#35ff30",
+      "#ffb890",
+      "#ff275c",
+      "#ffa66b"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8494,
+   "name": "Fall",
+   "tones": [
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff8600"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fffe00",
+      "#f8ff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#79ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#00ff06"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#00ff86"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00fffe",
+      "#00f8ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#0078ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#0600ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#8600ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#fe00ff",
+      "#ff00f8"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff0078"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff0600"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8495,
+   "name": "Winter",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#0672ff",
+      "#1a00ff",
+      "#3a86ff",
+      "#dbe4ee"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#1605ff",
+      "#9900ff",
+      "#5039ff",
+      "#dbdbee"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#9205ff",
+      "#ff00e5",
+      "#b239ff",
+      "#e5dbee"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff05ee",
+      "#ff0065",
+      "#ff39e8",
+      "#eedbed"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff0572",
+      "#ff1900",
+      "#ff3986",
+      "#eedbe4"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff1605",
+      "#ff9900",
+      "#ff5039",
+      "#eedbdb"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff9205",
+      "#e5ff00",
+      "#ffb239",
+      "#eee5db"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#eeff05",
+      "#65ff00",
+      "#e8ff39",
+      "#edeedb"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#72ff05",
+      "#00ff19",
+      "#86ff39",
+      "#e4eedb"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#05ff16",
+      "#00ff99",
+      "#39ff50",
+      "#dbeedb"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#05ff92",
+      "#00e4ff",
+      "#39ffb2",
+      "#dbeee5"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#05eeff",
+      "#0065ff",
+      "#39e8ff",
+      "#dbedee"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Natural",
+   "code": 8496,
+   "name": "Lake",
+   "tones": [
+    {
+     "colors": [
+      "#25db5d",
+      "#0000ff",
+      "#00d08e",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#24dbb8",
+      "#7f00ff",
+      "#00aad0",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#24a3db",
+      "#ff00ff",
+      "#0042d0",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#2448db",
+      "#ff007f",
+      "#2500d0",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#5d24db",
+      "#ff0000",
+      "#8e00d0",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#b824db",
+      "#ff7f00",
+      "#d000a9",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#db24a2",
+      "#ffff00",
+      "#d00041",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#db2447",
+      "#7fff00",
+      "#d02600",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#db5d24",
+      "#00ff00",
+      "#d08e00",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#dbb824",
+      "#00ff7f",
+      "#a9d000",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#a2db24",
+      "#00ffff",
+      "#41d000",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#47db24",
+      "#007fff",
+      "#00d026",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 99,
+   "name": "White Light"
+  },
+  {
+   "category": "Life",
+   "code": 35,
+   "name": "Reading"
+  },
+  {
+   "category": "Life",
+   "code": 38,
+   "name": "Night Light"
+  },
+  {
+   "category": "Life",
+   "code": 8497,
+   "name": "Morning",
+   "tones": [
+    {
+     "colors": [
+      "#31ff93",
+      "#0088ff",
+      "#ffc634",
+      "#00ffff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#30fffa",
+      "#0008ff",
+      "#d2ff33",
+      "#007fff"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#309cff",
+      "#7700ff",
+      "#6cff33",
+      "#0000ff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#3035ff",
+      "#f600ff",
+      "#33ff60",
+      "#7f00ff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#9330ff",
+      "#ff0087",
+      "#33ffc6",
+      "#ff00ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#fa30ff",
+      "#ff0008",
+      "#33d2ff",
+      "#ff007f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff309c",
+      "#ff7700",
+      "#336cff",
+      "#ff0000"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff3035",
+      "#fff600",
+      "#6033ff",
+      "#ff7f00"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff9330",
+      "#87ff00",
+      "#c633ff",
+      "#ffff00"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#fffa30",
+      "#08ff00",
+      "#ff33d2",
+      "#7fff00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#9cff30",
+      "#00ff77",
+      "#ff336c",
+      "#00ff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#35ff30",
+      "#00fff6",
+      "#ff6033",
+      "#00ff7f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8498,
+   "name": "Afternoon",
+   "tones": [
+    {
+     "colors": [
+      "#fff06c",
+      "#ffcc41",
+      "#ffc634",
+      "#ffb700",
+      "#ffe26f"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#c4ff6b",
+      "#d2ff41",
+      "#d2ff33",
+      "#c7ff00",
+      "#d3ff6f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#7bff6b",
+      "#73ff41",
+      "#6cff33",
+      "#47ff00",
+      "#8bff6f"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#6bffa6",
+      "#41ff6d",
+      "#33ff60",
+      "#00ff37",
+      "#6fff9a"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#6bfff0",
+      "#41ffcc",
+      "#33ffc6",
+      "#00ffb7",
+      "#6fffe2"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#6bc4ff",
+      "#41d2ff",
+      "#33d2ff",
+      "#00c7ff",
+      "#6fd3ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#6b7aff",
+      "#4173ff",
+      "#336cff",
+      "#0047ff",
+      "#6f8bff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#a66bff",
+      "#6d41ff",
+      "#6033ff",
+      "#3700ff",
+      "#9a6fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#f06bff",
+      "#cc41ff",
+      "#c633ff",
+      "#b700ff",
+      "#e26fff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff6bc4",
+      "#ff41d2",
+      "#ff33d2",
+      "#ff00c7",
+      "#ff6fd3"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff6b7a",
+      "#ff4173",
+      "#ff336c",
+      "#ff0047",
+      "#ff6f8b"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ffa66b",
+      "#ff6d41",
+      "#ff6033",
+      "#ff3700",
+      "#ff9a6f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8499,
+   "name": "Leisure",
+   "tones": [
+    {
+     "colors": [
+      "#ffb700",
+      "#ffcc41",
+      "#ff7f00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#c7ff00",
+      "#d2ff41",
+      "#fffe00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#47ff00",
+      "#73ff41",
+      "#7fff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff37",
+      "#41ff6d",
+      "#00ff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ffb7",
+      "#41ffcc",
+      "#00ff7f"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00c7ff",
+      "#41d2ff",
+      "#00fffe"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#0047ff",
+      "#4173ff",
+      "#007fff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#3700ff",
+      "#6d41ff",
+      "#0000ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#b700ff",
+      "#cc41ff",
+      "#7f00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff00c7",
+      "#ff41d2",
+      "#fe00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff0047",
+      "#ff4173",
+      "#ff007f"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff3700",
+      "#ff6d41",
+      "#ff0000"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8500,
+   "name": "Refreshing",
+   "tones": [
+    {
+     "colors": [
+      "#72ff72",
+      "#00ff00",
+      "#31ff93",
+      "#00ffff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#71ffb8",
+      "#00ff7f",
+      "#30fffa",
+      "#007fff"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#71ffff",
+      "#00ffff",
+      "#309cff",
+      "#0000ff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#71b8ff",
+      "#007fff",
+      "#3035ff",
+      "#7f00ff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#7171ff",
+      "#0000ff",
+      "#9330ff",
+      "#ff00ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#b871ff",
+      "#7f00ff",
+      "#fa30ff",
+      "#ff007f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff71ff",
+      "#ff00ff",
+      "#ff309c",
+      "#ff0000"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff71b8",
+      "#ff007f",
+      "#ff3035",
+      "#ff7f00"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff7171",
+      "#ff0000",
+      "#ff9330",
+      "#ffff00"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ffb871",
+      "#ff7f00",
+      "#fffa30",
+      "#7fff00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff71",
+      "#ffff00",
+      "#9cff30",
+      "#00ff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#b8ff71",
+      "#7fff00",
+      "#35ff30",
+      "#00ff7f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8501,
+   "name": "Fish tank",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#ffff00",
+      "#8b00ff",
+      "#00ffff",
+      "#ff7f00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7fff00",
+      "#ff00f3",
+      "#007fff",
+      "#fffe00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#00ff00",
+      "#ff0073",
+      "#0000ff",
+      "#7fff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#00ff7f",
+      "#ff0b00",
+      "#7f00ff",
+      "#00ff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ffff",
+      "#ff8b00",
+      "#ff00ff",
+      "#00ff7f"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#007fff",
+      "#f3ff00",
+      "#ff007f",
+      "#00fffe"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0000ff",
+      "#73ff00",
+      "#ff0000",
+      "#007fff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7f00ff",
+      "#00ff0b",
+      "#ff7f00",
+      "#0000ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff00ff",
+      "#00ff8b",
+      "#ffff00",
+      "#7f00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff007f",
+      "#00f3ff",
+      "#7fff00",
+      "#fe00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff0000",
+      "#0073ff",
+      "#00ff00",
+      "#ff007f"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff7f00",
+      "#0b00ff",
+      "#00ff7f",
+      "#ff0000"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8502,
+   "name": "Goldfish",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#03ab36",
+      "#ffbe0b",
+      "#fb5607"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#02ab8a",
+      "#c5ff0a",
+      "#fbd006"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0278ab",
+      "#4bff0a",
+      "#abfb06"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#0223ab",
+      "#0aff44",
+      "#31fb06"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#3602ab",
+      "#0affbe",
+      "#06fb55"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#8a02ab",
+      "#0ac5ff",
+      "#06fbcf"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ab0277",
+      "#0a4bff",
+      "#06acfb"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ab0223",
+      "#430aff",
+      "#0632fb"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ab3602",
+      "#bd0aff",
+      "#5606fb"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ab8a02",
+      "#ff0ac6",
+      "#d006fb"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#77ab02",
+      "#ff0a4c",
+      "#fb06ab"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#23ab02",
+      "#ff430a",
+      "#fb0631"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8503,
+   "name": "Train",
+   "tones": [
+    {
+     "colors": [
+      "#005eff",
+      "#00ff00",
+      "#ff7f00",
+      "#ff0000",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#2100ff",
+      "#00ff7f",
+      "#fffe00",
+      "#ff7f00",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#a000ff",
+      "#00ffff",
+      "#7fff00",
+      "#ffff00",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff00dd",
+      "#007fff",
+      "#00ff00",
+      "#7fff00",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff005e",
+      "#0000ff",
+      "#00ff7f",
+      "#00ff00",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff2100",
+      "#7f00ff",
+      "#00fffe",
+      "#00ff7f",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffa100",
+      "#ff00ff",
+      "#007fff",
+      "#00ffff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ddff00",
+      "#ff007f",
+      "#0000ff",
+      "#007fff",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5dff00",
+      "#ff0000",
+      "#7f00ff",
+      "#0000ff",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff21",
+      "#ff7f00",
+      "#fe00ff",
+      "#7f00ff",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffa0",
+      "#ffff00",
+      "#ff007f",
+      "#ff00ff",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#00ddff",
+      "#7fff00",
+      "#ff0000",
+      "#ff007f",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8504,
+   "name": "Kitchen Aromas",
+   "tones": [
+    {
+     "colors": [
+      "#003cff",
+      "#00ff04"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#4300ff",
+      "#00ff83"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#c300ff",
+      "#00fbff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff00bb",
+      "#007bff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff003b",
+      "#0400ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff4300",
+      "#8300ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffc300",
+      "#ff00fb"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#bbff00",
+      "#ff007b"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#3bff00",
+      "#ff0300"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff43",
+      "#ff8300"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffc2",
+      "#fbff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#00bbff",
+      "#7bff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8505,
+   "name": "Breathe"
+  },
+  {
+   "category": "Life",
+   "code": 8506,
+   "name": "Gradient"
+  },
+  {
+   "category": "Life",
+   "code": 8507,
+   "name": "Graffiti"
+  },
+  {
+   "category": "Life",
+   "code": 8508,
+   "name": "Dreamlike"
+  },
+  {
+   "category": "Life",
+   "code": 45,
+   "name": "Joyful"
+  },
+  {
+   "category": "Life",
+   "code": 8509,
+   "name": "Smudge",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#ffff00",
+      "#00ff00",
+      "#0000ff",
+      "#8b00ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7fff00",
+      "#00ff7f",
+      "#7f00ff",
+      "#ff00f3"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ff00",
+      "#00ffff",
+      "#ff00ff",
+      "#ff0073"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#00ff7f",
+      "#007fff",
+      "#ff007f",
+      "#ff0b00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#00ffff",
+      "#0000ff",
+      "#ff0000",
+      "#ff8b00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#007fff",
+      "#7f00ff",
+      "#ff7f00",
+      "#f3ff00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#0000ff",
+      "#ff00ff",
+      "#ffff00",
+      "#73ff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7f00ff",
+      "#ff007f",
+      "#7fff00",
+      "#00ff0b"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff00ff",
+      "#ff0000",
+      "#00ff00",
+      "#00ff8b"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff007f",
+      "#ff7f00",
+      "#00ff7f",
+      "#00f3ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ff0000",
+      "#ffff00",
+      "#00ffff",
+      "#0073ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff7f00",
+      "#7fff00",
+      "#007fff",
+      "#0b00ff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8510,
+   "name": "Rubik's Cube",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#0000ff",
+      "#00ff00",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7f00ff",
+      "#00ff7f",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff00ff",
+      "#00ffff",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff007f",
+      "#007fff",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ff0000",
+      "#0000ff",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ff7f00",
+      "#7f00ff",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ffff00",
+      "#ff00ff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7fff00",
+      "#ff007f",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ff00",
+      "#ff0000",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#00ff7f",
+      "#ff7f00",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#00ffff",
+      "#ffff00",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#007fff",
+      "#7fff00",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8511,
+   "name": "Interlaced",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#00ff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#00ff7f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#00ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#007fff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#0000ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#7f00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#ff00ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#ff007f"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#ff0000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#ff7f00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#ffff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#7fff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 8512,
+   "name": "Swing",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Life",
+   "code": 24882,
+   "name": "Pumpkin Spice",
+   "tones": [
+    {
+     "colors": [
+      "#ffde1b",
+      "#8e1d00",
+      "#640000",
+      "#ff7f00",
+      "#8c1200"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#adff1a",
+      "#8e6400",
+      "#643200",
+      "#fffe00",
+      "#8c5800"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#3bff1a",
+      "#708e00",
+      "#646400",
+      "#7fff00",
+      "#7a8c00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#1aff6c",
+      "#298e00",
+      "#326400",
+      "#00ff00",
+      "#348c00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#1affde",
+      "#008e1c",
+      "#006400",
+      "#00ff7f",
+      "#008c12"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#1aadff",
+      "#008e63",
+      "#006432",
+      "#00fffe",
+      "#008c57"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#1a3bff",
+      "#00718e",
+      "#006464",
+      "#007fff",
+      "#007a8c"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#6c1aff",
+      "#002a8e",
+      "#003264",
+      "#0000ff",
+      "#00348c"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#de1aff",
+      "#1d008e",
+      "#000064",
+      "#7f00ff",
+      "#12008c"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff1aad",
+      "#63008e",
+      "#320064",
+      "#fe00ff",
+      "#58008c"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff1a3b",
+      "#8e0071",
+      "#640064",
+      "#ff007f",
+      "#8c0079"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff6c1a",
+      "#8e002a",
+      "#640032",
+      "#ff0000",
+      "#8c0033"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 24906,
+   "name": "Classic Christmas",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#ffb10d",
+      "#ff0000",
+      "#ff7f00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#d3ff0c",
+      "#ff7f00",
+      "#fffe00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#5aff0c",
+      "#ffff00",
+      "#7fff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#0cff38",
+      "#7fff00",
+      "#00ff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#0cffb1",
+      "#00ff00",
+      "#00ff7f"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#0cd3ff",
+      "#00ff7f",
+      "#00fffe"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0c5aff",
+      "#00ffff",
+      "#007fff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#380cff",
+      "#007fff",
+      "#0000ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#b10cff",
+      "#0000ff",
+      "#7f00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff0cd3",
+      "#7f00ff",
+      "#fe00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff0c5a",
+      "#ff00ff",
+      "#ff007f"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff380c",
+      "#ff007f",
+      "#ff0000"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8513,
+   "name": "Christmas",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#ffff00",
+      "#ff8700",
+      "#00a900"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#7fff00",
+      "#f7ff00",
+      "#00a954"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#00ff00",
+      "#77ff00",
+      "#00a9a9"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#00ff7f",
+      "#00ff07",
+      "#0054a9"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#00ffff",
+      "#00ff87",
+      "#0000a9"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#007fff",
+      "#00f7ff",
+      "#5400a9"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#0000ff",
+      "#0077ff",
+      "#a900a9"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#7f00ff",
+      "#0700ff",
+      "#a90054"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#ff00ff",
+      "#8700ff",
+      "#a90000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#ff007f",
+      "#ff00f7",
+      "#a95400"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#ff0000",
+      "#ff0077",
+      "#a9a900"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#ff7f00",
+      "#ff0700",
+      "#54a900"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8514,
+   "name": "Halloween",
+   "tones": [
+    {
+     "colors": [
+      "#fb5607",
+      "#660000",
+      "#cc5803",
+      "#5a0084",
+      "#8b00ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fbd006",
+      "#663300",
+      "#ccbc02",
+      "#84006c",
+      "#ff00f3"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#abfb06",
+      "#666600",
+      "#76cc02",
+      "#84002a",
+      "#ff0073"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#31fb06",
+      "#336600",
+      "#12cc02",
+      "#841700",
+      "#ff0b00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#06fb55",
+      "#006600",
+      "#02cc58",
+      "#845900",
+      "#ff8b00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#06fbcf",
+      "#006633",
+      "#02ccbc",
+      "#6c8400",
+      "#f3ff00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#06acfb",
+      "#006666",
+      "#0276cc",
+      "#2a8400",
+      "#73ff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0632fb",
+      "#003366",
+      "#0212cc",
+      "#008418",
+      "#00ff0b"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5606fb",
+      "#000066",
+      "#5702cc",
+      "#008459",
+      "#00ff8b"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#d006fb",
+      "#330066",
+      "#bc02cc",
+      "#006c84",
+      "#00f3ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#fb06ab",
+      "#660066",
+      "#cc0277",
+      "#002a84",
+      "#0073ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#fb0631",
+      "#660033",
+      "#cc0212",
+      "#170084",
+      "#0b00ff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8515,
+   "name": "Christmas Bell",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#ffff00",
+      "#00ffff",
+      "#ff7f00",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7fff00",
+      "#007fff",
+      "#fffe00",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#00ff00",
+      "#0000ff",
+      "#7fff00",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#00ff7f",
+      "#7f00ff",
+      "#00ff00",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ffff",
+      "#ff00ff",
+      "#00ff7f",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#007fff",
+      "#ff007f",
+      "#00fffe",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0000ff",
+      "#ff0000",
+      "#007fff",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7f00ff",
+      "#ff7f00",
+      "#0000ff",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff00ff",
+      "#ffff00",
+      "#7f00ff",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff007f",
+      "#7fff00",
+      "#fe00ff",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff0000",
+      "#00ff00",
+      "#ff007f",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff7f00",
+      "#00ff7f",
+      "#ff0000",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8516,
+   "name": "Candy Cane",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8517,
+   "name": "Valentine's Day",
+   "tones": [
+    {
+     "colors": [
+      "#ff87ad",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff9d87",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffd987",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#e9ff87",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#adff87",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#87ff9d",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#87ffd9",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#87e9ff",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#87adff",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#9d87ff",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#d987ff",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff87e9",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8518,
+   "name": "Heartbeat",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8519,
+   "name": "Saint Patrick's Day",
+   "tones": [
+    {
+     "colors": [
+      "#ffd36f",
+      "#00ff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#e2ff6f",
+      "#00ff7f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#9aff6f",
+      "#00ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#6fff8b",
+      "#007fff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#6fffd3",
+      "#0000ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#6fe3ff",
+      "#7f00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#6f9bff",
+      "#ff00ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#8b6fff",
+      "#ff007f"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#d26fff",
+      "#ff0000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff6fe3",
+      "#ff7f00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff6f9b",
+      "#ffff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff8a6f",
+      "#7fff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8520,
+   "name": "Easter Egg",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#ffff00",
+      "#00ff00",
+      "#0000ff",
+      "#ffbe0b"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7fff00",
+      "#00ff7f",
+      "#7f00ff",
+      "#c5ff0a"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ff00",
+      "#00ffff",
+      "#ff00ff",
+      "#4bff0a"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#00ff7f",
+      "#007fff",
+      "#ff007f",
+      "#0aff44"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#00ffff",
+      "#0000ff",
+      "#ff0000",
+      "#0affbe"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#007fff",
+      "#7f00ff",
+      "#ff7f00",
+      "#0ac5ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#0000ff",
+      "#ff00ff",
+      "#ffff00",
+      "#0a4bff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7f00ff",
+      "#ff007f",
+      "#7fff00",
+      "#430aff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff00ff",
+      "#ff0000",
+      "#00ff00",
+      "#bd0aff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff007f",
+      "#ff7f00",
+      "#00ff7f",
+      "#ff0ac6"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ff0000",
+      "#ffff00",
+      "#00ffff",
+      "#ff0a4c"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff7f00",
+      "#7fff00",
+      "#007fff",
+      "#ff430a"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 8521,
+   "name": "Ghost",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#00ff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#00ff7f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#00ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#007fff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#0000ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7f00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff00ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff007f"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ff0000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ff7f00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ffff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7fff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21780,
+   "name": "Christmas Baubles",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21781,
+   "name": "Christmas Eve",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#00ff00",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#00ff7f",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#00ffff",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#007fff",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#0000ff",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#7f00ff",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#ff00ff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#ff007f",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#ff0000",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#ff7f00",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#ffff00",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#7fff00",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21782,
+   "name": "Candy Cane B",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21783,
+   "name": "Santa Hat",
+   "tones": [
+    {
+     "colors": [
+      "#ffff00",
+      "#ff0000",
+      "#00ff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff7f00",
+      "#00ff7f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ffff00",
+      "#00ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7fff00",
+      "#007fff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#00ff00",
+      "#0000ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#00ff7f",
+      "#7f00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ffff",
+      "#ff00ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#007fff",
+      "#ff007f"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0000ff",
+      "#ff0000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7f00ff",
+      "#ff7f00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff00ff",
+      "#ffff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff007f",
+      "#7fff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21784,
+   "name": "Christmas Stripe",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21785,
+   "name": "Christmas Stripe B",
+   "tones": [
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff00",
+      "#ff0000",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fffe00",
+      "#00ff7f",
+      "#ff7f00",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#00ffff",
+      "#ffff00",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#007fff",
+      "#7fff00",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#0000ff",
+      "#00ff00",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00fffe",
+      "#7f00ff",
+      "#00ff7f",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff00ff",
+      "#00ffff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff007f",
+      "#007fff",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff0000",
+      "#0000ff",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#fe00ff",
+      "#ff7f00",
+      "#7f00ff",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ffff00",
+      "#ff00ff",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#7fff00",
+      "#ff007f",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21786,
+   "name": "Christmas Stripe C",
+   "tones": [
+    {
+     "colors": [
+      "#ffff00",
+      "#ff0000",
+      "#00ff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff7f00",
+      "#00ff7f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ffff00",
+      "#00ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7fff00",
+      "#007fff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#00ff00",
+      "#0000ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#00ff7f",
+      "#7f00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ffff",
+      "#ff00ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#007fff",
+      "#ff007f"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0000ff",
+      "#ff0000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7f00ff",
+      "#ff7f00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff00ff",
+      "#ffff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff007f",
+      "#7fff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21787,
+   "name": "Christmas Stripe D",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#008c00",
+      "#00a900"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#008c46",
+      "#00a954"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#008c8c",
+      "#00a9a9"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#00468c",
+      "#0054a9"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#00008c",
+      "#0000a9"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#46008c",
+      "#5400a9"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#8c008c",
+      "#a900a9"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#8c0046",
+      "#a90054"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#8c0000",
+      "#a90000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#8c4600",
+      "#a95400"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#8c8c00",
+      "#a9a900"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#468c00",
+      "#54a900"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21788,
+   "name": "Christmas Gift",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#ff7f00",
+      "#00ff00",
+      "#ffff00",
+      "#8b00ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#fffe00",
+      "#00ff7f",
+      "#7fff00",
+      "#ff00f3"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#7fff00",
+      "#00ffff",
+      "#00ff00",
+      "#ff0073"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#00ff00",
+      "#007fff",
+      "#00ff7f",
+      "#ff0b00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#00ff7f",
+      "#0000ff",
+      "#00ffff",
+      "#ff8b00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#00fffe",
+      "#7f00ff",
+      "#007fff",
+      "#f3ff00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#007fff",
+      "#ff00ff",
+      "#0000ff",
+      "#73ff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#0000ff",
+      "#ff007f",
+      "#7f00ff",
+      "#00ff0b"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#7f00ff",
+      "#ff0000",
+      "#ff00ff",
+      "#00ff8b"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#fe00ff",
+      "#ff7f00",
+      "#ff007f",
+      "#00f3ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ff007f",
+      "#ffff00",
+      "#ff0000",
+      "#0073ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff0000",
+      "#7fff00",
+      "#ff7f00",
+      "#0b00ff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21789,
+   "name": "Christmas Wreath",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21790,
+   "name": "Snow House",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#00ff00",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#00ff7f",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#00ffff",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#007fff",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#0000ff",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#7f00ff",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#ff00ff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#ff007f",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#ff0000",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#ff7f00",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#ffff00",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#7fff00",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21791,
+   "name": "Christmas Tree",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21792,
+   "name": "Gingerbread Man",
+   "tones": [
+    {
+     "colors": [
+      "#00ff2a",
+      "#ff7f00",
+      "#ff0000",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ffa9",
+      "#fffe00",
+      "#ff7f00",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00d4ff",
+      "#7fff00",
+      "#ffff00",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#0055ff",
+      "#00ff00",
+      "#7fff00",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#2900ff",
+      "#00ff7f",
+      "#00ff00",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#a900ff",
+      "#00fffe",
+      "#00ff7f",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00d5",
+      "#007fff",
+      "#00ffff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff0055",
+      "#0000ff",
+      "#007fff",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff2a00",
+      "#7f00ff",
+      "#0000ff",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ffa900",
+      "#fe00ff",
+      "#7f00ff",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#d5ff00",
+      "#ff007f",
+      "#ff00ff",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#55ff00",
+      "#ff0000",
+      "#ff007f",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21793,
+   "name": "Christmas Stocking",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21794,
+   "name": "Santa Claus",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff0000",
+      "#ff8e42",
+      "#00ff00",
+      "#ffff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff7f00",
+      "#ffec41",
+      "#00ff7f",
+      "#7fff00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ffff00",
+      "#b3ff41",
+      "#00ffff",
+      "#00ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7fff00",
+      "#54ff41",
+      "#007fff",
+      "#00ff7f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff00",
+      "#41ff8d",
+      "#0000ff",
+      "#00ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ff7f",
+      "#41ffec",
+      "#7f00ff",
+      "#007fff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00ffff",
+      "#41b3ff",
+      "#ff00ff",
+      "#0000ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#007fff",
+      "#4154ff",
+      "#ff007f",
+      "#7f00ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#0000ff",
+      "#8d41ff",
+      "#ff0000",
+      "#ff00ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7f00ff",
+      "#ec41ff",
+      "#ff7f00",
+      "#ff007f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ff",
+      "#ff41b3",
+      "#ffff00",
+      "#ff0000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff007f",
+      "#ff4154",
+      "#7fff00",
+      "#ff7f00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21795,
+   "name": "Grim Graveyard",
+   "tones": [
+    {
+     "colors": [
+      "#ff0000",
+      "#8b00ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff00f3"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff0073"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff0b00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ff8b00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#f3ff00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#73ff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#00ff0b"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#00ff8b"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#00f3ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0073ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#0b00ff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21796,
+   "name": "Poison",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#00ff00",
+      "#00ff61",
+      "#8b00ff",
+      "#00ff5b"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#00ff7f",
+      "#00ffe0",
+      "#ff00f3",
+      "#00ffda"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#00ffff",
+      "#009eff",
+      "#ff0073",
+      "#00a3ff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#007fff",
+      "#001eff",
+      "#ff0b00",
+      "#0024ff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#0000ff",
+      "#6000ff",
+      "#ff8b00",
+      "#5b00ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#7f00ff",
+      "#e000ff",
+      "#f3ff00",
+      "#da00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff00ff",
+      "#ff009e",
+      "#73ff00",
+      "#ff00a3"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff007f",
+      "#ff001e",
+      "#00ff0b",
+      "#ff0024"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ff0000",
+      "#ff6000",
+      "#00ff8b",
+      "#ff5b00"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ff7f00",
+      "#ffe000",
+      "#00f3ff",
+      "#ffda00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ffff00",
+      "#9eff00",
+      "#0073ff",
+      "#a3ff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#7fff00",
+      "#1eff00",
+      "#0b00ff",
+      "#24ff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21797,
+   "name": "Lightning Bats",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#8b00ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ff00f3"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#ff0073"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff0b00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff8b00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#f3ff00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#73ff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#00ff0b"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#00ff8b"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#00f3ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#0073ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#0b00ff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21798,
+   "name": "Halloween Witches",
+   "tones": [
+    {
+     "colors": [
+      "#2d008b",
+      "#8b00ff",
+      "#d1b400",
+      "#827800",
+      "#505000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#72008b",
+      "#ff00f3",
+      "#85d100",
+      "#4b8200",
+      "#285000"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#8b005e",
+      "#ff0073",
+      "#1dd100",
+      "#0a8200",
+      "#005000"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#8b0018",
+      "#ff0b00",
+      "#00d14b",
+      "#008236",
+      "#005028"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#8b2d00",
+      "#ff8b00",
+      "#00d1b3",
+      "#008278",
+      "#005050"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#8b7200",
+      "#f3ff00",
+      "#0085d1",
+      "#004b82",
+      "#002850"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#5d8b00",
+      "#73ff00",
+      "#001dd1",
+      "#000a82",
+      "#000050"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#188b00",
+      "#00ff0b",
+      "#4b00d1",
+      "#370082",
+      "#280050"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#008b2d",
+      "#00ff8b",
+      "#b400d1",
+      "#780082",
+      "#500050"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#008b72",
+      "#00f3ff",
+      "#d10085",
+      "#82004a",
+      "#500028"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#005e8b",
+      "#0073ff",
+      "#d1001c",
+      "#820009",
+      "#500000"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#00188b",
+      "#0b00ff",
+      "#d14b00",
+      "#823600",
+      "#502800"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 21799,
+   "name": "Thanksgiving",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff7f00",
+      "#ff4002",
+      "#008c00",
+      "#00ff00"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#fffe00",
+      "#ffbe01",
+      "#008c46",
+      "#00ff7f"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#7fff00",
+      "#c0ff01",
+      "#008c8c",
+      "#00ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#00ff00",
+      "#42ff01",
+      "#00468c",
+      "#007fff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff7f",
+      "#01ff3f",
+      "#00008c",
+      "#0000ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00fffe",
+      "#01ffbe",
+      "#46008c",
+      "#7f00ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#007fff",
+      "#01c1ff",
+      "#8c008c",
+      "#ff00ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#0000ff",
+      "#0142ff",
+      "#8c0046",
+      "#ff007f"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#7f00ff",
+      "#3f01ff",
+      "#8c0000",
+      "#ff0000"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#fe00ff",
+      "#be01ff",
+      "#8c4600",
+      "#ff7f00"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff007f",
+      "#ff01c1",
+      "#8c8c00",
+      "#ffff00"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff0000",
+      "#ff0142",
+      "#468c00",
+      "#7fff00"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Festival",
+   "code": 23040,
+   "name": "Mother's Hug",
+   "tones": [
+    {
+     "colors": [
+      "#ff685f",
+      "#ff4002",
+      "#ff7736",
+      "#ff643f",
+      "#ffa04b"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ffb75f",
+      "#ffbe01",
+      "#ffdb35",
+      "#ffc33e",
+      "#fffa4b"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#f6ff5f",
+      "#c0ff01",
+      "#beff35",
+      "#d9ff3e",
+      "#aaff4b"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#a6ff5f",
+      "#42ff01",
+      "#59ff35",
+      "#79ff3e",
+      "#50ff4b"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#5fff68",
+      "#01ff3f",
+      "#35ff77",
+      "#3eff63",
+      "#4bffa0"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#5fffb8",
+      "#01ffbe",
+      "#35ffdb",
+      "#3effc3",
+      "#4bfffa"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#5ff5ff",
+      "#01c1ff",
+      "#35beff",
+      "#3edaff",
+      "#4ba9ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#5fa5ff",
+      "#0142ff",
+      "#3559ff",
+      "#3e7aff",
+      "#4b4fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#685fff",
+      "#3f01ff",
+      "#7635ff",
+      "#643eff",
+      "#a04bff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#b85fff",
+      "#be01ff",
+      "#db35ff",
+      "#c43eff",
+      "#fa4bff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff5ff5",
+      "#ff01c1",
+      "#ff35be",
+      "#ff3ed9",
+      "#ff4ba9"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff5fa5",
+      "#ff0142",
+      "#ff3559",
+      "#ff3e79",
+      "#ff4b4f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Sleep",
+   "code": 8522,
+   "name": "Healing",
+   "tones": [
+    {
+     "colors": [
+      "#ff5f28",
+      "#fff06c",
+      "#fff090",
+      "#ffcc41",
+      "#ffd831"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ffca27",
+      "#c4ff6b",
+      "#d6ff90",
+      "#d2ff41",
+      "#beff30"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#c8ff27",
+      "#7bff6b",
+      "#9fff90",
+      "#73ff41",
+      "#57ff30"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#5cff27",
+      "#6bffa6",
+      "#90ffb8",
+      "#41ff6d",
+      "#30ff71"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#27ff5e",
+      "#6bfff0",
+      "#90ffef",
+      "#41ffcc",
+      "#30ffd8"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#27ffca",
+      "#6bc4ff",
+      "#90d6ff",
+      "#41d2ff",
+      "#30beff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#27c8ff",
+      "#6b7aff",
+      "#909fff",
+      "#4173ff",
+      "#3057ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#275cff",
+      "#a66bff",
+      "#b890ff",
+      "#6d41ff",
+      "#7030ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5f27ff",
+      "#f06bff",
+      "#f090ff",
+      "#cc41ff",
+      "#d730ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ca27ff",
+      "#ff6bc4",
+      "#ff90d6",
+      "#ff41d2",
+      "#ff30bf"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff27c7",
+      "#ff6b7a",
+      "#ff909e",
+      "#ff4173",
+      "#ff3058"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff275c",
+      "#ffa66b",
+      "#ffb890",
+      "#ff6d41",
+      "#ff7130"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Sleep",
+   "code": 47,
+   "name": "Starry Sky"
+  },
+  {
+   "category": "Sleep",
+   "code": 8523,
+   "name": "Accompany",
+   "tones": [
+    {
+     "colors": [
+      "#03ab36",
+      "#1cff5a",
+      "#ff7f00",
+      "#00bedb",
+      "#8dff1b"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#02ab8a",
+      "#1bffcb",
+      "#fffe00",
+      "#0050db",
+      "#1aff1a"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#0278ab",
+      "#1bc0ff",
+      "#7fff00",
+      "#1c00db",
+      "#1aff8d"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#0223ab",
+      "#1b4fff",
+      "#00ff00",
+      "#8a00db",
+      "#1affff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#3602ab",
+      "#591bff",
+      "#00ff7f",
+      "#db00be",
+      "#1a8dff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#8a02ab",
+      "#cb1bff",
+      "#00fffe",
+      "#db0050",
+      "#1a1aff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ab0277",
+      "#ff1bc1",
+      "#007fff",
+      "#db1c00",
+      "#8d1aff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ab0223",
+      "#ff1b4f",
+      "#0000ff",
+      "#db8a00",
+      "#ff1aff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ab3602",
+      "#ff591b",
+      "#7f00ff",
+      "#bedb00",
+      "#ff1a8d"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ab8a02",
+      "#ffcb1b",
+      "#fe00ff",
+      "#50db00",
+      "#ff1a1a"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#77ab02",
+      "#c0ff1b",
+      "#ff007f",
+      "#00db1c",
+      "#ff8d1a"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#23ab02",
+      "#4fff1b",
+      "#ff0000",
+      "#00db8a",
+      "#ffff1a"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Sleep",
+   "code": 8524,
+   "name": "Dreamland",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff7f00",
+      "#8b00ff",
+      "#ff006e",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#fffe00",
+      "#ff00f3",
+      "#ff1100",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#7fff00",
+      "#ff0073",
+      "#ff9000",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#00ff00",
+      "#ff0b00",
+      "#edff00",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff7f",
+      "#ff8b00",
+      "#6dff00",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00fffe",
+      "#f3ff00",
+      "#00ff11",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#007fff",
+      "#73ff00",
+      "#00ff91",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#0000ff",
+      "#00ff0b",
+      "#00edff",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#7f00ff",
+      "#00ff8b",
+      "#006dff",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#fe00ff",
+      "#00f3ff",
+      "#1100ff",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff007f",
+      "#0073ff",
+      "#9100ff",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff0000",
+      "#0b00ff",
+      "#ff00ed",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Sleep",
+   "code": 8525,
+   "name": "Night",
+   "tones": [
+    {
+     "colors": [
+      "#6c00a5",
+      "#4b19b7",
+      "#e66115",
+      "#0000ff",
+      "#ffc634"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#a5008b",
+      "#9a18b7",
+      "#e6c914",
+      "#7f00ff",
+      "#d2ff33"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#a50039",
+      "#b71884",
+      "#99e614",
+      "#ff00ff",
+      "#6cff33"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#a51900",
+      "#b71835",
+      "#31e614",
+      "#ff007f",
+      "#33ff60"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#a56b00",
+      "#b74b18",
+      "#14e660",
+      "#ff0000",
+      "#33ffc6"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#8ba500",
+      "#b79a18",
+      "#14e6c9",
+      "#ff7f00",
+      "#33d2ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#39a500",
+      "#84b718",
+      "#149ae6",
+      "#ffff00",
+      "#336cff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#00a519",
+      "#35b718",
+      "#1431e6",
+      "#7fff00",
+      "#6033ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00a56b",
+      "#18b74b",
+      "#6114e6",
+      "#00ff00",
+      "#c633ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#008ba5",
+      "#18b79a",
+      "#c914e6",
+      "#00ff7f",
+      "#ff33d2"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#0039a5",
+      "#1884b7",
+      "#e61499",
+      "#00ffff",
+      "#ff336c"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#1900a5",
+      "#1835b7",
+      "#e61431",
+      "#007fff",
+      "#ff6033"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Sleep",
+   "code": 8526,
+   "name": "Mysterious",
+   "tones": [
+    {
+     "colors": [
+      "#8b00ff",
+      "#0000ff"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff00f3",
+      "#7f00ff"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff0073",
+      "#ff00ff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff0b00",
+      "#ff007f"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff8b00",
+      "#ff0000"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#f3ff00",
+      "#ff7f00"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#73ff00",
+      "#ffff00"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#00ff0b",
+      "#7fff00"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff8b",
+      "#00ff00"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00f3ff",
+      "#00ff7f"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#0073ff",
+      "#00ffff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#0b00ff",
+      "#007fff"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Sleep",
+   "code": 8527,
+   "name": "Soothing",
+   "tones": [
+    {
+     "colors": [
+      "#00ff00",
+      "#fff090",
+      "#c4ff00",
+      "#ffd831",
+      "#72ff72"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#d6ff90",
+      "#44ff00",
+      "#beff30",
+      "#71ffb8"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#9fff90",
+      "#00ff3b",
+      "#57ff30",
+      "#71ffff"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#90ffb8",
+      "#00ffba",
+      "#30ff71",
+      "#71b8ff"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#90ffef",
+      "#00c3ff",
+      "#30ffd8",
+      "#7171ff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#90d6ff",
+      "#0044ff",
+      "#30beff",
+      "#b871ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#909fff",
+      "#3a00ff",
+      "#3057ff",
+      "#ff71ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#b890ff",
+      "#ba00ff",
+      "#7030ff",
+      "#ff71b8"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#f090ff",
+      "#ff00c4",
+      "#d730ff",
+      "#ff7171"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff90d6",
+      "#ff0044",
+      "#ff30bf",
+      "#ffb871"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff909e",
+      "#ff3b00",
+      "#ff3058",
+      "#ffff71"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ffb890",
+      "#ffba00",
+      "#ff7130",
+      "#b8ff71"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Starry Sky",
+   "code": 8528,
+   "name": "Earth",
+   "tones": [
+    {
+     "colors": [
+      "#168025",
+      "#009614",
+      "#fff090",
+      "#0000ff",
+      "#ffff65"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#15805a",
+      "#00965f",
+      "#d6ff90",
+      "#7f00ff",
+      "#b2ff65"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#157080",
+      "#008196",
+      "#9fff90",
+      "#ff00ff",
+      "#65ff65"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#153b80",
+      "#003696",
+      "#90ffb8",
+      "#ff007f",
+      "#65ffb2"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#251580",
+      "#130096",
+      "#90ffef",
+      "#ff0000",
+      "#65ffff"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#5a1580",
+      "#5e0096",
+      "#90d6ff",
+      "#ff7f00",
+      "#65b2ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#801570",
+      "#960082",
+      "#909fff",
+      "#ffff00",
+      "#6565ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#80153b",
+      "#960037",
+      "#b890ff",
+      "#7fff00",
+      "#b265ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#802515",
+      "#961300",
+      "#f090ff",
+      "#00ff00",
+      "#ff65ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#805a15",
+      "#965f00",
+      "#ff90d6",
+      "#00ff7f",
+      "#ff65b2"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#708015",
+      "#829600",
+      "#ff909e",
+      "#00ffff",
+      "#ff6565"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#3b8015",
+      "#379600",
+      "#ffb890",
+      "#007fff",
+      "#ffb265"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Starry Sky",
+   "code": 8529,
+   "name": "Mars",
+   "tones": [
+    {
+     "colors": [
+      "#fb5607",
+      "#ff0000",
+      "#ffab05",
+      "#ffbe0b",
+      "#ff9505"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fbd006",
+      "#ff7f00",
+      "#d5ff04",
+      "#c5ff0a",
+      "#ecff04"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#abfb06",
+      "#ffff00",
+      "#58ff04",
+      "#4bff0a",
+      "#6fff04"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#31fb06",
+      "#7fff00",
+      "#04ff2e",
+      "#0aff44",
+      "#04ff17"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#06fb55",
+      "#00ff00",
+      "#04ffab",
+      "#0affbe",
+      "#04ff94"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#06fbcf",
+      "#00ff7f",
+      "#04d5ff",
+      "#0ac5ff",
+      "#04ecff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#06acfb",
+      "#00ffff",
+      "#0458ff",
+      "#0a4bff",
+      "#046fff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0632fb",
+      "#007fff",
+      "#2e04ff",
+      "#430aff",
+      "#1704ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#5606fb",
+      "#0000ff",
+      "#ab04ff",
+      "#bd0aff",
+      "#9404ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#d006fb",
+      "#7f00ff",
+      "#ff04d5",
+      "#ff0ac6",
+      "#ff04ec"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#fb06ab",
+      "#ff00ff",
+      "#ff0458",
+      "#ff0a4c",
+      "#ff046f"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#fb0631",
+      "#ff007f",
+      "#ff2d04",
+      "#ff430a",
+      "#ff1704"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Starry Sky",
+   "code": 8530,
+   "name": "Venus",
+   "tones": [
+    {
+     "colors": [
+      "#ff7f00",
+      "#ffcc41",
+      "#ae4028",
+      "#ffd831",
+      "#ff1600"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fffe00",
+      "#d2ff41",
+      "#ae8327",
+      "#beff30",
+      "#ff9500"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#73ff41",
+      "#96ae27",
+      "#57ff30",
+      "#e9ff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#41ff6d",
+      "#53ae27",
+      "#30ff71",
+      "#69ff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#41ffcc",
+      "#27ae40",
+      "#30ffd8",
+      "#00ff15"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#00fffe",
+      "#41d2ff",
+      "#27ae83",
+      "#30beff",
+      "#00ff95"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#4173ff",
+      "#2795ae",
+      "#3057ff",
+      "#00e9ff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#0000ff",
+      "#6d41ff",
+      "#2752ae",
+      "#7030ff",
+      "#0069ff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#cc41ff",
+      "#4027ae",
+      "#d730ff",
+      "#1600ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#fe00ff",
+      "#ff41d2",
+      "#8327ae",
+      "#ff30bf",
+      "#9500ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#ff4173",
+      "#ae2795",
+      "#ff3058",
+      "#ff00e8"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff6d41",
+      "#ae2752",
+      "#ff7130",
+      "#ff0069"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Starry Sky",
+   "code": 8531,
+   "name": "Uranus",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#00ffff",
+      "#3ecfe4",
+      "#212dbe",
+      "#8338ec"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#007fff",
+      "#3d7be4",
+      "#6320be",
+      "#dc37ec"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#0000ff",
+      "#523de4",
+      "#b120be",
+      "#ec37a1"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#7f00ff",
+      "#a53de4",
+      "#be207b",
+      "#ec3747"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#ff00ff",
+      "#e43dcf",
+      "#be202d",
+      "#ec8237"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#ff007f",
+      "#e43d7c",
+      "#be6320",
+      "#ecdd37"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#ff0000",
+      "#e4523d",
+      "#beb120",
+      "#a1ec37"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#ff7f00",
+      "#e4a53d",
+      "#7bbe20",
+      "#47ec37"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#ffff00",
+      "#cee43d",
+      "#2dbe20",
+      "#37ec83"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#7fff00",
+      "#7be43d",
+      "#20be63",
+      "#37ecdd"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#00ff00",
+      "#3de453",
+      "#20beb1",
+      "#37a0ec"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#00ff7f",
+      "#3de4a5",
+      "#207bbe",
+      "#3746ec"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Starry Sky",
+   "code": 8532,
+   "name": "Jupiter",
+   "tones": [
+    {
+     "colors": [
+      "#ff9f3c",
+      "#7f4200",
+      "#ffcc41",
+      "#00ffff",
+      "#fac186"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#fdff3b",
+      "#7c7f00",
+      "#d2ff41",
+      "#007fff",
+      "#f9fa86"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#9bff3b",
+      "#3c7f00",
+      "#73ff41",
+      "#0000ff",
+      "#bffa86"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#3bff3d",
+      "#007f02",
+      "#41ff6d",
+      "#7f00ff",
+      "#86fa87"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#3bff9f",
+      "#007f41",
+      "#41ffcc",
+      "#ff00ff",
+      "#86fac1"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#3bfdff",
+      "#007c7f",
+      "#41d2ff",
+      "#ff007f",
+      "#86f9fa"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#3b9bff",
+      "#003d7f",
+      "#4173ff",
+      "#ff0000",
+      "#86bffa"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#3d3bff",
+      "#02007f",
+      "#6d41ff",
+      "#ff7f00",
+      "#8786fa"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#9f3bff",
+      "#41007f",
+      "#cc41ff",
+      "#ffff00",
+      "#c186fa"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#ff3bfd",
+      "#7f007c",
+      "#ff41d2",
+      "#7fff00",
+      "#fa86f9"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#ff3b9b",
+      "#7f003d",
+      "#ff4173",
+      "#00ff00",
+      "#fa86bf"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff3d3b",
+      "#7f0200",
+      "#ff6d41",
+      "#00ff7f",
+      "#fa8786"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Starry Sky",
+   "code": 8533,
+   "name": "Milky Way",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ffe016",
+      "#ffff00",
+      "#6f2dbd",
+      "#fff06c"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#a9ff15",
+      "#7fff00",
+      "#b72cbd",
+      "#c4ff6b"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#35ff15",
+      "#00ff00",
+      "#bd2c7a",
+      "#7bff6b"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#15ff6b",
+      "#00ff7f",
+      "#bd2c32",
+      "#6bffa6"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#15ffdf",
+      "#00ffff",
+      "#bd6f2c",
+      "#6bfff0"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#15a9ff",
+      "#007fff",
+      "#bdb72c",
+      "#6bc4ff"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#1535ff",
+      "#0000ff",
+      "#7abd2c",
+      "#6b7aff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#6b15ff",
+      "#7f00ff",
+      "#32bd2c",
+      "#a66bff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#df15ff",
+      "#ff00ff",
+      "#2cbd6e",
+      "#f06bff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#ff15a9",
+      "#ff007f",
+      "#2cbdb6",
+      "#ff6bc4"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff1535",
+      "#ff0000",
+      "#2c7bbd",
+      "#ff6b7a"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff6b15",
+      "#ff7f00",
+      "#2c33bd",
+      "#ffa66b"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Zootopia 2",
+   "code": 20900,
+   "name": "Flash"
+  },
+  {
+   "category": "Zootopia 2",
+   "code": 20901,
+   "name": "Gary"
+  },
+  {
+   "category": "Zootopia 2",
+   "code": 20902,
+   "name": "Judy",
+   "tones": [
+    {
+     "colors": [
+      "#2600ff",
+      "#b4b4c8",
+      "#fb0045"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#a500ff",
+      "#beb4c8",
+      "#fb3800"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00d9",
+      "#c8b4c8",
+      "#fbb600"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff0059",
+      "#c8b4be",
+      "#c2fb00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff2500",
+      "#c8b4b4",
+      "#44fb00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ffa500",
+      "#c8beb4",
+      "#00fb38"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#d9ff00",
+      "#c8c8b4",
+      "#00fbb6"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#59ff00",
+      "#bec8b4",
+      "#00c2fb"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff25",
+      "#b4c8b4",
+      "#0044fb"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ffa5",
+      "#b4c8be",
+      "#3800fb"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00d9ff",
+      "#b4c8c8",
+      "#b500fb"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#0059ff",
+      "#b4bec8",
+      "#fb00c2"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Zootopia 2",
+   "code": 20903,
+   "name": "Nick",
+   "tones": [
+    {
+     "colors": [
+      "#ff3b83",
+      "#ff7f00",
+      "#ffff00",
+      "#ff3d01",
+      "#ff0000"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#ff543a",
+      "#fffe00",
+      "#7fff00",
+      "#ffbc00",
+      "#ff7f00"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ffb63a",
+      "#7fff00",
+      "#00ff00",
+      "#c2ff00",
+      "#ffff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#e5ff3a",
+      "#00ff00",
+      "#00ff7f",
+      "#43ff00",
+      "#7fff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#83ff3a",
+      "#00ff7f",
+      "#00ffff",
+      "#00ff3d",
+      "#00ff00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#3aff54",
+      "#00fffe",
+      "#007fff",
+      "#00ffbc",
+      "#00ff7f"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#3affb6",
+      "#007fff",
+      "#0000ff",
+      "#00c2ff",
+      "#00ffff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#3ae5ff",
+      "#0000ff",
+      "#7f00ff",
+      "#0043ff",
+      "#007fff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#3a83ff",
+      "#7f00ff",
+      "#ff00ff",
+      "#3c00ff",
+      "#0000ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#543aff",
+      "#fe00ff",
+      "#ff007f",
+      "#bb00ff",
+      "#7f00ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#b63aff",
+      "#ff007f",
+      "#ff0000",
+      "#ff00c3",
+      "#ff00ff"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#ff3ae5",
+      "#ff0000",
+      "#ff7f00",
+      "#ff0044",
+      "#ff007f"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Zootopia 2",
+   "code": 20904,
+   "name": "ZDP Duo",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff5300"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ffd200"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#abff00"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#2cff00"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#00ff53"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#00ffd2"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#00abff"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#002cff"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#5300ff"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#d200ff"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff00ab"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff002c"
+     ],
+     "hue": 330
+    }
+   ]
+  },
+  {
+   "category": "Zootopia 2",
+   "code": 20905,
+   "name": "ZDP Trio",
+   "tones": [
+    {
+     "colors": [
+      "#0000ff",
+      "#ff694a",
+      "#ff3b83",
+      "#ed34a5",
+      "#6c00a5"
+     ],
+     "hue": 0
+    },
+    {
+     "colors": [
+      "#7f00ff",
+      "#ffc349",
+      "#ff543a",
+      "#ed3348",
+      "#a5008b"
+     ],
+     "hue": 30
+    },
+    {
+     "colors": [
+      "#ff00ff",
+      "#e0ff49",
+      "#ffb63a",
+      "#ed7b33",
+      "#a50039"
+     ],
+     "hue": 60
+    },
+    {
+     "colors": [
+      "#ff007f",
+      "#85ff49",
+      "#e5ff3a",
+      "#edd833",
+      "#a51900"
+     ],
+     "hue": 90
+    },
+    {
+     "colors": [
+      "#ff0000",
+      "#49ff69",
+      "#83ff3a",
+      "#a5ed33",
+      "#a56b00"
+     ],
+     "hue": 120
+    },
+    {
+     "colors": [
+      "#ff7f00",
+      "#49ffc3",
+      "#3aff54",
+      "#48ed33",
+      "#8ba500"
+     ],
+     "hue": 150
+    },
+    {
+     "colors": [
+      "#ffff00",
+      "#49dfff",
+      "#3affb6",
+      "#33ed7c",
+      "#39a500"
+     ],
+     "hue": 180
+    },
+    {
+     "colors": [
+      "#7fff00",
+      "#4985ff",
+      "#3ae5ff",
+      "#33edd8",
+      "#00a519"
+     ],
+     "hue": 210
+    },
+    {
+     "colors": [
+      "#00ff00",
+      "#6949ff",
+      "#3a83ff",
+      "#33a5ed",
+      "#00a56b"
+     ],
+     "hue": 240
+    },
+    {
+     "colors": [
+      "#00ff7f",
+      "#c349ff",
+      "#543aff",
+      "#3348ed",
+      "#008ba5"
+     ],
+     "hue": 270
+    },
+    {
+     "colors": [
+      "#00ffff",
+      "#ff49df",
+      "#b63aff",
+      "#7b33ed",
+      "#0039a5"
+     ],
+     "hue": 300
+    },
+    {
+     "colors": [
+      "#007fff",
+      "#ff4985",
+      "#ff3ae5",
+      "#d833ed",
+      "#1900a5"
+     ],
+     "hue": 330
+    }
+   ]
+  }
+ ]
+}

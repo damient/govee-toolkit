@@ -16,6 +16,9 @@ use crate::codec::catalog::Mode;
 /// needed between 20 and 50 ms. [`Measurements::arm_settle_ms`] wins over it.
 const DEFAULT_ARM_SETTLE: Duration = Duration::from_millis(50);
 
+/// Not a measurement: one command gap of `lan`.
+const DEFAULT_DISARM_SETTLE: Duration = Duration::from_millis(50);
+
 /// One row of `measurements.frame_rate`: how fast one physical unit accepts
 /// segment frames at a given zone count.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -154,6 +157,14 @@ pub struct Measurements {
     /// answers nothing, so a frame sent too early is lost in silence.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub arm_settle_ms: Option<u64>,
+    /// Milliseconds after the disarming frame before the firmware takes a
+    /// command. The firmware drops an earlier command in silence.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disarm_settle_ms: Option<u64>,
+    /// The zone count that follows a live source with no visible lag. Never
+    /// zero.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reactive_zones: Option<u32>,
     /// Per mode, in milliseconds: how long the unit reports its previous state
     /// after a command.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -195,6 +206,14 @@ impl Measurements {
     pub fn arm_settle(&self) -> Duration {
         self.arm_settle_ms
             .map_or(DEFAULT_ARM_SETTLE, Duration::from_millis)
+    }
+
+    /// [`Measurements::disarm_settle_ms`], or a conservative default where
+    /// unmeasured.
+    #[must_use]
+    pub fn disarm_settle(&self) -> Duration {
+        self.disarm_settle_ms
+            .map_or(DEFAULT_DISARM_SETTLE, Duration::from_millis)
     }
 
     /// [`Measurements::status_settle_ms`] for `mode`. `None` where unmeasured.

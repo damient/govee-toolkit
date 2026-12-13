@@ -5,6 +5,88 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.6.0] — 2026-12-13
+
+### Added
+
+- Live (`/live`) sends the colors of the screen or of the sound to the
+  lights. See [`docs/dreamview.md`](../../docs/dreamview.md).
+- Live Screen maps a display on a grid of zones, or on a room of Stage with
+  its TV. It can also read the screen of the browser, over https.
+- Live Music runs one of fifteen effects on the beats of the system audio or
+  a microphone, per light or across the 3D room, with ready-made palettes.
+- While Live runs, the pages that send to the lights show a cover with Stop.
+- The room editor of Stage takes a TV, the screen that Live maps.
+- Autopilot (`/autopilot`) runs a program on the lights of a room, by hand
+  or on a schedule. See [`docs/autopilot.md`](../../docs/autopilot.md).
+- Autopilot: programs in different rooms run at the same time. Lights taken
+  by hand or by remote access show on the page of the program, with Give back.
+- Home shows an alert with Stop while an Autopilot program runs.
+- Remote (`/remote`) lets a web page outside the network run actions of
+  Studio. See [`docs/remote.md`](../../docs/remote.md).
+- Setup ends with an optional access code of 6 digits. A device on the
+  network asks for it once. Settings > Access code changes it.
+- Stage: a room takes an audio output. A room with its own output plays at
+  the same time as the others.
+- The player bar shows one line per player that plays, each with its room.
+- Stage: Delete removes a room with its scenes, programs and pads, after a
+  question. The Rooms step of Setup does the same.
+- Stage: the plus of the title creates a room or a scene.
+- Home: the form of a new scene picks the lights that the scene holds.
+- Home: a transition button sets a fade from none to 3 s for a change from
+  Home, the Library or the tray panel.
+- Home: while a scene of the room is active, the save button offers to
+  update it.
+- Studio sends anonymous statistics. The switch is in Settings: see
+  [`stats.md`](../../docs/stats.md).
+- Settings has a contact line and a page title.
+- A server built with `GOVEE_NO_UPDATE_CHECK` shows the versions with no
+  update button.
+
+### Changed
+
+- **Breaking:** the grids of pads are now Pads, in Stage. A grid opens at
+  `/stage-pads/<grid>`, and `/live` opens the new Live page.
+- Settings > Data: Export asks what goes in the zip file, the work folder
+  included. Import replaces only what the file holds.
+- Every action works from every device that opens Studio, also Wi-Fi,
+  export, import and reset.
+- A computer on the network gets the welcome and the setup while no light is
+  set up. A phone goes straight to Home.
+- A Stage scene from Home, Pads or remote access goes from the look of each
+  light and back, with no black. The editor keeps the black.
+- One empty block for every page with nothing to show yet.
+- Shorter and plainer texts across the app.
+- The rail, the buttons, the fields and the sliders take one size and one
+  look on every page. Each page shows the icon of its entry in its title.
+- On a phone, a row of tabs is a select, and the tab bar shows Home,
+  Library, Autopilot and Settings.
+- On a phone, Home and the Library show the scenes in rows that scroll
+  sideways, and the tools of the Home bar go under Options.
+- Stage, Remote and Mobile show at any window width on a computer.
+- A switch shows before its label. The main button of a modal comes last.
+- The links to the site from an update carry UTM parameters.
+
+### Fixed
+
+- A basic scene starts faster: the server plays it in one request, and a
+  light that it does not reach holds back no other light.
+- A basic scene keeps the scene, the music effect and the zones of each
+  light. Save again a scene saved before.
+- A page that opens after Pads shows at once.
+- A failed change from the On and Off pads or from the tray panel gives a
+  toast, as on Home.
+- Library, Home, Pads and the tray panel mark a scene or a track active
+  with the same rules.
+- A second press on a pad or on a scene of the tray panel waits for the
+  first.
+- The tray panel shows each light as it answers.
+- Stage shows the scenes that another window adds, renames or stars.
+- On a touch screen, one tap plays a card of the Library.
+- A tooltip near the edge of the window keeps its full width, and its text
+  wraps inside it.
+- The color of a slider stops at the center of its knob.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

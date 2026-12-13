@@ -6,7 +6,7 @@
   animation: sheet-in .2s ease-out;
 }
 .sheet:focus { outline: none; }
-/* A drawer keeps the page in view, as the panel of Live. */
+/* A drawer keeps the page in view, as the panel of Pads. */
 .sheet.drawer {
   position: fixed; z-index: 15; inset: 12px 12px 12px auto; height: auto;
   border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 64px rgb(0 0 0 / 35%);

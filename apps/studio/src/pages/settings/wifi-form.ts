@@ -56,10 +56,6 @@ export async function askWifi(options: Options = {}): Promise<Asked | undefined>
     label.append(keep, t("wifi.remember"));
     form.append(label);
   }
-  // The modal checks `ready` on `change`, which a text field fires only on blur.
-  form.addEventListener("input", () => {
-    form.dispatchEvent(new Event("change"));
-  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
   });

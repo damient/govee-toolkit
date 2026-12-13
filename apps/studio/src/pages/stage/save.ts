@@ -1,19 +1,8 @@
 import { faultToast, toast } from "../../components/toast/toast.ts";
-import { ask } from "../../components/modal/modal.ts";
+import { confirmLeave } from "../../components/modal/modal.ts";
 import { button } from "../../components/button/button.ts";
 import { guard } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
-
-export function confirmLeave(body = t("stage.leave.body")): Promise<boolean> {
-  return ask({
-    title: t("stage.leave.title"),
-    body,
-    actions: [
-      { label: t("stage.leave.stay"), value: false },
-      { label: t("stage.leave.go"), value: true, primary: true },
-    ],
-  });
-}
 
 export interface SaveSpec {
   dirty: () => boolean;
@@ -34,7 +23,7 @@ export interface SaveButton {
 
 /** The Save button, also on Cmd or Ctrl and S, also from a field. A leave with changes that are not saved asks first. */
 export function saveButton(spec: SaveSpec, signal: AbortSignal): SaveButton {
-  const node = button(t("stage.save"), { primary: true, small: true });
+  const node = button(t("stage.save"), { primary: true });
   let busy = false;
   const update = (): void => {
     node.disabled = busy || !spec.dirty();
@@ -60,7 +49,7 @@ export function saveButton(spec: SaveSpec, signal: AbortSignal): SaveButton {
     event.preventDefault();
     if (!node.disabled) node.click();
   }, { signal });
-  guard(() => (spec.dirty() ? confirmLeave(spec.leave) : Promise.resolve(true)), signal);
+  guard(() => (spec.dirty() ? confirmLeave(spec.leave ?? t("stage.leave.body")) : Promise.resolve(true)), signal);
   addEventListener("beforeunload", (event) => {
     if (spec.dirty()) event.preventDefault();
   }, { signal });

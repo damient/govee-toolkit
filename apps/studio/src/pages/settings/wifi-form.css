@@ -2,8 +2,8 @@
 .wifi-form .field { display: flex; flex-direction: column; gap: 6px; }
 .wifi-form .field-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .wifi-form input:not([type="checkbox"]) {
-  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel-2); color: var(--text); font: 500 15px/1.3 var(--sans);
+  height: var(--control-h); padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--text); font: 500 15px/1.3 var(--sans);
 }
 .wifi-form input:focus { border-color: var(--accent-ember); outline: none; }
 .wifi-form .check { display: flex; gap: 10px; align-items: center; font-size: 14px; cursor: pointer; }

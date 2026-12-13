@@ -2,17 +2,22 @@
 
 use std::sync::Arc;
 
-use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::extract::{Query, State};
 use axum::response::Response;
 use tokio::sync::broadcast::Receiver;
 use tokio::sync::broadcast::error::RecvError;
 
 use super::Player;
+use super::players::Target;
 use super::routes::Sources;
 
-pub(super) async fn upgrade(State(sources): State<Sources>, socket: WebSocketUpgrade) -> Response {
-    let player = Arc::clone(&sources.player);
+pub(super) async fn upgrade(
+    State(sources): State<Sources>,
+    Query(target): Query<Target>,
+    socket: WebSocketUpgrade,
+) -> Response {
+    let player = sources.players.of(&target);
     socket.on_upgrade(move |socket| preview(socket, player))
 }
 

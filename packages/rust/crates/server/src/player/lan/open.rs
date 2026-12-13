@@ -1,0 +1,119 @@
+use std::sync::Arc;
+
+use govee_toolkit::stream::{Resolution, SegmentStream, StreamOptions};
+use govee_toolkit::{DeviceId, DeviceStatus, Govee, Verb};
+
+use super::{BLACK, Intro, Saved, Shared};
+use crate::devices::MODE;
+use crate::player::deliver::{fault, lock, restore_verbs, send, stream_restore_verbs};
+use crate::player::lights::LightPlan;
+use crate::player::palettes::SceneLibrary;
+use crate::player::start::Before;
+use crate::shown::Look;
+
+pub(super) struct Opening {
+    pub(super) blackout: bool,
+    /// The scene comes in from the look before it.
+    pub(super) fades: bool,
+    pub(super) look: Option<Look>,
+    pub(super) library: Option<Arc<SceneLibrary>>,
+}
+
+async fn status(govee: &Govee, device: &DeviceId) -> Option<DeviceStatus> {
+    govee.device(device, Some(MODE)).ok()?.status().await.ok()
+}
+
+fn saved(status: &DeviceStatus, stream: bool) -> Saved {
+    let verbs = if stream {
+        stream_restore_verbs(status)
+    } else {
+        restore_verbs(status)
+    };
+    Saved {
+        device: status.id.clone(),
+        verbs,
+        status: status.clone(),
+    }
+}
+
+pub(super) async fn open_one(
+    shared: Arc<Shared>,
+    govee: Arc<Govee>,
+    index: usize,
+    plan: LightPlan,
+    opening: Opening,
+) {
+    let blackout = opening.blackout;
+    // Before the arm: a lamp answers no status while its channel is armed.
+    let status = status(&govee, &plan.device).await;
+    if lock(&shared.out).contains(&plan.device) {
+        return;
+    }
+    let on = status.as_ref().and_then(|status| status.on);
+    if let Some(status) = &status {
+        lock(&shared.saved).push(saved(status, plan.stream));
+    }
+    if opening.fades {
+        let zones = if plan.stream { plan.zones } else { 1 };
+        let before = status.as_ref().and_then(|status| {
+            let library = opening.library.as_deref();
+            Before::of(
+                status,
+                opening.look.as_ref(),
+                library,
+                zones,
+                plan.brightness,
+            )
+        });
+        if let Some(slot) = lock(&shared.slots).get_mut(index) {
+            slot.intro = if before.is_some() {
+                Intro::Look
+            } else {
+                Intro::Scene
+            };
+            slot.look = before;
+        }
+    }
+    let mut verbs = Vec::new();
+    if blackout || on != Some(true) {
+        verbs.push(Verb::Power(true));
+    }
+    if blackout {
+        verbs.push(Verb::Brightness(i64::from(plan.brightness)));
+        if !plan.stream {
+            verbs.push(Verb::Color(BLACK));
+        }
+    }
+    if !verbs.is_empty() {
+        send(&govee, &plan.device, &shared.faults, verbs, None).await;
+    }
+    if !plan.stream {
+        return;
+    }
+    let options = StreamOptions {
+        resolution: Resolution::Exact(u16::try_from(plan.zones).unwrap_or(u16::MAX)),
+        rate: plan.rate,
+        gradient: plan.gradient,
+    };
+    let opened = match govee.device(&plan.device, Some(MODE)) {
+        Ok(handle) => handle.open_stream(options).await,
+        Err(error) => Err(error),
+    };
+    let painted = |stream: SegmentStream| {
+        if blackout {
+            stream.fill(BLACK)?;
+        }
+        Ok(stream)
+    };
+    match opened.and_then(painted) {
+        Ok(stream) if lock(&shared.out).contains(&plan.device) => {
+            let _ = stream.close().await;
+        }
+        Ok(stream) => {
+            if let Some(slot) = lock(&shared.slots).get_mut(index) {
+                slot.stream = Some(Arc::new(stream));
+            }
+        }
+        Err(error) => fault(&shared.faults, &plan.device, &error),
+    }
+}

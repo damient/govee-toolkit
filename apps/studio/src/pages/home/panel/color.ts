@@ -143,7 +143,7 @@ export class ColorPart {
       this.mark();
     });
     this.keep.type = "button";
-    this.keep.className = "button xs panel-keep";
+    this.keep.className = "button panel-keep";
     this.keep.append(icon(STAR), t("panel.favorite.add"));
     this.keep.addEventListener("click", () => {
       this.store([...prefs().favorites, this.current]);

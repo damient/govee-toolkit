@@ -1,0 +1,3581 @@
+{
+ "effects": [
+  {
+   "error": null,
+   "id": "aurora",
+   "manifest": {
+    "effects": [
+     {
+      "id": "aurora",
+      "name": "Aurora",
+      "params": [
+       {
+        "default": 0.07,
+        "key": "speed",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.4,
+        "key": "scale",
+        "max": 10,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.12,
+        "key": "floor",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.45,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": "mid",
+        "key": "by",
+        "type": "band"
+       }
+      ]
+     }
+    ],
+    "id": "aurora",
+    "name": "Aurora",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "base",
+   "manifest": {
+    "effects": [
+     {
+      "id": "base",
+      "name": "Base",
+      "params": [
+       {
+        "default": 0,
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 0.05,
+        "key": "floor",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.2,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "rms",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.3,
+        "key": "grade",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "base",
+    "name": "Base",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "blaze",
+   "manifest": {
+    "effects": [
+     {
+      "id": "blaze",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Blaze",
+      "params": [
+       {
+        "default": 3,
+        "key": "tongues",
+        "max": 12,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": "rms",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.3,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "high",
+        "max": 1.5,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.2,
+        "key": "flicker",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 2.2,
+        "key": "rate",
+        "max": 20,
+        "min": 0,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": null,
+        "key": "on",
+        "optional": true,
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.2,
+        "key": "kick",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.35,
+        "key": "tip",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "width",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "blaze",
+    "name": "Blaze",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "chase",
+   "manifest": {
+    "effects": [
+     {
+      "id": "chase",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Chase",
+      "params": [
+       {
+        "default": "bar",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 1,
+        "key": "every",
+        "max": 64,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": 4,
+        "key": "beats",
+        "max": 64,
+        "min": 0.1,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.08,
+        "key": "width",
+        "max": 1,
+        "min": 0.005,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 0.35,
+        "key": "tail",
+        "max": 5,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.8,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.2,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "chase",
+    "name": "Chase",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "chord",
+   "manifest": {
+    "effects": [
+     {
+      "id": "chord",
+      "name": "Chord",
+      "params": [
+       {
+        "default": 0.15,
+        "key": "floor",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.7,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": "rms",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.25,
+        "key": "spread",
+        "max": 2,
+        "min": -2,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.03,
+        "key": "drift",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "chord",
+    "name": "Chord",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "clock",
+   "manifest": {
+    "effects": [
+     {
+      "id": "clock",
+      "kinds": [
+       "bulb",
+       "lamp"
+      ],
+      "name": "Clock",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": "center",
+        "key": "pivot",
+        "type": "light"
+       },
+       {
+        "default": 1,
+        "key": "dir",
+        "max": 1,
+        "min": -1,
+        "type": "integer"
+       },
+       {
+        "default": 0.25,
+        "key": "merge",
+        "max": 3.2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "tail",
+        "max": 8,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": 0.05,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": true,
+        "key": "dial",
+        "type": "bool"
+       },
+       {
+        "default": 0.5,
+        "key": "width",
+        "max": 3.2,
+        "min": 0.05,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "clock",
+    "name": "Clock",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "collapse",
+   "manifest": {
+    "effects": [
+     {
+      "id": "collapse",
+      "kinds": [
+       "bulb",
+       "lamp"
+      ],
+      "name": "Collapse",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 0,
+        "key": "steps",
+        "max": 64,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": "center",
+        "key": "origin",
+        "type": "light"
+       },
+       {
+        "default": "far",
+        "key": "from",
+        "options": [
+         "far",
+         "near"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": "out",
+        "key": "mode",
+        "options": [
+         "out",
+         "in"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.25,
+        "key": "merge",
+        "max": 5,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "collapse",
+    "name": "Collapse",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "columns",
+   "manifest": {
+    "effects": [
+     {
+      "id": "columns",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Columns",
+      "params": [
+       {
+        "default": 3,
+        "key": "count",
+        "max": 12,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": [
+         "bass",
+         "mid",
+         "high"
+        ],
+        "key": "bands",
+        "type": "json"
+       },
+       {
+        "default": false,
+        "key": "multi",
+        "type": "bool"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 0,
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 18,
+        "key": "attack",
+        "max": 200,
+        "min": 0,
+        "step": 1,
+        "type": "number"
+       },
+       {
+        "default": 4,
+        "key": "release",
+        "max": 200,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 0.6,
+        "key": "cap",
+        "max": 2,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "spin",
+        "max": 4,
+        "min": -4,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "width",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "columns",
+    "name": "Columns",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "comet",
+   "manifest": {
+    "effects": [
+     {
+      "id": "comet",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Comet",
+      "params": [
+       {
+        "default": "hat",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 0.45,
+        "key": "min",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "0.2",
+        "key": "gap",
+        "type": "text"
+       },
+       {
+        "default": 1.1,
+        "key": "speed",
+        "max": 20,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.12,
+        "key": "tail",
+        "max": 2,
+        "min": 0.005,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 1.1,
+        "key": "life",
+        "max": 10,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.2,
+        "key": "white",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "comet",
+    "name": "Comet",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "demo",
+   "manifest": {
+    "effects": [
+     {
+      "id": "glow",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Glow",
+      "params": [
+       {
+        "default": "bass",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.1,
+        "key": "floor",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "demo",
+    "name": "Demo effects",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "embers",
+   "manifest": {
+    "effects": [
+     {
+      "id": "embers",
+      "kinds": [
+       "strip"
+      ],
+      "name": "Embers",
+      "params": [
+       {
+        "default": 6,
+        "key": "cells",
+        "max": 64,
+        "min": 0.5,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 0.4,
+        "key": "speed",
+        "max": 10,
+        "min": -10,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.08,
+        "key": "floor",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.5,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": "bass",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.45,
+        "key": "cut",
+        "max": 0.99,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gainBy",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "embers",
+    "name": "Embers",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "fireworks",
+   "manifest": {
+    "effects": [
+     {
+      "id": "fireworks",
+      "kinds": [
+       "lamp",
+       "strip"
+      ],
+      "name": "Fireworks",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 0,
+        "key": "min",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "beat",
+        "key": "gap",
+        "type": "text"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 0.45,
+        "key": "rocket",
+        "max": 3,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 1.4,
+        "key": "life",
+        "max": 6,
+        "min": 0.2,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 1.6,
+        "key": "speed",
+        "max": 10,
+        "min": 0.1,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.72,
+        "key": "top",
+        "max": 1,
+        "min": 0.2,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.55,
+        "key": "sparks",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.6,
+        "key": "trail",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "fireworks",
+    "name": "Fireworks",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "flame",
+   "manifest": {
+    "effects": [
+     {
+      "id": "flame",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Flame",
+      "params": [
+       {
+        "default": 3,
+        "key": "tongues",
+        "max": 12,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": "bass",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.25,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.95,
+        "key": "high",
+        "max": 1.5,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.18,
+        "key": "flicker",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.6,
+        "key": "rate",
+        "max": 20,
+        "min": 0,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": null,
+        "key": "on",
+        "optional": true,
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.15,
+        "key": "kick",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.85,
+        "key": "width",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 3,
+        "key": "rise",
+        "max": 100,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 4,
+        "key": "fall",
+        "max": 100,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "flame",
+    "name": "Flame",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "flood",
+   "manifest": {
+    "effects": [
+     {
+      "id": "flood",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Flood",
+      "params": [
+       {
+        "default": "wow",
+        "key": "words",
+        "optional": true,
+        "type": "text"
+       },
+       {
+        "default": [],
+        "key": "add",
+        "type": "times"
+       },
+       {
+        "default": "#ffc46b",
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 0.06,
+        "key": "rise",
+        "max": 5,
+        "min": 0.001,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.35,
+        "key": "release",
+        "max": 5,
+        "min": 0.001,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "level",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "flood",
+    "name": "Flood",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "helix",
+   "manifest": {
+    "effects": [
+     {
+      "id": "helix",
+      "name": "Helix",
+      "params": [
+       {
+        "default": 1,
+        "key": "bars",
+        "max": 64,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 2,
+        "key": "stripes",
+        "max": 12,
+        "min": 0,
+        "step": 1,
+        "type": "number"
+       },
+       {
+        "default": 1.2,
+        "key": "twist",
+        "max": 8,
+        "min": -8,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 3,
+        "key": "sharp",
+        "max": 20,
+        "min": 0.1,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.05,
+        "key": "floor",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.8,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": "rms",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.02,
+        "key": "hueSpeed",
+        "max": 1,
+        "min": -1,
+        "step": 0.005,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "helix",
+    "name": "Helix",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "hits",
+   "manifest": {
+    "effects": [
+     {
+      "id": "hits",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Hits",
+      "params": [
+       {
+        "default": "kick",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 0,
+        "key": "min",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "",
+        "key": "gap",
+        "type": "text"
+       },
+       {
+        "default": 3,
+        "key": "zones",
+        "max": 11,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": 3,
+        "key": "around",
+        "max": 3,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": "random",
+        "key": "order",
+        "options": [
+         "up",
+         "down",
+         "pingpong",
+         "random"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 6,
+        "key": "decay",
+        "max": 50,
+        "min": 0,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 0.5,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "hits",
+    "name": "Hits",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "hourglass",
+   "manifest": {
+    "effects": [
+     {
+      "id": "hourglass",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Hourglass",
+      "params": [
+       {
+        "default": null,
+        "key": "bars",
+        "max": 64,
+        "min": 0.5,
+        "optional": true,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 0.5,
+        "key": "neck",
+        "max": 0.9,
+        "min": 0.05,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 1,
+        "key": "glass",
+        "type": "color"
+       },
+       {
+        "default": 0,
+        "key": "glassLevel",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.7853981633974483,
+        "key": "side",
+        "max": 7,
+        "min": -7,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.34,
+        "key": "width",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "hourglass",
+    "name": "Hourglass",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "keys",
+   "manifest": {
+    "effects": [
+     {
+      "id": "keys",
+      "kinds": [
+       "bulb"
+      ],
+      "name": "Bulb keys",
+      "params": [
+       {
+        "default": "other_keys",
+        "key": "stem",
+        "type": "text"
+       },
+       {
+        "default": 0.25,
+        "key": "minAmp",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "axis",
+        "max": 2,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": 0.25,
+        "key": "lead",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": null,
+        "key": "window",
+        "max": 4,
+        "min": 0.05,
+        "optional": true,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": null,
+        "key": "hold",
+        "max": 30,
+        "min": 0.01,
+        "optional": true,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.5,
+        "key": "decay",
+        "max": 50,
+        "min": 0,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.7,
+        "key": "floorLevel",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.6,
+        "key": "gain",
+        "max": 8,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "keys",
+    "name": "Bulb keys",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "meter",
+   "manifest": {
+    "effects": [
+     {
+      "id": "meter",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Meter",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": [
+         0.25,
+         0.5,
+         0.75,
+         1
+        ],
+        "key": "values",
+        "type": "json"
+       },
+       {
+        "default": 0,
+        "key": "start",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "blocks",
+        "max": 64,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": 0.22,
+        "key": "gapFrac",
+        "max": 0.95,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 0.5,
+        "key": "top",
+        "type": "color"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": false,
+        "key": "fromCenter",
+        "type": "bool"
+       }
+      ]
+     }
+    ],
+    "id": "meter",
+    "name": "Meter",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "metronome",
+   "manifest": {
+    "effects": [
+     {
+      "id": "metronome",
+      "kinds": [
+       "strip"
+      ],
+      "name": "Metronome",
+      "params": [
+       {
+        "default": 2,
+        "key": "beats",
+        "max": 64,
+        "min": 0.25,
+        "step": 0.25,
+        "type": "number"
+       },
+       {
+        "default": 0.07,
+        "key": "width",
+        "max": 1,
+        "min": 0.005,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": [
+         0,
+         0.5
+        ],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.6,
+        "key": "ease",
+        "max": 1,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "metronome",
+    "name": "Metronome",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "notes",
+   "manifest": {
+    "effects": [
+     {
+      "id": "notes",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Notes",
+      "params": [
+       {
+        "default": "bass",
+        "key": "stem",
+        "type": "text"
+       },
+       {
+        "default": "band",
+        "key": "mode",
+        "options": [
+         "band",
+         "keys"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.3,
+        "key": "minAmp",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.1,
+        "key": "width",
+        "max": 1,
+        "min": 0.005,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "edge",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "leds",
+        "max": 32,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": 0.04,
+        "key": "gapOff",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": null,
+        "key": "hold",
+        "max": 30,
+        "min": 0.01,
+        "optional": true,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 14,
+        "key": "glide",
+        "max": 200,
+        "min": 0,
+        "step": 1,
+        "type": "number"
+       },
+       {
+        "default": 1.2,
+        "key": "decay",
+        "max": 50,
+        "min": 0,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.25,
+        "key": "release",
+        "max": 5,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.35,
+        "key": "floorLevel",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 8,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": false,
+        "key": "fromCenter",
+        "type": "bool"
+       }
+      ]
+     }
+    ],
+    "id": "notes",
+    "name": "Notes",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "pulse",
+   "manifest": {
+    "effects": [
+     {
+      "id": "pulse",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Pulse",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 1,
+        "key": "every",
+        "max": 64,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": 0,
+        "key": "min",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "0",
+        "key": "gap",
+        "type": "text"
+       },
+       {
+        "default": 0,
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 0.5,
+        "key": "accent",
+        "type": "color"
+       },
+       {
+        "default": 1.3,
+        "key": "accentGain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 2.2,
+        "key": "speed",
+        "max": 20,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.12,
+        "key": "width",
+        "max": 2,
+        "min": 0.005,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 0.35,
+        "key": "tail",
+        "max": 5,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.8,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": true,
+        "key": "fromCenter",
+        "type": "bool"
+       },
+       {
+        "default": 0,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "pulse",
+    "name": "Pulse",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "rings",
+   "manifest": {
+    "effects": [
+     {
+      "id": "rings",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Rings",
+      "params": [
+       {
+        "default": 3,
+        "key": "zones",
+        "max": 11,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": 1,
+        "key": "around",
+        "max": 12,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": "beat",
+        "key": "on",
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 1,
+        "key": "every",
+        "max": 64,
+        "min": 0.125,
+        "step": 0.125,
+        "type": "number"
+       },
+       {
+        "default": "up",
+        "key": "order",
+        "options": [
+         "up",
+         "down",
+         "pingpong",
+         "outside",
+         "random"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.25,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 3,
+        "key": "decay",
+        "max": 50,
+        "min": 0,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.5,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 0,
+        "key": "spin",
+        "max": 4,
+        "min": -4,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.03,
+        "key": "gap",
+        "max": 0.3,
+        "min": 0,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "rings",
+    "name": "Rings",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "ripple",
+   "manifest": {
+    "effects": [
+     {
+      "id": "ripple",
+      "name": "Ripple",
+      "params": [
+       {
+        "default": "kick",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 0.3,
+        "key": "min",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "beat",
+        "key": "gap",
+        "type": "text"
+       },
+       {
+        "default": "cycle",
+        "key": "origin",
+        "type": "light"
+       },
+       {
+        "default": 3.2,
+        "key": "speed",
+        "max": 20,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.3,
+        "key": "width",
+        "max": 3,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.3,
+        "key": "life",
+        "max": 10,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.13,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "core",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.15,
+        "key": "rise",
+        "max": 2,
+        "min": 0.001,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "ripple",
+    "name": "Ripple",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "ripples",
+   "manifest": {
+    "effects": [
+     {
+      "id": "ripple",
+      "name": "Ripple",
+      "params": [
+       {
+        "default": "kick",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": "beat",
+        "key": "gap",
+        "type": "json"
+       },
+       {
+        "default": "cycle",
+        "key": "from",
+        "type": "light"
+       },
+       {
+        "default": 3,
+        "key": "speed",
+        "max": 10,
+        "min": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 1.2,
+        "key": "life",
+        "max": 4,
+        "min": 0.2,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "ripples",
+    "name": "Ripples",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "rumble",
+   "manifest": {
+    "effects": [
+     {
+      "id": "rumble",
+      "kinds": [
+       "strip"
+      ],
+      "name": "Rumble",
+      "params": [
+       {
+        "default": "sub",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 0.25,
+        "key": "gate",
+        "max": 0.99,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.45,
+        "key": "reach",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": [],
+        "key": "at",
+        "type": "times"
+       },
+       {
+        "default": 0,
+        "key": "floor",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "#6000ff",
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 14,
+        "key": "rise",
+        "max": 200,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 6,
+        "key": "fall",
+        "max": 200,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 0.04,
+        "key": "edge",
+        "max": 1,
+        "min": 0.001,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "rumble",
+    "name": "Rumble",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "scanner",
+   "manifest": {
+    "effects": [
+     {
+      "id": "scanner",
+      "name": "Scanner",
+      "params": [
+       {
+        "default": 2,
+        "key": "bars",
+        "max": 64,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.55,
+        "key": "width",
+        "max": 6.3,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "beams",
+        "max": 12,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": "center",
+        "key": "pivot",
+        "type": "light"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "floor",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.25,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "scanner",
+    "name": "Scanner",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "siren",
+   "manifest": {
+    "effects": [
+     {
+      "id": "siren",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Siren",
+      "params": [
+       {
+        "default": 1,
+        "key": "beats",
+        "max": 64,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": [
+         0,
+         1
+        ],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 0.42,
+        "key": "width",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "siren",
+    "name": "Siren",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "sparkle",
+   "manifest": {
+    "effects": [
+     {
+      "id": "sparkle",
+      "kinds": [
+       "strip",
+       "lamp"
+      ],
+      "name": "Sparkle",
+      "params": [
+       {
+        "default": "high",
+        "key": "by",
+        "type": "band"
+       },
+       {
+        "default": 6,
+        "key": "density",
+        "max": 100,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 3,
+        "key": "decay",
+        "max": 50,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 0.6,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.2,
+        "key": "white",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "sparkle",
+    "name": "Sparkle",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "spectrum",
+   "manifest": {
+    "effects": [
+     {
+      "id": "spectrum",
+      "kinds": [
+       "lamp",
+       "strip"
+      ],
+      "name": "Spectrum",
+      "params": [
+       {
+        "default": 25,
+        "key": "attack",
+        "max": 200,
+        "min": 0,
+        "step": 1,
+        "type": "number"
+       },
+       {
+        "default": 4,
+        "key": "release",
+        "max": 200,
+        "min": 0,
+        "step": 0.5,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "peak",
+        "max": 2,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "spectrum",
+    "name": "Spectrum",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "stack",
+   "manifest": {
+    "effects": [
+     {
+      "id": "stack",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Stack",
+      "params": [
+       {
+        "default": 4,
+        "key": "rows",
+        "max": 11,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": 1,
+        "key": "bars",
+        "max": 64,
+        "min": 0.25,
+        "step": 0.25,
+        "type": "number"
+       },
+       {
+        "default": 0.45,
+        "key": "fall",
+        "max": 1,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": [
+         0,
+         0.5
+        ],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 0.03,
+        "key": "gap",
+        "max": 0.3,
+        "min": 0,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "stack",
+    "name": "Stack",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "stars",
+   "manifest": {
+    "effects": [
+     {
+      "id": "stars",
+      "kinds": [
+       "strip"
+      ],
+      "name": "Stars",
+      "params": [
+       {
+        "default": [],
+        "key": "at",
+        "type": "times"
+       },
+       {
+        "default": 0.3,
+        "key": "density",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.2,
+        "key": "period",
+        "max": 20,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.06,
+        "key": "rise",
+        "max": 5,
+        "min": 0.001,
+        "step": 0.005,
+        "type": "number"
+       },
+       {
+        "default": 0.45,
+        "key": "fade",
+        "max": 10,
+        "min": 0.005,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "#ffffff",
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "stars",
+    "name": "Stars",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "steps",
+   "manifest": {
+    "effects": [
+     {
+      "id": "steps",
+      "kinds": [
+       "strip"
+      ],
+      "name": "Steps",
+      "params": [
+       {
+        "default": 8,
+        "key": "count",
+        "max": 64,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": null,
+        "key": "on",
+        "optional": true,
+        "type": "event"
+       },
+       {
+        "default": 0.3,
+        "key": "min",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.12,
+        "key": "gap",
+        "max": 4,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "clave32",
+        "key": "pattern",
+        "type": "text"
+       },
+       {
+        "default": "up",
+        "key": "order",
+        "options": [
+         "up",
+         "mirror"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.2,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 4,
+        "key": "decay",
+        "max": 50,
+        "min": 0,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.5,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.25,
+        "key": "gapFrac",
+        "max": 0.95,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "steps",
+    "name": "Steps",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "surf",
+   "manifest": {
+    "effects": [
+     {
+      "id": "surf",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Surf",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 0,
+        "key": "min",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "",
+        "key": "gap",
+        "type": "text"
+       },
+       {
+        "default": 1.5,
+        "key": "travel",
+        "max": 16,
+        "min": 0.1,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.28,
+        "key": "width",
+        "max": 1,
+        "min": 0.05,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.25,
+        "key": "tilt",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "bars",
+        "max": 16,
+        "min": 0,
+        "step": 0.25,
+        "type": "number"
+       },
+       {
+        "default": "up",
+        "key": "dir",
+        "options": [
+         "up",
+         "down",
+         "pingpong"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": 0.5,
+        "key": "hueStep",
+        "max": 1,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "surf",
+    "name": "Surf",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "sweep",
+   "manifest": {
+    "effects": [
+     {
+      "id": "sweep",
+      "kinds": [
+       "bulb",
+       "lamp"
+      ],
+      "name": "Sweep",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": "line",
+        "key": "mode",
+        "options": [
+         "line",
+         "around"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": [
+         0,
+         1,
+         0
+        ],
+        "key": "dir",
+        "type": "vector"
+       },
+       {
+        "default": 6,
+        "key": "steps",
+        "max": 24,
+        "min": 2,
+        "type": "integer"
+       },
+       {
+        "default": "even",
+        "key": "spread",
+        "options": [
+         "even",
+         "levels"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.3,
+        "key": "merge",
+        "max": 5,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": false,
+        "key": "pingpong",
+        "type": "bool"
+       },
+       {
+        "default": 1,
+        "key": "tail",
+        "max": 8,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": 0.03,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "sweep",
+    "name": "Sweep",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "swing",
+   "manifest": {
+    "effects": [
+     {
+      "id": "swing",
+      "kinds": [
+       "bulb"
+      ],
+      "name": "Swing",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 1,
+        "key": "axis",
+        "max": 2,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": 0.08,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.11,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "swing",
+    "name": "Swing",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "tube",
+   "manifest": {
+    "effects": [
+     {
+      "id": "tube",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Tube",
+      "params": [
+       {
+        "default": "fill",
+        "key": "mode",
+        "options": [
+         "fill",
+         "spin"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": null,
+        "key": "by",
+        "optional": true,
+        "type": "band"
+       },
+       {
+        "default": 0.1,
+        "key": "low",
+        "max": 1.5,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "high",
+        "max": 1.5,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.16,
+        "key": "surface",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "sectors",
+        "max": 12,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": 0.4,
+        "key": "width",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "bars",
+        "max": 64,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "color",
+        "type": "color"
+       },
+       {
+        "default": 1,
+        "key": "top",
+        "type": "color"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": null,
+        "key": "on",
+        "optional": true,
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.35,
+        "key": "beatLow",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "tube",
+    "name": "Tube",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "turn",
+   "manifest": {
+    "effects": [
+     {
+      "id": "turn",
+      "kinds": [
+       "bulb"
+      ],
+      "name": "Turn",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 3,
+        "key": "groups",
+        "max": 12,
+        "min": 2,
+        "type": "integer"
+       },
+       {
+        "default": 1,
+        "key": "dir",
+        "max": 1,
+        "min": -1,
+        "type": "integer"
+       },
+       {
+        "default": 0.08,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "turn",
+    "name": "Turn",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "voice",
+   "manifest": {
+    "effects": [
+     {
+      "id": "voice",
+      "name": "Voice",
+      "params": [
+       {
+        "default": "wow",
+        "key": "words",
+        "optional": true,
+        "type": "text"
+       },
+       {
+        "default": [],
+        "key": "add",
+        "type": "times"
+       },
+       {
+        "default": "center",
+        "key": "origin",
+        "type": "light"
+       },
+       {
+        "default": 0.8,
+        "key": "speed",
+        "max": 10,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.45,
+        "key": "width",
+        "max": 3,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.35,
+        "key": "fill",
+        "max": 2,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.3,
+        "key": "rise",
+        "max": 5,
+        "min": 0.001,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.7,
+        "key": "release",
+        "max": 5,
+        "min": 0.001,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.5,
+        "key": "hue",
+        "max": 2,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.35,
+        "key": "turn",
+        "max": 4,
+        "min": -4,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.2,
+        "key": "white",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "voice",
+    "name": "Voice",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "wave",
+   "manifest": {
+    "effects": [
+     {
+      "id": "wave",
+      "name": "Wave",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "type": "event"
+       },
+       {
+        "default": 1,
+        "key": "every",
+        "max": 64,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": [
+         0,
+         1,
+         0
+        ],
+        "key": "dir",
+        "type": "vector"
+       },
+       {
+        "default": true,
+        "key": "pingpong",
+        "type": "bool"
+       },
+       {
+        "default": 1.6,
+        "key": "beats",
+        "max": 32,
+        "min": 0.1,
+        "step": 0.1,
+        "type": "number"
+       },
+       {
+        "default": 0.25,
+        "key": "width",
+        "max": 3,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.8,
+        "key": "tail",
+        "max": 5,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.9,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.09,
+        "key": "hueStep",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "number"
+       }
+      ]
+     }
+    ],
+    "id": "wave",
+    "name": "Wave",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "wipe",
+   "manifest": {
+    "effects": [
+     {
+      "id": "wipe",
+      "kinds": [
+       "bulb",
+       "lamp"
+      ],
+      "name": "Wipe",
+      "params": [
+       {
+        "default": "beat",
+        "key": "on",
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 1,
+        "key": "every",
+        "max": 16,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": [
+         0,
+         1,
+         0
+        ],
+        "key": "dir",
+        "type": "vector"
+       },
+       {
+        "default": 0.5,
+        "key": "merge",
+        "max": 5,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 3,
+        "key": "rest",
+        "max": 32,
+        "min": 0,
+        "type": "integer"
+       },
+       {
+        "default": 0.5,
+        "key": "level",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 0.5,
+        "key": "head",
+        "max": 2,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       },
+       {
+        "default": null,
+        "key": "steps",
+        "max": 24,
+        "min": 1,
+        "optional": true,
+        "type": "integer"
+       },
+       {
+        "default": false,
+        "key": "once",
+        "type": "bool"
+       }
+      ]
+     }
+    ],
+    "id": "wipe",
+    "name": "Wipe",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "error": null,
+   "id": "wisps",
+   "manifest": {
+    "effects": [
+     {
+      "id": "wisps",
+      "kinds": [
+       "lamp"
+      ],
+      "name": "Wisps",
+      "params": [
+       {
+        "default": 2,
+        "key": "count",
+        "max": 12,
+        "min": 1,
+        "type": "integer"
+       },
+       {
+        "default": 0.08,
+        "key": "speed",
+        "max": 2,
+        "min": -2,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1.4,
+        "key": "size",
+        "max": 6.3,
+        "min": 0.05,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": 0.22,
+        "key": "height",
+        "max": 1,
+        "min": 0.01,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": "bar",
+        "key": "on",
+        "optional": true,
+        "options": [
+         "beat",
+         "bar"
+        ],
+        "type": "enum"
+       },
+       {
+        "default": 0.35,
+        "key": "low",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "number"
+       },
+       {
+        "default": 1,
+        "key": "gain",
+        "max": 4,
+        "min": 0,
+        "step": 0.05,
+        "type": "number"
+       },
+       {
+        "default": [],
+        "key": "colors",
+        "type": "colors"
+       }
+      ]
+     }
+    ],
+    "id": "wisps",
+    "name": "Wisps",
+    "version": "1.0.0"
+   }
+  }
+ ],
+ "folder": "/Users/you/Documents/Govee Studio",
+ "scenes": [],
+ "tracks": [
+  {
+   "audio": "audio.mp3",
+   "duration": 167.523,
+   "error": null,
+   "id": "sunset-drive",
+   "scenes": [
+    {
+     "error": null,
+     "favorite": true,
+     "id": "sunset-drive",
+     "mode": "stream",
+     "name": "Sunset drive",
+     "room": "room-1"
+    },
+    {
+     "error": null,
+     "favorite": false,
+     "id": "sunset-drive-dining",
+     "mode": "stream",
+     "name": "Sunset drive (dining)",
+     "room": "room-3"
+    }
+   ],
+   "title": "Sunset drive"
+  },
+  {
+   "audio": "audio.mp3",
+   "duration": 543.533,
+   "error": null,
+   "id": "night-run",
+   "scenes": [
+    {
+     "error": null,
+     "favorite": false,
+     "id": "night-run",
+     "mode": "stream",
+     "name": "Night run",
+     "room": "room-1"
+    },
+    {
+     "error": null,
+     "favorite": false,
+     "id": "night-run-dining",
+     "mode": "stream",
+     "name": "Night run (dining)",
+     "room": "room-3"
+    }
+   ],
+   "title": "Night run"
+  },
+  {
+   "audio": "audio.mp3",
+   "duration": 183.12,
+   "error": null,
+   "id": "under-the-trees",
+   "scenes": [
+    {
+     "error": null,
+     "favorite": false,
+     "id": "under-the-trees",
+     "mode": "stream",
+     "name": "Under the trees",
+     "room": "room-1"
+    },
+    {
+     "error": null,
+     "favorite": false,
+     "id": "under-the-trees-dining",
+     "mode": "stream",
+     "name": "Under the trees (dining)",
+     "room": "room-3"
+    }
+   ],
+   "title": "Under the trees"
+  },
+  {
+   "audio": "audio.mp3",
+   "duration": 131.683,
+   "error": null,
+   "id": "neon-heart",
+   "scenes": [
+    {
+     "error": null,
+     "favorite": false,
+     "id": "neon-heart",
+     "mode": "stream",
+     "name": "Neon heart",
+     "room": "room-1"
+    }
+   ],
+   "title": "Neon heart"
+  },
+  {
+   "audio": "audio.mp3",
+   "duration": 155.794,
+   "error": null,
+   "id": "glow",
+   "scenes": [
+    {
+     "error": null,
+     "favorite": false,
+     "id": "glow",
+     "mode": "stream",
+     "name": "Glow",
+     "room": "room-1"
+    },
+    {
+     "error": null,
+     "favorite": false,
+     "id": "glow-dining",
+     "mode": "stream",
+     "name": "Glow (dining)",
+     "room": "room-3"
+    }
+   ],
+   "title": "Glow"
+  }
+ ]
+}

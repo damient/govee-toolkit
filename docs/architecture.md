@@ -72,8 +72,8 @@ explicitly:
 - `cargo check --no-default-features` is a CI job. With the transport feature
   off, the codec has to keep compiling on its own: no socket, no async runtime.
 
-`src/codec/` interprets the device files; it contains no per-SKU logic and never
-will. Adding a device is adding YAML: see
+`src/codec/` interprets the device files. It contains no per-SKU logic. A new
+device is a new YAML file: see
 [`../devices/README.md`](../devices/README.md).
 
 ## Mode dispatch, and the `Transport` trait
@@ -91,7 +91,7 @@ mode reports the mode as unavailable. Each mode is a module, and none of them
 adds a match arm to a call site.
 
 The trait does not make modes implicit. Which transports a device may use stays
-the user's explicit list; the trait only removes the repetition. See
+the user's explicit list. The trait only removes the repetition. See
 [`modes.md`](modes.md).
 
 Discovery is two questions, so the trait asks two. `Transport::scan` enumerates
@@ -113,7 +113,7 @@ the `lan` cache holds is not one of them.
 
 A sequence over several devices is the facade's work too, and not a binary's.
 `Govee::identify_walk` takes the rig off, lights one device at a time and
-reports what failed; the caller passes an observer for the lines it prints.
+reports what failed. The caller passes an observer for the lines it prints.
 The CLI and the bridge both call it, and neither one carries the walk.
 `Govee::identify` reads the targets and runs the same walk. The CLI and the
 bindings call it, so each one carries one call and not the sequence.
@@ -123,10 +123,10 @@ a script reads, the line a person reads and the exit code, and `exit::Writer`
 chooses between the record and the line. `govee` and `govee-dmx` both report
 through it, so one exit code and one error record mean the same thing in both.
 `src/exit.rs` is the one module of the crate that writes to the process
-streams; everything else writes through `tracing`.
+streams. Everything else writes through `tracing`.
 
 `ble` adds a second seam under that trait, `ble::wire`: an adapter and a
-peripheral. Above it everything is protocol; below it is one platform's radio.
+peripheral. Above it everything is protocol. Below it is the radio of one platform.
 `Transport::with_adapter` takes another, which is how `crates/sim` runs the
 whole send path with no Bluetooth on the machine.
 
@@ -153,7 +153,7 @@ read once and the bytes go over the mode the values were read for.
   cannot declare. It serves the MCP server.
 - **Python**: `PyO3` / `maturin`, in `packages/python`: the facade as an
   `asyncio` API, in `abi3` wheels. The runners build Linux, macOS and Windows on
-  `x86_64` and `aarch64`; containers cross-build the Linux `armv7`, musl
+  `x86_64` and `aarch64`. Containers cross-build the Linux `armv7`, musl
   `x86_64`, musl `aarch64` and musl `armv7` wheels.
 
 Each surface states the default of an optional parameter in its own
@@ -189,13 +189,16 @@ Studio, the app that controls the lights, has these parts:
 
 - `packages/rust/crates/server` is a local HTTP server on the crate. The
   `govee-server` binary runs it. The routes are under `/api`, and any other
-  path is a file of the web UI. It listens on the loopback by default, because
-  the API has no authentication.
+  path is a file of the web UI. It listens on the loopback by default. On the
+  network, it asks for the access code when one is set (`access.rs`).
 - `build.rs` of the server compiles the build of `apps/studio` into the
   binary, so `govee-server` ships as one file. In the repository it reads
   `apps/studio/dist`. On crates.io it reads `web/`, which the release
   workflow copies beside the manifest. A build with neither serves the API
   alone.
+- `packages/rust/crates/capture` captures the screen and the sound for
+  DreamView ([`dreamview.md`](dreamview.md)). The `capture` feature of the
+  server, on by default, builds it in.
 - `apps/studio` is the web UI, in TypeScript with no framework. It talks to
   the server over HTTP alone, so one build serves a browser and the desktop
   app.
@@ -211,7 +214,9 @@ that `paths::config_dir()` gives, beside `config.yaml`. `studio.json` holds
 the preferences of the interface, so a browser and the desktop app show the
 same ones. `server.json` holds the settings of the server. `rooms.json` holds
 the rooms of the lights, `presets.json` the presets, `basic-scenes.json` the
-basic scenes, and `live.json` the grids of Live. They are data of the server,
+basic scenes, `pads.json` the grids of Pads, `stages.json` the 3D layouts,
+`autopilot.json` the programs of Autopilot, and `dreamview.json` the settings
+of DreamView ([`server.md`](server.md#files)). They are data of the server,
 not preferences of Studio. The page keeps no state of its own except a copy of
 the theme for the first paint. A fixed port keeps the origin of the page, and
 with it that copy.

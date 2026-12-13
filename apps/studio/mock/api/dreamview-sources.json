@@ -1,0 +1,26 @@
+{
+ "displays": [
+  {
+   "height": 1169,
+   "id": "1",
+   "name": "Display 1",
+   "primary": true,
+   "width": 1800
+  }
+ ],
+ "faults": {},
+ "inputs": [
+  {
+   "default": true,
+   "id": "coreaudio:BuiltInMicrophoneDevice",
+   "name": "MacBook Pro Microphone"
+  }
+ ],
+ "outputs": [
+  {
+   "default": true,
+   "id": "system",
+   "name": "System audio"
+  }
+ ]
+}

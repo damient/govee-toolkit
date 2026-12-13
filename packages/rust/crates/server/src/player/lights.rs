@@ -2,11 +2,15 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
+use std::ops::Range;
+use std::sync::Arc;
+use std::time::Duration;
 
 use govee_toolkit::DeviceId;
 use govee_toolkit::stream::Rate;
 
-use super::engine::Fault;
+use super::engine::{Fault, Holds};
+use super::palettes::SceneLibrary;
 use crate::devices::MODE;
 use crate::facts;
 use crate::stage::fx::Kind;
@@ -103,15 +107,31 @@ pub(crate) fn plans(
         .collect()
 }
 
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Entry {
+    pub(crate) blackout: bool,
+    /// Without a blackout, the scene comes in from the look of each light over
+    /// this time.
+    pub(crate) transition: Duration,
+    pub(crate) scenes: BTreeMap<String, Arc<SceneLibrary>>,
+}
+
 /// Every call returns at once, and the network work runs in the background.
 /// A light that fails shows in [`Lights::faults`]. The others go ahead.
 pub(crate) trait Lights: Send + fmt::Debug {
-    /// Powers each light, sets the brightness, opens the streams, paints black.
+    /// Powers each light, sets the brightness, opens the streams, and paints
+    /// black for a blackout.
     fn open(&mut self);
     /// `t` in seconds of music. `beat` is a beat index within `bulbs.lead`.
     fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>);
     fn stop(&mut self);
     fn faults(&mut self) -> Vec<Fault>;
+    /// A light that leaves the scene closes its stream: the tasks end when
+    /// the streams are closed. A light that comes back opens again.
+    fn hold(&mut self, holds: &Holds, level: u8) -> Vec<tokio::task::JoinHandle<()>> {
+        let _ = (holds, level);
+        Vec::new()
+    }
 }
 
 /// A bulb takes a color ahead of each beat, at most once per [`BULB_GAP`].
@@ -149,19 +169,29 @@ pub(crate) fn resample(rgb: &[u8], zones: usize) -> Vec<[u8; 3]> {
         out.resize(zones, [0, 0, 0]);
         return out;
     }
+    mean_runs(pixels, zones)
+}
+
+/// `zones` must not be 0.
+pub(crate) fn zone_run(zone: usize, zones: usize, len: usize) -> Range<usize> {
+    let from = zone * len / zones;
+    from..((zone + 1) * len / zones).max(from + 1).min(len)
+}
+
+pub(crate) fn mean_runs(pixels: &[[u8; 3]], zones: usize) -> Vec<[u8; 3]> {
     (0..zones)
         .map(|zone| {
-            let from = zone * pixels.len() / zones;
-            let to = ((zone + 1) * pixels.len() / zones).max(from + 1);
-            let group = pixels.get(from..to).unwrap_or_default();
+            let run = pixels
+                .get(zone_run(zone, zones, pixels.len()))
+                .unwrap_or_default();
             let mut sum = [0_u32; 3];
-            for p in group {
-                for (s, c) in sum.iter_mut().zip(p) {
-                    *s += u32::from(*c);
+            for pixel in run {
+                for (total, channel) in sum.iter_mut().zip(pixel) {
+                    *total += u32::from(*channel);
                 }
             }
-            let n = u32::try_from(group.len()).unwrap_or(1).max(1);
-            sum.map(|s| u8::try_from(s / n).unwrap_or(u8::MAX))
+            let count = u32::try_from(run.len()).unwrap_or(1).max(1);
+            sum.map(|total| u8::try_from(total / count).unwrap_or(u8::MAX))
         })
         .collect()
 }

@@ -1,4 +1,5 @@
 // `npm run dev`: proxy to govee-server, rebuild on change, reload the open pages.
+// `npm run dev:mock` answers from the fixtures of `mock/` instead, with no govee-server.
 
 import { type ChildProcess, spawn } from "node:child_process";
 import { watch } from "node:fs";
@@ -7,11 +8,13 @@ import { connect, createServer as createNetServer } from "node:net";
 import { join } from "node:path";
 import type { Duplex } from "node:stream";
 import * as esbuild from "esbuild";
-import { clean, copyStatic, options, src } from "./build.ts";
+import { clean, copyStatic, dist, options, src } from "./build.ts";
+import { mock } from "./mock/mock.ts";
 
 const PORT = Number(process.env["PORT"] ?? 4080);
 const API_PORT = Number(process.env["API_PORT"] ?? 4081);
 const LIVE_PATH = "/__reload";
+const MOCK = process.argv.includes("--mock");
 
 // Added when a page is sent, so that `dist/` stays the build that ships.
 const CLIENT = `<script type="module">
@@ -49,6 +52,8 @@ function listen(response: ServerResponse): void {
   });
 }
 
+const live = (html: string): string => html.replace("</body>", `${CLIENT}\n</body>`);
+
 function relay(upstream: IncomingMessage, response: ServerResponse): void {
   const headers = { ...upstream.headers, "cache-control": "no-store" };
   if (upstream.headers["content-type"]?.startsWith("text/html") !== true) {
@@ -61,7 +66,7 @@ function relay(upstream: IncomingMessage, response: ServerResponse): void {
     chunks.push(chunk);
   });
   upstream.on("end", () => {
-    const html = Buffer.concat(chunks).toString("utf8").replace("</body>", `${CLIENT}\n</body>`);
+    const html = live(Buffer.concat(chunks).toString("utf8"));
     delete headers["content-length"];
     response.writeHead(upstream.statusCode ?? 502, headers);
     response.end(html);
@@ -125,7 +130,7 @@ function free(port: number): Promise<boolean> {
   });
 }
 
-const ports = [PORT, API_PORT];
+const ports = MOCK ? [PORT] : [PORT, API_PORT];
 const results = await Promise.all(ports.map((port) => free(port)));
 const taken = ports.filter((_port, i) => !(results[i] ?? false));
 if (taken.length > 0) {
@@ -161,21 +166,22 @@ watch(src, { recursive: true }, (_event, file) => {
   }, 50);
 });
 
-const api = server();
+const api = MOCK ? null : server();
 createServer((incoming, response) => {
   if (incoming.url === LIVE_PATH) listen(response);
+  else if (MOCK) mock(incoming, response, dist, live);
   else proxy(incoming, response);
 })
-  .on("upgrade", tunnel)
+  .on("upgrade", MOCK ? (_incoming, client: Duplex) => client.destroy() : tunnel)
   .listen(PORT, "127.0.0.1", () => {
-    console.log(`studio dev: http://127.0.0.1:${PORT}`);
+    console.log(`studio dev${MOCK ? " (mock)" : ""}: http://127.0.0.1:${PORT}`);
   });
 
 // A closed terminal sends SIGHUP: without a handler, govee-server stays on API_PORT.
 let stopping = false;
 function stop(code: number): void {
   stopping = true;
-  api.kill("SIGINT");
+  api?.kill("SIGINT");
   void context.dispose();
   process.exit(code);
 }
@@ -184,7 +190,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
     stop(0);
   });
 }
-api.on("exit", (code) => {
+api?.on("exit", (code) => {
   if (stopping) return;
   console.error(`studio dev: govee-server stopped (code ${code ?? "none"})`);
   stop(1);

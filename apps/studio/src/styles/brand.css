@@ -1,4 +1,3 @@
-/* The wordmark and the dots follow the site header (topbar.css). */
 .wordmark { font: 600 15px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .dots { display: inline-flex; align-items: center; gap: 5px; }
 .dots i {

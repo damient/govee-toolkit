@@ -36,6 +36,10 @@ export interface Running {
   prefix: string;
 }
 
+export function checks(): boolean {
+  return server()?.updates !== false;
+}
+
 export function running(): Running | null {
   const facts = server();
   if (!facts) return null;
@@ -113,6 +117,7 @@ async function daily(): Promise<void> {
 
 /** Call it after the settings load. */
 export function watch(): void {
+  if (!checks()) return;
   void daily();
   setInterval(() => void daily(), HOUR_MS);
 }

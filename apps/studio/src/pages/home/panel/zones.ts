@@ -41,7 +41,7 @@ export interface Layout {
 function textButton(text: string, click: (event: MouseEvent) => void): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "button xs";
+  button.className = "button";
   button.textContent = text;
   button.addEventListener("click", click);
   return button;

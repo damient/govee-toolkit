@@ -237,6 +237,11 @@ armed. The `0xB1` frame with `0` ends the channel, and the unit goes back to the
 color that the last write on another command left. Keep the channel armed for as
 long as the colors must stay.
 
+**The channel needs time to disarm.** On some units, a command that follows
+the disarm at once is lost, and the firmware answers nothing. Wait after the
+disarm, then send. How long is a property of the unit: record it as
+`measurements.disarm_settle_ms` in `devices/<SKU>.yaml`.
+
 **A power command can end the channel.** On some models a `turn` sent while the
 channel is armed ends it, and the unit goes back to the color it held before the
 stream. The firmware answers nothing, so the following `0xB0` frames reach a

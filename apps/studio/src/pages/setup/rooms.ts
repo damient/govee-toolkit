@@ -6,11 +6,12 @@ import { explain, t } from "../../core/i18n.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { go, pathOf } from "../../core/router.ts";
 import { draggable } from "./drag.ts";
+import { deleteRoom } from "../stage/room-delete.ts";
 import { help } from "../../components/help/help.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";
 import { button } from "../../components/button/button.ts";
-import { ALERT, CHECK, REFRESH } from "../../components/icon/icon.ts";
+import { ALERT, ARROW, REFRESH } from "../../components/icon/icon.ts";
 
 const BULB = "M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z";
 const PLUS = "M12 5v14M5 12h14";
@@ -130,7 +131,6 @@ class Board {
     const error = element("p", "room-error", t("setup.rooms.taken"));
     error.hidden = true;
     const add = withIcon(t("setup.rooms.add"), PLUS);
-    add.classList.add("xs");
     const input = nameInput("", () => {});
     const submit = (): void => {
       const name = input.value.trim();
@@ -154,6 +154,20 @@ class Board {
     return card;
   }
 
+  /** A room that the server keeps goes now, after a question. A new room leaves the page alone. */
+  private async remove(room: Room): Promise<void> {
+    try {
+      if (room.id !== "" && !(await deleteRoom(room))) return;
+    } catch (failure) {
+      faultToast(failure, room.name);
+      return;
+    }
+    const at = this.draft.indexOf(room);
+    if (at >= 0) this.draft.splice(at, 1);
+    this.picked = null;
+    this.render();
+  }
+
   private card(room: Room, index: number): HTMLElement {
     const card = roomCard(room, index, this.byId, {
       rename: (name) => {
@@ -163,9 +177,7 @@ class Board {
         return null;
       },
       remove: () => {
-        this.draft.splice(index, 1);
-        this.picked = null;
-        this.render();
+        void this.remove(room);
       },
       take: (id) => {
         this.out(index, id);
@@ -208,12 +220,12 @@ class Board {
 }
 
 function finishRow(board: Board): HTMLElement {
-  const finish = withIcon(t("setup.rooms.finish"), CHECK, true);
+  const finish = button(t("setup.continue"), { primary: true, after: ARROW });
   finish.addEventListener("click", () => {
     finish.disabled = true;
     saveRooms(board.draft).then(
       () => {
-        go(pathOf("home"));
+        go(pathOf("setup/access"));
       },
       (failure: unknown) => {
         finish.disabled = false;

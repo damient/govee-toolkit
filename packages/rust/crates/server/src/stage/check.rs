@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::fmt;
 
-use crate::stage::files::{AUDIO_EXTENSIONS, Stage, StagesFile, Track};
+use crate::stage::files::{AUDIO_EXTENSIONS, ObjectKind, Stage, StagesFile, Track};
 use crate::stage::fx::{color, is_id};
 use crate::stage::scene::{LayerPalette, LightSettings, PaletteEntry, Scene, Zones};
 
@@ -239,9 +239,16 @@ impl Stage {
             if o.id.is_empty() || !objects.insert(o.id.as_str()) {
                 return fail(format!("objects[{i}].id"), "must be unique and not empty");
             }
-            if !finite(&o.position) || o.size.iter().any(|x| !(x.is_finite() && *x >= 0.0)) {
+            if !finite(&o.position)
+                || o.size.iter().any(|x| !(x.is_finite() && *x >= 0.0))
+                || o.facing.as_ref().is_some_and(|f| !finite(f))
+            {
                 return fail(format!("objects[{i}]"), "position and size must be numbers");
             }
+        }
+        let screens = self.objects.iter().filter(|o| o.kind == ObjectKind::Screen);
+        if screens.count() > 1 {
+            return fail("objects", "must hold one screen at most");
         }
         let mut devices = HashSet::new();
         for (i, l) in self.lights.iter().enumerate() {

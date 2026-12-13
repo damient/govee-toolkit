@@ -87,22 +87,29 @@ fn a_cue_is_due_once_its_lead_crossed_the_clock() {
 fn the_preview_paints_the_state() {
     let s = cues();
     let a = state_at(&s.cues, A, 5.0);
-    assert_eq!(paint(&a, 2, None), [[153, 81, 0], [153, 81, 0]]);
+    assert_eq!(paint(&a, 2, None, None), [[153, 81, 0], [153, 81, 0]]);
     let scene = state_at(&s.cues, A, 20.0);
-    assert_eq!(paint(&scene, 1, None)[0], [153, 99, 51]);
+    assert_eq!(paint(&scene, 1, None, None)[0], [153, 99, 51]);
     let off = LightState {
         power: Some(false),
         ..LightState::default()
     };
-    assert_eq!(paint(&off, 1, None), [[0, 0, 0]]);
-    assert_eq!(paint(&LightState::default(), 1, None), [[96, 96, 96]]);
+    assert_eq!(paint(&off, 1, None, None), [[0, 0, 0]]);
+    assert_eq!(paint(&LightState::default(), 1, None, None), [[96, 96, 96]]);
     let zones = scene_with(json!({ "segment": { "zones": [1], "color": "#0000ff" } }));
     assert_eq!(
-        paint(&zones, 4, Some(2)),
+        paint(&zones, 4, Some(2), None),
         [[96; 3], [96; 3], [0, 0, 255], [0, 0, 255]]
     );
     let drawn = scene_with(json!({ "draw": ["#ff0000", "#00ff00"] }));
-    assert_eq!(paint(&drawn, 4, None)[3], [0, 255, 0]);
+    assert_eq!(paint(&drawn, 4, None, None)[3], [0, 255, 0]);
+    let played = scene_with(json!({ "scene": "Aurora" }));
+    assert_eq!(paint(&played, 1, None, None), [[96; 3]]);
+    let palette = [[255, 0, 0], [0, 0, 255]];
+    assert_eq!(
+        paint(&played, 4, None, Some(&palette)),
+        [[255, 0, 0], [255, 0, 0], [0, 0, 255], [0, 0, 255]]
+    );
 }
 
 fn scene_with(set: Value) -> LightState {

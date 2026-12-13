@@ -43,8 +43,9 @@ pub(crate) async fn status(
                 fields.insert("online".to_owned(), json!(true));
                 fields.insert("brightness_range".to_owned(), json!(supported.brightness));
                 fields.insert("features".to_owned(), features);
-                let look = sdk.shown().get(&DeviceId::new(&id));
-                Look::fields(look.as_ref(), fields);
+                let device = DeviceId::new(&id);
+                Look::fields(sdk.shown().get(&device).as_ref(), fields);
+                sdk.fades().status(&device, fields);
             }
             if headers.contains_key(events::SHARE) {
                 let mut event = record.clone();

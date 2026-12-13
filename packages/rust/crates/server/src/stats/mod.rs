@@ -1,0 +1,312 @@
+//! `/api/sts`: the anonymous statistics of Studio (`docs/stats.md`). Nothing
+//! here runs on the `lan` send path: a fault of the server enters the queue
+//! only on an answer 500.
+
+mod clean;
+mod queue;
+mod save;
+mod send;
+
+use std::collections::BTreeSet;
+use std::panic::Location;
+use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use axum::extract::State;
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+use axum::{Json, Router};
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+use self::queue::{Client, Event, Fault, Kind, Queue, Source};
+pub use self::save::flush;
+use self::send::Verdict;
+use crate::storage::{self, Storage};
+use crate::sync::lock;
+use crate::{Options, refuse, server};
+
+/// A debug build (`cargo run`, `npm run dev`) sends nothing. `GOVEE_STATS_URL`
+/// at compile time replaces the URL, and an empty value turns it off.
+const URL: Option<&str> = match option_env!("GOVEE_STATS_URL") {
+    Some(url) => Some(url),
+    None if cfg!(debug_assertions) => None,
+    None => Some("https://sts.gvetk.com"),
+};
+const SWITCH: &str = "GOVEE_STATS";
+/// The first send waits for the start of the server to settle.
+const FIRST: Duration = Duration::from_secs(20);
+const EVERY: Duration = Duration::from_secs(120);
+const NEXT: Duration = Duration::from_secs(1);
+const POST_MAX: usize = 50;
+const FAULTS_MAX: usize = 50;
+const SEEN_MAX: usize = 500;
+
+fn endpoint() -> Option<&'static str> {
+    static OFF: OnceLock<bool> = OnceLock::new();
+    let off = *OFF.get_or_init(|| {
+        refused(
+            std::env::var(SWITCH).ok().as_deref(),
+            std::env::var("DO_NOT_TRACK").ok().as_deref(),
+        )
+    });
+    URL.filter(|url| !off && !url.is_empty())
+}
+
+fn refused(switch: Option<&str>, dnt: Option<&str>) -> bool {
+    let off = switch.is_some_and(|value| {
+        matches!(
+            value.trim().to_ascii_lowercase().as_str(),
+            "0" | "off" | "false" | "no"
+        )
+    });
+    off || dnt.is_some_and(|value| matches!(value.trim(), "1" | "true"))
+}
+
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| {
+            u64::try_from(since.as_millis()).unwrap_or(u64::MAX)
+        })
+}
+
+fn run_sid() -> &'static str {
+    static SID: OnceLock<String> = OnceLock::new();
+    SID.get_or_init(|| format!("run-{:016x}", uuid::Uuid::new_v4().as_u64_pair().0))
+}
+
+#[derive(Debug)]
+struct Faults {
+    seen: BTreeSet<String>,
+    waiting: Vec<Event>,
+}
+
+static FAULTS: Mutex<Faults> = Mutex::new(Faults {
+    seen: BTreeSet::new(),
+    waiting: Vec::new(),
+});
+
+/// Records a fault once per message and run. `at` is the line that answered it.
+pub(crate) fn fault(message: &str, at: &Location<'_>) {
+    if endpoint().is_some() {
+        let mut faults = lock(&FAULTS);
+        note(&mut faults, message, at.file(), at.line(), now());
+    }
+}
+
+fn note(faults: &mut Faults, message: &str, file: &str, line: u32, t: u64) {
+    if faults.waiting.len() >= FAULTS_MAX
+        || faults.seen.len() >= SEEN_MAX
+        || !faults.seen.insert(message.to_owned())
+    {
+        return;
+    }
+    let file = file.replace('\\', "/");
+    let file = file
+        .rfind("src/")
+        .map_or(file.as_str(), |start| file.get(start..).unwrap_or_default());
+    faults.waiting.push(Event {
+        sid: run_sid().to_owned(),
+        t,
+        k: Kind::Error,
+        p: None,
+        lang: None,
+        err: Some(Fault {
+            src: Source::Server,
+            msg: message.to_owned(),
+            stack: None,
+            at: Some(format!("{file}:{line}")),
+        }),
+    });
+}
+
+fn take_faults() -> Vec<Event> {
+    std::mem::take(&mut lock(&FAULTS).waiting)
+}
+
+#[derive(Debug)]
+pub(crate) struct Stats {
+    queue: Mutex<Queue>,
+    writing: Mutex<()>,
+    /// The queue holds events that `stats.json` does not.
+    dirty: AtomicBool,
+    scheduled: AtomicBool,
+    path: Option<PathBuf>,
+    server: Arc<server::Store>,
+    url: Option<&'static str>,
+    home: Option<String>,
+}
+
+impl Stats {
+    fn new(server: Arc<server::Store>, storage: Option<&Storage>) -> Self {
+        let url = endpoint();
+        let path = storage.map(|storage| storage.dir.join("stats.json"));
+        let on = url.is_some() && server.get().settings.stats;
+        let queue = match &path {
+            Some(path) if on => storage::read(path)
+                .ok()
+                .flatten()
+                .map(|text| Queue::parse(&text)),
+            Some(path) => {
+                storage::remove(path).ok();
+                None
+            }
+            None => None,
+        };
+        Self {
+            queue: Mutex::new(queue.unwrap_or_default()),
+            writing: Mutex::new(()),
+            dirty: AtomicBool::new(false),
+            scheduled: AtomicBool::new(false),
+            path,
+            server,
+            url,
+            home: dirs::home_dir().map(|home| home.to_string_lossy().into_owned()),
+        }
+    }
+
+    fn on(&self) -> bool {
+        self.url.is_some() && self.server.get().settings.stats
+    }
+
+    fn queue(&self) -> std::sync::MutexGuard<'_, Queue> {
+        lock(&self.queue)
+    }
+
+    fn add(&self, client: &Client, events: Vec<Event>) {
+        let now = now();
+        let mut queue = self.queue();
+        for event in events {
+            queue.push(client.clone(), event.cleaned(self.home.as_deref()), now);
+        }
+    }
+
+    /// The wait before the next cycle, `None` after a failure.
+    async fn cycle(self: &Arc<Self>, http: &reqwest::Client, url: &str) -> Option<Duration> {
+        let faults = take_faults();
+        if !self.on() {
+            return Some(EVERY);
+        }
+        let changed = !faults.is_empty() || self.queue().prune(now());
+        self.add(&Client::default(), faults);
+        if changed {
+            self.save().await;
+        }
+        let Some(batch) = self.queue().batch() else {
+            return Some(EVERY);
+        };
+        match send::send(http, url, send::body(&batch, now())).await {
+            Verdict::Later => None,
+            Verdict::Sent | Verdict::Refused => {
+                self.queue().remove(&batch);
+                self.save().await;
+                Some(if self.queue().is_empty() { EVERY } else { NEXT })
+            }
+        }
+    }
+}
+
+async fn run(stats: Arc<Stats>, base: &'static str) {
+    let http = match send::client() {
+        Ok(http) => http,
+        Err(error) => {
+            tracing::debug!("stats: no HTTP client: {error}");
+            return;
+        }
+    };
+    let url = format!("{}/v1/e", base.trim_end_matches('/'));
+    let mut failures = 0;
+    tokio::time::sleep(FIRST).await;
+    loop {
+        let wait = if let Some(wait) = stats.cycle(&http, &url).await {
+            failures = 0;
+            wait
+        } else {
+            failures += 1;
+            send::backoff(failures)
+        };
+        tokio::time::sleep(wait).await;
+    }
+}
+
+/// `send` starts the task that sends the queue.
+pub(crate) fn routes(server: &Arc<server::Store>, options: &Options, send: bool) -> Router {
+    let stats = Arc::new(Stats::new(Arc::clone(server), options.storage.as_ref()));
+    save::register(&stats);
+    if let (true, Some(base)) = (send, stats.url) {
+        tokio::spawn(run(Arc::clone(&stats), base));
+    }
+    Router::new()
+        .route("/sts", get(status).put(set))
+        .route("/sts/events", post(record))
+        .with_state(stats)
+}
+
+fn state(stats: &Stats) -> Value {
+    json!({ "on": stats.server.get().settings.stats, "sending": stats.url.is_some() })
+}
+
+async fn status(State(stats): State<Arc<Stats>>) -> Json<Value> {
+    Json(state(&stats))
+}
+
+async fn set(State(stats): State<Arc<Stats>>, Json(body): Json<Value>) -> Response {
+    let Some(on) = body.get("on").and_then(Value::as_bool) else {
+        return refuse(StatusCode::BAD_REQUEST, "expected { \"on\": true | false }");
+    };
+    let store = Arc::clone(&stats.server);
+    let saved = storage::blocking(move || store.update(|server| server.settings.stats = on));
+    if let Err(error) = saved.await {
+        return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
+    }
+    if !on {
+        take_faults();
+        stats.queue().clear();
+        stats.save().await;
+    }
+    Json(state(&stats)).into_response()
+}
+
+#[derive(Debug, Deserialize)]
+struct Report {
+    #[serde(flatten)]
+    client: Client,
+    events: Vec<Event>,
+}
+
+async fn record(State(stats): State<Arc<Stats>>, Json(report): Json<Report>) -> StatusCode {
+    if !stats.on() {
+        return StatusCode::NO_CONTENT;
+    }
+    let events: Vec<Event> = report
+        .events
+        .into_iter()
+        .take(POST_MAX)
+        .filter_map(from_ui)
+        .collect();
+    if !events.is_empty() {
+        stats.add(&report.client, events);
+        stats.later();
+    }
+    StatusCode::NO_CONTENT
+}
+
+/// The web UI cannot speak for the server, and an error needs its fault.
+fn from_ui(mut event: Event) -> Option<Event> {
+    if event.sid.is_empty() || event.t == 0 {
+        return None;
+    }
+    match (event.k, &mut event.err) {
+        (Kind::Error, Some(err)) => err.src = Source::Ui,
+        (Kind::Error, None) => return None,
+        (_, err) => *err = None,
+    }
+    Some(event)
+}
+
+#[cfg(test)]
+mod tests;

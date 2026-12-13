@@ -5,8 +5,7 @@ use govee_toolkit::codec::white;
 use super::LightState;
 use crate::change::Zones;
 
-/// No cue set the look yet, or the firmware animates it (a scene of the
-/// device).
+/// No cue set the look yet, or a scene of the device with no palette.
 const GREY: [u8; 3] = [96, 96, 96];
 
 fn zone(p: usize, pixels: usize, zones: usize) -> usize {
@@ -14,9 +13,15 @@ fn zone(p: usize, pixels: usize, zones: usize) -> usize {
 }
 
 /// `segments` is the zone count of the `segment` entry of the light. Without
-/// it, each pixel is one zone.
+/// it, each pixel is one zone. `palette` is the colors of the scene of the
+/// look: the firmware animates the scene, so the preview shows them still.
 #[must_use]
-pub(crate) fn paint(state: &LightState, pixels: usize, segments: Option<usize>) -> Vec<[u8; 3]> {
+pub(crate) fn paint(
+    state: &LightState,
+    pixels: usize,
+    segments: Option<usize>,
+    palette: Option<&[[u8; 3]]>,
+) -> Vec<[u8; 3]> {
     if state.power == Some(false) {
         return vec![[0; 3]; pixels];
     }
@@ -30,6 +35,12 @@ pub(crate) fn paint(state: &LightState, pixels: usize, segments: Option<usize>) 
             for (p, px) in rgb.iter_mut().enumerate() {
                 if let Some(color) = draw.get(zone(p, pixels, draw.len())) {
                     *px = color.rgb();
+                }
+            }
+        } else if let (Some(_), Some(palette)) = (&look.scene, palette) {
+            for (p, px) in rgb.iter_mut().enumerate() {
+                if let Some(color) = palette.get(zone(p, pixels, palette.len())) {
+                    *px = *color;
                 }
             }
         } else if let Some(segment) = &look.segment {

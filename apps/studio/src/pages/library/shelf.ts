@@ -1,8 +1,10 @@
 // A page of cards in sections, with segments that pick one section or All. Library and Stage use it.
+// A click on the segment that is checked goes back to All.
 
 import { type Fit, follow, grid } from "./grid.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
+import { seg } from "../../components/seg/seg.ts";
 
 export interface Section<S extends string> {
   segment: S;
@@ -27,21 +29,6 @@ export interface Shelf<S extends string> {
   draw: (sections: Section<S>[]) => void;
 }
 
-function option<S extends string>(spec: ShelfSpec<S>, value: S | "all", name: string, change: () => void): HTMLLabelElement {
-  const label = element("label", "");
-  const input = element("input", "");
-  input.type = "radio";
-  input.name = name;
-  input.value = value;
-  input.checked = value === spec.memory.segment;
-  input.addEventListener("change", () => {
-    spec.memory.segment = value;
-    change();
-  });
-  label.append(input, t(spec.labels[value]));
-  return label;
-}
-
 function toTop(node: HTMLElement): void {
   for (let box: HTMLElement | null = node; box !== null; box = box.parentElement) box.scrollTop = 0;
 }
@@ -52,14 +39,8 @@ function spacer(heading: HTMLElement): HTMLElement {
   return heading;
 }
 
-let count = 0;
-
 export function shelf<S extends string>(spec: ShelfSpec<S>, signal: AbortSignal): Shelf<S> {
   const body = element("div", "library-body");
-  const group = element("div", "seg");
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-label", spec.label);
-  const name = `shelf-${String((count += 1))}`;
   let last: Section<S>[] = [];
   const fit = follow(body, signal);
   const draw = (sections: Section<S>[]): void => {
@@ -67,16 +48,25 @@ export function shelf<S extends string>(spec: ShelfSpec<S>, signal: AbortSignal)
     const fits: Fit[] = [];
     const all = spec.memory.segment === "all";
     const shown = sections.filter((part) => (all ? part.optional !== true || part.cards.length > 0 : part.segment === spec.memory.segment));
+    // A play draws the rows again: each one keeps its scroll.
+    const lefts = new Map([...body.querySelectorAll<HTMLElement>(".library-row")].map((row) => [row.dataset["segment"], row.scrollLeft]));
     body.replaceChildren(...shown.flatMap((part) => parts(part, all, fits)));
     fit(fits);
+    for (const row of body.querySelectorAll<HTMLElement>(".library-row")) row.scrollLeft = lefts.get(row.dataset["segment"]) ?? 0;
   };
+  const segments = seg<S | "all">({
+    label: spec.label,
+    choices: (["all", ...spec.order] as const).map((value) => ({ value, label: t(spec.labels[value]) })),
+    value: spec.memory.segment,
+    again: "all",
+    change: (value) => {
+      spec.memory.segment = value;
+      draw(last);
+    },
+  });
   const go = (to: S): void => {
     spec.memory.segment = to;
-    const input = group.querySelector<HTMLInputElement>(`input[value="${to}"]`);
-    if (input !== null) {
-      input.checked = true;
-      input.focus();
-    }
+    segments.set(to, true);
     draw(last);
     toTop(body);
   };
@@ -89,9 +79,9 @@ export function shelf<S extends string>(spec: ShelfSpec<S>, signal: AbortSignal)
     if (!all) return [spacer(heading), grid(part.cards)[0]];
     const more = { label: t("library.more", { count: String(part.cards.length) }), run: () => { go(part.segment); } };
     const [list, fitList] = grid(part.cards, more);
+    list.dataset["segment"] = part.segment;
     fits.push(fitList);
     return [heading, list];
   };
-  group.append(...(["all", ...spec.order] as const).map((value) => option(spec, value, name, () => { draw(last); })));
-  return { group, body, draw };
+  return { group: segments.node, body, draw };
 }

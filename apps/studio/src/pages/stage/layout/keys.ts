@@ -8,7 +8,8 @@ export function tool(name: Tool, placing: string | null = null): void {
 
 export function duplicate(): void {
   const o = state.selection?.kind === "object" ? object(state.selection.id) : undefined;
-  if (!o) return;
+  // A room holds one screen at most.
+  if (!o || o.kind === "screen") return;
   checkpoint();
   const copy = structuredClone(o);
   copy.id = newId(o.label);

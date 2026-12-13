@@ -150,6 +150,7 @@ impl Shared {
         for _ in 0..STATUS_ATTEMPTS {
             if send_it && let Err(e) = self.socket.send_to(&bytes, addr).await {
                 self.clear_probe(id);
+                self.record_no_host(id, &e);
                 return Err(e);
             }
             outcome = tokio::time::timeout(timeout, watcher.changed()).await;
@@ -184,6 +185,13 @@ impl Shared {
             && let Some(tracked) = devices.get_mut(id)
         {
             tracked.probing = false;
+        }
+    }
+
+    /// A send that finds no host counts as a request with no answer.
+    pub(super) fn record_no_host(&self, id: &DeviceId, error: &Error) {
+        if error.no_host() {
+            self.record(id, false, Instant::now());
         }
     }
 

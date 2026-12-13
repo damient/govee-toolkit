@@ -33,3 +33,6 @@
 .nearby-state { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .nearby-state:empty { display: none; }
 .nearby-state.done { color: var(--accent-cyan); }
+
+.protect { align-items: center; }
+.protect .buttons { align-self: stretch; }

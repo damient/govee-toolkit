@@ -1,16 +1,13 @@
 //! What `lan.rs` and `commands.rs` share.
 
 use std::fmt;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::Mutex;
 
 use govee_toolkit::{DeviceId, DeviceStatus, Govee, Verb};
 
 use super::engine::Fault;
 use crate::change;
-
-pub(super) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
-}
+pub(super) use crate::sync::lock;
 
 pub(super) fn fault(faults: &Mutex<Vec<Fault>>, device: &DeviceId, error: &dyn fmt::Display) {
     lock(faults).push(Fault {
@@ -44,6 +41,20 @@ pub(super) async fn send(
         }
         Err(error) => fault(faults, device, &error),
     }
+}
+
+/// The verbs that put back what a stream does not: the disarm restores the
+/// color, and the lamp drops a third command sent back to back.
+pub(crate) fn stream_restore_verbs(status: &DeviceStatus) -> Vec<Verb> {
+    let mut verbs: Vec<Verb> = status
+        .brightness
+        .map(Verb::Brightness)
+        .into_iter()
+        .collect();
+    if status.on == Some(false) {
+        verbs.push(Verb::Power(false));
+    }
+    verbs
 }
 
 /// The verbs that put a light back as `status` shows it.

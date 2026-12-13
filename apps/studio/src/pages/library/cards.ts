@@ -12,7 +12,6 @@ import { type Key, t } from "../../core/i18n.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { notifyPlayer } from "../../shell/player.ts";
 import { type Preset, deletePreset } from "../../core/presets.ts";
 import type { LightState } from "../../core/basic-scenes.ts";
 import { snapshot } from "../home/panel/presets.ts";
@@ -45,7 +44,7 @@ function playable(art: HTMLElement, text: HTMLElement, play: Play, name: string)
     button.disabled = true;
     play
       .run()
-      .then(notifyPlayer, (failure: unknown) => {
+      .catch((failure: unknown) => {
         faultToast(failure, name);
       })
       .finally(() => {
@@ -112,7 +111,7 @@ function glyphOver(node: HTMLElement, glyph: string): void {
 }
 
 /** A card that opens `href`: the whole card is the link. `glyph` goes over a picture, and `more` is the menu of the card. */
-export function linkCard(mark: string | HTMLElement, name: string, meta: string, href: string, glyph?: string, more?: HTMLElement): HTMLLIElement {
+export function linkCard(mark: string | Element, name: string, meta: string, href: string, glyph?: string, more?: HTMLElement): HTMLLIElement {
   const li = element("li", "library-card halo");
   const link = element("a", "library-link");
   link.href = href;
@@ -134,7 +133,7 @@ export function linkCard(mark: string | HTMLElement, name: string, meta: string,
   return li;
 }
 
-export function card(mark: string | HTMLElement, name: string, meta: string, more: HTMLElement, play?: Play): HTMLLIElement {
+export function card(mark: string | Element, name: string, meta: string, more: HTMLElement, play?: Play): HTMLLIElement {
   const li = element("li", "library-card halo");
   const art = element("span", "library-art");
   art.append(typeof mark === "string" ? icon(mark) : mark);

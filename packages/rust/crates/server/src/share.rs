@@ -1,5 +1,4 @@
-//! `/api/share`. The API has no authentication, so sharing is off by default
-//! and only a client on this machine can switch it.
+//! `/api/share`, off by default. `access.rs` guards it with the code.
 
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
@@ -14,9 +13,14 @@ use serde_json::{Value, json};
 use tokio::task::AbortHandle;
 
 use crate::server::Store;
-use crate::{refuse, storage};
+use crate::{access, refuse, storage};
 
 const RETRY: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Replaces the address of the Mobile page. Nothing checks that it works.
+pub(crate) fn preset_url() -> Option<&'static str> {
+    option_env!("GOVEE_SHARE_URL").filter(|url| !url.is_empty())
+}
 
 #[derive(Debug, Default)]
 pub(crate) struct Share {
@@ -82,6 +86,11 @@ impl Share {
         let _ = self.app.set(app);
     }
 
+    /// `None` before `crate::routes` returns.
+    pub(crate) fn app(&self) -> Option<Router> {
+        self.app.get().cloned()
+    }
+
     fn lock(&self) -> MutexGuard<'_, Option<Open>> {
         self.open.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -111,8 +120,8 @@ impl Share {
         json!({
             "fixed": fixed,
             "shared": fixed || address.is_some(),
-            "url": address.map(|addr| format!("http://{addr}/")),
-            "control": local.0 && !fixed && self.listen.is_some(),
+            "url": address.map(|addr| preset_url().map_or_else(|| format!("http://{addr}/"), str::to_owned)),
+            "control": !fixed && self.listen.is_some(),
             "local": local.0,
         })
     }
@@ -153,7 +162,7 @@ impl Share {
 }
 
 /// A UDP `connect` sends no packet: it only picks the route.
-fn lan_ip() -> io::Result<IpAddr> {
+pub(crate) fn lan_ip() -> io::Result<IpAddr> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?;
     // TEST-NET-1 takes the default route. The mDNS group also has a route on
     // a network with no gateway.
@@ -186,28 +195,30 @@ pub(crate) async fn guard(
     if !local && !share.fixed() && share.opened().is_none() {
         return StatusCode::FORBIDDEN.into_response();
     }
+    let path = request.uri().path();
+    if !local
+        && !access::admits(
+            share.store.get().settings.access.as_ref(),
+            request.method(),
+            path,
+            request.headers(),
+        )
+    {
+        return access::refuse_code();
+    }
     request.extensions_mut().insert(Local(local));
     next.run(request).await
 }
 
-pub(crate) async fn get(
-    State(share): State<Arc<Share>>,
-    Extension(local): Extension<Local>,
-) -> Json<Value> {
+async fn get(State(share): State<Arc<Share>>, Extension(local): Extension<Local>) -> Json<Value> {
     Json(share.state(local))
 }
 
-pub(crate) async fn set(
+async fn set(
     State(share): State<Arc<Share>>,
     Extension(local): Extension<Local>,
     Json(body): Json<Value>,
 ) -> Response {
-    if !local.0 {
-        return refuse(
-            StatusCode::FORBIDDEN,
-            "only this computer can switch sharing",
-        );
-    }
     if share.fixed() {
         return refuse(
             StatusCode::CONFLICT,
@@ -233,4 +244,10 @@ pub(crate) async fn set(
         return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
     }
     Json(share.state(local)).into_response()
+}
+
+pub(crate) fn routes(share: &Arc<Share>) -> Router {
+    Router::new()
+        .route("/share", axum::routing::get(get).post(set))
+        .with_state(Arc::clone(share))
 }

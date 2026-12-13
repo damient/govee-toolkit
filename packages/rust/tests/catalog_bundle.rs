@@ -12,7 +12,7 @@ use govee_toolkit::codec::{CATALOG_VERSION, SCHEMA_VERSION};
 use govee_toolkit::installed::{
     BUNDLE_FORMAT, Bundle, SIGNATURE_FILE, Source, install_to, load_from, reset_in,
 };
-use minisign::KeyPair;
+use minisign::{KeyAlgorithm, KeyPair};
 
 fn devices() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../devices")
@@ -50,7 +50,7 @@ struct Signer {
 impl Signer {
     fn new() -> Self {
         Self {
-            pair: KeyPair::generate_unencrypted_keypair().unwrap(),
+            pair: KeyPair::generate_unencrypted_keypair(KeyAlgorithm::Ed25519).unwrap(),
         }
     }
 
