@@ -89,7 +89,14 @@ async fn the_screen_of_a_browser_feeds_the_run_and_its_end_stops_the_frames() {
         shown["rgb"].as_str().unwrap().starts_with("/wAA"),
         "{shown}"
     );
-    assert!(count(&log, "frame AA 4") >= 2);
+    // The run sends at 10 Hz: the preview can show the first frame before the
+    // second leaves.
+    let sent = tokio::time::timeout(Duration::from_secs(2), async {
+        while count(&log, "frame AA 4") < 2 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    });
+    assert!(sent.await.is_ok(), "{:?}", log.lock().unwrap());
 
     call(&app, "POST", "/api/dreamview/stop", "").await;
     assert_eq!(ask(&mut browser).await["width"], Value::Null);
