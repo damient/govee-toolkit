@@ -9,7 +9,7 @@ use std::collections::VecDeque;
 use std::f32::consts::PI;
 use std::time::Duration;
 
-use super::spectrum::{SIZE, fft};
+use super::spectrum::{Fft, SIZE};
 
 /// The count of the frequency ranges.
 pub const RANGES: usize = 5;
@@ -58,9 +58,7 @@ pub(crate) struct Block {
 
 #[derive(Debug)]
 pub(crate) struct Beats {
-    window: Vec<f32>,
-    re: Vec<f32>,
-    im: Vec<f32>,
+    fft: Fft,
     sums: VecDeque<[f32; RANGES]>,
     /// The time since the last beat. `None` before the first beat.
     since: Option<Duration>,
@@ -73,13 +71,9 @@ impl Beats {
         #[allow(clippy::cast_precision_loss)]
         let last = (SIZE - 1) as f32;
         #[allow(clippy::cast_precision_loss)]
-        let window = (0..SIZE)
-            .map(|i| 0.54 - 0.46 * (2.0 * PI * i as f32 / last).cos())
-            .collect();
+        let fft = Fft::new(|i| 0.54 - 0.46 * (2.0 * PI * i as f32 / last).cos());
         Self {
-            window,
-            re: vec![0.0; SIZE],
-            im: vec![0.0; SIZE],
+            fft,
             sums: VecDeque::with_capacity(HISTORY + 1),
             since: None,
             loudest: REFERENCE / MOST_GAIN,
@@ -99,15 +93,9 @@ impl Beats {
         if self.sums.len() > HISTORY {
             self.sums.pop_front();
         }
-        let mut hits = [false; RANGES];
-        for (range, hit) in hits.iter_mut().enumerate() {
-            *hit = self.hit(range, sums);
-        }
+        let hits: [bool; RANGES] = std::array::from_fn(|range| self.hit(range, sums));
         self.since = self.since.map(|since| since + elapsed);
-        let mut beat = hits.contains(&true);
-        if beat && self.since.is_some_and(|since| since < GAP) {
-            beat = false;
-        }
+        let beat = hits.contains(&true) && self.since.is_none_or(|since| since >= GAP);
         if beat {
             self.since = Some(Duration::ZERO);
         }
@@ -127,17 +115,7 @@ impl Beats {
 
     /// The sum of the magnitudes of each range, on the scale of [`MINIMUM`].
     fn sums(&mut self, samples: &[f32; SIZE], rate: u32) -> [f32; RANGES] {
-        for (((re, im), window), sample) in self
-            .re
-            .iter_mut()
-            .zip(&mut self.im)
-            .zip(&self.window)
-            .zip(samples)
-        {
-            *re = sample * window;
-            *im = 0.0;
-        }
-        fft(&mut self.re, &mut self.im);
+        self.fft.transform(samples);
         #[allow(clippy::cast_precision_loss)]
         let (bin_hz, scale) = (
             rate as f32 / SIZE as f32,
@@ -150,10 +128,7 @@ impl Beats {
                 (high / bin_hz).ceil() as usize,
             );
             (first.max(1)..end.min(SIZE / 2))
-                .map(|bin| {
-                    let re = self.re.get(bin).copied().unwrap_or(0.0);
-                    re.hypot(self.im.get(bin).copied().unwrap_or(0.0))
-                })
+                .map(|bin| self.fft.magnitude(bin))
                 .sum::<f32>()
                 * scale
         })

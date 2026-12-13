@@ -94,7 +94,9 @@ pub(crate) struct Analyser {
     bands: Gain,
     level: Gain,
     beats: Beats,
-    last: Analysis,
+    seq: u64,
+    beat_count: u64,
+    energy: f32,
 }
 
 impl Analyser {
@@ -104,7 +106,9 @@ impl Analyser {
             bands: Gain::new(),
             level: Gain::new(),
             beats: Beats::new(),
-            last: Analysis::default(),
+            seq: 0,
+            beat_count: 0,
+            energy: 0.0,
         }
     }
 
@@ -119,19 +123,19 @@ impl Analyser {
         let level = (level * self.level.follow(level, elapsed)).min(1.0);
 
         let block = self.beats.step(window, rate, elapsed);
-        self.last = Analysis {
-            seq: self.last.seq + 1,
+        self.seq += 1;
+        self.beat_count += u64::from(block.beat);
+        if block.beat {
+            self.energy = block.energy;
+        }
+        Analysis {
+            seq: self.seq,
             bands,
             level,
             ranges: block.ranges,
-            beats: self.last.beats + u64::from(block.beat),
-            energy: if block.beat {
-                block.energy
-            } else {
-                self.last.energy
-            },
-        };
-        self.last.clone()
+            beats: self.beat_count,
+            energy: self.energy,
+        }
     }
 }
 

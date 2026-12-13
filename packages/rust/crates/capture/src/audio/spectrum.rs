@@ -37,29 +37,36 @@ const HIGH_HZ: f32 = 16_000.0;
 /// The level that shows as 0. Full scale shows as 1.
 pub(crate) const FLOOR_DB: f32 = -70.0;
 
+/// A windowed transform of [`SIZE`] samples, with its buffers.
 #[derive(Debug)]
-pub(crate) struct Spectrum {
+pub(crate) struct Fft {
     window: Vec<f32>,
+    /// `(sin, cos)` of `-2 PI k / SIZE` for each `k` below `SIZE / 2`.
+    twiddles: Vec<(f32, f32)>,
     re: Vec<f32>,
     im: Vec<f32>,
 }
 
-impl Spectrum {
-    pub(crate) fn new() -> Self {
-        #[allow(clippy::cast_precision_loss)]
-        let window = (0..SIZE)
-            .map(|i| 0.5 - 0.5 * (2.0 * PI * i as f32 / SIZE as f32).cos())
+impl Fft {
+    /// `window` gives the weight of sample `i`.
+    pub(crate) fn new(window: impl Fn(usize) -> f32) -> Self {
+        #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+        let twiddles = (0..SIZE / 2)
+            .map(|k| {
+                let (sin, cos) = (-2.0 * std::f64::consts::PI * k as f64 / SIZE as f64).sin_cos();
+                (sin as f32, cos as f32)
+            })
             .collect();
         Self {
-            window,
+            window: (0..SIZE).map(window).collect(),
+            twiddles,
             re: vec![0.0; SIZE],
             im: vec![0.0; SIZE],
         }
     }
 
-    /// The level of each band from 0 to 1, lowest band first. `samples`
-    /// holds [`SIZE`] mono samples at `rate` Hz, from -1 to 1.
-    pub(crate) fn bands(&mut self, samples: &[f32], rate: u32) -> [f32; BANDS] {
+    /// Transform `samples`, padded with zeros to [`SIZE`].
+    pub(crate) fn transform(&mut self, samples: &[f32]) {
         let padded = samples.iter().copied().chain(std::iter::repeat(0.0));
         for (((re, im), window), sample) in self
             .re
@@ -71,16 +78,38 @@ impl Spectrum {
             *re = sample * window;
             *im = 0.0;
         }
-        fft(&mut self.re, &mut self.im);
+        fft(&mut self.re, &mut self.im, &self.twiddles);
+    }
+
+    /// The magnitude of `bin` after [`Fft::transform`].
+    pub(crate) fn magnitude(&self, bin: usize) -> f32 {
+        let re = self.re.get(bin).copied().unwrap_or(0.0);
+        re.hypot(self.im.get(bin).copied().unwrap_or(0.0))
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct Spectrum {
+    fft: Fft,
+}
+
+impl Spectrum {
+    pub(crate) fn new() -> Self {
+        #[allow(clippy::cast_precision_loss)]
+        let fft = Fft::new(|i| 0.5 - 0.5 * (2.0 * PI * i as f32 / SIZE as f32).cos());
+        Self { fft }
+    }
+
+    /// The level of each band from 0 to 1, lowest band first. `samples`
+    /// holds [`SIZE`] mono samples at `rate` Hz, from -1 to 1.
+    pub(crate) fn bands(&mut self, samples: &[f32], rate: u32) -> [f32; BANDS] {
+        self.fft.transform(samples);
         #[allow(clippy::cast_precision_loss)]
         let bin_hz = rate as f32 / SIZE as f32;
         // A Hann window halves a sine's peak: 4 / SIZE gives its amplitude.
         #[allow(clippy::cast_precision_loss)]
-        let amplitude = |bin: usize| {
-            let bin = bin.clamp(1, SIZE / 2 - 1);
-            let re = self.re.get(bin).copied().unwrap_or(0.0);
-            re.hypot(self.im.get(bin).copied().unwrap_or(0.0)) * 4.0 / SIZE as f32
-        };
+        let amplitude =
+            |bin: usize| self.fft.magnitude(bin.clamp(1, SIZE / 2 - 1)) * 4.0 / SIZE as f32;
         std::array::from_fn(|band| {
             let (low, high) = (edge(band), edge(band + 1));
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -113,10 +142,11 @@ pub(crate) fn within(low: f32, high: f32) -> std::ops::Range<usize> {
     first..end.max(first)
 }
 
-/// An in-place radix-2 FFT. The length must be a power of two.
+/// An in-place radix-2 FFT. The length must be a power of two, and
+/// `twiddles` must hold the half of it.
 // Every index is below `n`, the length of both slices.
 #[allow(clippy::indexing_slicing)]
-pub(crate) fn fft(re: &mut [f32], im: &mut [f32]) {
+fn fft(re: &mut [f32], im: &mut [f32], twiddles: &[(f32, f32)]) {
     let n = re.len().min(im.len());
     let mut j = 0;
     for i in 1..n {
@@ -133,12 +163,10 @@ pub(crate) fn fft(re: &mut [f32], im: &mut [f32]) {
     }
     let mut len = 2;
     while len <= n {
-        #[allow(clippy::cast_precision_loss)]
-        let angle = -2.0 * PI / len as f32;
+        let stride = n / len;
         for start in (0..n).step_by(len) {
             for k in 0..len / 2 {
-                #[allow(clippy::cast_precision_loss)]
-                let (sin, cos) = (angle * k as f32).sin_cos();
+                let (sin, cos) = twiddles[k * stride];
                 let (a, b) = (start + k, start + k + len / 2);
                 let tr = re[b] * cos - im[b] * sin;
                 let ti = re[b] * sin + im[b] * cos;
