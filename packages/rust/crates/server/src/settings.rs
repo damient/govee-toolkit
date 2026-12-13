@@ -52,6 +52,7 @@ fn answer(
                 "os": std::env::consts::OS,
                 "local": local.0,
                 "updates": updates(),
+                "https": crate::tls::port().ok().flatten(),
             }),
         );
     }

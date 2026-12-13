@@ -64,6 +64,32 @@ A value other than empty, `0` or `false` turns the check off. Settings
 then shows the versions and no update button. Use it for a build that
 another channel updates, such as a system image.
 
+### Serve HTTPS too
+
+A browser shares its screen with Live only over https, or on the computer
+of the server (see [`dreamview.md`](dreamview.md#browser-screen)). To open
+a second listener over HTTPS, set `GOVEE_HTTPS_PORT` when you build the
+server:
+
+```sh
+GOVEE_HTTPS_PORT=443 cargo build --release -p govee-toolkit-server
+```
+
+- The listener of `--listen` stays plain HTTP, and stays the address of
+  the Mobile page.
+- The HTTPS listener takes the IP address of `--listen` and the port of the
+  variable. An empty value turns it off. A value that is not a port stops
+  the server at the start.
+- At the first start, the server makes a self-signed certificate and keeps
+  it in the `tls` folder of the configuration folder, with its key readable
+  by the owner alone. It covers `localhost`, `127.0.0.1`, `::1`, the address
+  of this machine on the network and the host of `GOVEE_SHARE_URL`. When
+  that list changes, the server makes a new certificate.
+- A browser warns at the first visit over HTTPS, and the user accepts the
+  certificate. A new certificate makes it warn again.
+- `GET /api/settings` gives the port as `server.https`. Live uses it to
+  offer the HTTPS address when the user picks the screen of the browser.
+
 ### Set the address of the Mobile page
 
 The Mobile page shows the address of the server on the network, and a QR
@@ -215,7 +241,7 @@ shape of the settings adds a row.
 | `DELETE /api/pads/grids/{id}` | deletes the grid `id`, and answers as `GET`. An unknown `id` gets 404 |
 | `GET /api/share` | `{ "fixed", "shared", "url", "control", "local" }`: `fixed` when `--listen` opens the network already, `url` while sharing is on (`GOVEE_SHARE_URL` at build time replaces the address), `control` when the caller can switch sharing, `local` when the caller is on this machine |
 | `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `server.json`, and answers as `GET`. A server started with a network `--listen` gets 409 |
-| `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "transition_ms", "server" }`: `transition_ms` is the length of a transition in milliseconds, 0 to 3000, kept in `server.json`. `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os", "local", "updates" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), the operating system (`macos`, `windows`, `linux`), `local` when the caller is on this machine, and `updates`, `false` when the server was built with `GOVEE_NO_UPDATE_CHECK`. A client can read it only |
+| `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "transition_ms", "server" }`: `transition_ms` is the length of a transition in milliseconds, 0 to 3000, kept in `server.json`. `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os", "local", "updates", "https" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), the operating system (`macos`, `windows`, `linux`), `local` when the caller is on this machine, `updates`, `false` when the server was built with `GOVEE_NO_UPDATE_CHECK`, and `https`, the port of `GOVEE_HTTPS_PORT` or `null`. A client can read it only |
 | `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in `server.json` and creates the folder at the first write |
 | `GET /api/access` | `{ "set", "granted" }`: `set` when the server has an access code, `granted` when the caller can use the API. A caller with a valid cookie gets the cookie again |
 | `PUT /api/access` | `{ "code": "<6 digits>" }` sets the code, `{ "code": null }` removes it. The answer is the one of `GET`, with the new cookie for the caller. Another value gets 400 |

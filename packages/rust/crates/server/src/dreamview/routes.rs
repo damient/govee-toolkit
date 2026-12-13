@@ -148,5 +148,6 @@ pub(crate) fn routes(dreamview: Arc<DreamView>) -> Router {
         .route("/dreamview/permissions", get(permissions))
         .route("/dreamview/permissions/request", post(request))
         .route("/dreamview/preview", get(super::preview::upgrade))
+        .route("/dreamview/screen", get(super::browser::upgrade))
         .with_state(dreamview)
 }

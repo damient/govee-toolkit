@@ -2,12 +2,15 @@
 
 import { type Mode, type Status, dreamview, start, stop } from "./dreamview.ts";
 import { listen } from "./events.ts";
+import { stopShare } from "./screen-share.ts";
 
 let status: Status | null = null;
 const listeners = new Set<(status: Status) => void>();
 
 function set(next: Status): void {
   status = next;
+  // The share of this browser lives as long as the run.
+  if (next.state === "off" || next.state === "failed") stopShare();
   for (const listener of listeners) listener(next);
 }
 

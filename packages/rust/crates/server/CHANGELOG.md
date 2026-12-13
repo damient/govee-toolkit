@@ -10,6 +10,14 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 - `GOVEE_NO_UPDATE_CHECK` at build time turns off the update check of
   Studio. `GET /api/settings` gives it as `server.updates`.
+- DreamView reads the screen of a browser for a server with no screen:
+  `screen.display` `browser`, and `GET /api/dreamview/screen`, a WebSocket
+  that takes the frames. A start with no browser linked fails with
+  `no_device`, and the run never falls back to a display of the server.
+- `GOVEE_HTTPS_PORT` at build time opens a second listener over HTTPS, with
+  a self-signed certificate that the server makes and keeps in the
+  configuration folder. The listener of `--listen` stays plain HTTP.
+  `GET /api/settings` gives the port as `server.https`.
 - `GOVEE_SHARE_URL` at build time sets the `url` of `GET /api/share`, which
   the Mobile page of Studio shows, for example `http://govee.local/`.
 - An access code of 6 digits protects the server on the network:

@@ -4,7 +4,9 @@ import { type Key, explain, t } from "../../core/i18n.ts";
 import type { Mode, Status } from "../../core/dreamview.ts";
 import { PLAY, STOP, icon } from "../../components/icon/icon.ts";
 import { changed, flush, model } from "./model.ts";
-import { refresh, running, startDreamview, stopDreamview } from "../../core/dreamview-live.ts";
+import { current, refresh, running, startDreamview, stopDreamview } from "../../core/dreamview-live.ts";
+import { BROWSER, canShare, shareScreen, stopShare } from "../../core/screen-share.ts";
+import { shareHelp } from "./share-help.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
 import { Failure } from "../../core/http.ts";
 import { element } from "../../core/dom.ts";
@@ -28,8 +30,27 @@ export function failedToast(status: Status): void {
   });
 }
 
+/** The user stopped the share from the browser: Live stops, as it does when the server loses its display. */
+function shareEnded(): void {
+  if (!running(current())) return;
+  stopDreamview().catch((failure: unknown) => {
+    faultToast(failure, t("dreamview.stop.failed"));
+  });
+}
+
+/** `false` when the screen of this browser does not reach the server: Live does not start. */
+function shared(mode: Mode): Promise<boolean> {
+  if (mode !== "screen" || model().screen.display !== BROWSER) {
+    stopShare();
+    return Promise.resolve(true);
+  }
+  if (!canShare()) return shareHelp().then(() => false);
+  return shareScreen(shareEnded);
+}
+
 async function begin(mode: Mode): Promise<void> {
   await flush();
+  if (!(await shared(mode))) return;
   const next = await startDreamview(mode);
   if (next.state === "failed") failedToast(next);
 }

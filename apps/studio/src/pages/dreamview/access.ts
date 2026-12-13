@@ -1,5 +1,6 @@
 // The permissions of macOS that the modes need: a flow at the first visit, then a line when one is denied.
 
+import { BROWSER } from "../../core/screen-share.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { type Mode, type Settings } from "../../core/dreamview.ts";
 import { type Permission, type Permissions, type Sources, ask, permissions } from "../../core/dreamview-sources.ts";
@@ -158,7 +159,7 @@ export async function introduce(): Promise<void> {
 
 /** The permissions that `mode` needs with `settings`: Music needs the one of its source alone. */
 export function needs(mode: Mode, settings: Settings): Permission[] {
-  if (mode === "screen") return ["screen"];
+  if (mode === "screen") return settings.screen.display === BROWSER ? [] : ["screen"];
   return [settings.music.source.kind === "input" ? "microphone" : "system_audio"];
 }
 
@@ -189,7 +190,7 @@ export function deniedLines(found: Permissions, kinds: Permission[]): HTMLElemen
 export function sourceLines(found: Sources, access: Permissions | null, mode: Mode, settings: Settings): HTMLElement[] {
   const kind = settings.music.source.kind;
   const fault = mode === "screen" ? found.faults.displays : kind === "input" ? found.faults.inputs : found.faults.outputs;
-  if (fault === undefined) return [];
+  if (fault === undefined || (mode === "screen" && settings.screen.display === BROWSER)) return [];
   const [permission] = needs(mode, settings);
   const given = access === null || permission === undefined || ["granted", "not_required"].includes(access[permission]);
   const link = button(t("welcome.open.macos"));

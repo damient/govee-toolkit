@@ -16,7 +16,7 @@ use crate::events::Events;
 use crate::player::tests::call;
 use crate::{Options, Storage, Web};
 
-type Log = Arc<Mutex<Vec<String>>>;
+pub(super) type Log = Arc<Mutex<Vec<String>>>;
 
 #[derive(Debug, Default)]
 struct Fake {
@@ -83,7 +83,13 @@ impl Sink for FakeSink {
     }
 
     fn send(&self, colors: &[[u8; 3]]) -> Result<(), String> {
-        let line = format!("frame {} {}", self.device, colors.len());
+        // ` lit` when a zone is not black.
+        let lit = if colors.iter().any(|c| *c != [0; 3]) {
+            " lit"
+        } else {
+            ""
+        };
+        let line = format!("frame {} {}{lit}", self.device, colors.len());
         self.log.lock().unwrap().push(line);
         Ok(())
     }
@@ -96,7 +102,7 @@ impl Sink for FakeSink {
     }
 }
 
-fn count(log: &Log, what: &str) -> usize {
+pub(super) fn count(log: &Log, what: &str) -> usize {
     log.lock()
         .unwrap()
         .iter()
@@ -104,7 +110,7 @@ fn count(log: &Log, what: &str) -> usize {
         .count()
 }
 
-fn setup(name: &str, sources: Stub) -> (std::path::PathBuf, Router, Log) {
+pub(super) fn setup(name: &str, sources: Stub) -> (std::path::PathBuf, Router, Log) {
     let dir = std::env::temp_dir().join(format!("govee-dreamview-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
@@ -127,7 +133,7 @@ fn setup(name: &str, sources: Stub) -> (std::path::PathBuf, Router, Log) {
     (dir, app, log)
 }
 
-async fn start(app: &Router, mode: &str) -> Value {
+pub(super) async fn start(app: &Router, mode: &str) -> Value {
     let body = json!({ "mode": mode }).to_string();
     let (status, state) = call(app, "POST", "/api/dreamview/start", &body).await;
     assert_eq!(status, StatusCode::OK, "{state}");

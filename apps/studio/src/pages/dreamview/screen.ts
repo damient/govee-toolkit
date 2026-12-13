@@ -13,12 +13,14 @@ import { element } from "../../core/dom.ts";
 import { gridResized } from "./grid.ts";
 import { seg } from "../../components/seg/seg.ts";
 import { sizeFields } from "./grid-tools.ts";
+import { BROWSER, canShare } from "../../core/screen-share.ts";
+import { shareHelp } from "./share-help.ts";
 
 export type Mapping = Settings["screen"]["mapping"];
 
 function displayPicker(found: Sources): HTMLSelectElement {
   const screen = model().screen;
-  const options = [option("", t("dreamview.display.default"))];
+  const options = [option("", t("dreamview.display.default")), option(BROWSER, t("dreamview.display.browser"))];
   for (const display of found.displays) {
     const size = display.width > 0 ? ` (${String(display.width)} × ${String(display.height)})` : "";
     options.push(option(display.id, `${display.name}${size}`));
@@ -27,6 +29,7 @@ function displayPicker(found: Sources): HTMLSelectElement {
   const node = select(t("dreamview.display"), options, value, (next) => {
     model().screen.display = next === "" ? null : next;
     changed();
+    if (next === BROWSER && !canShare()) void shareHelp();
   });
   if (node.value !== value) {
     node.append(option(value, value));

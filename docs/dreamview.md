@@ -3,8 +3,8 @@
 DreamView streams colors to the lights over `lan`, at the rate of each light.
 It has two modes:
 
-- `screen`: the colors of a display of this computer, mapped to the zones of
-  the lights.
+- `screen`: the colors of a display of this computer, or of the screen that
+  a browser shares, mapped to the zones of the lights.
 - `music`: an effect that follows the sound of an output or of an input.
 
 Studio shows DreamView as the Live page, at `/live`.
@@ -88,7 +88,7 @@ folder. `GET /api/dreamview/settings` reads them, and
 | `room` | A room ID of `rooms.json`, or `null` for every room. `DreamView` takes the lights of the room alone, in both modes. The room mapping of each mode takes this room, so it needs one |
 | `brightness` | 0 to 100, for every light |
 | `light_brightness` | 0 to 100 by device ID. A light with no entry takes 100. A light takes `brightness` times its own value |
-| `screen.display` | A display ID of `GET /api/dreamview/sources`, or `null` for the main display |
+| `screen.display` | A display ID of `GET /api/dreamview/sources`, `browser` for the screen that a browser shares (see [Browser screen](#browser-screen)), or `null` for the main display |
 | `screen.mapping` | `grid` or `room` |
 | `screen.grid.cols` | 1 to 96 |
 | `screen.grid.rows` | 1 to 54 |
@@ -131,6 +131,7 @@ devices removes it, as it removes the layouts.
 | `GET /api/dreamview/permissions` | `{ "screen", "microphone", "system_audio" }`, each `granted`, `denied`, `undetermined` or `not_required` |
 | `POST /api/dreamview/permissions/request` | `{ "kind": "screen" \| "microphone" \| "system_audio" }`. Opens the dialog of the system, and answers as `GET` when the user closes it |
 | `GET /api/dreamview/preview` | A WebSocket, see [Preview](#preview) |
+| `GET /api/dreamview/screen` | A WebSocket that takes the screen of a browser, see [Browser screen](#browser-screen) |
 
 The status:
 
@@ -282,6 +283,37 @@ A zone takes the mean of the pixels that it covers. A light with more zones
 than pixels gives one pixel to more than one zone. A light that the layout
 does not place stays black.
 
+## Browser screen
+
+A server with no screen, such as a Raspberry Pi, reads the screen of a
+browser. Studio sends it when `screen.display` is `browser`:
+
+1. At Start, the browser asks the user for a screen, a window or a tab.
+2. Studio opens `GET /api/dreamview/screen`, then starts DreamView.
+3. The server sends `{ "width", "fps" }` at the link and at each change. A
+   `null` width asks for no frame. The width is the width of the capture
+   (see `screen.grid.cols`).
+4. The browser sends one binary message per frame: the width and the height
+   as `u16` little-endian, then RGB8, row after row from the top. A side is
+   1 to 512 pixels.
+
+The mapping and the preview read these frames as they read a display of the
+server. The server asks for no permission of its system.
+
+One browser holds the link. A new link closes the one before with the code
+1008, and so does a frame that breaks the layout. A start with no link
+fails with `no_device`. A link that drops during a run is a fault that can
+pass (see [Recovery](#recovery)): the lights go black and the run waits 30
+seconds for the browser. When the user stops the share in the browser,
+Studio stops DreamView.
+
+A browser captures a screen only on `https` or on `localhost`, and a phone
+browser does not. `govee-server` serves `http`, so a browser on another
+computer of the network shares its screen only through the HTTPS
+listener of `GOVEE_HTTPS_PORT` (see [`server.md`](server.md#serve-https-too)).
+When the user picks the screen of the browser on a page over `http`, Studio
+explains it and offers the HTTPS address of the same page.
+
 ## Recovery
 
 A fault that can pass does not stop DreamView at once: a sleep of the
@@ -291,7 +323,8 @@ leaves its channel.
 - A capture that stops with a fault other than `permission` or `unsupported`
   puts every light to black. The server starts the capture again each second.
 - A display that went away gives way to the main display until the next
-  start.
+  start. The `browser` display has no substitute: the server waits for the
+  browser.
 - A stream that fails closes. The server opens it again every 2 seconds.
 - A gap of 5 seconds or more between two ticks counts as a sleep. The server
   closes every stream, starts the capture again and opens each stream again,

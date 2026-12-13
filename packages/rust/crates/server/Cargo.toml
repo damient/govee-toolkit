@@ -73,6 +73,7 @@ tracing.workspace = true
 trash = "5"
 # The backup zip. `zlib-rs` (Zlib) compresses the JSON and the effects.
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
 
 [dev-dependencies]
 async-trait = "0.1"

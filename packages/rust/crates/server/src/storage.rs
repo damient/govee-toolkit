@@ -66,6 +66,11 @@ impl Storage {
         self.dir.join("studio.json")
     }
 
+    /// The self-signed certificate of `GOVEE_HTTPS_PORT`.
+    pub(crate) fn tls(&self) -> PathBuf {
+        self.dir.join("tls")
+    }
+
     pub(crate) fn server(&self) -> PathBuf {
         self.dir.join("server.json")
     }

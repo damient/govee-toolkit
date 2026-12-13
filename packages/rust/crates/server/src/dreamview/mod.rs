@@ -14,6 +14,7 @@ use crate::events::Events;
 use crate::stage::RoomPixels;
 use crate::{autopilot, devices, facts, player, rooms, stages};
 
+mod browser;
 #[cfg(feature = "capture")]
 mod capture;
 mod color;
@@ -29,6 +30,8 @@ mod screen;
 mod settings;
 mod source;
 
+#[cfg(test)]
+mod browser_tests;
 #[cfg(test)]
 mod commands_tests;
 #[cfg(test)]
@@ -248,6 +251,8 @@ pub(crate) struct DreamView {
     pub(crate) context: Arc<Context>,
     pub(crate) players: Arc<player::Players>,
     pub(crate) autopilot: Arc<autopilot::Autopilot>,
+    /// The screen that a browser sends, for the display `browser`.
+    pub(crate) browser: Arc<browser::Relay>,
     /// Held across a start or a stop, so that the two never mix.
     run: tokio::sync::Mutex<Option<run::Running>>,
 }
@@ -266,14 +271,19 @@ pub(crate) struct Parts {
 
 impl DreamView {
     pub(crate) fn new(parts: Parts) -> Self {
+        let browser = Arc::new(browser::Relay::default());
         Self {
             settings: parts.settings,
-            sources: parts.sources,
+            sources: Arc::new(browser::WithBrowser::new(
+                parts.sources,
+                Arc::clone(&browser),
+            )),
             rig: parts.rig,
             shared: Arc::new(Shared::new(parts.events)),
             context: Arc::new(parts.context),
             players: parts.players,
             autopilot: parts.autopilot,
+            browser,
             run: tokio::sync::Mutex::new(None),
         }
     }

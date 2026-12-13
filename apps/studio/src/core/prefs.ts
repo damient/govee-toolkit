@@ -30,6 +30,8 @@ export interface Server {
   local: boolean;
   /** False when the server was built with `GOVEE_NO_UPDATE_CHECK`. An older server omits it. */
   updates?: boolean;
+  /** The port of the HTTPS listener (`GOVEE_HTTPS_PORT`), `null` without one. An older server omits it. */
+  https?: number | null;
 }
 
 export function readText(name: string): string | null {

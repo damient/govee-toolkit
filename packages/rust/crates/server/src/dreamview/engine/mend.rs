@@ -9,6 +9,7 @@ use tokio::time::Instant;
 
 use super::{Engine, FRAME_HZ, Feed, start_feed};
 use crate::dreamview::Fault;
+use crate::dreamview::browser::BROWSER;
 use crate::dreamview::color::BLACK;
 use crate::dreamview::rig::{Light, LightState, Sink};
 use crate::dreamview::settings::Mode;
@@ -164,8 +165,9 @@ impl Engine {
             .as_ref()
             .is_some_and(|wait| wait.fault.code == "no_device");
         // The display went away: the main display takes over until the next
-        // start.
-        if gone && settings.screen.display.take().is_some() {
+        // start. A browser screen has no substitute: the run waits for it.
+        let browser = settings.screen.display.as_deref() == Some(BROWSER);
+        if gone && !browser && settings.screen.display.take().is_some() {
             tracing::warn!("DreamView falls back to the main display");
         }
         let mode = match self.parts.feed {

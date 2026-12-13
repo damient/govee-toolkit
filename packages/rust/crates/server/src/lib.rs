@@ -56,6 +56,7 @@ mod storage;
 mod store;
 mod studio;
 mod sync;
+mod tls;
 mod web;
 mod wifi;
 mod work;
@@ -380,6 +381,17 @@ pub async fn serve(listener: std::net::TcpListener, options: &Options) -> io::Re
     share.restore();
     remote.restart();
     autopilot.launch(app.clone());
+    if let Some(port) = tls::port()? {
+        let dir = options.storage.as_ref().map(Storage::tls).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "HTTPS keeps its certificate in the configuration folder: this server has none",
+            )
+        })?;
+        let https = tls::TlsListener::bind(&dir, listener.local_addr()?.ip(), port).await?;
+        tracing::info!(address = %axum::serve::Listener::local_addr(&https)?, "govee-server serves HTTPS too");
+        tokio::spawn(axum::serve(https, tls::WithPeer(app.clone())).into_future());
+    }
     listener.set_nonblocking(true)?;
     let service = app.into_make_service_with_connect_info::<SocketAddr>();
     axum::serve(tokio::net::TcpListener::from_std(listener)?, service).await

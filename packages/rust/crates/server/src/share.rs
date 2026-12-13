@@ -21,7 +21,7 @@ const RETRY: std::time::Duration = std::time::Duration::from_secs(5);
 /// `GOVEE_SHARE_URL` at build time replaces the address that the Mobile page
 /// shows, for example a name that mDNS answers. An empty value keeps the
 /// address. The server does not check that the URL reaches it.
-fn preset_url() -> Option<&'static str> {
+pub(crate) fn preset_url() -> Option<&'static str> {
     option_env!("GOVEE_SHARE_URL").filter(|url| !url.is_empty())
 }
 
@@ -166,7 +166,7 @@ impl Share {
 }
 
 /// A UDP `connect` sends no packet: it only picks the route.
-fn lan_ip() -> io::Result<IpAddr> {
+pub(crate) fn lan_ip() -> io::Result<IpAddr> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?;
     // TEST-NET-1 takes the default route. The mDNS group also has a route on
     // a network with no gateway.

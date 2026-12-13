@@ -9,6 +9,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Live: Screen can read the screen of this browser, for a server with no
+  screen. Start asks for a screen, a window or a tab, and a stop of the
+  share in the browser stops Live. The browser shares a screen only over
+  https or on the computer of the server: on a page over http, a dialog
+  explains it, and opens the page over https when the server has an HTTPS
+  listener.
 - A server built with `GOVEE_NO_UPDATE_CHECK` turns off the update check:
   Studio asks GitHub nothing, and Settings shows the versions with no update
   button.
