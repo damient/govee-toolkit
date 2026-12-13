@@ -2,7 +2,7 @@
 //! routes, and who holds a light or a player that two rooms share.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use axum::http::StatusCode;
 use govee_toolkit::DeviceId;
@@ -17,6 +17,7 @@ use super::{Clock, Random, Store};
 use crate::events::Events;
 use crate::signals::Awake;
 use crate::store::Refusal;
+use crate::sync::lock;
 use crate::{rooms, server};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -90,7 +91,7 @@ impl Autopilot {
     }
 
     fn table(&self) -> MutexGuard<'_, BTreeMap<String, Arc<Lane>>> {
-        self.lanes.lock().unwrap_or_else(PoisonError::into_inner)
+        lock(&self.lanes)
     }
 
     /// The lane of `room`. The first call makes it.
@@ -120,7 +121,10 @@ impl Autopilot {
             file.active_in(&lane.room)
                 .map(|a| (a.started, a.program.clone()))
         };
-        lanes.sort_by_key(|lane| (started(lane).is_some(), started(lane)));
+        lanes.sort_by_cached_key(|lane| {
+            let started = started(lane);
+            (started.is_some(), started)
+        });
         lanes
     }
 
@@ -202,7 +206,7 @@ impl Autopilot {
     }
 
     fn lock_status(&self) -> MutexGuard<'_, Option<Status>> {
-        self.status.lock().unwrap_or_else(PoisonError::into_inner)
+        lock(&self.status)
     }
 
     /// Publishes the status when it changed, and keeps the system awake

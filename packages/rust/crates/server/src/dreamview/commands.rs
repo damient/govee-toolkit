@@ -2,7 +2,7 @@
 //! command at [`COMMAND_HZ`] at most.
 
 use std::future::Future;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use govee_toolkit::{DeviceId, DeviceStatus, Govee, Verb};
@@ -12,6 +12,7 @@ use tokio::task::JoinHandle;
 use super::rig::{Boxed, Sink, resample};
 use crate::change;
 use crate::devices::MODE;
+use crate::sync::lock;
 
 /// The rate of a light that takes `color` commands. No device file measures
 /// a sustained rate for this command: 2 Hz is a choice, not a measurement.
@@ -102,8 +103,7 @@ impl Commands {
                         };
                         sent.map_err(|e| {
                             let text = e.to_string();
-                            *error.lock().unwrap_or_else(PoisonError::into_inner) =
-                                Some(text.clone());
+                            *lock(error) = Some(text.clone());
                             text
                         })
                     }
@@ -133,12 +133,7 @@ impl Sink for Commands {
     }
 
     fn send(&self, colors: &[[u8; 3]]) -> Result<(), String> {
-        if let Some(error) = self
-            .error
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
-        {
+        if let Some(error) = lock(&self.error).clone() {
             return Err(error);
         }
         if let Some(rgb) = resample(colors, 1).first() {

@@ -1,12 +1,13 @@
 //! Synthetic sources for the tests: a gradient screen and a steady beat.
 
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex};
 
 use super::source::{
     Access, Analysis, AudioDevice, AudioFeed, AudioSource, BANDS, CaptureError, Display, FaultKind,
     Frame, Image, ScreenFeed, ScreenOptions, Sources,
 };
+use crate::sync::lock;
 
 #[derive(Debug, Default)]
 pub(crate) struct Stub {
@@ -25,7 +26,7 @@ impl Stub {
 
     fn start(&self) -> Result<(), CaptureError> {
         self.starts.fetch_add(1, Ordering::Relaxed);
-        let refused = self.refuse.lock().unwrap_or_else(PoisonError::into_inner);
+        let refused = lock(&self.refuse);
         refused.clone().map_or(Ok(()), Err)
     }
 }

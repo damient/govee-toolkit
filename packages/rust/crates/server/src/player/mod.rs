@@ -30,9 +30,11 @@ mod layer;
 #[cfg(test)]
 mod layer_tests;
 mod lights;
+pub(crate) use deliver::stream_restore_verbs;
+pub(crate) use lights::{mean_runs, zone_run};
 mod listen;
 mod outro;
-mod palettes;
+pub(crate) mod palettes;
 mod players;
 mod routes;
 #[cfg(test)]

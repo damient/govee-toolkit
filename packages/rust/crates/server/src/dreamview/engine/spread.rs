@@ -3,9 +3,10 @@
 use std::f64::consts::TAU;
 
 use super::super::color::{BLACK, Rgb};
-use super::super::effects::MIRROR_ABOVE;
+use super::super::effects::{MIRROR_ABOVE, xorshift};
 use super::super::screen::Target;
 use super::super::settings::Direction;
+use crate::player::zone_run;
 use crate::stage::RoomPixels;
 
 /// The zones of the strip that the effect runs on. A choice, not a
@@ -63,9 +64,10 @@ fn places(room: &RoomPixels, targets: &[Target]) -> Places {
         let count = light.pixels.len();
         (0..total)
             .map(|zone| {
-                let from = zone * count / total;
-                let to = ((zone + 1) * count / total).max(from + 1).min(count);
-                let run = light.pixels.get(from..to).unwrap_or_default();
+                let run = light
+                    .pixels
+                    .get(zone_run(zone, total, count))
+                    .unwrap_or_default();
                 if run.is_empty() {
                     return None;
                 }
@@ -309,11 +311,7 @@ impl Spread {
             return;
         }
         self.since = Some(beats);
-        let mut x = self.seed;
-        x ^= x << 13;
-        x ^= x >> 7;
-        x ^= x << 17;
-        self.seed = x;
+        let x = xorshift(&mut self.seed);
         let step = 1 + usize::try_from(x % (count as u64 - 1)).unwrap_or(0);
         self.at = (self.at + step) % count;
     }

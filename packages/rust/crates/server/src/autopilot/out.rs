@@ -9,7 +9,9 @@ use serde_json::{Value, json};
 use tokio::task::JoinSet;
 
 use super::model::Scene;
-use crate::inproc::{Api, at, basic, changes, of_room, running};
+use crate::inproc::{
+    Api, apply_one, at, basic, basic_scene, changes, of_room, running, stage_load,
+};
 use crate::player::Holds;
 
 /// The `client` of the events that the engine causes.
@@ -70,8 +72,8 @@ fn seconds(value: &Value) -> Option<u32> {
     Some(seconds as u32)
 }
 
-fn list(value: &Value, key: &str) -> Vec<Value> {
-    at(value, key).as_array().cloned().unwrap_or_default()
+fn list<'a>(value: &'a Value, key: &str) -> &'a [Value] {
+    at(value, key).as_array().map_or(&[], Vec::as_slice)
 }
 
 impl Out for Api {
@@ -83,10 +85,7 @@ impl Out for Api {
     }
 
     async fn scene(&self, id: &str) -> Option<Value> {
-        let answer = self.get("/basic-scenes").await.ok()?;
-        list(&answer, "scenes")
-            .into_iter()
-            .find(|scene| at(scene, "id").as_str() == Some(id))
+        basic_scene(self, id).await.ok()?.map(|(scene, _)| scene)
     }
 
     async fn music(&self, room: &str, scene: &Value) {
@@ -102,14 +101,7 @@ impl Out for Api {
         for (device, change) in lights {
             let api = self.clone();
             set.spawn(async move {
-                let mut body = change;
-                if let Some(fields) = body.as_object_mut() {
-                    fields.insert("ids".to_owned(), json!([device]));
-                    fields.insert("transition".to_owned(), json!(transition_ms));
-                }
-                let answer = api.post("/apply", body).await;
-                let ok =
-                    answer.is_ok_and(|a| at(&a, "devices").pointer("/0/ok") == Some(&json!(true)));
+                let ok = apply_one(&api, &device, change, json!(transition_ms)).await;
                 (!ok).then_some(device)
             });
         }
@@ -127,10 +119,7 @@ impl Out for Api {
         let Scene::Stage { track, scene } = scene else {
             return false;
         };
-        let load = match track {
-            Some(track) => json!({ "track": track, "scene": scene }),
-            None => json!({ "scene": scene }),
-        };
+        let load = stage_load(track.as_deref(), scene);
         let at = |path: &str| of_room(path, Some(room));
         if self.post(&at("/player/load"), load).await.is_err() {
             return false;
@@ -162,12 +151,12 @@ impl Out for Api {
         let mut lengths = HashMap::new();
         for track in list(&library, "tracks") {
             let (Some(id), Some(length)) =
-                (at(&track, "id").as_str(), seconds(at(&track, "duration")))
+                (at(track, "id").as_str(), seconds(at(track, "duration")))
             else {
                 continue;
             };
-            for scene in list(&track, "scenes") {
-                if let Some(scene) = at(&scene, "id").as_str() {
+            for scene in list(track, "scenes") {
+                if let Some(scene) = at(scene, "id").as_str() {
                     let key = Scene::Stage {
                         track: Some(id.to_owned()),
                         scene: scene.to_owned(),
@@ -178,7 +167,7 @@ impl Out for Api {
         }
         for scene in list(&library, "scenes") {
             if let (Some(id), Some(length)) =
-                (at(&scene, "id").as_str(), seconds(at(&scene, "duration")))
+                (at(scene, "id").as_str(), seconds(at(scene, "duration")))
             {
                 lengths.insert(
                     Scene::Stage {

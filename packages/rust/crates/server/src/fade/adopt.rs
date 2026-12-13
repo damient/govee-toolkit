@@ -46,7 +46,7 @@ pub(crate) fn ramp(sdk: &Arc<Sdk>, id: &DeviceId, (from, to): (i64, i64), time: 
     spawn(sdk, id, Some(target), task);
 }
 
-fn spawn<F>(sdk: &Arc<Sdk>, id: &DeviceId, target: Option<Target>, task: F)
+pub(super) fn spawn<F>(sdk: &Arc<Sdk>, id: &DeviceId, target: Option<Target>, task: F)
 where
     F: Future<Output = ()> + Send + 'static,
 {

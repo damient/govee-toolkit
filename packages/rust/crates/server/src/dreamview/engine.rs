@@ -13,7 +13,7 @@ use super::effects::{self, Look};
 use super::rig::{Light, LightState, Rig, Sink};
 use super::screen::{Mapper, Target};
 use super::settings::{Mode, Settings, SourceKind, Store};
-use super::source::{AudioFeed, AudioSource, ScreenFeed, ScreenOptions, Sources};
+use super::source::{AudioFeed, AudioSource, CaptureError, ScreenFeed, ScreenOptions, Sources};
 use super::{Context, Fault, Shared, State};
 
 mod mend;
@@ -93,6 +93,9 @@ pub(crate) struct Out {
     sink: Option<Box<dyn Sink>>,
     /// The colors of the last tick, before the brightness.
     colors: Vec<Rgb>,
+    /// The screen mode: the colors of the last frame of the capture, before
+    /// the smoothing. Empty: map the frame again.
+    raw: Vec<Rgb>,
     fx: effects::State,
     /// The timing of a light that takes `color` commands, for a stream of one
     /// zone in both modes.
@@ -107,6 +110,7 @@ impl Out {
             light,
             sink: Some(sink),
             colors: Vec::new(),
+            raw: Vec::new(),
             fx: effects::State::seeded(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15)),
             glide: effects::Glide::default(),
             wait: None,
@@ -214,6 +218,9 @@ impl Engine {
                 if (old.mapping, &old.grid, &before.room) != (new.mapping, &new.grid, &next.room) {
                     let targets = self.targets();
                     self.parts.mapper = self.parts.context.mapper(&next, &targets)?;
+                    for out in &mut self.parts.outs {
+                        out.raw.clear();
+                    }
                 }
             }
             Feed::Audio(_) => {
@@ -259,22 +266,15 @@ impl Engine {
         let settings = Arc::clone(&self.parts.settings);
         match &self.parts.feed {
             Feed::Screen(feed) => {
-                if let Some(fault) = feed.fault() {
-                    if !mend::passes(fault.kind) {
-                        return Err(fault.into());
-                    }
-                    self.lost.get_or_insert_with(|| {
-                        Wait::new(fault.into(), Instant::now(), mend::FEED_RETRY)
-                    });
-                }
-                if locked || self.lost.is_some() {
+                if watch(&mut self.lost, feed.fault())? || locked {
                     self.dark();
                     return Ok(());
                 }
                 let Some(frame) = feed.latest() else {
                     return Ok(());
                 };
-                if self.content.is_none() || frame.seq != self.seq {
+                let fresh = self.content.is_none() || frame.seq != self.seq;
+                if fresh {
                     self.seq = frame.seq;
                     let target = if settings.screen.black_borders {
                         content(&frame.image)
@@ -292,10 +292,12 @@ impl Engine {
                     settings.screen.smoothing as f32,
                 );
                 for (index, out) in self.parts.outs.iter_mut().enumerate() {
-                    let raw = self.parts.mapper.colors(&frame.image, area, index);
-                    out.colors.resize(raw.len(), BLACK);
-                    for (kept, now) in out.colors.iter_mut().zip(raw) {
-                        *kept = smooth(*kept, saturate(now, amount), keep);
+                    if fresh || out.raw.is_empty() {
+                        out.raw = self.parts.mapper.colors(&frame.image, area, index);
+                    }
+                    out.colors.resize(out.raw.len(), BLACK);
+                    for (kept, now) in out.colors.iter_mut().zip(&out.raw) {
+                        *kept = smooth(*kept, saturate(*now, amount), keep);
                     }
                 }
                 self.parts
@@ -303,15 +305,7 @@ impl Engine {
                     .set_view(|view| view.screen = Some(frame.image));
             }
             Feed::Audio(feed) => {
-                if let Some(fault) = feed.fault() {
-                    if !mend::passes(fault.kind) {
-                        return Err(fault.into());
-                    }
-                    self.lost.get_or_insert_with(|| {
-                        Wait::new(fault.into(), Instant::now(), mend::FEED_RETRY)
-                    });
-                }
-                if self.lost.is_some() {
+                if watch(&mut self.lost, feed.fault())? {
                     self.dark();
                     return Ok(());
                 }
@@ -391,4 +385,16 @@ impl Engine {
         });
         Vec::new()
     }
+}
+
+/// A fault that passes waits for the feed. Any other fault stops the run.
+/// `true`: the feed is lost.
+fn watch(lost: &mut Option<Wait>, fault: Option<CaptureError>) -> Result<bool, Fault> {
+    if let Some(fault) = fault {
+        if !mend::passes(fault.kind) {
+            return Err(fault.into());
+        }
+        lost.get_or_insert_with(|| Wait::new(fault.into(), Instant::now(), mend::FEED_RETRY));
+    }
+    Ok(lost.is_some())
 }

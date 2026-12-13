@@ -10,7 +10,7 @@ use super::engine::Autopilot;
 use super::lane::{LENGTH_UNKNOWN, Lane, Reason, Running, Shown};
 use super::model::{Active, Program, Scene};
 use super::out::{Out, room_changes};
-use super::plan::{self, Slot};
+use super::plan::Slot;
 use super::schedule;
 
 /// The time from a send to a light that did not take it to the next send.
@@ -167,7 +167,7 @@ impl Lane {
         let Some(scene) = out.scene(&Self::basic_of(&shown)).await else {
             return;
         };
-        let changes = self.ours(room_changes(&scene, &self.room(program)), Some(lights));
+        let changes = self.ours(room_changes(&scene, &self.room()), Some(lights));
         let missed = out.lights(changes, program.transition_ms).await;
         let mut run = self.lock();
         for light in missed {
@@ -188,23 +188,13 @@ impl Lane {
         second: i64,
     ) -> Slot {
         let stage = program
-            .random
-            .iter()
-            .map(|r| &r.scene)
-            .chain(program.timed.iter().map(|t| &t.scene))
-            .any(|scene| matches!(scene, Scene::Stage { .. }));
+            .scenes()
+            .any(|(scene, _)| matches!(scene, Scene::Stage { .. }));
         if stage && self.lock().lengths.is_none() {
             let lengths = out.lengths().await;
             self.lock().lengths = lengths;
         }
-        let lengths = self.lock().lengths.clone().unwrap_or_default();
-        let length = |scene: &Scene| lengths.get(scene).copied();
-        let slot = plan::at(program, &length, active.seed, second - active.started);
-        Slot {
-            scene: slot.scene,
-            from: slot.from + active.started,
-            until: slot.until + active.started,
-        }
+        self.slot_at(program, active, second)
     }
 
     /// A forced scene until its end, else the timeline.
@@ -271,7 +261,7 @@ impl Lane {
                 music = track;
                 out.music(&self.room, &scene).await;
             }
-            let lights = self.ours(room_changes(&scene, &self.room(program)), None);
+            let lights = self.ours(room_changes(&scene, &self.room()), None);
             waiting = out.lights(lights, program.transition_ms).await;
         }
         let mut run = self.lock();

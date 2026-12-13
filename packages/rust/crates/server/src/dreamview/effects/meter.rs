@@ -285,12 +285,6 @@ impl Bloom {
             shade(self.back, value.max(0.1))
         }));
     }
-
-    fn next(&mut self, cx: &Cx<'_>) -> Rgb {
-        let color = cx.look.color(self.turn);
-        self.turn = (self.turn + 1) % cx.look.count();
-        color
-    }
 }
 
 impl Fx for Bloom {
@@ -305,7 +299,7 @@ impl Fx for Bloom {
             self.frame(cx);
             self.shrink = step.checked_sub(1).map(|step| (step, steps));
             if self.shrink.is_none() {
-                self.main = self.next(cx);
+                self.main = cx.look.next(&mut self.turn);
                 self.grow = Some((0, steps));
             }
             return wait;
@@ -323,7 +317,7 @@ impl Fx for Bloom {
         if cx.take().is_some() {
             self.calm = false;
             if !self.cut {
-                self.back = self.next(cx);
+                self.back = cx.look.next(&mut self.turn);
             }
             self.cut = false;
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -333,7 +327,7 @@ impl Fx for Bloom {
         }
         if cx.idle() {
             self.calm = true;
-            self.back = self.next(cx);
+            self.back = cx.look.next(&mut self.turn);
             self.shrink = Some((30, 30));
             return self.step(cx);
         }

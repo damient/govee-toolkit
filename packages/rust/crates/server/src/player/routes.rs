@@ -1,5 +1,6 @@
 //! The routes of `/api/player`.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -120,10 +121,15 @@ fn read(
         })?;
     let skus = facts::skus(library.folder().storage());
     let room = RoomPixels::build(&stage, &facts::room(&devices, &skus));
-    let scenes = skus
+    let mut by_sku: BTreeMap<&str, Option<Arc<SceneLibrary>>> = BTreeMap::new();
+    let scenes = devices
         .iter()
-        .filter_map(|(id, sku)| {
-            let library = SceneLibrary::cached(sku, facts::device(sku)?)?;
+        .filter_map(|id| {
+            let sku = skus.get(id)?;
+            let library = by_sku
+                .entry(sku)
+                .or_insert_with(|| SceneLibrary::cached(sku, facts::device(sku)?).map(Arc::new))
+                .clone()?;
             Some((id.to_string(), library))
         })
         .collect();

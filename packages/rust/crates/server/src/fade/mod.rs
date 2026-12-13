@@ -7,14 +7,14 @@ mod adopt;
 pub(crate) mod plan;
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::AtomicU64;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use adopt::tone_of;
 pub(crate) use adopt::{ramp as ramp_level, run};
 use govee_toolkit::codec::Device;
-use govee_toolkit::{DeviceId, Govee, Mode, Supported, Verb, scene_tones, scenes};
+use govee_toolkit::{DeviceId, Govee, Supported, Verb, scenes};
 pub(crate) use plan::Want;
 use plan::{Plan, Segment, Start, Tone};
 use serde_json::{Map, Value, json};
@@ -23,6 +23,8 @@ use tokio::time::Instant;
 
 use crate::change;
 use crate::devices::{MODE, Sdk};
+use crate::player::palettes;
+use crate::sync::lock;
 
 /// The longest transition that a client can set, in milliseconds.
 pub(crate) const MAX_MS: u16 = 3000;
@@ -56,10 +58,6 @@ pub(crate) struct Fades {
     /// each light: the next one waits the command gap of the light.
     sent: Mutex<HashMap<DeviceId, Instant>>,
     runs: AtomicU64,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Fades {
@@ -202,7 +200,7 @@ async fn start_of(sdk: &Sdk, id: &DeviceId, want: &Want) -> Option<(Start, i64, 
     let low = Supported::of(call.spec(), call.mode())
         .brightness
         .map_or(1, |[lo, _]| lo.max(1));
-    let main = main_of(want, call.sku(), call.spec(), call.mode()).await;
+    let main = main_of(want, call.sku(), call.spec()).await;
     let status = call.status().await.ok()?;
     let tone = tone_of(&status);
     let start = Start {
@@ -217,7 +215,7 @@ async fn start_of(sdk: &Sdk, id: &DeviceId, want: &Want) -> Option<(Start, i64, 
 /// The main color of a drawing, of a paint of zones, or of the palette of a
 /// scene in the cached library. `None` for a music effect, and for a scene
 /// with no palette.
-async fn main_of(want: &Want, sku: &str, device: &Device, mode: Mode) -> Option<[u8; 3]> {
+async fn main_of(want: &Want, sku: &str, device: &Device) -> Option<[u8; 3]> {
     if let Some(draw) = &want.draw {
         return plan::main(draw);
     }
@@ -231,12 +229,7 @@ async fn main_of(want: &Want, sku: &str, device: &Device, mode: Mode) -> Option<
         let (sku, device) = (sku.to_owned(), device.clone());
         let palette = tokio::task::spawn_blocking(move || {
             let library = scenes::load(&sku).ok()?;
-            let scene = scenes::find(&sku, &library, &query).ok()?;
-            let tones = scene_tones(&device, mode, scene);
-            tones
-                .into_iter()
-                .find(|tone| tone.hue == hue)
-                .map(|tone| tone.colors)
+            palettes::palette(&sku, &device, &library, &query, hue)
         });
         return plan::main(&palette.await.ok()??);
     }
@@ -260,19 +253,11 @@ fn begin(sdk: &Arc<Sdk>, id: &DeviceId, start: Start, want: &Want, plan: Plan) {
             .unwrap_or_else(|| final_level(&plan, start)),
         tone: want.tone.or(start.tone),
     };
-    let run = fades.runs.fetch_add(1, Ordering::Relaxed);
-    let mut running = lock(&fades.running);
-    if let Some(old) = running.remove(id) {
-        old.abort.abort();
-    }
-    let task = tokio::spawn(play(Arc::clone(sdk), id.clone(), plan.segments, run));
-    running.insert(
-        id.clone(),
-        Running {
-            run,
-            abort: task.abort_handle(),
-            target: Some(target),
-        },
+    adopt::spawn(
+        sdk,
+        id,
+        Some(target),
+        play(Arc::clone(sdk), id.clone(), plan.segments),
     );
 }
 
@@ -296,7 +281,7 @@ fn gap(govee: &Govee, id: &DeviceId) -> Duration {
 }
 
 /// A light that fails a command takes no later step.
-async fn play(sdk: Arc<Sdk>, id: DeviceId, segments: Vec<Segment>, run: u64) {
+async fn play(sdk: Arc<Sdk>, id: DeviceId, segments: Vec<Segment>) {
     if let Ok(govee) = sdk.get().await {
         let fades = sdk.fades();
         for segment in segments {
@@ -316,7 +301,6 @@ async fn play(sdk: Arc<Sdk>, id: DeviceId, segments: Vec<Segment>, run: u64) {
             }
         }
     }
-    sdk.fades().finished(&id, run);
 }
 
 /// Waits the command gap of the light behind its last command.

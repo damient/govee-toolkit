@@ -30,7 +30,7 @@ impl Lan {
         let relevel = level != self.level;
         self.level = level;
         let mut closing = Vec::new();
-        let plans = self.plans.clone();
+        let plans = Arc::clone(&self.plans);
         for (index, plan) in plans.iter().enumerate() {
             let before = self.held(plan);
             let after = holds.get(&plan.device).copied();
@@ -40,8 +40,8 @@ impl Lan {
                 (Some(Hold::Out), _) => self.come_back(index, plan, after),
                 _ => {}
             }
-            if let Some(dim) = self.dim.get_mut(index) {
-                *dim = after.is_none() && (*dim || before.is_some() || relevel);
+            if let Some(light) = self.lights.get_mut(index) {
+                light.dim = after.is_none() && (light.dim || before.is_some() || relevel);
             }
         }
         self.held.clone_from(holds);
@@ -53,12 +53,10 @@ impl Lan {
     fn leave(&mut self, index: usize, plan: &LightPlan) -> Option<JoinHandle<()>> {
         lock(&self.shared.out).insert(plan.device.clone());
         lock(&self.shared.saved).retain(|light| light.device != plan.device);
-        if let Some(look) = lock(&self.shared.looks).get_mut(index) {
-            *look = None;
-        }
-        let stream = lock(&self.shared.streams)
-            .get_mut(index)
-            .and_then(Option::take)?;
+        let stream = lock(&self.shared.slots).get_mut(index).and_then(|slot| {
+            slot.look = None;
+            slot.stream.take()
+        })?;
         Some(tokio::spawn(async move {
             let _ = stream.close().await;
         }))
@@ -67,17 +65,11 @@ impl Lan {
     /// Opens the light again, into the scene at once.
     fn come_back(&mut self, index: usize, plan: &LightPlan, after: Option<Hold>) {
         lock(&self.shared.out).remove(&plan.device);
-        if let Some(intro) = lock(&self.shared.intros).get_mut(index) {
-            *intro = Intro::Scene;
+        if let Some(slot) = lock(&self.shared.slots).get_mut(index) {
+            slot.intro = Intro::Scene;
         }
-        if let Some(since) = self.since.get_mut(index) {
-            *since = None;
-        }
-        if let Some(last) = self.last.get_mut(index) {
-            last.clear();
-        }
-        if let Some(dim) = self.dim.get_mut(index) {
-            *dim = after.is_none();
+        if let Some(light) = self.lights.get_mut(index) {
+            light.reset(after.is_none());
         }
         let Some(govee) = lock(&self.shared.govee).clone() else {
             return;

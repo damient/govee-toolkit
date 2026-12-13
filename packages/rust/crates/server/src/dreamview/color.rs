@@ -2,6 +2,7 @@
 //! to 255 until the last step, so that the smoothing keeps its fractions.
 
 use super::source::Image;
+pub(crate) use crate::stage::fx::scale;
 
 pub(crate) type Rgb = [f32; 3];
 
@@ -186,10 +187,6 @@ pub(crate) fn from_bytes(color: [u8; 3]) -> Rgb {
 /// `a` to `b` by `t` from 0 to 1.
 pub(crate) fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
     smooth(b, a, t.clamp(0.0, 1.0))
-}
-
-pub(crate) fn scale(color: Rgb, k: f32) -> Rgb {
-    color.map(|c| c * k)
 }
 
 pub(crate) fn hex(color: [u8; 3]) -> String {

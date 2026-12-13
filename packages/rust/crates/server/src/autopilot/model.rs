@@ -35,7 +35,7 @@ pub(crate) struct Autopilot {
     pub(crate) active: Vec<Active>,
     /// The time of a start or a stop before the rooms kept their own, in
     /// seconds since 1970.
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "crate::store::is_default")]
     pub(crate) since: i64,
     /// By room: the time of the last start or stop, in seconds since 1970.
     /// A schedule starts a program only at a time after it.
@@ -55,14 +55,6 @@ fn one_or_many<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Vec<Active>,
         Some(Either::One(active)) => vec![active],
         Some(Either::Many(list)) => list,
     })
-}
-
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "the signature of `skip_serializing_if`"
-)]
-const fn is_zero(value: &i64) -> bool {
-    *value == 0
 }
 
 impl Default for Autopilot {
@@ -232,6 +224,14 @@ pub(crate) struct Program {
     pub(crate) timed: Vec<Timed>,
     #[serde(default)]
     pub(crate) schedules: Vec<Schedule>,
+}
+
+impl Program {
+    /// Each random scene, then each timed scene, with its `duration_s`.
+    pub(crate) fn scenes(&self) -> impl Iterator<Item = (&Scene, Option<u32>)> {
+        let random = self.random.iter().map(|r| (&r.scene, r.duration_s));
+        random.chain(self.timed.iter().map(|t| (&t.scene, t.duration_s)))
+    }
 }
 
 /// Minutes from midnight of `HH:MM`.

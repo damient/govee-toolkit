@@ -8,7 +8,7 @@ use govee_toolkit::{DeviceId, DeviceStatus, Govee, Verb};
 
 use super::{BLACK, Intro, Saved, Shared};
 use crate::devices::MODE;
-use crate::player::deliver::{fault, lock, restore_verbs, send};
+use crate::player::deliver::{fault, lock, restore_verbs, send, stream_restore_verbs};
 use crate::player::lights::LightPlan;
 use crate::player::palettes::SceneLibrary;
 use crate::player::start::Before;
@@ -20,26 +20,16 @@ pub(super) struct Opening {
     /// The scene comes in from the look before it.
     pub(super) fades: bool,
     pub(super) look: Option<Look>,
-    pub(super) library: Option<SceneLibrary>,
+    pub(super) library: Option<Arc<SceneLibrary>>,
 }
 
 async fn status(govee: &Govee, device: &DeviceId) -> Option<DeviceStatus> {
     govee.device(device, Some(MODE)).ok()?.status().await.ok()
 }
 
-/// A light that streams gets brightness and power only: the disarm puts back
-/// its color, and the lamp drops a third command sent back to back.
 fn saved(status: &DeviceStatus, stream: bool) -> Saved {
     let verbs = if stream {
-        let mut verbs: Vec<Verb> = status
-            .brightness
-            .map(Verb::Brightness)
-            .into_iter()
-            .collect();
-        if status.on == Some(false) {
-            verbs.push(Verb::Power(false));
-        }
-        verbs
+        stream_restore_verbs(status)
     } else {
         restore_verbs(status)
     };
@@ -70,7 +60,7 @@ pub(super) async fn open_one(
     if opening.fades {
         let zones = if plan.stream { plan.zones } else { 1 };
         let before = status.as_ref().and_then(|status| {
-            let library = opening.library.as_ref();
+            let library = opening.library.as_deref();
             Before::of(
                 status,
                 opening.look.as_ref(),
@@ -79,11 +69,13 @@ pub(super) async fn open_one(
                 plan.brightness,
             )
         });
-        if let Some(slot) = lock(&shared.looks).get_mut(index) {
-            slot.clone_from(&before);
-        }
-        if let Some(intro) = lock(&shared.intros).get_mut(index) {
-            *intro = before.map_or(Intro::Scene, Intro::Look);
+        if let Some(slot) = lock(&shared.slots).get_mut(index) {
+            slot.intro = if before.is_some() {
+                Intro::Look
+            } else {
+                Intro::Scene
+            };
+            slot.look = before;
         }
     }
     let mut verbs = Vec::new();
@@ -122,8 +114,8 @@ pub(super) async fn open_one(
             let _ = stream.close().await;
         }
         Ok(stream) => {
-            if let Some(slot) = lock(&shared.streams).get_mut(index) {
-                *slot = Some(Arc::new(stream));
+            if let Some(slot) = lock(&shared.slots).get_mut(index) {
+                slot.stream = Some(Arc::new(stream));
             }
         }
         Err(error) => fault(&shared.faults, &plan.device, &error),

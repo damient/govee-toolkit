@@ -65,13 +65,13 @@ impl Lane {
     /// The lights of the room that the program holds.
     pub(super) fn program_lights(&self) -> Vec<DeviceId> {
         let file = self.store.get();
-        let Some(program) = file
+        let running = file
             .active_in(&self.room)
-            .and_then(|a| file.program(&a.program))
-        else {
+            .is_some_and(|a| file.program(&a.program).is_some());
+        if !running {
             return Vec::new();
-        };
-        self.room(program).iter().map(DeviceId::new).collect()
+        }
+        self.room().iter().map(DeviceId::new).collect()
     }
 
     /// A load takes the player and the lights of its scene in the room. Any

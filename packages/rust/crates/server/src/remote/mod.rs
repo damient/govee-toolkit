@@ -3,7 +3,7 @@
 //! action: this server decides. `docs/remote.md` gives the protocol.
 
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use axum::Router;
 use serde::Serialize;
@@ -13,6 +13,7 @@ use tokio::task::AbortHandle;
 use crate::events::Events;
 use crate::inproc::Api;
 use crate::server;
+use crate::sync::lock;
 
 mod action;
 mod guard;
@@ -66,10 +67,6 @@ pub(crate) struct Remote {
     /// A link that a restart replaced writes no status.
     generation: AtomicU64,
     guard: guard::Guard,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Remote {

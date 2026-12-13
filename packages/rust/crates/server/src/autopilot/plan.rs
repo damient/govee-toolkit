@@ -70,10 +70,15 @@ fn windows<'a>(
     list
 }
 
+#[cfg(test)]
+pub(crate) fn round(program: &Program, length: &impl Fn(&Scene) -> Option<u32>) -> i64 {
+    period(&windows(program, length))
+}
+
 /// The length of one round: the end of the last timed scene, or one day
 /// for a program with no timed scene. The timeline starts again after it.
-pub(crate) fn round(program: &Program, length: &impl Fn(&Scene) -> Option<u32>) -> i64 {
-    windows(program, length)
+fn period(windows: &[(i64, i64, &Scene)]) -> i64 {
+    windows
         .iter()
         .map(|window| window.1)
         .max()
@@ -88,7 +93,7 @@ pub(crate) fn at(
     elapsed: i64,
 ) -> Slot {
     let windows = windows(program, length);
-    let period = round(program, length);
+    let period = period(&windows);
     let elapsed = elapsed.max(0);
     let (count, t) = (elapsed / period, elapsed % period);
     let zero = count * period;

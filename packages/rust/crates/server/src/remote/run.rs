@@ -11,7 +11,10 @@ use tokio::task::JoinSet;
 
 use super::action::{Action, Kind};
 use super::guard::{Guard, Limits, Load, Refusal};
-use crate::inproc::{Api, Refused, at, basic, changes, of_player, of_room, play, running, segment};
+use crate::inproc::{
+    self, Api, Refused, apply_one, at, basic, changes, of_player, of_room, play, running, segment,
+    stage_load,
+};
 
 /// The `data` of the events before the end.
 pub(crate) type Progress = mpsc::UnboundedSender<Value>;
@@ -130,11 +133,9 @@ async fn start(
         }
         Kind::StageScene { track, scene } => {
             clear(api).await;
-            let load = match track {
-                Some(track) => json!({ "track": track, "scene": scene }),
-                None => json!({ "scene": scene }),
-            };
-            play(api, load, None).await.map_err(|e| failed(&e))?;
+            play(api, stage_load(track.as_deref(), scene), None)
+                .await
+                .map_err(|e| failed(&e))?;
             Ok(done)
         }
         Kind::Track {
@@ -163,15 +164,9 @@ async fn start(
 
 /// The basic scene `id`, and the id of the active basic scene.
 async fn basic_scene(api: &Api, id: &str) -> Result<(Value, Option<String>), Value> {
-    let list = api.get("/basic-scenes").await.map_err(|e| failed(&e))?;
-    let found = at(&list, "scenes")
-        .as_array()
-        .and_then(|scenes| {
-            scenes
-                .iter()
-                .find(|item| at(item, "id").as_str() == Some(id))
-        })
-        .cloned()
+    let (found, list) = inproc::basic_scene(api, id)
+        .await
+        .map_err(|e| failed(&e))?
         .ok_or_else(|| json!({ "state": "failed", "reason": "missing" }))?;
     Ok((found, at(&list, "active").as_str().map(str::to_owned)))
 }
@@ -318,16 +313,10 @@ async fn light(api: Api, device: String, change: Value) -> Light {
         Ok(status) if at(&status, "online") == true => {}
         _ => return Light::Offline,
     }
-    let mut body = change;
-    if let Some(fields) = body.as_object_mut() {
-        fields.insert("ids".to_owned(), json!([device]));
-        fields.insert("transition".to_owned(), json!(true));
-    }
-    match api.post("/apply", body).await {
-        Ok(answer) if at(&answer, "devices").pointer("/0/ok") == Some(&Value::Bool(true)) => {
-            Light::Applied
-        }
-        _ => Light::Failed,
+    if apply_one(&api, &device, change, json!(true)).await {
+        Light::Applied
+    } else {
+        Light::Failed
     }
 }
 

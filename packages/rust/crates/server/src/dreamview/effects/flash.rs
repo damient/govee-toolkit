@@ -84,8 +84,7 @@ impl Fx for Pulse {
         }
         if let Some(energy) = cx.take() {
             let steps = cx.look.scaled(by_energy(15.0, energy));
-            self.color = cx.look.color(self.turn);
-            self.turn = (self.turn + 1) % cx.look.count();
+            self.color = cx.look.next(&mut self.turn);
             self.rise = Some((0, steps, self.value));
             self.fall = None;
             return self.step(cx);
@@ -201,8 +200,7 @@ impl Fx for Flash {
         }
         if let Some(energy) = cx.take() {
             self.idle = 0;
-            self.color = cx.look.color(self.turn);
-            self.turn = (self.turn + 1) % cx.look.count();
+            self.color = cx.look.next(&mut self.turn);
             self.full = energy >= 0.8;
             self.pick(cx);
             self.rise = Some((0, cx.look.scaled(by_energy(10.0, energy))));

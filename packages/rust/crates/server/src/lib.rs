@@ -54,6 +54,7 @@ mod stats;
 mod storage;
 mod store;
 mod studio;
+mod sync;
 mod web;
 mod wifi;
 mod work;

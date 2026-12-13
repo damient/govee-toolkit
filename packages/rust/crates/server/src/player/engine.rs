@@ -36,7 +36,7 @@ pub(crate) struct Load {
     /// Every light of the room, placed or not: a `cues` scene sends to each.
     pub(crate) devices: Vec<govee_toolkit::DeviceId>,
     /// By device id: the cached scene library of each light that has one.
-    pub(crate) scenes: BTreeMap<String, SceneLibrary>,
+    pub(crate) scenes: BTreeMap<String, Arc<SceneLibrary>>,
     /// The lights show black for the lead-in and at the stop. The editor of
     /// a scene asks for it. Elsewhere a light goes from its look to the scene
     /// and back.

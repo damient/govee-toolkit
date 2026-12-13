@@ -4,6 +4,7 @@
 use super::color::{Area, BLACK, Content, Rgb, mean};
 use super::settings::Grid;
 use super::source::Image;
+use crate::player::zone_run;
 use crate::stage::fx::Bounds;
 use crate::stage::{ObjectKind, RoomPixels, Stage};
 
@@ -147,9 +148,11 @@ impl Mapper {
             }
             let total = zones.len();
             for (zone, areas) in zones.iter_mut().enumerate() {
-                let from = zone * count / total;
-                let to = ((zone + 1) * count / total).max(from + 1).min(count);
-                for pixel in light.pixels.get(from..to).unwrap_or_default() {
+                for pixel in light
+                    .pixels
+                    .get(zone_run(zone, total, count))
+                    .unwrap_or_default()
+                {
                     let (u, v) = project(pixel.pos, &screen);
                     areas.push(Area {
                         x0: (u - ROOM_RADIUS).max(0.0),

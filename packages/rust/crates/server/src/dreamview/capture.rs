@@ -1,13 +1,14 @@
 //! [`Sources`] over the `govee-capture` crate.
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Mutex;
 
 use govee_capture as cap;
 
 use super::source::{
     Access, Analysis, AudioDevice, AudioFeed, AudioSource, CaptureError, Display, FaultKind, Frame,
-    Image, ScreenFeed, ScreenOptions, Sources,
+    ScreenFeed, ScreenOptions, Sources,
 };
+use crate::sync::lock;
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct System;
@@ -39,35 +40,20 @@ fn device(device: cap::AudioDevice) -> AudioDevice {
     }
 }
 
-/// The capture handles are `Send`. The mutex makes the feed `Sync`, and it
-/// keeps the last copy so that an image is copied once per change.
-struct Screen(Mutex<(cap::ScreenCapture, Option<Frame>)>);
+/// The capture handles are `Send`. The mutex makes the feed `Sync`.
+struct Screen(Mutex<cap::ScreenCapture>);
 
 impl ScreenFeed for Screen {
     fn latest(&self) -> Option<Frame> {
-        let mut guard = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        let (capture, last) = &mut *guard;
-        let frame = capture.latest()?;
-        if last.as_ref().is_none_or(|kept| kept.seq != frame.seq) {
-            *last = Some(Frame {
-                seq: frame.seq,
-                image: Arc::new(Image {
-                    width: frame.image.width,
-                    height: frame.image.height,
-                    rgb: frame.image.rgb.clone(),
-                }),
-            });
-        }
-        last.clone()
+        let frame = lock(&self.0).latest()?;
+        Some(Frame {
+            seq: frame.seq,
+            image: frame.image,
+        })
     }
 
     fn fault(&self) -> Option<CaptureError> {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .0
-            .fault()
-            .map(fault)
+        lock(&self.0).fault().map(fault)
     }
 }
 
@@ -75,11 +61,7 @@ struct Audio(Mutex<cap::AudioCapture>);
 
 impl AudioFeed for Audio {
     fn latest(&self) -> Analysis {
-        let analysis = self
-            .0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .latest();
+        let analysis = lock(&self.0).latest();
         Analysis {
             seq: analysis.seq,
             bands: analysis.bands,
@@ -91,11 +73,7 @@ impl AudioFeed for Audio {
     }
 
     fn fault(&self) -> Option<CaptureError> {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .fault()
-            .map(fault)
+        lock(&self.0).fault().map(fault)
     }
 }
 
@@ -165,7 +143,7 @@ impl Sources for System {
             fps: options.fps,
         })
         .map_err(fault)?;
-        Ok(Box::new(Screen(Mutex::new((capture, None)))))
+        Ok(Box::new(Screen(Mutex::new(capture))))
     }
 
     fn start_audio(&self, source: AudioSource) -> Result<Box<dyn AudioFeed>, CaptureError> {

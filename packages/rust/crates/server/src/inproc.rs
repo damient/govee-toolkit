@@ -97,19 +97,57 @@ pub(crate) fn of_room(path: &str, room: Option<&str>) -> String {
 /// `path` with the query `key=value`, or `path` alone for `None`.
 pub(crate) fn of_player(path: &str, key: &str, value: Option<&str>) -> String {
     match value {
-        Some(value) => {
-            let mut text = format!("{path}?{key}=");
-            for byte in value.bytes() {
-                if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
-                    text.push(char::from(byte));
-                } else {
-                    let _ = write!(text, "%{byte:02X}");
-                }
-            }
-            text
-        }
+        Some(value) => format!("{path}?{key}={}", encode(value, b"-._~")),
         None => path.to_owned(),
     }
+}
+
+/// The bytes outside ASCII letters, digits and `keep` go as `%XX`.
+fn encode(text: &str, keep: &[u8]) -> String {
+    let mut out = String::with_capacity(text.len());
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || keep.contains(&byte) {
+            out.push(char::from(byte));
+        } else {
+            let _ = write!(out, "%{byte:02X}");
+        }
+    }
+    out
+}
+
+/// The body of `/player/load` for a Stage scene.
+pub(crate) fn stage_load(track: Option<&str>, scene: &str) -> Value {
+    match track {
+        Some(track) => json!({ "track": track, "scene": scene }),
+        None => json!({ "scene": scene }),
+    }
+}
+
+/// The basic scene `id`, and the answer of `/basic-scenes`. `None`: no
+/// scene has this id.
+pub(crate) async fn basic_scene(api: &Api, id: &str) -> Result<Option<(Value, Value)>, Refused> {
+    let answer = api.get("/basic-scenes").await?;
+    let found = at(&answer, "scenes")
+        .as_array()
+        .and_then(|scenes| {
+            scenes
+                .iter()
+                .find(|scene| at(scene, "id").as_str() == Some(id))
+        })
+        .cloned();
+    Ok(found.map(|scene| (scene, answer)))
+}
+
+/// `true` when `/apply` sets `change` on `device`.
+pub(crate) async fn apply_one(api: &Api, device: &str, change: Value, transition: Value) -> bool {
+    let mut body = change;
+    if let Some(fields) = body.as_object_mut() {
+        fields.insert("ids".to_owned(), json!([device]));
+        fields.insert("transition".to_owned(), transition);
+    }
+    api.post("/apply", body)
+        .await
+        .is_ok_and(|answer| at(&answer, "devices").pointer("/0/ok") == Some(&Value::Bool(true)))
 }
 
 pub(crate) async fn play(api: &Api, load: Value, room: Option<&str>) -> Result<(), Refused> {
@@ -194,13 +232,5 @@ pub(crate) fn changes(scene: &Value) -> Vec<(String, Value)> {
 /// A device id is a MAC address or a name: the bytes outside the unreserved
 /// set of RFC 3986 go as `%XX`.
 pub(crate) fn segment(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~:".contains(&byte) {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
+    encode(text, b"-._~:")
 }

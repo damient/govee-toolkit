@@ -10,6 +10,7 @@ use govee_toolkit::{DeviceId, Error, Supported, Verb};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
+use crate::autopilot::Part;
 use crate::change::{self, Set};
 use crate::devices::Sdk;
 use crate::events::{self, Events};
@@ -289,11 +290,17 @@ fn claimed(body: &Apply, drawing: bool, client: Option<&str>) -> Option<Hold> {
         || set.segment.is_some()
         || set.scene.is_some()
         || body.music.is_some();
-    if look || set.power.is_some() {
-        Some(Hold::Out)
-    } else {
-        set.brightness.map(|_| Hold::Level)
-    }
+    let parts = [
+        (set.power.is_some(), Part::Power),
+        (set.brightness.is_some(), Part::Brightness),
+        (look, Part::Look),
+    ];
+    Part::hold(
+        &parts
+            .into_iter()
+            .filter_map(|(on, part)| on.then_some(part))
+            .collect(),
+    )
 }
 
 /// What a change does to the [`Look`] of each light that took it.

@@ -309,3 +309,9 @@ pub(crate) async fn remove<T: Listed>(
     })
     .await
 }
+
+/// For `skip_serializing_if`: a field at its default value stays out of the
+/// file.
+pub(crate) fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
+}

@@ -2,12 +2,13 @@
 //! starts. The server keeps them in memory, so a restart clears them.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
 use super::action::Action;
+use crate::sync::lock;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Guard(Arc<Mutex<Inner>>);
@@ -100,10 +101,6 @@ impl Drop for Ticket {
         inner.running.remove(&self.id);
         inner.timed.remove(&self.id);
     }
-}
-
-fn lock(inner: &Mutex<Inner>) -> MutexGuard<'_, Inner> {
-    inner.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Guard {

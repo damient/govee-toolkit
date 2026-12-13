@@ -1,5 +1,6 @@
 //! The lights of `DreamView` over `lan`, behind [`Rig`] for the tests.
 
+use std::borrow::Cow;
 use std::fmt;
 use std::future::Future;
 use std::pin::Pin;
@@ -7,12 +8,13 @@ use std::sync::Arc;
 
 use govee_toolkit::codec::{ArgRole, Device, FrameRate, Role};
 use govee_toolkit::stream::{Rate, Resolution, SegmentStream, StreamOptions, reach};
-use govee_toolkit::{Config, DeviceId, DeviceStatus, Govee, Verb};
+use govee_toolkit::{Config, DeviceId, Govee, Verb};
 use serde::Serialize;
 
 use super::commands::Commands;
 use crate::change;
 use crate::devices::{MODE, Sdk};
+use crate::player::{mean_runs, stream_restore_verbs};
 
 pub(crate) type Boxed<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
@@ -73,26 +75,12 @@ pub(crate) fn stream_zones(rows: &[FrameRate], logical: usize) -> usize {
 }
 
 /// The mean of each run of `colors` that falls in one of `out` zones.
-pub(crate) fn resample(colors: &[[u8; 3]], out: usize) -> Vec<[u8; 3]> {
-    let len = colors.len();
-    if out == 0 || len == out {
-        return colors.to_vec();
+/// Borrowed when the count already fits.
+pub(crate) fn resample(colors: &[[u8; 3]], out: usize) -> Cow<'_, [[u8; 3]]> {
+    if out == 0 || colors.len() == out {
+        return Cow::Borrowed(colors);
     }
-    (0..out)
-        .map(|zone| {
-            let start = zone * len / out;
-            let end = ((zone + 1) * len / out).max(start + 1).min(len);
-            let run = colors.get(start..end).unwrap_or(&[]);
-            let mut sum = [0u32; 3];
-            for color in run {
-                for (total, channel) in sum.iter_mut().zip(color) {
-                    *total += u32::from(*channel);
-                }
-            }
-            let count = u32::try_from(run.len().max(1)).unwrap_or(1);
-            sum.map(|total| u8::try_from(total / count).unwrap_or(u8::MAX))
-        })
-        .collect()
+    Cow::Owned(mean_runs(colors, out))
 }
 
 /// Every call returns at once or awaits the network. A light that fails
@@ -123,13 +111,16 @@ pub(crate) struct Hardware {
     pub(crate) sdk: Arc<Sdk>,
 }
 
+/// The device file of the model that the configuration gives the light.
+fn file_of<'a>(govee: &'a Govee, config: &Config, id: &DeviceId) -> Option<&'a Device> {
+    config
+        .sku_for(id)
+        .and_then(|sku| govee.catalog().device(sku).ok())
+}
+
 fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
     let name = config.name_for(id).unwrap_or_default().to_owned();
-    let file = config
-        .devices
-        .get(id)
-        .and_then(|entry| entry.sku.as_deref())
-        .and_then(|sku| govee.catalog().device(sku).ok());
+    let file = file_of(govee, config, id);
     let zones = file.and_then(|file| {
         let Some(painted) = reach(file, MODE) else {
             return commands(file).then_some(1);
@@ -161,20 +152,6 @@ fn describe(govee: &Govee, config: &Config, id: &DeviceId) -> Light {
 /// gives no segment channel over `lan`, and a `color` command.
 fn commands(file: &Device) -> bool {
     reach(file, MODE).is_none() && file.entry_for(MODE, Role::Color).is_some()
-}
-
-/// The verbs that put back what the stream does not: the disarm restores
-/// the color, and the lamp drops a third command sent back to back.
-fn restore(status: &DeviceStatus) -> Vec<Verb> {
-    let mut verbs: Vec<Verb> = status
-        .brightness
-        .map(Verb::Brightness)
-        .into_iter()
-        .collect();
-    if status.on == Some(false) {
-        verbs.push(Verb::Power(false));
-    }
-    verbs
 }
 
 #[allow(clippy::needless_pass_by_value, reason = "the signature of `map_err`")]
@@ -230,9 +207,7 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
     };
     let file = sdk
         .config(&govee)
-        .and_then(|config| config.devices.get(&DeviceId::new(&light.device)))
-        .and_then(|entry| entry.sku.as_deref())
-        .and_then(|sku| govee.catalog().device(sku).ok())
+        .and_then(|config| file_of(&govee, config, &id))
         .cloned();
     let measurements = file
         .as_ref()
@@ -255,7 +230,7 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
         return Err(error.to_string());
     }
     if file.as_ref().is_some_and(commands) {
-        let rest = restore(&status);
+        let rest = stream_restore_verbs(&status);
         return Ok(Box::new(Commands::open(govee, id, &status, rest, hz)));
     }
     let rate = measurements
@@ -271,7 +246,7 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
         channel: stream,
         govee,
         device: id,
-        restore: restore(&status),
+        restore: stream_restore_verbs(&status),
     }))
 }
 

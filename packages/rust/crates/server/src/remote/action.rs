@@ -21,7 +21,7 @@ pub(crate) struct Settings {
     pub(crate) single: bool,
     /// The minutes from the start of a run of any action to the next start
     /// of any action, on top of the `pause` of each action.
-    #[serde(skip_serializing_if = "is_zero")]
+    #[serde(skip_serializing_if = "crate::store::is_default")]
     pub(crate) pause: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) studio_id: Option<String>,
@@ -35,16 +35,8 @@ pub(crate) struct Settings {
     pub(crate) actions: Vec<Action>,
     /// The relay welcomed this studio ID and key once. A change of either,
     /// or a refusal of the relay, clears it.
-    #[serde(skip_serializing_if = "is_false")]
+    #[serde(skip_serializing_if = "crate::store::is_default")]
     pub(crate) verified: bool,
-}
-
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "the signature of `skip_serializing_if`"
-)]
-const fn is_false(value: &bool) -> bool {
-    !*value
 }
 
 #[expect(
@@ -53,14 +45,6 @@ const fn is_false(value: &bool) -> bool {
 )]
 const fn is_true(value: &bool) -> bool {
     *value
-}
-
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "the signature of `skip_serializing_if`"
-)]
-const fn is_zero(value: &u32) -> bool {
-    *value == 0
 }
 
 impl Default for Settings {

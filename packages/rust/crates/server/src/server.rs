@@ -44,7 +44,7 @@ pub(crate) struct ServerSettings {
     pub(crate) remote: remote::Settings,
     /// The length of a transition of `POST /api/apply`, in milliseconds. 0
     /// sends each change at once.
-    #[serde(skip_serializing_if = "is_zero")]
+    #[serde(skip_serializing_if = "crate::store::is_default")]
     pub(crate) transition_ms: u16,
     /// Autopilot runs programs. Off by default.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -75,14 +75,6 @@ impl Default for ServerSettings {
 )]
 fn is_on(value: &bool) -> bool {
     *value
-}
-
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "the signature of `skip_serializing_if`"
-)]
-fn is_zero(value: &u16) -> bool {
-    *value == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

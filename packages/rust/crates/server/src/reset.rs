@@ -52,8 +52,9 @@ pub(crate) async fn reset(
         body.presets,
         body.wifi,
         body.remote,
+        body.autopilot,
     ];
-    if !any.contains(&true) && !body.autopilot {
+    if !any.contains(&true) {
         return refuse(StatusCode::BAD_REQUEST, "choose what to reset");
     }
     let path = storage.config.clone();

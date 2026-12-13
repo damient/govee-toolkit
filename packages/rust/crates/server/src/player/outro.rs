@@ -8,16 +8,12 @@ use govee_toolkit::stream::SegmentStream;
 use govee_toolkit::{DeviceId, Govee, Verb};
 use tokio::time::Instant;
 
+use super::FRAME;
 use super::deliver::send;
 use super::engine::Fault;
+use super::lan::HOLD;
 use super::lights::BULB_GAP;
 use super::start::Before;
-
-/// The time between two frames of a stream.
-const FRAME: Duration = Duration::from_millis(33);
-
-/// The brightness command needs this time to land before the close.
-const HOLD: Duration = Duration::from_millis(200);
 
 #[derive(Debug)]
 pub(super) struct Outro {

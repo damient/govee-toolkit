@@ -201,6 +201,11 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   its palette, turned by the `hue` of the cue, in equal parts along the light.
   The colors stay still: the firmware plays the animation. A scene with no
   palette, or a model with no cached scene library, stays grey.
+- DreamView: the `screen` mode maps the display again only when the
+  captured image or the mapping changes. Between two images, it only
+  smooths the colors. The capture image goes to the engine without a copy.
+- `/api/remote` refuses a client on another machine with 403 before it
+  reads the body, also for a body that does not parse.
 
 ### Fixed
 

@@ -3,8 +3,9 @@
 
 use std::sync::Arc;
 
-use axum::extract::{Path, State};
+use axum::extract::{Path, Request, State};
 use axum::http::StatusCode;
+use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Extension, Json, Router};
@@ -43,13 +44,14 @@ fn answer(remote: &Remote) -> Response {
     .into_response()
 }
 
-fn forbidden(local: Local) -> Option<Response> {
-    (!local.0).then(|| {
-        refuse(
+async fn local_only(Extension(local): Extension<Local>, request: Request, next: Next) -> Response {
+    if !local.0 {
+        return refuse(
             StatusCode::FORBIDDEN,
             "only this computer can see or change remote access",
-        )
-    })
+        );
+    }
+    next.run(request).await
 }
 
 /// `restart` opens the link again after a change of the link settings.
@@ -81,8 +83,8 @@ async fn write(
     }
 }
 
-async fn read(State(remote): State<Arc<Remote>>, Extension(local): Extension<Local>) -> Response {
-    forbidden(local).unwrap_or_else(|| answer(&remote))
+async fn read(State(remote): State<Arc<Remote>>) -> Response {
+    answer(&remote)
 }
 
 /// A field that is present and `null` clears the value.
@@ -109,14 +111,7 @@ struct Link {
     relay: Option<Option<String>>,
 }
 
-async fn link(
-    State(remote): State<Arc<Remote>>,
-    Extension(local): Extension<Local>,
-    Json(body): Json<Link>,
-) -> Response {
-    if let Some(refused) = forbidden(local) {
-        return refused;
-    }
+async fn link(State(remote): State<Arc<Remote>>, Json(body): Json<Link>) -> Response {
     write(remote, true, move |settings| {
         let trim = |value: Option<String>| {
             value
@@ -166,14 +161,7 @@ fn new_id() -> String {
     uuid::Uuid::new_v4().to_string()
 }
 
-async fn add(
-    State(remote): State<Arc<Remote>>,
-    Extension(local): Extension<Local>,
-    Json(mut action): Json<Action>,
-) -> Response {
-    if let Some(refused) = forbidden(local) {
-        return refused;
-    }
+async fn add(State(remote): State<Arc<Remote>>, Json(mut action): Json<Action>) -> Response {
     action.id = new_id();
     write(remote, false, move |settings| {
         settings.actions.push(action);
@@ -184,13 +172,9 @@ async fn add(
 
 async fn replace(
     State(remote): State<Arc<Remote>>,
-    Extension(local): Extension<Local>,
     Path(id): Path<String>,
     Json(mut action): Json<Action>,
 ) -> Response {
-    if let Some(refused) = forbidden(local) {
-        return refused;
-    }
     write(remote, false, move |settings| {
         let kept = slot(settings, &id)?;
         action.id = id;
@@ -200,14 +184,7 @@ async fn replace(
     .await
 }
 
-async fn remove(
-    State(remote): State<Arc<Remote>>,
-    Extension(local): Extension<Local>,
-    Path(id): Path<String>,
-) -> Response {
-    if let Some(refused) = forbidden(local) {
-        return refused;
-    }
+async fn remove(State(remote): State<Arc<Remote>>, Path(id): Path<String>) -> Response {
     write(remote, false, move |settings| {
         slot(settings, &id)?;
         settings.actions.retain(|action| action.id != id);
@@ -221,5 +198,6 @@ pub(crate) fn routes(remote: Arc<Remote>) -> Router {
         .route("/remote", get(read).put(link))
         .route("/remote/actions", post(add))
         .route("/remote/actions/{id}", put(replace).delete(remove))
+        .route_layer(middleware::from_fn(local_only))
         .with_state(remote)
 }

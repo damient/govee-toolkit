@@ -1,7 +1,7 @@
 //! The WebSocket link to the relay. The server opens it, and opens it again
 //! after a fault, with a delay that doubles up to [`DELAY_MAX`].
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
@@ -100,9 +100,9 @@ async fn open(remote: &Arc<Remote>, generation: u64, settings: &Settings, api: &
         };
     }
     let tls = async {
-        let config = ClientConfig::with_platform_verifier().map_err(|e| e.to_string())?;
+        let config = tls_config()?;
         let name = ServerName::try_from(host.clone()).map_err(|e| e.to_string())?;
-        let connector = TlsConnector::from(Arc::new(config));
+        let connector = TlsConnector::from(config);
         connector
             .connect(name, tcp)
             .await
@@ -243,4 +243,15 @@ fn dispatch(remote: &Arc<Remote>, api: &Api, text: &str, out: &mpsc::UnboundedSe
         }
         send("end", end);
     });
+}
+
+/// Built once: on Linux, the build reads the trust store of the system. A
+/// failed build is tried again at the next connection.
+fn tls_config() -> Result<Arc<ClientConfig>, String> {
+    static CONFIG: OnceLock<Arc<ClientConfig>> = OnceLock::new();
+    if let Some(config) = CONFIG.get() {
+        return Ok(Arc::clone(config));
+    }
+    let config = Arc::new(ClientConfig::with_platform_verifier().map_err(|e| e.to_string())?);
+    Ok(Arc::clone(CONFIG.get_or_init(|| config)))
 }

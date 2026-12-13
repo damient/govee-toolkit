@@ -22,6 +22,18 @@ pub(crate) enum Part {
 
 pub(crate) const ALL: [Part; 3] = [Part::Power, Part::Brightness, Part::Look];
 
+impl Part {
+    /// What a user who holds `parts` of a light takes from the show: the
+    /// power or the look take the whole light, the brightness alone its level.
+    pub(crate) fn hold(parts: &BTreeSet<Self>) -> Option<Hold> {
+        if parts.contains(&Self::Power) || parts.contains(&Self::Look) {
+            Some(Hold::Out)
+        } else {
+            parts.contains(&Self::Brightness).then_some(Hold::Level)
+        }
+    }
+}
+
 /// How a change by a user holds the player.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -220,11 +232,7 @@ impl Hands {
                 continue;
             }
             for (light, parts) in &takeover.lights {
-                let hold = if parts.contains(&Part::Power) || parts.contains(&Part::Look) {
-                    Hold::Out
-                } else {
-                    Hold::Level
-                };
+                let hold = Part::hold(parts).unwrap_or(Hold::Level);
                 let slot = holds.entry(light.clone()).or_insert(hold);
                 if hold == Hold::Out {
                     *slot = Hold::Out;

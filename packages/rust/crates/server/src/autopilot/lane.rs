@@ -1,7 +1,7 @@
 //! The program of one room: its state in memory, and its start and stop.
 
 use std::collections::{BTreeSet, HashMap};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use axum::http::StatusCode;
 use govee_toolkit::DeviceId;
@@ -16,6 +16,7 @@ use super::{Clock, Random, Store};
 use crate::events::Events;
 use crate::player::{FULL, Holds};
 use crate::store::Refusal;
+use crate::sync::lock;
 use crate::{rooms, storage};
 
 /// The end of a forced Stage scene whose length the engine has not read
@@ -142,11 +143,23 @@ pub(crate) struct Lane {
 
 impl Lane {
     pub(super) fn lock(&self) -> MutexGuard<'_, Run> {
-        self.run.lock().unwrap_or_else(PoisonError::into_inner)
+        lock(&self.run)
     }
 
     pub(super) fn now(&self) -> i64 {
         self.clock.now().timestamp().as_second()
+    }
+
+    /// The slot of the timeline at `second`, in seconds since 1970.
+    pub(super) fn slot_at(&self, program: &Program, active: &Active, second: i64) -> Slot {
+        let lengths = self.lock().lengths.clone().unwrap_or_default();
+        let length = |scene: &Scene| lengths.get(scene).copied();
+        let slot = plan::at(program, &length, active.seed, second - active.started);
+        Slot {
+            scene: slot.scene,
+            from: slot.from + active.started,
+            until: slot.until + active.started,
+        }
     }
 
     /// The program that runs in the room.
@@ -156,14 +169,12 @@ impl Lane {
 
     /// The lights of the room that the program holds: a program started
     /// later holds the lights that it shares with this room.
-    pub(super) fn room(&self, _program: &Program) -> Vec<String> {
-        let lent = self.lock().lent.clone();
-        self.rooms
-            .get()
-            .devices(&self.room)
-            .unwrap_or_default()
+    pub(super) fn room(&self) -> Vec<String> {
+        let devices = self.rooms.get().devices(&self.room).unwrap_or_default();
+        let run = self.lock();
+        devices
             .iter()
-            .filter(|id| !lent.contains(*id))
+            .filter(|id| !run.lent.contains(*id))
             .map(ToString::to_string)
             .collect()
     }
@@ -287,34 +298,26 @@ impl Lane {
             .program(&active.program)
             .ok_or_else(|| refused("no program runs"))?;
         let now = self.now();
-        let lengths = self.lock().lengths.clone().unwrap_or_default();
-        let length = |scene: &Scene| lengths.get(scene).copied();
-        let slot = plan::at(program, &length, active.seed, now - active.started);
         let until = match &scene {
-            None => slot.until + active.started,
+            None => self.slot_at(program, active, now).until,
             Some(scene) => {
                 let bad = |text: &str| Refusal(StatusCode::BAD_REQUEST, text.to_owned());
                 if duration_s.is_some_and(|seconds| !(1..=86_400).contains(&seconds)) {
                     return Err(bad("`duration_s` is out of 1 to 86400"));
                 }
                 let planned = program
-                    .random
-                    .iter()
-                    .filter(|random| random.scene == *scene)
-                    .map(|random| random.duration_s)
-                    .chain(
-                        program
-                            .timed
-                            .iter()
-                            .filter(|t| t.scene == *scene)
-                            .map(|t| t.duration_s),
-                    )
-                    .next()
-                    .flatten();
+                    .scenes()
+                    .find(|(planned, _)| *planned == scene)
+                    .and_then(|(_, duration_s)| duration_s);
                 match (duration_s.or(planned), scene) {
                     (Some(seconds), _) => now + i64::from(seconds),
                     (None, Scene::Stage { .. }) => {
-                        length(scene).map_or(LENGTH_UNKNOWN, |seconds| now + i64::from(seconds))
+                        let length = self
+                            .lock()
+                            .lengths
+                            .as_ref()
+                            .and_then(|l| l.get(scene).copied());
+                        length.map_or(LENGTH_UNKNOWN, |seconds| now + i64::from(seconds))
                     }
                     (None, Scene::Basic { .. }) => {
                         return Err(bad("a basic scene out of the program needs `duration_s`"));

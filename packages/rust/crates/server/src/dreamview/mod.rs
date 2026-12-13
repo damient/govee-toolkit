@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 
 use govee_toolkit::DeviceId;
 use serde::Serialize;
@@ -54,6 +54,8 @@ pub(crate) use settings::Settings;
 use settings::{Mapping, Mode, MusicMapping};
 use source::{Analysis, Image};
 pub(crate) use source::{Sources, system};
+
+use crate::sync::lock;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -111,10 +113,6 @@ pub(crate) struct Shared {
     /// From the start to the stop: [`guard`] reads it on each request.
     owned: AtomicBool,
     events: Events,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Shared {

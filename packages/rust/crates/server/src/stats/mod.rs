@@ -11,7 +11,7 @@ mod send;
 use std::collections::BTreeSet;
 use std::panic::Location;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use axum::extract::State;
@@ -26,6 +26,7 @@ use self::queue::{Client, Event, Fault, Kind, Queue, Source};
 use self::send::Verdict;
 use crate::share::Local;
 use crate::storage::{self, Storage};
+use crate::sync::lock;
 use crate::{Options, refuse, server};
 
 /// The base URL of the endpoint, in a release build only: `cargo run` and
@@ -82,11 +83,7 @@ fn now() -> u64 {
 /// The `sid` of the faults of this run of the server.
 fn run_sid() -> &'static str {
     static SID: OnceLock<String> = OnceLock::new();
-    SID.get_or_init(|| {
-        use std::hash::BuildHasher;
-        let seed = std::collections::hash_map::RandomState::new().hash_one(now());
-        format!("run-{seed:016x}")
-    })
+    SID.get_or_init(|| format!("run-{:016x}", uuid::Uuid::new_v4().as_u64_pair().0))
 }
 
 #[derive(Debug)]
@@ -104,7 +101,7 @@ static FAULTS: Mutex<Faults> = Mutex::new(Faults {
 /// line that answered it.
 pub(crate) fn fault(message: &str, at: &Location<'_>) {
     if endpoint().is_some() {
-        let mut faults = FAULTS.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut faults = lock(&FAULTS);
         note(&mut faults, message, at.file(), at.line(), now());
     }
 }
@@ -136,12 +133,7 @@ fn note(faults: &mut Faults, message: &str, file: &str, line: u32, t: u64) {
 }
 
 fn take_faults() -> Vec<Event> {
-    std::mem::take(
-        &mut FAULTS
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .waiting,
-    )
+    std::mem::take(&mut lock(&FAULTS).waiting)
 }
 
 #[derive(Debug)]
@@ -186,7 +178,7 @@ impl Stats {
     }
 
     fn queue(&self) -> std::sync::MutexGuard<'_, Queue> {
-        self.queue.lock().unwrap_or_else(PoisonError::into_inner)
+        lock(&self.queue)
     }
 
     fn add(&self, client: &Client, events: Vec<Event>) {
@@ -205,7 +197,7 @@ impl Stats {
         };
         let stats = Arc::clone(self);
         let written = storage::blocking(move || {
-            let _order = stats.writing.lock().unwrap_or_else(PoisonError::into_inner);
+            let _order = lock(&stats.writing);
             let text = {
                 let queue = stats.queue();
                 (!queue.is_empty()).then(|| queue.text())

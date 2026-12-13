@@ -72,6 +72,13 @@ impl Look {
         self.palette.len().max(1)
     }
 
+    /// The color at `turn`, then `turn` moves to the next color.
+    pub(super) fn next(&self, turn: &mut usize) -> Rgb {
+        let color = self.color(*turn);
+        *turn = (*turn + 1) % self.count();
+        color
+    }
+
     /// `base` step count times [`Self::steps`], 1 at least.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     pub(super) fn scaled(&self, base: usize) -> usize {
@@ -177,13 +184,9 @@ impl Cx<'_> {
         self.quiet >= IDLE_S
     }
 
-    /// Xorshift, below `bound`. 0 when `bound` is 0.
+    /// Below `bound`. 0 when `bound` is 0.
     pub(super) fn random(&mut self, bound: usize) -> usize {
-        let mut x = *self.seed;
-        x ^= x << 13;
-        x ^= x >> 7;
-        x ^= x << 17;
-        *self.seed = x;
+        let x = xorshift(self.seed);
         usize::try_from(x % bound.max(1) as u64).unwrap_or(0)
     }
 
@@ -328,4 +331,14 @@ pub(crate) fn render(
     state.wait = state.wait.max(-0.25);
     state.frame.resize(zones, BLACK);
     state.frame.clone()
+}
+
+/// One step of xorshift: the next value, which is also the new seed.
+pub(crate) fn xorshift(seed: &mut u64) -> u64 {
+    let mut x = *seed;
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    *seed = x;
+    x
 }

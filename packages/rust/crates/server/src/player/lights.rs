@@ -2,6 +2,8 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
+use std::ops::Range;
+use std::sync::Arc;
 use std::time::Duration;
 
 use govee_toolkit::DeviceId;
@@ -114,7 +116,7 @@ pub(crate) struct Entry {
     /// over this time. Zero: at once.
     pub(crate) transition: Duration,
     /// By device id: the palette of a scene of the device that a light plays.
-    pub(crate) scenes: BTreeMap<String, SceneLibrary>,
+    pub(crate) scenes: BTreeMap<String, Arc<SceneLibrary>>,
 }
 
 /// Every call returns at once, and the network work runs in the background.
@@ -170,19 +172,31 @@ pub(crate) fn resample(rgb: &[u8], zones: usize) -> Vec<[u8; 3]> {
         out.resize(zones, [0, 0, 0]);
         return out;
     }
+    mean_runs(pixels, zones)
+}
+
+/// The indexes of the `len` pixels that zone `zone` of `zones` takes.
+/// `zones` must not be 0.
+pub(crate) fn zone_run(zone: usize, zones: usize, len: usize) -> Range<usize> {
+    let from = zone * len / zones;
+    from..((zone + 1) * len / zones).max(from + 1).min(len)
+}
+
+/// The mean of each run of `pixels` that falls in one of `zones`.
+pub(crate) fn mean_runs(pixels: &[[u8; 3]], zones: usize) -> Vec<[u8; 3]> {
     (0..zones)
         .map(|zone| {
-            let from = zone * pixels.len() / zones;
-            let to = ((zone + 1) * pixels.len() / zones).max(from + 1);
-            let group = pixels.get(from..to).unwrap_or_default();
+            let run = pixels
+                .get(zone_run(zone, zones, pixels.len()))
+                .unwrap_or_default();
             let mut sum = [0_u32; 3];
-            for p in group {
-                for (s, c) in sum.iter_mut().zip(p) {
-                    *s += u32::from(*c);
+            for pixel in run {
+                for (total, channel) in sum.iter_mut().zip(pixel) {
+                    *total += u32::from(*channel);
                 }
             }
-            let n = u32::try_from(group.len()).unwrap_or(1).max(1);
-            sum.map(|s| u8::try_from(s / n).unwrap_or(u8::MAX))
+            let count = u32::try_from(run.len()).unwrap_or(1).max(1);
+            sum.map(|total| u8::try_from(total / count).unwrap_or(u8::MAX))
         })
         .collect()
 }

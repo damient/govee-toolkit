@@ -47,8 +47,13 @@ pub(crate) struct AudioDevice {
     pub(crate) default: bool,
 }
 
+/// The type of the capture crate, so that a frame goes through uncopied.
+#[cfg(feature = "capture")]
+pub(crate) use govee_capture::Image;
+
 /// RGB8, row-major.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[cfg(not(feature = "capture"))]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Image {
     pub(crate) width: u32,
     pub(crate) height: u32,

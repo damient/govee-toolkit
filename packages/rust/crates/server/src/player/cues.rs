@@ -2,6 +2,7 @@
 //! each light takes the native commands of its cues. No stream opens.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use govee_toolkit::DeviceId;
 
@@ -67,7 +68,7 @@ pub(crate) struct Cueing {
     /// Every light of the room, placed or not. `lights` keeps the pixel order.
     devices: Vec<String>,
     timeline: Timeline,
-    libraries: BTreeMap<String, SceneLibrary>,
+    libraries: BTreeMap<String, Arc<SceneLibrary>>,
     palettes: Palettes,
     out: Out,
     open: bool,

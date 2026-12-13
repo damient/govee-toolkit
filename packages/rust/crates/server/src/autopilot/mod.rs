@@ -43,6 +43,7 @@ mod stop_tests;
 mod tests;
 
 pub(crate) use engine::Autopilot;
+pub(crate) use hands::Part;
 pub(crate) use model::Autopilot as File;
 pub(crate) use out::AUTOPILOT;
 pub(crate) use routes::{routes, watch};

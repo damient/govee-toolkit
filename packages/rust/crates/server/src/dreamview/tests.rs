@@ -8,7 +8,6 @@ use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 
 use super::guard::sends;
-use super::preview::base64;
 use super::rig::{Boxed, Light, LightState, Rig, Sink};
 use super::source::{FaultKind, Sources};
 use super::stub::Stub;
@@ -324,15 +323,6 @@ fn each_change_of_state_publishes_one_dreamview_event() {
         receiver.try_recv().is_err(),
         "an unchanged status sends nothing"
     );
-}
-
-#[test]
-fn base64_pads_the_last_group() {
-    assert_eq!(base64(b""), "");
-    assert_eq!(base64(b"f"), "Zg==");
-    assert_eq!(base64(b"ab"), "YWI=");
-    assert_eq!(base64(b"foo"), "Zm9v");
-    assert_eq!(base64(&[255, 0, 128, 1]), "/wCAAQ==");
 }
 
 #[tokio::test]

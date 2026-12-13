@@ -49,40 +49,29 @@ impl Look {
     }
 
     pub(crate) fn fields(look: Option<&Self>, fields: &mut Map<String, Value>) {
-        let (drawing, scene, hue, music, change, zones) = match look {
-            Some(Self::Drawing(colors)) => (json!(&colors[..]), None, None, None, None, None),
-            Some(Self::Scene(scene, hue)) => (
-                Value::Null,
-                Some(json!(scene)),
-                Some(json!(hue)),
-                None,
-                None,
-                None,
-            ),
-            Some(Self::Music(music)) => (
-                Value::Null,
-                None,
-                None,
-                Some(json!(music.effect)),
-                Some(json!(music)),
-                None,
-            ),
-            Some(Self::Painted(colors, gradient)) => (
-                Value::Null,
-                None,
-                None,
-                None,
-                None,
-                Some(json!({ "colors": colors, "gradient": gradient })),
-            ),
-            None => (Value::Null, None, None, None, None, None),
-        };
-        fields.insert("drawing".to_owned(), drawing);
-        fields.insert("scene".to_owned(), scene.unwrap_or(Value::Null));
-        fields.insert("hue".to_owned(), hue.unwrap_or(Value::Null));
-        fields.insert("music".to_owned(), music.unwrap_or(Value::Null));
-        fields.insert("music_change".to_owned(), change.unwrap_or(Value::Null));
-        fields.insert("zones".to_owned(), zones.unwrap_or(Value::Null));
+        for key in ["drawing", "scene", "hue", "music", "music_change", "zones"] {
+            fields.insert(key.to_owned(), Value::Null);
+        }
+        match look {
+            Some(Self::Drawing(colors)) => {
+                fields.insert("drawing".to_owned(), json!(&colors[..]));
+            }
+            Some(Self::Scene(scene, hue)) => {
+                fields.insert("scene".to_owned(), json!(scene));
+                fields.insert("hue".to_owned(), json!(hue));
+            }
+            Some(Self::Music(music)) => {
+                fields.insert("music".to_owned(), json!(music.effect));
+                fields.insert("music_change".to_owned(), json!(music));
+            }
+            Some(Self::Painted(colors, gradient)) => {
+                fields.insert(
+                    "zones".to_owned(),
+                    json!({ "colors": colors, "gradient": gradient }),
+                );
+            }
+            None => {}
+        }
     }
 }
 

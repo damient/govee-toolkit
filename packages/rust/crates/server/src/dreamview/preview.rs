@@ -7,6 +7,8 @@ use std::time::Duration;
 use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::response::Response;
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -176,30 +178,7 @@ fn picture(image: &Image) -> Value {
             rgb.extend_from_slice(image.rgb.get(at..at + 3).unwrap_or(&[0, 0, 0]));
         }
     }
-    json!({ "width": width, "height": height, "rgb": base64(&rgb) })
-}
-
-const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-/// Standard base64 with padding.
-pub(crate) fn base64(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b = [
-            chunk.first().copied().unwrap_or(0),
-            chunk.get(1).copied().unwrap_or(0),
-            chunk.get(2).copied().unwrap_or(0),
-        ];
-        let n = u32::from(b[0]) << 16 | u32::from(b[1]) << 8 | u32::from(b[2]);
-        let symbols = [18, 12, 6, 0].map(|shift| {
-            let at = usize::try_from(n >> shift & 63).unwrap_or(0);
-            ALPHABET.get(at).copied().map_or('=', char::from)
-        });
-        for (index, symbol) in symbols.into_iter().enumerate() {
-            out.push(if index <= chunk.len() { symbol } else { '=' });
-        }
-    }
-    out
+    json!({ "width": width, "height": height, "rgb": STANDARD.encode(&rgb) })
 }
 
 #[cfg(test)]
