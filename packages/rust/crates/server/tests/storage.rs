@@ -59,6 +59,7 @@ async fn settings_start_at_the_defaults_and_survive_a_restart() {
         "desktop": null,
         "os": std::env::consts::OS,
         "local": true,
+        "updates": option_env!("GOVEE_NO_UPDATE_CHECK").is_none_or(|value| value.is_empty() || value == "0" || value == "false"),
     });
     let work = json!(dir.join("Govee Studio"));
     assert_eq!(

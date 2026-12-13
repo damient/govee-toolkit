@@ -13,6 +13,7 @@
   "local": true,
   "os": "macos",
   "sdk": "1.21.0",
+  "updates": true,
   "version": "0.5.0"
  },
  "theme": "dark",

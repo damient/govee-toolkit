@@ -28,6 +28,8 @@ export interface Server {
   os: string;
   /** True when this client runs on the computer of the server. */
   local: boolean;
+  /** False when the server was built with `GOVEE_NO_UPDATE_CHECK`. An older server omits it. */
+  updates?: boolean;
 }
 
 export function readText(name: string): string | null {

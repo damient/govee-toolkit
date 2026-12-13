@@ -8,6 +8,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- `GOVEE_NO_UPDATE_CHECK` at build time turns off the update check of
+  Studio. `GET /api/settings` gives it as `server.updates`.
 - An access code of 6 digits protects the server on the network:
   `GET` and `PUT /api/access`, and `POST /api/access/login`. A client on the
   network gives the code once and keeps a cookie that does not expire. A new

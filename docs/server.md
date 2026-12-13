@@ -50,6 +50,20 @@ code of 6 digits:
 
 `server.json` keeps a hash of the code, and a backup carries it.
 
+### Build without the update check
+
+Studio asks GitHub once a day for a newer release, and Settings has a
+button that asks now. To build a server that never asks, set
+`GOVEE_NO_UPDATE_CHECK` when you build it:
+
+```sh
+GOVEE_NO_UPDATE_CHECK=true cargo build --release -p govee-toolkit-server
+```
+
+A value other than empty, `0` or `false` turns the check off. Settings
+then shows the versions and no update button. Use it for a build that
+another channel updates, such as a system image.
+
 ### Render a scene offline
 
 The example `stage-render` renders a scene of Stage to raw frames, with no
@@ -187,7 +201,7 @@ shape of the settings adds a row.
 | `DELETE /api/pads/grids/{id}` | deletes the grid `id`, and answers as `GET`. An unknown `id` gets 404 |
 | `GET /api/share` | `{ "fixed", "shared", "url", "control", "local" }`: `fixed` when `--listen` opens the network already, `url` while sharing is on, `control` when the caller can switch sharing, `local` when the caller is on this machine |
 | `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `server.json`, and answers as `GET`. A server started with a network `--listen` gets 409 |
-| `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "transition_ms", "server" }`: `transition_ms` is the length of a transition in milliseconds, 0 to 3000, kept in `server.json`. `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os", "local" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), the operating system (`macos`, `windows`, `linux`), and `local` when the caller is on this machine. A client can read it only |
+| `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "transition_ms", "server" }`: `transition_ms` is the length of a transition in milliseconds, 0 to 3000, kept in `server.json`. `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os", "local", "updates" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), the operating system (`macos`, `windows`, `linux`), `local` when the caller is on this machine, and `updates`, `false` when the server was built with `GOVEE_NO_UPDATE_CHECK`. A client can read it only |
 | `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in `server.json` and creates the folder at the first write |
 | `GET /api/access` | `{ "set", "granted" }`: `set` when the server has an access code, `granted` when the caller can use the API. A caller with a valid cookie gets the cookie again |
 | `PUT /api/access` | `{ "code": "<6 digits>" }` sets the code, `{ "code": null }` removes it. The answer is the one of `GET`, with the new cookie for the caller. Another value gets 400 |

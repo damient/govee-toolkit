@@ -19,6 +19,16 @@ use crate::{Options, events, refuse, server, storage};
 pub(crate) struct Desktop(pub(crate) Option<String>);
 
 const WORK_FOLDER: &str = "work_folder";
+
+/// `GOVEE_NO_UPDATE_CHECK` at build time turns off the update check of Studio.
+/// A value other than empty, `0` or `false` turns it off.
+fn updates() -> bool {
+    !matches!(
+        option_env!("GOVEE_NO_UPDATE_CHECK"),
+        Some(value) if !value.is_empty() && value != "0" && value != "false"
+    )
+}
+
 /// Kept in `server.json`: it changes what the server sends to the lights.
 const TRANSITION: &str = "transition_ms";
 
@@ -41,6 +51,7 @@ fn answer(
                 "desktop": desktop.0,
                 "os": std::env::consts::OS,
                 "local": local.0,
+                "updates": updates(),
             }),
         );
     }

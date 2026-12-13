@@ -14,6 +14,7 @@ import { accessRow } from "./access.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
 import { checkNow } from "../../shell/update.ts";
+import { checks } from "../../core/update.ts";
 import { welcome } from "../../shell/welcome.ts";
 
 /** Five clicks on the version line, each one this soon after the last, show the welcome again. */
@@ -119,6 +120,6 @@ export function settings(view: HTMLElement, change: (code: Language) => void): v
   const facts = server();
   line.textContent = t("settings.versions", { studio: VERSION, server: facts?.version ?? "?", sdk: facts?.sdk ?? "?" });
   secret(line);
-  const update = card(row("settings.update", checkButton()), statsRow());
+  const update = checks() ? card(row("settings.update", checkButton()), statsRow()) : card(statsRow());
   view.append(title({ text: t("nav.settings"), page: "settings" }), lights, look, update, data, contactLine(), line);
 }

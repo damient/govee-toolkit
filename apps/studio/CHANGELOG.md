@@ -9,6 +9,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- A server built with `GOVEE_NO_UPDATE_CHECK` turns off the update check:
+  Studio asks GitHub nothing, and Settings shows the versions with no update
+  button.
 - Setup ends with an optional access code of 6 digits, typed twice so that a
   typo does not lock anyone out. A phone or a computer on the network then
   asks for the code once, on a lock screen, and keeps it. Settings > Access
