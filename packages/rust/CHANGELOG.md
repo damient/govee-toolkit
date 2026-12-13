@@ -25,6 +25,10 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `DeviceHandle::status` sends no request to a device with an armed
   segment channel, which can answer none, and returns the last status heard.
   A read there marked the device unreachable, and the next command failed.
+- `lan`: a send to a device that left the network keeps the socket open.
+  The socket closes on "No route to host" only when a send to the scan
+  target fails too. Before, the requests in flight to the other devices
+  failed with "the lan socket is released".
 - `Error::is_offline` is `true` for a send that the system refuses with
   "No route to host" or "Host is down". On macOS, a device that left the
   local network gives these errors. `Error::code` stays `io`, and the message

@@ -14,6 +14,8 @@ mod impl_transport;
 mod inbound;
 mod options;
 mod shared;
+#[cfg(test)]
+mod tests;
 
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
@@ -27,7 +29,7 @@ use self::inbound::{receive_loop, refresh_loop};
 pub use self::options::Options;
 use self::shared::{Shared, datagram};
 use crate::codec::{Encoded, Mode};
-use crate::lan::discovery::{DiscoveredDevice, Endpoints};
+use crate::lan::discovery::{DiscoveredDevice, Endpoints, scan_request};
 use crate::lan::socket::Socket;
 // Referenced from the doc comments below, nowhere else.
 #[cfg(doc)]
@@ -138,14 +140,23 @@ impl Transport {
 
     /// On macOS, a socket that sent before the local network access was given
     /// can keep the refusal. Close it, so that the next request binds a new
-    /// one.
+    /// one. A send to a device that left the network fails with the same
+    /// error, and a close fails every request in flight: a send to the scan
+    /// target, which needs no host, must fail too.
     async fn release_if_refused<T>(&self, result: Result<T>) -> Result<T> {
         if let Err(error) = &result
             && error.refused_by_the_system()
+            && self.refuses_the_scan_target().await
         {
             self.close().await;
         }
         result
+    }
+
+    async fn refuses_the_scan_target(&self) -> bool {
+        let target = self.shared.endpoints.scan_target;
+        let sent = self.shared.socket.send_to(&scan_request(), target).await;
+        sent.is_err_and(|error| error.refused_by_the_system())
     }
 
     /// Subscribe to transport events.
