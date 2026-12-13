@@ -178,6 +178,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The links to the Studio page of the site from an update (no file to
+  download, or a check that failed) carry
+  `utm_source=studio&utm_medium=app&utm_campaign=update`, so that the
+  stats of the site count the visits from the app. The direct download of
+  the desktop app does not change.
 - The filled part of every slider, and a switch that is on, take a
   softer tone of the accent color. A switch and its label share one
   line on every page, the Live settings included.

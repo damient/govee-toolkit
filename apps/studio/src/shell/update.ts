@@ -15,9 +15,10 @@ const FILES: Partial<Record<string, string>> = {
 };
 const COMMAND = "cargo install govee-toolkit-server";
 
+/** The Studio page of the site. The `utm_*` parameters let the stats of the site count the visits from the app. */
 function site(): string {
   const code = language();
-  return `https://gvetk.com/${code === "en" ? "" : `${code}/`}studio/`;
+  return `https://gvetk.com/${code === "en" ? "" : `${code}/`}studio/?utm_source=studio&utm_medium=app&utm_campaign=update`;
 }
 
 /** The desktop app opens a new window in the system browser. */
