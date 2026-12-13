@@ -16,7 +16,7 @@ function confirmImport(name: string): Promise<boolean> {
 
 async function importFile(file: File): Promise<boolean> {
   if (!(await confirmImport(file.name))) return false;
-  await restore(await file.text());
+  await restore(file);
   location.reload();
   return true;
 }
@@ -60,17 +60,18 @@ function two(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-/** `govee-toolkit-studio-2026-11-22-1430.json`, in the local time of `at`. */
+/** `govee-toolkit-studio-2026-11-22-1430.zip`, in the local time of `at`. */
 export function fileName(at: Date): string {
   const day = `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
-  return `govee-toolkit-studio-${day}-${two(at.getHours())}${two(at.getMinutes())}.json`;
+  return `govee-toolkit-studio-${day}-${two(at.getHours())}${two(at.getMinutes())}.zip`;
 }
 
 function picker(): [HTMLButtonElement, HTMLInputElement] {
   const load = button(t("settings.data.import"));
   const file = document.createElement("input");
   file.type = "file";
-  file.accept = "application/json,.json";
+  // `.json`: the backup of an older server.
+  file.accept = "application/zip,.zip,application/json,.json";
   file.hidden = true;
   load.addEventListener("click", () => {
     file.click();
