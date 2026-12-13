@@ -18,6 +18,13 @@ use crate::{access, refuse, storage};
 
 const RETRY: std::time::Duration = std::time::Duration::from_secs(5);
 
+/// `GOVEE_SHARE_URL` at build time replaces the address that the Mobile page
+/// shows, for example a name that mDNS answers. An empty value keeps the
+/// address. The server does not check that the URL reaches it.
+fn preset_url() -> Option<&'static str> {
+    option_env!("GOVEE_SHARE_URL").filter(|url| !url.is_empty())
+}
+
 #[derive(Debug, Default)]
 pub(crate) struct Share {
     /// `None` when [`crate::serve`] does not run the router.
@@ -117,7 +124,7 @@ impl Share {
         json!({
             "fixed": fixed,
             "shared": fixed || address.is_some(),
-            "url": address.map(|addr| format!("http://{addr}/")),
+            "url": address.map(|addr| preset_url().map_or_else(|| format!("http://{addr}/"), str::to_owned)),
             "control": !fixed && self.listen.is_some(),
             "local": local.0,
         })

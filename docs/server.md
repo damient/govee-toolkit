@@ -64,6 +64,20 @@ A value other than empty, `0` or `false` turns the check off. Settings
 then shows the versions and no update button. Use it for a build that
 another channel updates, such as a system image.
 
+### Set the address of the Mobile page
+
+The Mobile page shows the address of the server on the network, and a QR
+code of it. To show a name instead, set `GOVEE_SHARE_URL` when you build the
+server:
+
+```sh
+GOVEE_SHARE_URL=http://govee.local/ cargo build --release -p govee-toolkit-server
+```
+
+The server gives the value as it is, while sharing is on. It does not check
+that the URL reaches it: the name must resolve on the network, for example
+through mDNS. An empty value keeps the address.
+
 ### Render a scene offline
 
 The example `stage-render` renders a scene of Stage to raw frames, with no
@@ -199,7 +213,7 @@ shape of the settings adds a row.
 | `POST /api/pads/grids` | one grid with no `id`, which the server adds to the end of its list. The grid gets `grid-<n>`, and the answer is the one of `GET`. A blank name, a name longer than 64 characters, `columns` or `rows` outside 1 to 8, a pad outside the grid, two pads in one cell, a pad with the wrong keys for its `kind`, and a 65th grid get 400 and change nothing |
 | `PUT /api/pads/grids/{id}` | one grid, which replaces the grid `id` in its place and keeps its `id`. The answer is the one of `GET`. An unknown `id` gets 404, and a grid that `POST` refuses gets 400 |
 | `DELETE /api/pads/grids/{id}` | deletes the grid `id`, and answers as `GET`. An unknown `id` gets 404 |
-| `GET /api/share` | `{ "fixed", "shared", "url", "control", "local" }`: `fixed` when `--listen` opens the network already, `url` while sharing is on, `control` when the caller can switch sharing, `local` when the caller is on this machine |
+| `GET /api/share` | `{ "fixed", "shared", "url", "control", "local" }`: `fixed` when `--listen` opens the network already, `url` while sharing is on (`GOVEE_SHARE_URL` at build time replaces the address), `control` when the caller can switch sharing, `local` when the caller is on this machine |
 | `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `server.json`, and answers as `GET`. A server started with a network `--listen` gets 409 |
 | `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "transition_ms", "server" }`: `transition_ms` is the length of a transition in milliseconds, 0 to 3000, kept in `server.json`. `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os", "local", "updates" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), the operating system (`macos`, `windows`, `linux`), `local` when the caller is on this machine, and `updates`, `false` when the server was built with `GOVEE_NO_UPDATE_CHECK`. A client can read it only |
 | `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in `server.json` and creates the folder at the first write |
