@@ -1,0 +1,19 @@
+.code-field { display: flex; justify-content: center; gap: 8px; }
+.code-digit {
+  width: 44px;
+  height: 54px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: 600 24px/1 var(--mono);
+  text-align: center;
+  caret-color: var(--ember);
+}
+.code-digit:focus { border-color: var(--accent-ember); outline: none; }
+.code-error { min-height: 1.5em; margin: 0; font-size: 13px; color: var(--ember); }
+.code-pair { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.code-row { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.code-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.code-pair .code-error { min-height: 1.3em; text-align: center; }

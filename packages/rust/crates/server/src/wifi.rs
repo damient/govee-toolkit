@@ -1,17 +1,16 @@
-//! `/api/wifi`: the network that the server puts a light on. Only a client on
-//! this machine can change it. No route answers the password.
+//! `/api/wifi`: the network that the server puts a light on. No route answers
+//! the password.
 
 use std::sync::Arc;
 
+use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::{Extension, Json};
 use serde::Deserialize;
 use serde_json::json;
 
 use crate::server::{Store, Wifi};
-use crate::share::Local;
 use crate::{events, refuse, storage};
 
 const NETWORK_MAX: usize = 32;
@@ -51,14 +50,7 @@ pub(crate) async fn get(State(store): State<Arc<Store>>) -> Response {
     answer(store.get().settings.wifi.as_ref())
 }
 
-pub(crate) async fn put(
-    State(store): State<Arc<Store>>,
-    Extension(local): Extension<Local>,
-    Json(body): Json<Body>,
-) -> Response {
-    if !local.0 {
-        return crate::share::refuse_local("only this computer can change the Wi-Fi");
-    }
+pub(crate) async fn put(State(store): State<Arc<Store>>, Json(body): Json<Body>) -> Response {
     if let Some(error) = invalid(&body.network, &body.password) {
         return refuse(StatusCode::BAD_REQUEST, &error);
     }
@@ -69,13 +61,7 @@ pub(crate) async fn put(
     stored(&store, Some(wifi)).await
 }
 
-pub(crate) async fn delete(
-    State(store): State<Arc<Store>>,
-    Extension(local): Extension<Local>,
-) -> Response {
-    if !local.0 {
-        return crate::share::refuse_local("only this computer can change the Wi-Fi");
-    }
+pub(crate) async fn delete(State(store): State<Arc<Store>>) -> Response {
     stored(&store, None).await
 }
 

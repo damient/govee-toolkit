@@ -1,12 +1,10 @@
-//! `/api/backup`. The document can carry the API key, so only a client on
-//! this machine can export or import it.
+//! `/api/backup`. The document can carry the API key.
 
 use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
 use std::sync::Arc;
 
-use axum::Extension;
 use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::{StatusCode, header};
@@ -20,7 +18,7 @@ use crate::devices::Sdk;
 use crate::presets::{self, Presets};
 use crate::rooms::{self, Rooms};
 use crate::server::{self, Server};
-use crate::share::{Local, Share};
+use crate::share::Share;
 use crate::stages::Layouts;
 use crate::storage::{self, Storage};
 use crate::store::Checked;
@@ -75,12 +73,7 @@ pub(crate) struct Backup {
 }
 
 impl Backup {
-    pub(crate) fn admit(&self, local: Local) -> Result<&Storage, Response> {
-        if !local.0 {
-            return Err(crate::share::refuse_local(
-                "only this computer can export or import",
-            ));
-        }
+    pub(crate) fn admit(&self) -> Result<&Storage, Response> {
         self.storage
             .as_ref()
             .ok_or_else(|| refuse(StatusCode::NOT_FOUND, "this server keeps no files"))
@@ -100,11 +93,8 @@ fn key(storage: &Storage, config: Option<&str>) -> Result<Option<String>, String
     cloud.key(&env).map_err(|e| e.to_string())
 }
 
-pub(crate) async fn export(
-    State(backup): State<Arc<Backup>>,
-    Extension(local): Extension<Local>,
-) -> Response {
-    let storage = match backup.admit(local) {
+pub(crate) async fn export(State(backup): State<Arc<Backup>>) -> Response {
+    let storage = match backup.admit() {
         Ok(storage) => storage,
         Err(answer) => return answer,
     };
@@ -257,12 +247,8 @@ pub(crate) async fn settle(backup: &Backup, share: bool) {
 }
 
 /// Nothing is written unless the whole document is valid.
-pub(crate) async fn import(
-    State(backup): State<Arc<Backup>>,
-    Extension(local): Extension<Local>,
-    body: Bytes,
-) -> Response {
-    let storage = match backup.admit(local) {
+pub(crate) async fn import(State(backup): State<Arc<Backup>>, body: Bytes) -> Response {
+    let storage = match backup.admit() {
         Ok(storage) => storage,
         Err(answer) => return answer,
     };
@@ -303,33 +289,6 @@ mod tests {
         })
         .to_string()
         .into_bytes()
-    }
-
-    #[test]
-    fn only_a_client_on_this_machine_can_export_or_import() {
-        let server = Arc::new(server::Store::default());
-        let backup = Backup {
-            storage: Some(Storage::in_dir(std::env::temp_dir())),
-            share: Arc::new(Share::new(None, Arc::clone(&server))),
-            store: Arc::new(Store::default()),
-            sdk: Arc::new(Sdk::default()),
-            rooms: Arc::new(rooms::Store::default()),
-            stages: Arc::new(stages::Store::default()),
-            presets: Arc::new(presets::Store::default()),
-            autopilot: Arc::new(crate::autopilot::Store::default()),
-            dreamview: Arc::new(dreamview::Store::default()),
-            remote: Arc::new(crate::remote::Remote::new(
-                Arc::clone(&server),
-                crate::events::Events::new(),
-                false,
-            )),
-            server,
-        };
-        assert_eq!(
-            backup.admit(Local(false)).unwrap_err().status(),
-            StatusCode::FORBIDDEN
-        );
-        assert!(backup.admit(Local(true)).is_ok());
     }
 
     #[test]

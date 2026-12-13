@@ -4,14 +4,12 @@ use std::io;
 use std::path::Path;
 use std::sync::Arc;
 
-use axum::Extension;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
 use crate::backup::{Backup, Plan, parse_config, settle, write};
-use crate::share::Local;
 use crate::storage::{self, Storage};
 use crate::studio::Studio;
 use crate::{events, refuse, store};
@@ -30,11 +28,8 @@ fn copies(storage: &Storage) -> [std::path::PathBuf; 9] {
     ]
 }
 
-pub(crate) async fn restorable(
-    State(backup): State<Arc<Backup>>,
-    Extension(local): Extension<Local>,
-) -> Response {
-    let storage = match backup.admit(local) {
+pub(crate) async fn restorable(State(backup): State<Arc<Backup>>) -> Response {
+    let storage = match backup.admit() {
         Ok(storage) => storage,
         Err(answer) => return answer,
     };
@@ -86,11 +81,8 @@ fn kept(storage: &Storage) -> io::Result<Option<Plan>> {
 }
 
 /// A file with no `.import.bak` copy did not exist, and goes.
-pub(crate) async fn restore(
-    State(backup): State<Arc<Backup>>,
-    Extension(local): Extension<Local>,
-) -> Response {
-    let storage = match backup.admit(local) {
+pub(crate) async fn restore(State(backup): State<Arc<Backup>>) -> Response {
+    let storage = match backup.admit() {
         Ok(storage) => storage.clone(),
         Err(answer) => return answer,
     };

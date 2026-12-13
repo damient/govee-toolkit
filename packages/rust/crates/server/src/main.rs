@@ -15,7 +15,8 @@ use govee_toolkit_server::{Awake, DEFAULT_LISTEN, Options, Storage, Web, Welcome
 #[command(version)]
 struct Cli {
     /// The address to listen on. Use `0.0.0.0:<port>` to reach Studio
-    /// from another device on the network. The API has no authentication.
+    /// from another device on the network. Set an access code in Studio to
+    /// protect it.
     #[arg(long, default_value = DEFAULT_LISTEN)]
     listen: SocketAddr,
     /// Serve the web UI from this directory, such as `apps/studio/dist`,

@@ -40,6 +40,8 @@ export async function request(path: string, init: RequestInit = {}): Promise<unk
     throw new Failure(response.ok ? "unreadable" : "refused", response.ok ? "" : `HTTP ${response.status}`);
   }
   const code = codeOf(body);
+  // The code changed since this page opened: the boot asks for the new one.
+  if (response.status === 401 && code === "access_code") location.reload();
   if (response.status === 409 && code === "dreamview") throw new Failure("dreamview", errorOf(body), code);
   if (!response.ok) throw new Failure("refused", errorOf(body) || `HTTP ${response.status}`, code);
   return body;

@@ -6,9 +6,9 @@ export interface Share {
   shared: boolean;
   /** The address for the other devices, while sharing is on. */
   url: string | null;
-  /** This client can switch sharing: it runs on the computer of the server. */
+  /** This client can switch sharing: `--listen` is not on a network address. */
   control: boolean;
-  /** This client runs on the computer of the server: it can export and import. */
+  /** This client runs on the computer of the server. */
   local: boolean;
 }
 

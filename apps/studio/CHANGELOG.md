@@ -9,6 +9,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Setup ends with an optional access code of 6 digits, typed twice so that a
+  typo does not lock anyone out. A phone or a computer on the network then
+  asks for the code once, on a lock screen, and keeps it. Settings > Access
+  code changes or removes it, with the same two fields. The computer of the
+  server never asks for it.
 - Live: Music has a Mapping block, as Screen has. Per light keeps one effect
   on each light. Room runs the effect across the 3D room of Stage and
   links to the room in Stage. With Room, the view shows the 3D room
@@ -178,6 +183,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Every action works from every device that opens Studio: Wi-Fi of the
+  lights, statistics, catalog updates, export, import, reset and Remote. No
+  button stays disabled on a device that is not the computer of the server.
+- The rooms step of the setup ends with Continue, which opens the new access
+  step.
 - A basic scene plays in one request to the server, which runs the music
   and the lights. A light that the server does not reach shows a failure,
   and the other lights take the scene at once.

@@ -107,13 +107,30 @@ The only credential this project handles is the Govee cloud API key, used by
 - **`credentials.env` holds it for the desktop app and `govee-server`.** The
   file is in the configuration folder, and the server writes it with the
   permissions `0600`. A backup that Studio exports carries the key when one is
-  set, so keep that file private too. Only a client on the computer of the
-  server can export or import a backup.
+  set, so keep that file private too. Every client that the server admits
+  can export or import a backup: set an access code before you open Studio
+  to the network.
 - **It is never written to the device cache**, or to any other file the SDK
   writes.
 
 A key that has leaked is revoked and reissued in the Govee Home app; the SDK
 holds nothing that can invalidate it.
+
+## Studio on the network
+
+`govee-server` listens on the loopback by default. Sharing or a network
+`--listen` opens it to the network. A client that the server admits can use
+every route: the lights, the settings, the Wi-Fi password of a light, the
+backup and remote access.
+
+- **Set an access code.** A client on the network then gives a code of 6
+  digits once, and keeps a cookie that the server checks on each request.
+  [`server.md`](server.md#access-code) gives the rules.
+- **The code is short.** A client waits after 5 wrong codes, up to 15 min
+  after many. The code stops a device on the network that does not know it,
+  not a person who watches the network: the server speaks HTTP, with no
+  encryption.
+- **A client on the computer of the server needs no code.**
 
 ## Remote access
 
@@ -128,8 +145,7 @@ lists. [`remote.md`](remote.md) gives the protocol.
 - **The answer carries no name, address or error text of a light.**
 - **The key of the link is a secret.** No route answers it, the server writes
   `server.json` with the permissions `0600`, and a backup holds it.
-- **Only a client on the computer of the server can read or change remote
-  access.**
+- **Every client that the server admits can read or change remote access.**
 
 ## Reverse engineering
 

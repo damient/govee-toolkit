@@ -8,6 +8,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- An access code of 6 digits protects the server on the network:
+  `GET` and `PUT /api/access`, and `POST /api/access/login`. A client on the
+  network gives the code once and keeps a cookie that does not expire. A new
+  code makes every cookie invalid. A client on this machine needs no code.
+  Without the cookie, each route of `/api` answers 401 `access_code`. After
+  5 wrong codes, a client waits, 15 min at most. `server.json` keeps a hash
+  of the code.
 - `POST /api/basic-scenes/{id}/play` plays a basic scene in one request:
   the music step on the player of its room, then one `POST /api/apply`
   for each group of lights that take one change. It answers the player and
@@ -191,6 +198,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Changed
 
+- Every client that the server admits can use every route. Wi-Fi,
+  catalog updates, statistics, the work folder, sharing, backup, reset and
+  `/api/remote` answer a client from the network as they answer one on this
+  machine, and no route answers 403 `local_only`.
 - The `applied` event of a paint of zones gives `zones` by device ID: the
   zones of each light after the paint. A client reads them from the event
   in place of the status of each light.

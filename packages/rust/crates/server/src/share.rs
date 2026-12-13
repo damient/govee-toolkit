@@ -1,5 +1,5 @@
-//! `/api/share`. The API has no authentication, so sharing is off by default
-//! and only a client on this machine can switch it.
+//! `/api/share`. Sharing is off by default. `access.rs` asks a client on
+//! the network for the access code when one is set.
 
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use tokio::task::AbortHandle;
 
 use crate::server::Store;
-use crate::{refuse, storage};
+use crate::{access, refuse, storage};
 
 const RETRY: std::time::Duration = std::time::Duration::from_secs(5);
 
@@ -36,15 +36,6 @@ struct Open {
 /// Whether the client of a request is on this machine.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Local(pub(crate) bool);
-
-/// A 403 to a client on another computer. Studio reads `code`, never the text.
-pub(crate) fn refuse_local(error: &str) -> Response {
-    (
-        StatusCode::FORBIDDEN,
-        Json(json!({ "error": error, "code": "local_only" })),
-    )
-        .into_response()
-}
 
 impl Share {
     pub(crate) fn new(listen: Option<SocketAddr>, store: Arc<Store>) -> Self {
@@ -127,7 +118,7 @@ impl Share {
             "fixed": fixed,
             "shared": fixed || address.is_some(),
             "url": address.map(|addr| format!("http://{addr}/")),
-            "control": local.0 && !fixed && self.listen.is_some(),
+            "control": !fixed && self.listen.is_some(),
             "local": local.0,
         })
     }
@@ -201,25 +192,29 @@ pub(crate) async fn guard(
     if !local && !share.fixed() && share.opened().is_none() {
         return StatusCode::FORBIDDEN.into_response();
     }
+    let path = request.uri().path();
+    if !local
+        && !access::admits(
+            share.store.get().settings.access.as_ref(),
+            path,
+            request.headers(),
+        )
+    {
+        return access::refuse_code();
+    }
     request.extensions_mut().insert(Local(local));
     next.run(request).await
 }
 
-pub(crate) async fn get(
-    State(share): State<Arc<Share>>,
-    Extension(local): Extension<Local>,
-) -> Json<Value> {
+async fn get(State(share): State<Arc<Share>>, Extension(local): Extension<Local>) -> Json<Value> {
     Json(share.state(local))
 }
 
-pub(crate) async fn set(
+async fn set(
     State(share): State<Arc<Share>>,
     Extension(local): Extension<Local>,
     Json(body): Json<Value>,
 ) -> Response {
-    if !local.0 {
-        return crate::share::refuse_local("only this computer can switch sharing");
-    }
     if share.fixed() {
         return refuse(
             StatusCode::CONFLICT,
@@ -245,4 +240,10 @@ pub(crate) async fn set(
         return refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string());
     }
     Json(share.state(local)).into_response()
+}
+
+pub(crate) fn routes(share: &Arc<Share>) -> Router {
+    Router::new()
+        .route("/share", axum::routing::get(get).post(set))
+        .with_state(Arc::clone(share))
 }

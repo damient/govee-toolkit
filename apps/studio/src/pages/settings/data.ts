@@ -95,8 +95,8 @@ function picker(): [HTMLButtonElement, HTMLInputElement] {
   return [load, file];
 }
 
-/** Only the computer of the server can export or import: the backup can hold the API key. */
-export function backup(note: HTMLElement, local: Promise<boolean>): HTMLElement {
+/** The backup can hold the API key. */
+export function backup(): HTMLElement {
   const group = document.createElement("div");
   group.className = "buttons";
   const save = document.createElement("a");
@@ -109,19 +109,11 @@ export function backup(note: HTMLElement, local: Promise<boolean>): HTMLElement 
   });
   const [load, file] = picker();
   const back = undo();
-  local.then(
-    async (here) => {
-      if (here) {
-        back.hidden = !(await restorable().catch(() => false));
-        return;
-      }
-      save.removeAttribute("href");
-      save.setAttribute("aria-disabled", "true");
-      load.disabled = true;
-      note.textContent = t("settings.data.elsewhere");
+  void restorable().then(
+    (kept) => {
+      back.hidden = !kept;
     },
-    () => {
-    },
+    () => {},
   );
   group.append(save, load, back, file);
   return group;

@@ -12,17 +12,17 @@ function title(text: Key, hint?: Key): HTMLSpanElement {
   return node;
 }
 
-/** The switch of the anonymous statistics. Only the computer of the server can change it. */
-export function statsRow(local: Promise<boolean>): HTMLLIElement {
+/** The switch of the anonymous statistics. */
+export function statsRow(): HTMLLIElement {
   const toggle = switchButton(false, t("settings.stats"));
   toggle.disabled = true;
   const show = (on: boolean): void => {
     toggle.setAttribute("aria-checked", String(on));
   };
-  void Promise.all([statsOn(), local]).then(
-    ([on, here]) => {
+  void statsOn().then(
+    (on) => {
       show(on);
-      toggle.disabled = !here;
+      toggle.disabled = false;
     },
     () => null,
   );

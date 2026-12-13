@@ -1,20 +1,17 @@
-//! `/api/remote`. Only a client on this machine reads or changes it: an
-//! action id is enough to run the action. No route answers the key.
+//! `/api/remote`. No route answers the key.
 
 use std::sync::Arc;
 
-use axum::extract::{Path, Request, State};
+use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
-use axum::{Extension, Json, Router};
+use axum::{Json, Router};
 use serde::{Deserialize, Deserializer};
 use serde_json::json;
 
 use super::Remote;
 use super::action::{self, Action, Settings};
-use crate::share::Local;
 use crate::store::Refusal;
 use crate::{events, refuse, storage};
 
@@ -42,13 +39,6 @@ fn answer(remote: &Remote) -> Response {
         "actions": settings.actions,
     }))
     .into_response()
-}
-
-async fn local_only(Extension(local): Extension<Local>, request: Request, next: Next) -> Response {
-    if !local.0 {
-        return crate::share::refuse_local("only this computer can see or change remote access");
-    }
-    next.run(request).await
 }
 
 /// `restart` opens the link again after a change of the link settings.
@@ -195,6 +185,5 @@ pub(crate) fn routes(remote: Arc<Remote>) -> Router {
         .route("/remote", get(read).put(link))
         .route("/remote/actions", post(add))
         .route("/remote/actions/{id}", put(replace).delete(remove))
-        .route_layer(middleware::from_fn(local_only))
         .with_state(remote)
 }

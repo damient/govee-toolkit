@@ -60,10 +60,9 @@ A failed send stays silent.
 
 Each of these stops the statistics:
 
-- The **Anonymous statistics** switch of Settings in Studio. Only the
-  computer of the server can change it. The setting is `stats` in
-  `server.json`. Off, the server deletes the queue and its file, and keeps
-  no new event.
+- The **Anonymous statistics** switch of Settings in Studio. The setting is
+  `stats` in `server.json`. Off, the server deletes the queue and its file,
+  and keeps no new event.
 - `GOVEE_STATS=off` (or `0`, `false`, `no`) in the environment of the server,
   for the run.
 - `DO_NOT_TRACK=1` in the environment of the server, for the run.

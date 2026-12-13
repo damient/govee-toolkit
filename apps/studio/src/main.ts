@@ -18,7 +18,7 @@ import { load as loadPrefs, save } from "./core/prefs.ts";
 import { rail } from "./shell/rail.ts";
 import { settings } from "./pages/settings/settings.ts";
 import { remotePage } from "./pages/remote/remote.ts";
-import { rooms, setup } from "./pages/setup/setup.ts";
+import { protect, rooms, setup } from "./pages/setup/setup.ts";
 import { rejoinLights, rejoinNetwork } from "./pages/rejoin/rejoin.ts";
 import { padsPage } from "./pages/pads/pads.ts";
 import { autopilotPage } from "./pages/autopilot/autopilot.ts";
@@ -33,6 +33,8 @@ import { applyTheme, paint } from "./core/theme.ts";
 import { CHECK, checkNow } from "./shell/update.ts";
 import { watch } from "./core/update.ts";
 import { startStats } from "./core/sts.ts";
+import { access } from "./core/access.ts";
+import { lock } from "./shell/lock.ts";
 
 /** A change of language shows the splash at least this long. */
 const LANGUAGE_MS = 700;
@@ -100,6 +102,7 @@ const bottom: Page[] = [
 const hidden: Route[] = [
   { id: "setup", label: "nav.setup", render: setup },
   { id: "setup/rooms", label: "nav.setup", render: rooms },
+  { id: "setup/access", label: "nav.setup", render: protect },
   { id: "wifi", label: "nav.settings", under: "settings", render: rejoinNetwork },
   { id: "wifi/lights", label: "nav.settings", under: "settings", render: rejoinLights },
   { id: "stage-pads", label: "nav.stage", nested: true, under: "stage", render: padsPage },
@@ -129,7 +132,17 @@ async function relabel(code: Language): Promise<void> {
   refresh();
 }
 
+/** The server asks this client for the access code. Each other request of the API then answers 401. */
+let locked = false;
+
 async function boot(): Promise<void> {
+  // A server older than Studio has no such route: it admits the client.
+  locked = !(await access().catch(() => ({ granted: true }))).granted;
+  if (locked) {
+    await load(language());
+    translate();
+    return;
+  }
   await loadPrefs();
   applyTheme();
   await load(language());
@@ -173,7 +186,8 @@ const PANEL = currentId() === "panel";
 try {
   // The splash waits for nothing in the panel and in development.
   await screen.hold(boot, PANEL || DEV ? 0 : undefined);
-  if (PANEL) {
+  if (locked) lock();
+  else if (PANEL) {
     const root = document.createElement("main");
     document.body.replaceChildren(root);
     panel(root);

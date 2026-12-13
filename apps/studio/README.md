@@ -223,7 +223,7 @@ A rule that two pages apply has one source, which both pages call:
   `config.yaml` that is not selected. Then it goes to the second step,
   `/setup/rooms` (`rooms.ts`). A scan that finds no light and
   a `config.yaml` with no device show how to make a light answer. On a
-  phone, the steps show as "1 / 2". A done step links to its page.
+  phone, the steps show as "1 / 3". A done step links to its page.
 - The second step reads the lights of `config.yaml` (`/api/devices`,
   with no scan) and the rooms (`/api/rooms`). It shows every light on the left and one card per room
   (`room.ts`). A room shows its number of lights in a badge, and a menu
@@ -231,12 +231,22 @@ A rule that two pages apply has one source, which both pages call:
   click on the light and then on the room. Enter and Esc do the same from
   the keyboard. A drag from the light list adds the light, and a drag from
   a room moves it. A light can be in more than one room, and a room can be
-  empty. The card at the end adds a room. Finish writes every room in one `PUT /api/rooms` and goes home.
+  empty. The card at the end adds a room. Continue writes every room in one `PUT /api/rooms` and goes
+  to the third step.
   Delete in the menu of a saved room asks first, with the counts of `GET /api/rooms/{id}/links`, and
   sends `DELETE /api/rooms/{id}` at once (`deleteRoom()` of `stage/room-delete.ts`). A new room leaves
   the page with no question.
   The drag uses the pointer events, so that a mouse and a touch use one
   path.
+- The third step, `/setup/access` (`protect.ts`), offers an access code of
+  6 digits (`PUT /api/access`). The user types it twice (`code/pair.ts`), and
+  Finish stays disabled until the two match. Skip keeps the code that the
+  server has, or no code. Settings > Access code changes or removes it
+  (`settings/access.ts`), with the same two fields and no old code.
+- When the server asks this client for the code (`GET /api/access`), the boot
+  shows the screen of `shell/lock.ts` in place of the app. The right code
+  loads the page again. An answer 401 with `access_code`, after a change of
+  the code, also loads the page again (`http.ts`).
 - The shared parts of a view:
   - `title.ts`: the head of a view. It holds an optional back link, the
     title, and content on the right.
@@ -296,7 +306,6 @@ A rule that two pages apply has one source, which both pages call:
   modal asks before an import replaces the files. While the server keeps the
   copies from before an import, Restore shows on the same row and puts back
   that configuration.
-  Only the computer of the server can export, import or restore.
 - Settings > Updates asks for the latest release at once (`update.ts` in
   `core/` and `shell/`). The source is the tags of the repository on
   GitHub: `desktop-vX.Y.Z` in the desktop app, `server-vX.Y.Z` with

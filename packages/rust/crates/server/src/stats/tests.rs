@@ -172,32 +172,12 @@ async fn the_switch_off_empties_the_queue_and_refuses_new_events() {
     record(State(Arc::clone(&stats)), report(&view)).await;
     flush_one(&stats);
     assert!(dir.join("stats.json").exists());
-    let answer = set(
-        State(Arc::clone(&stats)),
-        Extension(Local(true)),
-        Json(json!({ "on": false })),
-    )
-    .await;
+    let answer = set(State(Arc::clone(&stats)), Json(json!({ "on": false }))).await;
     assert_eq!(answer.status(), StatusCode::OK);
     assert!(stats.queue().is_empty());
     assert!(!dir.join("stats.json").exists());
     record(State(Arc::clone(&stats)), report(&view)).await;
     assert!(stats.queue().is_empty());
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[tokio::test]
-async fn only_this_computer_can_switch_the_statistics() {
-    let dir = dir("remote");
-    let stats = stats(&dir, true);
-    let answer = set(
-        State(Arc::clone(&stats)),
-        Extension(Local(false)),
-        Json(json!({ "on": false })),
-    )
-    .await;
-    assert_eq!(answer.status(), StatusCode::FORBIDDEN);
-    assert!(stats.server.get().settings.stats);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

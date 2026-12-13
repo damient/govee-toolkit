@@ -54,7 +54,7 @@
  "relay": "wss://lv.gvetk.com/v1/studio",
  "single": true,
  "status": {
-  "state": "on"
+  "state": "online"
  },
  "studio_id": "st_0000000000000000000000000000000",
  "verified": true

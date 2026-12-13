@@ -3,16 +3,15 @@
 
 use std::sync::Arc;
 
+use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::{Extension, Json};
 use govee_toolkit::config::DeviceEdit;
 use serde::Deserialize;
 use serde_json::json;
 
 use crate::backup::Backup;
-use crate::share::Local;
 use crate::studio::StudioSettings;
 use crate::{events, refuse, refuse_io, storage};
 
@@ -36,13 +35,8 @@ pub(crate) struct Reset {
     autopilot: bool,
 }
 
-/// Only a client on this machine can reset.
-pub(crate) async fn reset(
-    State(backup): State<Arc<Backup>>,
-    Extension(local): Extension<Local>,
-    Json(body): Json<Reset>,
-) -> Response {
-    let storage = match backup.admit(local) {
+pub(crate) async fn reset(State(backup): State<Arc<Backup>>, Json(body): Json<Reset>) -> Response {
+    let storage = match backup.admit() {
         Ok(storage) => storage,
         Err(answer) => return answer,
     };

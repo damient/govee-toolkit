@@ -84,7 +84,7 @@ function confirm(choice: ResetChoice): Promise<boolean> {
   });
 }
 
-export function resetButton(local: Promise<boolean>): HTMLButtonElement {
+export function resetButton(): HTMLButtonElement {
   const node = document.createElement("button");
   node.type = "button";
   node.className = "button";
@@ -101,12 +101,5 @@ export function resetButton(local: Promise<boolean>): HTMLButtonElement {
       faultToast(failure);
     });
   });
-  local.then(
-    (here) => {
-      node.disabled = !here;
-    },
-    () => {
-    },
-  );
   return node;
 }

@@ -74,3 +74,4 @@
   .welcome, .welcome-progress li { transition: none; }
   .welcome-content { animation: none; }
 }
+.welcome .code-field { margin-top: 20px; }

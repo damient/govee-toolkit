@@ -1,4 +1,4 @@
-//! `server.json`. Only a client on this machine can change it.
+//! `server.json`.
 
 use std::io;
 use std::path::Path;
@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::store::{Checked, JsonStore};
-use crate::{compat, remote, studio};
+use crate::{access, compat, remote, studio};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -52,6 +52,9 @@ pub(crate) struct ServerSettings {
     /// The server sends anonymous statistics: `stats/mod.rs`.
     #[serde(skip_serializing_if = "is_on")]
     pub(crate) stats: bool,
+    /// The access code that a client on the network gives: `access.rs`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) access: Option<access::Code>,
 }
 
 impl Default for ServerSettings {
@@ -65,6 +68,7 @@ impl Default for ServerSettings {
             transition_ms: 0,
             autopilot: false,
             stats: true,
+            access: None,
         }
     }
 }

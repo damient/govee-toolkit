@@ -56,6 +56,8 @@ mlua = { version = "0.12", features = ["luau", "send", "serialize"] }
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 serde_norway = "0.9"
+# The hash of the access code.
+sha2 = "0.10"
 thiserror = "2"
 tokio = { workspace = true, features = ["fs", "io-util", "rt-multi-thread", "signal"] }
 # The link of remote access to the relay. `rustls` with the trust anchors of

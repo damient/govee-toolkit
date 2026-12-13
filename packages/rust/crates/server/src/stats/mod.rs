@@ -21,14 +21,13 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use axum::{Extension, Json, Router};
+use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use self::queue::{Client, Event, Fault, Kind, Queue, Source};
 pub use self::save::flush;
 use self::send::Verdict;
-use crate::share::Local;
 use crate::storage::{self, Storage};
 use crate::sync::lock;
 use crate::{Options, refuse, server};
@@ -267,14 +266,7 @@ async fn status(State(stats): State<Arc<Stats>>) -> Json<Value> {
     Json(state(&stats))
 }
 
-async fn set(
-    State(stats): State<Arc<Stats>>,
-    Extension(local): Extension<Local>,
-    Json(body): Json<Value>,
-) -> Response {
-    if !local.0 {
-        return crate::share::refuse_local("only this computer can switch the statistics");
-    }
+async fn set(State(stats): State<Arc<Stats>>, Json(body): Json<Value>) -> Response {
     let Some(on) = body.get("on").and_then(Value::as_bool) else {
         return refuse(StatusCode::BAD_REQUEST, "expected { \"on\": true | false }");
     };

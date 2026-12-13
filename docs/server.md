@@ -21,17 +21,34 @@ cargo run -p govee-toolkit-server
 the UI shows on a reload.
 
 `--listen` sets the address. The default is `127.0.0.1:4080`, the loopback
-alone. The API has no authentication, so a device that reaches the server
-can control the lights. Two ways open Studio to a phone or a tablet:
+alone. Two ways open Studio to a phone or a tablet:
 
 - The Mobile page of Studio, or `POST /api/share`, adds a listener on the
   network address of this machine, on the same port when it is free.
-  Sharing is off by default, and only a client on this machine can switch
-  it. The server keeps the switch and shares again at its next start. When
+  Sharing is off by default. The server keeps the switch and shares again at its next start. When
   the network is not up yet, as at boot, it tries again every 5 s. When
   sharing stops, the server refuses the network again.
 - `--listen 0.0.0.0:4080` opens the server to the network for as long as it
   runs.
+
+### Access code
+
+Without an access code, a device that reaches the server can control the
+lights. The last step of the setup in Studio, or `PUT /api/access`, sets a
+code of 6 digits:
+
+- A client on the network gives the code once, in `POST /api/access/login`.
+  The server answers the cookie `studio_access`, which the client keeps. Each
+  `GET /api/access` sends the cookie again, so it does not expire.
+- A new code makes every cookie invalid.
+- A client on this machine, and a request of remote access, need no code.
+- Without the cookie, each route of `/api` answers 401 and
+  `{ "error", "code": "access_code" }`, except `/api/access`. The files of
+  the web UI need no cookie.
+- After 5 wrong codes, a client waits 30 s, then twice as long after each
+  new wrong code, 15 min at most.
+
+`server.json` keeps a hash of the code, and a backup carries it.
 
 ### Render a scene offline
 
@@ -169,9 +186,12 @@ shape of the settings adds a row.
 | `PUT /api/pads/grids/{id}` | one grid, which replaces the grid `id` in its place and keeps its `id`. The answer is the one of `GET`. An unknown `id` gets 404, and a grid that `POST` refuses gets 400 |
 | `DELETE /api/pads/grids/{id}` | deletes the grid `id`, and answers as `GET`. An unknown `id` gets 404 |
 | `GET /api/share` | `{ "fixed", "shared", "url", "control", "local" }`: `fixed` when `--listen` opens the network already, `url` while sharing is on, `control` when the caller can switch sharing, `local` when the caller is on this machine |
-| `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `server.json`, and answers as `GET`. A client from the network gets 403, a server started with a network `--listen` 409 |
+| `POST /api/share` | `{ "shared": true \| false }` opens or closes the network, keeps the choice in `server.json`, and answers as `GET`. A server started with a network `--listen` gets 409 |
 | `GET /api/settings` | `{ "theme", "language", "advanced", "favorites", "work_folder", "transition_ms", "server" }`: `transition_ms` is the length of a transition in milliseconds, 0 to 3000, kept in `server.json`. `work_folder` is the path of the work folder of Stage, or `null` for a server that keeps no files. `theme` is `dark`, `light` or `auto`, `language` a code or `null`, `favorites` a list of at most 32 colors as `#rrggbb`, with no color twice. `server` is `{ "version", "sdk", "desktop", "os", "local" }`: the version of `govee-server`, of the `govee-toolkit` crate in it and of the desktop app that runs it (`null` for `govee-server`), the operating system (`macos`, `windows`, `linux`), and `local` when the caller is on this machine. A client can read it only |
-| `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in `server.json` and creates the folder at the first write. A client from the network that sends it gets 403 |
+| `PUT /api/settings` | the keys to change, such as `{ "theme": "light" }`, and the answer of `GET`. A value that is not valid gets 400 and `{ "error" }`. `work_folder` takes an absolute path, or `null` for the default (`Govee Studio` in the documents folder). The server keeps it in `server.json` and creates the folder at the first write |
+| `GET /api/access` | `{ "set", "granted" }`: `set` when the server has an access code, `granted` when the caller can use the API. A caller with a valid cookie gets the cookie again |
+| `PUT /api/access` | `{ "code": "<6 digits>" }` sets the code, `{ "code": null }` removes it. The answer is the one of `GET`, with the new cookie for the caller. Another value gets 400 |
+| `POST /api/access/login` | `{ "code" }`. The right code gets the answer of `GET` and the cookie. A wrong code gets 401 and `"code": "access_wrong"`, and a client that must wait gets 429, `"code": "access_wait"` and `wait_s` |
 | `POST /api/welcomed` | `{ "welcomed": true }`. Studio sends it when it is past its welcome. The desktop app waits for it before it shows the menu bar icon. The server keeps it until it stops |
 | `GET /api/stages/{room}/pixels` | `{ "pixels": [{ "pos", "u", "h", "angle", "ring", "col", "kind", "light", "seed" }] }`: the pixels of the room as the engine renders them, in the order of a preview frame. A light of the room with no placement has none. The SKU of each light comes from `config.yaml`. A room that is not there, or that has no layout, gets 404 |
 | `GET /api/stages` | `{ "stages": [{ "room", "size", "objects", "lights" }] }`: the layouts of `stages.json`, as `docs/stage.md` gives them |
@@ -203,14 +223,14 @@ shape of the settings adds a row.
 | `PUT /api/player/holds` | `{ "lights": { "<id>": "out" \| "level" } \| null, "level" }`: Autopilot sends it. A light `out` leaves the show: it closes its stream, takes no cue, and the stop does not put it back. A light `level` stays in the show and gets no brightness from it. `level` (1 to 100, 100 by default) scales each brightness of the show. A light that comes back opens again into the show at once. A light that `POST /api/apply` took out of the show stays out until `lights` names it. `null` ends the holds: the lights out of the show stay out. The answer, as `GET`, comes when each light that left the show closed its stream |
 | `GET /api/player/ws` | a WebSocket: the state as a JSON text message at the start and at each change, and a binary message per preview frame, 30 a second at most: `GSF1`, `t` (f64), the pixel count (u32), then 3 bytes per pixel, little endian. A message from the client is ignored |
 | `GET /api/catalog` | `{ "version", "source", "embedded", "refused", "held", "auto", "last_check" }`: the record of `govee catalog status --json`, with `auto` the setting `catalog_updates` and `last_check` `{ "at", "version", "error" }` of the last check, or `null`. `at` is in seconds since 1970 |
-| `PUT /api/catalog` | `{ "auto": true \| false }` switches the daily check, and answers as `GET`. A client from another computer gets 403 |
+| `PUT /api/catalog` | `{ "auto": true \| false }` switches the daily check, and answers as `GET`. |
 | `POST /api/catalog/update` | downloads the latest catalog release and applies it if it is newer, as [`catalog-updates.md`](catalog-updates.md#studio-and-the-server) says. The answer is the one of `GET`. A download or a bundle that fails gives 502 and `{ "error" }`, and the catalog in use does not change |
 | `GET /api/sts` | `{ "on", "sending" }`: `on` is the setting `stats`, and `sending` is `true` when this build sends and the environment allows it ([`stats.md`](stats.md)) |
-| `PUT /api/sts` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue. A client from another computer gets 403 |
+| `PUT /api/sts` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue. |
 | `POST /api/sts/events` | `{ "ua", "shell", "wd", "events" }`, with the events of [`stats.md`](stats.md), 50 at most. The answer is 204, also when the statistics are off |
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
-| `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. A client from the network gets 403 |
-| `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. A client from the network gets 403 |
+| `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. |
+| `DELETE /api/wifi` | deletes the saved network, and answers as `GET`. |
 | `GET /api/autopilot` | `{ "enabled", "programs", "active", "status" }`. `active` lists the programs that run, one per room at most. `status` is `{ "state", "running" }`: `state` is `off` (the switch is off and no program runs), `idle` or `running`, and `running` holds one record per program that runs, the oldest start first: `{ "room", "program", "scene", "ends", "forced", "waiting", "takeovers", "player", "lent", "level" }`. `scene` is the scene that shows or `null` for the base scene, `ends` its end in seconds since 1970, `waiting` the lights that wait for the change, `takeovers` what users hold, the oldest first, `player` `true` while the program holds the player of its room, `lent` the lights of the room that a program started later holds, and `level` the room level in percent. Each takeover is `{ "id", "client", "origin", "change", "lights", "player", "since" }`: `lights` gives the parts that it holds of each light (`power`, `brightness`, `look`), and `player` is `show`, `hold` or `null`. [`autopilot.md`](autopilot.md) gives the model |
 | `PUT /api/autopilot` | `{ "enabled": true \| false }` keeps the switch of the schedules in `server.json` and answers as `GET` |
 | `POST /api/autopilot/start` | `{ "program": "<id>" }` starts the program and stops the one that runs in its room, with the switch on or off. An unknown program gets 404 |
@@ -219,12 +239,12 @@ shape of the settings adds a row.
 | `POST /api/autopilot/release` | `{ "program", "id" }` gives what a takeover holds back to the program, and with no `id`, every takeover of the program. A show that a user started stops. `program` acts as for `play`, with the same 409. An unknown `id` gets 404 |
 | `PUT /api/autopilot/level` | `{ "program", "level" }`, `level` 1 to 100: the room level, the percent of each brightness that the program sends, also in a Stage scene. Out of range, 400. `program` acts as for `play`, with the same 409 |
 | `POST /api/autopilot/programs`, `PUT` or `DELETE /api/autopilot/programs/{id}` | adds, replaces or deletes a program. A program that is not valid gets 400 and `{ "error" }`. The deletion of the program that runs stops it |
-| `/api/remote` | remote access: the link to a relay and the actions. [`remote.md`](remote.md#routes) gives the routes. A client from the network gets 403 |
-| `GET /api/backup` | one JSON file to download: `{ "format": "govee-toolkit-backup", "server", "studio", "config", "credentials", "rooms", "presets", "stages", "autopilot", "dreamview" }`. `server` is the content of `server.json` and `studio` the `studio` part of `studio.json`, each with its `version` (see [Compatibility](#compatibility)). The answer names no file: Studio names it `govee-toolkit-studio-<date>-<time>.json`. `config` is the text of `config.yaml` or `null`, `credentials` holds `GOVEE_API_KEY` or is `null`, `rooms` is the content of `rooms.json`, `presets` the content of `presets.json`, `stages` the content of `stages.json`, `autopilot` the programs of `autopilot.json`, with no program that runs, `dreamview` the content of `dreamview.json`. A client from the network gets 403 |
-| `POST /api/backup` | that file. The server checks all of it, keeps a `.import.bak` copy of each file, replaces the files and gives them to the SDK. A file that is not valid gets 400 and changes nothing. A client from the network gets 403 |
-| `GET /api/backup/restore` | `{ "restorable": bool }`: `true` while a `.import.bak` copy exists, so that `POST` can undo the last import. A client from the network gets 403 |
-| `POST /api/backup/restore` | puts back the files from the `.import.bak` copies of the last import, then deletes the copies. With no copy, 409. A client from the network gets 403 |
-| `POST /api/reset` | `{ "prefs": true, "devices": true, "presets": true, "wifi": true, "remote": true, "autopilot": true }`, one key or more. `prefs` puts the settings of `GET /api/settings` back to the defaults. `devices` removes the `devices:` key of `config.yaml` and every room, and gives the change to the SDK. `presets` removes every preset. `devices` also removes every layout of `stages.json` and the settings of `dreamview.json`. `wifi` deletes the saved network. `remote` deletes the studio ID, the key and the actions of remote access, and closes the link. `autopilot` deletes every program and stops the one that runs. The other keys stay, without their comments. The API key and the sharing switch stay. With no key, 400. A client from the network gets 403 |
+| `/api/remote` | remote access: the link to a relay and the actions. [`remote.md`](remote.md#routes) gives the routes. |
+| `GET /api/backup` | one JSON file to download: `{ "format": "govee-toolkit-backup", "server", "studio", "config", "credentials", "rooms", "presets", "stages", "autopilot", "dreamview" }`. `server` is the content of `server.json` and `studio` the `studio` part of `studio.json`, each with its `version` (see [Compatibility](#compatibility)). The answer names no file: Studio names it `govee-toolkit-studio-<date>-<time>.json`. `config` is the text of `config.yaml` or `null`, `credentials` holds `GOVEE_API_KEY` or is `null`, `rooms` is the content of `rooms.json`, `presets` the content of `presets.json`, `stages` the content of `stages.json`, `autopilot` the programs of `autopilot.json`, with no program that runs, `dreamview` the content of `dreamview.json`. |
+| `POST /api/backup` | that file. The server checks all of it, keeps a `.import.bak` copy of each file, replaces the files and gives them to the SDK. A file that is not valid gets 400 and changes nothing. |
+| `GET /api/backup/restore` | `{ "restorable": bool }`: `true` while a `.import.bak` copy exists, so that `POST` can undo the last import. |
+| `POST /api/backup/restore` | puts back the files from the `.import.bak` copies of the last import, then deletes the copies. With no copy, 409. |
+| `POST /api/reset` | `{ "prefs": true, "devices": true, "presets": true, "wifi": true, "remote": true, "autopilot": true }`, one key or more. `prefs` puts the settings of `GET /api/settings` back to the defaults. `devices` removes the `devices:` key of `config.yaml` and every room, and gives the change to the SDK. `presets` removes every preset. `devices` also removes every layout of `stages.json` and the settings of `dreamview.json`. `wifi` deletes the saved network. `remote` deletes the studio ID, the key and the actions of remote access, and closes the link. `autopilot` deletes every program and stops the one that runs. The other keys stay, without their comments. The API key and the sharing switch stay. With no key, 400. |
 | any other path | a file of the web UI: the copy in the binary, or the directory that `--web` names. A file of the binary carries an `ETag` and `Cache-Control: no-cache`, and a request with a matching `If-None-Match` gets 304 |
 
 ## Transitions
@@ -282,6 +302,6 @@ stable code of the SDK error, and the HTTP status follows it:
 | the other codes of the `config` category: the configuration does not allow the request | 409 |
 | any other code | 500 |
 
-A route that only this computer can use answers a client from the network
-403 and `{ "error", "code": "local_only" }`.
+A client on the network with no valid cookie gets 401 and
+`{ "error", "code": "access_code" }`: see [Access code](#access-code).
 

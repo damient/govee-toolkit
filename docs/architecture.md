@@ -189,8 +189,8 @@ Studio, the app that controls the lights, has these parts:
 
 - `packages/rust/crates/server` is a local HTTP server on the crate. The
   `govee-server` binary runs it. The routes are under `/api`, and any other
-  path is a file of the web UI. It listens on the loopback by default, because
-  the API has no authentication.
+  path is a file of the web UI. It listens on the loopback by default. On the
+  network, it asks for the access code when one is set (`access.rs`).
 - `build.rs` of the server compiles the build of `apps/studio` into the
   binary, so `govee-server` ships as one file. In the repository it reads
   `apps/studio/dist`. On crates.io it reads `web/`, which the release

@@ -1,6 +1,5 @@
 //! `/api/settings`. Every client that the server admits can change the
 //! settings. `server` is read-only.
-//! Only a client on this machine can change `work_folder`.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -93,9 +92,6 @@ pub(crate) async fn put(
     };
     let work = match changes.remove(WORK_FOLDER) {
         None => None,
-        Some(_) if !local.0 => {
-            return crate::share::refuse_local("only this computer can change the work folder");
-        }
         Some(value) => match work_folder(value) {
             Ok(path) => Some(path),
             Err(error) => return refuse(StatusCode::BAD_REQUEST, &error),

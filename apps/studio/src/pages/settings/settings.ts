@@ -3,7 +3,6 @@ import { backup } from "./data.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { type Key, LANGUAGES, type Language, NAMES, language, t } from "../../core/i18n.ts";
 import { go, pathOf } from "../../core/router.ts";
-import { share } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
 import { server } from "../../core/prefs.ts";
 import { resetButton } from "./reset.ts";
@@ -11,6 +10,7 @@ import { seg } from "../../components/seg/seg.ts";
 import { title } from "../../components/title/title.ts";
 import { contactLine, statsRow } from "./sts.ts";
 import { wifiControl } from "./wifi.ts";
+import { accessRow } from "./access.ts";
 import { THEMES, type Theme, setTheme, theme } from "../../core/theme.ts";
 import { VERSION } from "../../core/version.ts";
 import { checkNow } from "../../shell/update.ts";
@@ -105,26 +105,20 @@ function link(page: string, text: Key): HTMLAnchorElement {
   return node;
 }
 
-function wifiRow(local: Promise<boolean>): HTMLLIElement {
-  return row("settings.wifi", wifiControl(local, undefined, [link("wifi", "settings.wifi.update")]));
+function wifiRow(): HTMLLIElement {
+  return row("settings.wifi", wifiControl(undefined, [link("wifi", "settings.wifi.update")]));
 }
 
 /** `change` applies a new language. */
 export function settings(view: HTMLElement, change: (code: Language) => void): void {
-  const note = document.createElement("p");
-  note.className = "settings-note";
-  const local = share().then((state) => state.local);
-  const lights = card(
-    row("settings.setup", link("setup", "settings.setup.open")),
-    wifiRow(local),
-  );
+  const lights = card(row("settings.setup", link("setup", "settings.setup.open")), wifiRow(), accessRow());
   const look = card(row("settings.theme", themes()), row("settings.language", languages(change)));
-  const data = card(row("settings.data", backup(note, local)), row("settings.reset", resetButton(local)));
+  const data = card(row("settings.data", backup()), row("settings.reset", resetButton()));
   const line = document.createElement("p");
   line.className = "settings-versions";
   const facts = server();
   line.textContent = t("settings.versions", { studio: VERSION, server: facts?.version ?? "?", sdk: facts?.sdk ?? "?" });
   secret(line);
-  const update = card(row("settings.update", checkButton()), statsRow(local));
-  view.append(title({ text: t("nav.settings"), page: "settings" }), lights, look, update, data, note, contactLine(), line);
+  const update = card(row("settings.update", checkButton()), statsRow());
+  view.append(title({ text: t("nav.settings"), page: "settings" }), lights, look, update, data, contactLine(), line);
 }

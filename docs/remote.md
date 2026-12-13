@@ -38,9 +38,8 @@ part of `server.json`:
 | `verified` | The server sets it when the relay welcomes the link, and clears it on a refusal or a change of the studio ID or the key. Studio shows the actions only when it is set. |
 
 No route answers the key. A backup holds it. With a key saved, the server
-writes `server.json` with the permissions `0600`. Only a client on the
-computer of the server can read or change remote access: the ID of an action
-is enough to run it.
+writes `server.json` with the permissions `0600`. The ID of an action is
+enough to run it.
 
 ## Actions
 
@@ -146,9 +145,6 @@ The relay adds its own states, for example `offline` when no server is
 linked. The documentation of the relay gives them.
 
 ## Routes
-
-`/api/remote` answers a client on the computer of the server only. A client
-from the network gets 403.
 
 | Route | What it does |
 | ----- | ------------ |

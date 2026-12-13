@@ -6,6 +6,7 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+mod access;
 mod apply;
 #[cfg(feature = "ble")]
 mod arp;
@@ -89,7 +90,8 @@ pub(crate) fn refuse_io(error: &io::Error) -> Response {
     refuse(status, &error.to_string())
 }
 
-/// Loopback only: the API carries no authentication.
+/// Loopback only. On the network, `access.rs` asks for the code when one is
+/// set.
 pub const DEFAULT_LISTEN: &str = "127.0.0.1:4080";
 
 /// The directory that this build embeds. [`Web::Dir`] can serve it.
@@ -274,11 +276,7 @@ fn routes(
         .route("/apply", apply::route(&server, &players))
         .route("/scan", get(devices::scan))
         .with_state(Arc::clone(&sdk))
-        .merge(
-            Router::new()
-                .route("/share", get(share::get).post(share::set))
-                .with_state(Arc::clone(&share)),
-        )
+        .merge(share::routes(&share))
         .merge(rooms::routes(links))
         .merge(stage.layer(middleware::from_fn_with_state(
             Arc::clone(&autopilot),
@@ -295,6 +293,7 @@ fn routes(
         .merge(stats::routes(&server, options, listen.is_some()))
         .merge(remote::routes(Arc::clone(&remote)))
         .merge(backup::routes(backup))
+        .merge(access::routes(&server))
         .merge(autopilot::routes(Arc::clone(&autopilot)))
         .merge(dreamview::routes(Arc::clone(&dreamview)))
         .layer(middleware::from_fn_with_state(dreamview, dreamview::guard))
