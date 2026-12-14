@@ -1,0 +1,16 @@
+{
+ "device": null,
+ "duration": 167.523,
+ "faults": [],
+ "output": {
+  "audio": true,
+  "lights": true
+ },
+ "repeat": false,
+ "room": "room-1",
+ "scene": "sunset-drive",
+ "state": "paused",
+ "t": 52,
+ "track": "sunset-drive",
+ "under": null
+}
