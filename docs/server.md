@@ -356,6 +356,7 @@ stable code of the SDK error, and the HTTP status follows it:
 | ------ | ------ |
 | `no_mode_available`, `mode_unavailable`, `unreachable`, `unknown_device`: the device does not answer now | 503 |
 | `shut_down`, `stream_closed` | 503 |
+| `no_radio`: the machine has no Bluetooth radio, or the radio is off | 503 |
 | `no_such_target` | 404 |
 | `target_not_understood`, `ambiguous_target` | 400 |
 | `out_of_range`, and the other codes of the `codec` category: the command cannot be built | 422 |

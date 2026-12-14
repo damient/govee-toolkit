@@ -13,6 +13,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   ([`docs/stats.md`](../../../../docs/stats.md#the-visitor-id)).
 - A route that cannot bind the reply port of `lan` answers the code
   `port_forbidden`, with status 500.
+- A route that scans over `ble` answers the code `no_radio`, with status 503,
+  when the machine has no Bluetooth radio or the radio is off. The statistics
+  do not count it as a fault of the server.
 - `GET /api/library` gives `played` for each scene: the time of its last
   load in the player. The server keeps it in `played.json` of the work folder
   ([`docs/stage.md`](../../../../docs/stage.md#storage)).

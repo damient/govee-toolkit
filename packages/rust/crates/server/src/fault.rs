@@ -8,7 +8,7 @@ use serde_json::json;
 pub(crate) fn status_of(error: &Error) -> StatusCode {
     match error.code() {
         _ if error.is_offline() => StatusCode::SERVICE_UNAVAILABLE,
-        "shut_down" | "stream_closed" => StatusCode::SERVICE_UNAVAILABLE,
+        "shut_down" | "stream_closed" | "no_radio" => StatusCode::SERVICE_UNAVAILABLE,
         "no_such_target" => StatusCode::NOT_FOUND,
         "target_not_understood" | "ambiguous_target" => StatusCode::BAD_REQUEST,
         "out_of_range" => StatusCode::UNPROCESSABLE_ENTITY,
@@ -58,6 +58,15 @@ mod tests {
             source: std::io::ErrorKind::HostUnreachable.into(),
         });
         assert!(error.is_offline());
+        assert_eq!(status_of(&error), StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    #[test]
+    fn a_radio_that_is_off_answers_503() {
+        let error = Error::Transport(govee_toolkit::transport::Error::NoRadio {
+            context: "ble: starting a scan".to_owned(),
+            source: std::io::Error::other("The device is not ready for use."),
+        });
         assert_eq!(status_of(&error), StatusCode::SERVICE_UNAVAILABLE);
     }
 
