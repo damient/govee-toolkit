@@ -149,6 +149,9 @@ The server keeps its files in the configuration folder of the system, which
 - `stats.json`: the events of the anonymous statistics that wait for the
   next send: [`stats.md`](stats.md#the-queue). A file that does not parse
   gives an empty queue.
+- `stats-id`: the visitor ID of the anonymous statistics:
+  [`stats.md`](stats.md#the-visitor-id). The server makes a new one when
+  the file is missing or does not hold an ID.
 - `rooms.json`: the rooms of the lights, with its own `version`. A room
   has an `id`, a `name`, the IDs of its `devices`, and an optional
   `audio`, the id of the audio output that plays its music. A room can be empty,
@@ -286,7 +289,7 @@ shape of the settings adds a row.
 | `PUT /api/catalog` | `{ "auto": true \| false }` switches the daily check, and answers as `GET`. |
 | `POST /api/catalog/update` | downloads the latest catalog release and applies it if it is newer, as [`catalog-updates.md`](catalog-updates.md#studio-and-the-server) says. The answer is the one of `GET`. A download or a bundle that fails gives 502 and `{ "error" }`, and the catalog in use does not change |
 | `GET /api/sts` | `{ "on", "sending" }`: `on` is the setting `stats`, and `sending` is `true` when this build sends and the environment allows it ([`stats.md`](stats.md)) |
-| `PUT /api/sts` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue. |
+| `PUT /api/sts` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue and the visitor ID. |
 | `POST /api/sts/events` | `{ "ua", "shell", "wd", "events" }`, with the events of [`stats.md`](stats.md), 50 at most. The answer is 204, also when the statistics are off |
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
 | `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. |

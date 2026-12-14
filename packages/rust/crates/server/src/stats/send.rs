@@ -44,7 +44,15 @@ struct Payload<'a> {
     v: &'static str,
     sent_at: u64,
     ctx: Context<'a>,
-    events: &'a [Event],
+    events: Vec<Stamped<'a>>,
+}
+
+/// The `uid` goes on at the send: `stats.json` and the web UI never hold it.
+#[derive(Serialize)]
+struct Stamped<'a> {
+    #[serde(flatten)]
+    event: &'a Event,
+    uid: &'a str,
 }
 
 #[derive(Serialize)]
@@ -67,7 +75,7 @@ pub(crate) fn client() -> reqwest::Result<reqwest::Client> {
         .build()
 }
 
-pub(crate) fn body(batch: &Batch, sent_at: u64) -> Vec<u8> {
+pub(crate) fn body(batch: &Batch, uid: &str, sent_at: u64) -> Vec<u8> {
     let payload = Payload {
         app: "studio",
         v: env!("CARGO_PKG_VERSION"),
@@ -79,7 +87,11 @@ pub(crate) fn body(batch: &Batch, sent_at: u64) -> Vec<u8> {
             shell: batch.client.shell,
             wd: batch.client.wd,
         },
-        events: &batch.events,
+        events: batch
+            .events
+            .iter()
+            .map(|event| Stamped { event, uid })
+            .collect(),
     };
     serde_json::to_vec(&payload).unwrap_or_default()
 }

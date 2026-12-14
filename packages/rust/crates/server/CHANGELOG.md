@@ -4,6 +4,14 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- The anonymous statistics carry a visitor ID (`uid`) on each event. The
+  server keeps it in `stats-id` and deletes it when the statistics go off
+  ([`docs/stats.md`](../../../../docs/stats.md#the-visitor-id)).
+
 ## [0.6.0] — 2026-12-13
 
 ### Added

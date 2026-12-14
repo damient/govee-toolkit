@@ -6,6 +6,7 @@ mod clean;
 mod queue;
 mod save;
 mod send;
+mod uid;
 
 use std::collections::BTreeSet;
 use std::panic::Location;
@@ -25,6 +26,7 @@ use serde_json::{Value, json};
 use self::queue::{Client, Event, Fault, Kind, Queue, Source};
 pub use self::save::flush;
 use self::send::Verdict;
+use self::uid::Uid;
 use crate::storage::{self, Storage};
 use crate::sync::lock;
 use crate::{Options, refuse, server};
@@ -136,6 +138,7 @@ pub(crate) struct Stats {
     dirty: AtomicBool,
     scheduled: AtomicBool,
     path: Option<PathBuf>,
+    uid: Arc<Uid>,
     server: Arc<server::Store>,
     url: Option<&'static str>,
     home: Option<String>,
@@ -145,7 +148,11 @@ impl Stats {
     fn new(server: Arc<server::Store>, storage: Option<&Storage>) -> Self {
         let url = endpoint();
         let path = storage.map(|storage| storage.dir.join("stats.json"));
+        let uid = Uid::new(storage.map(|storage| storage.dir.join("stats-id")));
         let on = url.is_some() && server.get().settings.stats;
+        if !on {
+            uid.forget();
+        }
         let queue = match &path {
             Some(path) if on => storage::read(path)
                 .ok()
@@ -163,6 +170,7 @@ impl Stats {
             dirty: AtomicBool::new(false),
             scheduled: AtomicBool::new(false),
             path,
+            uid: Arc::new(uid),
             server,
             url,
             home: dirs::home_dir().map(|home| home.to_string_lossy().into_owned()),
@@ -199,7 +207,11 @@ impl Stats {
         let Some(batch) = self.queue().batch() else {
             return Some(EVERY);
         };
-        match send::send(http, url, send::body(&batch, now())).await {
+        let uid = Arc::clone(&self.uid);
+        let uid = storage::blocking(move || Ok::<_, std::io::Error>(uid.get()))
+            .await
+            .ok()?;
+        match send::send(http, url, send::body(&batch, &uid, now())).await {
             Verdict::Later => None,
             Verdict::Sent | Verdict::Refused => {
                 self.queue().remove(&batch);
@@ -265,6 +277,7 @@ async fn set(State(stats): State<Arc<Stats>>, Json(body): Json<Value>) -> Respon
     }
     if !on {
         take_faults();
+        stats.uid.forget();
         stats.queue().clear();
         stats.save().await;
     }
