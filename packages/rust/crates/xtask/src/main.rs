@@ -46,7 +46,14 @@ fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let check = args.iter().any(|a| a == "--check");
     match args.first().map(String::as_str) {
-        Some("api") => api::api(&root, check),
+        Some("api") => api::api(
+            &root,
+            check,
+            args.iter()
+                .skip(1)
+                .find(|a| !a.starts_with("--"))
+                .map(PathBuf::from),
+        ),
         Some("bundle") => bundle::bundle(&root, &args),
         Some("keygen") => bundle::keygen(&root, &args),
         Some("requires") => requires::requires(&root, &args),

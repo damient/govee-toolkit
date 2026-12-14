@@ -1,9 +1,10 @@
-//! `dist/api.json`: the method that serves each role on each surface.
+//! `dist/api.json`, or the path that follows `api`: the method that serves
+//! each role on each surface.
 //! A Rust method serves the roles that the `Serves` line of its doc comment
 //! links.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process;
 
 use govee_toolkit::codec::Role;
@@ -34,7 +35,7 @@ const FACADE_WIFI: &str = "Studio sets up Wi-Fi through the Rust facade";
 const SURFACES: [&str; 4] = ["cli", "rust", "node", "python"];
 
 /// Exits 1 when a role has no method on a surface.
-pub(crate) fn api(root: &Path, check: bool) {
+pub(crate) fn api(root: &Path, check: bool, out: Option<PathBuf>) {
     let rust_root = root.join("packages/rust");
     let binding = crate::read(&root.join("packages/node/binding.d.cts"));
     let stub = crate::read(&root.join("packages/python/govee_toolkit/_govee_toolkit.pyi"));
@@ -109,7 +110,7 @@ pub(crate) fn api(root: &Path, check: bool) {
             "node": params::to_json(&node_params),
         },
     });
-    let out = root.join("dist/api.json");
+    let out = out.unwrap_or_else(|| root.join("dist/api.json"));
     crate::write_json(&out, &document);
     println!("{} roles -> {}", Role::CLAIMABLE.len(), out.display());
 }

@@ -215,8 +215,8 @@ SKU.
   After a change by hand to the JSON file, run `cargo run -p xtask -- lan`.
   CI fails on drift.
 - **The site reads the device files too.** gvetk.com is built outside this
-  repository from `dist/catalog.json` and `dist/api.json` (`xtask catalog`,
-  `xtask api`), `docs/lan-supported-devices.json`, the package manifests and
+  repository from the output of `xtask catalog` and `xtask api` (each takes
+  an output path, `dist/` by default), `docs/lan-supported-devices.json`, the package manifests and
   the history of `devices/`. A change to the shape of one of them breaks
   that build.
 - **A family carries the layout, and a `notes:` there is optional.** In

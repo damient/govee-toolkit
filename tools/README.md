@@ -201,7 +201,7 @@ gh run rerun <release run id> --failed
 ```bash
 cd packages/rust
 cargo run -p xtask                    # dist/catalog.json, the release artifact
-cargo run -p xtask -- api             # dist/api.json; fails when a role has no method
+cargo run -p xtask -- api             # dist/api.json, or a path after api; fails when a role has no method
                                       # on a surface, or one parameter has two defaults
 cargo run -p xtask -- api --check     # the same checks, and writes nothing
 cargo run -p xtask -- compat          # the tables in docs/compatibility.md
