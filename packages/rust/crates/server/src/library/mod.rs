@@ -20,6 +20,7 @@ use crate::{events, refuse};
 
 mod cues;
 pub(crate) mod effects;
+pub(crate) mod played;
 pub(crate) mod scenes;
 pub(crate) mod tracks;
 
@@ -265,9 +266,10 @@ impl Library {
     }
 
     fn list(&self) -> Result<Value, Failure> {
+        let played = self.played();
         let tracks = ids(&self.tracks()?, None)?
             .into_iter()
-            .map(|id| self.track_entry(&id))
+            .map(|id| self.track_entry(&id, &played))
             .collect::<Vec<_>>();
         let effects = self.effects()?;
         let effects = ids(&effects, Some(EFFECT))?
@@ -278,11 +280,11 @@ impl Library {
             })
             .collect::<Vec<_>>();
         let root = self.root()?;
-        let scenes = scenes::entries(&Place::Free, &root);
+        let scenes = scenes::entries(&Place::Free, &root, &played);
         Ok(json!({ "folder": root, "tracks": tracks, "scenes": scenes, "effects": effects }))
     }
 
-    pub(crate) fn track_entry(&self, id: &str) -> Value {
+    pub(crate) fn track_entry(&self, id: &str, played: &played::Played) -> Value {
         let (dir, track) = match self.track(id) {
             Ok(found) => found,
             Err(error) => {
@@ -290,7 +292,7 @@ impl Library {
                     "scenes": [], "error": error.message() });
             }
         };
-        let scenes = scenes::entries(&Place::Track(id.to_owned()), &dir);
+        let scenes = scenes::entries(&Place::Track(id.to_owned()), &dir, played);
         json!({ "id": id, "title": track.title, "audio": track.audio,
             "duration": track.duration, "scenes": scenes, "error": null })
     }

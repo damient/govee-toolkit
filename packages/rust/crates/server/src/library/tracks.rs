@@ -169,7 +169,8 @@ pub(crate) async fn import(State(library): State<Arc<Library>>, multipart: Multi
         let _ = tokio::fs::remove_dir_all(&dir).await;
     }
     let id = result?;
-    let entry = blocking::<_, Failure>(move || Ok(library.track_entry(&id))).await?;
+    let entry =
+        blocking::<_, Failure>(move || Ok(library.track_entry(&id, &library.played()))).await?;
     let answer = (StatusCode::CREATED, Json(json!({ "track": entry })));
     Ok(events::changed(answer.into_response(), vec!["library"]))
 }
@@ -207,7 +208,9 @@ pub(crate) async fn remove(
     let gone = track.clone();
     blocking(move || {
         let (dir, _) = library.track(&track)?;
-        library.discard(&dir)
+        library.discard(&dir)?;
+        library.forget_track_played(&track);
+        Ok::<_, Failure>(())
     })
     .await?;
     Ok(deleted(&gone))

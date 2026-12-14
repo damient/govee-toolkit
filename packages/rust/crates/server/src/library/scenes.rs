@@ -14,6 +14,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
+use super::played::{Played, key};
 use super::{
     Answer, Failure, Library, NO_SCENE, Place, blocking, deleted, ids, json_file, not_found,
 };
@@ -154,7 +155,9 @@ pub(crate) async fn remove(
         if !path.exists() {
             return Err(Failure::NotFound(NO_SCENE));
         }
-        library.discard(&path)
+        library.discard(&path)?;
+        library.forget_played(&place, &id);
+        Ok(())
     })
     .await?;
     Ok(deleted(&gone))
@@ -199,7 +202,7 @@ pub(crate) fn read<T: DeserializeOwned>(path: &FsPath) -> Result<T, Failure> {
     serde_json::from_slice(&text).map_err(|e| Failure::Invalid(format!("the scene: {e}")))
 }
 
-pub(crate) fn entries(place: &Place, dir: &FsPath) -> Vec<Value> {
+pub(crate) fn entries(place: &Place, dir: &FsPath, played: &Played) -> Vec<Value> {
     ids(&dir.join("scenes"), Some("json"))
         .unwrap_or_default()
         .into_iter()
@@ -209,7 +212,8 @@ pub(crate) fn entries(place: &Place, dir: &FsPath) -> Vec<Value> {
             match read {
                 Ok(scene) => {
                     let mut entry = json!({ "id": id, "name": scene.name, "room": scene.room,
-                        "mode": scene.mode, "favorite": scene.favorite, "error": null });
+                        "mode": scene.mode, "favorite": scene.favorite,
+                        "played": played.get(&key(place, &id)), "error": null });
                     if let Some(fields) = entry.as_object_mut()
                         && *place == Place::Free
                     {

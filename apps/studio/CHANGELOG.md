@@ -12,6 +12,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- Stage lists the favorite scenes first. In each group, the scenes played
+  last come first, then the others by name.
 - The scene view of Stage shows the room without its TV. The room editor
   still shows it.
 

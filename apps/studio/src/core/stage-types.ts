@@ -47,6 +47,8 @@ export interface SceneRef {
   room: string;
   mode: SceneMode;
   favorite: boolean;
+  /** When the player last loaded the scene, in milliseconds since the Unix epoch, or `null`. */
+  played: number | null;
   /** Why the server cannot read the file, or `null`. `room` is empty then. */
   error: string | null;
 }

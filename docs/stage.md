@@ -65,6 +65,7 @@ reset of the settings keeps it. The server creates the folder at the first write
     scenes/<scene id>.json
   scenes/<scene id>.json  the scenes with no track
   effects/<module id>.luau
+  played.json             when the player last loaded each scene
 ```
 
 An id is lowercase ASCII letters, digits and `-`, 1 to 64 characters. The
@@ -72,6 +73,11 @@ server makes the id of a track or a scene from its name, and adds `-2`,
 `-3` on a clash. The id of an effect module is the `id` of its manifest,
 because a layer names `<module id>/<effect id>`. An import of a module id
 that exists fails, unless it asks to replace the module.
+
+`played.json` maps `<track id>/<scene id>`, or `<scene id>` for a scene with
+no track, to the time of the last load in the player, in milliseconds since
+the Unix epoch. A deletion of the scene or of its track removes the key. A
+backup does not carry the file.
 
 ## `stages.json`
 
