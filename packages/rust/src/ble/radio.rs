@@ -14,7 +14,7 @@ use futures_util::StreamExt as _;
 use tokio::sync::OnceCell;
 use uuid::Uuid;
 
-use crate::ble::wire::{Heard, Notifications};
+use crate::ble::wire::{Heard, NoRadio, Notifications};
 
 /// The machine's first Bluetooth adapter.
 ///
@@ -46,7 +46,7 @@ impl Radio {
                     .ok_or_else(|| {
                         std::io::Error::new(
                             std::io::ErrorKind::NotFound,
-                            "this machine reports no Bluetooth adapter",
+                            NoRadio("this machine reports no Bluetooth adapter".to_owned()),
                         )
                     })
             })
@@ -61,7 +61,7 @@ impl crate::ble::wire::Adapter for Radio {
             .await?
             .start_scan(ScanFilter::default())
             .await
-            .map_err(|e| io(&e))
+            .map_err(|e| scan_refused(&e))
     }
 
     async fn stop_scan(&self) -> std::io::Result<()> {
@@ -200,6 +200,19 @@ impl crate::ble::wire::Peripheral for Device {
             .write(&subject, frame, WriteType::WithoutResponse)
             .await
             .map_err(|e| io(&e))
+    }
+}
+
+/// Windows answers `ERROR_DEVICE_NOT_AVAILABLE` to a scan while the radio is
+/// off. `btleplug` carries the HRESULT in the text alone.
+const RADIO_OFF: &str = "0x800710DF";
+
+fn scan_refused(source: &btleplug::Error) -> std::io::Error {
+    let text = source.to_string();
+    if text.contains(RADIO_OFF) {
+        std::io::Error::other(NoRadio(text))
+    } else {
+        std::io::Error::other(text)
     }
 }
 

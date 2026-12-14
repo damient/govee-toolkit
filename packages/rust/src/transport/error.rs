@@ -113,6 +113,17 @@ pub enum Error {
         source: std::io::Error,
     },
 
+    /// The machine has no Bluetooth radio to use: no adapter, or a radio that
+    /// is off. Nothing was sent.
+    #[error("{context}: no Bluetooth radio is available: {source}")]
+    NoRadio {
+        /// The operation that failed.
+        context: String,
+        /// What the platform reported.
+        #[source]
+        source: std::io::Error,
+    },
+
     /// The system forbids this process to bind a fixed port. On Windows, a
     /// port range that the system reserves gives this, and so does a program
     /// that holds the port alone.
@@ -167,6 +178,7 @@ impl Error {
             Self::ShutDown => "shut_down",
             Self::StreamClosed => "stream_closed",
             Self::Io { .. } => "io",
+            Self::NoRadio { .. } => "no_radio",
             Self::PortForbidden { .. } => "port_forbidden",
             Self::Cache { .. } => "cache",
         }
