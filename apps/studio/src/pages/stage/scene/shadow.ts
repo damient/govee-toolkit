@@ -34,7 +34,8 @@ export function useGeometry(pixels: Pixel[]): void {
     const [u, v] = rotate(p.pos[0], p.pos[1], state.view.rot);
     at.set([u, v, p.pos[2]], i * 3);
   }
-  const boxes = state.objects.map((o) => {
+  // The scene view hides the screen, so the screen casts no shadow.
+  const boxes = state.objects.filter((o) => o.kind !== "screen").map((o) => {
     const b = box(o.position, o.size, state.view.rot);
     return { u0: b.u0 + SKIN, u1: b.u1 - SKIN, v0: b.v0 + SKIN, v1: b.v1 - SKIN, z0: b.z0 + SKIN, z1: b.z1 - SKIN };
   });

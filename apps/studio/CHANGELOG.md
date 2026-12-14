@@ -10,6 +10,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - When the computer blocks the connection to the lights, the message says to
   close the other light apps or to restart the computer.
 
+### Changed
+
+- The scene view of Stage shows the room without its TV. The room editor
+  still shows it.
+
 ## [0.6.0] — 2026-12-13
 
 ### Added
