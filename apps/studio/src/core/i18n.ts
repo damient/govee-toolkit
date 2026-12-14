@@ -80,6 +80,8 @@ export function translate(root: ParentNode = document): void {
 /** A plain sentence for the user about `error`. A string is one already. `detail` gives the technical text. */
 export function explain(error: unknown): string {
   if (typeof error === "string") return error;
+  // The system forbids the fixed port of the replies: on Windows, a reserved range or another program.
+  if (error instanceof Failure && error.code === "port_forbidden") return t("error.port");
   return error instanceof Failure ? t(`error.${error.kind}`) : t("error.other");
 }
 

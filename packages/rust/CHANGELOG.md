@@ -7,6 +7,11 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- `transport::Error::PortForbidden` (code `port_forbidden`): the system refuses
+  the `lan` reply port, as in a port range that Windows reserves.
+
 ## [1.22.0] — 2026-12-13
 
 ### Added

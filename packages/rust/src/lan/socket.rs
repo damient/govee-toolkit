@@ -124,7 +124,7 @@ fn bind(endpoints: &Endpoints) -> Result<UdpSocket> {
 
     socket
         .bind(&endpoints.reply_bind.into())
-        .map_err(|e| Error::io(format!("binding {}", endpoints.reply_bind), e))?;
+        .map_err(|e| Error::bind(endpoints.reply_bind, e))?;
 
     if let Some(group) = endpoints.multicast_group {
         // Replies are unicast. The join lets this host see the scan of another

@@ -19,6 +19,7 @@
   "error.refused": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
   "error.light": "Das Licht hat die Änderung nicht übernommen. Prüfe, ob es an und verbunden ist, und versuche es erneut.",
   "error.dreamview": "Live läuft und hält die Lichter. Stoppe es, um sie hier zu nutzen.",
+  "error.port": "Dein Computer blockiert die Verbindung zu den Lichtern. Schließe andere Apps, die die Lichter steuern, oder starte den Computer neu.",
   "error.other": "Etwas ist schiefgelaufen. Versuche es gleich noch einmal.",
   "error.details": "Mehr erfahren",
   "error.less": "Weniger Details",

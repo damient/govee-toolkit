@@ -19,6 +19,7 @@
   "error.refused": "That didn't work. Try again in a moment.",
   "error.light": "The light didn't take the change. Check that it's on and connected, then try again.",
   "error.dreamview": "Live is on and holds the lights. Stop it to use them here.",
+  "error.port": "Your computer blocks the connection to the lights. Close the other apps that control the lights, or restart your computer.",
   "error.other": "Something went wrong. Try again in a moment.",
   "error.details": "More details",
   "error.less": "Less details",

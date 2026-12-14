@@ -11,6 +11,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - The anonymous statistics carry a visitor ID (`uid`) on each event. The
   server keeps it in `stats-id` and deletes it when the statistics go off
   ([`docs/stats.md`](../../../../docs/stats.md#the-visitor-id)).
+- A route that cannot bind the reply port of `lan` answers the code
+  `port_forbidden`, with status 500.
 
 ## [0.6.0] — 2026-12-13
 

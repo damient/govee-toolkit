@@ -5,6 +5,11 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- When the computer blocks the connection to the lights, the message says to
+  close the other light apps or to restart the computer.
+
 ## [0.6.0] — 2026-12-13
 
 ### Added
