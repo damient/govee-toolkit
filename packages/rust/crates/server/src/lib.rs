@@ -4,7 +4,7 @@
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
 mod access;
 mod apply;
@@ -160,12 +160,8 @@ fn stage(
         events.clone(),
         Arc::clone(rooms),
     ));
-    let held = Arc::downgrade(&players);
-    library.on_save(Box::new(move |track, id, scene| {
-        if let Some(players) = held.upgrade() {
-            players.saved(track, id, scene);
-        }
-    }));
+    let held: Weak<player::Players> = Arc::downgrade(&players);
+    library.hold(held);
     let sources = player::Sources {
         players: Arc::clone(&players),
         library: Arc::clone(&library),

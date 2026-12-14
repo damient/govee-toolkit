@@ -16,7 +16,7 @@ use super::lights::{Entry, LightPlan, Lights};
 use super::listen::Listening;
 use super::timeline::{Lead, Switch, Timeline, music_time};
 use crate::devices::Sdk;
-use crate::stage::{Engine as Renderer, FaultKind, Mode, Music, Scene};
+use crate::stage::{Engine as Renderer, FaultKind, Mode, Modules, Music, Scene};
 
 /// A seek renders from this many seconds before the new time. The per-pixel
 /// low-pass needs them, or a pause after a seek shows a dark room.
@@ -209,6 +209,11 @@ impl Session for Playing {
         }
         self.renderer.replace_scene(scene);
         Ok(())
+    }
+
+    fn modules(&mut self, modules: &Modules) -> bool {
+        self.renderer.replace_modules(modules);
+        true
     }
 
     fn output(&mut self, output: Output) {

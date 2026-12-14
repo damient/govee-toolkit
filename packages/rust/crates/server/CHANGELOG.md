@@ -14,6 +14,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - A route that cannot bind the reply port of `lan` answers the code
   `port_forbidden`, with status 500.
 
+### Fixed
+
+- The player renders an effect module from its import or its deletion in
+  `/api/library/effects`. The scene that it holds no longer needs a new load
+  or a restart of the server. A layer whose module did not change keeps its
+  effect instance.
+
 ## [0.6.0] — 2026-12-13
 
 ### Added

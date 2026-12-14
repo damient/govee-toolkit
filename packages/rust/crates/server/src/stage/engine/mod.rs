@@ -255,6 +255,12 @@ impl Engine {
         self.layers = layers;
     }
 
+    /// Keeps each effect whose module is the same `Arc`.
+    pub fn replace_modules(&mut self, modules: &Modules) {
+        self.modules = modules.clone();
+        self.replace_scene(self.scene.clone());
+    }
+
     /// A move backward creates the effects again, except an effect that an
     /// error or its budget stopped.
     pub fn seek(&mut self, t: f64) {
