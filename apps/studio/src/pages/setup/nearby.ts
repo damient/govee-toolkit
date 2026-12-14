@@ -3,6 +3,7 @@ import { alert } from "../../components/alert/alert.ts";
 import { askWifi } from "../settings/wifi-form.ts";
 import { button } from "../../components/button/button.ts";
 import { explain, t } from "../../core/i18n.ts";
+import { Failure } from "../../core/http.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { familyIcon } from "../../components/family/family.ts";
 import { help } from "../../components/help/help.ts";
@@ -69,6 +70,10 @@ function lightCard(found: Light, joined: () => void): HTMLElement {
 
 function body(result: Scan, joined: () => void): HTMLElement {
   if (result.kind === "scanning") return loading({ text: t("nearby.scanning") });
+  // A radio that is off is a setting of the computer, not a fault.
+  if (result.kind === "failed" && result.failure instanceof Failure && result.failure.code === "no_radio") {
+    return alert({ tone: "info", title: t("nearby.off"), body: t("nearby.off.body") });
+  }
   if (result.kind === "failed") return alert({ tone: "error", title: t("nearby.failed"), body: explain(result.failure), failure: result.failure });
   if (result.kind === "found" && result.list.length === 0) return alert({ tone: "success", title: t("nearby.none") });
   const grid = element("div", "light-grid");

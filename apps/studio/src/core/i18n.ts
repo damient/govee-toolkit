@@ -82,6 +82,7 @@ export function explain(error: unknown): string {
   if (typeof error === "string") return error;
   // The system forbids the fixed port of the replies: on Windows, a reserved range or another program.
   if (error instanceof Failure && error.code === "port_forbidden") return t("error.port");
+  if (error instanceof Failure && error.code === "no_radio") return t("error.radio");
   return error instanceof Failure ? t(`error.${error.kind}`) : t("error.other");
 }
 
