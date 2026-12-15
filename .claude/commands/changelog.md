@@ -7,9 +7,10 @@ Write the changelog entries for what the current branch changed.
 
 Arguments: $ARGUMENTS. A package name (`rust`, `python`, `node`) narrows the
 work to that file. A version against a package name (`rust 0.9`, `cli 0.4`)
-cuts that version as well; see "Cutting a version". `catalog` cuts the catalog
-version, and `catalog --tag` publishes it; see "Cutting a catalog". `--pr` also
-brings the pull request title and body in step with the same set of changes.
+cuts that version as well; see "Cutting a version". The catalog is cut with
+every run that writes a catalog entry, with no argument: see "Cutting a
+catalog". `catalog --tag` publishes it. `--pr` also brings the pull request
+title and body in step with the same set of changes.
 
 ## Where an entry goes
 
@@ -252,9 +253,13 @@ that never shipped.
 
 ## Cutting a catalog
 
-Only with the `catalog` argument. The catalog version is the first date
-heading of the `## Catalog` section, and a signed `catalog-<date>` tag
-publishes it ([`docs/catalog-updates.md`](../../docs/catalog-updates.md)).
+Every run does it when the `## Catalog` section has entries under a date
+that no `catalog-<date>` tag names, also when the arguments name no package.
+A run that cuts a rust version does it too, because `requires:` reads the
+manifest version. A catalog entry with no cut is the omission that this
+section prevents. The catalog version is the first date heading of the
+`## Catalog` section, and a signed `catalog-<date>` tag publishes it
+([`docs/catalog-updates.md`](../../docs/catalog-updates.md)).
 A cut is three steps on the branch, and the tag after the merge.
 
 ### 1. The date
@@ -341,6 +346,10 @@ commit types imply, so the version is a reading rather than a guess: a `!` or a
 `BREAKING CHANGE:` trailer is the breaking bump (the major one, and `0.x`
 to `0.(x+1)` for `mcp`), a `feat` is the minor one, a `fix` or a `perf` the
 patch. Name the highest one in the range and the commit that forces it.
+
+Then the catalog cut: the date, the `requires:` that the task wrote, and
+the test result. Name each `rust-v<version>` that must ship before the
+catalog tag.
 
 Do not tag, commit or push, and bump no manifest the arguments did not ask
 for. `catalog --tag` is the one ask that tags and pushes, and it pushes that
