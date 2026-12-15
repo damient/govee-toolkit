@@ -43,7 +43,7 @@ chooses a transport.
 | ------- | -------- |
 | How the protocol works, for any device | `docs/protocol/*.md` |
 | What a specific model does, and numbers measured on it | `devices/<SKU>.yaml` |
-| The models of Govee's LAN list that no device file describes | `devices/listed/govee-lan.yaml` (`models:` is generated from `docs/lan-supported-devices.json`), and `devices/listed/govee-lan-dimmable.yaml` for the models with no solid color |
+| The models of Govee's LAN list that no device file describes | `devices/listed/govee-lan.yaml` (`models:` is generated from `docs/lan-supported-devices.json`), and `devices/listed/govee-lan-dimmable.yaml` for the models with no solid color, `devices/listed/govee-lan-white-<min>-<max>.yaml` and `govee-lan-dimmable-white-<min>-<max>.yaml` for the models with one white range |
 | The names of the music effects, their controls, and the effect list of each group of models | `devices/music/` |
 | Human-readable "does my device work" | `docs/compatibility.md` |
 | Govee's own list of LAN-capable models | `docs/lan-supported-devices.json` (the table in `docs/lan-supported-devices.md` and the `models:` of `devices/listed/govee-lan.yaml` are generated from it) |
@@ -187,6 +187,12 @@ SKU.
   Its `models:` is written by hand, and `xtask lan` leaves those SKUs out of
   `govee-lan.yaml`. The list comes from the phone controller's per-model
   configuration: describe the result, never commit the resource.
+- `devices/listed/govee-lan-white-<min>-<max>.yaml` and
+  `govee-lan-dimmable-white-<min>-<max>.yaml` take the models for which the
+  phone controller offers a white temperature tab and one range. They add
+  `colortemp` over that range. A range that depends on the firmware or on the
+  protocol version takes the newest one. The same source and the same rule
+  apply as for the dimmable listing.
 - `modes:` declares what the hardware supports. What the user enables is runtime
   configuration and never lives here. `none` says somebody established the
   hardware cannot do it. A mode nobody probed stays `unknown`, which is the

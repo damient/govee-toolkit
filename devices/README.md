@@ -96,15 +96,23 @@ list of LAN-capable devices,
 [`../docs/lan-supported-devices.json`](../docs/lan-supported-devices.json).
 Each model resolves to one shared definition: power, brightness and color, over
 `lan` and `cloud`. These are the commands that Govee's documented protocols give
-every model. The white temperature is absent: its range is a property of the
-model, and the firmware clamps a value outside it in silence.
+every model. The white temperature is absent there: its range is a property
+of the model, and the firmware clamps a value outside it in silence.
 
 [`listed/govee-lan-dimmable.yaml`](listed/govee-lan-dimmable.yaml) takes the
 models of the same list for which the phone controller offers no solid color:
 projectors, pixel panels and white lights. They resolve to power and
-brightness, over `lan` and `cloud`. Its `models:` list is written by hand, from
-the per-model configuration of the phone controller. A SKU belongs to one
-listing only.
+brightness, over `lan` and `cloud`.
+
+`listed/govee-lan-white-<min>-<max>.yaml` takes the models for which the phone
+controller offers a white temperature tab and gives one range, in kelvin. They
+add `colortemp` over that range to the shared definition.
+`listed/govee-lan-dimmable-white-<min>-<max>.yaml` does the same for the models
+with no solid color. Where the range depends on the firmware or on the protocol
+version that the model reports, the listing takes the range of the newest one.
+
+The `models:` list of these files is written by hand, from the per-model
+configuration of the phone controller. A SKU belongs to one listing only.
 
 The rules:
 

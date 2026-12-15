@@ -1,0 +1,89 @@
+# Write `models:` by hand: the models of the LAN list for which the phone
+# controller offers a solid color and a white temperature from 1000 K to 10000 K.
+# `xtask lan` leaves these SKUs out of govee-lan.yaml.
+# A model whose range depends on the firmware or on the protocol version that
+# it reports takes the range of the newest one.
+
+schema_version: 1
+
+listing: "govee-lan-white-1000-10000"
+source: "docs/lan-supported-devices.json"
+
+device:
+  family: "govee-lan-listed"
+  include:
+    - lan-documented
+    - cloud-openapi
+    - ble-wifi-mac
+    - ble-wifi-provision
+
+  capabilities:
+    power:
+    brightness:  { range: [1, 100] }
+    color:
+    colortemp:   { range_kelvin: [1000, 10000] }
+
+  modes:
+    lan:
+      support: unknown
+      capabilities: [power, brightness, color, colortemp]
+      unreachable: {}
+      notes: >-
+        Govee lists the model as LAN-capable. Requires LAN Control enabled in
+        the Govee Home app. Nobody probed this model.
+    cloud:
+      support: unknown
+      capabilities: [power, brightness, color, colortemp]
+      unreachable: {}
+      notes: >-
+        The documented HTTPS API. The API answers with an error for a
+        capability the model does not carry. Nobody probed this model.
+    ble:
+      support: unknown
+      capabilities: []
+      unreachable: {}
+      notes: >-
+        Reads the Wi-Fi MAC and puts the model on a Wi-Fi network, with
+        the frames of docs/protocol/ble.md 3 and 4. Nobody probed this model.
+
+  overrides:
+    lan:
+      raw_status: { drop: true }
+
+models:
+  - { sku: "H1141", name: "Linear Pendant Light", category: "Pendant Light" }
+  - { sku: "H12D0", name: "Sky Ceiling Light", category: "Ceiling Light" }
+  - { sku: "H1310", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
+  - { sku: "H1311", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
+  - { sku: "H1401", name: "Smart Bulb", category: "LED Bulbs" }
+  - { sku: "H14A1", name: "Smart Bulb", category: "LED Bulbs" }
+  - { sku: "H1630", name: "Lantern Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H16B0", name: "Floor Lamp 3", category: "Floor Lamps" }
+  - { sku: "H1771", name: "Wallwash Table Lamp", category: "Table Lamps" }
+  - { sku: "H1A42", name: "LED Strip Light 2", category: "RGBIC Strip Lights" }
+  - { sku: "H1A43", name: "LED Strip Light 2 (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1A44", name: "LED Strip Light 2 (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1A45", name: "LED Strip Light 2 (20m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1AA2", name: "COB Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1AA5", name: "COB Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H3010", name: "Outdoor String Lights 3", category: "String Lights" }
+  - { sku: "H3011", name: "Outdoor String Lights 3", category: "String Lights" }
+  - { sku: "H3012", name: "Outdoor String Lights 3", category: "String Lights" }
+  - { sku: "H3013", name: "Outdoor String Lights 3", category: "String Lights" }
+  - { sku: "H3401", name: "Outdoor Deck Lights 2", category: "Landscape Lighting" }
+  - { sku: "H3700", name: "Outdoor Classic Wall Light", category: "Landscape Lighting" }
+  - { sku: "H3751", name: "Outdoor Wall Light Pro", category: "Landscape Lighting" }
+  - { sku: "H3A51", name: "Permanent Outdoor Lights 2 Pro (30m)", category: "Landscape Lighting" }
+  - { sku: "H3A52", name: "Permanent Outdoor Lights 2 Pro (45m)", category: "Landscape Lighting" }
+  - { sku: "H3A53", name: "Permanent Outdoor Lights 2 Pro (60m)", category: "Landscape Lighting" }
+  - { sku: "H61F2", name: "Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61F5", name: "Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61F6", name: "Strip Light 2 Pro (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H707A", name: "Permanent Outdoor Lights Prism (30m)", category: "Landscape Lighting" }
+  - { sku: "H707B", name: "Permanent Outdoor Lights Prism (45m)", category: "Landscape Lighting" }
+  - { sku: "H707C", name: "Permanent Outdoor Lights Prism (60m)", category: "Landscape Lighting" }
+  - { sku: "R1310", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
+  - { sku: "R1311", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
+  - { sku: "R1630", name: "Lantern Floor Lamp S", category: "Floor Lamps" }
+  - { sku: "R1771", name: "Wallwash Table Lamp", category: "Table Lamps" }
+  - { sku: "R3A51", name: "Permanent Outdoor Lights Pro Dual (30m)", category: "Landscape Lighting" }

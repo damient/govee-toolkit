@@ -33,6 +33,12 @@ generated artifact, and it carries the schema revision that it was built at.
 
 - Govee's LAN list adds `H612A` to `H612F`, `H61E5`, `H61E6`, `H6250`, `H805D`,
   `R1630`, `R1771`, `R3352`, `R6871` and `R8067` to `govee-lan.yaml`.
+- `listed/govee-lan-white-<min>-<max>.yaml` gives `colortemp` to 101 listed
+  models, over the range that the phone controller gives each one.
+- `listed/govee-lan-dimmable-white-2700-6500.yaml` gives `colortemp` to
+  `H60B0`, `H60B3`, `H8015` and `R60B3`, which leave `govee-lan-dimmable.yaml`.
+- A white range that depends on the firmware takes that of the newest one. No
+  listed range is tested on a unit.
 
 ### 2026-12-13
 

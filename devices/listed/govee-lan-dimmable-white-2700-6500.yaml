@@ -1,0 +1,59 @@
+# Write `models:` by hand: the models of the LAN list for which the phone
+# controller offers no solid color, and a white temperature from 2700 K to
+# 6500 K. `xtask lan` leaves these SKUs out of govee-lan.yaml.
+
+schema_version: 1
+
+listing: "govee-lan-dimmable-white-2700-6500"
+source: "docs/lan-supported-devices.json"
+
+device:
+  family: "govee-lan-listed"
+  include:
+    - lan-documented
+    - cloud-openapi
+    - ble-wifi-mac
+    - ble-wifi-provision
+
+  capabilities:
+    power:
+    brightness:  { range: [1, 100] }
+    colortemp:   { range_kelvin: [2700, 6500] }
+
+  modes:
+    lan:
+      support: unknown
+      capabilities: [power, brightness, colortemp]
+      unreachable: {}
+      notes: >-
+        Govee lists the model as LAN-capable. Requires LAN Control enabled in
+        the Govee Home app. Nobody probed this model.
+    cloud:
+      support: unknown
+      capabilities: [power, brightness, colortemp]
+      unreachable: {}
+      notes: >-
+        The documented HTTPS API. The API answers with an error for a
+        capability the model does not carry. Nobody probed this model.
+    ble:
+      support: unknown
+      capabilities: []
+      unreachable: {}
+      notes: >-
+        Reads the Wi-Fi MAC and puts the model on a Wi-Fi network, with
+        the frames of docs/protocol/ble.md 3 and 4. Nobody probed this model.
+
+  overrides:
+    lan:
+      color: { drop: true }
+      raw_status: { drop: true }
+    cloud:
+      color: { drop: true }
+
+models:
+  - { sku: "H60B0", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
+  # The name that the phone controller gives H8015. Govee's list names the
+  # colour bulbs of H14B1 the same.
+  - { sku: "H8015", name: "LED Bulb", category: "LED Bulbs" }
+  - { sku: "R60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
