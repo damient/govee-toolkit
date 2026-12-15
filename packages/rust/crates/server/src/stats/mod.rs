@@ -138,7 +138,7 @@ pub(crate) struct Stats {
     dirty: AtomicBool,
     scheduled: AtomicBool,
     path: Option<PathBuf>,
-    uid: Arc<Uid>,
+    uid: Uid,
     server: Arc<server::Store>,
     url: Option<&'static str>,
     home: Option<String>,
@@ -170,7 +170,7 @@ impl Stats {
             dirty: AtomicBool::new(false),
             scheduled: AtomicBool::new(false),
             path,
-            uid: Arc::new(uid),
+            uid,
             server,
             url,
             home: dirs::home_dir().map(|home| home.to_string_lossy().into_owned()),
@@ -207,8 +207,8 @@ impl Stats {
         let Some(batch) = self.queue().batch() else {
             return Some(EVERY);
         };
-        let uid = Arc::clone(&self.uid);
-        let uid = storage::blocking(move || Ok::<_, std::io::Error>(uid.get()))
+        let stats = Arc::clone(self);
+        let uid = storage::blocking(move || Ok::<_, std::io::Error>(stats.uid.get()))
             .await
             .ok()?;
         match send::send(http, url, send::body(&batch, &uid, now())).await {

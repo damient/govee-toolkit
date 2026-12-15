@@ -13,7 +13,7 @@ fn stats(dir: &std::path::Path, on: bool) -> Arc<Stats> {
         dirty: AtomicBool::new(false),
         scheduled: AtomicBool::new(false),
         path: Some(dir.join("stats.json")),
-        uid: Arc::new(Uid::new(Some(dir.join("stats-id")))),
+        uid: Uid::new(Some(dir.join("stats-id"))),
         server,
         url: Some("https://stats.invalid"),
         home: None,
