@@ -1,5 +1,7 @@
 //! Parse a device file, a family and a listing.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::catalog::{Device, Family};
@@ -102,6 +104,7 @@ impl Inner {
         files: impl IntoIterator<Item = (&'a str, &'a str)>,
     ) -> Result<()> {
         let mut draws = Vec::new();
+        let mut bodies = BTreeMap::new();
         for (file, yaml) in files {
             if super::listed_draw::is_draw(yaml) {
                 draws.push((file, yaml));
@@ -111,11 +114,11 @@ impl Inner {
             for device in devices {
                 self.push(device, file)?;
             }
-            self.bodies.insert(listing.listing.clone(), body);
+            bodies.insert(listing.listing.clone(), body);
             self.listings.push(listing);
         }
         for (file, yaml) in draws {
-            self.apply_draws(file, yaml)?;
+            self.apply_draws(file, yaml, &bodies)?;
         }
         Ok(())
     }

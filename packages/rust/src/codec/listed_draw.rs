@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_norway::{Mapping, Value};
 
 use super::catalog::{ArgRole, Device, Mode, Role};
@@ -51,7 +51,7 @@ struct DrawModel {
     draw: DrawRow,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct DrawRow {
     include: String,
@@ -65,12 +65,20 @@ struct DrawRow {
 }
 
 impl Inner {
-    /// Call after every listing. A model that a device file claims keeps the
-    /// device file.
-    pub(super) fn apply_draws(&mut self, file: &str, yaml: &str) -> Result<()> {
+    /// Call after every listing, with the body of the shared definition of
+    /// each listing. A model that a device file claims keeps the device file.
+    pub(super) fn apply_draws(
+        &mut self,
+        file: &str,
+        yaml: &str,
+        bodies: &BTreeMap<String, Mapping>,
+    ) -> Result<()> {
         let parsed: DrawFile = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
         check_version(file, parsed.schema_version)?;
         let mut seen = BTreeSet::new();
+        // Many rows are identical, and the parse of a device is most of the
+        // load.
+        let mut built: BTreeMap<(String, String), Device> = BTreeMap::new();
         for row in parsed.models {
             let problem = |problem: &str| Error::ListedDraw {
                 file: file.to_owned(),
@@ -80,23 +88,34 @@ impl Inner {
             if !seen.insert(row.sku.to_uppercase()) {
                 return Err(problem("the file names the model twice"));
             }
-            let at = self.index.get(&row.sku.to_uppercase()).copied();
-            let Some(listed) = at.and_then(|at| self.devices.get(at)) else {
+            let Some(at) = self.index.get(&row.sku.to_uppercase()).copied() else {
+                return Err(problem("no listing names the model"));
+            };
+            let Some(listed) = self.devices.get(at) else {
                 return Err(problem("no listing names the model"));
             };
             let Some(listing) = listed.listing.clone() else {
                 continue;
             };
-            let body = self
-                .bodies
-                .get(&listing)
-                .ok_or_else(|| problem("its listing has no body"))?;
-            let mut device = self.drawn(file, &row.sku, body, &row.draw)?;
+            let key = (
+                listing.clone(),
+                serde_norway::to_string(&row.draw).map_err(|e| device_file(file, e))?,
+            );
+            let mut device = if let Some(device) = built.get(&key) {
+                device.clone()
+            } else {
+                let body = bodies
+                    .get(&listing)
+                    .ok_or_else(|| problem("its listing has no body"))?;
+                let device = self.drawn(file, &row.sku, body, &row.draw)?;
+                built.insert(key, device.clone());
+                device
+            };
             device.sku.clone_from(&listed.sku);
             device.name.clone_from(&listed.name);
             device.category.clone_from(&listed.category);
             device.listing = Some(listing);
-            if let Some(slot) = at.and_then(|at| self.devices.get_mut(at)) {
+            if let Some(slot) = self.devices.get_mut(at) {
                 *slot = device;
             }
         }

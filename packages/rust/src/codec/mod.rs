@@ -115,8 +115,6 @@ struct Inner {
     /// overlay resolves against these too.
     families: BTreeMap<String, Family>,
     listings: Vec<Listing>,
-    /// The body of the shared definition of each listing, by listing name.
-    bodies: BTreeMap<String, serde_norway::Mapping>,
 }
 
 impl Catalog {
