@@ -5,19 +5,21 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.7.0] — 2026-12-15
+
 ### Added
 
 - When the computer blocks the connection to the lights, the message says to
   close the other light apps or to restart the computer.
 - When Bluetooth is off on the computer, the search for lights over
-  Bluetooth says so in a neutral notice and asks to turn it on.
+  Bluetooth says so and asks to turn it on.
 
 ### Changed
 
 - Stage lists the favorite scenes first. In each group, the scenes played
   last come first, then the others by name.
 - The scene view of Stage shows the room without its TV. The room editor
-  still shows it.
+  shows it.
 
 ## [0.6.0] — 2026-12-13
 

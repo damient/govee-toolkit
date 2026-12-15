@@ -4,10 +4,12 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
-## [Unreleased]
+## [0.7.0] — 2026-12-15
 
 ### Added
 
+- Carries Studio 0.7.0: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
 - The anonymous statistics carry a visitor ID (`uid`) on each event. The
   server keeps it in `stats-id` and deletes it when the statistics go off
   ([`docs/stats.md`](../../../../docs/stats.md#the-visitor-id)).
@@ -23,9 +25,7 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 ### Fixed
 
 - The player renders an effect module from its import or its deletion in
-  `/api/library/effects`. The scene that it holds no longer needs a new load
-  or a restart of the server. A layer whose module did not change keeps its
-  effect instance.
+  `/api/library/effects`, in the scene that it holds, with no new load.
 
 ## [0.6.0] — 2026-12-13
 

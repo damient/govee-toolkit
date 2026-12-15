@@ -2,6 +2,7 @@
 # tested unit. No row is tested on a unit.
 
 schema_version: 1
+requires: "1.23"
 
 adds: "draw"
 source: "the per-model configuration of the phone controller"

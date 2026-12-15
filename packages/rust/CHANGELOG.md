@@ -7,12 +7,12 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.23.0] — 2026-12-15
+
 ### Added
 
-- A file of `devices/listed/` with `adds: draw` gives listed models a family
-  with a `role: draw` entry, bounded for each model: the cell count, a grid
-  and argument defaults. The model keeps the shared definition of its
-  listing.
+- A file of `devices/listed/` with `adds: draw` gives listed models a
+  `role: draw` family, with the cell count, grid and defaults of each model.
 - `codec::Error::ListedDraw` (code `listed_draw`): a row of that file does
   not apply.
 - `transport::Error::PortForbidden` (code `port_forbidden`): the system refuses
