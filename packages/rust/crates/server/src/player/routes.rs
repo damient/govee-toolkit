@@ -183,13 +183,18 @@ fn open(
     let room = load.scene.room.clone();
     let player = sources.players.of_room(&room);
     load.audio.device = player.device();
+    let session = engine.load(load);
+    if session.is_ok() {
+        let place = body.track.clone().map_or(Place::Free, Place::Track);
+        sources.library.mark_played(&place, &scene);
+    }
     let loaded = Loaded {
         track: body.track,
         scene: Some(scene),
         room: Some(room),
         repeat: false,
     };
-    Ok((engine.load(load), loaded, player))
+    Ok((session, loaded, player))
 }
 
 /// Opens no output.

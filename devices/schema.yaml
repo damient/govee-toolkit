@@ -703,3 +703,16 @@ verified:
 #
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU
 # that two listings name, or one listing twice, fails to load.
+#
+# `listed/draw.yaml` adds a drawing to listed models:
+#
+#   schema_version: 1
+#   adds: "draw"        # required: what the file adds
+#   source: ""          # required: where the values come from
+#   models:
+#     - sku: ""         # required: a model that a listing names
+#       draw:
+#         include: ""   # required: a family with a `role: draw` entry
+#         cells: 0      # required: the bound of its `zones` and `colors`
+#         grid: [0, 0]  # optional: columns and rows, whose product is `cells`
+#         defaults: {}  # optional: a default for each argument it names

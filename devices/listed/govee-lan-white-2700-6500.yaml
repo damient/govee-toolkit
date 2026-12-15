@@ -1,0 +1,85 @@
+# Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
+
+schema_version: 1
+
+listing: "govee-lan-white-2700-6500"
+source: "docs/lan-supported-devices.json"
+
+device:
+  family: "govee-lan-listed"
+  include:
+    - lan-documented
+    - cloud-openapi
+    - ble-wifi-mac
+    - ble-wifi-provision
+
+  capabilities:
+    power:
+    brightness:  { range: [1, 100] }
+    color:
+    colortemp:   { range_kelvin: [2700, 6500] }
+
+  modes:
+    lan:
+      support: unknown
+      capabilities: [power, brightness, color, colortemp]
+      unreachable: {}
+      notes: >-
+        Govee lists the model as LAN-capable. Requires LAN Control enabled in
+        the Govee Home app. Nobody probed this model.
+    cloud:
+      support: unknown
+      capabilities: [power, brightness, color, colortemp]
+      unreachable: {}
+      notes: >-
+        The documented HTTPS API. The API answers with an error for a
+        capability the model does not carry. Nobody probed this model.
+    ble:
+      support: unknown
+      capabilities: []
+      unreachable: {}
+      notes: >-
+        Reads the Wi-Fi MAC and puts the model on a Wi-Fi network, with
+        the frames of docs/protocol/ble.md 3 and 4. Nobody probed this model.
+
+  overrides:
+    lan:
+      raw_status: { drop: true }
+
+models:
+  - { sku: "H1232", name: "Ceiling Light Pro (38cm, square)", category: "Ceiling Light" }
+  - { sku: "H1252", name: "Ceiling Light Pro (46cm, square)", category: "Ceiling Light" }
+  - { sku: "H1270", name: "Ceiling Light Ultra", category: "Ceiling Light" }
+  - { sku: "H1370", name: "Bladeless Ceiling Fan", category: "Ceiling Fan Light" }
+  - { sku: "H14B1", name: "Smart Bulb", category: "LED Bulbs" }
+  - { sku: "H2800", name: "Monitor Light Bar", category: "Monitor Lights" }
+  - { sku: "H6004", name: "Wi-Fi+BLE RGBWW LED Bulb", category: "LED Bulbs" }
+  - { sku: "H6006", name: "Wi-Fi+BLE RGBWW LED Bulb", category: "LED Bulbs" }
+  - { sku: "H6008", name: "Wi-Fi+BLE RGBWW LED Bulb", category: "LED Bulbs" }
+  - { sku: "H6009", name: "Wi-Fi+BLE RGBWW LED Bulb", category: "LED Bulbs" }
+  - { sku: "H600A", name: "Wi-Fi+BLE RGBWW LED Bulb", category: "LED Bulbs" }
+  - { sku: "H6010", name: "Wi-Fi+BLE RGBWW LED Bulb", category: "LED Bulbs" }
+  - { sku: "H6020", name: "Table Lamp 2 Pro x Sound by JBL", category: "Table Lamps" }
+  - { sku: "H6022", name: "Table Lamp 2", category: "Table Lamps" }
+  - { sku: "H6076", name: "Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H60A1", name: "Ceiling Light (30cm)", category: "Ceiling Light" }
+  - { sku: "H60A4", name: "Square Ceiling Light", category: "Ceiling Light" }
+  - { sku: "H60A6", name: "Ceiling Light Pro (38cm, round)", category: "Ceiling Light" }
+  - { sku: "H60B1", name: "Torchiere Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H60B2", name: "Tree Floor Lamp", category: "Floor Lamps" }
+  - { sku: "H60C1", name: "Pendant Light", category: "Pendant Light" }
+  - { sku: "H61B8", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
+  - { sku: "H61B9", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
+  - { sku: "H7057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
+  - { sku: "H7058", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
+  - { sku: "H7060", name: "Flood Lights RGBIC", category: "Landscape Lighting" }
+  - { sku: "H7063", name: "Outdoor Flood Light", category: "Landscape Lighting" }
+  - { sku: "H7072", name: "Outdoor Lamp Post Lights", category: "Landscape Lighting" }
+  - { sku: "H7086", name: "Outdoor Garden Lights", category: "Landscape Lighting" }
+  - { sku: "H8022", name: "Table Lamp 2S", category: "Table Lamps" }
+  - { sku: "H8057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
+  - { sku: "H8076", name: "Floor Lamp (H8076A)", category: "Floor Lamps" }
+  - { sku: "H80A1", name: "Ceiling Light (30cm)", category: "Ceiling Light" }
+  - { sku: "H80A4", name: "Square Ceiling Light", category: "Ceiling Light" }
+  - { sku: "R1250", name: "Ceiling Light Pro (46cm, round)", category: "Ceiling Light" }
+  - { sku: "R14B1", name: "Smart Bulb", category: "LED Bulbs" }

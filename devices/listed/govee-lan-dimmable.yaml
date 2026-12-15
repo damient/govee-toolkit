@@ -58,8 +58,6 @@ models:
   - { sku: "H6094", name: "Star Light Projector (Ocean Wave)", category: "Projector Light" }
   - { sku: "H6095", name: "Star Light Projector (Nebula)", category: "Projector Light" }
   - { sku: "H609D", name: "Galaxy Light Projector 2 Pro", category: "Projector Light" }
-  - { sku: "H60B0", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
-  - { sku: "H60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
   - { sku: "H6630", name: "Gaming Pixel Light", category: "Pixel Light" }
   - { sku: "H6631", name: "Gaming Pixel Light", category: "Pixel Light" }
   - { sku: "H7012", name: "LED Bulb String Lights", category: "String Lights" }
@@ -67,9 +65,5 @@ models:
   - { sku: "H7070", name: "Outdoor Projector Light", category: "Projector Light" }
   - { sku: "H7071", name: "Outdoor Decoration Projector Light", category: "Projector Light" }
   - { sku: "H7073", name: "Outdoor Projector Light", category: "Projector Light" }
-  # The name that the phone controller gives H8015. Govee's list names the
-  # colour bulbs of H14B1 the same.
-  - { sku: "H8015", name: "LED Bulb", category: "LED Bulbs" }
   - { sku: "H8630", name: "Gaming Pixel Light", category: "Pixel Light" }
   - { sku: "R1810", name: "Star Light Projector (Cosmos)", category: "Projector Light" }
-  - { sku: "R60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }

@@ -39,6 +39,7 @@ pub mod error;
 pub mod exchange;
 pub mod frame;
 pub mod geometry;
+mod listed_draw;
 mod load;
 pub mod measurements;
 pub mod music;
@@ -180,13 +181,7 @@ impl Catalog {
             let device = inner.parse_device(file, yaml)?;
             inner.push(device, file)?;
         }
-        for (file, yaml) in listings {
-            let (listing, devices) = inner.parse_listing(file, yaml)?;
-            for device in devices {
-                inner.push(device, file)?;
-            }
-            inner.listings.push(listing);
-        }
+        inner.load_listings(listings)?;
         Ok(Self(Arc::new(inner)))
     }
 

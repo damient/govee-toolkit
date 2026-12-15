@@ -1,8 +1,8 @@
 # Anonymous statistics of Studio
 
 Studio sends anonymous statistics: the screens that the user opens and the
-errors that the app meets. The statistics have no cookie, no IP address and
-no durable identifier. They go to `https://sts.gvetk.com/v1/e`.
+errors that the app meets. The statistics have no cookie and no IP address.
+They go to `https://sts.gvetk.com/v1/e`.
 
 ## What Studio sends
 
@@ -20,6 +20,7 @@ Each event carries:
 | Field | Content |
 | ----- | ------- |
 | `sid` | A random session ID. The web UI keeps it in memory and makes a new one after 10 minutes with no event. The faults of the server carry an ID of their own, new at each start of the server |
+| `uid` | A random visitor ID that the server adds when it sends the event. It links the sessions of one installation, and an error to the screens before it. See [The visitor ID](#the-visitor-id) |
 | `t` | The time at which the event occurred, in ms since 1970 |
 | `p` | The route of the screen |
 | `lang` | The language of the interface |
@@ -56,13 +57,22 @@ batches every 2 minutes. The events of one batch come from one browser.
 
 A failed send stays silent.
 
+## The visitor ID
+
+The server makes a random UUID at the first send, and keeps it in
+`stats-id`, in its settings folder. It puts that ID on each event of a
+batch, the errors of the server included. The web UI does not see the ID,
+and `stats.json` does not hold it. The server deletes `stats-id` when the
+statistics are off: at the switch, and at a start with the statistics off.
+The next send makes a new ID.
+
 ## Turn the statistics off
 
 Each of these stops the statistics:
 
 - The **Anonymous statistics** switch of Settings in Studio. The setting is
-  `stats` in `server.json`. Off, the server deletes the queue and its file,
-  and keeps no new event.
+  `stats` in `server.json`. Off, the server deletes the queue, its file and
+  `stats-id`, and keeps no new event.
 - `GOVEE_STATS=off` (or `0`, `false`, `no`) in the environment of the server,
   for the run.
 - `DO_NOT_TRACK=1` in the environment of the server, for the run.

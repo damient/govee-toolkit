@@ -149,6 +149,9 @@ The server keeps its files in the configuration folder of the system, which
 - `stats.json`: the events of the anonymous statistics that wait for the
   next send: [`stats.md`](stats.md#the-queue). A file that does not parse
   gives an empty queue.
+- `stats-id`: the visitor ID of the anonymous statistics:
+  [`stats.md`](stats.md#the-visitor-id). The server makes a new one when
+  the file is missing or does not hold an ID.
 - `rooms.json`: the rooms of the lights, with its own `version`. A room
   has an `id`, a `name`, the IDs of its `devices`, and an optional
   `audio`, the id of the audio output that plays its music. A room can be empty,
@@ -257,7 +260,7 @@ shape of the settings adds a row.
 | `GET /api/stages` | `{ "stages": [{ "room", "size", "objects", "lights" }] }`: the layouts of `stages.json`, as `docs/stage.md` gives them |
 | `PUT /api/stages/{room}` | one layout `{ "size", "objects", "lights" }`, which replaces the layout of the room, and the answer of `GET`. A `room` key must match the path. A room that `rooms.json` does not hold gets 404. A light with no `position` and no `path`, a path of fewer than 2 joints, a device placed twice, an object id that two objects share and a size that is not above 0 get 400 and change nothing. A room that leaves `rooms.json` takes its layout with it |
 | `DELETE /api/stages/{room}` | removes the layout of the room, and answers as `GET`. A room with no layout gets 404 |
-| `GET /api/library` | `{ "folder", "tracks", "scenes", "effects" }`. `tracks` is `[{ "id", "title", "audio", "duration", "scenes": [{ "id", "name", "room", "mode", "error" }], "error" }]`, `scenes` the scenes with no track, `[{ "id", "name", "room", "mode", "duration", "error" }]`. `mode` is `stream` or `cues`, and `effects` is `[{ "id", "manifest", "error" }]`, sorted by id. An item that does not read gives `null` values and `error`. A server that keeps no files gets 404, and so do the other routes of the library |
+| `GET /api/library` | `{ "folder", "tracks", "scenes", "effects" }`. `tracks` is `[{ "id", "title", "audio", "duration", "scenes": [{ "id", "name", "room", "mode", "favorite", "played", "error" }], "error" }]`, `scenes` the scenes with no track, `[{ "id", "name", "room", "mode", "favorite", "played", "duration", "error" }]`. `mode` is `stream` or `cues`. `played` is the time of the last load in the player, in milliseconds since the Unix epoch, or `null`, and `effects` is `[{ "id", "manifest", "error" }]`, sorted by id. An item that does not read gives `null` values and `error`. A server that keeps no files gets 404, and so do the other routes of the library |
 | `POST /api/library/tracks` | multipart: `audio` (a file `.mp3`, `.wav`, `.flac`, `.ogg` or `.m4a`), an optional `music` (`music.json`), an optional `title` (the name of the audio file by default) and any count of `scene` files. Without `music`, the server reads the duration from the audio, and the track plays alone: a Stage scene of it gets 409. The answer is 201 and `{ "track" }`, the record of `GET /api/library`. A missing `audio`, a format that the player does not read, a `music.json` without its required keys and a scene that the check refuses get 400 and leave nothing. 1 GiB at most |
 | `GET /api/library/tracks/{track}/audio` | the audio file. It answers range requests |
 | `GET /api/library/tracks/{track}/music` | `music.json`. A track with no music data gets 409 |
@@ -286,7 +289,7 @@ shape of the settings adds a row.
 | `PUT /api/catalog` | `{ "auto": true \| false }` switches the daily check, and answers as `GET`. |
 | `POST /api/catalog/update` | downloads the latest catalog release and applies it if it is newer, as [`catalog-updates.md`](catalog-updates.md#studio-and-the-server) says. The answer is the one of `GET`. A download or a bundle that fails gives 502 and `{ "error" }`, and the catalog in use does not change |
 | `GET /api/sts` | `{ "on", "sending" }`: `on` is the setting `stats`, and `sending` is `true` when this build sends and the environment allows it ([`stats.md`](stats.md)) |
-| `PUT /api/sts` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue. |
+| `PUT /api/sts` | `{ "on": true \| false }` switches the statistics, and answers as `GET`. Off, the server deletes the queue and the visitor ID. |
 | `POST /api/sts/events` | `{ "ua", "shell", "wd", "events" }`, with the events of [`stats.md`](stats.md), 50 at most. The answer is 204, also when the statistics are off |
 | `GET /api/wifi` | `{ "network", "saved" }`: the saved network name or `null`. No route of the API answers the password. A backup holds it, as it holds the API key |
 | `PUT /api/wifi` | `{ "network", "password" }` saves the network in `server.json`, which the server then writes with the permissions `0600`, and answers as `GET`. A name of 1 to 32 bytes and a password of 63 bytes at most, or 400. |
@@ -353,6 +356,7 @@ stable code of the SDK error, and the HTTP status follows it:
 | ------ | ------ |
 | `no_mode_available`, `mode_unavailable`, `unreachable`, `unknown_device`: the device does not answer now | 503 |
 | `shut_down`, `stream_closed` | 503 |
+| `no_radio`: the machine has no Bluetooth radio, or the radio is off | 503 |
 | `no_such_target` | 404 |
 | `target_not_understood`, `ambiguous_target` | 400 |
 | `out_of_range`, and the other codes of the `codec` category: the command cannot be built | 422 |

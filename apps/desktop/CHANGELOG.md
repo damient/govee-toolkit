@@ -4,6 +4,12 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vX.Y.Z`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.7.0] — 2026-12-15
+
+### Added
+
+- Carries Studio 0.7.0: see [`CHANGELOG.md`](../studio/CHANGELOG.md).
+
 ## [0.6.0] — 2026-12-13
 
 ### Added

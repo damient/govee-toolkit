@@ -7,6 +7,19 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.23.0] — 2026-12-15
+
+### Added
+
+- A file of `devices/listed/` with `adds: draw` gives listed models a
+  `role: draw` family, with the cell count, grid and defaults of each model.
+- `codec::Error::ListedDraw` (code `listed_draw`): a row of that file does
+  not apply.
+- `transport::Error::PortForbidden` (code `port_forbidden`): the system refuses
+  the `lan` reply port, as in a port range that Windows reserves.
+- `transport::Error::NoRadio` (code `no_radio`): `ble` finds no Bluetooth
+  adapter, or the radio is off when a scan starts.
+
 ## [1.22.0] — 2026-12-13
 
 ### Added

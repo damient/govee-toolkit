@@ -14,6 +14,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
+use super::played::{Played, key};
 use super::{
     Answer, Failure, Library, NO_SCENE, Place, blocking, deleted, ids, json_file, not_found,
 };
@@ -149,12 +150,11 @@ pub(crate) async fn remove(
 ) -> Answer {
     let gone = id.clone();
     blocking(move || {
-        let dir = library.scene_dir(&place)?;
-        let path = Library::scene_path(&dir, &id)?;
+        let path = Library::scene_path(&library.scene_dir(&place)?, &id)?;
         if !path.exists() {
             return Err(Failure::NotFound(NO_SCENE));
         }
-        library.discard(&path)
+        library.discard_scene(&place, &id)
     })
     .await?;
     Ok(deleted(&gone))
@@ -189,7 +189,9 @@ impl Library {
     }
 
     pub(crate) fn discard_scene(&self, place: &Place, id: &str) -> Result<(), Failure> {
-        self.discard(&Library::scene_path(&self.scene_dir(place)?, id)?)
+        self.discard(&Library::scene_path(&self.scene_dir(place)?, id)?)?;
+        self.forget_played(place, id);
+        Ok(())
     }
 }
 
@@ -199,7 +201,7 @@ pub(crate) fn read<T: DeserializeOwned>(path: &FsPath) -> Result<T, Failure> {
     serde_json::from_slice(&text).map_err(|e| Failure::Invalid(format!("the scene: {e}")))
 }
 
-pub(crate) fn entries(place: &Place, dir: &FsPath) -> Vec<Value> {
+pub(crate) fn entries(place: &Place, dir: &FsPath, played: &Played) -> Vec<Value> {
     ids(&dir.join("scenes"), Some("json"))
         .unwrap_or_default()
         .into_iter()
@@ -209,7 +211,8 @@ pub(crate) fn entries(place: &Place, dir: &FsPath) -> Vec<Value> {
             match read {
                 Ok(scene) => {
                     let mut entry = json!({ "id": id, "name": scene.name, "room": scene.room,
-                        "mode": scene.mode, "favorite": scene.favorite, "error": null });
+                        "mode": scene.mode, "favorite": scene.favorite,
+                        "played": played.get(&key(place, &id)), "error": null });
                     if let Some(fields) = entry.as_object_mut()
                         && *place == Place::Free
                     {

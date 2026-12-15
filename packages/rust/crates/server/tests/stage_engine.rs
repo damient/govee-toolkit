@@ -6,6 +6,8 @@
 #[path = "stage/common.rs"]
 mod common;
 
+use govee_toolkit_server::stage::{Engine, Modules};
+
 const EXPECTED: &str = include_str!("stage/data/expected.json");
 
 #[test]
@@ -37,4 +39,17 @@ fn output_splits_by_light() {
     assert_eq!(out.light_at(2), None);
     let names: Vec<&str> = out.lights().map(|(d, _)| d).collect();
     assert_eq!(names, ["STRIP", "BULB"]);
+}
+
+#[test]
+fn new_modules_render_in_the_held_scene() {
+    let mut engine = Engine::new(
+        common::scene(),
+        &common::room(),
+        common::music(),
+        &Modules::new(),
+    );
+    assert_ne!(engine.faults(), Vec::new());
+    engine.replace_modules(&common::modules());
+    assert_eq!(engine.faults(), Vec::new());
 }

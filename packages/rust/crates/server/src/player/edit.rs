@@ -3,7 +3,7 @@
 use serde_json::Value;
 
 use super::{Player, Refused, Status, describe};
-use crate::stage::Scene;
+use crate::stage::{Modules, Scene};
 
 impl Player {
     /// The live edit: renders `scene` from now, and writes nothing.
@@ -35,6 +35,19 @@ impl Player {
             .is_some_and(|l| l.track.as_deref() == track && l.scene.as_deref() == Some(id));
         if held {
             self.scene(scene.clone()).ok();
+        }
+    }
+
+    /// Renders the effects of `modules` from now. Writes nothing.
+    pub(crate) fn modules(&self, modules: &Modules) {
+        let mut inner = self.inner();
+        let playing = inner.status == Status::Playing;
+        let Some(session) = inner.session.as_mut() else {
+            return;
+        };
+        if session.modules(modules) && !playing {
+            let frame = session.frame();
+            self.send(&frame);
         }
     }
 }

@@ -1,0 +1,66 @@
+# Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
+
+schema_version: 1
+
+listing: "govee-lan-white-2000-9000"
+source: "docs/lan-supported-devices.json"
+
+device:
+  family: "govee-lan-listed"
+  include:
+    - lan-documented
+    - cloud-openapi
+    - ble-wifi-mac
+    - ble-wifi-provision
+
+  capabilities:
+    power:
+    brightness:  { range: [1, 100] }
+    color:
+    colortemp:   { range_kelvin: [2000, 9000] }
+
+  modes:
+    lan:
+      support: unknown
+      capabilities: [power, brightness, color, colortemp]
+      unreachable: {}
+      notes: >-
+        Govee lists the model as LAN-capable. Requires LAN Control enabled in
+        the Govee Home app. Nobody probed this model.
+    cloud:
+      support: unknown
+      capabilities: [power, brightness, color, colortemp]
+      unreachable: {}
+      notes: >-
+        The documented HTTPS API. The API answers with an error for a
+        capability the model does not carry. Nobody probed this model.
+    ble:
+      support: unknown
+      capabilities: []
+      unreachable: {}
+      notes: >-
+        Reads the Wi-Fi MAC and puts the model on a Wi-Fi network, with
+        the frames of docs/protocol/ble.md 3 and 4. Nobody probed this model.
+
+  overrides:
+    lan:
+      raw_status: { drop: true }
+
+models:
+  - { sku: "H1B6A", name: "Strip Light with Tower Kit", category: "RGBIC Strip Lights" }
+  - { sku: "H6003", name: "Wi-Fi RGBWW LED Bulb", category: "LED Bulbs" }
+  - { sku: "H601A", name: "Smart RGBWW LED Downlight (15cm)", category: "Downlight" }
+  - { sku: "H601B", name: "Smart RGBWW LED Downlight (10cm)", category: "Downlight" }
+  - { sku: "H601C", name: "Recessed Downlight (15cm)", category: "Downlight" }
+  - { sku: "H6052", name: "Table Lamp RGBICWW", category: "Table Lamps" }
+  - { sku: "H6056", name: "Light Bars RGBICWW", category: "Table Lamps" }
+  - { sku: "H6072", name: "Floor Lamp RGBICWW", category: "Floor Lamps" }
+  - { sku: "H6078", name: "Cylinder Floor Lamp RGBICWW", category: "Floor Lamps" }
+  - { sku: "H6088", name: "Cube Wall Sconces RGBIC", category: "Wall Lights" }
+  - { sku: "H7055", name: "Path Lights RGBIC", category: "Landscape Lighting" }
+  - { sku: "H7062", name: "Flood Lights RGBIC (6 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7066", name: "Spotlights RGBIC", category: "Landscape Lighting" }
+  - { sku: "H801A", name: "Recessed Downlight", category: "Downlight" }
+  - { sku: "H801B", name: "Permanent Outdoor Lights (15m)", category: "Landscape Lighting" }
+  - { sku: "H801D", name: "Recessed Downlight", category: "Downlight" }
+  - { sku: "R1501", name: "Smart Downlight", category: "Downlight" }

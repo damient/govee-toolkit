@@ -103,7 +103,15 @@ function sceneRef(value: unknown): SceneRef | null {
   if (!isBag(value) || !isString(value.id)) return null;
   const room = isString(value.room) ? value.room : "";
   const name = isString(value.name) ? value.name : value.id;
-  return { id: value.id, name, room, mode: value.mode === "cues" ? "cues" : "stream", favorite: value.favorite === true, error: errorOf(value) };
+  return {
+    id: value.id,
+    name,
+    room,
+    mode: value.mode === "cues" ? "cues" : "stream",
+    favorite: value.favorite === true,
+    played: isNumber(value.played) ? value.played : null,
+    error: errorOf(value),
+  };
 }
 
 /** A scene that the server cannot read has no duration: it stays in the list, so that the user can delete it. */

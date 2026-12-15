@@ -3,6 +3,8 @@
 //! No substitution recovers any of these: the caller gets the answer, and
 //! only the facade chooses another mode.
 
+use std::net::SocketAddr;
+
 use crate::codec::Mode;
 use crate::transport::DeviceId;
 use crate::transport::breaker::State;
@@ -111,6 +113,30 @@ pub enum Error {
         source: std::io::Error,
     },
 
+    /// No Bluetooth adapter, or a radio that is off. Nothing was sent.
+    #[error("{context}: no Bluetooth radio is available: {source}")]
+    NoRadio {
+        /// The operation that failed.
+        context: String,
+        /// What the platform reported.
+        #[source]
+        source: std::io::Error,
+    },
+
+    /// The system forbids a bind to a fixed port: on Windows, a reserved range
+    /// or a program that holds the port alone.
+    #[error(
+        "binding {addr}: the system forbids this port: {source}. On Windows, \
+         `netsh int ipv4 show excludedportrange protocol=udp` lists the reserved ranges"
+    )]
+    PortForbidden {
+        /// The address that was bound.
+        addr: SocketAddr,
+        /// The underlying failure.
+        #[source]
+        source: std::io::Error,
+    },
+
     /// The on-disk device cache could not be read or written.
     #[error("device cache `{path}`: {reason}")]
     Cache {
@@ -150,6 +176,8 @@ impl Error {
             Self::ShutDown => "shut_down",
             Self::StreamClosed => "stream_closed",
             Self::Io { .. } => "io",
+            Self::NoRadio { .. } => "no_radio",
+            Self::PortForbidden { .. } => "port_forbidden",
             Self::Cache { .. } => "cache",
         }
     }
@@ -190,6 +218,16 @@ impl Error {
         )
     }
 
+    /// WSAEACCES (10013) of Windows reads as `PermissionDenied`.
+    #[cfg(any(feature = "lan", test))]
+    pub(crate) fn bind(addr: SocketAddr, source: std::io::Error) -> Self {
+        if addr.port() != 0 && source.kind() == std::io::ErrorKind::PermissionDenied {
+            Self::PortForbidden { addr, source }
+        } else {
+            Self::io(format!("binding {addr}"), source)
+        }
+    }
+
     #[cfg(any(feature = "lan", feature = "ble", test))]
     pub(crate) fn io(context: impl Into<String>, source: std::io::Error) -> Self {
         Self::Io {
@@ -217,5 +255,16 @@ mod tests {
         let other = Error::io("sending", std::io::ErrorKind::ConnectionRefused.into());
         assert!(refused.refused_by_the_system());
         assert!(!other.refused_by_the_system());
+    }
+
+    #[test]
+    fn a_fixed_port_that_the_system_refuses_is_forbidden() {
+        let fixed: SocketAddr = ([0, 0, 0, 0], 4002).into();
+        let any: SocketAddr = ([0, 0, 0, 0], 0).into();
+        let denied = || std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        assert_eq!(Error::bind(fixed, denied()).code(), "port_forbidden");
+        assert_eq!(Error::bind(any, denied()).code(), "io");
+        let in_use = std::io::Error::from(std::io::ErrorKind::AddrInUse);
+        assert_eq!(Error::bind(fixed, in_use).code(), "io");
     }
 }

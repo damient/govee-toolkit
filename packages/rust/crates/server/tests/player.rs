@@ -103,3 +103,39 @@ async fn a_command_with_nothing_loaded_answers_409() {
     assert_eq!(state["output"], json!({ "lights": true, "audio": false }));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[tokio::test]
+async fn a_load_records_when_the_scene_played() {
+    let dir = folder("player-played");
+    let app = app(&dir);
+    let rooms = json!({ "rooms": [{ "name": "Living", "devices": ["AA:BB"] }] });
+    put_ok(&app, "/api/rooms", &rooms.to_string()).await;
+    let layout =
+        json!({ "size": [4, 4, 3], "lights": [{ "device": "AA:BB", "position": [1, 1, 1] }] });
+    put_ok(&app, "/api/stages/room-1", &layout.to_string()).await;
+    for name in ["Glow", "Dusk"] {
+        let scene = json!({ "name": name, "room": "room-1", "duration": 45 });
+        let (status, _) = call(&app, "POST", "/api/library/scenes", &scene.to_string()).await;
+        assert_eq!(status, StatusCode::CREATED);
+    }
+
+    let (status, _) = call(&app, "POST", "/api/player/load", r#"{"scene":"glow"}"#).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, library) = call(&app, "GET", "/api/library", "").await;
+    let played = |id: &str| {
+        library["scenes"]
+            .as_array()
+            .and_then(|all| all.iter().find(|s| s["id"] == id))
+            .map(|s| s["played"].clone())
+    };
+    assert!(played("glow").is_some_and(|t| t.as_u64().is_some_and(|t| t > 0)));
+    assert_eq!(played("dusk"), Some(json!(null)));
+    let file = std::path::Path::new(library["folder"].as_str().unwrap()).join("played.json");
+    assert!(std::fs::read_to_string(&file).unwrap().contains("\"glow\""));
+
+    let (status, _) = call(&app, "DELETE", "/api/library/scenes/glow", "").await;
+    assert_eq!(status, StatusCode::OK);
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(!text.contains("glow"), "{text}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

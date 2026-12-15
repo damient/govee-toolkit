@@ -73,6 +73,14 @@ function sceneMenu(track: string | null, scene: string, name: string): HTMLEleme
   );
 }
 
+function byLastPlayed(a: SceneRef, b: SceneRef): number {
+  return (
+    Number(b.favorite) - Number(a.favorite) ||
+    (b.played ?? -1) - (a.played ?? -1) ||
+    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
+  );
+}
+
 function sceneSection(data: IndexData): Section<Segment> {
   if ("failure" in data.library) return { segment: "scenes", cards: [], none: t("stage.library.failed") };
   const name = (id: string): string => data.rooms.find((room) => room.id === id)?.name ?? id;
@@ -84,10 +92,12 @@ function sceneSection(data: IndexData): Section<Segment> {
     node.append(starButton(scene.favorite, () => then(() => setStageFavorite(track, scene.id, !scene.favorite), scene.name)));
     return node;
   };
-  const cards = [
-    ...data.library.tracks.flatMap((track) => track.scenes.map((scene) => card(track.id, scene, track.title))),
-    ...data.library.scenes.map((scene) => card(null, scene, t("stage.nomusic"))),
+  const entries = [
+    ...data.library.tracks.flatMap((track) => track.scenes.map((scene) => ({ track: track.id, scene, meta: track.title }))),
+    ...data.library.scenes.map((scene) => ({ track: null, scene, meta: t("stage.nomusic") })),
   ];
+  entries.sort((a, b) => byLastPlayed(a.scene, b.scene));
+  const cards = entries.map((entry) => card(entry.track, entry.scene, entry.meta));
   return { segment: "scenes", cards, none: t("stage.index.scenes.none") };
 }
 

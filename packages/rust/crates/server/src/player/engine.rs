@@ -124,6 +124,10 @@ pub(crate) trait Session: Send + fmt::Debug {
     fn ended(&self) -> bool;
     /// `scene` must target the same room.
     fn scene(&mut self, scene: Scene) -> Result<(), String>;
+    /// Returns `false` when the session renders no effect.
+    fn modules(&mut self, _modules: &Modules) -> bool {
+        false
+    }
     fn output(&mut self, output: Output);
     /// Also sends the frame to the lights when they are on.
     fn frame(&mut self) -> Frame;

@@ -157,6 +157,11 @@ impl Modules {
         self.0.insert(module.id().to_owned(), Arc::new(module));
     }
 
+    /// Replaces a module with the same id.
+    pub fn insert_shared(&mut self, module: Arc<EffectModule>) {
+        self.0.insert(module.id().to_owned(), module);
+    }
+
     /// Removes a module.
     pub fn remove(&mut self, id: &str) -> Option<Arc<EffectModule>> {
         self.0.remove(id)

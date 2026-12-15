@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 use std::time::SystemTime;
 use std::{fs, io};
 
@@ -20,6 +20,7 @@ use crate::{events, refuse};
 
 mod cues;
 pub(crate) mod effects;
+pub(crate) mod played;
 pub(crate) mod scenes;
 pub(crate) mod tracks;
 
@@ -34,22 +35,20 @@ pub(crate) struct Library {
     /// Held while a write picks an id and creates the item.
     writer: Mutex<()>,
     host: EffectHost,
-    loaded: Mutex<BTreeMap<PathBuf, (SystemTime, u64, EffectModule)>>,
-    /// Lets the player render the new file of a scene that it holds.
-    on_save: OnceLock<OnSave>,
+    loaded: Mutex<BTreeMap<PathBuf, Compiled>>,
+    holder: OnceLock<Weak<dyn Holder>>,
     rooms: Arc<crate::rooms::Store>,
     sdk: Arc<Sdk>,
 }
 
-/// Takes the track (`None` for [`Place::Free`]), the scene id and the scene.
-pub(crate) type SaveHook = Box<dyn Fn(Option<&str>, &str, &Scene) + Send + Sync>;
+/// The time and the size of the file. An unchanged file keeps its `Arc`.
+type Compiled = (SystemTime, u64, Arc<EffectModule>);
 
-pub(crate) struct OnSave(SaveHook);
-
-impl std::fmt::Debug for OnSave {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("OnSave")
-    }
+/// Lets the player render the new files of the scene that it holds.
+pub(crate) trait Holder: Send + Sync {
+    fn saved(&self, track: Option<&str>, id: &str, scene: &Scene);
+    /// Every module, after an import or a deletion.
+    fn modules(&self, modules: &Modules);
 }
 
 #[derive(Debug)]
@@ -135,22 +134,32 @@ impl Library {
             writer: Mutex::new(()),
             host: EffectHost::default(),
             loaded: Mutex::new(BTreeMap::new()),
-            on_save: OnceLock::new(),
+            holder: OnceLock::new(),
         }
     }
 
     /// A second call does nothing.
-    pub(crate) fn on_save(&self, hook: SaveHook) {
-        self.on_save.set(OnSave(hook)).ok();
+    pub(crate) fn hold(&self, holder: Weak<dyn Holder>) {
+        self.holder.set(holder).ok();
+    }
+
+    fn holder(&self) -> Option<Arc<dyn Holder>> {
+        self.holder.get().and_then(Weak::upgrade)
     }
 
     fn saved(&self, place: &Place, id: &str, scene: &Scene) {
-        if let Some(OnSave(hook)) = self.on_save.get() {
+        if let Some(holder) = self.holder() {
             let track = match place {
                 Place::Track(track) => Some(track.as_str()),
                 Place::Free => None,
             };
-            hook(track, id, scene);
+            holder.saved(track, id, scene);
+        }
+    }
+
+    fn modules_changed(&self) {
+        if let (Some(holder), Ok(modules)) = (self.holder(), self.modules()) {
+            holder.modules(&modules);
         }
     }
 
@@ -163,16 +172,16 @@ impl Library {
     }
 
     /// Compiles the file again only when its time or its size changed.
-    fn module(&self, path: &Path) -> Result<EffectModule, String> {
+    fn module(&self, path: &Path) -> Result<Arc<EffectModule>, String> {
         let meta = fs::metadata(path).map_err(|e| e.to_string())?;
         let stamp = (meta.modified().map_err(|e| e.to_string())?, meta.len());
         let mut loaded = self.loaded.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some((time, len, module)) = loaded.get(path)
             && (*time, *len) == stamp
         {
-            return Ok(module.clone());
+            return Ok(Arc::clone(module));
         }
-        let module = self.load(&fs::read(path).map_err(|e| e.to_string())?)?;
+        let module = Arc::new(self.load(&fs::read(path).map_err(|e| e.to_string())?)?);
         loaded.insert(path.to_owned(), (stamp.0, stamp.1, module.clone()));
         Ok(module)
     }
@@ -183,7 +192,7 @@ impl Library {
         let mut modules = Modules::new();
         for id in ids(&dir, Some(EFFECT))? {
             if let Ok(module) = self.module(&Self::module_file(&dir, &id)) {
-                modules.insert(module);
+                modules.insert_shared(module);
             }
         }
         Ok(modules)
@@ -255,9 +264,10 @@ impl Library {
     }
 
     fn list(&self) -> Result<Value, Failure> {
+        let played = self.played();
         let tracks = ids(&self.tracks()?, None)?
             .into_iter()
-            .map(|id| self.track_entry(&id))
+            .map(|id| self.track_entry(&id, &played))
             .collect::<Vec<_>>();
         let effects = self.effects()?;
         let effects = ids(&effects, Some(EFFECT))?
@@ -268,11 +278,11 @@ impl Library {
             })
             .collect::<Vec<_>>();
         let root = self.root()?;
-        let scenes = scenes::entries(&Place::Free, &root);
+        let scenes = scenes::entries(&Place::Free, &root, &played);
         Ok(json!({ "folder": root, "tracks": tracks, "scenes": scenes, "effects": effects }))
     }
 
-    pub(crate) fn track_entry(&self, id: &str) -> Value {
+    pub(crate) fn track_entry(&self, id: &str, played: &played::Played) -> Value {
         let (dir, track) = match self.track(id) {
             Ok(found) => found,
             Err(error) => {
@@ -280,7 +290,7 @@ impl Library {
                     "scenes": [], "error": error.message() });
             }
         };
-        let scenes = scenes::entries(&Place::Track(id.to_owned()), &dir);
+        let scenes = scenes::entries(&Place::Track(id.to_owned()), &dir, played);
         json!({ "id": id, "title": track.title, "audio": track.audio,
             "duration": track.duration, "scenes": scenes, "error": null })
     }

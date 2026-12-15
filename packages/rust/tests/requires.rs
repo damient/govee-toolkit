@@ -30,15 +30,21 @@ fn requires(file: &Value) -> Option<Requires> {
         .map(|value| serde_norway::from_value(value.clone()).unwrap())
 }
 
-/// The families that a device file or a listing names in `include:`.
+/// The families that a file names in `include:` and in `draw.include`.
 fn includes(file: &Value) -> Vec<String> {
     let include = file
         .get("include")
         .or_else(|| file.get("device").and_then(|device| device.get("include")));
+    let rows = file
+        .get("models")
+        .and_then(Value::as_sequence)
+        .into_iter()
+        .flatten();
     include
         .and_then(Value::as_sequence)
         .into_iter()
         .flatten()
+        .chain(rows.filter_map(|row| row.get("draw")?.get("include")))
         .filter_map(|name| name.as_str().map(str::to_owned))
         .collect()
 }

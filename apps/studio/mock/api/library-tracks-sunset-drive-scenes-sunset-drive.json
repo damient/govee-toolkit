@@ -1,0 +1,565 @@
+{
+ "version": 1,
+ "name": "Sunset drive",
+ "room": "room-1",
+ "mode": "stream",
+ "offset_ms": 0,
+ "master": {
+  "gain": 1,
+  "gamma": 1.3,
+  "attack": 0.08,
+  "release": 0.25
+ },
+ "palettes": [
+  {
+   "from": 0,
+   "fade": 1.5,
+   "stops": [
+    "#ff6a00",
+    "#ffb000"
+   ]
+  },
+  {
+   "from": 17.14,
+   "fade": 1.5,
+   "stops": [
+    "#ff3d6e",
+    "#ff9a3c"
+   ]
+  },
+  {
+   "from": 42.86,
+   "fade": 1.5,
+   "stops": [
+    "#ff1a8c",
+    "#ffd000"
+   ]
+  },
+  {
+   "from": 60.0,
+   "fade": 1.5,
+   "stops": [
+    "#c2185b",
+    "#ff7043"
+   ]
+  },
+  {
+   "from": 85.71,
+   "fade": 1.5,
+   "stops": [
+    "#ff1a8c",
+    "#ffd000"
+   ]
+  },
+  {
+   "from": 102.86,
+   "fade": 1.5,
+   "stops": [
+    "#7c3aed",
+    "#ff4f8b"
+   ]
+  },
+  {
+   "from": 124.29,
+   "fade": 1.5,
+   "stops": [
+    "#ff3d00",
+    "#ffd000"
+   ]
+  },
+  {
+   "from": 150.0,
+   "fade": 1.5,
+   "stops": [
+    "#ff6a00",
+    "#5b2bd8"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "id": "rope",
+   "label": "rope"
+  },
+  {
+   "id": "lamp",
+   "label": "lamp"
+  },
+  {
+   "id": "bulbs",
+   "label": "bulbs"
+  },
+  {
+   "id": "glow",
+   "label": "glow"
+  },
+  {
+   "id": "accents",
+   "label": "accents"
+  }
+ ],
+ "layers": [
+  {
+   "id": "rope-0",
+   "row": "rope",
+   "effect": "wisps/wisps",
+   "from": 0,
+   "to": 17.14,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "rope-1",
+   "row": "rope",
+   "effect": "surf/surf",
+   "from": 17.14,
+   "to": 42.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "rope-2",
+   "row": "rope",
+   "effect": "comet/comet",
+   "from": 42.86,
+   "to": 60.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "rope-3",
+   "row": "rope",
+   "effect": "surf/surf",
+   "from": 60.0,
+   "to": 85.71,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "rope-4",
+   "row": "rope",
+   "effect": "comet/comet",
+   "from": 85.71,
+   "to": 102.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "rope-5",
+   "row": "rope",
+   "effect": "wave/wave",
+   "from": 102.86,
+   "to": 124.29,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "rope-6",
+   "row": "rope",
+   "effect": "comet/comet",
+   "from": 124.29,
+   "to": 150.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "rope-7",
+   "row": "rope",
+   "effect": "wisps/wisps",
+   "from": 150.0,
+   "to": 167.52,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:06"
+   ]
+  },
+  {
+   "id": "lamp-0",
+   "row": "lamp",
+   "effect": "aurora/aurora",
+   "from": 0,
+   "to": 17.14,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "lamp-1",
+   "row": "lamp",
+   "effect": "tube/tube",
+   "from": 17.14,
+   "to": 42.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "lamp-2",
+   "row": "lamp",
+   "effect": "blaze/blaze",
+   "from": 42.86,
+   "to": 60.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "lamp-3",
+   "row": "lamp",
+   "effect": "tube/tube",
+   "from": 60.0,
+   "to": 85.71,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "lamp-4",
+   "row": "lamp",
+   "effect": "blaze/blaze",
+   "from": 85.71,
+   "to": 102.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "lamp-5",
+   "row": "lamp",
+   "effect": "rings/rings",
+   "from": 102.86,
+   "to": 124.29,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "lamp-6",
+   "row": "lamp",
+   "effect": "blaze/blaze",
+   "from": 124.29,
+   "to": 150.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "lamp-7",
+   "row": "lamp",
+   "effect": "aurora/aurora",
+   "from": 150.0,
+   "to": 167.52,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:01"
+   ]
+  },
+  {
+   "id": "bulbs-1",
+   "row": "bulbs",
+   "effect": "pulse/pulse",
+   "from": 17.14,
+   "to": 42.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:03",
+    "D0:00:00:00:00:00:00:04"
+   ]
+  },
+  {
+   "id": "bulbs-2",
+   "row": "bulbs",
+   "effect": "pulse/pulse",
+   "from": 42.86,
+   "to": 60.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:03",
+    "D0:00:00:00:00:00:00:04"
+   ]
+  },
+  {
+   "id": "bulbs-3",
+   "row": "bulbs",
+   "effect": "pulse/pulse",
+   "from": 60.0,
+   "to": 85.71,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:03",
+    "D0:00:00:00:00:00:00:04"
+   ]
+  },
+  {
+   "id": "bulbs-4",
+   "row": "bulbs",
+   "effect": "pulse/pulse",
+   "from": 85.71,
+   "to": 102.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:03",
+    "D0:00:00:00:00:00:00:04"
+   ]
+  },
+  {
+   "id": "bulbs-5",
+   "row": "bulbs",
+   "effect": "swing/swing",
+   "from": 102.86,
+   "to": 124.29,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:03",
+    "D0:00:00:00:00:00:00:04"
+   ]
+  },
+  {
+   "id": "bulbs-6",
+   "row": "bulbs",
+   "effect": "pulse/pulse",
+   "from": 124.29,
+   "to": 150.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "only": [
+    "D0:00:00:00:00:00:00:03",
+    "D0:00:00:00:00:00:00:04"
+   ]
+  },
+  {
+   "id": "glow-0",
+   "row": "glow",
+   "effect": "base/base",
+   "from": 0,
+   "to": 17.14,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "glow-1",
+   "row": "glow",
+   "effect": "base/base",
+   "from": 17.14,
+   "to": 42.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "glow-2",
+   "row": "glow",
+   "effect": "flood/flood",
+   "from": 42.86,
+   "to": 60.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "glow-3",
+   "row": "glow",
+   "effect": "base/base",
+   "from": 60.0,
+   "to": 85.71,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "glow-4",
+   "row": "glow",
+   "effect": "flood/flood",
+   "from": 85.71,
+   "to": 102.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "glow-5",
+   "row": "glow",
+   "effect": "base/base",
+   "from": 102.86,
+   "to": 124.29,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "glow-6",
+   "row": "glow",
+   "effect": "flood/flood",
+   "from": 124.29,
+   "to": 150.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "glow-7",
+   "row": "glow",
+   "effect": "base/base",
+   "from": 150.0,
+   "to": 167.52,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "opacity": 0.5
+  },
+  {
+   "id": "accents-2",
+   "row": "accents",
+   "effect": "sparkle/sparkle",
+   "from": 42.86,
+   "to": 60.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "blend": "add",
+   "opacity": 0.6
+  },
+  {
+   "id": "accents-4",
+   "row": "accents",
+   "effect": "sparkle/sparkle",
+   "from": 85.71,
+   "to": 102.86,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "blend": "add",
+   "opacity": 0.6
+  },
+  {
+   "id": "accents-5",
+   "row": "accents",
+   "effect": "stars/stars",
+   "from": 102.86,
+   "to": 124.29,
+   "fade": [
+    1.0,
+    0.5
+   ],
+   "blend": "add",
+   "opacity": 0.6
+  },
+  {
+   "id": "accents-6",
+   "row": "accents",
+   "effect": "sparkle/sparkle",
+   "from": 124.29,
+   "to": 150.0,
+   "fade": [
+    0.3,
+    0.5
+   ],
+   "blend": "add",
+   "opacity": 0.6
+  }
+ ]
+}

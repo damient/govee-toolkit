@@ -16,6 +16,12 @@ use async_trait::async_trait;
 use futures_util::stream::Stream;
 use uuid::Uuid;
 
+/// No adapter, or a radio that is off. An adapter puts it in the
+/// [`std::io::Error`] that it answers, for [`std::io::Error::get_ref`].
+#[derive(Debug, thiserror::Error)]
+#[error("{0}")]
+pub(crate) struct NoRadio(pub(crate) String);
+
 /// The frames a device notifies, in the order they arrive.
 pub type Notifications = Pin<Box<dyn Stream<Item = Vec<u8>> + Send>>;
 

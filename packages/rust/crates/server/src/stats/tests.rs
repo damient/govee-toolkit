@@ -13,6 +13,7 @@ fn stats(dir: &std::path::Path, on: bool) -> Arc<Stats> {
         dirty: AtomicBool::new(false),
         scheduled: AtomicBool::new(false),
         path: Some(dir.join("stats.json")),
+        uid: Uid::new(Some(dir.join("stats-id"))),
         server,
         url: Some("https://stats.invalid"),
         home: None,
@@ -171,10 +172,13 @@ async fn the_switch_off_empties_the_queue_and_refuses_new_events() {
     record(State(Arc::clone(&stats)), report(&view)).await;
     flush_one(&stats);
     assert!(dir.join("stats.json").exists());
+    stats.uid.get();
+    assert!(dir.join("stats-id").exists());
     let answer = set(State(Arc::clone(&stats)), Json(json!({ "on": false }))).await;
     assert_eq!(answer.status(), StatusCode::OK);
     assert!(stats.queue().is_empty());
     assert!(!dir.join("stats.json").exists());
+    assert!(!dir.join("stats-id").exists());
     record(State(Arc::clone(&stats)), report(&view)).await;
     assert!(stats.queue().is_empty());
     std::fs::remove_dir_all(&dir).unwrap();
@@ -212,5 +216,27 @@ async fn the_answer_of_the_endpoint_decides_the_fate_of_the_batch() {
     record(State(Arc::clone(&stats)), report(&view)).await;
     assert_eq!(stats.cycle(&http, "http://127.0.0.1:9/v1/e").await, None);
     assert_eq!(stats.queue().len(), 1);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
+async fn each_event_leaves_with_the_uid_of_the_server() {
+    let dir = dir("uid");
+    let stats = stats(&dir, true);
+    let events = json!([
+        { "sid": "a", "uid": "from-the-page", "t": now(), "k": "view", "p": "/" },
+        { "sid": "a", "t": now(), "k": "error", "err": { "src": "ui", "msg": "x" } },
+    ]);
+    record(State(Arc::clone(&stats)), report(&events)).await;
+    let uid = stats.uid.get();
+    let batch = stats.queue().batch().unwrap();
+    let body: Value = serde_json::from_slice(&send::body(&batch, &uid, now())).unwrap();
+    let sent = body.get("events").and_then(Value::as_array).unwrap();
+    assert_eq!(sent.len(), 2);
+    for event in sent {
+        assert_eq!(event.get("uid").and_then(Value::as_str), Some(uid.as_str()));
+        assert_eq!(event.get("sid").and_then(Value::as_str), Some("a"));
+    }
+    assert!(!stats.queue().text().contains("uid"));
     std::fs::remove_dir_all(&dir).unwrap();
 }

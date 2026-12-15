@@ -14,8 +14,9 @@ use tokio::task::JoinHandle;
 use super::Player;
 use super::engine::{Engine, Hold};
 use crate::events::Events;
+use crate::library::Holder;
 use crate::rooms;
-use crate::stage::Scene;
+use crate::stage::{Modules, Scene};
 
 /// `device` wins over `room`. With neither, the player of the default output.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -95,12 +96,6 @@ impl Players {
         }
     }
 
-    pub(crate) fn saved(&self, track: Option<&str>, id: &str, scene: &Scene) {
-        for player in self.all() {
-            player.saved(track, id, scene);
-        }
-    }
-
     /// Each task ends when the streams of `ids` on that player are closed.
     pub(crate) fn claim(&self, ids: &[DeviceId], hold: Hold) -> Vec<JoinHandle<()>> {
         self.all()
@@ -129,4 +124,18 @@ pub(crate) async fn outputs() -> Response {
     #[cfg(not(feature = "audio"))]
     let (outputs, default): (Vec<Value>, Option<String>) = (Vec::new(), None);
     Json(json!({ "outputs": outputs, "default": default })).into_response()
+}
+
+impl Holder for Players {
+    fn saved(&self, track: Option<&str>, id: &str, scene: &Scene) {
+        for player in self.all() {
+            player.saved(track, id, scene);
+        }
+    }
+
+    fn modules(&self, modules: &Modules) {
+        for player in self.all() {
+            player.modules(modules);
+        }
+    }
 }

@@ -267,7 +267,8 @@ export function render(ctx: CanvasRenderingContext2D, width: number, height: num
   drawRoom(ctx, p, layers.room);
   layers.under?.();
   const items: Item[] = [
-    ...state.objects.map((o) => ({ o, b: inView(o.position, o.size) })),
+    // The scene view shows the room without its screen.
+    ...state.objects.filter((o) => !state.lit || o.kind !== "screen").map((o) => ({ o, b: inView(o.position, o.size) })),
     ...state.lights.flatMap((l) => parts(l).map((q) => ({ l, part: q.part, b: inView(q.position, q.size) }))),
   ];
   const objects: { id: string; hull: Pt[] }[] = [];

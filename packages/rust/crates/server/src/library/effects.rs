@@ -35,13 +35,15 @@ pub(crate) async fn import(
         let module = saved.load(&body).map_err(Failure::Invalid)?;
         let id = module.id().to_owned();
         let path = Library::module_file(&saved.effects()?, &id);
-        let _writer = saved.writer();
+        let writer = saved.writer();
         if path.exists() && !query.replace {
             return Err(Failure::Conflict(format!(
                 "a module with the id `{id}` exists: import it with `replace` to replace it"
             )));
         }
         crate::storage::write(&path, &body, false)?;
+        drop(writer);
+        saved.modules_changed();
         Ok(module)
     })
     .await?;
@@ -76,6 +78,11 @@ pub(crate) async fn export(State(library): State<Arc<Library>>, Path(id): Path<S
 
 pub(crate) async fn remove(State(library): State<Arc<Library>>, Path(id): Path<String>) -> Answer {
     let gone = id.clone();
-    blocking(move || library.discard(&module_path(&library, &id)?)).await?;
+    blocking(move || {
+        library.discard(&module_path(&library, &id)?)?;
+        library.modules_changed();
+        Ok::<_, Failure>(())
+    })
+    .await?;
     Ok(deleted(&gone))
 }

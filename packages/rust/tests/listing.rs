@@ -162,3 +162,102 @@ fn an_overlay_takes_a_listed_sku_back() {
     }
     assert_eq!(catalog.listed().count(), 0);
 }
+
+fn draw_entry(device: &govee_toolkit::codec::Device, mode: Mode) -> &govee_toolkit::codec::Command {
+    device.entry_for(mode, Role::Draw).expect("a draw entry").1
+}
+
+fn default_of(command: &govee_toolkit::codec::Command, arg: &str) -> serde_json::Value {
+    let spec = serde_json::to_value(command.args.get(arg).unwrap()).unwrap();
+    spec.get("default").cloned().unwrap_or_default()
+}
+
+#[test]
+fn a_draw_row_bounds_the_drawing_of_its_model_alone() {
+    let catalog = Catalog::embedded().expect("embedded catalog");
+    let listing = catalog
+        .listings()
+        .iter()
+        .find(|listing| listing.listing == "govee-lan")
+        .unwrap();
+    assert!(listing.device.command_for(Mode::Lan, Role::Draw).is_none());
+
+    let strip = catalog.device("H6173").unwrap();
+    assert_eq!(strip.listing.as_deref(), Some("govee-lan"));
+    for mode in [Mode::Lan, Mode::Ble] {
+        let draw = draw_entry(strip, mode);
+        let cells = serde_json::to_value(draw.args.get("cells").unwrap()).unwrap();
+        assert_eq!(cells.get("count"), Some(&serde_json::json!(40)), "{mode}");
+        assert_eq!(default_of(draw, "effect"), 9, "{mode}");
+        assert_eq!(default_of(draw, "speed"), 0, "{mode}");
+        assert_eq!(strip.modes.get(mode).support, Support::Unknown);
+    }
+    for role in [Role::Power, Role::Brightness, Role::Color] {
+        assert!(strip.command_for(Mode::Lan, role).is_some(), "{role:?}");
+    }
+
+    let grid = catalog.device("H8022").unwrap();
+    assert_eq!(
+        grid.measurements.extra.get("segment_grid"),
+        Some(&serde_json::json!([12, 11]))
+    );
+    assert!(
+        catalog
+            .device("H1141")
+            .unwrap()
+            .command_for(Mode::Lan, Role::Draw)
+            .is_none()
+    );
+}
+
+const GRID: &str = include_str!("../../../devices/families/cells-grid.yaml");
+
+fn with_draws(rows: &str) -> Result<Catalog, Error> {
+    let listing = listing("  - { sku: H0002, name: Two }\n");
+    let draws = format!("schema_version: 1\nadds: draw\nsource: here\nmodels:\n{rows}");
+    Catalog::from_parts(
+        [("H0001.yaml", FILE)],
+        [("f.yaml", FAMILY), ("g.yaml", GRID)],
+        [("l.yaml", listing.as_str()), ("d.yaml", draws.as_str())],
+    )
+}
+
+#[test]
+fn a_draw_row_extends_the_listing_of_its_model() {
+    let catalog = with_draws(
+        "  - { sku: H0002, draw: { include: cells-grid, cells: 6, grid: [3, 2] } }\n  \
+                    - { sku: H0001, draw: { include: cells-grid, cells: 6 } }\n",
+    )
+    .expect("catalog");
+    let drawn = catalog.device("H0002").unwrap();
+    assert_eq!(drawn.listing.as_deref(), Some("test"));
+    assert_eq!(drawn.name, "Two");
+    assert!(drawn.command_for(Mode::Lan, Role::Power).is_some());
+    assert!(drawn.command_for(Mode::Lan, Role::Draw).is_some());
+    assert!(
+        catalog
+            .device("H0001")
+            .unwrap()
+            .command_for(Mode::Lan, Role::Draw)
+            .is_none()
+    );
+}
+
+#[test]
+fn a_draw_row_that_does_not_apply_is_an_error() {
+    for row in [
+        "{ sku: H0002, draw: { include: shared, cells: 4 } }",
+        "{ sku: H0002, draw: { include: cells-grid, cells: 4, grid: [3, 2] } }",
+        "{ sku: H0002, draw: { include: cells-grid, cells: 4, defaults: { effect: 9 } } }",
+        "{ sku: H0009, draw: { include: cells-grid, cells: 4 } }",
+    ] {
+        let error = with_draws(&format!("  - {row}\n")).expect_err(row);
+        assert!(matches!(error, Error::ListedDraw { .. }), "{row}: {error}");
+    }
+    let twice = "  - { sku: H0002, draw: { include: cells-grid, cells: 4 } }\n";
+    let error = with_draws(&format!("{twice}{twice}")).expect_err("a model named twice");
+    assert!(matches!(error, Error::ListedDraw { .. }), "{error}");
+    let error = with_draws("  - { sku: H0002, draw: { include: nothing, cells: 4 } }\n")
+        .expect_err("an unknown family");
+    assert!(matches!(error, Error::UnknownFamily { .. }), "{error}");
+}

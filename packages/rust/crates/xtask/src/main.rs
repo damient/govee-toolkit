@@ -46,7 +46,14 @@ fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let check = args.iter().any(|a| a == "--check");
     match args.first().map(String::as_str) {
-        Some("api") => api::api(&root, check),
+        Some("api") => api::api(
+            &root,
+            check,
+            args.iter()
+                .skip(1)
+                .find(|a| !a.starts_with("--"))
+                .map(PathBuf::from),
+        ),
         Some("bundle") => bundle::bundle(&root, &args),
         Some("keygen") => bundle::keygen(&root, &args),
         Some("requires") => requires::requires(&root, &args),
@@ -121,7 +128,12 @@ fn other_listings(root: &Path, own: &Path) -> BTreeSet<String> {
         .into_iter()
         .filter(|path| path != own)
         .collect();
-    let listings = read_all(&paths);
+    // `draw.yaml` adds to the models of every listing, own included.
+    let mut listings = read_all(&paths);
+    listings.retain(|(_, text)| {
+        serde_norway::from_str::<serde_norway::Value>(text)
+            .map_or(true, |value| value.get("adds").is_none())
+    });
     let catalog = Catalog::from_parts([], borrow(&families), borrow(&listings))
         .unwrap_or_else(|e| panic!("{e}"));
     catalog

@@ -25,7 +25,7 @@ async fn an_import_writes_the_track_its_music_and_its_scenes() {
         json!({ "id": "caliente-live", "title": "Caliente (Live)", "audio": "audio.mp3",
             "duration": 167.523, "error": null,
             "scenes": [{ "id": "caliente", "name": "Caliente", "room": "room-1", "mode": "stream",
-                "favorite": false, "error": null }] })
+                "favorite": false, "played": null, "error": null }] })
     );
     let track = dir.join("Govee Studio/tracks/caliente-live");
     assert!(track.join("scenes/caliente.json").is_file());
@@ -187,7 +187,7 @@ async fn a_scene_with_no_track_gives_its_duration() {
     assert_eq!(
         listed["scenes"][0],
         json!({ "id": "glow", "name": "Glow", "room": "room-1", "mode": "stream",
-            "favorite": false, "duration": 90.0, "error": null })
+            "favorite": false, "played": null, "duration": 90.0, "error": null })
     );
     assert_eq!(listed["scenes"].as_array().unwrap().len(), 2);
 

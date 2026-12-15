@@ -9,7 +9,7 @@ import { join } from "node:path";
 import type { Duplex } from "node:stream";
 import * as esbuild from "esbuild";
 import { clean, copyStatic, dist, options, src } from "./build.ts";
-import { mock } from "./mock/mock.ts";
+import { mock, upgrade } from "./mock/mock.ts";
 
 const PORT = Number(process.env["PORT"] ?? 4080);
 const API_PORT = Number(process.env["API_PORT"] ?? 4081);
@@ -172,7 +172,7 @@ createServer((incoming, response) => {
   else if (MOCK) mock(incoming, response, dist, live);
   else proxy(incoming, response);
 })
-  .on("upgrade", MOCK ? (_incoming, client: Duplex) => client.destroy() : tunnel)
+  .on("upgrade", MOCK ? upgrade : tunnel)
   .listen(PORT, "127.0.0.1", () => {
     console.log(`studio dev${MOCK ? " (mock)" : ""}: http://127.0.0.1:${PORT}`);
   });

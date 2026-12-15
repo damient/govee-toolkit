@@ -9,14 +9,14 @@ shipped.
 
 | Package | Changelog | Version |
 | ------- | --------- | ------- |
-| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.22.0 |
+| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.23.0 |
 | `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.15.0 |
 | `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.6.0 |
-| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.6.0 |
+| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.7.0 |
 | `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.12.0 |
 | `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.11.0 |
-| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.6.0 |
-| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.6.0 |
+| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.7.0 |
+| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.7.0 |
 | `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.5.0 |
 
 ## Catalog
@@ -26,6 +26,26 @@ at build time, and a `catalog-YYYY-MM-DD` tag publishes it as a signed
 bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
+
+### 2026-12-15
+
+#### Added
+
+- Govee's LAN list adds `H612A` to `H612F`, `H61E5`, `H61E6`, `H6250`, `H805D`,
+  `R1630`, `R1771`, `R3352`, `R6871` and `R8067` to `govee-lan.yaml`.
+- `listed/govee-lan-white-<min>-<max>.yaml` gives `colortemp` to 101 listed
+  models, over the newest range that the phone controller gives each one.
+- `listed/govee-lan-dimmable-white-2700-6500.yaml` gives `colortemp` to
+  `H60B0`, `H60B3`, `H8015` and `R60B3`, which leave `govee-lan-dimmable.yaml`.
+- `listed/draw.yaml` gives 69 listed models the drawing of the phone
+  controller: 67 strips (`cells-strip`), `H8022` and `H3751` (`cells-grid`).
+- No listed white range and no listed drawing is tested on a unit. The values
+  come from the per-model configuration of the phone controller.
+
+#### Changed
+
+- `listed/draw.yaml` requires `govee-toolkit` 1.23. An earlier build keeps
+  its own catalog for it.
 
 ### 2026-12-13
 

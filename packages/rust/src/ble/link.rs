@@ -16,7 +16,7 @@ use tokio::sync::broadcast;
 use tokio::task::JoinHandle;
 
 use crate::ble::encode::Codec;
-use crate::ble::wire::Peripheral;
+use crate::ble::wire::{NoRadio, Peripheral};
 use crate::ble::{
     FRAME_LEN, HOST_COLOR_PROTYPE, NOTIFY_CHARACTERISTIC, WRITE_CHARACTERISTIC, session,
 };
@@ -178,7 +178,12 @@ pub(crate) fn check_length(cmd: &str, frame: &[u8]) -> Result<()> {
 }
 
 pub(crate) fn adapter(endpoint: &str, doing: &str, source: std::io::Error) -> Error {
-    Error::io(format!("{endpoint}: {doing}"), source)
+    let context = format!("{endpoint}: {doing}");
+    if matches!(source.get_ref(), Some(e) if e.is::<NoRadio>()) {
+        Error::NoRadio { context, source }
+    } else {
+        Error::io(context, source)
+    }
 }
 
 #[cfg(test)]
@@ -186,6 +191,14 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
     use super::*;
+
+    #[test]
+    fn a_radio_that_is_off_is_no_radio() {
+        let off = std::io::Error::other(NoRadio("off".to_owned()));
+        assert_eq!(adapter("ble", "starting a scan", off).code(), "no_radio");
+        let other = std::io::Error::other("busy");
+        assert_eq!(adapter("ble", "starting a scan", other).code(), "io");
+    }
 
     #[test]
     fn only_a_frame_of_the_one_length_is_written() {

@@ -1,0 +1,79 @@
+# Effect 9 at speed 0 holds a strip drawing still on H61A0, and on no other
+# tested unit. No row is tested on a unit.
+
+schema_version: 1
+requires: "1.23"
+
+adds: "draw"
+source: "the per-model configuration of the phone controller"
+
+models:
+  - { sku: "H16C0", draw: { include: cells-strip, cells: 28, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1A42", draw: { include: cells-strip, cells: 12, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1A43", draw: { include: cells-strip, cells: 20, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1A44", draw: { include: cells-strip, cells: 40, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1A45", draw: { include: cells-strip, cells: 80, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1AA2", draw: { include: cells-strip, cells: 32, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1AA5", draw: { include: cells-strip, cells: 80, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1AB1", draw: { include: cells-strip, cells: 30, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1AB2", draw: { include: cells-strip, cells: 50, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1AB3", draw: { include: cells-strip, cells: 100, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H1B6A", draw: { include: cells-strip, cells: 14, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H3751", draw: { include: cells-grid, cells: 72, grid: [6, 12] } }
+  - { sku: "H6076", draw: { include: cells-strip, cells: 14, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H608A", draw: { include: cells-strip, cells: 25, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H60A0", draw: { include: cells-strip, cells: 13, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H612A", draw: { include: cells-strip, cells: 20, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H612B", draw: { include: cells-strip, cells: 30, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H612C", draw: { include: cells-strip, cells: 40, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H612D", draw: { include: cells-strip, cells: 60, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H612E", draw: { include: cells-strip, cells: 80, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H612F", draw: { include: cells-strip, cells: 12, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H6143", draw: { include: cells-strip, cells: 50, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H6144", draw: { include: cells-strip, cells: 50, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H6167", draw: { include: cells-strip, cells: 12, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H616C", draw: { include: cells-strip, cells: 40, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H616D", draw: { include: cells-strip, cells: 30, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H616E", draw: { include: cells-strip, cells: 40, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H6173", draw: { include: cells-strip, cells: 40, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H6176", draw: { include: cells-strip, cells: 60, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H618A", draw: { include: cells-strip, cells: 15, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H618C", draw: { include: cells-strip, cells: 30, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H618E", draw: { include: cells-strip, cells: 30, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H618F", draw: { include: cells-strip, cells: 45, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H618G", draw: { include: cells-strip, cells: 60, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61A8", draw: { include: cells-strip, cells: 140, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61A9", draw: { include: cells-strip, cells: 180, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61B1", draw: { include: cells-strip, cells: 50, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61B3", draw: { include: cells-strip, cells: 30, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61B6", draw: { include: cells-strip, cells: 100, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61B8", draw: { include: cells-strip, cells: 40, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61B9", draw: { include: cells-strip, cells: 60, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61BA", draw: { include: cells-strip, cells: 20, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61BC", draw: { include: cells-strip, cells: 40, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61C5", draw: { include: cells-strip, cells: 70, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61E5", draw: { include: cells-strip, cells: 36, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61E6", draw: { include: cells-strip, cells: 60, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61F5", draw: { include: cells-strip, cells: 50, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H61F6", draw: { include: cells-strip, cells: 100, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H6671", draw: { include: cells-strip, cells: 44, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H6672", draw: { include: cells-strip, cells: 56, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H703A", draw: { include: cells-strip, cells: 45, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H703B", draw: { include: cells-strip, cells: 90, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H705A", draw: { include: cells-strip, cells: 36, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H705B", draw: { include: cells-strip, cells: 36, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H705D", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H705E", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H705F", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H706A", draw: { include: cells-strip, cells: 120, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H706B", draw: { include: cells-strip, cells: 120, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H706C", draw: { include: cells-strip, cells: 120, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H8022", draw: { include: cells-grid, cells: 132, grid: [12, 11] } }
+  - { sku: "H802A", draw: { include: cells-strip, cells: 15, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H805A", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H805B", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H805C", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H805D", draw: { include: cells-strip, cells: 132, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H806C", draw: { include: cells-strip, cells: 120, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "H8076", draw: { include: cells-strip, cells: 14, defaults: { effect: 9, speed: 0 } } }
+  - { sku: "R618D", draw: { include: cells-strip, cells: 60, defaults: { effect: 9, speed: 0 } } }
