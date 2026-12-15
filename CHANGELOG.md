@@ -39,6 +39,12 @@ generated artifact, and it carries the schema revision that it was built at.
   `H60B0`, `H60B3`, `H8015` and `R60B3`, which leave `govee-lan-dimmable.yaml`.
 - A white range that depends on the firmware takes that of the newest one. No
   listed range is tested on a unit.
+- `listed/draw.yaml` gives 69 listed models the drawing that the phone
+  controller offers them, over `lan` in `ptReal` and over `ble`: 67 strips
+  with `cells-strip`, and `H8022` and `H3751` with `cells-grid`. The cell
+  count and the grid come from the per-model configuration of the phone
+  controller. A strip drawing holds still with effect 9 at speed 0, as on
+  `H61A0`. No listed drawing is tested on a unit.
 
 ### 2026-12-13
 

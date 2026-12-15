@@ -43,7 +43,7 @@ chooses a transport.
 | ------- | -------- |
 | How the protocol works, for any device | `docs/protocol/*.md` |
 | What a specific model does, and numbers measured on it | `devices/<SKU>.yaml` |
-| The models of Govee's LAN list that no device file describes | `devices/listed/govee-lan.yaml` (`models:` is generated from `docs/lan-supported-devices.json`), and `devices/listed/govee-lan-dimmable.yaml` for the models with no solid color, `devices/listed/govee-lan-white-<min>-<max>.yaml` and `govee-lan-dimmable-white-<min>-<max>.yaml` for the models with one white range |
+| The models of Govee's LAN list that no device file describes | `devices/listed/govee-lan.yaml` (`models:` is generated from `docs/lan-supported-devices.json`), and `devices/listed/govee-lan-dimmable.yaml` for the models with no solid color, `devices/listed/govee-lan-white-<min>-<max>.yaml` and `govee-lan-dimmable-white-<min>-<max>.yaml` for the models with one white range, and `devices/listed/draw.yaml` for the drawing of a listed model |
 | The names of the music effects, their controls, and the effect list of each group of models | `devices/music/` |
 | Human-readable "does my device work" | `docs/compatibility.md` |
 | Govee's own list of LAN-capable models | `docs/lan-supported-devices.json` (the table in `docs/lan-supported-devices.md` and the `models:` of `devices/listed/govee-lan.yaml` are generated from it) |
@@ -193,6 +193,12 @@ SKU.
   `colortemp` over that range. A range that depends on the firmware or on the
   protocol version takes the newest one. The same source and the same rule
   apply as for the dimmable listing.
+- `devices/listed/draw.yaml` gives a listed model, whatever its listing, the
+  drawing that the phone controller offers it: a family with a `role: draw`
+  entry and the cell count. It is the one `ptReal` command of a listed model.
+  The family must have the layout of a command that a tested file declares.
+  Write the values from the per-model configuration of the phone controller,
+  never from a guess.
 - `modes:` declares what the hardware supports. What the user enables is runtime
   configuration and never lives here. `none` says somebody established the
   hardware cannot do it. A mode nobody probed stays `unknown`, which is the

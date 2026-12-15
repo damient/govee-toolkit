@@ -96,8 +96,38 @@ impl Catalog {
 }
 
 impl Inner {
+    /// Every listing first, then each file that adds to listed models.
+    pub(super) fn load_listings<'a>(
+        &mut self,
+        files: impl IntoIterator<Item = (&'a str, &'a str)>,
+    ) -> Result<()> {
+        let mut draws = Vec::new();
+        for (file, yaml) in files {
+            if super::listed_draw::is_draw(yaml) {
+                draws.push((file, yaml));
+                continue;
+            }
+            let (listing, devices, body) = self.parse_listing(file, yaml)?;
+            for device in devices {
+                self.push(device, file)?;
+            }
+            self.bodies.insert(listing.listing.clone(), body);
+            self.listings.push(listing);
+        }
+        for (file, yaml) in draws {
+            self.apply_draws(file, yaml)?;
+        }
+        Ok(())
+    }
+
     /// Call after every device file: a SKU that one claims is skipped.
-    pub(super) fn parse_listing(&self, file: &str, yaml: &str) -> Result<(Listing, Vec<Device>)> {
+    /// Also returns the body of the shared definition, which `draw.yaml`
+    /// extends model by model.
+    pub(super) fn parse_listing(
+        &self,
+        file: &str,
+        yaml: &str,
+    ) -> Result<(Listing, Vec<Device>, serde_norway::Mapping)> {
         let parsed: ListingFile = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
         check_version(file, parsed.schema_version)?;
 
@@ -105,8 +135,8 @@ impl Inner {
         body.insert("schema_version".into(), SCHEMA_VERSION.into());
         body.insert("sku".into(), "".into());
         body.insert("name".into(), "".into());
-        let body = serde_norway::to_string(&body).map_err(|e| device_file(file, e))?;
-        let template = self.parse_device(file, &body)?;
+        let text = serde_norway::to_string(&body).map_err(|e| device_file(file, e))?;
+        let template = self.parse_device(file, &text)?;
 
         let claimed = |sku: &str| {
             self.index
@@ -133,7 +163,7 @@ impl Inner {
             models: parsed.models.into_iter().map(ListedModel::from).collect(),
             device: template,
         };
-        Ok((listing, devices))
+        Ok((listing, devices, body))
     }
 }
 

@@ -39,6 +39,7 @@ pub mod error;
 pub mod exchange;
 pub mod frame;
 pub mod geometry;
+mod listed_draw;
 mod load;
 pub mod measurements;
 pub mod music;
@@ -114,6 +115,8 @@ struct Inner {
     /// overlay resolves against these too.
     families: BTreeMap<String, Family>,
     listings: Vec<Listing>,
+    /// The body of the shared definition of each listing, by listing name.
+    bodies: BTreeMap<String, serde_norway::Mapping>,
 }
 
 impl Catalog {
@@ -180,13 +183,7 @@ impl Catalog {
             let device = inner.parse_device(file, yaml)?;
             inner.push(device, file)?;
         }
-        for (file, yaml) in listings {
-            let (listing, devices) = inner.parse_listing(file, yaml)?;
-            for device in devices {
-                inner.push(device, file)?;
-            }
-            inner.listings.push(listing);
-        }
+        inner.load_listings(listings)?;
         Ok(Self(Arc::new(inner)))
     }
 

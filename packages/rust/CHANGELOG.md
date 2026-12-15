@@ -9,6 +9,12 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 ### Added
 
+- A file of `devices/listed/` with `adds: draw` gives listed models a family
+  with a `role: draw` entry, bounded for each model: the cell count, a grid
+  and argument defaults. The model keeps the shared definition of its
+  listing.
+- `codec::Error::ListedDraw` (code `listed_draw`): a row of that file does
+  not apply.
 - `transport::Error::PortForbidden` (code `port_forbidden`): the system refuses
   the `lan` reply port, as in a port range that Windows reserves.
 - `transport::Error::NoRadio` (code `no_radio`): `ble` finds no Bluetooth

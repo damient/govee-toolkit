@@ -128,7 +128,12 @@ fn other_listings(root: &Path, own: &Path) -> BTreeSet<String> {
         .into_iter()
         .filter(|path| path != own)
         .collect();
-    let listings = read_all(&paths);
+    // `draw.yaml` adds to the models of every listing, own included.
+    let mut listings = read_all(&paths);
+    listings.retain(|(_, text)| {
+        serde_norway::from_str::<serde_norway::Value>(text)
+            .map_or(true, |value| value.get("adds").is_none())
+    });
     let catalog = Catalog::from_parts([], borrow(&families), borrow(&listings))
         .unwrap_or_else(|e| panic!("{e}"));
     catalog

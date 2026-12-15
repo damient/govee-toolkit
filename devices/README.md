@@ -114,6 +114,18 @@ version that the model reports, the listing takes the range of the newest one.
 The `models:` list of these files is written by hand, from the per-model
 configuration of the phone controller. A SKU belongs to one listing only.
 
+[`listed/draw.yaml`](listed/draw.yaml) gives a listed model the drawing that
+the phone controller offers it, whatever listing holds the model. A row names
+the family of the drawing and the cell count, from the per-model configuration
+of the phone controller:
+
+- `cells-strip` for a strip of 255 cells or fewer. The row gives the effect
+  and the speed that hold the drawing still.
+- `cells-grid` for a grid. The row gives the columns and the rows.
+
+The family must have the layout of a command that a tested device file
+declares. A model whose drawing has another layout has no row.
+
 The rules:
 
 - a device file wins. A SKU or a verified alias of a device file never resolves
