@@ -124,8 +124,7 @@ impl Inner {
     }
 
     /// Call after every device file: a SKU that one claims is skipped.
-    /// Also returns the body of the shared definition, which `draw.yaml`
-    /// extends model by model.
+    /// Also returns the body of the shared definition, for `draw.yaml`.
     pub(super) fn parse_listing(
         &self,
         file: &str,

@@ -1,5 +1,4 @@
-//! The visitor ID of the statistics (`uid`): one per settings folder, kept in
-//! `stats-id`. The switch off deletes it, so the next send makes a new one.
+//! `stats-id`: the visitor ID of `docs/stats.md`.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -24,8 +23,7 @@ impl Uid {
         }
     }
 
-    /// Reads `stats-id`, or makes a new ID and writes it. It blocks on the
-    /// disk. A failed write keeps the ID for the run.
+    /// Blocks on the disk. A failed write keeps the ID for the run.
     pub(crate) fn get(&self) -> String {
         let mut value = lock(&self.value);
         if let Some(uid) = value.as_ref() {

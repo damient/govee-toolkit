@@ -16,9 +16,8 @@ use async_trait::async_trait;
 use futures_util::stream::Stream;
 use uuid::Uuid;
 
-/// The machine has no Bluetooth radio to use: no adapter, or a radio that is
-/// off. An adapter puts it in the [`std::io::Error`] it answers, and the
-/// caller finds it with [`std::io::Error::get_ref`].
+/// No adapter, or a radio that is off. An adapter puts it in the
+/// [`std::io::Error`] that it answers, for [`std::io::Error::get_ref`].
 #[derive(Debug, thiserror::Error)]
 #[error("{0}")]
 pub(crate) struct NoRadio(pub(crate) String);

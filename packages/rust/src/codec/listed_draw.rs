@@ -1,7 +1,4 @@
-//! `devices/listed/draw.yaml`: the drawing that the phone controller offers a
-//! listed model. A row adds a family with a `role: draw` entry to the shared
-//! definition of the listing that holds the model, and bounds that entry for
-//! the model.
+//! `devices/listed/draw.yaml`, as `devices/schema.yaml` gives it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -19,8 +16,6 @@ struct Peek {
     adds: Option<Value>,
 }
 
-/// Whether the file of `devices/listed/` adds to listed models instead of
-/// listing them.
 pub(super) fn is_draw(yaml: &str) -> bool {
     serde_norway::from_str::<Peek>(yaml).is_ok_and(|peek| peek.adds.is_some())
 }
@@ -55,9 +50,7 @@ struct DrawModel {
 #[serde(deny_unknown_fields)]
 struct DrawRow {
     include: String,
-    /// The bound of the `zones` and `colors` arguments.
     cells: u64,
-    /// `measurements.segment_grid`.
     #[serde(default)]
     grid: Option<[u64; 2]>,
     #[serde(default)]
@@ -65,8 +58,7 @@ struct DrawRow {
 }
 
 impl Inner {
-    /// Call after every listing, with the body of the shared definition of
-    /// each listing. A model that a device file claims keeps the device file.
+    /// Call after every listing. A SKU that a device file claims is skipped.
     pub(super) fn apply_draws(
         &mut self,
         file: &str,
@@ -76,8 +68,7 @@ impl Inner {
         let parsed: DrawFile = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
         check_version(file, parsed.schema_version)?;
         let mut seen = BTreeSet::new();
-        // Many rows are identical, and the parse of a device is most of the
-        // load.
+        // Many rows are identical, and a device parse is most of the load.
         let mut built: BTreeMap<(String, String), Device> = BTreeMap::new();
         for row in parsed.models {
             let problem = |problem: &str| Error::ListedDraw {

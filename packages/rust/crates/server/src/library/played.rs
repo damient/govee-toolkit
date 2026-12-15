@@ -1,5 +1,4 @@
-//! `played.json` of the work folder: when the player last loaded each scene of
-//! Stage. The scene file stays as the user wrote it.
+//! `played.json`. The scene file stays as the user wrote it.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -12,8 +11,7 @@ pub(crate) type Played = BTreeMap<String, u64>;
 
 const FILE: &str = "played.json";
 
-/// `<track>/<scene>`, or `<scene>` for a scene with no track. An id holds no
-/// `/`.
+/// An id holds no `/`, so a key names one scene.
 pub(crate) fn key(place: &Place, id: &str) -> String {
     match place {
         Place::Track(track) => format!("{track}/{id}"),
@@ -56,8 +54,7 @@ impl Library {
         });
     }
 
-    /// `edit` returns `false` when it changed nothing: the file stays as it is.
-    /// A failed write loses the order of the list, not the scene: it logs.
+    /// `edit` returns `false` to skip the write. A failed write only logs.
     fn edit_played(&self, edit: impl FnOnce(&mut Played) -> bool) {
         let _writer = self.writer();
         let mut played = self.played();

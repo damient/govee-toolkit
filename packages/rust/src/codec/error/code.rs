@@ -1,5 +1,3 @@
-//! The stable code of each [`Error`].
-
 use super::Error;
 
 impl Error {

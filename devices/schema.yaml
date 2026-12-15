@@ -704,7 +704,7 @@ verified:
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU
 # that two listings name, or one listing twice, fails to load.
 #
-# `listed/draw.yaml` adds to models of the listings. It lists no model:
+# `listed/draw.yaml` adds a drawing to listed models:
 #
 #   schema_version: 1
 #   adds: "draw"        # required: what the file adds
@@ -714,9 +714,5 @@ verified:
 #       draw:
 #         include: ""   # required: a family with a `role: draw` entry
 #         cells: 0      # required: the bound of its `zones` and `colors`
-#         grid: [0, 0]  # optional: `measurements.segment_grid`. The product
-#                       # must be `cells`
+#         grid: [0, 0]  # optional: columns and rows, whose product is `cells`
 #         defaults: {}  # optional: a default for each argument it names
-#
-# The model keeps the shared definition of its listing and gets that entry,
-# bounded for it. A SKU that a device file claims keeps the device file.

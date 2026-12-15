@@ -1,8 +1,4 @@
-# Write `models:` by hand: the models of the LAN list for which the phone
-# controller offers a solid color and a white temperature from 2000 K to 6500 K.
-# `xtask lan` leaves these SKUs out of govee-lan.yaml.
-# A model whose range depends on the firmware or on the protocol version that
-# it reports takes the range of the newest one.
+# Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
 
 schema_version: 1
 

@@ -73,7 +73,6 @@ function sceneMenu(track: string | null, scene: string, name: string): HTMLEleme
   );
 }
 
-/** Favorites first. In each group, the scene played last comes first, then a scene never played, by name. */
 function byLastPlayed(a: SceneRef, b: SceneRef): number {
   return (
     Number(b.favorite) - Number(a.favorite) ||

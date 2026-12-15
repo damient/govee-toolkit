@@ -113,8 +113,7 @@ pub enum Error {
         source: std::io::Error,
     },
 
-    /// The machine has no Bluetooth radio to use: no adapter, or a radio that
-    /// is off. Nothing was sent.
+    /// No Bluetooth adapter, or a radio that is off. Nothing was sent.
     #[error("{context}: no Bluetooth radio is available: {source}")]
     NoRadio {
         /// The operation that failed.
@@ -124,9 +123,8 @@ pub enum Error {
         source: std::io::Error,
     },
 
-    /// The system forbids this process to bind a fixed port. On Windows, a
-    /// port range that the system reserves gives this, and so does a program
-    /// that holds the port alone.
+    /// The system forbids a bind to a fixed port: on Windows, a reserved range
+    /// or a program that holds the port alone.
     #[error(
         "binding {addr}: the system forbids this port: {source}. On Windows, \
          `netsh int ipv4 show excludedportrange protocol=udp` lists the reserved ranges"
@@ -220,8 +218,7 @@ impl Error {
         )
     }
 
-    /// A bind to a fixed port that the system refuses is
-    /// [`Error::PortForbidden`]. Windows answers WSAEACCES (10013).
+    /// WSAEACCES (10013) of Windows reads as `PermissionDenied`.
     #[cfg(any(feature = "lan", test))]
     pub(crate) fn bind(addr: SocketAddr, source: std::io::Error) -> Self {
         if addr.port() != 0 && source.kind() == std::io::ErrorKind::PermissionDenied {

@@ -1,14 +1,3 @@
-# The drawing that the phone controller offers a listed model. Each row adds a
-# family with a `role: draw` entry to the shared definition of the listing that
-# holds the model, and bounds that entry for the model:
-#
-# - `cells-strip`, for a strip of 255 cells or fewer, with the effect and the
-#   speed that hold the drawing still;
-# - `cells-grid`, with the columns and the rows of the grid.
-#
-# The family and the cell count come from the per-model configuration of the
-# phone controller. Write a row by hand, never from a guess. A model whose
-# drawing has another layout has no row. A device file wins over a row.
 # Effect 9 at speed 0 holds a strip drawing still on H61A0, and on no other
 # tested unit. No row is tested on a unit.
 

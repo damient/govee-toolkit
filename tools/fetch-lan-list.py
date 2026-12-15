@@ -101,9 +101,7 @@ def model_name(text: str) -> str:
     return case(tag_last(clean(text)))
 
 
-# The color tag of a segmented model, which the list writes first.
 TAG = re.compile(r" (RGBIC\+W|RGBICWW|RGBICW|RGBWIC|RGBIC) ")
-# Where the product name ends: a "with" or "for" clause, or a bracket.
 TAIL = re.compile(r" (?:with|for) | \(|$", re.IGNORECASE)
 SMALL = {"with", "by", "x", "and", "of", "in", "to", "the", "a"}
 
@@ -186,9 +184,7 @@ def report(old: list[dict[str, str]], new: list[dict[str, str]]) -> bool:
         if before[s]["category"] != after[s]["category"]
     ]
     print("\n".join(lines) if lines else "no change", flush=True)
-    # The list gives one name to several lengths or sizes of a product. The
-    # product page gives the one that tells them apart. An H and an R model of
-    # one number are one product.
+    # An H and an R model of one number are one product, and share a name.
     for sku in sorted(after.keys() - before.keys()):
         twins = [
             s

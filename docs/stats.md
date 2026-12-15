@@ -20,7 +20,7 @@ Each event carries:
 | Field | Content |
 | ----- | ------- |
 | `sid` | A random session ID. The web UI keeps it in memory and makes a new one after 10 minutes with no event. The faults of the server carry an ID of their own, new at each start of the server |
-| `uid` | A random visitor ID that the server adds when it sends the event. It links the sessions of one installation, and leads to an error from the screens before it. See [The visitor ID](#the-visitor-id) |
+| `uid` | A random visitor ID that the server adds when it sends the event. It links the sessions of one installation, and an error to the screens before it. See [The visitor ID](#the-visitor-id) |
 | `t` | The time at which the event occurred, in ms since 1970 |
 | `p` | The route of the screen |
 | `lang` | The language of the interface |
@@ -62,9 +62,9 @@ A failed send stays silent.
 The server makes a random UUID at the first send, and keeps it in
 `stats-id`, in its settings folder. It puts that ID on each event of a
 batch, the errors of the server included. The web UI does not see the ID,
-and `stats.json` does not hold it. The ID changes only when the user turns
-the statistics off: the server then deletes `stats-id`, and makes a new ID
-at the next send.
+and `stats.json` does not hold it. The server deletes `stats-id` when the
+statistics are off: at the switch, and at a start with the statistics off.
+The next send makes a new ID.
 
 ## Turn the statistics off
 

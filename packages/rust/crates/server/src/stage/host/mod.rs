@@ -157,8 +157,7 @@ impl Modules {
         self.0.insert(module.id().to_owned(), Arc::new(module));
     }
 
-    /// Replaces a module with the same id. A layer keeps its effect instance
-    /// while its module stays the same `Arc`.
+    /// Replaces a module with the same id.
     pub fn insert_shared(&mut self, module: Arc<EffectModule>) {
         self.0.insert(module.id().to_owned(), module);
     }

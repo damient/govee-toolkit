@@ -148,7 +148,6 @@ export function mock(incoming: IncomingMessage, response: ServerResponse, dist: 
   void asset(response, dist, path);
 }
 
-// The colors of a sunset, from the floor to the ceiling of the room: orange, pink, then violet.
 const SUNSET: [number, number, number][] = [
   [255, 106, 0],
   [255, 61, 110],
@@ -163,7 +162,6 @@ function sunset(z: number): number[] {
   return a.map((value, k) => Math.round(value + ((b[k] ?? value) - value) * (t - i)));
 }
 
-/** One `GSF1` frame of the preview: each pixel of room-1 takes the color of a sunset at its height. */
 function frame(): Buffer {
   const pixels = table("stages/room-1/pixels".replaceAll("/", "-"))["pixels"];
   const list = Array.isArray(pixels) ? pixels : [];
@@ -186,7 +184,6 @@ function message(payload: Buffer): Buffer {
   return Buffer.concat([head, payload]);
 }
 
-/** `/api/player/ws` sends one frame of the preview and stays open. Any other WebSocket closes. */
 export function upgrade(incoming: IncomingMessage, client: Duplex): void {
   const key = incoming.headers["sec-websocket-key"];
   const path = new URL(incoming.url ?? "/", "http://mock").pathname;

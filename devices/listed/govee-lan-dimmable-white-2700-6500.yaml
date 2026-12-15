@@ -1,6 +1,4 @@
-# Write `models:` by hand: the models of the LAN list for which the phone
-# controller offers no solid color, and a white temperature from 2700 K to
-# 6500 K. `xtask lan` leaves these SKUs out of govee-lan.yaml.
+# Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
 
 schema_version: 1
 
@@ -53,7 +51,6 @@ device:
 models:
   - { sku: "H60B0", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
   - { sku: "H60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }
-  # The name that the phone controller gives H8015. Govee's list names the
-  # colour bulbs of H14B1 the same.
+  # The name of the phone controller. The list gives H8015 the name of H14B1.
   - { sku: "H8015", name: "LED Bulb", category: "LED Bulbs" }
   - { sku: "R60B3", name: "Uplighter Floor Lamp", category: "Floor Lamps" }

@@ -41,13 +41,11 @@ pub(crate) struct Library {
     sdk: Arc<Sdk>,
 }
 
-/// The time and the size of the file. An unchanged file keeps its `Arc`, so a
-/// layer keeps its effect instance.
+/// The time and the size of the file. An unchanged file keeps its `Arc`.
 type Compiled = (SystemTime, u64, Arc<EffectModule>);
 
 /// Lets the player render the new files of the scene that it holds.
 pub(crate) trait Holder: Send + Sync {
-    /// `track` is `None` for [`Place::Free`].
     fn saved(&self, track: Option<&str>, id: &str, scene: &Scene);
     /// Every module, after an import or a deletion.
     fn modules(&self, modules: &Modules);

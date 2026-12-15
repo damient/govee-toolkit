@@ -1,5 +1,4 @@
-//! `dist/api.json`, or the path that follows `api`: the method that serves
-//! each role on each surface.
+//! The method that serves each role on each surface, for `dist/api.json`.
 //! A Rust method serves the roles that the `Serves` line of its doc comment
 //! links.
 

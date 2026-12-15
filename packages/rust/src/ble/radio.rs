@@ -59,8 +59,7 @@ impl Radio {
 impl crate::ble::wire::Adapter for Radio {
     async fn start_scan(&self) -> std::io::Result<()> {
         let central = self.central().await?;
-        // `Unknown` covers every other state, a refused permission included:
-        // the scan reports it.
+        // `Unknown` includes a refused permission: the scan reports it.
         if central.adapter_state().await.map_err(|e| io(&e))? == CentralState::PoweredOff {
             return Err(std::io::Error::other(NoRadio(
                 "the Bluetooth radio is off".to_owned(),

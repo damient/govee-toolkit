@@ -228,8 +228,8 @@ SKU.
   CI fails on drift.
 - **The site reads the device files too.** gvetk.com is built outside this
   repository from the output of `xtask catalog` and `xtask api` (each takes
-  an output path, `dist/` by default), `docs/lan-supported-devices.json`, the package manifests and
-  the history of `devices/`. A change to the shape of one of them breaks
+  an output path, `dist/` by default), `docs/lan-supported-devices.json`,
+  the package manifests and the history of `devices/`. A change to the shape of one of them breaks
   that build.
 - **A family carries the layout, and a `notes:` there is optional.** In
   `devices/families/*.yaml`, leave the note out unless it gives a trap, a unit
