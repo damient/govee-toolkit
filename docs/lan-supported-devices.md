@@ -5,8 +5,8 @@ with the LAN API specification, in its WLAN guide:
 
 <!-- generated: lan-source -->
 **Source:** <https://app-h5.govee.com/user-manual/wlan-guide>
-**Retrieved:** 2026-11-30
-**Entries:** 286
+**Retrieved:** 2026-12-15
+**Entries:** 301
 <!-- /generated -->
 
 > ⚠️ This page is a **copy** of Govee's list, kept for offline reference and to
@@ -150,6 +150,12 @@ model in.
 | `H610B` | Govee Glide Music Wall Light | Wall Lights | listed, not verified |
 | `H6110` | MultiColor with Alexa (2*5m) | RGB Strip Lights | listed, not verified |
 | `H6117` | RGBIC with Alexa (2*5m) | RGBIC Strip Lights | listed, not verified |
+| `H612A` | Strip Light RGBIC+W (5m) | RGBIC Strip Lights | listed, not verified |
+| `H612B` | Strip Light RGBIC+W (7.5m) | RGBIC Strip Lights | listed, not verified |
+| `H612C` | Strip Light RGBIC+W (10m) | RGBIC Strip Lights | listed, not verified |
+| `H612D` | Strip Light RGBIC+W (2*7.5m) | RGBIC Strip Lights | listed, not verified |
+| `H612E` | Strip Light RGBIC+W (2*10m) | RGBIC Strip Lights | listed, not verified |
+| `H612F` | Strip Light RGBIC+W (3m) | RGBIC Strip Lights | listed, not verified |
 | `H6141` | Smart MultiColor Strip Light (5m) | Strip Lights | listed, not verified |
 | `H6143` | Strip Light RGBIC (5m) | RGBIC Strip Lights | listed, not verified |
 | `H6144` | Strip Light RGBIC (2*5m) | RGBIC Strip Lights | listed, not verified |
@@ -203,9 +209,12 @@ model in.
 | `H61D6` | Govee Neon Rope Light 2 (10m) | Neon Rope Light | listed, not verified |
 | `H61E0` | Govee LED Strip Light M1 | RGBIC Strip Lights | [`H61E0`](../devices/H61E0.yaml) |
 | `H61E1` | Govee LED Strip Light M1 | RGBIC Strip Lights | [`H61E1`](../devices/H61E1.yaml) |
+| `H61E5` | Govee COB Strip Light Pro (3m) | RGBIC Strip Lights | listed, not verified |
+| `H61E6` | Govee COB Strip Light Pro (5m) | RGBIC Strip Lights | listed, not verified |
 | `H61F2` | Govee Strip Light 2 Pro (2m) | RGBIC Strip Lights | [`H61F2`](../devices/H61F2.yaml) |
 | `H61F5` | Govee Strip Light 2 Pro (5m) | RGBIC Strip Lights | listed, not verified |
 | `H61F6` | Govee Strip Light 2 Pro (10m) | RGBIC Strip Lights | listed, not verified |
+| `H6250` | Govee Christmas 2-in-1 String Lights | Holiday Lights | listed, not verified |
 | `H6350` | Sphere Net Lights | Holiday Lights | listed, not verified |
 | `H6351` | Sphere Net Lights | Holiday Lights | listed, not verified |
 | `H6630` | Govee Gaming Pixel Light | Pixel Light | listed, not verified |
@@ -303,6 +312,7 @@ model in.
 | `H805A` | Permanent Outdoor Lights Elite (30m) | Landscape Lighting | listed, not verified |
 | `H805B` | Permanent Outdoor Lights Elite (15m) | Landscape Lighting | listed, not verified |
 | `H805C` | Permanent Outdoor Lights Elite (45m) | Landscape Lighting | listed, not verified |
+| `H805D` | Permanent Outdoor Lights Elite (55m) | Landscape Lighting | listed, not verified |
 | `H8066` | Govee Smart Outdoor Spotlight | Landscape Lighting | listed, not verified |
 | `H8067` | Govee Smart Outdoor Spotlights | Landscape Lighting | listed, not verified |
 | `H8069` | Govee Mini Panel Lights | Wall Lights | listed, not verified |
@@ -325,10 +335,15 @@ model in.
 | `R14B1` | Govee Smart Bulb | LED Bulbs | [`R14B1`](../devices/R14B1.yaml) |
 | `R14C2` | Govee Edison Bulb | LED Bulbs | listed, not verified |
 | `R1501` | Govee Smart Downlight | Downlight | listed, not verified |
+| `R1630` | Govee Lantern Floor Lamp S | Floor Lamps | listed, not verified |
+| `R1771` | Govee Wallwash Table Lamp | Table Lamps | listed, not verified |
 | `R1810` | Govee Star Light Projector (Cosmos) | Projector Light | listed, not verified |
+| `R3352` | Govee Outdoor Dual-Head Floodlight | Landscape Lighting | listed, not verified |
 | `R3A51` | Permanent Outdoor Lights Pro Dual (30m) | Landscape Lighting | listed, not verified |
 | `R60B3` | Govee Uplighter Floor Lamp | Floor Lamps | listed, not verified |
 | `R618D` | LED Strip Light RGBIC (15m) | RGBIC Strip Lights | listed, not verified |
 | `R6842` | Cone Tree Lights | Holiday Lights | listed, not verified |
 | `R6861` | C9 String Lights | Holiday Lights | listed, not verified |
+| `R6871` | Govee Christmas Sparkle String Lights | Holiday Lights | listed, not verified |
+| `R8067` | Govee Smart Outdoor Spotlights | Landscape Lighting | listed, not verified |
 <!-- /generated -->

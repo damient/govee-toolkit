@@ -27,6 +27,13 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
+### 2026-12-15
+
+#### Added
+
+- Govee's LAN list adds `H612A` to `H612F`, `H61E5`, `H61E6`, `H6250`, `H805D`,
+  `R1630`, `R1771`, `R3352`, `R6871` and `R8067` to `govee-lan.yaml`.
+
 ### 2026-12-13
 
 #### Added

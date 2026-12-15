@@ -146,6 +146,12 @@ models:
   - { sku: "H610B", name: "Glide Music Wall Light", category: "Wall Lights" }
   - { sku: "H6110", name: "MultiColor with Alexa (2*5m)", category: "RGB Strip Lights" }
   - { sku: "H6117", name: "RGBIC with Alexa (2*5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H612A", name: "Strip Light RGBIC+W (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H612B", name: "Strip Light RGBIC+W (7.5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H612C", name: "Strip Light RGBIC+W (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H612D", name: "Strip Light RGBIC+W (2*7.5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H612E", name: "Strip Light RGBIC+W (2*10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H612F", name: "Strip Light RGBIC+W (3m)", category: "RGBIC Strip Lights" }
   - { sku: "H6141", name: "Smart MultiColor Strip Light (5m)", category: "Strip Lights" }
   - { sku: "H6143", name: "Strip Light RGBIC (5m)", category: "RGBIC Strip Lights" }
   - { sku: "H6144", name: "Strip Light RGBIC (2*5m)", category: "RGBIC Strip Lights" }
@@ -199,9 +205,12 @@ models:
   - { sku: "H61D6", name: "Neon Rope Light 2 (10m)", category: "Neon Rope Light" }
   - { sku: "H61E0", name: "LED Strip Light M1", category: "RGBIC Strip Lights" }
   - { sku: "H61E1", name: "LED Strip Light M1", category: "RGBIC Strip Lights" }
+  - { sku: "H61E5", name: "COB Strip Light Pro (3m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61E6", name: "COB Strip Light Pro (5m)", category: "RGBIC Strip Lights" }
   - { sku: "H61F2", name: "Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights" }
   - { sku: "H61F5", name: "Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights" }
   - { sku: "H61F6", name: "Strip Light 2 Pro (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H6250", name: "Christmas 2-in-1 String Lights", category: "Holiday Lights" }
   - { sku: "H6350", name: "Sphere Net Lights", category: "Holiday Lights" }
   - { sku: "H6351", name: "Sphere Net Lights", category: "Holiday Lights" }
   - { sku: "H6671", name: "TV Backlight 2 RGBWIC", category: "TV Backlights" }
@@ -291,6 +300,7 @@ models:
   - { sku: "H805A", name: "Permanent Outdoor Lights Elite (30m)", category: "Landscape Lighting" }
   - { sku: "H805B", name: "Permanent Outdoor Lights Elite (15m)", category: "Landscape Lighting" }
   - { sku: "H805C", name: "Permanent Outdoor Lights Elite (45m)", category: "Landscape Lighting" }
+  - { sku: "H805D", name: "Permanent Outdoor Lights Elite (55m)", category: "Landscape Lighting" }
   - { sku: "H8066", name: "Smart Outdoor Spotlight", category: "Landscape Lighting" }
   - { sku: "H8067", name: "Smart Outdoor Spotlights", category: "Landscape Lighting" }
   - { sku: "H8069", name: "Mini Panel Lights", category: "Wall Lights" }
@@ -312,7 +322,12 @@ models:
   - { sku: "R14B1", name: "Smart Bulb", category: "LED Bulbs" }
   - { sku: "R14C2", name: "Edison Bulb", category: "LED Bulbs" }
   - { sku: "R1501", name: "Smart Downlight", category: "Downlight" }
+  - { sku: "R1630", name: "Lantern Floor Lamp S", category: "Floor Lamps" }
+  - { sku: "R1771", name: "Wallwash Table Lamp", category: "Table Lamps" }
+  - { sku: "R3352", name: "Outdoor Dual-Head Floodlight", category: "Landscape Lighting" }
   - { sku: "R3A51", name: "Permanent Outdoor Lights Pro Dual (30m)", category: "Landscape Lighting" }
   - { sku: "R618D", name: "LED Strip Light RGBIC (15m)", category: "RGBIC Strip Lights" }
   - { sku: "R6842", name: "Cone Tree Lights", category: "Holiday Lights" }
   - { sku: "R6861", name: "C9 String Lights", category: "Holiday Lights" }
+  - { sku: "R6871", name: "Christmas Sparkle String Lights", category: "Holiday Lights" }
+  - { sku: "R8067", name: "Smart Outdoor Spotlights", category: "Landscape Lighting" }
