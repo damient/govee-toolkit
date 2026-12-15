@@ -105,7 +105,7 @@ def model_name(text: str) -> str:
 TAG = re.compile(r" (RGBIC\+W|RGBICWW|RGBICW|RGBWIC|RGBIC) ")
 # Where the product name ends: a "with" or "for" clause, or a bracket.
 TAIL = re.compile(r" (?:with|for) | \(|$", re.IGNORECASE)
-SMALL = {"with", "for", "by", "x", "and", "of", "in", "to", "the", "a"}
+SMALL = {"with", "by", "x", "and", "of", "in", "to", "the", "a"}
 
 
 def tag_last(text: str) -> str:
