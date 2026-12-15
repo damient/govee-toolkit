@@ -21,6 +21,12 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - The scene view of Stage shows the room without its TV. The room editor
   shows it.
 
+### Fixed
+
+- In the desktop app, Live Screen captures the screen itself. The screen
+  list no longer offers the browser screen, which sent the app to an https
+  page.
+
 ## [0.6.0] — 2026-12-13
 
 ### Added

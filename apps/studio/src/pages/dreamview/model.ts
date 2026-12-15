@@ -4,6 +4,7 @@ import { element } from "../../core/dom.ts";
 import { more } from "../../components/fault/fault.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
+import { BROWSER, browserScreen } from "../../core/screen-share.ts";
 
 /** A slider sends a value at each step: one save after the last one. */
 const SAVE_MS = 400;
@@ -20,9 +21,14 @@ export function model(): Settings {
   return settings;
 }
 
+/** A browser screen saved in the web version becomes the default screen in the desktop app. */
 export function setModel(next: Settings): void {
   settings = next;
   errors.clear();
+  if (next.screen.display === BROWSER && !browserScreen()) {
+    next.screen.display = null;
+    changed();
+  }
 }
 
 /** `name` is the last part of the path of the field, as `fps` or `cols`. */
