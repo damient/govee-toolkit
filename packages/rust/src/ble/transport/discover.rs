@@ -20,8 +20,10 @@ impl Shared {
     ///
     /// # Errors
     ///
-    /// [`Error::Io`](crate::transport::Error::Io) if no adapter is available
-    /// or the scan cannot be started.
+    /// [`Error::NoRadio`](crate::transport::Error::NoRadio) if no adapter is
+    /// available or the radio is off,
+    /// [`Error::Io`](crate::transport::Error::Io) if the scan cannot be
+    /// started.
     pub(super) async fn scan(&self, window: Duration) -> Result<Vec<Discovered>> {
         let _scanning = self.scanning.lock().await;
         let adapter = self.adapter.as_ref();

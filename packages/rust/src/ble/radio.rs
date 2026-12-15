@@ -7,7 +7,8 @@ use std::sync::{Arc, OnceLock};
 
 use async_trait::async_trait;
 use btleplug::api::{
-    Central as _, Characteristic, Manager as _, Peripheral as _, ScanFilter, WriteType,
+    Central as _, CentralState, Characteristic, Manager as _, Peripheral as _, ScanFilter,
+    WriteType,
 };
 use btleplug::platform::{Adapter as Central, Manager, Peripheral as Peer};
 use futures_util::StreamExt as _;
@@ -57,8 +58,15 @@ impl Radio {
 #[async_trait]
 impl crate::ble::wire::Adapter for Radio {
     async fn start_scan(&self) -> std::io::Result<()> {
-        self.central()
-            .await?
+        let central = self.central().await?;
+        // `Unknown` covers every other state, a refused permission included:
+        // the scan reports it.
+        if central.adapter_state().await.map_err(|e| io(&e))? == CentralState::PoweredOff {
+            return Err(std::io::Error::other(NoRadio(
+                "the Bluetooth radio is off".to_owned(),
+            )));
+        }
+        central
             .start_scan(ScanFilter::default())
             .await
             .map_err(|e| scan_refused(&e))
@@ -203,8 +211,8 @@ impl crate::ble::wire::Peripheral for Device {
     }
 }
 
-/// Windows answers `ERROR_DEVICE_NOT_AVAILABLE` to a scan while the radio is
-/// off. `btleplug` carries the HRESULT in the text alone.
+/// Windows answers `ERROR_DEVICE_NOT_AVAILABLE` to a scan when the radio goes
+/// off after the state check. `btleplug` carries the HRESULT in the text alone.
 const RADIO_OFF: &str = "0x800710DF";
 
 fn scan_refused(source: &btleplug::Error) -> std::io::Error {

@@ -177,8 +177,6 @@ pub(crate) fn check_length(cmd: &str, frame: &[u8]) -> Result<()> {
     })
 }
 
-/// [`Error::NoRadio`] where the adapter reports [`NoRadio`], else
-/// [`Error::Io`].
 pub(crate) fn adapter(endpoint: &str, doing: &str, source: std::io::Error) -> Error {
     let context = format!("{endpoint}: {doing}");
     if matches!(source.get_ref(), Some(e) if e.is::<NoRadio>()) {

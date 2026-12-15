@@ -18,7 +18,7 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `transport::Error::PortForbidden` (code `port_forbidden`): the system refuses
   the `lan` reply port, as in a port range that Windows reserves.
 - `transport::Error::NoRadio` (code `no_radio`): `ble` finds no Bluetooth
-  adapter, or Windows reports the radio off when a scan starts.
+  adapter, or the radio is off when a scan starts.
 
 ## [1.22.0] — 2026-12-13
 
