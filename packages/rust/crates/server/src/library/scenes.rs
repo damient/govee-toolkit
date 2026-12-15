@@ -150,14 +150,11 @@ pub(crate) async fn remove(
 ) -> Answer {
     let gone = id.clone();
     blocking(move || {
-        let dir = library.scene_dir(&place)?;
-        let path = Library::scene_path(&dir, &id)?;
+        let path = Library::scene_path(&library.scene_dir(&place)?, &id)?;
         if !path.exists() {
             return Err(Failure::NotFound(NO_SCENE));
         }
-        library.discard(&path)?;
-        library.forget_played(&place, &id);
-        Ok(())
+        library.discard_scene(&place, &id)
     })
     .await?;
     Ok(deleted(&gone))
@@ -192,7 +189,9 @@ impl Library {
     }
 
     pub(crate) fn discard_scene(&self, place: &Place, id: &str) -> Result<(), Failure> {
-        self.discard(&Library::scene_path(&self.scene_dir(place)?, id)?)
+        self.discard(&Library::scene_path(&self.scene_dir(place)?, id)?)?;
+        self.forget_played(place, id);
+        Ok(())
     }
 }
 

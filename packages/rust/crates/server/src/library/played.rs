@@ -37,7 +37,10 @@ impl Library {
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
-        self.edit_played(|played| played.insert(key(place, id), now).is_none_or(|t| t != now));
+        self.edit_played(|played| {
+            played.insert(key(place, id), now);
+            true
+        });
     }
 
     pub(crate) fn forget_played(&self, place: &Place, id: &str) {
