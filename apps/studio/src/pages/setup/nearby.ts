@@ -72,7 +72,7 @@ function body(result: Scan, joined: () => void): HTMLElement {
   if (result.kind === "scanning") return loading({ text: t("nearby.scanning") });
   // A radio that is off is a setting of the computer, not a fault.
   if (result.kind === "failed" && result.failure instanceof Failure && result.failure.code === "no_radio") {
-    return alert({ tone: "info", title: t("nearby.off"), body: t("nearby.off.body") });
+    return alert({ tone: "info", title: t("nearby.off"), body: t("nearby.off.body"), failure: result.failure });
   }
   if (result.kind === "failed") return alert({ tone: "error", title: t("nearby.failed"), body: explain(result.failure), failure: result.failure });
   if (result.kind === "found" && result.list.length === 0) return alert({ tone: "success", title: t("nearby.none") });

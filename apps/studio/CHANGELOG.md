@@ -12,7 +12,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - When the computer blocks the connection to the lights, the message says to
   close the other light apps or to restart the computer.
 - When Bluetooth is off on the computer, the search for lights over
-  Bluetooth says so and asks to turn it on.
+  Bluetooth says so. It asks to turn it on, or off and on again when it is
+  already on, and gives the message of the system under "More
+  details".
 
 ### Changed
 
