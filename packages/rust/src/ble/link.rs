@@ -193,12 +193,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_connection_that_fails_is_no_host() {
-        let gone = std::io::Error::new(std::io::ErrorKind::HostUnreachable, "Not connected");
-        assert!(adapter("AA:BB", "connecting", gone).no_host());
-    }
-
-    #[test]
     fn a_radio_that_is_off_is_no_radio() {
         let off = std::io::Error::other(NoRadio("off".to_owned()));
         assert_eq!(adapter("ble", "starting a scan", off).code(), "no_radio");

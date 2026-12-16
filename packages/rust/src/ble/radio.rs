@@ -180,13 +180,8 @@ impl crate::ble::wire::Peripheral for Device {
         self.peer.is_connected().await.map_err(|e| io(&e))
     }
 
-    /// A failed connection reads as `HostUnreachable`: the device is off, out
-    /// of range or held by another controller.
     async fn connect(&self) -> std::io::Result<()> {
-        self.peer
-            .connect()
-            .await
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::HostUnreachable, e.to_string()))
+        self.peer.connect().await.map_err(|e| unreachable(&e))
     }
 
     async fn discover(&self) -> std::io::Result<Vec<Uuid>> {
@@ -222,16 +217,20 @@ impl crate::ble::wire::Peripheral for Device {
 const RADIO_OFF: &str = "0x800710DF";
 
 fn scan_refused(source: &btleplug::Error) -> std::io::Error {
-    let text = source.to_string();
-    if text.contains(RADIO_OFF) {
-        std::io::Error::other(NoRadio(text))
+    if source.to_string().contains(RADIO_OFF) {
+        no_radio(source)
     } else {
-        std::io::Error::other(text)
+        io(source)
     }
 }
 
 fn no_radio(source: &btleplug::Error) -> std::io::Error {
     std::io::Error::other(NoRadio(source.to_string()))
+}
+
+/// The device is off, out of range or held by another controller.
+fn unreachable(source: &btleplug::Error) -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::HostUnreachable, source.to_string())
 }
 
 fn io(source: &btleplug::Error) -> std::io::Error {
@@ -250,5 +249,11 @@ mod tests {
             adapter("ble", "starting a scan", no_radio(&stopped)).code(),
             "no_radio"
         );
+    }
+
+    #[test]
+    fn a_connection_that_fails_is_no_host() {
+        let gone = btleplug::Error::Other("Not connected".into());
+        assert!(adapter("AA:BB", "connecting", unreachable(&gone)).no_host());
     }
 }

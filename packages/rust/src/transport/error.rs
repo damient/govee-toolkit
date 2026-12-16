@@ -159,6 +159,13 @@ const EHOSTDOWN: i32 = if cfg!(windows) {
     64
 };
 
+fn unreachable(source: &std::io::Error) -> bool {
+    matches!(
+        source.kind(),
+        std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
+    )
+}
+
 impl Error {
     /// A stable, language-neutral identifier for this failure. One namespace
     /// with [`crate::codec::Error::code`].
@@ -199,26 +206,17 @@ impl Error {
     /// then "Host is down". A machine with no route to the network gives
     /// "Network is unreachable".
     pub(crate) fn no_host(&self) -> bool {
-        matches!(
-            self,
-            Self::Io { source, .. } if matches!(
-                source.kind(),
-                std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
-            ) || source.raw_os_error() == Some(EHOSTDOWN)
-        )
+        let Self::Io { source, .. } = self else {
+            return false;
+        };
+        unreachable(source) || source.raw_os_error() == Some(EHOSTDOWN)
     }
 
     /// macOS answers "No route to host" while the local network access is not
     /// given.
     #[cfg(any(feature = "lan", test))]
     pub(crate) fn refused_by_the_system(&self) -> bool {
-        matches!(
-            self,
-            Self::Io { source, .. } if matches!(
-                source.kind(),
-                std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
-            )
-        )
+        matches!(self, Self::Io { source, .. } if unreachable(source))
     }
 
     /// WSAEACCES (10013) of Windows reads as `PermissionDenied`.
