@@ -21,7 +21,6 @@ export function model(): Settings {
   return settings;
 }
 
-/** A browser screen saved in the web version becomes the default screen in the desktop app. */
 export function setModel(next: Settings): void {
   settings = next;
   errors.clear();

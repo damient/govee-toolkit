@@ -113,7 +113,8 @@ pub enum Error {
         source: std::io::Error,
     },
 
-    /// No Bluetooth adapter, or a radio that is off. Nothing was sent.
+    /// No Bluetooth adapter, a radio that is off, or a Bluetooth service of the
+    /// system that does not answer. Nothing was sent.
     #[error("{context}: no Bluetooth radio is available: {source}")]
     NoRadio {
         /// The operation that failed.
@@ -203,8 +204,8 @@ impl Error {
 
     /// The system finds no host at the address of the device. On a local
     /// network, an ARP request with no answer gives "No route to host" first,
-    /// then "Host is down". A machine with no route to the network gives
-    /// "Network is unreachable".
+    /// then "Host is down". With no route to the network: "Network is
+    /// unreachable".
     pub(crate) fn no_host(&self) -> bool {
         let Self::Io { source, .. } = self else {
             return false;

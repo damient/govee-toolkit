@@ -104,7 +104,6 @@ export function server(): Server | undefined {
   return facts;
 }
 
-/** True in the desktop app on the computer of the server. */
 export function localDesktop(): boolean {
   return facts !== undefined && facts.desktop !== null && facts.local;
 }

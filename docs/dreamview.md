@@ -344,7 +344,8 @@ does not place stays black.
 ## Browser screen
 
 A server with no screen, such as a Raspberry Pi, reads the screen of a
-browser. Studio sends it when `screen.display` is `browser`:
+browser. Studio sends it when `screen.display` is `browser`. The web version
+offers this display, and the desktop app captures the screen itself:
 
 1. At Start, the browser asks the user for a screen, a window or a tab.
 2. Studio opens `GET /api/dreamview/screen`, then starts DreamView.

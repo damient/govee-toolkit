@@ -6,7 +6,7 @@ import { localDesktop } from "./prefs.ts";
 
 export const BROWSER = "browser";
 
-/** The desktop app captures its screen itself. A browser shares its screen in the web version only. */
+/** The desktop app captures the screen itself. */
 export const browserScreen = (): boolean => !localDesktop();
 
 /** Capture needs https or the computer of the server. A phone browser cannot capture. */

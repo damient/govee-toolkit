@@ -37,8 +37,7 @@ impl Radio {
     async fn central(&self) -> std::io::Result<&Central> {
         self.central
             .get_or_try_init(|| async {
-                // On Linux, a stopped `bluetoothd` fails here: "Could not
-                // activate remote peer 'org.bluez'".
+                // A stopped `bluetoothd` on Linux fails here.
                 let manager = Manager::new().await.map_err(|e| no_radio(&e))?;
                 manager
                     .adapters()
