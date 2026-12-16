@@ -2,17 +2,14 @@
 
 import { Failure, socketUrl } from "./http.ts";
 import { fieldsOf } from "./read.ts";
-import { server } from "./prefs.ts";
+import { localDesktop } from "./prefs.ts";
 
 export const BROWSER = "browser";
 
-/** Capture needs https or the computer of the server. A phone browser cannot capture. */
 /** The desktop app captures its screen itself. A browser shares its screen in the web version only. */
-export function browserScreen(): boolean {
-  const facts = server();
-  return facts === undefined || facts.desktop === null || !facts.local;
-}
+export const browserScreen = (): boolean => !localDesktop();
 
+/** Capture needs https or the computer of the server. A phone browser cannot capture. */
 export const canShare = (): boolean =>
   window.isSecureContext && typeof (navigator.mediaDevices as MediaDevices | undefined)?.getDisplayMedia === "function";
 
