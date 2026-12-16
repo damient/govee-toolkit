@@ -196,12 +196,15 @@ impl Error {
 
     /// The system finds no host at the address of the device. On a local
     /// network, an ARP request with no answer gives "No route to host" first,
-    /// then "Host is down".
+    /// then "Host is down". A machine with no route to the network gives
+    /// "Network is unreachable".
     pub(crate) fn no_host(&self) -> bool {
         matches!(
             self,
-            Self::Io { source, .. } if source.kind() == std::io::ErrorKind::HostUnreachable
-                || source.raw_os_error() == Some(EHOSTDOWN)
+            Self::Io { source, .. } if matches!(
+                source.kind(),
+                std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
+            ) || source.raw_os_error() == Some(EHOSTDOWN)
         )
     }
 
@@ -246,6 +249,7 @@ mod tests {
         let down = std::io::Error::from_raw_os_error(EHOSTDOWN);
         assert!(Error::io("sending", down).no_host());
         assert!(Error::io("sending", std::io::ErrorKind::HostUnreachable.into()).no_host());
+        assert!(Error::io("sending", std::io::ErrorKind::NetworkUnreachable.into()).no_host());
         assert!(!Error::io("sending", std::io::ErrorKind::ConnectionRefused.into()).no_host());
     }
 

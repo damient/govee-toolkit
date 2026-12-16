@@ -20,6 +20,14 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `transport::Error::NoRadio` (code `no_radio`): `ble` finds no Bluetooth
   adapter, or the radio is off when a scan starts.
 
+### Fixed
+
+- `ble` reports `no_radio` when the Bluetooth service of the system does not
+  answer, as a stopped `bluetoothd` on Linux.
+- `Error::is_offline` is true for a `ble` connection that fails and for a
+  `lan` send that finds no route to the network ("Network is unreachable").
+  Each was a plain `io` error.
+
 ## [1.22.0] — 2026-12-13
 
 ### Added

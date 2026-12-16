@@ -24,6 +24,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
+- A light that a `ble` connection does not reach, or a `lan` send with no
+  route to the network, is offline: the route answers 503, or
+  `"online": false` for a status. The statistics do not count it as a fault
+  of the server.
+- A Linux machine whose Bluetooth service is stopped answers `no_radio`,
+  with status 503, and the statistics do not count it.
 - The player renders an effect module from its import or its deletion in
   `/api/library/effects`, in the scene that it holds, with no new load.
 

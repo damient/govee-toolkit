@@ -37,11 +37,13 @@ impl Radio {
     async fn central(&self) -> std::io::Result<&Central> {
         self.central
             .get_or_try_init(|| async {
-                let manager = Manager::new().await.map_err(|e| io(&e))?;
+                // On Linux, a stopped `bluetoothd` fails here: "Could not
+                // activate remote peer 'org.bluez'".
+                let manager = Manager::new().await.map_err(|e| no_radio(&e))?;
                 manager
                     .adapters()
                     .await
-                    .map_err(|e| io(&e))?
+                    .map_err(|e| no_radio(&e))?
                     .into_iter()
                     .next()
                     .ok_or_else(|| {
@@ -178,8 +180,13 @@ impl crate::ble::wire::Peripheral for Device {
         self.peer.is_connected().await.map_err(|e| io(&e))
     }
 
+    /// A failed connection reads as `HostUnreachable`: the device is off, out
+    /// of range or held by another controller.
     async fn connect(&self) -> std::io::Result<()> {
-        self.peer.connect().await.map_err(|e| io(&e))
+        self.peer
+            .connect()
+            .await
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::HostUnreachable, e.to_string()))
     }
 
     async fn discover(&self) -> std::io::Result<Vec<Uuid>> {
@@ -223,6 +230,25 @@ fn scan_refused(source: &btleplug::Error) -> std::io::Error {
     }
 }
 
+fn no_radio(source: &btleplug::Error) -> std::io::Error {
+    std::io::Error::other(NoRadio(source.to_string()))
+}
+
 fn io(source: &btleplug::Error) -> std::io::Error {
     std::io::Error::other(source.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ble::link::adapter;
+
+    #[test]
+    fn a_bluetooth_stack_that_does_not_answer_is_no_radio() {
+        let stopped = btleplug::Error::Other("Could not activate remote peer 'org.bluez'".into());
+        assert_eq!(
+            adapter("ble", "starting a scan", no_radio(&stopped)).code(),
+            "no_radio"
+        );
+    }
 }
