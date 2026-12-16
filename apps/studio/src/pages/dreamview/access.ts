@@ -4,7 +4,7 @@ import { type Mode, type Settings } from "../../core/dreamview.ts";
 import { type Permission, type Permissions, type Sources, ask, permissions } from "../../core/dreamview-sources.ts";
 import { PANE, badge, text, waiting } from "../../shell/permissions.ts";
 import { type Step, covered } from "../../shell/welcome.ts";
-import { readText, server, writeLocal } from "../../core/prefs.ts";
+import { localDesktop, readText, server, writeLocal } from "../../core/prefs.ts";
 import { DONE, MUSIC } from "../../components/icon/icon.ts";
 import { PAGE_ICONS } from "../../components/icon/pages.ts";
 import { alert } from "../../components/alert/alert.ts";
@@ -54,8 +54,7 @@ const ORDER: readonly Permission[] = ["screen", "microphone"];
 
 /** The desktop app on macOS, on the computer of the server. Elsewhere the system asks for nothing. */
 function macos(): boolean {
-  const facts = server();
-  return facts !== undefined && facts.desktop !== null && facts.os === "macos" && facts.local;
+  return localDesktop() && server()?.os === "macos";
 }
 
 const open = (pane: string) => (): void => {

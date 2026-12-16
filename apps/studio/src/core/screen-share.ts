@@ -2,8 +2,12 @@
 
 import { Failure, socketUrl } from "./http.ts";
 import { fieldsOf } from "./read.ts";
+import { localDesktop } from "./prefs.ts";
 
 export const BROWSER = "browser";
+
+/** The desktop app captures the screen itself. */
+export const browserScreen = (): boolean => !localDesktop();
 
 /** Capture needs https or the computer of the server. A phone browser cannot capture. */
 export const canShare = (): boolean =>

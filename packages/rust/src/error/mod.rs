@@ -345,7 +345,7 @@ impl Error {
     }
 
     /// The device does not answer now: no mode reaches it, nothing knows it,
-    /// or the system finds no host at its address. A later call can succeed.
+    /// or the system finds no route to it. A later call can succeed.
     /// [`Error::code`] keeps `io` for the last case, and the message keeps the
     /// error of the system.
     #[must_use]

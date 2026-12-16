@@ -15,15 +15,16 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   ([`docs/stats.md`](../../../../docs/stats.md#the-visitor-id)).
 - A route that cannot bind the reply port of `lan` answers the code
   `port_forbidden`, with status 500.
-- A route that scans over `ble` answers the code `no_radio`, with status 503,
-  when the machine has no Bluetooth radio or the radio is off. The statistics
-  do not count it as a fault of the server.
+- A `ble` scan answers `no_radio`, with status 503, when the machine has no
+  Bluetooth radio or service, or the radio is off. The statistics skip it.
 - `GET /api/library` gives `played` for each scene: the time of its last
   load in the player. The server keeps it in `played.json` of the work folder
   ([`docs/stage.md`](../../../../docs/stage.md#storage)).
 
 ### Fixed
 
+- A light that `ble` does not reach, or a `lan` send with no route, is
+  offline: 503, or `"online": false` for a status. The statistics skip it.
 - The player renders an effect module from its import or its deletion in
   `/api/library/effects`, in the scene that it holds, with no new load.
 

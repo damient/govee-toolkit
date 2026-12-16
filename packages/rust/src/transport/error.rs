@@ -113,7 +113,8 @@ pub enum Error {
         source: std::io::Error,
     },
 
-    /// No Bluetooth adapter, or a radio that is off. Nothing was sent.
+    /// No Bluetooth adapter, a radio that is off, or a Bluetooth service of the
+    /// system that does not answer. Nothing was sent.
     #[error("{context}: no Bluetooth radio is available: {source}")]
     NoRadio {
         /// The operation that failed.
@@ -159,6 +160,13 @@ const EHOSTDOWN: i32 = if cfg!(windows) {
     64
 };
 
+fn unreachable(source: &std::io::Error) -> bool {
+    matches!(
+        source.kind(),
+        std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
+    )
+}
+
 impl Error {
     /// A stable, language-neutral identifier for this failure. One namespace
     /// with [`crate::codec::Error::code`].
@@ -196,26 +204,20 @@ impl Error {
 
     /// The system finds no host at the address of the device. On a local
     /// network, an ARP request with no answer gives "No route to host" first,
-    /// then "Host is down".
+    /// then "Host is down". With no route to the network: "Network is
+    /// unreachable".
     pub(crate) fn no_host(&self) -> bool {
-        matches!(
-            self,
-            Self::Io { source, .. } if source.kind() == std::io::ErrorKind::HostUnreachable
-                || source.raw_os_error() == Some(EHOSTDOWN)
-        )
+        let Self::Io { source, .. } = self else {
+            return false;
+        };
+        unreachable(source) || source.raw_os_error() == Some(EHOSTDOWN)
     }
 
     /// macOS answers "No route to host" while the local network access is not
     /// given.
     #[cfg(any(feature = "lan", test))]
     pub(crate) fn refused_by_the_system(&self) -> bool {
-        matches!(
-            self,
-            Self::Io { source, .. } if matches!(
-                source.kind(),
-                std::io::ErrorKind::HostUnreachable | std::io::ErrorKind::NetworkUnreachable
-            )
-        )
+        matches!(self, Self::Io { source, .. } if unreachable(source))
     }
 
     /// WSAEACCES (10013) of Windows reads as `PermissionDenied`.
@@ -246,6 +248,7 @@ mod tests {
         let down = std::io::Error::from_raw_os_error(EHOSTDOWN);
         assert!(Error::io("sending", down).no_host());
         assert!(Error::io("sending", std::io::ErrorKind::HostUnreachable.into()).no_host());
+        assert!(Error::io("sending", std::io::ErrorKind::NetworkUnreachable.into()).no_host());
         assert!(!Error::io("sending", std::io::ErrorKind::ConnectionRefused.into()).no_host());
     }
 

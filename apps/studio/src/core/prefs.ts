@@ -104,6 +104,10 @@ export function server(): Server | undefined {
   return facts;
 }
 
+export function localDesktop(): boolean {
+  return facts !== undefined && facts.desktop !== null && facts.local;
+}
+
 /** The preferences as the server last gave them, or the cached theme before `load`. */
 export function prefs(): Readonly<Prefs> {
   return current;

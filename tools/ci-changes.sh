@@ -4,9 +4,13 @@
 
 set -euo pipefail
 
-core=false python=false node=false mcp=false docs=false apps=false
+core=false python=false node=false mcp=false docs=false apps=false deps=false
 
 while IFS= read -r path; do
+  # cargo-deny reads the manifests, the lock files and its own policy.
+  case $path in
+  *Cargo.toml | *Cargo.lock | packages/rust/deny.toml) deps=true ;;
+  esac
   case $path in
   # A changelog ships in a release note and is checked by no build.
   CHANGELOG.md | */CHANGELOG.md) ;;
@@ -25,14 +29,14 @@ while IFS= read -r path; do
   docs/stage.md) docs=true mcp=true core=true apps=true ;;
   # The MCP server ships docs/ and serves it through `read_doc`.
   docs/*) docs=true mcp=true ;;
-  tools/ci-changes.sh) core=true python=true node=true mcp=true docs=true apps=true ;;
+  tools/ci-changes.sh) core=true python=true node=true mcp=true docs=true apps=true deps=true ;;
   # The jobs that always run cover these.
   social/* | tools/*.sh | tools/README.md) ;;
   *.md | LICENSE | typos.toml | .github/dependabot.yml) ;;
   .github/workflows/pr.yml | .github/workflows/*-release.yml) ;;
-  *) core=true python=true node=true mcp=true docs=true apps=true ;;
+  *) core=true python=true node=true mcp=true docs=true apps=true deps=true ;;
   esac
 done
 
 printf '%s\n' "core=$core" "python=$python" "node=$node" "mcp=$mcp" "docs=$docs" \
-  "apps=$apps"
+  "apps=$apps" "deps=$deps"

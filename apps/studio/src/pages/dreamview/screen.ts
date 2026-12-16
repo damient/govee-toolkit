@@ -11,7 +11,7 @@ import { element } from "../../core/dom.ts";
 import { gridResized } from "./grid.ts";
 import { seg } from "../../components/seg/seg.ts";
 import { sizeFields } from "./grid-tools.ts";
-import { BROWSER, canShare } from "../../core/screen-share.ts";
+import { BROWSER, browserScreen, canShare } from "../../core/screen-share.ts";
 import { shareHelp } from "./share-help.ts";
 import { ALERT, icon } from "../../components/icon/icon.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
@@ -20,7 +20,8 @@ export type Mapping = Settings["screen"]["mapping"];
 
 function displayPicker(found: Sources): HTMLSelectElement {
   const screen = model().screen;
-  const options = [option("", t("dreamview.display.default")), option(BROWSER, t("dreamview.display.browser"))];
+  const options = [option("", t("dreamview.display.default"))];
+  if (browserScreen()) options.push(option(BROWSER, t("dreamview.display.browser")));
   for (const display of found.displays) {
     const size = display.width > 0 ? ` (${String(display.width)} × ${String(display.height)})` : "";
     options.push(option(display.id, `${display.name}${size}`));
