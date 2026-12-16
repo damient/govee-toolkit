@@ -11,10 +11,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - When the computer blocks the connection to the lights, the message says to
   close the other light apps or to restart the computer.
-- When Bluetooth is off on the computer, the search for lights over
-  Bluetooth says so. It asks to turn it on, or off and on again when it is
-  already on, and gives the message of the system under "More
-  details".
+- When Bluetooth reads as off, the search for lights over Bluetooth says so
+  and asks to turn it on, or off and on again.
 
 ### Changed
 
@@ -25,9 +23,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
-- In the desktop app, Live Screen captures the screen itself. The screen
-  list no longer offers the browser screen, which sent the app to an https
-  page.
+- In the desktop app, Live Screen offers the screens of the computer only.
+  A browser screen saved in the web version becomes the default screen.
 
 ## [0.6.0] — 2026-12-13
 

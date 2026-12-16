@@ -18,15 +18,12 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `transport::Error::PortForbidden` (code `port_forbidden`): the system refuses
   the `lan` reply port, as in a port range that Windows reserves.
 - `transport::Error::NoRadio` (code `no_radio`): `ble` finds no Bluetooth
-  adapter, or the radio is off when a scan starts.
+  adapter or service (a stopped `bluetoothd`), or the radio is off at a scan.
 
 ### Fixed
 
-- `ble` reports `no_radio` when the Bluetooth service of the system does not
-  answer, as a stopped `bluetoothd` on Linux.
-- `Error::is_offline` is true for a `ble` connection that fails and for a
-  `lan` send that finds no route to the network ("Network is unreachable").
-  Each was a plain `io` error.
+- `Error::is_offline` is true for a `ble` connection that fails, and for a
+  `lan` send with no route to the network ("Network is unreachable").
 
 ## [1.22.0] — 2026-12-13
 
