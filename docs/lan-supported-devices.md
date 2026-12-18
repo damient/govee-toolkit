@@ -258,17 +258,17 @@ model in.
 | `H7051` | Smart Ground Lights | Landscape Lighting | listed, not verified |
 | `H7055` | Govee Path Lights RGBIC | Landscape Lighting | listed, not verified |
 | `H7056` | Govee Outdoor Pathway Lights 2 | Landscape Lighting | listed, not verified |
-| `H7057` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
-| `H7058` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
+| `H7057` | Outdoor Flood Lights 2 (4 Pack) | Landscape Lighting | listed, not verified |
+| `H7058` | Outdoor Flood Lights 2 (6 Pack) | Landscape Lighting | listed, not verified |
 | `H705A` | Permanent Outdoor Lights (30m) | Landscape Lighting | listed, not verified |
 | `H705B` | Permanent Outdoor Lights (15m) | Landscape Lighting | listed, not verified |
 | `H705D` | Permanent Outdoor Lights 2 (15m) | Landscape Lighting | listed, not verified |
 | `H705E` | Permanent Outdoor Lights 2 (30m) | Landscape Lighting | listed, not verified |
 | `H705F` | Permanent Outdoor Lights 2 (45m) | Landscape Lighting | listed, not verified |
-| `H7060` | Govee Flood Lights RGBIC | Landscape Lighting | listed, not verified |
+| `H7060` | Flood Lights RGBIC (4 Pack) | Landscape Lighting | listed, not verified |
 | `H7061` | Flood Lights RGBIC (2 Pack) | Landscape Lighting | listed, not verified |
 | `H7062` | Flood Lights RGBIC (6 Pack) | Landscape Lighting | listed, not verified |
-| `H7063` | Govee Outdoor Flood Light | Landscape Lighting | listed, not verified |
+| `H7063` | Outdoor Triad Flood Light | Landscape Lighting | listed, not verified |
 | `H7065` | Govee Spotlights RGBIC | Landscape Lighting | listed, not verified |
 | `H7066` | Govee Spotlights RGBIC | Landscape Lighting | listed, not verified |
 | `H706A` | Permanent Outdoor Lights Pro (30m) | Landscape Lighting | listed, not verified |
@@ -308,7 +308,7 @@ model in.
 | `H8026` | Govee Outdoor Clear Bulb String Lights | String Lights | listed, not verified |
 | `H802A` | Basic Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
 | `H8048` | Govee Gaming Light Bars Pro RGBIC | Table Lamps | listed, not verified |
-| `H8057` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
+| `H8057` | Outdoor Flood Lights 2 (4 Pack) | Landscape Lighting | listed, not verified |
 | `H805A` | Permanent Outdoor Lights Elite (30m) | Landscape Lighting | listed, not verified |
 | `H805B` | Permanent Outdoor Lights Elite (15m) | Landscape Lighting | listed, not verified |
 | `H805C` | Permanent Outdoor Lights Elite (45m) | Landscape Lighting | listed, not verified |

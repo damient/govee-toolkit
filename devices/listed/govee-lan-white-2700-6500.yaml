@@ -70,14 +70,14 @@ models:
   - { sku: "H60C1", name: "Pendant Light", category: "Pendant Light" }
   - { sku: "H61B8", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
   - { sku: "H61B9", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
-  - { sku: "H7057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
-  - { sku: "H7058", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
-  - { sku: "H7060", name: "Flood Lights RGBIC", category: "Landscape Lighting" }
-  - { sku: "H7063", name: "Outdoor Flood Light", category: "Landscape Lighting" }
+  - { sku: "H7057", name: "Outdoor Flood Lights 2 (4 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7058", name: "Outdoor Flood Lights 2 (6 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7060", name: "Flood Lights RGBIC (4 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7063", name: "Outdoor Triad Flood Light", category: "Landscape Lighting" }
   - { sku: "H7072", name: "Outdoor Lamp Post Lights", category: "Landscape Lighting" }
   - { sku: "H7086", name: "Outdoor Garden Lights", category: "Landscape Lighting" }
   - { sku: "H8022", name: "Table Lamp 2S", category: "Table Lamps" }
-  - { sku: "H8057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
+  - { sku: "H8057", name: "Outdoor Flood Lights 2 (4 Pack)", category: "Landscape Lighting" }
   - { sku: "H8076", name: "Floor Lamp (H8076A)", category: "Floor Lamps" }
   - { sku: "H80A1", name: "Ceiling Light (30cm)", category: "Ceiling Light" }
   - { sku: "H80A4", name: "Square Ceiling Light", category: "Ceiling Light" }
