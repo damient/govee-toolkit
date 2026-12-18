@@ -4,6 +4,11 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Changed
+
+- A route that cannot bind the reply port of `lan` answers `port_forbidden`
+  with status 503. The statistics skip it.
+
 ## [0.7.0] — 2026-12-15
 
 ### Added
