@@ -127,7 +127,7 @@ export class HomeCard {
     this.dot.setAttribute("role", "img");
     this.dot.setAttribute("aria-label", t("light.checking"));
     this.tip = tooltip(this.dot, t("light.checking"));
-    shape.append(familyIcon(found.family), this.dot);
+    shape.append(familyIcon(found), this.dot);
     const text = element("div", "home-text");
     text.append(this.title, element("span", "home-sku", found.sku ?? ""));
     top.append(shape, text, this.slot);

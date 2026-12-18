@@ -24,7 +24,7 @@ function activeOf(room: string): BasicScene | null {
 function choicesOf(cards: HomeCard[], checked: (card: HomeCard) => boolean): LightChoice[] {
   return cards
     .filter((card) => card.snapshot() !== null)
-    .map((card) => ({ id: card.found.id, name: card.name, family: card.found.family, sku: card.found.sku, checked: checked(card) }));
+    .map((card) => ({ id: card.found.id, name: card.name, family: card.found.family, category: card.found.category, sku: card.found.sku, checked: checked(card) }));
 }
 
 const only = (lights: LightState[], chosen: string[] | undefined): LightState[] =>

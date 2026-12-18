@@ -155,9 +155,20 @@ export const snap = (v: number, free = false): number => (free ? round(v) : roun
 export type Shape = "bulb" | "lamp" | "strip" | "point";
 
 /** The shape that a family is drawn in. A strip needs a length to draw its chain. */
-const SHAPES: Record<string, Shape> = { "rgbww-bulb": "bulb", "rgbic-table-lamp": "lamp", "rgbic-neon-rope": "strip" };
+const SHAPES: Record<string, Shape> = {
+  "rgbww-bulb": "bulb",
+  "rgbic-table-lamp": "lamp",
+  "rgbic-neon-rope": "strip",
+  "rgbic-strip": "strip",
+};
 /** The shape of a listed model, by the category of the LAN list. Its family is the generic one of the listing. */
-const CATEGORIES: Record<string, Shape> = { "LED Bulbs": "bulb" };
+const CATEGORIES: Record<string, Shape> = {
+  "LED Bulbs": "bulb",
+  "RGBIC Strip Lights": "strip",
+  "RGB Strip Lights": "strip",
+  "Strip Lights": "strip",
+  "Neon Rope Light": "strip",
+};
 
 export function shape(id: string): Shape {
   const d = device(id);

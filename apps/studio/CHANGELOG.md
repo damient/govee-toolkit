@@ -5,6 +5,13 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- Stage draws every strip and neon rope with a known length as a chain to
+  bend, also a model of the LAN list.
+- Every strip and neon rope shows the icon of a strip, also a model of the
+  LAN list.
+
 ## [0.7.0] — 2026-12-15
 
 ### Added

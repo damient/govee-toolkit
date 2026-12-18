@@ -6,6 +6,7 @@ export interface LightChoice {
   id: string;
   name: string;
   family: string | null;
+  category: string | null;
   sku: string | null;
   checked: boolean;
 }
@@ -19,7 +20,7 @@ export function lightPicker(choices: LightChoice[]): { node: HTMLElement; chosen
     const input = element("input", "");
     Object.assign(input, { type: "checkbox", value: choice.id, checked: choice.checked });
     const mark = element("span", "scene-light-icon");
-    mark.append(familyIcon(choice.family));
+    mark.append(familyIcon(choice));
     row.append(input, mark, element("span", "scene-light-name", choice.name), element("span", "scene-light-sku", choice.sku ?? ""));
     list.append(row);
     return input;

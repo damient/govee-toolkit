@@ -18,7 +18,7 @@ export interface RoomActions {
 
 export function chipFace(light: Found): HTMLElement[] {
   const mark = element("span", "chip-icon");
-  mark.append(familyIcon(light.family));
+  mark.append(familyIcon(light));
   return [mark, element("span", "chip-label", labelOf(light))];
 }
 

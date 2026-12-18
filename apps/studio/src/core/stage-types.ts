@@ -190,6 +190,6 @@ export interface Fixture {
   family: string | null;
   /** The product category of a listed model, for example `LED Bulbs`. `null` for a device file. */
   category: string | null;
-  /** `geometry.length_m` of its device file: a strip needs it to draw its chain. */
+  /** `geometry.length_m` of its device file or of its listing row: a strip needs it to draw its chain. */
   length: number | null;
 }

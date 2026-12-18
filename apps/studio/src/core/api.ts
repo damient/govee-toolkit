@@ -94,6 +94,8 @@ export interface Found {
   name: string | null;
   /** The family of its device file, for the icon. */
   family: string | null;
+  /** The category of a listed model, for the icon. */
+  category: string | null;
   /** The configuration has an entry for it. */
   configured: boolean;
   /** It answered the scan: `null` until a scan ends. */
@@ -133,11 +135,17 @@ export function listOf(body: unknown): unknown[] {
   return body.devices;
 }
 
+function textOf(record: object, key: string): string | null {
+  const value: unknown = Reflect.get(record, key);
+  return typeof value === "string" ? value : null;
+}
+
 const found = (record: Record, configured: boolean, online: boolean | null, reachable: boolean): Found => ({
   id: record.id,
   sku: record.sku,
   name: record.name,
   family: record.family,
+  category: textOf(record, "category"),
   configured,
   online,
   reachable,

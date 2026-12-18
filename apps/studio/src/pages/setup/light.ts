@@ -118,7 +118,7 @@ export function lightCard(found: Found, draft: Draft, checking = false): HTMLEle
   card.classList.toggle("selected", draft.selected);
   const top = element("div", "light-top");
   const shape = element("span", "light-icon");
-  shape.append(familyIcon(found.family), check);
+  shape.append(familyIcon(found), check);
   const sku = element("div", "light-sku", found.sku ?? "");
   top.append(shape, sku, status(found, checking));
   card.append(top, nameRow(found, draft));

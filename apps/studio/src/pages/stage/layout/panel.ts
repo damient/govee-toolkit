@@ -58,7 +58,7 @@ function toPlace(all: Fixture[]): HTMLElement {
     chip.type = "button";
     chip.setAttribute("aria-pressed", String(state.placing === d.id));
     const mark = element("span", "chip-icon");
-    mark.append(familyIcon(d.family));
+    mark.append(familyIcon(d));
     chip.append(mark, element("span", "chip-label", label(d.id)));
     chip.addEventListener("click", () => {
       if (state.placing === d.id) tool("select");
