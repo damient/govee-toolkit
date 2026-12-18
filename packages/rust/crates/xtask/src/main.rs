@@ -304,15 +304,20 @@ fn support_table(devices: &[serde_json::Value]) -> String {
     out
 }
 
+/// Capabilities that the table leaves out. The device files still declare them,
+/// and `describe` still reports them.
+const HIDDEN_COLUMNS: &[&str] = &["segment_brightness"];
+
 /// The capability columns, taken from the device files themselves: every name
-/// any of them declares, in name order. A device file may declare a capability
-/// no SDK has heard of, and it still gets a column.
+/// any of them declares, in name order, less `HIDDEN_COLUMNS`. A device file
+/// may declare a capability no SDK has heard of, and it still gets a column.
 fn capability_columns(devices: &[serde_json::Value]) -> Vec<String> {
     let mut names: Vec<String> = devices
         .iter()
         .filter_map(|device| device.get("capabilities"))
         .filter_map(serde_json::Value::as_object)
         .flat_map(serde_json::Map::keys)
+        .filter(|name| !HIDDEN_COLUMNS.contains(&name.as_str()))
         .cloned()
         .collect();
     names.sort_unstable();
