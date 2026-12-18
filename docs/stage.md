@@ -115,7 +115,10 @@ user placed the lights. It is the order of the pixels of the room.
 Units are metres. The origin is a floor corner. `x` runs along the width, `y`
 along the depth, `z` up. `position` of an object is its corner nearest to the
 origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
-of its chain, 25 cm apart, and the first joint is segment 1.
+of its chain, 25 cm apart, and the first joint is segment 1. A chain of
+lights, such as a pack of flood lights, carries `path` too: one joint per light,
+at most `geometry.spacing_m` from the next, and the first joint is the light
+at the controller.
 
 An object with `"kind": "screen"` is the screen that DreamView maps
 (`dreamview.md`, "Room"). A stage holds one screen at most. Its `facing` is
@@ -136,6 +139,7 @@ again after its removal goes last.
 | ------ | ---- | ------ |
 | `bulb` | The family is a bulb, or the device file gives no native pixel count | One |
 | `lamp` | `measurements.segment_grid` is set and the light has `position` | The grid, in ring order, `segment_chain` and `zone_0_end` applied |
+| `strip` | The light has `path`, and the device file gives `geometry.units` equal to its joint count | `native_pixels`, shared by the lights in zone order, each at its joint |
 | `strip` | The light has `path` | `native_pixels`, spread evenly along the path |
 | `point` | Any other | `native_pixels`, all at `position` |
 

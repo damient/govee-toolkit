@@ -4,6 +4,12 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Added
+
+- `GET /api/devices` gives `units` and `spacing_m` of a chain of lights. A
+  chain in a layout gets the pixels of each light at its joint
+  ([`docs/stage.md`](../../../../docs/stage.md#pixels)).
+
 ### Changed
 
 - A route that cannot bind the reply port of `lan` answers `port_forbidden`

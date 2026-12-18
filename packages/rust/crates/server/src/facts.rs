@@ -54,12 +54,24 @@ pub(crate) fn facts(sku: Option<&str>) -> DeviceFacts {
         segment_grid: grid,
         snake: text(extra, "segment_chain") == Some("snake"),
         zone_0_top: text(extra, "zone_0_end") == Some("top"),
+        units: match file.geometry {
+            Some(Geometry::Chain { units, .. }) => Some(units),
+            _ => None,
+        },
     }
 }
 
 pub(crate) fn length_m(sku: Option<&str>) -> Option<f64> {
     match sku.and_then(device)?.geometry.as_ref()? {
         Geometry::Line { length_m } => Some(*length_m),
+        _ => None,
+    }
+}
+
+/// `units` and `spacing_m` of a chain of lights.
+pub(crate) fn chain(sku: Option<&str>) -> Option<(u32, f64)> {
+    match sku.and_then(device)?.geometry.as_ref()? {
+        Geometry::Chain { units, spacing_m } => Some((*units, *spacing_m)),
         _ => None,
     }
 }

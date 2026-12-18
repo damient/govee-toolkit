@@ -51,6 +51,11 @@ fn as_text(device: &Device) -> String {
         Some(Geometry::Surface { width_m, height_m }) => {
             lines.push(format!("geometry: {width_m} m wide, {height_m} m high"));
         }
+        Some(Geometry::Chain { units, spacing_m }) => {
+            lines.push(format!(
+                "geometry: {units} lights on one cable, at most {spacing_m} m apart"
+            ));
+        }
         _ => {}
     }
     if let Some(count) = device.capabilities.segment_count() {

@@ -250,3 +250,35 @@ fn a_model_without_a_pixel_count_is_a_bulb() {
     assert_eq!(r.lights[0].kind, Kind::Bulb);
     assert_eq!(r.len(), 1);
 }
+
+#[test]
+fn a_chain_puts_the_pixels_of_each_light_at_its_joint() {
+    let joints = vec![
+        [0.5, 1.0, 0.0],
+        [2.5, 1.0, 0.0],
+        [3.5, 2.0, 0.0],
+        [3.5, 3.0, 1.0],
+    ];
+    let stage = Stage {
+        lights: vec![Placement {
+            device: "FLOOD".to_owned(),
+            path: Some(joints.clone()),
+            ..Placement::default()
+        }],
+        ..Stage::default()
+    };
+    let flood = DeviceFacts {
+        units: Some(4),
+        ..facts(8)
+    };
+    let r = RoomPixels::build(
+        &stage,
+        &[RoomLight {
+            device: "FLOOD".to_owned(),
+            facts: flood,
+        }],
+    );
+    let at: Vec<[f64; 3]> = r.pixels().map(|p| p.pos).collect();
+    let want: Vec<[f64; 3]> = joints.iter().flat_map(|j| [*j, *j]).collect();
+    assert_eq!(at, want);
+}
