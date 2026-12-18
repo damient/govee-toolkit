@@ -15,6 +15,7 @@ use super::{Catalog, Inner};
 impl Catalog {
     /// [`Catalog::from_parts`] for an installed release: an unknown key in
     /// `geometry:` or in a row of `models:` goes, and the file loads.
+    #[cfg(any(feature = "transport", test))]
     pub(crate) fn from_bundle_parts<'a, 'b, 'c>(
         sources: impl IntoIterator<Item = (&'a str, &'a str)>,
         families: impl IntoIterator<Item = (&'b str, &'b str)>,
