@@ -27,6 +27,20 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
+### 2026-12-18
+
+#### Added
+
+- 72 listed strips and ropes get the `length_m` that their model name gives,
+  as `(5m)`. A kit as `(2*10m)` gets the sum.
+- `H619A` to `H619E`, `H619Z`, `H61C2`, `H61C3` and `H61F2` get the
+  `geometry.length_m` that their model name gives.
+
+#### Changed
+
+- `listed/govee-lan.yaml` and `listed/govee-lan-white-1000-10000.yaml`
+  require `govee-toolkit` 1.24. An earlier build keeps its own catalog for them.
+
 ### 2026-12-15
 
 #### Added

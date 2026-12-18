@@ -55,3 +55,6 @@ overrides:
         gradient: { default: 1 }   # the value that the desktop controller sends
   cloud:
     colortemp: { drop: true }
+
+geometry:
+  length_m: 15
