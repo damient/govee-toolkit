@@ -1100,7 +1100,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit"
-version = "1.23.0"
+version = "1.24.0"
 dependencies = [
  "aes",
  "async-trait",
@@ -1194,7 +1194,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-sim"
-version = "1.23.0"
+version = "1.24.0"
 dependencies = [
  "aes",
  "base64 0.23.1",
@@ -4071,7 +4071,7 @@ checksum = "2f45bb2c13fec6a6cb4c0f76a7e94839e110a14ec803ec2940777a94c347bc52"
 
 [[package]]
 name = "xtask"
-version = "1.23.0"
+version = "1.24.0"
 dependencies = [
  "govee-toolkit",
  "minisign",
