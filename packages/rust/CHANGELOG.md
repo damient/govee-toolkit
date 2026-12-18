@@ -7,10 +7,20 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.24.0] — 2026-12-18
+
 ### Added
 
 - A model row of a `devices/listed/` file takes `length_m`. The model gets it
   as `Device::geometry`, a `Geometry::Line`.
+- `Geometry::Chain { units, spacing_m }`: separate lights on one cable, read
+  from `units` and `spacing_m` of `geometry:`.
+
+### Changed
+
+- An installed catalog release drops an unknown key of `geometry:` or of a
+  listing row, and keeps the file
+  ([`docs/catalog-updates.md`](../../docs/catalog-updates.md)).
 
 ## [1.23.0] — 2026-12-15
 

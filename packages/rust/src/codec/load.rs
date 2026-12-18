@@ -117,6 +117,26 @@ impl Catalog {
     }
 }
 
+impl Catalog {
+    pub(super) fn build<'a, 'b, 'c>(
+        mut inner: Inner,
+        sources: impl IntoIterator<Item = (&'a str, &'a str)>,
+        families: impl IntoIterator<Item = (&'b str, &'b str)>,
+        listings: impl IntoIterator<Item = (&'c str, &'c str)>,
+    ) -> Result<Self> {
+        for (file, yaml) in families {
+            let family = parse_family(file, yaml)?;
+            inner.families.insert(family.family.clone(), family);
+        }
+        for (file, yaml) in sources {
+            let device = inner.parse_device(file, yaml)?;
+            inner.push(device, file)?;
+        }
+        inner.load_listings(listings)?;
+        Ok(Self(std::sync::Arc::new(inner)))
+    }
+}
+
 impl Inner {
     /// Every listing first, then each file that adds to listed models.
     pub(super) fn load_listings<'a>(
@@ -150,7 +170,9 @@ impl Inner {
         file: &str,
         yaml: &str,
     ) -> Result<(Listing, Vec<Device>, serde_norway::Mapping)> {
-        let parsed: ListingFile = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
+        let yaml = self.source(file, yaml)?;
+        let parsed: ListingFile =
+            serde_norway::from_str(&yaml).map_err(|e| device_file(file, e))?;
         check_version(file, parsed.schema_version)?;
 
         let mut body = parsed.device;
