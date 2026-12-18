@@ -11,7 +11,18 @@ include:
   - lan-documented
   - lan-razer
   - lan-segments
+  - lan-zone-brightness
+  - lan-music
+  - scene-rgbic
+  - ble-core
+  - ble-reads
+  - ble-zone-mask
+  - ble-segments
+  - ble-music
   - cloud-openapi
+  - cloud-segments
+  - cloud-zone-settings
+  - cloud-music
 
 candidate_aliases: []
 
@@ -20,6 +31,8 @@ capabilities:
   brightness:  { range: [1, 100] }
   color:
   colortemp:   { range_kelvin: [2700, 6500] }
+  music:
+  segment_brightness:
   segments:
     count: 6              # one zone per light
     native_pixels: 6      # the phone controller's per-model configuration
@@ -27,21 +40,31 @@ capabilities:
 modes:
   lan:
     support: unknown
-    capabilities: [power, brightness, color, colortemp, segments]
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
     unreachable: {}
     notes: >-
       Requires LAN Control enabled in the Govee Home app. H7057 in a pack of 6
       lights on one cable, one zone per light. Nobody probed this model: the
       commands are the ones that H7057 answered.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Nobody probed this model: the commands are the ones that H7057
+      answered.
   cloud:
     support: unknown
-    capabilities: [power, brightness, color, colortemp]
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
     unreachable: {}
     notes: >-
       The documented HTTPS API. Nobody probed this model.
 
 overrides:
   lan:
+    segment_brightness_masked:
+      args:
+        zones: { count: 6 }
     segment_color_masked:
       args:
         zones: { count: 6 }
@@ -50,6 +73,26 @@ overrides:
         gradient: { default: 0 }
         nb_seg: { range: [1, 6] }
         colors: { max_len: 6 }
+  ble:
+    segment_brightness_masked:
+      args:
+        zones: { count: 6 }
+    color:
+      args:
+        zones: { count: 6 }
+    colortemp:
+      args:
+        zones: { count: 6 }
+    segment_color:
+      args:
+        zones: { count: 6 }
+  cloud:
+    segment_color:
+      args:
+        zones: { count: 6 }
+    segment_brightness:
+      args:
+        zones: { count: 6 }
 
 geometry:
   units: 6

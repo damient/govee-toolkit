@@ -6,165 +6,1325 @@
     {
       "name": "power on",
       "command": "power",
-      "args": { "on": 1 },
-      "message": { "msg": { "cmd": "turn", "data": { "value": 1 } } },
+      "args": {
+        "on": 1
+      },
+      "message": {
+        "msg": {
+          "cmd": "turn",
+          "data": {
+            "value": 1
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the command was exercised on the unit through the CLI"
     },
     {
       "name": "power off",
       "command": "power",
-      "args": { "on": 0 },
-      "message": { "msg": { "cmd": "turn", "data": { "value": 0 } } },
+      "args": {
+        "on": 0
+      },
+      "message": {
+        "msg": {
+          "cmd": "turn",
+          "data": {
+            "value": 0
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the command was exercised on the unit through the CLI"
     },
     {
       "name": "brightness 50%",
       "command": "brightness",
-      "args": { "level": 50 },
-      "message": { "msg": { "cmd": "brightness", "data": { "value": 50 } } },
+      "args": {
+        "level": 50
+      },
+      "message": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 50
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the command was exercised on the unit through the CLI"
     },
     {
       "name": "brightness 0, which this firmware stores and renders as the minimum",
       "command": "brightness",
-      "args": { "level": 0 },
-      "message": { "msg": { "cmd": "brightness", "data": { "value": 0 } } },
+      "args": {
+        "level": 0
+      },
+      "message": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 0
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the command was exercised on the unit through the CLI"
     },
     {
       "name": "brightness at the top of the range",
       "command": "brightness",
-      "args": { "level": 100 },
-      "message": { "msg": { "cmd": "brightness", "data": { "value": 100 } } },
+      "args": {
+        "level": 100
+      },
+      "message": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 100
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the command was exercised on the unit through the CLI"
     },
     {
       "name": "colour red",
       "command": "color",
-      "args": { "r": 255, "g": 0, "b": 0 },
-      "message": { "msg": { "cmd": "colorwc", "data": { "color": { "r": 255, "g": 0, "b": 0 }, "colorTemInKelvin": 0 } } },
+      "args": {
+        "r": 255,
+        "g": 0,
+        "b": 0
+      },
+      "message": {
+        "msg": {
+          "cmd": "colorwc",
+          "data": {
+            "color": {
+              "r": 255,
+              "g": 0,
+              "b": 0
+            },
+            "colorTemInKelvin": 0
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the command was exercised on the unit through the CLI"
     },
     {
       "name": "colour temperature at the low bound of this model",
       "command": "colortemp",
-      "args": { "kelvin": 2700 },
-      "message": { "msg": { "cmd": "colorwc", "data": { "color": { "r": 0, "g": 0, "b": 0 }, "colorTemInKelvin": 2700 } } },
+      "args": {
+        "kelvin": 2700
+      },
+      "message": {
+        "msg": {
+          "cmd": "colorwc",
+          "data": {
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0
+            },
+            "colorTemInKelvin": 2700
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the bound was measured on the unit"
     },
     {
       "name": "colour temperature at the high bound of this model",
       "command": "colortemp",
-      "args": { "kelvin": 6500 },
-      "message": { "msg": { "cmd": "colorwc", "data": { "color": { "r": 0, "g": 0, "b": 0 }, "colorTemInKelvin": 6500 } } },
+      "args": {
+        "kelvin": 6500
+      },
+      "message": {
+        "msg": {
+          "cmd": "colorwc",
+          "data": {
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0
+            },
+            "colorTemInKelvin": 6500
+          }
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the bound was measured on the unit"
     },
     {
       "name": "status request",
       "command": "status",
       "args": {},
-      "message": { "msg": { "cmd": "devStatus", "data": {} } },
+      "message": {
+        "msg": {
+          "cmd": "devStatus",
+          "data": {}
+        }
+      },
       "source": "derived from docs/protocol/lan.md 1, not captured; the command was exercised on the unit through the CLI"
     },
     {
       "name": "undocumented raw status request",
       "command": "raw_status",
       "args": {},
-      "message": { "msg": { "cmd": "status", "data": {} } },
+      "message": {
+        "msg": {
+          "cmd": "status",
+          "data": {}
+        }
+      },
       "source": "derived from docs/protocol/lan.md 2.2, not captured"
     },
     {
       "name": "arm the segment channel",
       "command": "dreamview_enable",
-      "args": { "on": 1 },
+      "args": {
+        "on": 1
+      },
       "frame_hex": "bb0001b1010a",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwABsQEK" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwABsQEK"
+          }
+        }
+      },
       "source": "derived from the frame layout in docs/protocol/lan.md 2.3, not captured; the frame was exercised on the unit through the CLI"
     },
     {
       "name": "disarm the segment channel",
       "command": "dreamview_enable",
-      "args": { "on": 0 },
+      "args": {
+        "on": 0
+      },
       "frame_hex": "bb0001b1000b",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwABsQAL" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwABsQAL"
+          }
+        }
+      },
       "source": "derived from the frame layout in docs/protocol/lan.md 2.3, not captured"
     },
     {
       "name": "three hard-edged zones, red green blue, zone 0 at the base",
       "command": "segment_color",
-      "args": { "gradient": 0, "colors": [[255, 0, 0], [0, 255, 0], [0, 0, 255]] },
+      "args": {
+        "gradient": 0,
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            0,
+            255
+          ]
+        ]
+      },
       "frame_hex": "bb000bb00003ff000000ff000000fffc",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwALsAAD/wAAAP8AAAD//A==" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwALsAAD/wAAAP8AAAD//A=="
+          }
+        }
+      },
       "source": "derived from the frame layout in docs/protocol/lan.md 2.3, not captured; the frame was exercised on the unit through the CLI"
     },
     {
       "name": "red over zones 0 to 2, in ptReal",
       "command": "segment_color_masked",
-      "args": { "colors": [[255, 0, 0]], "zones": [0, 1, 2] },
+      "args": {
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "zones": [
+          0,
+          1,
+          2
+        ]
+      },
       "frame_hex": "33051501ff0000000000000007000000000000da",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUVAf8AAAAAAAAABwAAAAAAANo="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAf8AAAAAAAAABwAAAAAAANo="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9: derived from the layout, not captured. The unit rendered zones 0 to 2 red, at the bottom of the lamp"
     },
     {
       "name": "green over zones 12 to 14, in ptReal",
       "command": "segment_color_masked",
-      "args": { "colors": [[0, 255, 0]], "zones": [12, 13, 14] },
+      "args": {
+        "colors": [
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "zones": [
+          12,
+          13,
+          14
+        ]
+      },
       "frame_hex": "3305150100ff00000000000000700000000000ad",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUVAQD/AAAAAAAAAHAAAAAAAK0="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAQD/AAAAAAAAAHAAAAAAAK0="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9: derived from the layout, not captured. The unit rendered zones 12 to 14 green, at the top of the lamp"
     },
     {
       "name": "music, effect 4, blue imposed, in ptReal",
       "command": "music",
-      "args": { "effect": 4, "sensitivity": 99, "soft": 0, "color_mode": 1, "r": 0, "g": 0, "b": 255 },
+      "args": {
+        "effect": 4,
+        "sensitivity": 99,
+        "soft": 0,
+        "color_mode": 1,
+        "r": 0,
+        "g": 0,
+        "b": 255
+      },
       "frame_hex": "330513046300010000ff000000000000000000bc",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUTBGMAAQAA/wAAAAAAAAAAALw="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUTBGMAAQAA/wAAAAAAAAAAALw="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9 and ble.md 2.7: derived from the layout, not captured. The unit played it on sound, in blue"
     },
     {
       "name": "music, effect 0, colors left to the firmware, in ptReal",
       "command": "music",
-      "args": { "effect": 0, "sensitivity": 99, "soft": 1, "color_mode": 0, "r": 0, "g": 0, "b": 0 },
+      "args": {
+        "effect": 0,
+        "sensitivity": 99,
+        "soft": 1,
+        "color_mode": 0,
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
       "frame_hex": "3305130063010000000000000000000000000047",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUTAGMBAAAAAAAAAAAAAAAAAEc="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUTAGMBAAAAAAAAAAAAAAAAAEc="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9 and ble.md 2.7: derived from the layout, not captured. The unit changed effect and played it on sound, in the colors of the firmware"
     },
     {
       "name": "a drawing in red over white, twinkling and scrolling up",
       "command": "draw_cells",
-      "args": { "background_red": 255, "background_green": 255, "background_blue": 255, "cells": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 24, 36, 42, 43, 46, 48, 54, 55, 56, 57, 58, 60, 65, 72, 76, 77, 84, 89, 96, 108, 116, 120, 128], "colors": [[255, 0, 0]], "speed": 50, "motion": 1 },
-      "frames_hex": ["a3000104585affffff6400013800032a0001250b", "a301ff0000000102030405060708090a0b0c1445", "a30218242a2b2e30363738393a3c41484c4d54d8", "a3ff59606c7478803264010001ffff00000000d3", "33050a20035a0000000000000000000000000045"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABBFha////ZAABOAADKgABJQs=", "owH/AAAAAQIDBAUGBwgJCgsMFEU=", "owIYJCorLjA2Nzg5OjxBSExNVNg=", "o/9ZYGx0eIAyZAEAAf//AAAAANM=", "MwUKIANaAAAAAAAAAAAAAAAAAEU="] } } },
+      "args": {
+        "background_red": 255,
+        "background_green": 255,
+        "background_blue": 255,
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          20,
+          24,
+          36,
+          42,
+          43,
+          46,
+          48,
+          54,
+          55,
+          56,
+          57,
+          58,
+          60,
+          65,
+          72,
+          76,
+          77,
+          84,
+          89,
+          96,
+          108,
+          116,
+          120,
+          128
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "speed": 50,
+        "motion": 1
+      },
+      "frames_hex": [
+        "a3000104585affffff6400013800032a0001250b",
+        "a301ff0000000102030405060708090a0b0c1445",
+        "a30218242a2b2e30363738393a3c41484c4d54d8",
+        "a3ff59606c7478803264010001ffff00000000d3",
+        "33050a20035a0000000000000000000000000045"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABBFha////ZAABOAADKgABJQs=",
+              "owH/AAAAAQIDBAUGBwgJCgsMFEU=",
+              "owIYJCorLjA2Nzg5OjxBSExNVNg=",
+              "o/9ZYGx0eIAyZAEAAf//AAAAANM=",
+              "MwUKIANaAAAAAAAAAAAAAAAAAEU="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.3: the layout of a capture of the phone controller, rebuilt with another drawing. The unit stored it and played it twinkling and scrolling up, over lan in ptReal"
     },
     {
       "name": "two colors over black, still",
       "command": "draw_cells",
-      "args": { "background_red": 0, "background_green": 0, "background_blue": 0, "cells": [0, 1, 131], "colors": [[255, 0, 0], [255, 0, 0], [0, 0, 255]], "speed": 0, "motion": 0 },
-      "frames_hex": ["a3000103585a0000006400011a00030c000202d3", "a301ff00000001010000ff830064000001ffff44", "a3ff00000000000000000000000000000000005c", "33050a20035a0000000000000000000000000045"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABA1haAAAAZAABGgADDAACAtM=", "owH/AAAAAQEAAP+DAGQAAAH//0Q=", "o/8AAAAAAAAAAAAAAAAAAAAAAFw=", "MwUKIANaAAAAAAAAAAAAAAAAAEU="] } } },
+      "args": {
+        "background_red": 0,
+        "background_green": 0,
+        "background_blue": 0,
+        "cells": [
+          0,
+          1,
+          131
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            255
+          ]
+        ],
+        "speed": 0,
+        "motion": 0
+      },
+      "frames_hex": [
+        "a3000103585a0000006400011a00030c000202d3",
+        "a301ff00000001010000ff830064000001ffff44",
+        "a3ff00000000000000000000000000000000005c",
+        "33050a20035a0000000000000000000000000045"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABA1haAAAAZAABGgADDAACAtM=",
+              "owH/AAAAAQEAAP+DAGQAAAH//0Q=",
+              "o/8AAAAAAAAAAAAAAAAAAAAAAFw=",
+              "MwUKIANaAAAAAAAAAAAAAAAAAEU="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.3: worked out from the layout, not captured. Two colors make two groups"
     },
     {
       "name": "interpolation on, in ptReal",
       "command": "gradient",
-      "args": { "on": 1 },
-      "frames_hex": ["33a3010000000000000000000000000000000091"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["M6MBAAAAAAAAAAAAAAAAAAAAAJE="] } } },
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "33a3010000000000000000000000000000000091"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "M6MBAAAAAAAAAAAAAAAAAAAAAJE="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 2.6 inside ptReal, worked out from the documented layout, not captured"
     },
     {
       "name": "interpolation off, in ptReal",
       "command": "gradient",
-      "args": { "on": 0 },
-      "frames_hex": ["33a3000000000000000000000000000000000090"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["M6MAAAAAAAAAAAAAAAAAAAAAAJA="] } } },
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "33a3000000000000000000000000000000000090"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "M6MAAAAAAAAAAAAAAAAAAAAAAJA="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 2.6 inside ptReal, worked out from the documented layout, not captured"
     },
     {
       "name": "every LED held still by the defaults: the bottom ring in green, the rest in blue",
       "command": "draw_cells",
-      "args": { "cells": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131], "colors": [[0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255], [0, 0, 255]] },
+      "args": {
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131
+        ],
+        "colors": [
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255
+          ]
+        ]
+      },
       "frames_hex": [
         "a300010a585a0000006400019b00038d00020cd4",
         "a30100ff00000102030405060708090a0b780025",
@@ -178,67 +1338,280 @@
         "a3ff8182830064ff0001ffff0000000000000046",
         "33050a20035a0000000000000000000000000045"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABClhaAAAAZAABmwADjQACDNQ=", "owEA/wAAAQIDBAUGBwgJCgt4ACU=", "owIA/wwNDg8QERITFBUWFxgZGkU=", "owMbHB0eHyAhIiMkJSYnKCkqK7s=", "owQsLS4vMDEyMzQ1Njc4OTo7PJs=", "owU9Pj9AQUJDREVGR0hJSktMTZs=", "owZOT1BRUlNUVVZXWFlaW1xdXvs=", "owdfYGFiY2RlZmdoaWprbG1ub/s=", "owhwcXJzdHV2d3h5ent8fX5/gCs=", "o/+BgoMAZP8AAf//AAAAAAAAAEY=", "MwUKIANaAAAAAAAAAAAAAAAAAEU="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABClhaAAAAZAABmwADjQACDNQ=",
+              "owEA/wAAAQIDBAUGBwgJCgt4ACU=",
+              "owIA/wwNDg8QERITFBUWFxgZGkU=",
+              "owMbHB0eHyAhIiMkJSYnKCkqK7s=",
+              "owQsLS4vMDEyMzQ1Njc4OTo7PJs=",
+              "owU9Pj9AQUJDREVGR0hJSktMTZs=",
+              "owZOT1BRUlNUVVZXWFlaW1xdXvs=",
+              "owdfYGFiY2RlZmdoaWprbG1ub/s=",
+              "owhwcXJzdHV2d3h5ent8fX5/gCs=",
+              "o/+BgoMAZP8AAf//AAAAAAAAAEY=",
+              "MwUKIANaAAAAAAAAAAAAAAAAAEU="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.3, worked out from the documented layout, with the defaults black, speed 0 and motion 255"
     },
     {
       "name": "a scene of 40 bytes, code 16182, low byte first",
       "command": "scene_rgbic",
-      "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 2 },
+      "args": {
+        "code": 16182,
+        "param": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "scene_type": 2
+      },
       "frames_hex": [
         "a3000103020102030405060708090a0b0c0d0eac",
         "a3010f101112131415161718191a1b1c1d1e1fad",
         "a3ff202122232425262728000000000000000074",
         "330504363f00000000000000000000000000003b"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAwIBAgMEBQYHCAkKCwwNDqw=", "owEPEBESExQVFhcYGRobHB0eH60=", "o/8gISIjJCUmJygAAAAAAAAAAHQ=", "MwUENj8AAAAAAAAAAAAAAAAAADs="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAwIBAgMEBQYHCAkKCwwNDqw=",
+              "owEPEBESExQVFhcYGRobHB0eH60=",
+              "o/8gISIjJCUmJygAAAAAAAAAAHQ=",
+              "MwUENj8AAAAAAAAAAAAAAAAAADs="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
       "name": "a stored scene, code 8",
       "command": "scene_builtin",
-      "args": { "code": 8 },
+      "args": {
+        "code": 8
+      },
       "frames_hex": [
         "330504080000000000000000000000000000003a"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUECAAAAAAAAAAAAAAAAAAAADo="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUECAAAAAAAAAAAAAAAAAAAADo="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout"
     },
     {
       "name": "a type 1 scene of 20 bytes, code 107",
       "command": "scene_rgb",
-      "args": { "code": 107, "param": [65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84], "scene_type": 1 },
+      "args": {
+        "code": 107,
+        "param": [
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84
+        ],
+        "scene_type": 1
+      },
       "frames_hex": [
         "a3000102014142434445464748494a4b4c4d4eae",
         "a3ff4f5051525354000000000000000000000047",
         "3305046b00000000000000000000000000000059"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAgFBQkNERUZHSElKS0xNTq4=", "o/9PUFFSU1QAAAAAAAAAAAAAAEc=", "MwUEawAAAAAAAAAAAAAAAAAAAFk="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAgFBQkNERUZHSElKS0xNTq4=",
+              "o/9PUFFSU1QAAAAAAAAAAAAAAEc=",
+              "MwUEawAAAAAAAAAAAAAAAAAAAFk="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
       "name": "a type 5 scene of 21 bytes: 5A replaces the first byte, code 8481",
       "command": "scene_drawing",
-      "args": { "code": 8481, "param": [65, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "scene_type": 5 },
+      "args": {
+        "code": 8481,
+        "param": [
+          65,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "scene_type": 5
+      },
       "frames_hex": [
         "a3000102585a0102030405060708090a0b0c0da3",
         "a3ff0e0f10111213140000000000000000000049",
         "3305042121000000000000000000000000000032"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAlhaAQIDBAUGBwgJCgsMDaM=", "o/8ODxAREhMUAAAAAAAAAAAAAEk=", "MwUEISEAAAAAAAAAAAAAAAAAADI="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAlhaAQIDBAUGBwgJCgsMDaM=",
+              "o/8ODxAREhMUAAAAAAAAAAAAAEk=",
+              "MwUEISEAAAAAAAAAAAAAAAAAADI="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
       "name": "a type 5 scene turned by 120 degrees: the background and each group change color, code 8481",
       "command": "scene_drawing",
-      "args": { "code": 8481, "hue": 120, "param": [65, 1, 1, 1, 100, 0, 1, 26, 0, 3, 12, 0, 2, 2, 255, 0, 0, 0, 1, 1, 0, 255, 0, 2, 50, 100, 255, 0, 1, 255, 255, 0, 0, 0, 0], "scene_type": 5 },
+      "args": {
+        "code": 8481,
+        "hue": 120,
+        "param": [
+          65,
+          1,
+          1,
+          1,
+          100,
+          0,
+          1,
+          26,
+          0,
+          3,
+          12,
+          0,
+          2,
+          2,
+          255,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          255,
+          0,
+          2,
+          50,
+          100,
+          255,
+          0,
+          1,
+          255,
+          255,
+          0,
+          0,
+          0,
+          0
+        ],
+        "scene_type": 5
+      },
       "frames_hex": [
         "a3000103585a0101016400011a00030c000202d2",
         "a30100ff000001010000ff023264ff0001ffff08",
         "a3ff00000000000000000000000000000000005c",
         "3305042121000000000000000000000000000032"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABA1haAQEBZAABGgADDAACAtI=", "owEA/wAAAQEAAP8CMmT/AAH//wg=", "o/8AAAAAAAAAAAAAAAAAAAAAAFw=", "MwUEISEAAAAAAAAAAAAAAAAAADI="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABA1haAQEBZAABGgADDAACAtI=",
+              "owEA/wAAAQEAAP8CMmT/AAH//wg=",
+              "o/8AAAAAAAAAAAAAAAAAAAAAAFw=",
+              "MwUEISEAAAAAAAAAAAAAAAAAADI="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.3 and 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
@@ -247,16 +1620,47 @@
       "args": {
         "effect": 57,
         "colors": [
-          [255, 0, 0],
-          [255, 127, 0],
-          [255, 255, 0],
-          [0, 255, 0],
-          [0, 0, 255],
-          [0, 255, 255],
-          [139, 0, 255]
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            127,
+            0
+          ],
+          [
+            255,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ],
+          [
+            139,
+            0,
+            255
+          ]
         ],
         "colors_count": 7,
-        "params": [1, 0],
+        "params": [
+          1,
+          0
+        ],
         "sensitivity": 99
       },
       "frames_hex": [
@@ -264,33 +1668,77 @@
         "a3ff0000ff00ffff8b00ff0100000000000000d6",
         "330513396300000000000000000000000000007f"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAkE5B/8AAP9/AP//AAD/AF8=", "o/8AAP8A//+LAP8BAAAAAAAAANY=", "MwUTOWMAAAAAAAAAAAAAAAAAAH8="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAkE5B/8AAP9/AP//AAD/AF8=",
+              "o/8AAP8A//+LAP8BAAAAAAAAANY=",
+              "MwUTOWMAAAAAAAAAAAAAAAAAAH8="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9 and ble.md 6.2: derived from the layout, not captured. The frames are the ones of the ble vector"
+    },
+    {
+      "name": "zones 0 and 1 at 10 %, in ptReal",
+      "command": "segment_brightness_masked",
+      "args": {
+        "level": 10,
+        "zones": [
+          0,
+          1
+        ]
+      },
+      "frame_hex": "330515020a030000000000000000000000000028",
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAgoDAAAAAAAAAAAAAAAAACg="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/lan.md 2.5 and ble.md 2.4: derived from the layout, not captured. The unit dimmed the zones that a mask of zones 0 to 4 named, and the others kept their brightness."
     }
   ],
   "errors": [
     {
       "name": "brightness above 100 is rejected, and this firmware would have clamped it to 100",
       "command": "brightness",
-      "args": { "level": 101 },
+      "args": {
+        "level": 101
+      },
       "code": "out_of_range"
     },
     {
       "name": "colour temperature below the device range, which the firmware clamps to 2700",
       "command": "colortemp",
-      "args": { "kelvin": 2699 },
+      "args": {
+        "kelvin": 2699
+      },
       "code": "out_of_range"
     },
     {
       "name": "colour temperature above the device range, which the firmware clamps to 6500",
       "command": "colortemp",
-      "args": { "kelvin": 6501 },
+      "args": {
+        "kelvin": 6501
+      },
       "code": "out_of_range"
     },
     {
       "name": "a colour channel past one byte",
       "command": "color",
-      "args": { "r": 256, "g": 0, "b": 0 },
+      "args": {
+        "r": 256,
+        "g": 0,
+        "b": 0
+      },
       "code": "out_of_range"
     },
     {
@@ -302,13 +1750,686 @@
     {
       "name": "an argument the command does not declare",
       "command": "brightness",
-      "args": { "level": 50, "fade": 1 },
+      "args": {
+        "level": 50,
+        "fade": 1
+      },
       "code": "unknown_arg"
     },
     {
       "name": "one zone past the ceiling this firmware renders, which it would drop in silence",
       "command": "segment_color",
-      "args": { "gradient": 0, "nb_seg": 133, "colors": [[255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0]] },
+      "args": {
+        "gradient": 0,
+        "nb_seg": 133,
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ]
+        ]
+      },
       "code": "out_of_range"
     },
     {
@@ -320,31 +2441,134 @@
     {
       "name": "a cell past the 12 by 11 grid",
       "command": "draw_cells",
-      "args": { "background_red": 0, "background_green": 0, "background_blue": 0, "cells": [132], "colors": [[255, 0, 0]], "speed": 50, "motion": 0 },
+      "args": {
+        "background_red": 0,
+        "background_green": 0,
+        "background_blue": 0,
+        "cells": [
+          132
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "speed": 50,
+        "motion": 0
+      },
       "code": "out_of_range"
     },
     {
       "name": "two colors for three cells",
       "command": "draw_cells",
-      "args": { "background_red": 0, "background_green": 0, "background_blue": 0, "cells": [0, 1, 2], "colors": [[255, 0, 0], [0, 0, 255]], "speed": 50, "motion": 0 },
+      "args": {
+        "background_red": 0,
+        "background_green": 0,
+        "background_blue": 0,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            255
+          ]
+        ],
+        "speed": 50,
+        "motion": 0
+      },
       "code": "repeat_count_mismatch"
     },
     {
       "name": "one cell named twice",
       "command": "draw_cells",
-      "args": { "background_red": 0, "background_green": 0, "background_blue": 0, "cells": [5, 5], "colors": [[255, 0, 0]], "speed": 50, "motion": 0 },
+      "args": {
+        "background_red": 0,
+        "background_green": 0,
+        "background_blue": 0,
+        "cells": [
+          5,
+          5
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "speed": 50,
+        "motion": 0
+      },
       "code": "arg_syntax"
     },
     {
       "name": "a scene type that the transfer does not carry",
       "command": "scene_rgbic",
-      "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 3 },
+      "args": {
+        "code": 16182,
+        "param": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "scene_type": 3
+      },
       "code": "out_of_range"
     },
     {
       "name": "a code past 16 bits",
       "command": "scene_builtin",
-      "args": { "code": 65536 },
+      "args": {
+        "code": 65536
+      },
       "code": "out_of_range"
     }
   ]

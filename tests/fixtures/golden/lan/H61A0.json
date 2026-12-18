@@ -6,32 +6,70 @@
     {
       "name": "power on",
       "command": "power",
-      "args": { "on": 1 },
-      "message": { "msg": { "cmd": "turn", "data": { "value": 1 } } },
+      "args": {
+        "on": 1
+      },
+      "message": {
+        "msg": {
+          "cmd": "turn",
+          "data": {
+            "value": 1
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 1, documented"
     },
     {
       "name": "power off",
       "command": "power",
-      "args": { "on": 0 },
-      "message": { "msg": { "cmd": "turn", "data": { "value": 0 } } },
+      "args": {
+        "on": 0
+      },
+      "message": {
+        "msg": {
+          "cmd": "turn",
+          "data": {
+            "value": 0
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 1, documented"
     },
     {
       "name": "brightness 50%",
       "command": "brightness",
-      "args": { "level": 50 },
-      "message": { "msg": { "cmd": "brightness", "data": { "value": 50 } } },
+      "args": {
+        "level": 50
+      },
+      "message": {
+        "msg": {
+          "cmd": "brightness",
+          "data": {
+            "value": 50
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 1, documented"
     },
     {
       "name": "colour red",
       "command": "color",
-      "args": { "r": 255, "g": 0, "b": 0 },
+      "args": {
+        "r": 255,
+        "g": 0,
+        "b": 0
+      },
       "message": {
         "msg": {
           "cmd": "colorwc",
-          "data": { "color": { "r": 255, "g": 0, "b": 0 }, "colorTemInKelvin": 0 }
+          "data": {
+            "color": {
+              "r": 255,
+              "g": 0,
+              "b": 0
+            },
+            "colorTemInKelvin": 0
+          }
         }
       },
       "source": "docs/protocol/lan.md 1, documented"
@@ -39,11 +77,20 @@
     {
       "name": "colour temperature 4000 K",
       "command": "colortemp",
-      "args": { "kelvin": 4000 },
+      "args": {
+        "kelvin": 4000
+      },
       "message": {
         "msg": {
           "cmd": "colorwc",
-          "data": { "color": { "r": 0, "g": 0, "b": 0 }, "colorTemInKelvin": 4000 }
+          "data": {
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0
+            },
+            "colorTemInKelvin": 4000
+          }
         }
       },
       "source": "docs/protocol/lan.md 1, documented"
@@ -52,108 +99,841 @@
       "name": "status request",
       "command": "status",
       "args": {},
-      "message": { "msg": { "cmd": "devStatus", "data": {} } },
+      "message": {
+        "msg": {
+          "cmd": "devStatus",
+          "data": {}
+        }
+      },
       "source": "docs/protocol/lan.md 1, documented"
     },
     {
       "name": "undocumented raw status request",
       "command": "raw_status",
       "args": {},
-      "message": { "msg": { "cmd": "status", "data": {} } },
+      "message": {
+        "msg": {
+          "cmd": "status",
+          "data": {}
+        }
+      },
       "source": "docs/protocol/lan.md 2.2: undocumented. The envelope is taken from the device file, the reply shape was observed but the request was not captured"
     },
     {
       "name": "arm the segment channel",
       "command": "dreamview_enable",
-      "args": { "on": 1 },
+      "args": {
+        "on": 1
+      },
       "frame_hex": "bb0001b1010a",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwABsQEK" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwABsQEK"
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.3: captured frame, checksum included"
     },
     {
       "name": "disarm the segment channel",
       "command": "dreamview_enable",
-      "args": { "on": 0 },
+      "args": {
+        "on": 0
+      },
       "frame_hex": "bb0001b1000b",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwABsQAL" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwABsQAL"
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.3: derived from the frame layout, not captured. This is what a stream sends on close"
     },
     {
       "name": "one lit zone at native resolution, 42 zones on the 3 m unit",
       "command": "segment_color",
-      "args": { "gradient": 0, "colors": [[255, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]] },
+      "args": {
+        "gradient": 0,
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
       "frame_hex": "bb0080b0002aff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005e",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwCAsAAq/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXg==" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwCAsAAq/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXg=="
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.3: derived from the frame layout, not captured. nb_seg is a single byte, so 42 zones is well inside the protocol's range"
     },
     {
       "name": "two hard-edged zones, red then green, nb_seg derived from colors",
       "command": "segment_color",
-      "args": { "gradient": 0, "colors": [[255, 0, 0], [0, 255, 0]] },
+      "args": {
+        "gradient": 0,
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ]
+      },
       "frame_hex": "bb0008b00002ff000000ff0001",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwAIsAAC/wAAAP8AAQ==" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwAIsAAC/wAAAP8AAQ=="
+          }
+        }
+      },
       "source": "derived from the frame layout in docs/protocol/lan.md 2.3, not captured"
     },
     {
       "name": "same frame with nb_seg stated explicitly",
       "command": "segment_color",
-      "args": { "gradient": 0, "nb_seg": 2, "colors": [[255, 0, 0], [0, 255, 0]] },
+      "args": {
+        "gradient": 0,
+        "nb_seg": 2,
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ]
+      },
       "frame_hex": "bb0008b00002ff000000ff0001",
-      "message": { "msg": { "cmd": "razer", "data": { "pt": "uwAIsAAC/wAAAP8AAQ==" } } },
+      "message": {
+        "msg": {
+          "cmd": "razer",
+          "data": {
+            "pt": "uwAIsAAC/wAAAP8AAQ=="
+          }
+        }
+      },
       "source": "derived from the frame layout in docs/protocol/lan.md 2.3, not captured"
     },
     {
       "name": "red over zones 0 to 4, in ptReal",
       "command": "segment_color_masked",
-      "args": { "colors": [[255, 0, 0]], "zones": [0, 1, 2, 3, 4] },
+      "args": {
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "zones": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
       "frame_hex": "33051501ff000000000000001f000000000000c2",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUVAf8AAAAAAAAAHwAAAAAAAMI="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAf8AAAAAAAAAHwAAAAAAAMI="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9: derived from the layout, not captured. The unit rendered zones 0 to 4 red and left the others alone"
     },
     {
       "name": "white over zones 10 to 14, in ptReal",
       "command": "segment_color_masked",
-      "args": { "colors": [[255, 255, 255]], "zones": [10, 11, 12, 13, 14] },
+      "args": {
+        "colors": [
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "zones": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
       "frame_hex": "33051501ffffff0000000000007c0000000000a1",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUVAf///wAAAAAAAHwAAAAAAKE="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAf///wAAAAAAAHwAAAAAAKE="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9: derived from the layout, not captured. The unit rendered it, and left the raw segment channel for its stored zones"
     },
     {
       "name": "the first transfer of a capture, effect 9",
       "command": "draw_cells",
-      "args": { "effect": 9, "speed": 51, "background_brightness": 100, "background_red": 255, "background_green": 255, "background_blue": 255, "cells": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], "colors": [[255, 0, 0]] },
-      "frames_hex": ["a300010303093364ffffff0115ff0000020304ed", "a30105060708090a0b0c0d0e0f101112131415a7", "a3ff16000000000000000000000000000000004a", "33050a200300000000000000000000000000001f"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAwMJM2T///8BFf8AAAIDBO0=", "owEFBgcICQoLDA0ODxAREhMUFac=", "o/8WAAAAAAAAAAAAAAAAAAAAAEo=", "MwUKIAMAAAAAAAAAAAAAAAAAAB8="] } } },
+      "args": {
+        "effect": 9,
+        "speed": 51,
+        "background_brightness": 100,
+        "background_red": 255,
+        "background_green": 255,
+        "background_blue": 255,
+        "cells": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ]
+      },
+      "frames_hex": [
+        "a300010303093364ffffff0115ff0000020304ed",
+        "a30105060708090a0b0c0d0e0f101112131415a7",
+        "a3ff16000000000000000000000000000000004a",
+        "33050a200300000000000000000000000000001f"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAwMJM2T///8BFf8AAAIDBO0=",
+              "owEFBgcICQoLDA0ODxAREhMUFac=",
+              "o/8WAAAAAAAAAAAAAAAAAAAAAEo=",
+              "MwUKIAMAAAAAAAAAAAAAAAAAAB8="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.4: the ble capture, inside ptReal. The same layout with other cells rendered over lan"
     },
     {
       "name": "the last transfer of a capture, effect 20",
       "command": "draw_cells",
-      "args": { "effect": 20, "speed": 51, "background_brightness": 100, "background_red": 255, "background_green": 255, "background_blue": 255, "cells": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 35, 38], "colors": [[255, 0, 0]] },
-      "frames_hex": ["a300010303143364ffffff0117ff0000020304f2", "a30105060708090a0b0c0d0e0f101112131415a7", "a3ff16232600000000000000000000000000004f", "33050a200300000000000000000000000000001f"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAwMUM2T///8BF/8AAAIDBPI=", "owEFBgcICQoLDA0ODxAREhMUFac=", "o/8WIyYAAAAAAAAAAAAAAAAAAE8=", "MwUKIAMAAAAAAAAAAAAAAAAAAB8="] } } },
+      "args": {
+        "effect": 20,
+        "speed": 51,
+        "background_brightness": 100,
+        "background_red": 255,
+        "background_green": 255,
+        "background_blue": 255,
+        "cells": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          35,
+          38
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ]
+      },
+      "frames_hex": [
+        "a300010303143364ffffff0117ff0000020304f2",
+        "a30105060708090a0b0c0d0e0f101112131415a7",
+        "a3ff16232600000000000000000000000000004f",
+        "33050a200300000000000000000000000000001f"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAwMUM2T///8BF/8AAAIDBPI=",
+              "owEFBgcICQoLDA0ODxAREhMUFac=",
+              "o/8WIyYAAAAAAAAAAAAAAAAAAE8=",
+              "MwUKIAMAAAAAAAAAAAAAAAAAAB8="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.4: the ble capture, inside ptReal. The same layout with other cells rendered over lan"
     },
     {
       "name": "interpolation on, in ptReal",
       "command": "gradient",
-      "args": { "on": 1 },
-      "frames_hex": ["33a3010000000000000000000000000000000091"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["M6MBAAAAAAAAAAAAAAAAAAAAAJE="] } } },
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "33a3010000000000000000000000000000000091"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "M6MBAAAAAAAAAAAAAAAAAAAAAJE="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 2.6 inside ptReal, worked out from the documented layout. The rope rendered both values over lan"
     },
     {
       "name": "interpolation off, in ptReal",
       "command": "gradient",
-      "args": { "on": 0 },
-      "frames_hex": ["33a3000000000000000000000000000000000090"],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["M6MAAAAAAAAAAAAAAAAAAAAAAJA="] } } },
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "33a3000000000000000000000000000000000090"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "M6MAAAAAAAAAAAAAAAAAAAAAAJA="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 2.6 inside ptReal, worked out from the documented layout. The rope rendered both values over lan"
     },
     {
       "name": "every LED held still by the defaults: LEDs 0 to 9 in green, the rest in red",
       "command": "draw_cells",
-      "args": { "cells": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41], "colors": [[0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [0, 255, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0]] },
+      "args": {
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41
+        ],
+        "colors": [
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ]
+        ]
+      },
       "frames_hex": [
         "a300010403090064000000020a00ff000001023c",
         "a3010304050607080920ff00000a0b0c0d0e0f7e",
@@ -161,103 +941,392 @@
         "a3ff21222324252627282900000000000000007d",
         "33050a200300000000000000000000000000001f"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABBAMJAGQAAAACCgD/AAABAjw=", "owEDBAUGBwgJIP8AAAoLDA0OD34=", "owIQERITFBUWFxgZGhscHR4fIIE=", "o/8hIiMkJSYnKCkAAAAAAAAAAH0=", "MwUKIAMAAAAAAAAAAAAAAAAAAB8="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABBAMJAGQAAAACCgD/AAABAjw=",
+              "owEDBAUGBwgJIP8AAAoLDA0OD34=",
+              "owIQERITFBUWFxgZGhscHR4fIIE=",
+              "o/8hIiMkJSYnKCkAAAAAAAAAAH0=",
+              "MwUKIAMAAAAAAAAAAAAAAAAAAB8="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.4, worked out from the documented layout, with the defaults effect 9 and speed 0"
     },
     {
       "name": "a scene of 40 bytes, code 16182, low byte first",
       "command": "scene_rgbic",
-      "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 2 },
+      "args": {
+        "code": 16182,
+        "param": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "scene_type": 2
+      },
       "frames_hex": [
         "a3000103020102030405060708090a0b0c0d0eac",
         "a3010f101112131415161718191a1b1c1d1e1fad",
         "a3ff202122232425262728000000000000000074",
         "330504363f00000000000000000000000000003b"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAwIBAgMEBQYHCAkKCwwNDqw=", "owEPEBESExQVFhcYGRobHB0eH60=", "o/8gISIjJCUmJygAAAAAAAAAAHQ=", "MwUENj8AAAAAAAAAAAAAAAAAADs="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAwIBAgMEBQYHCAkKCwwNDqw=",
+              "owEPEBESExQVFhcYGRobHB0eH60=",
+              "o/8gISIjJCUmJygAAAAAAAAAAHQ=",
+              "MwUENj8AAAAAAAAAAAAAAAAAADs="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
       "name": "a stored scene, code 8",
       "command": "scene_builtin",
-      "args": { "code": 8 },
+      "args": {
+        "code": 8
+      },
       "frames_hex": [
         "330504080000000000000000000000000000003a"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUECAAAAAAAAAAAAAAAAAAAADo="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUECAAAAAAAAAAAAAAAAAAAADo="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout"
     },
     {
       "name": "a type 2 scene turned by 120 degrees, its colors in the layout of type 2",
       "command": "scene_rgbic",
-      "args": { "code": 300, "param": [1, 32, 16, 0, 0, 5, 0, 1, 1, 2, 3, 4, 5, 6, 1, 50, 0, 3, 0, 255, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0], "scene_type": 2, "hue": 120 },
+      "args": {
+        "code": 300,
+        "param": [
+          1,
+          32,
+          16,
+          0,
+          0,
+          5,
+          0,
+          1,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          1,
+          50,
+          0,
+          3,
+          0,
+          255,
+          0,
+          255,
+          255,
+          255,
+          255,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "scene_type": 2,
+        "hue": 120
+      },
       "frames_hex": [
         "a300010302012010000005000101020304050691",
         "a301013200030000ffffffff00ff00000000006d",
         "a3ff00000000000000000000000000000000005c",
         "3305042c0100000000000000000000000000001f"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAwIBIBAAAAUAAQECAwQFBpE=", "owEBMgADAAD/////AP8AAAAAAG0=", "o/8AAAAAAAAAAAAAAAAAAAAAAFw=", "MwUELAEAAAAAAAAAAAAAAAAAAB8="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAwIBIBAAAAUAAQECAwQFBpE=",
+              "owEBMgADAAD/////AP8AAAAAAG0=",
+              "o/8AAAAAAAAAAAAAAAAAAAAAAFw=",
+              "MwUELAEAAAAAAAAAAAAAAAAAAB8="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
       "name": "a type 1 scene of 20 bytes, code 107",
       "command": "scene_rgb",
-      "args": { "code": 107, "param": [65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84], "scene_type": 1 },
+      "args": {
+        "code": 107,
+        "param": [
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84
+        ],
+        "scene_type": 1
+      },
       "frames_hex": [
         "a3000102014142434445464748494a4b4c4d4eae",
         "a3ff4f5051525354000000000000000000000047",
         "3305046b00000000000000000000000000000059"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAgFBQkNERUZHSElKS0xNTq4=", "o/9PUFFSU1QAAAAAAAAAAAAAAEc=", "MwUEawAAAAAAAAAAAAAAAAAAAFk="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAgFBQkNERUZHSElKS0xNTq4=",
+              "o/9PUFFSU1QAAAAAAAAAAAAAAEc=",
+              "MwUEawAAAAAAAAAAAAAAAAAAAFk="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The parameters are written for this vector"
     },
     {
       "name": "music, effect 4, green imposed, in ptReal",
       "command": "music",
-      "args": { "effect": 4, "sensitivity": 99, "soft": 0, "color_mode": 1, "r": 0, "g": 255, "b": 0 },
+      "args": {
+        "effect": 4,
+        "sensitivity": 99,
+        "soft": 0,
+        "color_mode": 1,
+        "r": 0,
+        "g": 255,
+        "b": 0
+      },
       "frame_hex": "3305130463000100ff00000000000000000000bc",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUTBGMAAQD/AAAAAAAAAAAAALw="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUTBGMAAQD/AAAAAAAAAAAAALw="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9 and ble.md 2.7: derived from the layout, not captured. The unit played it on sound, in green"
     },
     {
       "name": "music, effect 0, colors left to the firmware, in ptReal",
       "command": "music",
-      "args": { "effect": 0, "sensitivity": 99, "soft": 1, "color_mode": 0, "r": 0, "g": 0, "b": 0 },
+      "args": {
+        "effect": 0,
+        "sensitivity": 99,
+        "soft": 1,
+        "color_mode": 0,
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
       "frame_hex": "3305130063010000000000000000000000000047",
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["MwUTAGMBAAAAAAAAAAAAAAAAAEc="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUTAGMBAAAAAAAAAAAAAAAAAEc="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9 and ble.md 2.7: derived from the layout, not captured. The unit rendered nothing: it kept the effect before it"
     },
     {
       "name": "music effect 50 in ptReal, with the parameters the vendor app computes for 42 ICs",
       "command": "music_effect",
-      "args": { "effect": 50, "colors": [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 0, 255], [0, 255, 255], [139, 0, 255]], "colors_count": 7, "params": [3, 0, 99], "sensitivity": 99 },
+      "args": {
+        "effect": 50,
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            127,
+            0
+          ],
+          [
+            255,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ],
+          [
+            139,
+            0,
+            255
+          ]
+        ],
+        "colors_count": 7,
+        "params": [
+          3,
+          0,
+          99
+        ],
+        "sensitivity": 99
+      },
       "frames_hex": [
         "a3000102413207ff0000ff7f00ffff0000ff0054",
         "a3ff0000ff00ffff8b00ff0300630000000000b7",
         "3305133263000000000000000000000000000074"
       ],
-      "message": { "msg": { "cmd": "ptReal", "data": { "command": ["owABAkEyB/8AAP9/AP//AAD/AFQ=", "o/8AAP8A//+LAP8DAGMAAAAAALc=", "MwUTMmMAAAAAAAAAAAAAAAAAAHQ="] } } },
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAkEyB/8AAP9/AP//AAD/AFQ=",
+              "o/8AAP8A//+LAP8DAGMAAAAAALc=",
+              "MwUTMmMAAAAAAAAAAAAAAAAAAHQ="
+            ]
+          }
+        }
+      },
       "source": "docs/protocol/lan.md 2.9 and ble.md 6.2: derived from the layout, not captured. The frames are the ones of the ble vector, which the unit rendered over ble"
+    },
+    {
+      "name": "zones 0 and 1 at 10 %, in ptReal",
+      "command": "segment_brightness_masked",
+      "args": {
+        "level": 10,
+        "zones": [
+          0,
+          1
+        ]
+      },
+      "frame_hex": "330515020a030000000000000000000000000028",
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAgoDAAAAAAAAAAAAAAAAACg="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/lan.md 2.5 and ble.md 2.4: derived from the layout, not captured. The unit dimmed the zones that a mask of zones 0 to 4 named, and the others kept their brightness."
     }
   ],
   "errors": [
     {
       "name": "brightness 0 is rejected, never clamped to 1",
       "command": "brightness",
-      "args": { "level": 0 },
+      "args": {
+        "level": 0
+      },
       "code": "out_of_range"
     },
     {
       "name": "brightness above 100 is rejected, never clamped",
       "command": "brightness",
-      "args": { "level": 120 },
+      "args": {
+        "level": 120
+      },
       "code": "out_of_range"
     },
     {
       "name": "colour temperature below the device range",
       "command": "colortemp",
-      "args": { "kelvin": 1500 },
+      "args": {
+        "kelvin": 1500
+      },
       "code": "out_of_range"
     },
     {
@@ -269,19 +1338,48 @@
     {
       "name": "an argument the command does not declare",
       "command": "brightness",
-      "args": { "level": 50, "fade": 1 },
+      "args": {
+        "level": 50,
+        "fade": 1
+      },
       "code": "unknown_arg"
     },
     {
       "name": "nb_seg disagreeing with the colour list",
       "command": "segment_color",
-      "args": { "gradient": 0, "nb_seg": 3, "colors": [[255, 0, 0], [0, 255, 0]] },
+      "args": {
+        "gradient": 0,
+        "nb_seg": 3,
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ]
+      },
       "code": "repeat_count_mismatch"
     },
     {
       "name": "a zone past the fifteen the mask reaches, in ptReal",
       "command": "segment_color_masked",
-      "args": { "colors": [[255, 0, 0]], "zones": [15] },
+      "args": {
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "zones": [
+          15
+        ]
+      },
       "code": "out_of_range"
     },
     {
@@ -293,19 +1391,83 @@
     {
       "name": "a LED past the 42 of the unit",
       "command": "draw_cells",
-      "args": { "effect": 9, "speed": 51, "background_brightness": 100, "background_red": 0, "background_green": 0, "background_blue": 0, "cells": [42], "colors": [[255, 0, 0]] },
+      "args": {
+        "effect": 9,
+        "speed": 51,
+        "background_brightness": 100,
+        "background_red": 0,
+        "background_green": 0,
+        "background_blue": 0,
+        "cells": [
+          42
+        ],
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ]
+      },
       "code": "out_of_range"
     },
     {
       "name": "a scene type that the transfer does not carry",
       "command": "scene_rgbic",
-      "args": { "code": 16182, "param": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], "scene_type": 3 },
+      "args": {
+        "code": 16182,
+        "param": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "scene_type": 3
+      },
       "code": "out_of_range"
     },
     {
       "name": "a code past 16 bits",
       "command": "scene_builtin",
-      "args": { "code": 65536 },
+      "args": {
+        "code": 65536
+      },
       "code": "out_of_range"
     }
   ]

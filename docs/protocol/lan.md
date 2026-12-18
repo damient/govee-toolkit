@@ -314,14 +314,16 @@ device only obeys. Audio capture is a host concern. On macOS, a capture of
 the system audio needs a loopback device, and a microphone is directly
 accessible.
 
-### 2.5 Per-segment brightness: not on this transport
+### 2.5 Per-segment brightness: through `ptReal`
 
-Over LAN, brightness is global. The segment channel of 2.3 carries color only,
-and no command changes that.
+The segment channel of 2.3 carries color only. The native `brightness`
+command of the documented protocol is global.
 
-`ptReal` (§2.9) carries `ble` frames, and `ble` has a per-zone brightness
-frame. Nobody has probed that frame inside `ptReal`. Until a unit renders it, a
-device file spells per-zone brightness over `lan` `capped`, not `partial`.
+`ptReal` (§2.9) carries the per-zone brightness frame of
+[`ble.md`](ble.md) 2.4, `33 05 15 02`, byte for byte. A unit rendered it: the
+zones that the mask names change, and the other zones keep their brightness.
+A device file declares the entry where a unit of the model rendered it. A
+model that nobody probed keeps per-zone brightness over `lan` `capped`.
 
 ### 2.6 Sensors / telemetry
 

@@ -31,10 +31,12 @@ generated artifact, and it carries the schema revision that it was built at.
 
 #### Added
 
-- `H7057`, a pack of 4 flood lights, tested on a unit over `lan`: power,
-  brightness, color, 2700 to 6500 K, and 4 zones, one per light.
+- `H7057`, 4 flood lights, tested on a unit over `lan`, `ble` and `cloud`:
+  power, brightness, color, 2700 to 6500 K, 4 zones, music, scenes on `lan`.
 - `H8057`, the US version of `H7057`, and `H7058`, a pack of 6, take the
   commands of `H7057`. Not tested on a unit.
+- `families/lan-zone-brightness.yaml`: zone brightness over `lan` in `ptReal`,
+  tested on `H7057`, `H6022` and `H61A0`. Files with zone brightness take it.
 - `geometry` takes `units` and `spacing_m`: lights on one cable, at most
   `spacing_m` apart. `H7057` declares 4 lights, 3 m apart at most.
 - 72 listed strips and ropes get the `length_m` that their model name gives,
@@ -49,6 +51,8 @@ generated artifact, and it carries the schema revision that it was built at.
 - `listed/govee-lan.yaml`, `listed/govee-lan-white-1000-10000.yaml` and
   the three flood light files require `govee-toolkit` 1.24. An earlier build
   keeps its own.
+- `H6022` and `H61A0` over `lan` go from `capped` to `full`: they reach zone
+  brightness there.
 - `listed/govee-lan-white-2000-6500.yaml`, `-2000-9000`, `-2200-6500` and
   `-2700-6500` require `govee-toolkit` 1.23. An earlier build keeps its own.
 

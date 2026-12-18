@@ -289,6 +289,282 @@
         }
       },
       "source": "docs/protocol/ble.md 2.6 inside ptReal, worked out from the documented layout. The rope rendered both values over lan"
+    },
+    {
+      "name": "a scene of 40 bytes, code 16182, low byte first",
+      "command": "scene_rgbic",
+      "args": {
+        "code": 16182,
+        "param": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "scene_type": 2
+      },
+      "frames_hex": [
+        "a3000103020102030405060708090a0b0c0d0eac",
+        "a3010f101112131415161718191a1b1c1d1e1fad",
+        "a3ff202122232425262728000000000000000074",
+        "330504363f00000000000000000000000000003b"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAwIBAgMEBQYHCAkKCwwNDqw=",
+              "owEPEBESExQVFhcYGRobHB0eH60=",
+              "o/8gISIjJCUmJygAAAAAAAAAAHQ=",
+              "MwUENj8AAAAAAAAAAAAAAAAAADs="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The flood lights played this layout with the type 2 scene Aurora (code 12273) over lan."
+    },
+    {
+      "name": "a stored scene, code 8",
+      "command": "scene_builtin",
+      "args": {
+        "code": 8
+      },
+      "frames_hex": [
+        "330504080000000000000000000000000000003a"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUECAAAAAAAAAAAAAAAAAAAADo="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The flood lights played this layout with the stored scene Rainbow (code 22) over lan."
+    },
+    {
+      "name": "a type 2 scene turned by 120 degrees, its colors in the layout of type 2",
+      "command": "scene_rgbic",
+      "args": {
+        "code": 300,
+        "param": [
+          1,
+          32,
+          16,
+          0,
+          0,
+          5,
+          0,
+          1,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          1,
+          50,
+          0,
+          3,
+          0,
+          255,
+          0,
+          255,
+          255,
+          255,
+          255,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "scene_type": 2,
+        "hue": 120
+      },
+      "frames_hex": [
+        "a300010302012010000005000101020304050691",
+        "a301013200030000ffffffff00ff00000000006d",
+        "a3ff00000000000000000000000000000000005c",
+        "3305042c0100000000000000000000000000001f"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAwIBIBAAAAUAAQECAwQFBpE=",
+              "owEBMgADAAD/////AP8AAAAAAG0=",
+              "o/8AAAAAAAAAAAAAAAAAAAAAAFw=",
+              "MwUELAEAAAAAAAAAAAAAAAAAAB8="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. The flood lights played this layout with the type 2 scene Aurora (code 12273) over lan."
+    },
+    {
+      "name": "a type 1 scene of 20 bytes, code 107",
+      "command": "scene_rgb",
+      "args": {
+        "code": 107,
+        "param": [
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84
+        ],
+        "scene_type": 1
+      },
+      "frames_hex": [
+        "a3000102014142434445464748494a4b4c4d4eae",
+        "a3ff4f5051525354000000000000000000000047",
+        "3305046b00000000000000000000000000000059"
+      ],
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "owABAgFBQkNERUZHSElKS0xNTq4=",
+              "o/9PUFFSU1QAAAAAAAAAAAAAAEc=",
+              "MwUEawAAAAAAAAAAAAAAAAAAAFk="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/ble.md 6.5, worked out from the documented layout. Not sent to the flood lights: the library of the model holds no type 1 scene."
+    },
+    {
+      "name": "music, effect 4, green imposed, in ptReal",
+      "command": "music",
+      "args": {
+        "effect": 4,
+        "sensitivity": 99,
+        "soft": 0,
+        "color_mode": 1,
+        "r": 0,
+        "g": 255,
+        "b": 0
+      },
+      "frame_hex": "3305130463000100ff00000000000000000000bc",
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUTBGMAAQD/AAAAAAAAAAAAALw="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/lan.md 2.9 and ble.md 2.7: derived from the layout, not captured. The flood lights played this layout with effect 1, on sound, over lan."
+    },
+    {
+      "name": "light 1 at 5 %, in ptReal",
+      "command": "segment_brightness_masked",
+      "args": {
+        "level": 5,
+        "zones": [
+          1
+        ]
+      },
+      "frame_hex": "3305150205020000000000000000000000000026",
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAgUCAAAAAAAAAAAAAAAAACY="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/lan.md 2.5 and ble.md 2.4: derived from the layout, not captured. The light the zone names dimmed, and the others kept their brightness."
+    },
+    {
+      "name": "every light at 100 %, in ptReal",
+      "command": "segment_brightness_masked",
+      "args": {
+        "level": 100,
+        "zones": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "frame_hex": "33051502640f000000000000000000000000004a",
+      "message": {
+        "msg": {
+          "cmd": "ptReal",
+          "data": {
+            "command": [
+              "MwUVAmQPAAAAAAAAAAAAAAAAAEo="
+            ]
+          }
+        }
+      },
+      "source": "docs/protocol/lan.md 2.5 and ble.md 2.4: derived from the layout, not captured. The four lights went back to full brightness."
     }
   ]
 }
