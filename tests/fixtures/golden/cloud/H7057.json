@@ -1,0 +1,143 @@
+{
+  "description": "Conformance vectors for H7057 over cloud. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bodies for these arguments. See ../README.md.",
+  "sku": "H7057",
+  "mode": "cloud",
+  "vectors": [
+    {
+      "name": "power on",
+      "command": "power",
+      "args": {
+        "on": 1
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.on_off",
+          "instance": "powerSwitch",
+          "value": 1
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "power off",
+      "command": "power",
+      "args": {
+        "on": 0
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.on_off",
+          "instance": "powerSwitch",
+          "value": 0
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "brightness 100%",
+      "command": "brightness",
+      "args": {
+        "level": 100
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.range",
+          "instance": "brightness",
+          "value": 100
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "brightness 1%, the lowest the API takes",
+      "command": "brightness",
+      "args": {
+        "level": 1
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.range",
+          "instance": "brightness",
+          "value": 1
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "colour red, packed into one integer",
+      "command": "color",
+      "args": {
+        "r": 255,
+        "g": 0,
+        "b": 0
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorRgb",
+          "value": 16711680
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "colour blue, the low channel",
+      "command": "color",
+      "args": {
+        "r": 0,
+        "g": 0,
+        "b": 255
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorRgb",
+          "value": 255
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "colour temperature 2700 K, the warm bound",
+      "command": "colortemp",
+      "args": {
+        "kelvin": 2700
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorTemperatureK",
+          "value": 2700
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "colour temperature 6500 K, the cold bound",
+      "command": "colortemp",
+      "args": {
+        "kelvin": 6500
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorTemperatureK",
+          "value": 6500
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    },
+    {
+      "name": "status request",
+      "command": "status",
+      "args": {},
+      "reads": {
+        "brightness": "level",
+        "colorRgb": "color",
+        "colorTemperatureK": "kelvin",
+        "powerSwitch": "on"
+      },
+      "source": "docs/protocol/cloud.md, the documented API; not sent to this model"
+    }
+  ]
+}

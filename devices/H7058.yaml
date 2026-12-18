@@ -1,0 +1,62 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+
+schema_version: 1
+requires: "1.24"
+
+sku: "H7058"
+family: "rgbic-flood-lights"
+name: "Outdoor Flood Lights 2 (6 Pack)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-segments
+  - cloud-openapi
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }
+  segments:
+    count: 6              # one zone per light
+    native_pixels: 6      # the phone controller's per-model configuration
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. H7057 in a pack of 6
+      lights on one cable, one zone per light. Nobody probed this model: the
+      commands are the ones that H7057 answered.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API. Nobody probed this model.
+
+overrides:
+  lan:
+    segment_color_masked:
+      args:
+        zones: { count: 6 }
+    segment_color:
+      args:
+        gradient: { default: 0 }
+        nb_seg: { range: [1, 6] }
+        colors: { max_len: 6 }
+
+geometry:
+  units: 6
+  spacing_m: 3
+
+verified:
+  by: ""
+  firmware: ""
+  date: ""
+  notes: ""

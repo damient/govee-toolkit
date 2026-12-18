@@ -116,6 +116,9 @@ such in the device file until someone verifies them.
 | [H61E0](../devices/H61E0.yaml) | rgbic-strip | LED Strip Light M1 | ? | ? | ? | ? |
 | [H61E1](../devices/H61E1.yaml) | rgbic-strip | LED Strip Light M1 | ? | ? | ? | ? |
 | [H61F2](../devices/H61F2.yaml) | rgbic-strip | Strip Light 2 Pro (2m) | partial | ? | ? | ✅ 2026-11-21 |
+| [H7057](../devices/H7057.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (4 Pack) | full | ? | ? | ✅ 2026-12-18 |
+| [H7058](../devices/H7058.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (6 Pack) | ? | ? | ? | ? |
+| [H8057](../devices/H8057.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (4 Pack) | ? | ? | ? | ? |
 | [R14B1](../devices/R14B1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 <!-- /generated -->
 
@@ -159,6 +162,9 @@ such in the device file until someone verifies them.
 | H61E0 | ✅ | ✅ | - | - | ✅ | - | ✅ |
 | H61E1 | ✅ | ✅ | - | - | ✅ | - | ✅ |
 | H61F2 | ✅ | ✅ | ✅ | ✅ | ✅ | - | ✅ |
+| H7057 | ✅ | ✅ | ✅ | - | ✅ | - | ✅ |
+| H7058 | ✅ | ✅ | ✅ | - | ✅ | - | ✅ |
+| H8057 | ✅ | ✅ | ✅ | - | ✅ | - | ✅ |
 | R14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
 <!-- /generated -->
 

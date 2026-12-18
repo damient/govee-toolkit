@@ -9,7 +9,7 @@ shipped.
 
 | Package | Changelog | Version |
 | ------- | --------- | ------- |
-| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.23.0 |
+| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.24.0 |
 | `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.15.0 |
 | `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.6.0 |
 | `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.7.0 |
@@ -31,6 +31,12 @@ generated artifact, and it carries the schema revision that it was built at.
 
 #### Added
 
+- `H7057`, a pack of 4 flood lights, tested on a unit over `lan`: power,
+  brightness, color, 2700 to 6500 K, and 4 zones, one per light.
+- `H8057`, the US version of `H7057`, and `H7058`, a pack of 6, take the
+  commands of `H7057`. Not tested on a unit.
+- `geometry` takes `units` and `spacing_m`: lights on one cable, at most
+  `spacing_m` apart. `H7057` declares 4 lights, 3 m apart at most.
 - 72 listed strips and ropes get the `length_m` that their model name gives,
   as `(5m)`. A kit as `(2*10m)` gets the sum.
 - `H619A` to `H619E`, `H619Z`, `H61C2`, `H61C3` and `H61F2` get the
@@ -38,8 +44,13 @@ generated artifact, and it carries the schema revision that it was built at.
 
 #### Changed
 
-- `listed/govee-lan.yaml` and `listed/govee-lan-white-1000-10000.yaml`
-  require `govee-toolkit` 1.24. An earlier build keeps its own catalog for them.
+- `H7057`, `H8057` and `H7060` are named as packs of 4, and `H7058` as a pack
+  of 6. `H7063` is the Outdoor Triad Flood Light.
+- `listed/govee-lan.yaml`, `listed/govee-lan-white-1000-10000.yaml` and
+  the three flood light files require `govee-toolkit` 1.24. An earlier build
+  keeps its own.
+- `listed/govee-lan-white-2000-6500.yaml`, `-2000-9000`, `-2200-6500` and
+  `-2700-6500` require `govee-toolkit` 1.23. An earlier build keeps its own.
 
 ### 2026-12-15
 

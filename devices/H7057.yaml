@@ -1,0 +1,81 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+
+schema_version: 1
+requires: "1.24"
+
+sku: "H7057"
+family: "rgbic-flood-lights"
+name: "Outdoor Flood Lights 2 (4 Pack)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-segments
+  - cloud-openapi
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }
+  segments:
+    count: 4              # one zone per light, see `verified:`
+    native_pixels: 4      # the phone controller's per-model configuration
+
+modes:
+  lan:
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. Four lights on one
+      cable, one zone per light. The segment channel of
+      docs/protocol/lan.md 2.3 paints the four zones, and so does the masked
+      zone color in `ptReal`. This file declares no music and no scene:
+      nobody probed them.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API. Nobody probed this model.
+
+overrides:
+  lan:
+    segment_color_masked:
+      args:
+        zones: { count: 4 }
+      notes_append: >-
+        Zone 0 is the light at the controller, and zone 3 the light at the
+        free end.
+    segment_color:
+      args:
+        gradient: { default: 0 }
+        nb_seg: { range: [1, 4] }
+        colors: { max_len: 4 }
+
+geometry:
+  units: 4
+  spacing_m: 3
+
+measurements:
+  zone_0_end: "controller"  # zone 0 at the light nearest the controller
+
+verified:
+  by: "damient"
+  firmware: "?"
+  date: "2026-12-18"
+  notes: >-
+    lan mode exercised over UDP on one pack of 4 lights, through the Rust
+    CLI, by eye. The unit answers the multicast discovery. Brightness, a
+    white of 2700 K then 6500 K, and status were sent and applied: the
+    status read back the kelvin sent, with no wait after the command.
+
+    Four zones painted red, green, blue and white through
+    `segment_color_masked` render in that order from the controller, one
+    color per light. A segment stream of four zones renders the same order.
+
+    Not exercised: a frame of more than 4 zones, music, scenes, ble and
+    cloud.

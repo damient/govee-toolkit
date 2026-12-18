@@ -1,6 +1,7 @@
 # Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
 
 schema_version: 1
+requires: "1.23"
 
 listing: "govee-lan-white-2700-6500"
 source: "docs/lan-supported-devices.json"
