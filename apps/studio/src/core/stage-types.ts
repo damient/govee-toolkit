@@ -192,4 +192,6 @@ export interface Fixture {
   category: string | null;
   /** `geometry.length_m` of its device file or of its listing row: a strip needs it to draw its chain. */
   length: number | null;
+  /** `geometry.units` and `geometry.spacing_m`: separate lights on one cable, at most `spacing` metres apart. */
+  chain: { units: number; spacing: number } | null;
 }

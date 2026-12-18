@@ -4,6 +4,7 @@ import { type LightHit, type Pt, label, points, shape, state } from "./model.ts"
 import { type Paint, colorOf } from "./paint.ts";
 import { add, cross } from "./strip.ts";
 import { project } from "./iso.ts";
+import { drawFlood } from "./flood.ts";
 
 /** The outlines of `src/icons/family/`, in a 24-unit box. `height` is a size to draw at in metres, `min` in pixels. */
 const ICONS = {
@@ -201,6 +202,7 @@ export function parts(l: Placed): { position: Vec3; size: Vec3; part?: number }[
     position: [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad, Math.min(a[2], b[2])],
     size: [Math.abs(a[0] - b[0]) + 2 * pad, Math.abs(a[1] - b[1]) + 2 * pad, Math.abs(a[2] - b[2]) + pad],
   });
+  if (l.path && kind === "flood") return l.path.map((pt, k) => Object.assign(around(pt, add(pt, [0, 0, 1], 0.2)), { part: k }));
   if (l.path) return l.path.slice(1).map((pt, k) => Object.assign(around(l.path?.[k] ?? pt, pt), { part: k }));
   const position = l.position ?? [0, 0, 0];
   if (kind === "lamp") {
@@ -228,7 +230,10 @@ export function drawLight(ctx: CanvasRenderingContext2D, l: Placed, ghost: boole
   const kind = shape(l.device);
   const selected = !ghost && state.selection?.kind === "light" && state.selection.id === l.device;
   ctx.globalAlpha = ghost ? 0.5 : 1;
-  const hit = l.path
+  const hit =
+    l.path && kind === "flood"
+      ? drawFlood(ctx, l, selected, part, p)
+      : l.path
     ? drawStrip(ctx, l, selected, part, p)
     : kind === "bulb" || kind === "lamp"
       ? drawIcon(ctx, l, kind, selected, p)

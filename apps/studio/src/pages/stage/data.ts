@@ -27,7 +27,7 @@ async function read(): Promise<Data> {
 }
 
 export const devicesOf = (room: Room, all: Fixture[]): Fixture[] =>
-  room.devices.map((id) => all.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null });
+  room.devices.map((id) => all.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null, chain: null });
 
 export const stageOf = (data: Data, room: string): Stage => data.stages.get(room) ?? { room, size: [4, 3.5, 2.5], objects: [], lights: [] };
 

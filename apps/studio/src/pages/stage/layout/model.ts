@@ -29,6 +29,8 @@ export interface LightHit {
   screen: Pt[];
   box?: [number, number, number, number];
   strip?: boolean;
+  /** A chain of lights: each point is one light, which moves on its own. */
+  chain?: boolean;
 }
 
 export interface Hits {
@@ -152,7 +154,7 @@ export function newId(name: string): string {
 export const round = (v: number): number => Math.round(v * 1000) / 1000;
 export const snap = (v: number, free = false): number => (free ? round(v) : round(Math.round(v / SNAP) * SNAP));
 
-export type Shape = "bulb" | "lamp" | "strip" | "point";
+export type Shape = "bulb" | "lamp" | "strip" | "flood" | "point";
 
 /** The shape that a family is drawn in. A strip needs a length to draw its chain. */
 const SHAPES: Record<string, Shape> = {
@@ -172,6 +174,7 @@ const CATEGORIES: Record<string, Shape> = {
 
 export function shape(id: string): Shape {
   const d = device(id);
+  if (d?.chain) return "flood";
   const kind = SHAPES[d?.family ?? ""] ?? CATEGORIES[d?.category ?? ""] ?? "point";
   return kind === "strip" && (d?.length ?? null) === null ? "point" : kind;
 }

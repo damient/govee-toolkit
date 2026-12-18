@@ -2,6 +2,7 @@ import type { Block, Fixture, Placed, Vec3 } from "../../../core/stage.ts";
 import { changed, checkpoint, device, label, round, select, selected, shape, state } from "./model.ts";
 import { choose, lightList } from "./pick.ts";
 import { count, links, rotateChain, straight, tilt } from "./strip.ts";
+import { chainOf, row as lineUp } from "./flood.ts";
 import { erase, tool } from "./keys.ts";
 import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
@@ -104,7 +105,8 @@ function act(d: string, text: string, run: () => void): HTMLButtonElement {
 function actions(item: Block | Placed): HTMLElement {
   const row = element("div", "stage-actions");
   const isLight = "device" in item;
-  const turns = !isLight || item.path !== undefined || shape(item.device) === "lamp";
+  const flood = isLight && shape(item.device) === "flood";
+  const turns = !flood && (!isLight || item.path !== undefined || shape(item.device) === "lamp");
   if (turns) {
     const run = (vertical: boolean) => (): void => {
       if (isLight) turnLight(item, vertical);
@@ -113,6 +115,15 @@ function actions(item: Block | Placed): HTMLElement {
     row.append(act(SPIN, t("stage.turn.flat"), run(false)));
     // A screen stands upright.
     if (isLight || !isScreen(item)) row.append(act(TIP, t("stage.turn.up"), run(true)));
+  }
+  const chain = isLight ? chainOf(item.device) : null;
+  if (isLight && item.path && chain) {
+    row.append(
+      act(STRAIGHT, t("stage.straighten"), () => {
+        const start = item.path?.[0];
+        if (start) item.path = lineUp(start, chain.units, chain.spacing, state.size);
+      }),
+    );
   }
   const length = isLight ? device(item.device)?.length : null;
   if (isLight && item.path && typeof length === "number") {

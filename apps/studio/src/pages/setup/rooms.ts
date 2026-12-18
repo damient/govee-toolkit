@@ -1,6 +1,6 @@
 import "./rooms.css";
 import { type Found, type Room, devices, rooms, saveRooms } from "../../core/api.ts";
-import { chipFace, nameInput, roomCard } from "./room.ts";
+import { byLabel, chipFace, chipTools, nameInput, roomCard } from "./room.ts";
 import { element } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { faultToast } from "../../components/toast/toast.ts";
@@ -36,7 +36,7 @@ class Board {
   private picked: Source | null = null;
 
   constructor(lights: Found[], saved: Room[]) {
-    this.lights = lights;
+    this.lights = [...lights].sort(byLabel);
     this.byId = new Map(lights.map((light) => [light.id, light]));
     this.draft = saved.map((room) => ({ ...room, devices: room.devices.filter((id) => this.byId.has(id)) }));
     this.root.addEventListener("click", this.click);
@@ -119,6 +119,7 @@ class Board {
       } else {
         node.classList.add("loose");
       }
+      node.append(...chipTools(light));
       list.append(node);
     }
     aside.append(h2, list);
@@ -192,9 +193,11 @@ class Board {
 
   private render(): void {
     const grid = element("div", "rooms-grid");
-    grid.append(...this.draft.map((room, index) => this.card(room, index)), this.adder());
+    grid.append(...this.draft.map((room, index) => this.card(room, index)));
+    const main = element("div", "rooms-main");
+    main.append(grid, this.adder());
     this.root.classList.toggle("picking", this.picked !== null);
-    this.root.replaceChildren(this.pool(), grid);
+    this.root.replaceChildren(this.pool(), main);
   }
 
   /** A click on a target places the picked light. */

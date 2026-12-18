@@ -11,6 +11,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   bend, also a model of the LAN list.
 - Every strip and neon rope shows the icon of a strip, also a model of the
   LAN list.
+- Stage draws a pack of flood lights as one rectangle per light. Each light
+  moves on its own, within the cable length of its neighbours.
+- Flood lights show the icon of a flood light.
 
 ## [0.7.0] — 2026-12-15
 

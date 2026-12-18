@@ -4,7 +4,25 @@
   border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
 }
 .pool-lights { display: flex; flex-direction: column; gap: 6px; }
+.rooms-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.rooms-grid:empty { display: none; }
+
+/*
+ * Desktop: the board takes the height of the view. The list of lights and the rooms scroll
+ * inside it, and the card that adds a room stays in its column on the right.
+ * The 2px padding keeps the focus ring of a chip inside the scroll box.
+ */
+@media (min-width: 901px) {
+  .scan.rooms { min-height: 0; }
+  .rooms-board { flex: 1 1 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 320px; }
+  .rooms-pool { position: static; min-height: 0; }
+  .pool-lights { flex: 1; min-height: 0; margin: -2px; padding: 2px; overflow-y: auto; }
+  .rooms-main { grid-template-columns: minmax(0, 1fr) 260px; min-height: 0; }
+  .rooms-grid { align-content: start; min-height: 0; margin: -2px; padding: 2px; overflow-y: auto; }
+  .rooms-grid:empty { display: grid; }
+  .room-new { align-self: start; }
+}
 
 /* A light. It moves with the pointer, so a touch on it drags and does not scroll. */
 .chip {
@@ -20,6 +38,11 @@
 .chip-label { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .chip-badge { flex: none; min-width: 20px; padding: 3px 6px; border-radius: 999px; background: var(--panel); color: var(--accent-cyan); font: 500 11px/1 var(--mono); text-align: center; }
 .chip.loose .chip-icon { color: var(--ember); }
+.chip-dot { flex: none; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--muted); cursor: help; }
+.chip-dot.online { background: var(--accent-green); }
+.chip-dot:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+.chip .chip-find { flex: none; width: 28px; height: 28px; }
+.chip .chip-find svg { width: 15px; height: 15px; }
 .chip-take { width: 26px; height: 26px; }
 .chip-take svg { width: 14px; height: 14px; }
 .chip.drag-source { opacity: .35; }

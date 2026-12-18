@@ -201,6 +201,9 @@ export function readFixtures(body: unknown): Fixture[] {
       return isString(value) ? value : null;
     };
     const length = isNumber(item.length_m) && item.length_m > 0 ? item.length_m : null;
-    return [{ id: item.id, name: text("name"), sku: text("sku"), family: text("family"), category: text("category"), length }];
+    const units = isNumber(item.units) && item.units >= 2 ? Math.round(item.units) : null;
+    const spacing = isNumber(item.spacing_m) && item.spacing_m > 0 ? item.spacing_m : null;
+    const chain = units !== null && spacing !== null ? { units, spacing } : null;
+    return [{ id: item.id, name: text("name"), sku: text("sku"), family: text("family"), category: text("category"), length, chain }];
   });
 }

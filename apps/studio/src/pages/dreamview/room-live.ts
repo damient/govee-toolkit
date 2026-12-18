@@ -53,7 +53,7 @@ export function litRoom(room: Room, layouts: Layouts, signal: AbortSignal): LitR
   const node = element("div", "dreamview-room");
   const stage = withoutScreen(layouts, room);
   const devices = room.devices.map(
-    (id) => layouts.fixtures.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null },
+    (id) => layouts.fixtures.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null, chain: null },
   );
   open(stage, devices, normalize, room.name);
   signal.addEventListener("abort", close);

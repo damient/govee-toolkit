@@ -9,6 +9,7 @@ import {
   object,
   points,
   redraw,
+  shape,
   round,
   select,
   snap,
@@ -17,6 +18,7 @@ import {
 import { type Bend, type Resize, bendTo, footprint, resize } from "./edit.ts";
 import { distanceToSegment, inside, unproject, zoom } from "./iso.ts";
 import { place } from "./lamp.ts";
+import { type Joint, jointTo } from "./flood.ts";
 
 /** The last block drawn under `s`: the one in front. */
 function topAt(s: Pt): { id: string } | undefined {
@@ -38,7 +40,9 @@ function pick(s: Pt): Hit {
     if (!l) continue;
     const b = l.box;
     if (b && s[0] >= b[0] && s[0] <= b[2] && s[1] >= b[1] && s[1] <= b[3]) return { kind: "light", id: l.id, point: null };
-    const i = l.screen.findIndex((q) => Math.hypot(q[0] - s[0], q[1] - s[1]) < (l.strip === true ? 7 : 10));
+    const i = l.screen.findIndex((q) => Math.hypot(q[0] - s[0], q[1] - s[1]) < (l.strip === true ? 7 : l.chain === true ? 14 : 10));
+    // Each light of a chain moves on its own.
+    if (i >= 0 && l.chain === true) return { kind: "light", id: l.id, point: i };
     // Joint 0 moves the whole strip. Any other joint bends the link before it.
     if (i >= 0) return { kind: "light", id: l.id, point: l.strip === true && i > 0 ? i : null };
     for (let k = 1; k < l.screen.length; k += 1) {
@@ -92,6 +96,7 @@ type Drag =
   | { kind: "draw"; start: Pt }
   | ({ kind: "resize"; dirty: boolean } & Resize)
   | ({ kind: "bend" } & Bend)
+  | ({ kind: "joint"; start: Pt } & Joint)
   | ({ kind: "move" } & Move);
 
 function placeAt(s: Pt, free: boolean): void {
@@ -130,6 +135,12 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
   if (!hit) return { kind: "pan", last: s };
   const target = hit.kind === "object" ? object(hit.id) : light(hit.id);
   if (!target) return null;
+  if (hit.kind === "light" && hit.point !== null && "device" in target && target.path && shape(target.device) === "flood") {
+    const joint = target.path[hit.point];
+    if (!joint) return null;
+    const plane = unproject(s[0], s[1], joint[2], state.view);
+    return { kind: "joint", start: s, target, index: hit.point, origin: structuredClone(target.path), plane, dirty: false };
+  }
   if (hit.kind === "light" && hit.point !== null && "device" in target && target.path) {
     return { kind: "bend", target, k: hit.point - 1, origin: structuredClone(target.path), dirty: false };
   }
@@ -156,6 +167,8 @@ function step(drag: Drag, s: Pt, event: PointerEvent): void {
     redraw();
   } else if (drag.kind === "bend") {
     bendTo(drag, s);
+  } else if (drag.kind === "joint") {
+    jointTo(drag, s, drag.start, event);
   } else {
     if (!drag.dirty) {
       checkpoint();

@@ -28,7 +28,7 @@ export function roomView(room: Room, layouts: Layouts, signal: AbortSignal, scre
     ? (stageOf(layouts, room.id) ?? { room: room.id, size: [4, 3.5, 2.5], objects: [], lights: [] })
     : withoutScreen(layouts, room);
   const devices = room.devices.map(
-    (id) => layouts.fixtures.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null },
+    (id) => layouts.fixtures.find((d) => d.id === id) ?? { id, name: null, sku: null, family: null, category: null, length: null, chain: null },
   );
   open(stage, devices, normalize, room.name);
   state.lit = false;

@@ -4,6 +4,7 @@
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { AXES, count, dot, quarter, same, straight, valid } from "./strip.ts";
 import { device, points, shape, state } from "./model.ts";
+import { chainOf, row, valid as validChain } from "./flood.ts";
 
 /** A size to draw at, not a measurement. */
 export const LAMP = { height: 0.3, radius: 0.07 };
@@ -45,6 +46,8 @@ export function tip(l: Placed): void {
 
 export function place(id: string, at: Vec3): Placed {
   const kind = shape(id);
+  const chain = chainOf(id);
+  if (chain) return { device: id, path: row(at, chain.units, chain.spacing, state.size) };
   if (kind === "strip") return { device: id, path: straight(at, count(device(id)?.length ?? 0), state.size) };
   if (kind === "lamp") return { device: id, position: at, ...orientation({ device: id }) };
   return { device: id, position: at };
@@ -54,6 +57,11 @@ export function normalize(l: Placed): Placed {
   const first = points(l)[0] ?? [0, 0, 0];
   const kind = shape(l.device);
   const length = device(l.device)?.length ?? null;
+  const chain = chainOf(l.device);
+  if (chain) {
+    const fits = l.path !== undefined && validChain(l.path, chain.units, chain.spacing);
+    return { device: l.device, path: fits && l.path ? l.path : row(first, chain.units, chain.spacing, state.size) };
+  }
   if (kind === "strip" && length !== null) {
     const n = count(length);
     return l.path && valid(l.path, n) ? { device: l.device, path: l.path } : { device: l.device, path: straight(first, n, state.size) };
