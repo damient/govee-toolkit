@@ -320,8 +320,6 @@
   "setup.rooms.back": "Lichter finden",
   "setup.rooms.lights": "Lichter",
   "setup.rooms.help": "Zieh ein Licht auf einen Raum, oder klicke auf das Licht und dann auf den Raum. Ein Licht kann in mehreren Räumen sein.",
-  "setup.rooms.in": "In {count} Räumen",
-  "setup.rooms.in.one": "In 1 Raum",
   "setup.rooms.drop": "Lichter hier ablegen",
   "setup.rooms.count.one": "1 Licht",
   "setup.rooms.count.other": "{count} Lichter",

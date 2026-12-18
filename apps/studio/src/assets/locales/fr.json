@@ -320,8 +320,6 @@
   "setup.rooms.back": "Trouver les lumières",
   "setup.rooms.lights": "Lumières",
   "setup.rooms.help": "Glissez une lumière sur une pièce, ou cliquez sur la lumière puis sur la pièce. Une lumière peut être dans plusieurs pièces.",
-  "setup.rooms.in": "Dans {count} pièces",
-  "setup.rooms.in.one": "Dans 1 pièce",
   "setup.rooms.drop": "Déposez des lumières ici",
   "setup.rooms.count.one": "1 lumière",
   "setup.rooms.count.other": "{count} lumières",

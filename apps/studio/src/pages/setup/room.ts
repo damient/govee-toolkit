@@ -26,21 +26,29 @@ export function chipFace(light: Found): HTMLElement[] {
 
 export const byLabel = (a: Found, b: Found): number => labelOf(a).localeCompare(labelOf(b), undefined, { numeric: true });
 
-/** The dot of a light that the server reaches, and its identify button. */
-export function chipTools(light: Found): HTMLElement[] {
-  const text = t(light.reachable ? "home.light.online" : "light.offline");
-  const dot = element("span", light.reachable ? "chip-dot online" : "chip-dot");
+/** `undefined` while the light has not answered the status request. */
+export type Answer = boolean | undefined;
+
+/** The dot of `id`: grey with a pulse while the status request runs, green when the light answers. */
+export function stateDot(id: string, answer: Answer): HTMLElement {
+  const text = t(answer === undefined ? "light.checking" : answer ? "home.light.online" : "light.offline");
+  const dot = element("span", answer === undefined ? "chip-dot checking" : answer ? "chip-dot online" : "chip-dot");
+  dot.dataset.dot = id;
   dot.tabIndex = 0;
   dot.setAttribute("role", "img");
   dot.setAttribute("aria-label", text);
   tooltip(dot, text);
+  return dot;
+}
+
+export function findButton(light: Found): HTMLButtonElement {
   const find = identifyButton(() => identify(light.id), labelOf(light), () => [icon(SEARCH)]);
   find.classList.add("chip-find");
   find.dataset.nodrag = "";
   find.addEventListener("click", (event) => {
     event.stopPropagation();
   });
-  return [dot, find];
+  return find;
 }
 
 /** A name field. Enter and a click out keep the name, Esc cancels. `done` gets `null` on a cancel. */

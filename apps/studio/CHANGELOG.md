@@ -14,6 +14,18 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage draws a pack of flood lights as one rectangle per light. Each light
   moves on its own, within the cable length of its neighbours.
 - Flood lights show the icon of a flood light.
+- In the rooms step, each light of the list shows a green dot when it
+  answers, and a button to identify it.
+
+### Changed
+
+- On a computer, the rooms step fills the window. Each room is a column as
+  high as the list of lights. The rooms scroll across, and the card that adds
+  a room stays on the right.
+- The rooms step lists the lights that answer first, then the others. Each
+  group is in the order of the names.
+- The list of lights in the rooms step no longer shows the number of rooms of
+  each light.
 
 ## [0.7.0] — 2026-12-15
 

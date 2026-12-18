@@ -320,8 +320,6 @@
   "setup.rooms.back": "Trova le luci",
   "setup.rooms.lights": "Luci",
   "setup.rooms.help": "Trascina una luce su una stanza, oppure fai clic sulla luce e poi sulla stanza. Una luce può stare in più stanze.",
-  "setup.rooms.in": "In {count} stanze",
-  "setup.rooms.in.one": "In 1 stanza",
   "setup.rooms.drop": "Rilascia qui le luci",
   "setup.rooms.count.one": "1 luce",
   "setup.rooms.count.other": "{count} luci",

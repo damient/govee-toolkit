@@ -320,8 +320,6 @@
   "setup.rooms.back": "Buscar luces",
   "setup.rooms.lights": "Luces",
   "setup.rooms.help": "Arrastra una luz a una habitación, o haz clic en la luz y luego en la habitación. Una luz puede estar en varias habitaciones.",
-  "setup.rooms.in": "En {count} habitaciones",
-  "setup.rooms.in.one": "En 1 habitación",
   "setup.rooms.drop": "Suelta las luces aquí",
   "setup.rooms.count.one": "1 luz",
   "setup.rooms.count.other": "{count} luces",

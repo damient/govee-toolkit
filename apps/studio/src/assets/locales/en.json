@@ -320,8 +320,6 @@
   "setup.rooms.back": "Find lights",
   "setup.rooms.lights": "Lights",
   "setup.rooms.help": "Drag a light onto a room, or click the light and then the room. A light can be in several rooms.",
-  "setup.rooms.in": "In {count} rooms",
-  "setup.rooms.in.one": "In 1 room",
   "setup.rooms.drop": "Drop lights here",
   "setup.rooms.count.one": "1 light",
   "setup.rooms.count.other": "{count} lights",
