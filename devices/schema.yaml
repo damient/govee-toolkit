@@ -700,6 +700,11 @@ verified:
 #   models:             # required: one entry per SKU. `category` is
 #     - { sku: "", name: "", category: "" }   # optional: the category that
 #                       # the source gives the model
+#                       # `length_m` is optional: the lit length of a strip
+#                       # or a rope that the model name gives, as "(5m)".
+#                       # A kit "(2*10m)" gives the sum. The model gets it
+#                       # as its `geometry`. `xtask lan` writes it in
+#                       # govee-lan.yaml and checks it in the other listings.
 #
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU
 # that two listings name, or one listing twice, fails to load.

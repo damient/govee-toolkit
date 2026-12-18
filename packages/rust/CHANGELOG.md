@@ -7,6 +7,11 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- A model row of a `devices/listed/` file takes `length_m`. The model gets it
+  as `Device::geometry`, a `Geometry::Line`.
+
 ## [1.23.0] — 2026-12-15
 
 ### Added

@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use super::catalog::{Device, Family};
 use super::error::{Error, Result};
+use super::geometry::Geometry;
 use super::{Catalog, Inner, SCHEMA_VERSION};
 
 /// One `devices/listed/*.yaml` file: unverified models and their definition.
@@ -55,6 +56,25 @@ struct ModelRow {
     name: String,
     #[serde(default)]
     category: Option<String>,
+    /// The lit length that the source gives in the model name. It becomes
+    /// the `geometry` of the model.
+    #[serde(default)]
+    length_m: Option<f64>,
+}
+
+impl ModelRow {
+    fn geometry(&self, file: &str) -> Result<Option<Geometry>> {
+        let Some(length_m) = self.length_m else {
+            return Ok(None);
+        };
+        Geometry::line(length_m).map(Some).map_err(|reason| {
+            let reason = format!("model `{}`: {reason}", self.sku);
+            device_file(
+                file,
+                <serde_norway::Error as serde::de::Error>::custom(reason),
+            )
+        })
+    }
 }
 
 impl From<ModelRow> for ListedModel {
@@ -146,19 +166,18 @@ impl Inner {
                 .and_then(|at| self.devices.get(*at))
                 .is_some_and(|device| device.listing.is_none())
         };
-        let devices = parsed
-            .models
-            .iter()
-            .filter(|model| !claimed(&model.sku))
-            .map(|model| {
-                let mut device = template.clone();
-                device.sku.clone_from(&model.sku);
-                device.name.clone_from(&model.name);
-                device.listing = Some(parsed.listing.clone());
-                device.category.clone_from(&model.category);
-                device
-            })
-            .collect();
+        let mut devices = Vec::new();
+        for model in parsed.models.iter().filter(|model| !claimed(&model.sku)) {
+            let mut device = template.clone();
+            device.sku.clone_from(&model.sku);
+            device.name.clone_from(&model.name);
+            device.listing = Some(parsed.listing.clone());
+            device.category.clone_from(&model.category);
+            if let Some(geometry) = model.geometry(file)? {
+                device.geometry = Some(geometry);
+            }
+            devices.push(device);
+        }
         let listing = Listing {
             listing: parsed.listing,
             source: parsed.source,

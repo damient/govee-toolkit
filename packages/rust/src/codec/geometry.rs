@@ -73,6 +73,17 @@ impl TryFrom<Declared> for Geometry {
     }
 }
 
+impl Geometry {
+    /// A line of `length_m` metres. Errors on a length that is not finite or
+    /// not above zero.
+    pub(crate) fn line(length_m: f64) -> Result<Self, String> {
+        Self::try_from(Declared {
+            length_m: Some(length_m),
+            ..Declared::default()
+        })
+    }
+}
+
 impl<'de> Deserialize<'de> for Geometry {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         deserializer.deserialize_map(Shape)

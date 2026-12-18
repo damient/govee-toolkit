@@ -109,6 +109,7 @@ fn lan(root: &Path, check: bool) {
     let updated = lan::listing(&listing, &file, &list, &other_listings(root, &listing));
     write_or_check(&listing, "lan", &file, updated, check);
     let catalog = build_catalog(&root.join("devices"));
+    lan::check_lengths(&list, &catalog);
     generate(
         &root.join("docs/lan-supported-devices.md"),
         "lan",
