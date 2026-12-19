@@ -2,6 +2,7 @@ import type { Block, Vec3 } from "../../../core/stage.ts";
 import { defaultFront, frontAngles, frontVector, unit } from "./angles.ts";
 import { type Look, object, state } from "./model.ts";
 import { triple } from "./fields.ts";
+import { marks } from "./marks.ts";
 import { FOV, ratioOf } from "./lens.ts";
 
 /** The length of the lines that show the field of view in the iso view, and the half width of their frame at most, in metres. */
@@ -29,7 +30,7 @@ export function cameraFields(o: Block): HTMLElement[] {
   const keys = ["turn", "tilt"] as const;
   const angles = frontAngles(aimOf(o));
   return [
-    triple(t("stage.camera.aim"), [t("stage.angle.turn"), t("stage.angle.tilt")], keys.map((k) => Math.round(angles[k] * 10) / 10), (i, v) => {
+    triple(t("stage.camera.aim"), [marks.turn(), marks.tilt()], keys.map((k) => Math.round(angles[k] * 10) / 10), (i, v) => {
       const key = keys[i];
       if (key === undefined) return;
       angles[key] = v;

@@ -47,6 +47,6 @@ export function tiles<V extends string>(title: string, items: readonly Tile<V>[]
     tile.append(input, icon(item.icon), element("span", "stage-tile-name", item.label));
     group.append(tile);
   }
-  box.append(element("span", "stage-field-name", title), group);
+  box.append(element("span", "line-name", title), group);
   return box;
 }

@@ -12,3 +12,7 @@
 .stage-tile:has(input:focus-visible) { outline: 2px solid var(--ember); outline-offset: 1px; }
 .stage-tile:has(input:disabled) { opacity: .4; cursor: not-allowed; }
 .stage-tile:has(input:disabled):hover { background: none; color: var(--muted); }
+
+/* The type or the shape of a selected block, alone. */
+.stage-kind { display: flex; flex: 1; gap: 8px; align-items: center; min-width: 0; color: var(--text); }
+.stage-kind svg { flex: none; width: 18px; height: 18px; }

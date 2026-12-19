@@ -6,7 +6,11 @@ import { trunkOf } from "./tree.ts";
 import { DEFAULTS, KINDS, type Kind, LEVELS, hasFront, kindOf } from "./furniture.ts";
 import { cameraFields } from "./camera.ts";
 import { numberField } from "./fields.ts";
-import { kindSelect, leavesRow, levelsOf, shapeSelect, switchRow, treeRows, wallOf } from "./widgets.ts";
+import { line } from "../../../components/line/line.ts";
+import { marks } from "./marks.ts";
+import { kindName, kindSelect, leavesRow, levelsOf, shapeSelect, switchRow, treeRows, wallOf } from "./widgets.ts";
+import { KIND_ICONS, SOLID_ICONS } from "./tiles.ts";
+import { folded } from "./fold.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** The width keeps the middle of the tree in place. The trunk and the crown stack up to the height. */
@@ -48,14 +52,17 @@ function setKind(o: Block, kind: Kind): void {
 
 /** The shape of a plain block. A cylinder can be hollow, with a wall in metres. */
 function shapeFields(o: Block): HTMLElement[] {
+  const solid = o.shape ?? "box";
   const fields = [
-    shapeSelect(o.shape ?? "box", (shape) => {
-      checkpoint();
-      if (shape === "box") delete o.shape;
-      else o.shape = shape;
-      if (shape !== "cylinder") delete o.wall;
-      changed();
-    }),
+    folded(`${o.id}:shape`, t("stage.shape"), { icon: SOLID_ICONS[solid], label: t(`stage.shape.${solid}`) }, t("stage.shape.change"), () =>
+      shapeSelect(solid, (shape) => {
+        checkpoint();
+        if (shape === "box") delete o.shape;
+        else o.shape = shape;
+        if (shape !== "cylinder") delete o.wall;
+        changed();
+      }),
+    ),
   ];
   if (o.shape !== "cylinder") return fields;
   fields.push(
@@ -68,13 +75,16 @@ function shapeFields(o: Block): HTMLElement[] {
   );
   if (o.wall !== undefined) {
     fields.push(
-      numberField(
+      line(
         t("stage.shape.wall"),
-        o.wall,
-        (v) => {
-          o.wall = wallOf(v, o.size);
-        },
-        { min: 0.005, step: 0.005 },
+        numberField(
+          marks.wall(),
+          o.wall,
+          (v) => {
+            o.wall = wallOf(v, o.size);
+          },
+          { min: 0.005, step: 0.005 },
+        ),
       ),
     );
   }
@@ -82,29 +92,44 @@ function shapeFields(o: Block): HTMLElement[] {
 }
 
 /** The type of a block, and the options of its type. A screen keeps its type. */
-export function kindFields(o: Block): HTMLElement[] {
-  const fields = [
+function kindPick(o: Block): HTMLElement {
+  const kind = kindOf(o);
+  return folded(`${o.id}:kind`, t("stage.kind"), { icon: KIND_ICONS[kind], label: kindName(kind) }, t("stage.kind.change"), () =>
     kindSelect(
-      kindOf(o),
+      kind,
       KINDS.filter((k) => k !== "screen"),
-      (kind) => {
+      (next) => {
         checkpoint();
-        setKind(o, kind);
+        setKind(o, next);
         changed();
       },
     ),
-  ];
-  if (o.kind === undefined) fields.push(...shapeFields(o));
+  );
+}
+
+export interface KindFields {
+  /** The type, and the shape of a plain block with its options. */
+  head: HTMLElement[];
+  /** The options of the other types. */
+  options: HTMLElement[];
+}
+
+export function kindFields(o: Block): KindFields {
+  const head = [kindPick(o), ...(o.kind === undefined ? shapeFields(o) : [])];
+  const fields: HTMLElement[] = [];
   if (o.kind === "camera") fields.push(...cameraFields(o));
   if (o.kind === "shelf") {
     fields.push(
-      numberField(
+      line(
         t("stage.shelf.levels"),
-        o.levels ?? LEVELS,
-        (v) => {
-          o.levels = levelsOf(v);
-        },
-        { min: 1, step: 1 },
+        numberField(
+          marks.levels(),
+          o.levels ?? LEVELS,
+          (v) => {
+            o.levels = levelsOf(v);
+          },
+          { min: 1, step: 1 },
+        ),
       ),
     );
   }
@@ -116,10 +141,10 @@ export function kindFields(o: Block): HTMLElement[] {
         else o.leaves = false;
         changed();
       }),
-      ...treeRows(o.leaves !== false, (name, value, set, min) => numberField(name, value, set, { min }), { trunk: trunkOf(o), width: o.size[0], crown: round(o.size[2] - trunkOf(o)) }, (key, v) => {
+      ...treeRows(o.leaves !== false, (mark, value, set, min) => numberField(mark, value, set, { min }), { trunk: trunkOf(o), width: o.size[0], crown: round(o.size[2] - trunkOf(o)) }, (key, v) => {
         setTree(o, key, v);
       }),
     );
   }
-  return fields;
+  return { head, options: fields };
 }

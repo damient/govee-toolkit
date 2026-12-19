@@ -5,6 +5,8 @@ import { frontAngles, frontVector, fronts, lampAngles, lampVectors } from "./ang
 import { orientation } from "./lamp.ts";
 import { state } from "./model.ts";
 import { triple } from "./fields.ts";
+import type { Mark } from "../../../components/line/line.ts";
+import { marks } from "./marks.ts";
 import { t } from "../../../core/i18n.ts";
 
 const LAMP_KEYS = ["turn", "tilt", "spin"] as const;
@@ -12,13 +14,12 @@ const FRONT_KEYS = ["turn", "tilt"] as const;
 /** The step of a tilt button of a flat light, in degrees. */
 const TILT_STEP = 45;
 
-const NAMES = { turn: "stage.angle.turn", tilt: "stage.angle.tilt", spin: "stage.angle.spin" } as const;
-const names = (keys: readonly (keyof typeof NAMES)[]): string[] => keys.map((k) => t(NAMES[k]));
+const names = (keys: readonly ("turn" | "tilt" | "spin")[]): Mark[] => keys.map((k) => marks[k]());
 
 export function lampOrientation(l: Placed): HTMLElement {
   const o = orientation(l);
   const angles = lampAngles(o.up, o.facing);
-  return triple(t("stage.orientation"), names(LAMP_KEYS), LAMP_KEYS.map((k) => angles[k]), (i, v) => {
+  return triple(t("stage.orientation"), names(LAMP_KEYS), LAMP_KEYS.map((k) => Math.round(angles[k] * 10) / 10), (i, v) => {
     const key = LAMP_KEYS[i];
     if (key === undefined) return;
     angles[key] = v;
@@ -31,7 +32,7 @@ export function frontOrientation(l: Placed, n: number): HTMLElement {
   const path = l.path ?? [];
   const front = fronts(path, l.facings, state.size)[n] ?? [1, 0, 0];
   const angles = frontAngles(front);
-  return triple(t("stage.orientation"), names(FRONT_KEYS), FRONT_KEYS.map((k) => angles[k]), (i, v) => {
+  return triple(t("stage.orientation"), names(FRONT_KEYS), FRONT_KEYS.map((k) => Math.round(angles[k] * 10) / 10), (i, v) => {
     const key = FRONT_KEYS[i];
     if (key === undefined) return;
     angles[key] = v;

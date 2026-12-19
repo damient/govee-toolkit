@@ -6,6 +6,8 @@ import { DEFAULTS, KINDS } from "./furniture.ts";
 import { fitScreen, isScreen } from "./screen.ts";
 import { footprint } from "./edit.ts";
 import { tool } from "./keys.ts";
+import { line } from "../../../components/line/line.ts";
+import { marks } from "./marks.ts";
 import { kindName, kindSelect, leavesRow, nextLevels, nextNumber, shapeSelect, switchRow, treeRows, wallOf } from "./widgets.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { CLOSE } from "../../../components/icon/icon.ts";
@@ -66,14 +68,17 @@ function nextBlock(): HTMLElement[] {
   );
   if (next.hollow) {
     fields.push(
-      nextNumber(
+      line(
         t("stage.shape.wall"),
-        next.wall,
-        (v) => {
-          next.wall = round(v);
-        },
-        0.005,
-        0.005,
+        nextNumber(
+          marks.wall(),
+          next.wall,
+          (v) => {
+            next.wall = round(v);
+          },
+          0.005,
+          0.005,
+        ),
       ),
     );
   }
@@ -87,7 +92,7 @@ function nextTree(): HTMLElement[] {
       next.leaves = on;
       changed({ save: false });
     }),
-    ...treeRows(next.leaves, (name, value, set, min) => nextNumber(name, value, set, min, 0.05), next, (key, v) => {
+    ...treeRows(next.leaves, (mark, value, set, min) => nextNumber(mark, value, set, min, 0.05), next, (key, v) => {
       next[key] = v;
     }),
   ];

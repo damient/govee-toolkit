@@ -4,6 +4,8 @@ import { type Kind, SOLIDS, type Solid } from "./furniture.ts";
 import { KIND_ICONS, SOLID_ICONS, tiles } from "./tiles.ts";
 import { element } from "../../../core/dom.ts";
 import { toggle } from "../../../components/switch/switch.ts";
+import { type Mark, inset, line } from "../../../components/line/line.ts";
+import { marks } from "./marks.ts";
 import { t } from "../../../core/i18n.ts";
 
 export const MAX_LEVELS = 20;
@@ -23,11 +25,7 @@ export function shapeSelect(value: Solid, change: (shape: Solid) => void): HTMLE
   return tiles(t("stage.shape"), items, value, change);
 }
 
-export function switchRow(name: string, on: boolean, change: (on: boolean) => void): HTMLElement {
-  const line = element("label", "stage-toggle");
-  line.append(element("span", "stage-field-name", name), toggle(on, change, name));
-  return line;
-}
+export const switchRow = (name: string, on: boolean, change: (on: boolean) => void): HTMLElement => line(name, toggle(on, change, name));
 
 export const leavesRow = (on: boolean, change: (on: boolean) => void): HTMLElement => switchRow(t("stage.tree.leaves"), on, change);
 
@@ -35,46 +33,41 @@ export const leavesRow = (on: boolean, change: (on: boolean) => void): HTMLEleme
 export const wallOf = (v: number, size: Vec3): number => round(Math.max(0.005, Math.min(v, Math.min(size[0], size[1]) / 2 - 0.01)));
 
 /** A field of `state.next` changes no layout: it makes no undo step and saves nothing. */
-export function nextNumber(name: string, value: number, set: (v: number) => void, min: number, step: number): HTMLElement {
-  const box = element("label", "stage-field");
-  const input = element("input", "stage-input");
+export function nextNumber(mark: Mark, value: number, set: (v: number) => void, min: number, step: number): HTMLElement {
+  const input = element("input", "");
   Object.assign(input, { type: "number", min: String(min), step: String(step), value: String(value) });
   input.addEventListener("input", () => {
     const v = Number(input.value);
     if (input.value !== "" && Number.isFinite(v) && v >= min) set(v);
   });
-  box.append(element("span", "stage-field-name", name), input);
-  return box;
+  return inset(mark, input);
 }
 
 export const nextLevels = (): HTMLElement =>
-  nextNumber(
+  line(
     t("stage.shelf.levels"),
-    state.next.levels,
-    (v) => {
-      state.next.levels = levelsOf(v);
-    },
-    1,
-    1,
+    nextNumber(
+      marks.levels(),
+      state.next.levels,
+      (v) => {
+        state.next.levels = levelsOf(v);
+      },
+      1,
+      1,
+    ),
   );
 
-export function row(title: string, ...fields: HTMLElement[]): HTMLElement {
-  const box = element("div", "stage-row");
-  box.append(element("span", "stage-row-title", title), ...fields);
-  return box;
-}
-
 /** Two rows: the height of the trunk, then the width and the height of the crown. */
-export function treeRows(leaves: boolean, field: (name: string, value: number, set: (v: number) => void, min: number) => HTMLElement, values: { trunk: number; width: number; crown: number }, set: (key: "trunk" | "width" | "crown", v: number) => void): HTMLElement[] {
-  const one = (key: "trunk" | "width" | "crown", name: string, min: number): HTMLElement =>
+export function treeRows(leaves: boolean, field: (mark: Mark, value: number, set: (v: number) => void, min: number) => HTMLElement, values: { trunk: number; width: number; crown: number }, set: (key: "trunk" | "width" | "crown", v: number) => void): HTMLElement[] {
+  const one = (key: "trunk" | "width" | "crown", mark: Mark, min: number): HTMLElement =>
     field(
-      name,
+      mark,
       values[key],
       (v) => {
         set(key, round(v));
       },
       min,
     );
-  return [row(t("stage.tree.trunk"), one("trunk", t("stage.tree.height"), 0)), row(t(leaves ? "stage.tree.crown" : "stage.tree.branches"), one("width", t("stage.tree.width"), 0.05), one("crown", t("stage.tree.height"), 0.05))];
+  return [line(t("stage.tree.trunk"), one("trunk", marks.height(), 0)), line(t(leaves ? "stage.tree.crown" : "stage.tree.branches"), one("width", marks.width(), 0.05), one("crown", marks.height(), 0.05))];
 }
 

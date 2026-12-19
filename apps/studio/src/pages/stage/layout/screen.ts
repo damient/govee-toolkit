@@ -2,6 +2,8 @@ import type { Block } from "../../../core/stage.ts";
 import { changed, checkpoint, round, state } from "./model.ts";
 import { facingOf } from "./tv.ts";
 import { numberField } from "./fields.ts";
+import { line } from "../../../components/line/line.ts";
+import { marks } from "./marks.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -42,18 +44,17 @@ function resize(o: Block, inches: number, ratio: number): void {
   o.size[2] = height;
 }
 
-export function screenSize(o: Block): HTMLElement {
-  const row = element("div", "stage-row");
+export function screenSize(o: Block): HTMLElement[] {
   const diagonal = numberField(
-    t("stage.screen.diagonal"),
+    marks.diagonal(),
     diagonalOf(o),
     (inches) => {
       resize(o, Math.max(10, Math.round(inches)), ratioOf(o));
     },
     { min: 10, step: 1 },
   );
-  const box = element("label", "stage-field");
   const ratio = element("select", "stage-input");
+  ratio.setAttribute("aria-label", t("stage.screen.ratio"));
   for (const [name, value] of RATIOS) ratio.append(new Option(name, String(value)));
   ratio.value = String(ratioOf(o));
   ratio.addEventListener("change", () => {
@@ -61,9 +62,7 @@ export function screenSize(o: Block): HTMLElement {
     resize(o, diagonalOf(o), Number(ratio.value));
     changed();
   });
-  box.append(element("span", "stage-field-name", t("stage.screen.ratio")), ratio);
-  row.append(diagonal, box);
-  return row;
+  return [line(t("stage.screen.diagonal"), diagonal), line(t("stage.screen.ratio"), ratio)];
 }
 
 export const isScreen = (block: Block): boolean => block.kind === "screen";

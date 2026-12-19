@@ -94,8 +94,17 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage draws the room with WebGL. The faces of the blocks hide each other
   exactly, and in the lit view each light throws its color and its shadows
   on the room.
-- The turn and straighten buttons of a Stage item are under its fields, and
-  show their names. "Turn 90° on the floor" is "Turn 90°".
+- The turn and straighten buttons of a Stage item are icons in the title of
+  its Placement group, with their names in a tooltip.
+- Each setting of the Stage side panel takes one line: the name on the left,
+  the fields on the right. A number field shows its axis letter or an icon
+  inside it, and its value on the right.
+- The panel of a Stage block shows the name first, then a Block group with
+  the type, the shape and the color, then the placement, then the options
+  of the type. The type and the shape show the current choice alone, and a
+  pencil opens the tiles.
+- Each light of a chain of flood lights has a group of its own in the side
+  panel. The angles show one decimal.
 
 ### Fixed
 
