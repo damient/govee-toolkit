@@ -12,6 +12,7 @@ import { kindFields } from "./kinds.ts";
 import { isCamera } from "./camera.ts";
 import { blocksSection } from "./next.ts";
 import { kindName } from "./widgets.ts";
+import { findButton, swapMenu } from "./swap.ts";
 import { turnFacing } from "./tv.ts";
 import { soundSection } from "./audio.ts";
 import { frontOrientation, lampOrientation, turnFronts } from "./orient.ts";
@@ -21,7 +22,7 @@ import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
 import { toggle } from "../../../components/switch/switch.ts";
-import { iconButton } from "../../../components/button/button.ts";
+import { button as labeled, iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
 
 const SPIN = "M3 12a9 4.5 0 1 0 9-4.5M14.8 5.2L12 7.5l2.8 2.3";
@@ -109,7 +110,7 @@ function turnLight(l: Placed, vertical: boolean): void {
 }
 
 function act(d: string, text: string, run: () => void): HTMLButtonElement {
-  const button = iconButton(d, text);
+  const button = labeled(text, { before: d });
   button.addEventListener("click", () => {
     checkpoint();
     run();
@@ -118,8 +119,9 @@ function act(d: string, text: string, run: () => void): HTMLButtonElement {
   return button;
 }
 
-function actions(item: Block | Placed): HTMLElement {
-  const row = element("div", "stage-actions");
+/** The turns and the straighten of the item, under its fields. `null` when the item takes none. */
+function moves(item: Block | Placed): HTMLElement | null {
+  const row = element("div", "stage-moves");
   const isLight = "device" in item;
   const flood = isLight && shape(item.device) === "flood";
   const turns = flood || (!isLight && !isCamera(item)) || (isLight && (item.path !== undefined || shape(item.device) === "lamp"));
@@ -150,6 +152,17 @@ function actions(item: Block | Placed): HTMLElement {
         if (start) item.path = straight(start, count(length), state.size);
       }),
     );
+  }
+  return row.childElementCount === 0 ? null : row;
+}
+
+function actions(item: Block | Placed, all: Fixture[]): HTMLElement {
+  const row = element("div", "stage-actions");
+  const isLight = "device" in item;
+  if (isLight) {
+    row.append(findButton(item.device));
+    const others = swapMenu(item.device, all);
+    if (others) row.append(others);
   }
   const remove = iconButton(TRASH, t(isLight ? "stage.light.remove" : "stage.block.delete"));
   remove.classList.add("stage-danger");
@@ -224,15 +237,17 @@ function lightFields(l: Placed): HTMLElement[] {
   return shape(l.device) === "lamp" ? [at, lampOrientation(l)] : [at];
 }
 
-function inspector(): HTMLElement | null {
+function inspector(all: Fixture[]): HTMLElement | null {
   const item = selected();
   if (!item) return null;
   const isLight = "device" in item;
   const fields = isLight ? lightFields(item) : blockFields(item);
   const head = element("div", "stage-section-head");
-  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : kindName(kindOf(item))), actions(item));
+  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : kindName(kindOf(item))), actions(item, all));
   const box = element("section", "stage-section");
   box.append(head, ...fields);
+  const turns = moves(item);
+  if (turns) box.append(turns);
   return box;
 }
 
@@ -277,7 +292,7 @@ export function refresh(side: HTMLElement, all: Fixture[]): void {
   const focused = side.contains(document.activeElement) ? document.activeElement : null;
   const tile = focused instanceof HTMLInputElement && focused.type === "radio" ? focused : null;
   if (focused instanceof HTMLInputElement && !tile) return;
-  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
+  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector(all)] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
   // A tile that a redraw replaced gives the focus to its copy, for the arrow keys.
   const group = tile?.closest("[role=radiogroup]")?.getAttribute("aria-label") ?? null;

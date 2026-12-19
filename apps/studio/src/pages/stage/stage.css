@@ -59,6 +59,7 @@
 .stage-field-error { margin: 0; color: var(--ember); font-size: 12px; }
 .stage-code { height: auto; padding-block: 6px; resize: vertical; }
 .stage-actions { display: flex; gap: 4px; }
+.stage-moves { display: flex; flex-wrap: wrap; gap: 6px; }
 .stage-danger:hover { color: var(--ember); }
 .stage-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .stage-select { width: 100%; }

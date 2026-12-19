@@ -67,6 +67,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   0.5×, 1× or 2×, or a focal length in mm as a phone gives it. A new camera
   stands 1.4 m high with the 1× zoom, and a camera keeps its aim when it
   moves.
+- In the Stage room editor, the panel of a selected light identifies it, and
+  swaps it with another light of the same model. A light of the room takes
+  the place of the other one. A light from outside the room joins it, and
+  the old light leaves the room.
 
 ### Changed
 
@@ -80,6 +84,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Stage draws the room with WebGL. The faces of the blocks hide each other
   exactly, and in the lit view each light throws its color and its shadows
   on the room.
+- The turn and straighten buttons of a Stage item are under its fields, and
+  show their names. "Turn 90° on the floor" is "Turn 90°".
 
 ### Fixed
 
