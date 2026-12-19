@@ -6,7 +6,6 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use govee_toolkit::{Config, DeviceConfig, DeviceId, Govee, Mode, Walk};
 use serde_json::{Value, json};
@@ -16,7 +15,7 @@ use crate::fade::Fades;
 use crate::fault::failed;
 use crate::shown::Shown;
 use crate::storage::Storage;
-use crate::{refuse, rooms};
+use crate::{rooms, unanswered};
 
 /// The one mode of the server. `config.yaml` is shared with the CLI, so a light
 /// that it does not enable for this mode stays out of `GET /api/devices`.
@@ -229,7 +228,7 @@ pub(crate) async fn identify(State(sdk): State<Arc<Sdk>>, Path(id): Path<String>
     match report {
         Ok(report) => match report.summary("light") {
             None => Json(json!({})).into_response(),
-            Some(line) => refuse(StatusCode::SERVICE_UNAVAILABLE, &line),
+            Some(line) => unanswered(&line),
         },
         Err(error) => failed(&error),
     }

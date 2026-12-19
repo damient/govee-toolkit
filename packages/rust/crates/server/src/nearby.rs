@@ -10,8 +10,8 @@ use govee_toolkit::{DeviceId, Mode, Walk, WalkObserver};
 use serde_json::json;
 
 use crate::fault::failed;
-use crate::refuse;
 use crate::setup::Setup;
+use crate::{refuse, unanswered};
 
 #[derive(Default)]
 struct Refusals(Mutex<Vec<String>>);
@@ -49,10 +49,7 @@ pub(crate) async fn identify(
             None => Json(json!({})).into_response(),
             Some(line) => {
                 let reasons = refusals.0.lock().map(|r| r.join("; ")).unwrap_or_default();
-                refuse(
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    &format!("{line}: {reasons}"),
-                )
+                unanswered(&format!("{line}: {reasons}"))
             }
         },
         Err(error) => failed(&error),

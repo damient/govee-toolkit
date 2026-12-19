@@ -35,6 +35,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - A route that cannot bind the reply port of `lan` answers `port_forbidden`
   with status 503. The statistics skip it.
 
+### Fixed
+
+- `POST /api/devices/{id}/identify` answers 503 when a `lan` light does not
+  answer. It answered 200 for a light that is gone. The 503 of both identify
+  routes carries `"code": "unreachable"`, and comes without the hold of 5 s
+  when no light lit.
+
 ## [0.7.0] — 2026-12-15
 
 ### Added

@@ -82,6 +82,16 @@ pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
     (status, Json(serde_json::json!({ "error": error }))).into_response()
 }
 
+/// A walk that a light did not take. The code is the one of a transport
+/// `Unreachable`, so a client explains both the same way.
+pub(crate) fn unanswered(error: &str) -> Response {
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        Json(serde_json::json!({ "error": error, "code": "unreachable" })),
+    )
+        .into_response()
+}
+
 #[track_caller]
 pub(crate) fn refuse_io(error: &io::Error) -> Response {
     let status = if error.kind() == io::ErrorKind::InvalidData {

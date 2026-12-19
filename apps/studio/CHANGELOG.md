@@ -85,6 +85,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - The view from above of Stage shows the room as it is. It showed the room
   in a mirror.
+- The identify button shows a cross when the light does not answer, and the
+  message asks to check that the light is on and connected.
 
 ## [0.7.0] — 2026-12-15
 

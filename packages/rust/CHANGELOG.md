@@ -7,6 +7,18 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- `Transport::acknowledges`: whether a successful send tells that the device
+  got the command. It is `false` for `lan`, and `true` by default.
+
+### Fixed
+
+- `DeviceHandle::identify`, and so the identify walk, fails with
+  `Unreachable` when a `lan` device does not answer a status request. A
+  device that is gone no longer passes as identified.
+- The identify walk skips its closing hold when no device took the pass.
+
 ## [1.24.0] — 2026-12-18
 
 ### Added

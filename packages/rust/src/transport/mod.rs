@@ -93,6 +93,13 @@ pub trait Transport: Debug + Send + Sync + 'static {
         Duration::ZERO
     }
 
+    /// Whether a successful send tells that the device got the command. A
+    /// mode that answers `false` writes into the void: only a status request
+    /// tells a device that is gone.
+    fn acknowledges(&self) -> bool {
+        true
+    }
+
     /// Each sentence says what keeps this transport from reaching devices.
     fn problems(&self) -> Vec<String> {
         Vec::new()
