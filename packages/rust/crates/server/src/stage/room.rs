@@ -6,8 +6,10 @@ use std::f64::consts::TAU;
 
 use serde::{Deserialize, Serialize};
 
+use crate::stage::beam;
 use crate::stage::files::{Placement, Stage};
 use crate::stage::fx::{Bounds, Kind, Pixel};
+use crate::stage::vec3::{add, cross, len, mul, sub, unit};
 
 const LAMP_RADIUS: f64 = 0.06;
 const LAMP_HEIGHT: f64 = 0.28;
@@ -55,6 +57,9 @@ pub struct LightPixels {
     pub kind: Kind,
     /// Its pixels, in zone order.
     pub pixels: Vec<Pixel>,
+    /// The far end of the beam of each pixel, in pixel order, or `None` for a
+    /// level beam outdoors. Empty for a light without `facings`.
+    pub beams: Vec<Option<[f64; 3]>>,
 }
 
 /// The pixels of a room.
@@ -111,6 +116,7 @@ impl RoomPixels {
             out.push(LightPixels {
                 device: light.device.clone(),
                 kind,
+                beams: beam::ends(stage, place, light.facts.units, &pixels),
                 pixels,
             });
         }
@@ -180,6 +186,7 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>
             kind: Kind::Bulb,
             light: 0,
             seed: 0,
+            level: false,
         };
         return Some((Kind::Bulb, vec![one]));
     };
@@ -216,33 +223,10 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>
             kind: Kind::Point,
             light: 0,
             seed: 0,
+            level: false,
         })
         .collect();
     Some((Kind::Point, point))
-}
-
-fn add(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn mul(a: [f64; 3], k: f64) -> [f64; 3] {
-    a.map(|x| x * k)
-}
-fn len(a: [f64; 3]) -> f64 {
-    a[0].hypot(a[1]).hypot(a[2])
-}
-fn unit(a: [f64; 3]) -> [f64; 3] {
-    let n = len(a);
-    mul(a, 1.0 / if n == 0.0 { 1.0 } else { n })
-}
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
 }
 
 fn lamp(
@@ -283,6 +267,7 @@ fn lamp(
                 kind: Kind::Lamp,
                 light: 0,
                 seed: 0,
+                level: false,
             }
         })
         .collect()
@@ -306,6 +291,7 @@ fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
                 kind: Kind::Strip,
                 light: 0,
                 seed: 0,
+                level: false,
             }
         })
         .collect()
@@ -370,6 +356,7 @@ fn along(points: &[[f64; 3]], knots: &[f64], n: u32, place: impl Fn(u32) -> f64)
                 kind: Kind::Strip,
                 light: 0,
                 seed: 0,
+                level: false,
             }
         })
         .collect()

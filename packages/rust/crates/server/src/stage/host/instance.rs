@@ -66,6 +66,7 @@ fn pixel(lua: &Lua, p: &Pixel) -> mlua::Result<Table> {
     t.raw_set("kind", p.kind.name())?;
     t.raw_set("light", p.light + 1)?;
     t.raw_set("seed", p.seed)?;
+    t.raw_set("level", p.level)?;
     t.set_readonly(true);
     Ok(t)
 }

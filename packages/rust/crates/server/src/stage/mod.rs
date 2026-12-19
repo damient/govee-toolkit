@@ -3,6 +3,7 @@
 //! The module does no I/O: the routes give it the bytes of the files and the
 //! times, and the player sends the frames.
 
+mod beam;
 mod check;
 mod cue;
 mod engine;
@@ -12,6 +13,7 @@ mod layer;
 mod music;
 mod room;
 mod scene;
+mod vec3;
 
 pub use check::{DURATION_MAX, DURATION_MIN, Problem};
 pub use engine::{Engine, Fault, FaultKind, Output};

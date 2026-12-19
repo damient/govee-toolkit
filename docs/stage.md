@@ -125,6 +125,8 @@ lights, such as a pack of flood lights, carries `path` too: one joint per light,
 at most `geometry.spacing_m` from the next, and the first joint is the light
 at the controller. It can also carry `facings`, the front of each light, one
 vector per joint. A light without a front faces the middle of the room, level.
+For the effects, a light with a front lights its whole beam: see
+[Beams](#beams).
 In the lit view of Studio, a light with a front shines ahead only. `up` and
 `facing` of a lamp take any direction, square to each other.
 
@@ -527,8 +529,24 @@ pixel `px` holds:
 | `kind` | `bulb`, `lamp`, `strip` or `point` |
 | `light` | The index of its light in `ctx.lights` |
 | `seed` | The index of the pixel in the room, from 0 |
+| `level` | `true` outdoors on a light whose beam runs within 30 degrees of level: the beam lights no surface (see [Beams](#beams)) |
 
-A pixel is read only. The frame state `f` holds:
+A pixel is read only.
+
+#### Beams
+
+A light of a chain with `facings`, such as a flood light, shines along a
+beam. The beam starts at the light and ends on the first wall, floor or
+ceiling that it meets. Outdoors, only the ground stops it. A beam that meets
+nothing ends 4 m from the light. Outdoors, a beam within 30 degrees of level
+lights no surface: the effect receives the light pixel alone, with `level`
+set, and a spatial effect can leave it black. The effect receives one pixel each 25 cm
+along the beam, 24 at most, each with the place on the beam and the other
+keys of the light pixel. The brightest of them gives the color of the light.
+`ctx.lights` counts these pixels. `GET /api/stages/{room}/pixels` lists the
+light pixel alone.
+
+The frame state `f` holds:
 
 | Key | Value |
 | --- | ----- |

@@ -2,19 +2,22 @@
 
 pub(crate) mod math;
 
+mod beams;
+mod derived;
 mod layer;
 
 use std::sync::Arc;
 
+use derived::Derived;
 use layer::LayerRt;
-use math::{Timeline, Tone, blend, ducked, envelope};
+use math::{blend, ducked, envelope};
 use serde::Serialize;
 
-use crate::stage::fx::{Context, FrameState, Kind, LightInfo, Pixel};
+use crate::stage::fx::FrameState;
 use crate::stage::host::{FxError, Modules};
 use crate::stage::music::Music;
 use crate::stage::room::RoomPixels;
-use crate::stage::scene::{LightSettings, Master, Scene};
+use crate::stage::scene::Scene;
 
 const FIRST_DT: f64 = 1.0 / 60.0;
 
@@ -84,77 +87,6 @@ impl Output {
     }
 }
 
-#[derive(Debug, Clone)]
-struct Derived {
-    /// After `zoom`.
-    pixels: Vec<Pixel>,
-    ctx: Context,
-    palette: Timeline,
-    master: Master,
-    /// One per light, in room order.
-    tones: Vec<Tone>,
-}
-
-impl Derived {
-    #[allow(clippy::cast_possible_truncation)]
-    fn new(scene: &Scene, room: &RoomPixels, music: &Music) -> Self {
-        let master = scene.master();
-        let mut d = Self {
-            pixels: Vec::with_capacity(room.len()),
-            ctx: Context {
-                bounds: room.bounds,
-                lights: Vec::new(),
-                cycle: scene
-                    .cycle
-                    .clone()
-                    .unwrap_or_else(|| room.lights.iter().map(|l| l.device.clone()).collect()),
-                layer: crate::stage::fx::Span::default(),
-                music: music.info().clone(),
-            },
-            palette: Timeline::new(&scene.palettes()),
-            master,
-            tones: Vec::with_capacity(room.lights.len()),
-        };
-        let none = LightSettings::default();
-        for l in &room.lights {
-            let set = scene.lights.get(&l.device).unwrap_or(&none);
-            let mut center = [0.0f64; 3];
-            for p in &l.pixels {
-                for (c, x) in center.iter_mut().zip(p.pos) {
-                    *c += x;
-                }
-            }
-            #[allow(clippy::cast_precision_loss)]
-            let n = l.pixels.len().max(1) as f64;
-            center = center.map(|c| c / n);
-            // A lamp is small against the room: without `zoom`, a wave
-            // crosses it in one frame.
-            let zoom = set
-                .zoom
-                .unwrap_or(if l.kind == Kind::Lamp { 5.0 } else { 1.0 });
-            d.tones.push(Tone {
-                gain: (set.gain.unwrap_or(1.0) * master.gain) as f32,
-                attack: set.attack.unwrap_or(master.attack),
-                release: set.release.unwrap_or(master.release),
-            });
-            for p in &l.pixels {
-                let mut q = *p;
-                for ((v, c), o) in q.pos.iter_mut().zip(center).zip(p.pos) {
-                    *v = c + (o - c) * zoom;
-                }
-                d.pixels.push(q);
-            }
-            d.ctx.lights.push(LightInfo {
-                id: l.device.clone(),
-                kind: l.kind,
-                center,
-                pixels: u32::try_from(l.pixels.len()).unwrap_or(u32::MAX),
-            });
-        }
-        d
-    }
-}
-
 /// Holds the state of its effects: each stream of frames needs its own engine.
 #[derive(Debug)]
 pub struct Engine {
@@ -164,8 +96,12 @@ pub struct Engine {
     modules: Modules,
     d: Derived,
     layers: Vec<LayerRt>,
+    /// 3 values per sample of [`Derived::pixels`].
     buf: Vec<f32>,
     sharp: Vec<f32>,
+    /// [`Engine::buf`] and [`Engine::sharp`] with one value per pixel of the
+    /// room, when a light has a beam.
+    flat: (Vec<f32>, Vec<f32>),
     shown: Vec<f32>,
     state: FrameState,
     last: Option<f64>,
@@ -188,15 +124,19 @@ impl Engine {
             out.lights.push((l.device.clone(), at, at + len));
             at += len;
         }
+        let d = Derived::new(&scene, room, &music);
+        let samples = 3 * d.pixels.len();
+        let flat = if d.owner.is_empty() { 0 } else { 3 * n };
         let mut engine = Self {
-            d: Derived::new(&scene, room, &music),
+            d,
             scene,
             room: room.clone(),
             music,
             modules: modules.clone(),
             layers: Vec::new(),
-            buf: vec![0.0; 3 * n],
-            sharp: vec![0.0; 3 * n],
+            buf: vec![0.0; samples],
+            sharp: vec![0.0; samples],
+            flat: (vec![0.0; flat], vec![0.0; flat]),
             shown: vec![0.0; 3 * n],
             state: FrameState::default(),
             last: None,
@@ -358,10 +298,17 @@ impl Engine {
 
     fn finish(&mut self, dt: f64, t: f64) -> &Output {
         let gamma = self.d.master.gamma;
+        let (buf, sharp) = if self.d.owner.is_empty() {
+            (&self.buf, &self.sharp)
+        } else {
+            beams::reduce(&self.d.owner, &self.buf, &mut self.flat.0);
+            beams::reduce(&self.d.owner, &self.sharp, &mut self.flat.1);
+            (&self.flat.0, &self.flat.1)
+        };
         for (tone, &(_, a, b)) in self.d.tones.iter().zip(&self.out.lights) {
             if let (Some(target), Some(spark), Some(shown), Some(bytes)) = (
-                self.buf.get(a..b),
-                self.sharp.get(a..b),
+                buf.get(a..b),
+                sharp.get(a..b),
                 self.shown.get_mut(a..b),
                 self.out.rgb.get_mut(a..b),
             ) {

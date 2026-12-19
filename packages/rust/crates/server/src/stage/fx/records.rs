@@ -24,6 +24,9 @@ pub struct Pixel {
     pub light: u32,
     /// The index of the pixel in the room.
     pub seed: u32,
+    /// Outdoors, on a light whose beam runs close to level: the beam lights
+    /// no surface. A spatial effect can leave the pixel black.
+    pub level: bool,
 }
 
 /// The value of each band at one time, 0 to 1.

@@ -6,6 +6,12 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A light of a chain with `facings`, such as a flood light, lights its whole
+  beam for the effects. The engine renders one pixel each 25 cm from the
+  light to the first wall, floor or ceiling, and the brightest gives the
+  color of the light. Outdoors, a beam within 30 degrees of level gives the
+  light pixel alone, with `px.level` set, so that a spatial effect can leave
+  it black ([`docs/stage.md`](../../../../docs/stage.md#beams)).
 - A light of `stages.json` takes `free`, a `path` that follows the real light
   off the 25 cm grid, and `along`, the place of each joint along the light.
   With `along`, the pixels between two joints fill the line between them,
