@@ -9,6 +9,8 @@ import { ROOM, color, ghost, surface } from "./tone.ts";
 import { aimOf, centerOf, fovLines } from "../camera.ts";
 import { floorMaps, texturedFloor } from "./floor.ts";
 import { cover } from "./cover.ts";
+import { foliage } from "./foliage.ts";
+import { trunkOf } from "../tree.ts";
 
 const LENS = "#111216";
 const FOV_LINE = 0x4f_9c_ff;
@@ -104,7 +106,11 @@ function blockMeshes(o: Block): THREE.Object3D[] {
   if (o.kind === "screen") return screen(o);
   if (o.kind === "camera") return camera(o);
   const pieces = partsOf(o) ?? [{ position: o.position, size: o.size, color: o.color }];
-  return pieces.map((q) => partMesh(q, o.id));
+  const meshes = pieces.map((q) => partMesh(q, o.id));
+  if (o.kind !== "tree" || o.leaves === false) return meshes;
+  const [x, y, z] = o.position;
+  const base = trunkOf(o);
+  return [...meshes, ...foliage(o, [x, y, z + base], [o.size[0], o.size[1], o.size[2] - base])];
 }
 
 /** The edges of the box of the selected block. */
@@ -190,6 +196,8 @@ export function room(colors: Colors): THREE.Object3D[] {
 export function free(group: THREE.Object3D): void {
   const shared = new Set<unknown>(Object.values(UNIT));
   group.traverse((node) => {
+    // An instanced mesh holds the buffer of its matrices apart from its geometry.
+    if (node instanceof THREE.InstancedMesh) node.dispose();
     if (!("geometry" in node && "material" in node)) return;
     const geometry: unknown = node.geometry;
     const materials: unknown[] = [node.material].flat();

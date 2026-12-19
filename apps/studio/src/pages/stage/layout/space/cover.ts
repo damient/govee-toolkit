@@ -8,7 +8,7 @@ const STONES = { density: 900, max: 70_000 };
 const BLADES = { density: 1400, max: 110_000 };
 
 /** A fixed seed: the floor looks the same at each build. */
-function random(seed: number): () => number {
+export function random(seed: number): () => number {
   let s = seed;
   return () => {
     s = (s * 1_664_525 + 1_013_904_223) % 4_294_967_296;

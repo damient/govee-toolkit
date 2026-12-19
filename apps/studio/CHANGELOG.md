@@ -111,6 +111,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- In the 3D view, a tree with leaves shows a crown of real leaves in place
+  of a stack of discs. The light of a lamp goes through the gaps between
+  the leaves, and the shadow of the crown keeps those gaps.
 - On a computer, the rooms step fills the window. Each room is a column as
   high as the list of lights. The rooms scroll across, and the card that adds
   a room stays on the right.
