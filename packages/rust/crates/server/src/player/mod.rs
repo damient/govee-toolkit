@@ -12,6 +12,7 @@ use tokio::task::JoinHandle;
 
 use crate::events::Events;
 
+mod ahead;
 mod audio;
 mod commands;
 mod cues;

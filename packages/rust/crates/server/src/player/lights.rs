@@ -49,6 +49,19 @@ const BRIGHTNESS: u8 = 100;
 /// The shortest gap between two colors that a bulb receives, in seconds.
 pub(crate) const BULB_GAP: f64 = 0.45;
 
+/// A bulb that keeps one color receives it again after this many seconds,
+/// in case a datagram was lost.
+const BULB_REFRESH: f64 = 2.0;
+
+/// A change of a channel up to this value does not count as a new color.
+const BULB_STEP: u8 = 2;
+
+/// `true` when `to` differs from `from` by more than [`BULB_STEP`] on a
+/// channel.
+pub(crate) fn changed(from: Option<[u8; 3]>, to: [u8; 3]) -> bool {
+    from.is_none_or(|from| from.iter().zip(to).any(|(a, b)| a.abs_diff(b) > BULB_STEP))
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct LightPlan {
     pub(crate) device: DeviceId,
@@ -122,8 +135,10 @@ pub(crate) trait Lights: Send + fmt::Debug {
     /// Powers each light, sets the brightness, opens the streams, and paints
     /// black for a blackout.
     fn open(&mut self);
-    /// `t` in seconds of music. `beat` is a beat index within `bulbs.lead`.
-    fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>);
+    /// `t` in seconds of music. A stream takes `now`, the frame of `t`. A
+    /// bulb takes `ahead`, the frame of `t + bulbs.lead`, so that its own fade
+    /// ends near `t + bulbs.lead`. `beat` is a beat index within `bulbs.lead`.
+    fn frame(&mut self, t: f64, now: &Output, ahead: &Output, beat: Option<u32>);
     fn stop(&mut self);
     fn faults(&mut self) -> Vec<Fault>;
     /// A light that leaves the scene closes its stream: the tasks end when
@@ -135,7 +150,11 @@ pub(crate) trait Lights: Send + fmt::Debug {
 }
 
 /// A bulb takes a color ahead of each beat, at most once per [`BULB_GAP`].
-/// After the last beat, or with no beat, it takes one each [`BULB_GAP`].
+/// After the last beat, or with no beat, it takes a color when the color
+/// changes, at most once per [`BULB_GAP`], and once per [`BULB_REFRESH`]
+/// when it does not. A send on a change starts at the change, not on a
+/// fixed grid, so two bulbs that the same wave reaches together light
+/// together.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Pacer {
     last: Option<f64>,
@@ -144,14 +163,22 @@ pub(crate) struct Pacer {
 
 impl Pacer {
     /// `last_beat` is the time of the last beat of the music, in seconds.
-    pub(crate) fn due(&mut self, t: f64, beat: Option<u32>, last_beat: Option<f64>) -> bool {
-        if self.last.is_some_and(|last| (t - last).abs() < BULB_GAP) {
+    /// `changed`: the color differs from the last color sent.
+    pub(crate) fn due(
+        &mut self,
+        t: f64,
+        beat: Option<u32>,
+        last_beat: Option<f64>,
+        changed: bool,
+    ) -> bool {
+        let since = self.last.map(|last| (t - last).abs());
+        if since.is_some_and(|since| since < BULB_GAP) {
             return false;
         }
         let due = if last_beat.is_some_and(|last| t <= last) {
             beat.is_some() && beat != self.beat
         } else {
-            true
+            changed || since.is_none_or(|since| since >= BULB_REFRESH)
         };
         if due {
             self.last = Some(t);
@@ -203,26 +230,41 @@ mod tests {
     #[test]
     fn a_bulb_takes_one_color_per_beat_and_never_two_within_the_gap() {
         let mut pacer = Pacer::default();
-        assert!(pacer.due(1.0, Some(3), Some(9.0)));
-        assert!(!pacer.due(1.05, Some(3), Some(9.0)));
-        assert!(!pacer.due(1.2, Some(4), Some(9.0)));
-        assert!(pacer.due(1.5, Some(4), Some(9.0)));
-        assert!(!pacer.due(2.0, None, Some(9.0)));
-        let mut free = Pacer::default();
-        assert!(free.due(0.0, None, None));
-        assert!(!free.due(0.3, None, None));
-        assert!(free.due(0.5, None, None));
+        assert!(pacer.due(1.0, Some(3), Some(9.0), true));
+        assert!(!pacer.due(1.05, Some(3), Some(9.0), true));
+        assert!(!pacer.due(1.2, Some(4), Some(9.0), true));
+        assert!(pacer.due(1.5, Some(4), Some(9.0), true));
+        assert!(!pacer.due(2.0, None, Some(9.0), true));
     }
 
     #[test]
-    fn a_bulb_takes_a_color_each_gap_after_the_last_beat() {
+    fn with_no_beat_a_bulb_takes_a_color_when_it_changes() {
+        let mut free = Pacer::default();
+        assert!(free.due(0.0, None, None, true));
+        assert!(!free.due(0.3, None, None, true));
+        assert!(!free.due(0.5, None, None, false));
+        assert!(!free.due(1.0, None, None, false));
+        assert!(free.due(1.13, None, None, true));
+        assert!(!free.due(3.0, None, None, false));
+        assert!(free.due(3.2, None, None, false));
+    }
+
+    #[test]
+    fn a_change_of_a_step_or_less_is_the_same_color() {
+        assert!(changed(None, [0, 0, 0]));
+        assert!(!changed(Some([10, 10, 10]), [12, 8, 10]));
+        assert!(changed(Some([10, 10, 10]), [13, 10, 10]));
+    }
+
+    #[test]
+    fn a_bulb_that_changes_takes_a_color_each_gap_after_the_last_beat() {
         let mut pacer = Pacer::default();
-        assert!(pacer.due(8.7, Some(9), Some(9.0)));
-        assert!(!pacer.due(9.0, None, Some(9.0)));
-        assert!(!pacer.due(9.1, None, Some(9.0)));
-        assert!(pacer.due(9.2, None, Some(9.0)));
-        assert!(!pacer.due(9.5, None, Some(9.0)));
-        assert!(pacer.due(9.7, None, Some(9.0)));
+        assert!(pacer.due(8.7, Some(9), Some(9.0), true));
+        assert!(!pacer.due(9.0, None, Some(9.0), true));
+        assert!(!pacer.due(9.1, None, Some(9.0), true));
+        assert!(pacer.due(9.2, None, Some(9.0), true));
+        assert!(!pacer.due(9.5, None, Some(9.0), true));
+        assert!(pacer.due(9.7, None, Some(9.0), true));
     }
 
     #[test]

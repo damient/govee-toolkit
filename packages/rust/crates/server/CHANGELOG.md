@@ -51,6 +51,15 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Changed
 
+- In a `stream` scene, a bulb receives the color of the scene `bulbs.lead`
+  seconds early, with or without music, so that its own fade ends near the
+  time of the color. A stream keeps the frame of the audio position. A
+  change made while the scene plays reaches the lights `bulbs.lead` later
+  ([`docs/stage.md`](../../../../docs/stage.md#top-level)).
+- With no beat, or after the last beat, a bulb receives a color when its
+  color changes, at most one each 0.45 s, and its color again each 2 s.
+  Two bulbs that one wave reaches together light together. A fixed step of
+  0.45 s put each bulb up to 0.45 s off the wave.
 - A route that cannot bind the reply port of `lan` answers `port_forbidden`
   with status 503. The statistics skip it.
 
