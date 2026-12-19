@@ -6,6 +6,15 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- An object of `stages.json` takes the kinds `shelf`, `chair`, `sofa` and
+  `tree`, with `levels` for a shelf, and `leaves` and `trunk` for a tree.
+  The check refuses `levels` outside 1 to 20, and `trunk` outside 0 to the
+  height of the object
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+- A plain object of `stages.json` takes `shape`, `cylinder` or `sphere`, and
+  a cylinder takes `wall`, the thickness of a hollow cylinder. The check
+  refuses a `wall` that is not above 0 and below half of the thinner side.
+
 - `GET /api/devices` gives `units` and `spacing_m` of a chain of lights. A
   chain in a layout gets the pixels of each light at its joint
   ([`docs/stage.md`](../../../../docs/stage.md#pixels)).

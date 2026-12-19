@@ -245,6 +245,23 @@ impl Stage {
             {
                 return fail(format!("objects[{i}]"), "position and size must be numbers");
             }
+            if o.levels.is_some_and(|n| !(1..=20).contains(&n)) {
+                return fail(format!("objects[{i}].levels"), "must be 1 to 20");
+            }
+            let thinner = o.size[0].min(o.size[1]) / 2.0;
+            if o.wall
+                .is_some_and(|w| !(w.is_finite() && w > 0.0 && w < thinner))
+            {
+                return fail(
+                    format!("objects[{i}].wall"),
+                    "must be above 0 and below half the thinner side",
+                );
+            }
+            if o.trunk
+                .is_some_and(|h| !(h.is_finite() && (0.0..=o.size[2]).contains(&h)))
+            {
+                return fail(format!("objects[{i}].trunk"), "must be 0 to the height");
+            }
         }
         let screens = self.objects.iter().filter(|o| o.kind == ObjectKind::Screen);
         if screens.count() > 1 {

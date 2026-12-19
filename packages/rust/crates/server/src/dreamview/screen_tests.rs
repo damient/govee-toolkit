@@ -185,6 +185,11 @@ fn the_screen_block_of_a_stage_gives_its_center_and_width() {
         size,
         kind,
         facing: None,
+        levels: None,
+        leaves: None,
+        shape: None,
+        wall: None,
+        trunk: None,
     };
     let mut stage = Stage {
         room: "room-1".to_owned(),

@@ -15,7 +15,9 @@ mod scene;
 
 pub use check::{DURATION_MAX, DURATION_MIN, Problem};
 pub use engine::{Engine, Fault, FaultKind, Output};
-pub use files::{AUDIO_EXTENSIONS, ObjectKind, Placement, Stage, StageObject, StagesFile, Track};
+pub use files::{
+    AUDIO_EXTENSIONS, BlockShape, ObjectKind, Placement, Stage, StageObject, StagesFile, Track,
+};
 pub mod fx;
 pub use cue::Cue;
 pub(crate) use cue::{Cues, paint};

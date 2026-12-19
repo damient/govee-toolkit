@@ -127,10 +127,27 @@ In the lit view of Studio, a light with a front shines ahead only. `up` and
 views draw the ground and no walls. The height still bounds the layout.
 Without `outdoor`, the area is a room.
 
-An object with `"kind": "screen"` is the screen that DreamView maps
-(`dreamview.md`, "Room"). A stage holds one screen at most. Its `facing` is
-the direction of its front on the floor, for example `[0, 1, 0]`. Without
-`facing`, the screen faces the middle of the room across its thinner side.
+The `kind` of an object gives what it stands for. Without `kind`, the
+object is a plain block. The `shape` of a plain block is `cylinder` (an
+upright cylinder) or `sphere` (an ellipsoid) inside its `size`. Without
+`shape`, the block is a box. `wall` makes a cylinder hollow: it gives the
+thickness of the wall in metres, above 0 and below half of the thinner side.
+In the lit view of Studio, a hollow cylinder stops no light.
+
+| `kind` | Object | Option |
+| ------ | ------ | ------ |
+| `screen` | The screen that DreamView maps (`dreamview.md`, "Room"). A stage holds one screen at most | |
+| `shelf` | A shelf unit | `levels`: the shelf count, 1 to 20, 4 by default |
+| `chair` | A chair | |
+| `sofa` | A sofa | |
+| `tree` | A tree | `leaves`: `false` for a tree without leaves, `true` by default. `trunk`: the trunk height under the crown in metres, 0 to the height of `size`, 35 % of that height by default |
+
+`facing` is the direction of the front of a screen, a shelf, a chair or a
+sofa, on the floor, for example `[0, 1, 0]`. Without `facing`, the object
+faces the middle of the room across its thinner side. Studio draws a piece
+of furniture as boxes inside its `size`, and the crown of a tree with leaves
+as a stack of flat cylinders inside its `size`, above `trunk`. In the lit
+view, these parts, not the whole `size`, stop the light.
 
 ### Pixels
 
@@ -736,9 +753,11 @@ menu of a scene card renames, duplicates or deletes the scene. The menu of a roo
 card renames the room. Each room has two pages:
 
 - **`/stage/<room>`**: the 3D editor. An isometric view of the room, blocks
-  for the furniture, the place tool, the joints of a strip, the turn of a
-  lamp. The lights of the room that have no position are in a list "to
-  place". The tools, undo and redo are in the title row. The Save button
+  for the furniture (a plain block, a TV, a shelf, a chair, a sofa or a
+  tree, picked in the side panel before the block is drawn), the place
+  tool, the joints of a strip, the turn of a lamp. The lights of the room
+  that have no position are in a list "to place". The tools, undo and redo
+  are in the title row. The Save button
   writes the layout. A change stays on the page until a save, and the page
   asks before it goes with changes that are not saved.
 - **`/stage-live/<room>?track=<track>&scene=<scene>`**: the live editor of

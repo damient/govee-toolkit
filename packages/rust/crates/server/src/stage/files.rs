@@ -65,9 +65,28 @@ pub struct StageObject {
     /// What the block stands for.
     #[serde(default, skip_serializing_if = "ObjectKind::is_block")]
     pub kind: ObjectKind,
-    /// The front of a screen, on the floor. `None` faces the room middle.
+    /// The front of a screen or of a piece of furniture, on the floor.
+    /// `None` faces the room middle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
+    /// The shelf count of a [`ObjectKind::Shelf`], 1 to 20. `None` is 4.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub levels: Option<u32>,
+    /// A [`ObjectKind::Tree`] with leaves. `None` is `true`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leaves: Option<bool>,
+    /// The shape of a [`ObjectKind::Block`]. `None` is a box.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<BlockShape>,
+    /// The wall thickness of a hollow [`BlockShape::Cylinder`], in metres,
+    /// above 0 and below half of its thinner side. `None` is a full
+    /// cylinder.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wall: Option<f64>,
+    /// The trunk height of a [`ObjectKind::Tree`] under its crown, in
+    /// metres, 0 to the height of `size`. `None` is 35 % of that height.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trunk: Option<f64>,
 }
 
 /// What a block of the stage stands for.
@@ -79,6 +98,24 @@ pub enum ObjectKind {
     Block,
     /// The screen that `DreamView` maps. A stage holds one at most.
     Screen,
+    /// A shelf unit with `levels` shelves.
+    Shelf,
+    /// A chair.
+    Chair,
+    /// A sofa.
+    Sofa,
+    /// A tree, with or without `leaves`.
+    Tree,
+}
+
+/// The shape of a plain block inside its `size`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BlockShape {
+    /// An upright cylinder.
+    Cylinder,
+    /// An ellipsoid, a sphere when the three sides are equal.
+    Sphere,
 }
 
 impl ObjectKind {

@@ -304,3 +304,30 @@ fn a_chain_takes_one_front_per_joint() {
     stage.lights[0].facings = Some(vec![[0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]);
     assert_eq!(stage.check().unwrap_err().path, "lights[0].facings");
 }
+
+#[test]
+fn a_piece_of_furniture_keeps_its_kind_and_options() {
+    let text = r#"{"room":"den","size":[4,4,3],"objects":[
+        {"id":"shelf-1","position":[0,0,0],"size":[0.8,0.3,1.8],"kind":"shelf","facing":[0,1,0],"levels":5},
+        {"id":"tree-1","position":[2,2,0],"size":[0.8,0.8,2],"kind":"tree","leaves":false,"trunk":0.6},
+        {"id":"ball-1","position":[1,1,0],"size":[0.5,0.5,0.5],"shape":"sphere"},
+        {"id":"tube-1","position":[3,3,0],"size":[0.4,0.4,1],"shape":"cylinder","wall":0.05}]}"#;
+    let mut stage: Stage = serde_json::from_str(text).unwrap();
+    assert_eq!(stage.check(), Ok(()));
+    let back = serde_json::to_value(&stage).unwrap();
+    assert_eq!(back["objects"][0]["kind"], "shelf");
+    assert_eq!(back["objects"][0]["levels"], 5);
+    assert_eq!(back["objects"][1]["kind"], "tree");
+    assert_eq!(back["objects"][1]["leaves"], false);
+    assert_eq!(back["objects"][1]["trunk"], 0.6);
+    assert_eq!(back["objects"][2]["shape"], "sphere");
+    assert_eq!(back["objects"][3]["wall"], 0.05);
+    stage.objects[3].wall = Some(0.2);
+    assert_eq!(stage.check().unwrap_err().path, "objects[3].wall");
+    stage.objects[3].wall = Some(0.05);
+    stage.objects[1].trunk = Some(2.5);
+    assert_eq!(stage.check().unwrap_err().path, "objects[1].trunk");
+    stage.objects[1].trunk = None;
+    stage.objects[0].levels = Some(0);
+    assert_eq!(stage.check().unwrap_err().path, "objects[0].levels");
+}
