@@ -35,6 +35,10 @@ pub struct Stage {
     pub room: String,
     /// `[width, depth, height]`.
     pub size: [f64; 3],
+    /// An outdoor area: the views draw no walls. The height still bounds the
+    /// layout.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub outdoor: bool,
     /// The furniture.
     #[serde(default)]
     pub objects: Vec<StageObject>,
@@ -102,6 +106,9 @@ pub struct Placement {
     /// The joints of a strip, 25 cm apart.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path: Option<Vec<[f64; 3]>>,
+    /// The front of each light of a chain, one per joint of `path`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facings: Option<Vec<[f64; 3]>>,
 }
 
 impl StagesFile {

@@ -118,7 +118,14 @@ origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
 of its chain, 25 cm apart, and the first joint is segment 1. A chain of
 lights, such as a pack of flood lights, carries `path` too: one joint per light,
 at most `geometry.spacing_m` from the next, and the first joint is the light
-at the controller.
+at the controller. It can also carry `facings`, the front of each light, one
+vector per joint. A light without a front faces the middle of the room, level.
+In the lit view of Studio, a light with a front shines ahead only. `up` and
+`facing` of a lamp take any direction, square to each other.
+
+`"outdoor": true` marks an outdoor area, such as a garden or a terrace. The
+views draw the ground and no walls. The height still bounds the layout.
+Without `outdoor`, the area is a room.
 
 An object with `"kind": "screen"` is the screen that DreamView maps
 (`dreamview.md`, "Room"). A stage holds one screen at most. Its `facing` is

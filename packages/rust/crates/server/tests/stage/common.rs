@@ -37,6 +37,7 @@ pub(crate) fn room() -> RoomPixels {
     let stage = Stage {
         room: "test-room".to_owned(),
         size: [4.0, 4.0, 3.0],
+        outdoor: false,
         objects: Vec::new(),
         lights: vec![
             Placement {

@@ -264,6 +264,19 @@ impl Stage {
                 (Some(pos), _) if !finite(pos) => return fail(p("position"), "must be numbers"),
                 _ => {}
             }
+            if let Some(facings) = &l.facings {
+                let joints = l.path.as_ref().map_or(0, Vec::len);
+                if facings.len() != joints
+                    || facings
+                        .iter()
+                        .any(|v| !finite(v) || v.iter().all(|x| *x == 0.0))
+                {
+                    return fail(
+                        p("facings"),
+                        "needs one vector that is not 0 per joint of the path",
+                    );
+                }
+            }
             for (k, v) in [("up", l.up), ("facing", l.facing)] {
                 if let Some(v) = v
                     && (!finite(&v) || v.iter().all(|x| *x == 0.0))

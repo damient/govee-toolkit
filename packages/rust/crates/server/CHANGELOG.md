@@ -9,6 +9,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - `GET /api/devices` gives `units` and `spacing_m` of a chain of lights. A
   chain in a layout gets the pixels of each light at its joint
   ([`docs/stage.md`](../../../../docs/stage.md#pixels)).
+- A chain of lights in `stages.json` takes `facings`, the front of each
+  light ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+- A layout of `stages.json` takes `outdoor`: the views of Studio draw no
+  walls for it ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
 
 ### Changed
 

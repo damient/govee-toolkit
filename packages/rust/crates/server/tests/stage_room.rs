@@ -16,6 +16,7 @@ fn parts() -> (Stage, Vec<RoomLight>) {
     let stage = Stage {
         room: "living-room".to_owned(),
         size: [4.0, 3.5, 2.5],
+        outdoor: false,
         objects: Vec::new(),
         lights: vec![
             Placement {
@@ -24,6 +25,7 @@ fn parts() -> (Stage, Vec<RoomLight>) {
                 up: Some([0.0, 0.0, 1.0]),
                 facing: Some([0.0, 1.0, 0.0]),
                 path: None,
+                facings: None,
             },
             Placement {
                 device: "STRIP".to_owned(),
@@ -281,4 +283,24 @@ fn a_chain_puts_the_pixels_of_each_light_at_its_joint() {
     let at: Vec<[f64; 3]> = r.pixels().map(|p| p.pos).collect();
     let want: Vec<[f64; 3]> = joints.iter().flat_map(|j| [*j, *j]).collect();
     assert_eq!(at, want);
+}
+
+#[test]
+fn a_chain_takes_one_front_per_joint() {
+    let mut stage = Stage {
+        room: "garden".to_owned(),
+        size: [4.0, 4.0, 3.0],
+        lights: vec![Placement {
+            device: "FLOOD".to_owned(),
+            path: Some(vec![[0.5, 1.0, 0.0], [1.5, 1.0, 0.0]]),
+            facings: Some(vec![[0.0, 1.0, 0.0], [0.0, 0.7, 0.7]]),
+            ..Placement::default()
+        }],
+        ..Stage::default()
+    };
+    assert_eq!(stage.check(), Ok(()));
+    stage.lights[0].facings = Some(vec![[0.0, 1.0, 0.0]]);
+    assert_eq!(stage.check().unwrap_err().path, "lights[0].facings");
+    stage.lights[0].facings = Some(vec![[0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]);
+    assert_eq!(stage.check().unwrap_err().path, "lights[0].facings");
 }

@@ -189,6 +189,7 @@ fn the_screen_block_of_a_stage_gives_its_center_and_width() {
     let mut stage = Stage {
         room: "room-1".to_owned(),
         size: [4.0, 3.0, 2.5],
+        outdoor: false,
         objects: vec![block(ObjectKind::Block, [1.2, 0.04, 0.7])],
         lights: Vec::new(),
     };
