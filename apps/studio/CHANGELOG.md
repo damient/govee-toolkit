@@ -114,6 +114,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - In the 3D view, a tree with leaves shows a crown of real leaves in place
   of a stack of discs. The light of a lamp goes through the gaps between
   the leaves, and the shadow of the crown keeps those gaps.
+- In the lit view, each head of a flood light throws its own cone of light,
+  much stronger than a strip, in the direction it faces. Two heads that sit
+  close together and face apart both light the room, and the flood lights
+  keep their shadows when the room holds many lights. The lens on the face
+  of each case glows in the color of the head, and the light starts there.
 - On a computer, the rooms step fills the window. Each room is a column as
   high as the list of lights. The rooms scroll across, and the card that adds
   a room stays on the right.
