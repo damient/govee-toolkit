@@ -2,7 +2,7 @@ import { clamp } from "../../../core/math.ts";
 import type { Frame, Pixel } from "../../../core/stage.ts";
 import { install } from "../layout/input.ts";
 import { isoCanvas } from "../layout/canvas.ts";
-import { project, rotate } from "../layout/iso.ts";
+import { project, rotate, viewerUV } from "../layout/iso.ts";
 import { drawBulb } from "../layout/lights.ts";
 import { on, state } from "../layout/model.ts";
 import { DARK, ROOM, litFace, paintRoomLight, paintTop, setSources } from "./light.ts";
@@ -29,7 +29,7 @@ const ringKey = (p: Pixel): string => `${p.light} ${ringOf(p) ?? ""}`;
 
 /**
  * The diffuser hides the pixels on the far side of a lamp: behind the center of their ring,
- * as seen along (1, 1, 1) in view space.
+ * as seen from the viewer.
  */
 function farSide(pixels: Pixel[]): boolean[] {
   const rings = new Map<string, { sum: [number, number, number]; n: number }>();
@@ -44,7 +44,8 @@ function farSide(pixels: Pixel[]): boolean[] {
     const ring = ringOf(p) === undefined ? undefined : rings.get(ringKey(p));
     if (!ring) return false;
     const [du, dv] = rotate(p.pos[0] - ring.sum[0] / ring.n, p.pos[1] - ring.sum[1] / ring.n, state.view.rot);
-    return du + dv + (p.pos[2] - ring.sum[2] / ring.n) < -1e-3;
+    const [eu, ev, ez] = viewerUV(state.view);
+    return du * eu + dv * ev + (p.pos[2] - ring.sum[2] / ring.n) * ez < -1e-3;
   });
 }
 

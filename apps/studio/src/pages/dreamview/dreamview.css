@@ -47,7 +47,7 @@
   --stage-floor: color-mix(in oklab, var(--text) 7%, var(--ink));
   --stage-wall-a: color-mix(in oklab, var(--text) 4%, var(--ink));
   --stage-wall-b: color-mix(in oklab, var(--text) 10%, var(--ink));
-  height: min(62vh, 600px); overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--stage-canvas);
+  position: relative; height: min(62vh, 600px); overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--stage-canvas);
 }
 .dreamview-room .stage-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 

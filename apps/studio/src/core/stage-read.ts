@@ -34,6 +34,7 @@ function placed(value: unknown): Placed | null {
   if (isVec3(value.up)) light.up = value.up;
   if (isVec3(value.facing)) light.facing = value.facing;
   if (Array.isArray(value.path) && value.path.every((point) => isVec3(point))) light.path = value.path;
+  if (Array.isArray(value.facings) && value.facings.every((front) => isVec3(front))) light.facings = value.facings;
   return light.position === undefined && light.path === undefined ? null : light;
 }
 
@@ -44,6 +45,7 @@ function stageOf(value: unknown): Stage | null {
   return {
     room: value.room,
     size: value.size,
+    ...(value.outdoor === true ? { outdoor: true } : {}),
     objects: objects.filter((item) => item !== null),
     lights: lights.filter((item) => item !== null),
   };

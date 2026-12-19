@@ -21,11 +21,15 @@ export interface Placed {
   up?: Vec3;
   facing?: Vec3;
   path?: Vec3[];
+  /** A chain of lights: the front of each light, one per joint of `path`. */
+  facings?: Vec3[];
 }
 
 export interface Stage {
   room: string;
   size: Vec3;
+  /** An outdoor area: the views draw the ground and no walls. */
+  outdoor?: boolean;
   objects: Block[];
   lights: Placed[];
 }

@@ -4,6 +4,7 @@ import { type Handle, type LightHit, type Pt, object, state } from "./model.ts";
 import { type Paint, shade } from "./paint.ts";
 import { BODY, frontOf } from "./tv.ts";
 import { drawLight, drop, parts } from "./lights.ts";
+import { liftHandles } from "./lift.ts";
 
 const EPS = 1e-6;
 
@@ -22,7 +23,7 @@ function path(ctx: CanvasRenderingContext2D, pts: Pt[]): void {
 }
 
 export interface Layers {
-  /** The colors of the room. With them, the lit view also draws the back walls. */
+  /** The colors of the room. With them, the lit view also draws the back walls, except outdoors. */
   room?: Pick<Paint, "floor" | "wallA" | "wallB">;
   /** Draws over the room, under the objects. */
   under?: () => void;
@@ -43,9 +44,18 @@ function drawRoom(ctx: CanvasRenderingContext2D, p: Paint, room: Layers["room"])
   };
   const colors = room ?? p;
   face([uv(b.u0, b.v0, 0), uv(b.u1, b.v0, 0), uv(b.u1, b.v1, 0), uv(b.u0, b.v1, 0)], colors.floor);
-  if (!state.lit || room) {
+  if (!state.outdoor && (!state.lit || room)) {
     face([uv(b.u0, b.v0, 0), uv(b.u0, b.v1, 0), uv(b.u0, b.v1, b.z1), uv(b.u0, b.v0, b.z1)], colors.wallA);
     face([uv(b.u0, b.v0, 0), uv(b.u1, b.v0, 0), uv(b.u1, b.v0, b.z1), uv(b.u0, b.v0, b.z1)], colors.wallB);
+  }
+  if (state.view.flat) {
+    // A flat view sees the floor on its edge: one line.
+    ctx.strokeStyle = p.muted;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(...uv(b.u0, b.v1, 0));
+    ctx.lineTo(...uv(b.u1, b.v1, 0));
+    ctx.stroke();
   }
   if (state.lit) return;
   ctx.strokeStyle = p.grid;
@@ -57,13 +67,13 @@ function drawRoom(ctx: CanvasRenderingContext2D, p: Paint, room: Layers["room"])
   };
   for (let u = Math.ceil(b.u0 * 2) / 2; u <= b.u1 + EPS; u += 0.5) {
     line(uv(u, b.v0, 0), uv(u, b.v1, 0));
-    line(uv(u, b.v0, 0), uv(u, b.v0, b.z1));
+    if (!state.outdoor) line(uv(u, b.v0, 0), uv(u, b.v0, b.z1));
   }
   for (let v = Math.ceil(b.v0 * 2) / 2; v <= b.v1 + EPS; v += 0.5) {
     line(uv(b.u0, v, 0), uv(b.u1, v, 0));
-    line(uv(b.u0, v, 0), uv(b.u0, v, b.z1));
+    if (!state.outdoor) line(uv(b.u0, v, 0), uv(b.u0, v, b.z1));
   }
-  for (let z = 0.5; z <= b.z1 + EPS; z += 0.5) {
+  for (let z = 0.5; z <= b.z1 + EPS && !state.outdoor; z += 0.5) {
     line(uv(b.u0, b.v1, z), uv(b.u0, b.v0, z));
     line(uv(b.u0, b.v0, z), uv(b.u1, b.v0, z));
   }
@@ -101,7 +111,7 @@ interface Item {
 
 /** Back to front, as indices of `items`. `behind` is exact for boxes that do not intersect. A pair that intersects, or a cycle, falls back to the depth of the center. */
 function order(items: Item[]): number[] {
-  const depths = items.map(({ b }) => (b.u0 + b.u1 + b.v0 + b.v1) / 2 + (b.z0 + b.z1) / 4);
+  const depths = items.map(({ b }) => (state.view.flat ? (b.v0 + b.v1) / 2 : (b.u0 + b.u1 + b.v0 + b.v1) / 2 + (b.z0 + b.z1) / 4));
   const depth = (i: number): number => depths[i] ?? 0;
   const after: number[][] = items.map(() => []);
   const count = items.map(() => 0);
@@ -281,6 +291,7 @@ export function render(ctx: CanvasRenderingContext2D, width: number, height: num
   if (d) drawBox(ctx, d, inView(d.position, d.size), true, p);
   if (state.ghost) drawLight(ctx, state.ghost, true, undefined, p);
   layers.over?.();
-  const handles = drawHandles(ctx, p);
+  const chosen = state.selection?.kind === "light" ? lights.get(state.selection.id) : undefined;
+  const handles = [...drawHandles(ctx, p), ...liftHandles(ctx, chosen, p)];
   state.hit = { objects, lights: state.lights.flatMap((l) => lights.get(l.device) ?? []), handles };
 }

@@ -11,11 +11,30 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   bend, also a model of the LAN list.
 - Every strip and neon rope shows the icon of a strip, also a model of the
   LAN list.
-- Stage draws a pack of flood lights as one rectangle per light. Each light
-  moves on its own, within the cable length of its neighbours.
+- Stage draws a pack of flood lights as one flat case per light, with the
+  color of the light on its front. Each light moves on its own, within the
+  cable length of its neighbours.
 - Flood lights show the icon of a flood light.
 - In the rooms step, each light of the list shows a green dot when it
   answers, and a button to identify it.
+- A Stage room can be outdoors: the 3D views, the lit view included, draw
+  the ground and no walls.
+- In Stage, the selected light shows a handle above it that sets its height.
+  A pack of flood lights shows one handle per light, and the side panel
+  gives the position of each light.
+- A lamp takes any orientation. The panel gives its turn, tilt and spin in
+  degrees, next to the buttons that turn it by 90°. Its icon stays flat to the
+  viewer, and its arrow shows where it faces.
+- Each flood light has a front that the panel sets in degrees, and two
+  buttons turn or tilt every light of the pack. The lit view lights only
+  what is in front of a flood light.
+- A drag on the arrow of a lamp or of a flood light turns it about the
+  vertical, by steps of 15°. With Shift, the drag tilts it, and Alt turns
+  the steps off.
+- Every 3D view of a room, the layout and the lit view included, shows the
+  room in 3D or flat from the front, the right, the back or the left. In a
+  flat view, a drag moves a light across the screen, and Shift or the handle
+  lifts it.
 
 ### Changed
 

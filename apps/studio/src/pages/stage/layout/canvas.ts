@@ -4,6 +4,7 @@ import { onTheme } from "../../../core/theme.ts";
 import { type Paint, paint } from "./paint.ts";
 import { type Layers, render } from "./render.ts";
 import { state } from "./model.ts";
+import { viewPicker } from "./views.ts";
 
 export interface Canvas {
   canvas: HTMLCanvasElement;
@@ -13,7 +14,13 @@ export interface Canvas {
   rotate: (step: number) => void;
 }
 
-/** The iso view of the room. `layers` adds the preview: its colors and the light they throw. */
+function resize(canvas: HTMLCanvasElement, w: number, h: number, dpr: number): void {
+  if (canvas.width === Math.round(w * dpr) && canvas.height === Math.round(h * dpr)) return;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+}
+
+/** The iso view of the room, or a flat view of one side. `layers` adds the preview: its colors and the light they throw. */
 export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx: CanvasRenderingContext2D) => Layers): Canvas {
   const canvas = element("canvas", "stage-canvas");
   host.append(canvas);
@@ -32,13 +39,11 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx:
       fitView(state.view, state.size, w, h);
       fitted = true;
     }
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-    }
+    resize(canvas, w, h, dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     colors ??= paint(host);
     render(context, w, h, colors, layers?.(context));
+    views.sync();
   };
   const draw = (): void => {
     frame ||= requestAnimationFrame(paintNow);
@@ -47,6 +52,8 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, layers?: (ctx:
     fitted = false;
     draw();
   };
+  const views = viewPicker(fit);
+  host.append(views.node);
   const rotate = (step: number): void => {
     state.view.rot = (state.view.rot + step + 4) % 4;
     fit();

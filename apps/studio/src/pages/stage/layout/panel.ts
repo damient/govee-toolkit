@@ -2,17 +2,19 @@ import type { Block, Fixture, Placed, Vec3 } from "../../../core/stage.ts";
 import { changed, checkpoint, device, label, round, select, selected, shape, state } from "./model.ts";
 import { choose, lightList } from "./pick.ts";
 import { count, links, rotateChain, straight, tilt } from "./strip.ts";
-import { chainOf, row as lineUp } from "./flood.ts";
+import { chainOf, row as lineUp, valid } from "./flood.ts";
 import { erase, tool } from "./keys.ts";
 import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
 import { isScreen, screenSection, screenSize } from "./screen.ts";
 import { turnFacing } from "./tv.ts";
 import { soundSection } from "./audio.ts";
+import { frontOrientation, lampOrientation, turnFronts } from "./orient.ts";
 import { BACK, CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
+import { toggle } from "../../../components/switch/switch.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -106,15 +108,16 @@ function actions(item: Block | Placed): HTMLElement {
   const row = element("div", "stage-actions");
   const isLight = "device" in item;
   const flood = isLight && shape(item.device) === "flood";
-  const turns = !flood && (!isLight || item.path !== undefined || shape(item.device) === "lamp");
+  const turns = flood || !isLight || item.path !== undefined || shape(item.device) === "lamp";
   if (turns) {
     const run = (vertical: boolean) => (): void => {
-      if (isLight) turnLight(item, vertical);
+      if (flood) turnFronts(item, vertical);
+      else if (isLight) turnLight(item, vertical);
       else turnBlock(item, vertical);
     };
     row.append(act(SPIN, t("stage.turn.flat"), run(false)));
     // A screen stands upright.
-    if (isLight || !isScreen(item)) row.append(act(TIP, t("stage.turn.up"), run(true)));
+    if (isLight || !isScreen(item)) row.append(act(TIP, t(flood ? "stage.turn.tilt" : "stage.turn.up"), run(true)));
   }
   const chain = isLight ? chainOf(item.device) : null;
   if (isLight && item.path && chain) {
@@ -165,27 +168,47 @@ function blockFields(o: Block): HTMLElement[] {
   ];
 }
 
-function lightFields(l: Placed): HTMLElement {
+/** One position per light of a chain, numbered from the controller. A place out of reach of a neighbour is refused. */
+function chainFields(l: Placed, path: Vec3[], units: number, spacing: number): HTMLElement[] {
+  return path.flatMap((joint, n) => [
+    triple(t("stage.flood.light", { n: String(n + 1) }), XYZ, joint, (i, v) => {
+      const next: Vec3 = [...joint];
+      next[i] = Math.max(0, v);
+      const moved = path.map((q, k): Vec3 => (k === n ? next : q));
+      if (!valid(moved, units, spacing)) return;
+      joint[i] = next[i];
+      l.path = path;
+    }),
+    frontOrientation(l, n),
+  ]);
+}
+
+function lightFields(l: Placed): HTMLElement[] {
+  const chain = chainOf(l.device);
+  if (l.path && chain && shape(l.device) === "flood") return chainFields(l, l.path, chain.units, chain.spacing);
   if (l.path) {
     // A change of the start moves every joint by the same amount.
     const path = l.path;
     const first = path[0] ?? [0, 0, 0];
-    return triple(t("stage.start"), XYZ, first, (i, v) => {
-      const delta = v - (first[i] ?? 0);
-      for (const p of path) p[i] = round((p[i] ?? 0) + delta);
-    });
+    return [
+      triple(t("stage.start"), XYZ, first, (i, v) => {
+        const delta = v - (first[i] ?? 0);
+        for (const p of path) p[i] = round((p[i] ?? 0) + delta);
+      }),
+    ];
   }
   const p = l.position ?? [0, 0, 0];
-  return triple(t("stage.position"), XYZ, p, (i, v) => {
+  const at = triple(t("stage.position"), XYZ, p, (i, v) => {
     p[i] = Math.max(0, v);
   });
+  return shape(l.device) === "lamp" ? [at, lampOrientation(l)] : [at];
 }
 
 function inspector(): HTMLElement | null {
   const item = selected();
   if (!item) return null;
   const isLight = "device" in item;
-  const fields = isLight ? [lightFields(item)] : blockFields(item);
+  const fields = isLight ? lightFields(item) : blockFields(item);
   const head = element("div", "stage-section-head");
   head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : t(isScreen(item) ? "stage.screen" : "stage.block")), actions(item));
   const box = element("section", "stage-section");
@@ -213,7 +236,20 @@ function room(): HTMLElement {
       },
       { min: 0.5 },
     ),
+    outdoor(),
   );
+}
+
+function outdoor(): HTMLElement {
+  const row = element("label", "stage-toggle");
+  const text = element("span", "stage-field-name", t("stage.room.outdoor"));
+  const button = toggle(state.outdoor, (on) => {
+    checkpoint();
+    state.outdoor = on;
+    changed({ panel: false });
+  }, t("stage.room.outdoor"));
+  row.append(text, button);
+  return row;
 }
 
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */

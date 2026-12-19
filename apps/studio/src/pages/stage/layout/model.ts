@@ -4,11 +4,18 @@ export type Pt = [number, number];
 
 export const SNAP = 0.05;
 
+/** A point that no pointer reaches: the tip of an arrow that points at the viewer. */
+export const NOWHERE: Pt = [Number.NaN, Number.NaN];
+/** Below this length on the screen, in pixels, an arrow points at the viewer and does not show. */
+export const SHORT = 2;
+
 export const BLOCK = { label: "block", size: [0.25, 0.25, 0.25] as Vec3, color: "#8b8f98" };
 
 export interface View {
   /** Quarter turns about `z`. */
   rot: number;
+  /** A flat view of one side: `v` points to the viewer, `u` runs to the right, `z` up. */
+  flat: boolean;
   /** Pixels per metre. */
   scale: number;
   ox: number;
@@ -22,6 +29,8 @@ export interface Handle {
   side: number;
   screen: Pt;
   direction?: Pt;
+  /** A handle that lifts the selected light: the index of a light of a chain, or `null` for the whole light. */
+  lift?: number | null;
 }
 
 export interface LightHit {
@@ -31,6 +40,8 @@ export interface LightHit {
   strip?: boolean;
   /** A chain of lights: each point is one light, which moves on its own. */
   chain?: boolean;
+  /** The tip of the chevron of a lamp, or of each light of a chain: a drag on it aims the light. */
+  arrows?: Pt[];
 }
 
 export interface Hits {
@@ -48,12 +59,13 @@ export const state = {
   /** `undefined`: the default output. */
   audio: undefined as string | undefined,
   size: [4, 3.5, 2.5] as Vec3,
+  outdoor: false,
   objects: [] as Block[],
   lights: [] as Placed[],
   /** Lights that left the room. The file keeps them, the view does not show them. */
   away: [] as Placed[],
   devices: [] as Fixture[],
-  view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+  view: { rot: 0, flat: false, scale: 100, ox: 0, oy: 0 },
   selection: null as Selection,
   tool: "select" as Tool,
   placing: null as string | null,
@@ -93,7 +105,7 @@ export function select(selection: Selection): void {
 
 const past: string[] = [];
 const future: string[] = [];
-const snapshot = (): string => JSON.stringify({ name: state.name, audio: state.audio ?? null, size: state.size, objects: state.objects, lights: state.lights, away: state.away, devices: state.devices });
+const snapshot = (): string => JSON.stringify({ name: state.name, audio: state.audio ?? null, size: state.size, outdoor: state.outdoor, objects: state.objects, lights: state.lights, away: state.away, devices: state.devices });
 
 export const device = (id: string): Fixture | undefined => state.devices.find((d) => d.id === id);
 export const light = (id: string): Placed | undefined => state.lights.find((l) => l.device === id);
@@ -199,6 +211,7 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     audio,
     choosing: false,
     size: [...stage.size],
+    outdoor: stage.outdoor === true,
     objects: structuredClone(stage.objects),
     devices,
     selection: null,
@@ -206,7 +219,7 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     placing: null,
     draft: null,
     ghost: null,
-    view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+    view: { rot: 0, flat: false, scale: 100, ox: 0, oy: 0 },
   });
   state.lights = stage.lights.filter((l) => ids.has(l.device)).map((l) => fit(structuredClone(l)));
   state.away = stage.lights.filter((l) => !ids.has(l.device));
@@ -226,7 +239,7 @@ export function regroup(devices: Fixture[], fit: (l: Placed) => Placed): void {
 }
 
 export function current(): Stage {
-  return { room: state.room, size: state.size, objects: state.objects, lights: [...state.lights, ...state.away] };
+  return { room: state.room, size: state.size, ...(state.outdoor ? { outdoor: true } : {}), objects: state.objects, lights: [...state.lights, ...state.away] };
 }
 
 export function close(): void {

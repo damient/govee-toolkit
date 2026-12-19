@@ -1,4 +1,5 @@
 // The view turns in steps of 90° about `z`, so every box stays aligned with the axes of the view space (u, v).
+// A flat view drops `v`: it shows the side of the room that faces +v.
 
 import type { Pt, View } from "./model.ts";
 import type { Vec3 } from "../../../core/stage.ts";
@@ -33,6 +34,7 @@ function unrotate(u: number, v: number, r: number): Pt {
 }
 
 export function projectUV(u: number, v: number, z: number, view: View): Pt {
+  if (view.flat) return [view.ox + u * view.scale, view.oy - z * view.scale];
   return [view.ox + (u - v) * C * view.scale, view.oy + ((u + v) * S - z) * view.scale];
 }
 
@@ -41,10 +43,23 @@ export function project([x, y, z]: Vec3, view: View): Pt {
   return projectUV(u, v, z, view);
 }
 
+/** A flat view gives `v` = 0: a drag there moves across the screen, and Shift moves up. */
 export function unproject(sx: number, sy: number, z: number, view: View): Pt {
+  if (view.flat) return unrotate((sx - view.ox) / view.scale, 0, view.rot);
   const a = (sx - view.ox) / (C * view.scale);
   const b = ((sy - view.oy) / view.scale + z) / S;
   return unrotate((a + b) / 2, (b - a) / 2, view.rot);
+}
+
+/** The direction from the room to the viewer, in view space. */
+export function viewerUV(view: View): Vec3 {
+  return view.flat ? [0, 1, 0] : [1, 1, 1];
+}
+
+/** The direction from the room to the viewer, in room space. */
+export function toViewer(view: View): Vec3 {
+  const [u, v, z] = viewerUV(view);
+  return [...unrotate(u, v, view.rot), z];
 }
 
 export interface Box {

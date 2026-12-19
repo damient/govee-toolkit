@@ -1,4 +1,4 @@
-import type { Vec3 } from "../../../core/stage.ts";
+import type { Placed, Vec3 } from "../../../core/stage.ts";
 import {
   BLOCK,
   type Pt,
@@ -19,6 +19,7 @@ import { type Bend, type Resize, bendTo, footprint, resize } from "./edit.ts";
 import { distanceToSegment, inside, unproject, zoom } from "./iso.ts";
 import { place } from "./lamp.ts";
 import { type Joint, jointTo } from "./flood.ts";
+import { type Aim, aim, aimTo } from "./aim.ts";
 
 /** The last block drawn under `s`: the one in front. */
 function topAt(s: Pt): { id: string } | undefined {
@@ -29,11 +30,16 @@ function topAt(s: Pt): { id: string } | undefined {
   return undefined;
 }
 
-type Hit = { kind: "handle"; index: number } | { kind: "light"; id: string; point: number | null } | { kind: "object"; id: string } | null;
+type Hit = { kind: "handle"; index: number } | { kind: "aim"; id: string; point: number } | { kind: "light"; id: string; point: number | null } | { kind: "object"; id: string } | null;
 
 function pick(s: Pt): Hit {
   for (const [index, h] of state.hit.handles.entries()) {
     if (Math.hypot(h.screen[0] - s[0], h.screen[1] - s[1]) < 9) return { kind: "handle", index };
+  }
+  for (let n = state.hit.lights.length - 1; n >= 0; n -= 1) {
+    const l = state.hit.lights[n];
+    const k = l?.arrows?.findIndex((q) => Math.hypot(q[0] - s[0], q[1] - s[1]) < 9) ?? -1;
+    if (l && k >= 0) return { kind: "aim", id: l.id, point: k };
   }
   for (let n = state.hit.lights.length - 1; n >= 0; n -= 1) {
     const l = state.hit.lights[n];
@@ -76,6 +82,7 @@ const CURSORS = ["ew-resize", "nwse-resize", "ns-resize", "nesw-resize"];
 
 function cursor(hit: Hit): string {
   if (!hit) return state.tool === "select" ? "default" : "crosshair";
+  if (hit.kind === "aim") return "grab";
   if (hit.kind !== "handle") return "move";
   const h = state.hit.handles[hit.index];
   if (!h?.direction) return "ns-resize";
@@ -89,6 +96,8 @@ interface Move {
   origin: Vec3[];
   plane: Pt[];
   dirty: boolean;
+  /** Moves up and down only, as Shift does. */
+  lift?: boolean;
 }
 
 type Drag =
@@ -97,6 +106,7 @@ type Drag =
   | ({ kind: "resize"; dirty: boolean } & Resize)
   | ({ kind: "bend" } & Bend)
   | ({ kind: "joint"; start: Pt } & Joint)
+  | ({ kind: "aim" } & Aim)
   | ({ kind: "move" } & Move);
 
 function placeAt(s: Pt, free: boolean): void {
@@ -130,7 +140,10 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
     const plane = unproject(s[0], s[1], block.position[2] + block.size[2], state.view);
     return { kind: "resize", handle, start: s, target: block, dirty: false, origin, plane };
   }
+  const lifted = state.selection?.kind === "light" ? light(state.selection.id) : undefined;
+  if (handle?.lift !== undefined && lifted) return liftDrag(s, lifted, handle.lift);
   if (hit?.kind === "handle") return null;
+  if (hit?.kind === "aim") return aimAt(s, hit.id, hit.point);
   select(hit && { kind: hit.kind, id: hit.id });
   if (!hit) return { kind: "pan", last: s };
   const target = hit.kind === "object" ? object(hit.id) : light(hit.id);
@@ -155,6 +168,23 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
   };
 }
 
+function aimAt(s: Pt, id: string, point: number): Drag | null {
+  select({ kind: "light", id });
+  const aimed = light(id);
+  return aimed ? { kind: "aim", ...aim(aimed, point, s) } : null;
+}
+
+/** A lift handle: `point` is a light of a chain, or `null` for the whole light. */
+function liftDrag(s: Pt, target: Placed, point: number | null): Drag | null {
+  if (point !== null && target.path) {
+    const joint = target.path[point];
+    if (!joint) return null;
+    return { kind: "joint", start: s, target, index: point, origin: structuredClone(target.path), plane: [joint[0], joint[1]], dirty: false, lift: true };
+  }
+  const moved = points(target);
+  return { kind: "move", start: s, moved, dirty: false, lift: true, origin: moved.map((p) => [...p] as Vec3), plane: moved.map((p) => [p[0], p[1]]) };
+}
+
 function step(drag: Drag, s: Pt, event: PointerEvent): void {
   if (drag.kind === "pan") {
     state.view.ox += s[0] - drag.last[0];
@@ -167,6 +197,8 @@ function step(drag: Drag, s: Pt, event: PointerEvent): void {
     redraw();
   } else if (drag.kind === "bend") {
     bendTo(drag, s);
+  } else if (drag.kind === "aim") {
+    aimTo(drag, s, event);
   } else if (drag.kind === "joint") {
     jointTo(drag, s, drag.start, event);
   } else {
@@ -180,13 +212,13 @@ function step(drag: Drag, s: Pt, event: PointerEvent): void {
   }
 }
 
-/** Shift moves up and down. Alt turns the snap off. */
+/** Shift, or a lift handle, moves up and down. Alt turns the snap off. */
 function moveTo(drag: Move, s: Pt, event: PointerEvent): void {
   for (const [i, p] of drag.moved.entries()) {
     const o = drag.origin[i];
     const plane = drag.plane[i];
     if (!o || !plane) continue;
-    if (event.shiftKey) {
+    if (event.shiftKey || drag.lift === true) {
       p[2] = Math.max(0, snap(o[2] + (drag.start[1] - s[1]) / state.view.scale, event.altKey));
       continue;
     }

@@ -1,8 +1,8 @@
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { LAMP, base, orientation } from "./lamp.ts";
-import { type LightHit, type Pt, label, points, shape, state } from "./model.ts";
+import { type LightHit, NOWHERE, type Pt, SHORT, label, points, shape, state } from "./model.ts";
 import { type Paint, colorOf } from "./paint.ts";
-import { add, cross } from "./strip.ts";
+import { add } from "./strip.ts";
 import { project } from "./iso.ts";
 import { drawFlood } from "./flood.ts";
 
@@ -72,11 +72,13 @@ function caption(ctx: CanvasRenderingContext2D, id: string, [x, y]: Pt, p: Paint
 }
 
 /** The chevron sits on the base plane, beyond the side that `facing` names. */
-function chevron(ctx: CanvasRenderingContext2D, l: Placed, center: Vec3, facing: Vec3, color: string): void {
+/** Answers the tip of the chevron, which a drag takes to aim the lamp. */
+function chevron(ctx: CanvasRenderingContext2D, l: Placed, center: Vec3, facing: Vec3, color: string): Pt {
   const from = project(center, state.view);
   const to = project(add(center, facing, LAMP.radius + 0.1), state.view);
   const v = [to[0] - from[0], to[1] - from[1]] as const;
-  const n = Math.hypot(...v) || 1;
+  const n = Math.hypot(...v);
+  if (n < SHORT) return NOWHERE;
   const u = [v[0] / n, v[1] / n] as const;
   const at: Pt = [from[0] + u[0] * Math.max(n, 24), from[1] + u[1] * Math.max(n, 24)];
   ctx.strokeStyle = color === "" ? colorOf(l.device) : color;
@@ -88,6 +90,7 @@ function chevron(ctx: CanvasRenderingContext2D, l: Placed, center: Vec3, facing:
   ctx.lineTo(...at);
   ctx.lineTo(at[0] - u[0] * 6 + u[1] * 7, at[1] - u[1] * 6 - u[0] * 7);
   ctx.stroke();
+  return at;
 }
 
 /** The screen vector of one metre along the world axis `a`. */
@@ -97,7 +100,14 @@ function along(from: Vec3, a: Vec3): Pt {
   return [to[0] - at[0], to[1] - at[1]];
 }
 
-/** An icon stands on its point. A lamp is drawn in a plane through its axis, so its edges follow the iso axes. */
+/** The width of an icon on the screen: square to its axis on the screen, so that the icon stays flat to the viewer. */
+function flat(u: number[], size: number): Pt {
+  const [ux = 0, uy = 0] = u;
+  const n = Math.hypot(ux, uy);
+  return n < 1e-6 ? [size, 0] : [(-uy / n) * size, (ux / n) * size];
+}
+
+/** An icon stands on its point. A lamp follows its axis on the screen, and faces the viewer whatever its turn. */
 function drawIcon(ctx: CanvasRenderingContext2D, l: Placed, kind: Icon, selected: boolean, p: Paint): LightHit {
   const icon = ICONS[kind];
   const position = l.position ?? [0, 0, 0];
@@ -107,9 +117,8 @@ function drawIcon(ctx: CanvasRenderingContext2D, l: Placed, kind: Icon, selected
   const at = project(foot, state.view);
   const m = drawn(kind) / 24;
   const u = along(foot, up).map((v) => v * m);
-  const width: Vec3 | null = turn ? (up[2] === 0 ? [0, 0, 1] : cross(up, turn.facing)) : null;
-  const w = width ? along(foot, width).map((v) => v * m) : [state.view.scale * m, 0];
-  const [wx = 0, wy = 0] = w;
+  const w = flat(u, state.view.scale * m);
+  const [wx, wy] = w;
   const [ux = 0, uy = 0] = u;
   const map = ([x, y]: Pt): Pt => [at[0] + (x - 12) * wx + (icon.base - y) * ux, at[1] + (x - 12) * wy + (icon.base - y) * uy];
   const origin = map([0, 0]);
@@ -127,13 +136,13 @@ function drawIcon(ctx: CanvasRenderingContext2D, l: Placed, kind: Icon, selected
     ctx.stroke(path);
   }
   ctx.restore();
-  if (turn) chevron(ctx, l, foot, turn.facing, selected ? p.accent : "");
+  const tip = turn ? chevron(ctx, l, foot, turn.facing, selected ? p.accent : "") : null;
   const corners = ([[4, 0], [20, 0], [20, icon.base], [4, icon.base]] as Pt[]).map((c) => map(c));
   const xs = corners.map((c) => c[0]);
   const ys = corners.map((c) => c[1]);
   const box: [number, number, number, number] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   caption(ctx, l.device, [box[2] + 4, box[1] + 10], p);
-  return { id: l.device, screen: [project(position, state.view)], box };
+  return { id: l.device, screen: [project(position, state.view)], box, ...(tip ? { arrows: [tip] } : {}) };
 }
 
 function drawPoint(ctx: CanvasRenderingContext2D, l: Placed, selected: boolean, p: Paint): LightHit {
@@ -210,7 +219,7 @@ export function parts(l: Placed): { position: Vec3; size: Vec3; part?: number }[
     const foot = base(l, up);
     const box = around(foot, add(foot, up, Math.max(LAMP.height, drawn("lamp"))));
     for (const i of [0, 1]) {
-      if (up[i] !== 0) continue;
+      if (Math.abs(up[i] ?? 0) > 0.999) continue;
       box.position[i] = (box.position[i] ?? 0) - LAMP.radius;
       box.size[i] = (box.size[i] ?? 0) + 2 * LAMP.radius;
     }

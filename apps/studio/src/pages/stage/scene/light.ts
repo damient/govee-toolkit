@@ -115,13 +115,14 @@ function surface(
 
 const cells = (length: number): number => Math.max(1, Math.ceil(length / CELL));
 
-/** Adds the light on the floor and on the two back walls. Call it after the room, before the objects. */
+/** Adds the light on the floor and, indoors, on the two back walls. Call it after the room, before the objects. */
 export function paintRoomLight(ctx: CanvasRenderingContext2D): void {
   if (active.length === 0) return;
   const b: Box = box([0, 0, 0], state.size, state.view.rot);
   const [nu, nv, nz] = [cells(b.u1 - b.u0), cells(b.v1 - b.v0), cells(b.z1 - b.z0)];
   const [cu, cv, cz] = [(b.u1 - b.u0) / nu, (b.v1 - b.v0) / nv, (b.z1 - b.z0) / nz];
   surface(ctx, "floor", nu, nv, 2, (x, y) => [b.u0 + x * cu, b.v0 + y * cv, 0]);
+  if (state.outdoor) return;
   surface(ctx, "wall a", nv, nz, 0, (x, y) => [b.u0, b.v0 + x * cv, b.z1 - y * cz]);
   surface(ctx, "wall b", nu, nz, 1, (x, y) => [b.u0 + x * cu, b.v0, b.z1 - y * cz]);
 }
