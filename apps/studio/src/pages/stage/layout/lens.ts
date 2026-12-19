@@ -17,6 +17,16 @@ const ZOOMS = ["0.5", "1", "2"] as const;
 type Zoom = (typeof ZOOMS)[number];
 const RAD = Math.PI / 180;
 
+/** Hears a change of lens from the bar. The scene keeps the lens, the room editor does not need it. */
+let heard: ((o: Block) => void) | null = null;
+
+export function onLens(run: (o: Block) => void, signal: AbortSignal): void {
+  heard = run;
+  signal.addEventListener("abort", () => {
+    if (heard === run) heard = null;
+  });
+}
+
 /** The width over the height of the frame: 16:9, or 9:16 upright. */
 export const ratioOf = (o: Block): number => (o.portrait ? 9 / 16 : 16 / 9);
 
@@ -61,6 +71,7 @@ function focalField(lens: () => Block | null): { focal: HTMLElement; input: HTML
     if (!o || input.value === "" || !Number.isFinite(v) || v < 1) return;
     o.fov = fovOfFocal(v, ratioOf(o));
     changed({ panel: false });
+    heard?.(o);
   });
   focal.append(input, element("span", "", "mm"));
   return { focal, input };
@@ -75,6 +86,7 @@ export function lensBar(lens: () => Block | null): { node: HTMLElement; sync: ()
     checkpoint();
     apply(o);
     changed();
+    heard?.(o);
   };
   const frame = seg<"wide" | "tall">({
     label: t("stage.camera.frame"),

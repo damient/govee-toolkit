@@ -7,6 +7,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- In the live editor of a scene, the frame and the lens of a camera view
+  stay with the scene. The scene keeps them at once, without Save, and
+  without the other changes of the page. A drag that turns the camera
+  stays on the page.
 - Stage and Library keep their tab in the address (`?tab=`), so a reload
   shows the same tab.
 - Stage and Library have a room select. Stage then shows the room, its pads

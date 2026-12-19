@@ -25,6 +25,6 @@ pub use host::{EffectHost, EffectModule, Limits, LoadError, Modules, resolve_par
 pub use music::{Music, MusicData, SILENT_TEMPO, Series, WordData};
 pub use room::{DeviceFacts, LightPixels, PixelRecord, RoomLight, RoomPixels};
 pub use scene::{
-    Blend, Bulbs, DEFAULT_STOPS, Duck, Fade, Layer, LayerPalette, LightSettings, Master, Mode,
-    Modulate, PaletteEntry, Row, Scene, ZoneStep, Zones,
+    Blend, Bulbs, DEFAULT_STOPS, Duck, Fade, Layer, LayerPalette, Lens, LightSettings, Master,
+    Mode, Modulate, PaletteEntry, Row, Scene, ZoneStep, Zones,
 };

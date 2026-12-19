@@ -6,6 +6,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A scene takes `lenses`, the lens of each camera block of the room for
+  that scene: `fov` and `portrait`. The check refuses `fov` outside 10 to
+  150 ([`docs/stage.md`](../../../../docs/stage.md#top-level)).
 - A grid of `pads.json` takes `room`, the ID of its room. The check refuses
   a `room` that is not an ID. A delete of the room removes the `room` of the
   grid and keeps the grid ([`docs/server.md`](../../../../docs/server.md)).

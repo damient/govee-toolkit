@@ -1,5 +1,6 @@
-import { type Cue, type Effect, type Layer, type Library, type Music, type Row, type Scene, type Track, effectOf, liveScene, saveScene } from "../../../core/stage.ts";
+import { type Cue, type Effect, type Layer, type Lens, type Library, type Music, type Row, type Scene, type Track, effectOf, liveScene, saveScene } from "../../../core/stage.ts";
 import type { CueLights } from "./cue-lights.ts";
+import { readScene } from "../../../core/stage-read.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -33,6 +34,8 @@ export class Editor {
   private last: string;
   private readonly past: string[] = [];
   private readonly future: string[] = [];
+  /** The writes of the file, one at a time: a write of the lenses and a Save must not cross. */
+  private writes: Promise<void> = Promise.resolve();
 
   constructor(track: Track | null, id: string, data: Scene, music: Music, library: Library) {
     this.track = track;
@@ -141,11 +144,31 @@ export class Editor {
   }
 
   async write(): Promise<void> {
-    const copy = structuredClone(this.data);
-    await saveScene(this.trackId, this.id, copy);
-    this.stored = JSON.stringify(copy);
-    this.storedDuration = copy.duration;
+    await this.queue(async () => {
+      const copy = structuredClone(this.data);
+      await saveScene(this.trackId, this.id, copy);
+      this.stored = JSON.stringify(copy);
+      this.storedDuration = copy.duration;
+    });
     this.emit("saved");
+  }
+
+  /** Write `lenses` into the file at once, without the other edits of the page. The history does not hold them. */
+  async writeLenses(lenses: Record<string, Lens>): Promise<void> {
+    this.data.lenses = lenses;
+    await this.queue(async () => {
+      const file: Scene = { ...readScene(JSON.parse(this.stored)), lenses };
+      await saveScene(this.trackId, this.id, file);
+      this.stored = JSON.stringify(file);
+    });
+  }
+
+  private queue(job: () => Promise<void>): Promise<void> {
+    const run = this.writes.then(job);
+    this.writes = run.catch(() => {
+      // The caller shows the fault. The next write goes on.
+    });
+    return run;
   }
 
   private commit(): void {
@@ -162,9 +185,12 @@ export class Editor {
     if (text === undefined) return;
     to.push(this.last);
     this.last = text;
-    const duration = this.data.duration;
+    const { duration, lenses } = this.data;
     for (const key of Object.keys(this.data)) Reflect.deleteProperty(this.data, key);
     Object.assign(this.data, JSON.parse(text));
+    // The lenses are written apart, and an undo keeps them.
+    if (lenses) this.data.lenses = lenses;
+    else delete this.data.lenses;
     if (!this.layer() && !this.cue()) this.selected = null;
     this.emit(this.data.duration === duration ? "rows" : "duration");
     void this.live();

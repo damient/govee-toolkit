@@ -33,6 +33,13 @@ export interface Block {
   portrait?: true;
 }
 
+/** The lens of a camera block for one scene. */
+export interface Lens {
+  /** Degrees, 10 to 150. */
+  fov: number;
+  portrait?: true;
+}
+
 /** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */
 export interface Placed {
   device: string;
@@ -185,6 +192,8 @@ export interface Scene {
   /** Empty in a `cues` scene. */
   layers: Layer[];
   cues?: Cue[];
+  /** By camera block id. It replaces the lens of the room for this scene. */
+  lenses?: Record<string, Lens>;
 }
 
 export interface Section {

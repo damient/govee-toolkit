@@ -264,6 +264,7 @@ that was probed (`devices/H6008.yaml`).
 | `rows` | The rows of the timeline, in order. A row has no effect on the render | one row per layer or cue, one row per light of the room in a `cues` scene |
 | `layers` | The layers. A `cues` scene must give none | `[]` |
 | `cues` | The cues. A `stream` scene must give none | `[]` |
+| `lenses.<id>` | The lens of the camera block `<id>` of the room for this scene: `fov`, 10 to 150, and `portrait`. It replaces the lens of the room in the views of Studio. The aim stays the one of the room. The player does not read it | the lens of the room |
 
 `palettes`, `cycle`, `master` and `bulbs` are for the effects: a `cues`
 scene must not give them.
@@ -772,7 +773,10 @@ card renames the room. Each room has two pages:
 - **`/stage-live/<room>?track=<track>&scene=<scene>`**: the live editor of
   one scene. The title gives the names of the scene and of the room. The
   page shows the floor with the preview frames, the inspector of the
-  selected layer, and the timeline. The timeline shows a ruler, the level
+  selected layer, and the timeline. A change of the frame or of the lens of
+  a camera view goes into `lenses` of the file at once, without the other
+  changes of the page, and Undo does not take it back. A drag that turns
+  the camera stays on the page. The timeline shows a ruler, the level
   of the audio with a mark at the start of each section of the music (the
   label shows on hover), and one row per `rows` entry. A scene with no
   track shows no sections and no audio, and the inspector gives its

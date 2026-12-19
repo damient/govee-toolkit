@@ -145,6 +145,9 @@ impl Scene {
         for (id, l) in &self.lights {
             light(id, l)?;
         }
+        for (id, l) in &self.lenses {
+            inside(&format!("lenses.{id}.fov"), l.fov, 10.0, 150.0)?;
+        }
         let mut rows = HashSet::new();
         for (i, r) in self.rows.iter().enumerate() {
             if r.id.is_empty() || !rows.insert(r.id.as_str()) {
