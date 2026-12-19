@@ -1,22 +1,13 @@
-// The routes of the trace (`/api/trace/*`). The server lights the strip as a rainbow, finds it on a photo, and gives its
-// shape in room metres from the pose of the photo.
+// The routes of the trace (`/api/trace/*`). The server lights the strip as a rainbow with white marks, and fits the pose
+// of the photo from the corners that the user places.
 
 import type { Vec3 } from "../../../../core/stage.ts";
 import { CLIENT, Failure, request, send } from "../../../../core/http.ts";
-
-/** A spot on a photo: pixels from the top left corner, and the place along the light, 0 at the controller to 1. */
-export type Mark = [number, number, number];
 
 /** A point of the room and its place on the photo, in pixels. */
 export interface Anchor {
   room: Vec3;
   px: [number, number];
-}
-
-export interface Detected {
-  spots: Mark[];
-  /** Pixels. */
-  size: [number, number];
 }
 
 /** The pose of the photo in the room: the eye, the axes of the photo and the focal length in pixels. */
@@ -29,36 +20,25 @@ export interface Seen {
 }
 
 export interface Solved {
-  /** Empty when too few LEDs meet the room. */
-  path: Vec3[];
   camera: Seen;
   /** The mean distance on the photo between the anchors and their room points, in pixels. */
   error: number;
-  /** The LEDs on the photo, in their order along the light. */
-  leds: Mark[];
   /** The focal length of the fit, as a 35 mm equivalent: from 6 anchors, the fit finds it. */
   focal: number;
 }
 
 export interface SolveInput {
-  spots: Mark[];
+  /** Pixels. */
   size: [number, number];
   focal_35mm: number;
   camera: { eye: Vec3; forward: Vec3 };
   anchors: Anchor[];
-  room: { size: Vec3; outdoor: boolean; blocks: { position: Vec3; size: Vec3 }[] };
-  leds?: number;
 }
 
 type Bag = Record<string, unknown>;
 const isBag = (v: unknown): v is Bag => typeof v === "object" && v !== null && !Array.isArray(v);
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const isTriple = (v: unknown): v is [number, number, number] => Array.isArray(v) && v.length === 3 && v.every((x) => isNumber(x));
-const isSize = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every((x) => isNumber(x));
-const triples = (v: unknown): [number, number, number][] => {
-  if (!Array.isArray(v) || !v.every((x) => isTriple(x))) throw new Failure("unreadable");
-  return v;
-};
 
 function seen(v: unknown): Seen {
   if (!isBag(v) || !isTriple(v.eye) || !isTriple(v.right) || !isTriple(v.down) || !isTriple(v.forward) || !isNumber(v.focal)) throw new Failure("unreadable");
@@ -88,24 +68,8 @@ export async function lightOff(keepalive = false): Promise<void> {
   }
 }
 
-interface Tuning {
-  value_min: number;
-  saturation_min: number;
-  zones: number;
-}
-
-export async function detect(photo: Blob, params: Tuning): Promise<Detected> {
-  const form = new FormData();
-  form.append("photo", photo, "photo.jpg");
-  form.append("params", JSON.stringify(params));
-  // No `Content-Type`: the browser writes the boundary of the form.
-  const body = await request("/api/trace/detect", { method: "POST", body: form, headers: { "X-Studio-Client": CLIENT } });
-  if (!isBag(body) || !isSize(body.size)) throw new Failure("unreadable");
-  return { spots: triples(body.spots), size: body.size };
-}
-
 export async function solve(input: SolveInput): Promise<Solved> {
   const body = await send("/api/trace/solve", "POST", JSON.stringify(input));
   if (!isBag(body) || !isNumber(body.error_px) || !isNumber(body.focal_35mm)) throw new Failure("unreadable");
-  return { path: triples(body.path), camera: seen(body.camera), error: body.error_px, leds: triples(body.leds), focal: body.focal_35mm };
+  return { camera: seen(body.camera), error: body.error_px, focal: body.focal_35mm };
 }

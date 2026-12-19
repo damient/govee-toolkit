@@ -1,5 +1,5 @@
-// A photo goes to the server as a JPEG of 1600 px on its long side, turned as the camera held it. The browser decodes
-// it. A HEIC photo that the browser does not open goes through `heic.ts`.
+// A photo shows as a JPEG of 1600 px on its long side, turned as the camera held it. It stays in the browser: the server
+// gets its size alone. A HEIC photo that the browser does not open goes through `heic.ts`.
 
 import { Failure } from "../../../../core/http.ts";
 import { focal35 } from "./exif.ts";

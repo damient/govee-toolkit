@@ -9,7 +9,7 @@ import { hasFront, kindOf } from "./furniture.ts";
 import { isCamera } from "./camera.ts";
 import { turnFacing } from "./tv.ts";
 import { turnFronts } from "./orient.ts";
-import { FLIP, freeMoves } from "./free.ts";
+import { FLIP, flip, freeMoves } from "./free.ts";
 import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
@@ -83,7 +83,7 @@ export function moves(item: Block | Placed): HTMLElement | null {
   if (isLight && item.path && !chain && shape(item.device) === "strip") {
     row.append(
       act(FLIP, t("stage.free.flip"), () => {
-        item.path?.reverse();
+        flip(item);
       }),
     );
   }
@@ -92,6 +92,7 @@ export function moves(item: Block | Placed): HTMLElement | null {
       act(STRAIGHT, t("stage.straighten"), () => {
         const start = item.path?.[0];
         if (start) item.path = straight(start, count(length), state.size);
+        delete item.along;
       }),
     );
   }

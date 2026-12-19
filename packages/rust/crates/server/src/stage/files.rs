@@ -187,6 +187,10 @@ pub struct Placement {
     /// The front of each light of a chain, one per joint of `path`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facings: Option<Vec<[f64; 3]>>,
+    /// The place of each joint of `path` along the light: 0 at the first LED,
+    /// 1 at the last one. A photo trace gives it from the marks of the light.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub along: Option<Vec<f64>>,
 }
 
 impl StagesFile {

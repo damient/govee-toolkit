@@ -16,14 +16,18 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   light its real shape. The light shows a rainbow, the user uploads one
   photo taken from a camera block of the room, and drags 4 corners of the
   room onto the photo. A dashed line shows how far each corner is from the
-  fit. Each LED then lands on the block, the wall or the floor behind it.
-  In the "Light" step, the user clicks along the light from the plug,
-  drags a point, or clicks a line to add a point there. The settings sit
-  beside the photo. Sliders set the brightness, the color, the lens and the
-  gap of the white marks. The app opens a JPEG or a HEIC photo in every
-  browser, and keeps no photo after the window closes. The HEIC decoder is
-  libheif (LGPL-3.0), served apart as `heif/libheif.js` with its license,
-  and loaded on the first HEIC photo.
+  fit. In the "Light" step, "Shape" traces the light from the plug to its
+  far end, and "White dots" places each white mark in order, with a click on
+  the line of that shape. Each point lands on the block, the wall or the
+  floor behind it. The LEDs between two known places fill the line between
+  them, so the light keeps its full length. A click on a line adds a bend,
+  and a point moves with a drag. The wheel zooms the photo about the
+  pointer, and a drag moves it and adds no point. The line of each step sits
+  above the photo, and the settings sit beside it once it is in. Sliders set
+  the lens and the gap of the white marks. The app opens a JPEG or a HEIC
+  photo in every browser, and keeps no photo after the window closes. The
+  HEIC decoder is libheif (LGPL-3.0), served apart as `heif/libheif.js` with
+  its license, and loaded on the first HEIC photo.
 - The panel of a strip or a neon rope on the 25 cm grid swaps its ends.
 - The view tabs over a 3D view of a room take the background of the view,
   in the room editor and in a scene.

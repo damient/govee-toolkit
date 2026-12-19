@@ -98,20 +98,6 @@ impl Camera {
         })
     }
 
-    /// The unit ray in the room through a pixel.
-    pub(crate) fn ray(&self, px: [f64; 2]) -> V3 {
-        let local = [
-            (px[0] - self.center[0]) / self.focal,
-            (px[1] - self.center[1]) / self.focal,
-            1.0,
-        ];
-        unit(apply(&transpose(&self.turn), local))
-    }
-
-    pub(crate) fn eye(&self) -> V3 {
-        self.eye
-    }
-
     /// The focal length as a 35 mm equivalent.
     pub(crate) fn focal_35mm(&self) -> f64 {
         self.focal * FRAME_DIAGONAL_MM / (2.0 * self.center[0]).hypot(2.0 * self.center[1])

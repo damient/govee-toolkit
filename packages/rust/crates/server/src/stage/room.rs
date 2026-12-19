@@ -194,6 +194,12 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>
     {
         return Some((Kind::Strip, chain(path, native)));
     }
+    if let (Some(path), Some(knots)) = (place.path.as_deref(), place.along.as_deref())
+        && path.len() >= 2
+        && knots.len() == path.len()
+    {
+        return Some((Kind::Strip, sections(path, knots, native)));
+    }
     if let Some(path) = place.path.as_deref()
         && path.len() >= 2
     {
@@ -305,30 +311,57 @@ fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
         .collect()
 }
 
+/// The pixels spread evenly along the length of `points`.
 fn strip(points: &[[f64; 3]], n: u32) -> Vec<Pixel> {
-    let seg: Vec<f64> = points
-        .windows(2)
-        .map(|w| match w {
-            [a, b] => len(sub(*b, *a)),
-            _ => 0.0,
-        })
-        .collect();
-    let total: f64 = seg.iter().sum();
+    let mut knots = vec![0.0];
+    for w in points.windows(2) {
+        if let [a, b] = w {
+            knots.push(knots.last().copied().unwrap_or(0.0) + len(sub(*b, *a)));
+        }
+    }
+    let total = knots.last().copied().unwrap_or(0.0);
+    if total > 0.0 {
+        for k in &mut knots {
+            *k /= total;
+        }
+    }
+    along(points, &knots, n, |i| (f64::from(i) + 0.5) / f64::from(n))
+}
+
+/// The pixels of a light whose joints give their place along it: pixel `i`
+/// sits at `i / (n - 1)`, between the two joints that hold that place.
+fn sections(points: &[[f64; 3]], knots: &[f64], n: u32) -> Vec<Pixel> {
+    let last = f64::from(n.saturating_sub(1).max(1));
+    along(points, knots, n, |i| f64::from(i) / last)
+}
+
+/// `knots` holds one place per joint, 0 to 1, in order. `place` gives the
+/// place of pixel `i`. A place outside the knots stays at the nearest end.
+fn along(points: &[[f64; 3]], knots: &[f64], n: u32, place: impl Fn(u32) -> f64) -> Vec<Pixel> {
+    let first = points.first().copied().unwrap_or_default();
     (0..n)
         .map(|i| {
-            let u = (f64::from(i) + 0.5) / f64::from(n);
-            let mut s = u * total;
+            let s = place(i);
             let mut k = 0;
-            while k + 1 < seg.len() && s > seg.get(k).copied().unwrap_or(0.0) {
-                s -= seg.get(k).copied().unwrap_or(0.0);
+            while k + 2 < knots.len().min(points.len())
+                && s > knots.get(k + 1).copied().unwrap_or(f64::INFINITY)
+            {
                 k += 1;
             }
-            let a = points.get(k).copied().unwrap_or_default();
+            let a = points.get(k).copied().unwrap_or(first);
             let b = points.get(k + 1).copied().unwrap_or(a);
-            let l = seg.get(k).copied().filter(|l| *l != 0.0).unwrap_or(1.0);
-            let pos = add(a, mul(sub(b, a), s / l));
+            let (ka, kb) = (
+                knots.get(k).copied().unwrap_or(0.0),
+                knots.get(k + 1).copied().unwrap_or(1.0),
+            );
+            let f = if kb > ka {
+                ((s - ka) / (kb - ka)).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let u = (f64::from(i) + 0.5) / f64::from(n);
             Pixel {
-                pos,
+                pos: add(a, mul(sub(b, a), f)),
                 u,
                 h: 0.5,
                 angle: u * TAU,

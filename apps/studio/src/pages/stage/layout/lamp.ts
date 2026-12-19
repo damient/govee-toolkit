@@ -68,7 +68,7 @@ export function normalize(l: Placed): Placed {
     const path = fits && l.path ? l.path : row(first, chain.units, chain.spacing, state.size);
     return { device: l.device, path, facings: fronts(path, l.facings, state.size) };
   }
-  if (l.free === true && l.path && l.path.length > 1) return { device: l.device, path: l.path, free: true };
+  if (l.free === true && l.path && l.path.length > 1) return { device: l.device, path: l.path, free: true, ...(l.along?.length === l.path.length ? { along: l.along } : {}) };
   if (kind === "strip" && length !== null) {
     const n = count(length);
     return l.path && valid(l.path, n) ? { device: l.device, path: l.path } : { device: l.device, path: straight(first, n, state.size) };

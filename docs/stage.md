@@ -118,7 +118,9 @@ origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
 of its chain, 25 cm apart, and the first joint is segment 1. A strip with
 `"free": true` carries any joints: the path follows the real light, as the
 user draws it line by line or as a trace from a photo gives it
-([Trace from a photo](#trace-from-a-photo)). A chain of
+([Trace from a photo](#trace-from-a-photo)). A free path can carry `along`,
+the place of each joint along the light: 0 at the first LED, 1 at the last
+one, one number per joint, in order. A trace from a photo gives it. A chain of
 lights, such as a pack of flood lights, carries `path` too: one joint per light,
 at most `geometry.spacing_m` from the next, and the first joint is the light
 at the controller. It can also carry `facings`, the front of each light, one
@@ -173,6 +175,7 @@ again after its removal goes last.
 | `bulb` | The family is a bulb, or the device file gives no native pixel count | One |
 | `lamp` | `measurements.segment_grid` is set and the light has `position` | The grid, in ring order, `segment_chain` and `zone_0_end` applied |
 | `strip` | The light has `path`, and the device file gives `geometry.units` equal to its joint count | `native_pixels`, shared by the lights in zone order, each at its joint |
+| `strip` | The light has `path` and `along` | `native_pixels`: pixel `i` of `n` at the place `i / (n - 1)`, on the line between the two joints that hold that place |
 | `strip` | The light has `path` | `native_pixels`, spread evenly along the path |
 | `point` | Any other | `native_pixels`, all at `position` |
 
@@ -184,47 +187,42 @@ depends on them.
 ### Trace from a photo
 
 Studio derives the `path` of a strip from one photo of the lit light and the
-room. The server does the computation, in the `trace` module of
-`crates/server`, and keeps no photo.
+room. The server fits the pose of the photo, and keeps no photo.
 
 1. `POST /trace/light` paints LED `k` of `n` in the hue `300 * k / (n - 1)`
    degrees, over the `lan` stream. The light shows one hue per LED where the
    stream reaches every LED, else one hue per zone. The scale stops at 300°,
    so the two ends do not meet on the hue circle. With `every`, LED `k` is
-   white when `k` is a multiple of `every`: the user can count the marks
-   along the cable. The server sends the scale again each second, for 10
-   minutes at most.
+   white when `k` is a multiple of `every`: these are the marks. The server
+   sends the scale again each second, for 10 minutes at most.
 2. The user takes the photo from a camera block of the room. The pose of
    the block is the first pose of the photo.
-3. `POST /trace/detect` finds the spots of the photo: the bright and
-   saturated pixels, split into blobs and then by hue. The hue of a spot
-   gives `t`, its place along the light: 0 at the controller, 1 at the far
-   end. A white mark is not saturated, so it is not a spot.
-4. Studio draws the edges of the room and of its blocks on the photo. The
-   user drags 4 corners or more onto their place on the photo. These anchors
-   fit the pose (Levenberg-Marquardt on the turn and the eye). From 6
-   anchors, the fit also finds the focal length. The camera block pulls the
-   fit, so anchors on one plane do not move the pose far. The pull falls as
-   `4 / n` with `n` anchors. A dashed line joins each anchor to the place of
-   its corner in the fit.
-5. `POST /trace/solve` groups the spots of one LED into a unit, and casts
-   the ray of each unit into the room: the first block it enters, else the
-   wall, the floor or the ceiling that it leaves by. A camera block stops no
-   ray. The units go in their order along the light: from the controller,
-   the next unit is the one with the smallest sum of the gap and the
-   difference of `t`.
-6. The path has one joint each 10 cm, 400 joints at most. Fewer than 8 units
-   give an empty path.
-7. The user can also click along the light on the photo, from the plug.
-   Studio casts the ray of each click into the room in the same way. Two
-   clicks or more replace the path that the server found.
+3. Studio draws the edges of the room and of its blocks on the photo. The
+   user drags 4 corners or more onto their place on the photo.
+   `POST /trace/solve` fits the pose to these anchors (Levenberg-Marquardt on
+   the turn and the eye). From 6 anchors, the fit also finds the focal length.
+   The camera block pulls the fit, so anchors on one plane do not move the
+   pose far. The pull falls as `4 / n` with `n` anchors. A dashed line joins
+   each anchor to the place of its corner in the fit.
+4. The user traces the shape: the plug, then points along the light to its
+   far end. A click on a line between two points adds a bend.
+5. Apart from the shape, the user places the white marks, in order, with a
+   click on the line of the shape. Each mark stays on the line and becomes a
+   joint there.
+6. Studio casts the ray of each point into the room: the first block it
+   enters, else the wall, the floor or the ceiling that it leaves by. A
+   camera block stops no ray.
+7. The points become the free `path`. The plug gives `along` 0 and the far
+   end 1. A mark gives its LED over `n - 1`. Each other joint takes its
+   place from its distance between the two known places around it.
 
-The LEDs then spread over the path. The path is a guess where the light
-hides from the camera, and the effects of Stage need the place of the light
-in the room more than its exact order.
+The shape holds the whole light: the LEDs between two known places fill the
+line between them, whatever its length. More marks give a closer match.
+The wheel zooms the photo about the pointer. A drag moves the zoomed photo
+and adds no point: a point comes from a click alone.
 
 The focal length is a 35 mm equivalent, as a phone gives it. The server
-reads no EXIF: Studio sends the photo upright.
+reads no EXIF: Studio sends the size of the photo upright.
 
 ## `track.json`
 
@@ -661,8 +659,7 @@ bodies, the answers and the errors.
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
 | `GET /stages/{room}/pixels` | `{ "pixels": [...] }`: the pixels of the room, as the engine sees them |
 | `POST /trace/light`, `DELETE /trace/light` | `{ "device", "every"? }`: shows the hue scale on the light, with a white LED each `every` LEDs, and answers `{ "zones", "leds", "every" }`. `DELETE` puts the light back as it was |
-| `POST /trace/detect` | Multipart: `photo` (JPEG), `params` (`{ "value_min", "saturation_min", "zones", "contrast_min"? }`). Answers `{ "spots", "size" }`: the spots `[x, y, t]` |
-| `POST /trace/solve` | `{ "spots", "size", "focal_35mm", "camera": { "eye", "forward" }, "anchors"?: [{ "room", "px" }], "room": { "size", "outdoor"?, "blocks"? }, "leds"? }`. Answers `{ "path", "camera", "error_px", "focal_35mm", "leds", "length_m" }` |
+| `POST /trace/solve` | `{ "size", "focal_35mm", "camera": { "eye", "forward" }, "anchors"?: [{ "room", "px" }] }`. Answers `{ "camera", "error_px", "focal_35mm" }`: the pose of the photo |
 | `GET /library` | Tracks (with their scenes), `scenes` (the scenes with no track, with their `duration`) and effect modules (with their manifests) |
 | `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac, ogg or m4a), optional `music` (`music.json`, which a scene needs), optional `title` (the name of the audio file by default) and `scene` files |
 | `GET /library/tracks/{track}/audio` | The audio file, with range requests |

@@ -2,7 +2,7 @@
 // places on the photo to fit its pose.
 
 import type { Vec3 } from "../../../../core/stage.ts";
-import type { Seen, SolveInput } from "./api.ts";
+import type { Seen } from "./api.ts";
 import { state } from "../model.ts";
 
 type Px = [number, number];
@@ -16,14 +16,6 @@ interface Box {
 function boxes(): Box[] {
   const blocks = state.objects.filter((o) => o.kind !== "camera").map((o): Box => ({ lo: o.position, hi: [o.position[0] + o.size[0], o.position[1] + o.size[1], o.position[2] + o.size[2]] }));
   return [{ lo: [0, 0, 0], hi: state.size }, ...blocks];
-}
-
-export function room(): SolveInput["room"] {
-  return {
-    size: state.size,
-    outdoor: state.outdoor,
-    blocks: state.objects.filter((o) => o.kind !== "camera").map((o) => ({ position: o.position, size: o.size })),
-  };
 }
 
 const corner = (b: Box, k: number): Vec3 => [k & 1 ? b.hi[0] : b.lo[0], k & 2 ? b.hi[1] : b.lo[1], k & 4 ? b.hi[2] : b.lo[2]];

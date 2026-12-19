@@ -37,6 +37,16 @@ function block(value: unknown): Block | null {
   return found;
 }
 
+function isAlong(value: unknown, joints: number): value is number[] {
+  if (!Array.isArray(value) || value.length !== joints) return false;
+  let last = 0;
+  return value.every((v: unknown) => {
+    const ok = isNumber(v) && v >= last && v <= 1;
+    if (ok) last = v;
+    return ok;
+  });
+}
+
 function placed(value: unknown): Placed | null {
   if (!isBag(value) || !isString(value.device)) return null;
   const light: Placed = { device: value.device };
@@ -46,6 +56,7 @@ function placed(value: unknown): Placed | null {
   if (Array.isArray(value.path) && value.path.every((point) => isVec3(point))) light.path = value.path;
   if (Array.isArray(value.facings) && value.facings.every((front) => isVec3(front))) light.facings = value.facings;
   if (value.free === true && light.path) light.free = true;
+  if (light.free && isAlong(value.along, light.path?.length ?? 0)) light.along = value.along;
   return light.position === undefined && light.path === undefined ? null : light;
 }
 

@@ -79,7 +79,6 @@ export function translate(root: ParentNode = document): void {
 
 /** The codes of `/api/trace/*` and of the decode of a photo. */
 const TRACE: Partial<Record<string, Key>> = {
-  trace_photos: "error.trace.photo_read",
   trace_no_stream: "error.trace.no_stream",
   trace_photo_read: "error.trace.photo_read",
 };

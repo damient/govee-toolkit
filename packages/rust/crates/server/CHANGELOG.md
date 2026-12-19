@@ -7,13 +7,17 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 ### Added
 
 - A light of `stages.json` takes `free`, a `path` that follows the real light
-  off the 25 cm grid
+  off the 25 cm grid, and `along`, the place of each joint along the light.
+  With `along`, the pixels between two joints fill the line between them,
+  whatever its length. The check refuses an `along` that does not give one
+  place from 0 to 1 per joint, in order
   ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
-- `POST /api/trace/light`, `DELETE /api/trace/light`, `POST /api/trace/detect`
-  and `POST /api/trace/solve` derive the path of a strip from one photo of
-  the lit light, taken from a camera block. Corners of the room placed on
-  the photo fit the pose, and from 6 corners the focal length too. `every`
-  adds a white LED each `every` LEDs to the scale. The photo stays in memory
+- `POST /api/trace/light`, `DELETE /api/trace/light` and
+  `POST /api/trace/solve` help trace a strip from one photo of the lit
+  light, taken from a camera block. The light shows a hue scale, and `every`
+  adds a white LED each `every` LEDs. Corners of the room placed on the
+  photo fit the pose, and from 6 corners the focal length too. The server
+  never receives the photo
   ([`docs/stage.md`](../../../../docs/stage.md#trace-from-a-photo)).
 - A scene takes `lenses`, the lens of each camera block of the room for
   that scene: `fov` and `portrait`. The check refuses `fov` outside 10 to

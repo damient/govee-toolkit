@@ -1,11 +1,11 @@
 //! `/trace/light` paints the hue scale over the LEDs of one light and holds
-//! it. `/trace/detect` finds the spots of a photo. `/trace/solve` gives the
-//! path. A failure carries a `code` that Studio explains.
+//! it. `/trace/solve` gives the pose of the photo. A failure carries a `code`
+//! that Studio explains.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use axum::extract::{DefaultBodyLimit, Multipart, State};
+use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
@@ -15,12 +15,7 @@ use govee_toolkit::stream::reach;
 use serde::Deserialize;
 use serde_json::json;
 use tokio::sync::Mutex;
-use zune_jpeg::JpegDecoder;
-use zune_jpeg::zune_core::bytestream::ZCursor;
-use zune_jpeg::zune_core::colorspace::ColorSpace;
-use zune_jpeg::zune_core::options::DecoderOptions;
 
-use super::detect::{Params, Rgb, detect};
 use super::hue;
 use super::solve::{Ask, Fail, solve};
 use crate::devices::{MODE, Sdk};
@@ -30,8 +25,6 @@ use crate::dreamview::{Hardware, LightState, Rig, Sink};
 const HOLD: Duration = Duration::from_secs(600);
 /// The scale is sent again at this period, so that the light keeps it.
 const RESEND: Duration = Duration::from_secs(1);
-/// A photo of 1600 pixels as JPEG, with room to spare.
-const BODY_LIMIT: usize = 16 * 1024 * 1024;
 
 struct Lit {
     device: String,
@@ -62,10 +55,6 @@ pub(crate) fn routes(sdk: &Arc<Sdk>) -> Router {
     });
     Router::new()
         .route("/trace/light", post(light).delete(dark))
-        .route(
-            "/trace/detect",
-            post(find).layer(DefaultBodyLimit::max(BODY_LIMIT)),
-        )
         .route("/trace/solve", post(path))
         .with_state(tracer)
 }
@@ -227,65 +216,6 @@ async fn close(tracer: &Tracer) {
 async fn dark(State(tracer): State<Arc<Tracer>>) -> StatusCode {
     close(&tracer).await;
     StatusCode::NO_CONTENT
-}
-
-fn decode(bytes: &[u8]) -> Result<Rgb, String> {
-    let options = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGB);
-    let mut decoder = JpegDecoder::new_with_options(ZCursor::new(bytes), options);
-    let data = decoder.decode().map_err(|e| e.to_string())?;
-    let info = decoder.info().ok_or("the photo has no header")?;
-    let (width, height) = (usize::from(info.width), usize::from(info.height));
-    if data.len() != width * height * 3 {
-        return Err("the photo is not RGB".to_owned());
-    }
-    Ok(Rgb {
-        width,
-        height,
-        data,
-    })
-}
-
-async fn find(multipart: Multipart) -> Response {
-    let photos = |error: &str| coded(StatusCode::BAD_REQUEST, "trace_photos", error);
-    let (photo, params) = match read(multipart).await {
-        Ok(parts) => parts,
-        Err(error) => return photos(&error),
-    };
-    if let Err(error) = params.check() {
-        return coded(StatusCode::BAD_REQUEST, "invalid", error);
-    }
-    let found = tokio::task::spawn_blocking(move || {
-        let photo = decode(&photo)?;
-        Ok::<_, String>(json!({
-            "spots": detect(&photo, &params),
-            "size": [photo.width, photo.height],
-        }))
-    })
-    .await;
-    match found {
-        Ok(Ok(body)) => Json(body).into_response(),
-        Ok(Err(error)) => photos(&error),
-        Err(error) => crate::refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
-    }
-}
-
-async fn read(mut multipart: Multipart) -> Result<(Vec<u8>, Params), String> {
-    let (mut photo, mut params) = (None, None);
-    while let Some(field) = multipart.next_field().await.map_err(|e| e.to_string())? {
-        let name = field.name().unwrap_or_default().to_owned();
-        let bytes = field.bytes().await.map_err(|e| e.to_string())?;
-        match name.as_str() {
-            "photo" => photo = Some(bytes.to_vec()),
-            "params" => {
-                params = Some(serde_json::from_slice::<Params>(&bytes).map_err(|e| e.to_string())?);
-            }
-            _ => {}
-        }
-    }
-    match (photo, params) {
-        (Some(photo), Some(params)) => Ok((photo, params)),
-        _ => Err("expected the parts `photo` and `params`".to_owned()),
-    }
 }
 
 async fn path(Json(ask): Json<Ask>) -> Response {

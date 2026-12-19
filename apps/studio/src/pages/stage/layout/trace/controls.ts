@@ -44,19 +44,16 @@ function slider(spec: Spec): { node: HTMLElement; set: (v: number) => void } {
   return { node: line(spec.label, input, out, help(spec.hint)), set };
 }
 
-const percent = (v: number): string => `${String(Math.round(v * 100))}%`;
 const zoom = (mm: number): string => `${String(mm)} mm (${String(Math.round((mm / MAIN) * 10) / 10)}×)`;
 const marks = (v: number): string => (v === 0 ? t("stage.trace.marks.off") : t("stage.trace.marks.every", { n: String(v) }));
 
 export interface Tune {
-  brightness: number;
-  color: number;
   focal: number;
   /** A white LED every this many LEDs, 0 for none. */
   every: number;
 }
 
-export const TUNE: Tune = { brightness: 0.5, color: 0.4, focal: MAIN, every: 20 };
+export const TUNE: Tune = { focal: MAIN, every: 20 };
 
 /** The marks on the light, before the photo. */
 export function marksControl(tune: Tune, relight: () => void): HTMLElement {
@@ -66,20 +63,12 @@ export function marksControl(tune: Tune, relight: () => void): HTMLElement {
   } }).node;
 }
 
-export function controls(tune: Tune, detect: () => void, solve: () => void): { node: HTMLElement; setFocal: (mm: number) => void } {
+export function controls(tune: Tune, solve: () => void): { node: HTMLElement; setFocal: (mm: number) => void } {
   const node = element("div", "trace-controls");
-  const brightness = slider({ label: t("stage.trace.brightness"), hint: t("stage.trace.brightness.help"), min: 0.1, max: 1, step: 0.05, value: tune.brightness, show: percent, change: (v) => {
-    tune.brightness = v;
-    detect();
-  } });
-  const color = slider({ label: t("stage.trace.color"), hint: t("stage.trace.color.help"), min: 0, max: 1, step: 0.05, value: tune.color, show: percent, change: (v) => {
-    tune.color = v;
-    detect();
-  } });
   const focal = slider({ label: t("stage.trace.focal"), hint: t("stage.trace.focal.help"), min: 10, max: 120, step: 1, value: tune.focal, show: zoom, change: (v) => {
     tune.focal = v;
     solve();
   } });
-  node.append(brightness.node, color.node, focal.node);
+  node.append(focal.node);
   return { node, setFocal: focal.set };
 }

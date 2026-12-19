@@ -302,6 +302,19 @@ impl Stage {
                     );
                 }
             }
+            if let Some(along) = &l.along {
+                let joints = l.path.as_ref().map_or(0, Vec::len);
+                let inside = along.iter().all(|t| (0.0..=1.0).contains(t));
+                if along.len() != joints
+                    || !inside
+                    || along.windows(2).any(|w| w.first() > w.last())
+                {
+                    return fail(
+                        p("along"),
+                        "needs one place from 0 to 1 per joint of the path, in order",
+                    );
+                }
+            }
             for (k, v) in [("up", l.up), ("facing", l.facing)] {
                 if let Some(v) = v
                     && (!finite(&v) || v.iter().all(|x| *x == 0.0))

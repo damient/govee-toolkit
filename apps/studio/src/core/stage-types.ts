@@ -51,6 +51,8 @@ export interface Placed {
   facings?: Vec3[];
   /** A `path` traced from photos: any spacing and any direction, off the 25 cm grid. */
   free?: true;
+  /** The place of each joint of a free `path` along the light: 0 at the first LED, 1 at the last one, in order. */
+  along?: number[];
 }
 
 export type Floor = "flat" | "gravel" | "grass";

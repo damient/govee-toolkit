@@ -79,6 +79,7 @@ function unfree(l: Placed): void {
   const length = device(l.device)?.length ?? lengthOf(path);
   l.path = straight(start, count(length), state.size);
   delete l.free;
+  delete l.along;
 }
 
 /** Takes joint `index` out of the free path of light `id`. A path keeps two joints at least. */
@@ -87,8 +88,16 @@ export function dropJoint(id: string, index: number): void {
   if (l?.free !== true || !l.path || l.path.length <= 2 || index < 0 || index >= l.path.length) return;
   checkpoint();
   l.path = l.path.filter((_, i) => i !== index);
+  if (l.along) l.along = l.along.filter((_, i) => i !== index);
   state.joint = null;
   changed();
+}
+
+/** Puts the first LED at the other end: the joints and their places along the light turn around. */
+export function flip(l: Placed): void {
+  l.path?.reverse();
+  const along = l.along;
+  if (along) l.along = along.map((_, i) => Math.round((1 - (along[along.length - 1 - i] ?? 0)) * 1e4) / 1e4);
 }
 
 type Act = (d: string, text: string, run: () => void) => HTMLButtonElement;
@@ -103,7 +112,9 @@ export function freeMoves(l: Placed, act: Act): HTMLButtonElement[] {
     buttons.push(act(GROW, t("stage.free.grow"), edit((p) => scaleFree(p, SCALE))), act(SHRINK, t("stage.free.shrink"), edit((p) => scaleFree(p, 1 / SCALE))));
   }
   buttons.push(
-    act(FLIP, t("stage.free.flip"), edit((p) => p.map((q, i) => p[p.length - 1 - i] ?? q))),
+    act(FLIP, t("stage.free.flip"), () => {
+      flip(l);
+    }),
     act(STRAIGHT, t("stage.free.straight"), () => {
       unfree(l);
     }),
