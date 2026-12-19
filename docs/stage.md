@@ -141,7 +141,7 @@ In the lit view of Studio, a hollow cylinder stops no light.
 | `chair` | A chair | |
 | `sofa` | A sofa | |
 | `tree` | A tree | `leaves`: `false` for a tree without leaves, `true` by default. `trunk`: the trunk height under the crown in metres, 0 to the height of `size`, 35 % of that height by default |
-| `camera` | A camera that gives Studio a view of the room | `facing`: the direction of the view, which can point up or down. `fov`: the vertical field of view in degrees, 10 to 150, 60 by default |
+| `camera` | A camera that gives Studio a view of the room | `facing`: the direction of the view, which can point up or down. `fov`: the vertical field of view in degrees, 10 to 150, 60 by default. `portrait`: `true` gives an upright 9:16 frame, 16:9 by default |
 
 `facing` is the direction of the front of a screen, a shelf, a chair or a
 sofa, on the floor, for example `[0, 1, 0]`. Without `facing`, the object

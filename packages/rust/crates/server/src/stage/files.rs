@@ -91,6 +91,10 @@ pub struct StageObject {
     /// 10 to 150. `None` is 60.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fov: Option<f64>,
+    /// A [`ObjectKind::Camera`] with an upright 9:16 frame. `None` is
+    /// `false`, a 16:9 frame.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portrait: Option<bool>,
 }
 
 /// What a block of the stage stands for.

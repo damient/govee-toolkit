@@ -15,8 +15,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   a cylinder takes `wall`, the thickness of a hollow cylinder. The check
   refuses a `wall` that is not above 0 and below half of the thinner side.
 - An object of `stages.json` takes the kind `camera`, with `facing` for its
-  aim and `fov`, its vertical field of view in degrees. The check refuses
-  `fov` outside 10 to 150
+  aim, `fov`, its vertical field of view in degrees, and `portrait`, `true`
+  for a 9:16 frame. The check refuses `fov` outside 10 to 150
   ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
 
 - `GET /api/devices` gives `units` and `spacing_m` of a chain of lights. A
