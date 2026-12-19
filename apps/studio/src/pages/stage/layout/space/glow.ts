@@ -37,7 +37,6 @@ export interface GlowParts {
   sources: Source[];
 }
 
-const OFF = new THREE.Color(0.32, 0.32, 0.36);
 
 /** Consecutive pixels of one light, at most `REACH` apart. */
 function runs(pixels: Pixel[]): number[][] {
@@ -105,7 +104,8 @@ function spot(): THREE.Texture {
 const SPRITE = spot();
 
 export function glowParts(pixels: Pixel[]): GlowParts {
-  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial(), Math.max(1, pixels.length));
+  // A pixel emits its color: the tone mapping of the room must not darken it.
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, pixels.length));
   dots.count = pixels.length;
   const m = new THREE.Matrix4();
   for (const [i, p] of pixels.entries()) {
@@ -127,10 +127,12 @@ export const glowObjects = (parts: GlowParts): THREE.Object3D[] => [parts.dots, 
 export function paintGlow(glow: Glow, parts: GlowParts): void {
   const { pixels, rgb } = glow;
   const c = new THREE.Color();
-  const level = (i: number): number => Math.max(rgb?.[i * 3] ?? 0, rgb?.[i * 3 + 1] ?? 0, rgb?.[i * 3 + 2] ?? 0);
   for (let i = 0; i < pixels.length; i += 1) {
     const [r = 0, g = 0, b = 0] = rgb ? rgb.subarray(i * 3, i * 3 + 3) : [];
-    parts.dots.setColorAt(i, level(i) < DARK ? OFF : c.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace));
+    const top = Math.max(r, g, b);
+    // A lit pixel shows the hue that it sends at full brightness: the halo and the sources carry the level. A pixel that is off shows black.
+    const k = top < DARK ? 0 : 1 / top;
+    parts.dots.setColorAt(i, c.setRGB(r * k, g * k, b * k, THREE.SRGBColorSpace));
   }
   if (parts.dots.instanceColor) parts.dots.instanceColor.needsUpdate = true;
   for (const points of parts.halos) {
