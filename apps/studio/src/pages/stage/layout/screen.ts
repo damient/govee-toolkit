@@ -1,13 +1,10 @@
 import type { Block } from "../../../core/stage.ts";
-import { changed, checkpoint, newId, round, select, state } from "./model.ts";
+import { changed, checkpoint, round, state } from "./model.ts";
 import { facingOf } from "./tv.ts";
 import { numberField } from "./fields.ts";
-import { button } from "../../../components/button/button.ts";
 import { element } from "../../../core/dom.ts";
-import { help } from "../../../components/help/help.ts";
 import { t } from "../../../core/i18n.ts";
 
-const COLOR = "#4f7cff";
 const INCH = 0.0254;
 /** In metres. */
 const DEPTH = 0.06;
@@ -71,29 +68,14 @@ export function screenSize(o: Block): HTMLElement {
 
 export const isScreen = (block: Block): boolean => block.kind === "screen";
 
-/** At the middle of the wall at `y` = 0, facing the room. */
-function addScreen(): void {
-  checkpoint();
-  const [width, height] = sizeOf(55, 16 / 9);
-  const x = round(Math.max(0, (state.size[0] - width) / 2));
-  const z = round(Math.max(0, Math.min(1.2, state.size[2] / 2) - height / 2));
-  const id = newId("screen");
-  const size: [number, number, number] = [width, DEPTH, height];
-  state.objects.push({ id, label: t("stage.screen"), color: COLOR, position: [x, 0, z], size, kind: "screen", facing: [0, 1, 0] });
-  select({ kind: "object", id });
-  changed();
-}
-
-export function screenSection(): HTMLElement {
-  const screen = state.objects.find((block) => isScreen(block));
-  const head = element("h2", "stage-section-title", t("stage.screen"));
-  head.append(help(t("stage.screen.help")));
-  const action = button(t(screen ? "stage.screen.edit" : "stage.screen.add"));
-  action.addEventListener("click", () => {
-    if (screen) select({ kind: "object", id: screen.id });
-    else addScreen();
-  });
-  const section = element("section", "stage-section");
-  section.append(head, action);
-  return section;
+/** Across a drawn footprint: the width runs along its longer side, the height follows 16:9. */
+export function fitScreen(o: Block): void {
+  const [along, across] = o.size[0] >= o.size[1] ? ([0, 1] as const) : ([1, 0] as const);
+  const width = o.size[along];
+  const height = round((width * 9) / 16);
+  const middle = o.position[across] + o.size[across] / 2;
+  o.size[across] = DEPTH;
+  o.size[2] = height;
+  o.position[across] = round(Math.max(0, middle - DEPTH / 2));
+  o.position[2] = round(Math.max(0, Math.min(1.2, state.size[2] / 2) - height / 2));
 }

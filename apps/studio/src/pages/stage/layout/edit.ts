@@ -5,10 +5,11 @@ import { project, unproject } from "./iso.ts";
 
 const atLeast = (v: number): number => round(Math.max(SNAP, v));
 
-export function footprint(a: Pt, b: Pt): Pick<Block, "position" | "size"> {
+/** A click gives `size`. A drag gives the footprint and the height of `size`. */
+export function footprint(a: Pt, b: Pt, size: Vec3 = BLOCK.size): Pick<Block, "position" | "size"> {
   const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
   const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
-  const [w, d, h] = BLOCK.size;
+  const [w, d, h] = size;
   if (x1 - x0 < SNAP && y1 - y0 < SNAP) {
     const x = Math.max(0, Math.min(state.size[0] - w, snap(a[0] - w / 2)));
     const y = Math.max(0, Math.min(state.size[1] - d, snap(a[1] - d / 2)));

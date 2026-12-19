@@ -1,4 +1,4 @@
-import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Cue, Scene, Section, Music, Fixture } from "./stage-types.ts";
+import type { Vec3, Block, BlockKind, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Cue, Scene, Section, Music, Fixture } from "./stage-types.ts";
 import { Failure } from "./http.ts";
 
 export type * from "./stage-types.ts";
@@ -18,12 +18,20 @@ const list = (value: unknown, key: string): unknown[] => {
   return inner;
 };
 
+const KINDS: readonly BlockKind[] = ["screen", "shelf", "chair", "sofa", "tree"];
+
 function block(value: unknown): Block | null {
   if (!isBag(value) || !isString(value.id) || !isVec3(value.position) || !isVec3(value.size)) return null;
   const label = isString(value.label) ? value.label : "";
   const found: Block = { id: value.id, label, color: isString(value.color) ? value.color : "#8b8f98", position: value.position, size: value.size };
-  if (value.kind === "screen") found.kind = "screen";
-  if (value.kind === "screen" && isVec3(value.facing)) found.facing = value.facing;
+  const kind = KINDS.find((k) => k === value.kind);
+  if (kind) found.kind = kind;
+  if (isVec3(value.facing)) found.facing = value.facing;
+  if (isNumber(value.levels) && Number.isInteger(value.levels) && value.levels >= 1 && value.levels <= 20) found.levels = value.levels;
+  if (value.leaves === false) found.leaves = false;
+  if (value.shape === "cylinder" || value.shape === "sphere") found.shape = value.shape;
+  if (value.shape === "cylinder" && isNumber(value.wall) && value.wall > 0) found.wall = value.wall;
+  if (isNumber(value.trunk) && value.trunk >= 0 && value.trunk <= value.size[2]) found.trunk = value.trunk;
   return found;
 }
 

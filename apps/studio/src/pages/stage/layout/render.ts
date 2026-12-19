@@ -1,17 +1,19 @@
-import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
+import type { Block, BlockShape, Vec3 } from "../../../core/stage.ts";
 import { type Box, box, project, projectUV } from "./iso.ts";
 import { type Handle, type LightHit, type Pt, object, state } from "./model.ts";
 import { type Paint, shade } from "./paint.ts";
 import { BODY, frontOf } from "./tv.ts";
 import { drawLight, drop, parts } from "./lights.ts";
 import { liftHandles } from "./lift.ts";
+import { drawRound } from "./rounds.ts";
+import { type Item, cachedOrder, order } from "./order.ts";
+import { partsOf } from "./furniture.ts";
 
 const EPS = 1e-6;
 
 const uv = (u: number, v: number, z: number): Pt => projectUV(u, v, z, state.view);
 const inView = (position: Vec3, size: Vec3): Box => box(position, size, state.view.rot);
 const cm = (v: number): number => Math.round(v * 100);
-const behind = (a: Box, c: Box): boolean => a.u1 <= c.u0 + EPS || a.v1 <= c.v0 + EPS || a.z1 <= c.z0 + EPS;
 
 function path(ctx: CanvasRenderingContext2D, pts: Pt[]): void {
   ctx.beginPath();
@@ -102,70 +104,6 @@ function drawAxes(ctx: CanvasRenderingContext2D): void {
   }
 }
 
-interface Item {
-  b: Box;
-  o?: Block;
-  l?: Placed;
-  part?: number | undefined;
-}
-
-/** Back to front, as indices of `items`. `behind` is exact for boxes that do not intersect. A pair that intersects, or a cycle, falls back to the depth of the center. */
-function order(items: Item[]): number[] {
-  const depths = items.map(({ b }) => (state.view.flat ? (b.v0 + b.v1) / 2 : (b.u0 + b.u1 + b.v0 + b.v1) / 2 + (b.z0 + b.z1) / 4));
-  const depth = (i: number): number => depths[i] ?? 0;
-  const after: number[][] = items.map(() => []);
-  const count = items.map(() => 0);
-  const get = (i: number): Item => items[i] ?? { b: box([0, 0, 0], [0, 0, 0], 0) };
-  for (let i = 0; i < items.length; i += 1) {
-    for (let j = i + 1; j < items.length; j += 1) {
-      const ij = behind(get(i).b, get(j).b);
-      const ji = behind(get(j).b, get(i).b);
-      if (ij === ji && ij) continue;
-      const first = ij === ji ? (depth(i) <= depth(j) ? i : j) : ij ? i : j;
-      const second = first === i ? j : i;
-      after[first]?.push(second);
-      count[second] = (count[second] ?? 0) + 1;
-    }
-  }
-  const result: number[] = [];
-  const done = new Set<number>();
-  const ready = items.map((_, i) => i).filter((i) => count[i] === 0);
-  while (result.length < items.length) {
-    if (ready.length === 0) {
-      const rest = items.map((_, i) => i).filter((i) => (count[i] ?? 0) > 0 && !done.has(i));
-      rest.sort((a, c) => depth(a) - depth(c));
-      const next = rest[0] ?? 0;
-      count[next] = 0;
-      ready.push(next);
-    }
-    ready.sort((a, c) => depth(c) - depth(a));
-    const i = ready.pop() ?? 0;
-    result.push(i);
-    done.add(i);
-    for (const k of after[i] ?? []) {
-      count[k] = (count[k] ?? 1) - 1;
-      if (count[k] === 0) ready.push(k);
-    }
-  }
-  return result;
-}
-
-const same = (a: Box, b: Box): boolean => a.u0 === b.u0 && a.u1 === b.u1 && a.v0 === b.v0 && a.v1 === b.v1 && a.z0 === b.z0 && a.z1 === b.z1;
-
-/** The last order and the boxes that it sorted: the live view draws the same boxes at each frame, and `order` is quadratic. */
-let sorted: { boxes: Box[]; order: number[] } | null = null;
-
-function cachedOrder(items: Item[]): Item[] {
-  const boxes = items.map((item) => item.b);
-  const kept = sorted;
-  const fresh = kept !== null && kept.boxes.length === boxes.length && boxes.every((b, i) => {
-    const old = kept.boxes[i];
-    return old !== undefined && same(b, old);
-  });
-  if (!fresh) sorted = { boxes, order: order(items) };
-  return (sorted?.order ?? []).flatMap((i) => items[i] ?? []);
-}
-
 /** The panel of a TV front that faces the viewer, inside a black bezel of 5 cm or less. */
 function panel(ctx: CanvasRenderingContext2D, b: Box, front: string, fill: string): void {
   if (front !== "u1" && front !== "v1") return;
@@ -178,24 +116,44 @@ function panel(ctx: CanvasRenderingContext2D, b: Box, front: string, fill: strin
   ctx.fill();
 }
 
-function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean, p: Paint, layers: Layers = {}): { id: string; hull: Pt[] } {
-  const top = [uv(b.u0, b.v0, b.z1), uv(b.u1, b.v0, b.z1), uv(b.u1, b.v1, b.z1), uv(b.u0, b.v1, b.z1)] as const;
-  const faceU = [uv(b.u1, b.v0, b.z0), uv(b.u1, b.v1, b.z0), uv(b.u1, b.v1, b.z1), uv(b.u1, b.v0, b.z1)] as const;
-  const faceV = [uv(b.u0, b.v1, b.z0), uv(b.u1, b.v1, b.z0), uv(b.u1, b.v1, b.z1), uv(b.u0, b.v1, b.z1)] as const;
+/** The top and the two faces that the viewer sees. */
+const corners = (c: Box) => ({
+  top: [uv(c.u0, c.v0, c.z1), uv(c.u1, c.v0, c.z1), uv(c.u1, c.v1, c.z1), uv(c.u0, c.v1, c.z1)] as const,
+  faceU: [uv(c.u1, c.v0, c.z0), uv(c.u1, c.v1, c.z0), uv(c.u1, c.v1, c.z1), uv(c.u1, c.v0, c.z1)] as const,
+  faceV: [uv(c.u0, c.v1, c.z0), uv(c.u1, c.v1, c.z0), uv(c.u1, c.v1, c.z1), uv(c.u0, c.v1, c.z1)] as const,
+});
+
+/** A part of a piece of furniture: its color, and the box of the whole piece, which takes the label and the hit. */
+interface PartOf {
+  color: string;
+  shape: BlockShape | undefined;
+  wall: number | undefined;
+  first: boolean;
+  last: boolean;
+  whole: Box;
+}
+
+function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean, p: Paint, layers: Layers = {}, part?: PartOf): { id: string; hull: Pt[] } {
+  const { top, faceU, faceV } = corners(b);
   const selected = state.selection?.kind === "object" && state.selection.id === o.id;
   ctx.globalAlpha = ghost ? 0.45 : 1;
   ctx.lineWidth = selected ? 2 : 1;
   ctx.strokeStyle = selected ? p.accent : "rgba(0,0,0,0.35)";
   const [mu, mv] = [(b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2];
-  if (selected && !ghost) drop(ctx, [o.position[0] + o.size[0] / 2, o.position[1] + o.size[1] / 2, o.position[2]], p);
+  if (selected && !ghost && (part?.first ?? true)) drop(ctx, [o.position[0] + o.size[0] / 2, o.position[1] + o.size[1] / 2, o.position[2]], p);
   // A TV: the faces take the color of the body, the front keeps the color of the block.
   const front = frontOf(o);
-  const colorOf = (): string => (front === null ? o.color : BODY);
-  for (const [pts, k, at, axis] of [
+  const colorOf = (): string => part?.color ?? (front === null ? o.color : BODY);
+  const faces = part?.shape ? [] : ([
     [faceU, 0.78, [b.u1, mv, (b.z0 + b.z1) / 2], 0],
     [faceV, 0.62, [mu, b.v1, (b.z0 + b.z1) / 2], 1],
     [top, 1.05, [mu, mv, b.z1], 2],
-  ] as const) {
+  ] as const);
+  if (part?.shape) {
+    const tone = (k: number, at: [number, number, number], axis: number): string => (layers.face ? layers.face(part.color, k, at, axis) : shade(part.color, k));
+    drawRound(ctx, part.shape, b, uv, tone(1.05, [mu, mv, b.z1], 2), tone(0.7, [mu, b.v1, (b.z0 + b.z1) / 2], 1), part.wall === undefined ? undefined : { size: part.wall, color: tone(0.4, [mu, mv, b.z0], 2) });
+  }
+  for (const [pts, k, at, axis] of faces) {
     path(ctx, [...pts]);
     const color = colorOf();
     ctx.fillStyle = layers.face ? layers.face(color, k, [...at], axis) : shade(color, k);
@@ -207,16 +165,45 @@ function drawBox(ctx: CanvasRenderingContext2D, o: Block, b: Box, ghost: boolean
     panel(ctx, b, front, layers.face ? layers.face(o.color, front === "u1" ? 0.78 : 0.62, [mu, mv, (b.z0 + b.z1) / 2], front === "u1" ? 0 : 1) : shade(o.color, front === "u1" ? 0.78 : 0.62));
   }
   ctx.globalAlpha = 1;
+  const w = part?.whole ?? b;
+  const whole = corners(w);
   ctx.font = "11px 'IBM Plex Sans', system-ui, sans-serif";
-  const room = Math.abs(top[1][0] - top[3][0]) - 8;
-  if (!ghost && !state.lit && o.label !== "" && ctx.measureText(o.label).width < room) {
-    const [cx, cy] = uv((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2, b.z1);
+  const room = Math.abs(whole.top[1][0] - whole.top[3][0]) - 8;
+  if (!ghost && !state.lit && (part?.last ?? true) && o.label !== "" && ctx.measureText(o.label).width < room) {
+    const [cx, cy] = uv((w.u0 + w.u1) / 2, (w.v0 + w.v1) / 2, w.z1);
     ctx.fillStyle = "rgba(0,0,0,0.7)";
     ctx.textAlign = "center";
     ctx.fillText(o.label, cx, cy + 4);
     ctx.textAlign = "start";
   }
-  return { id: o.id, hull: [top[0], top[1], faceU[0], faceU[1], faceV[0], top[3]] };
+  return { id: o.id, hull: [whole.top[0], whole.top[1], whole.faceU[0], whole.faceU[1], whole.faceV[0], whole.top[3]] };
+}
+
+/** One item per box: a piece of furniture gives one item per part. */
+function blockItems(o: Block): Item[] {
+  const pieces = partsOf(o);
+  if (!pieces) return [{ o, b: inView(o.position, o.size) }];
+  return pieces.map((q): Item => {
+    const item: Item = { o, color: q.color, b: inView(q.position, q.size) };
+    if (q.shape) item.shape = q.shape;
+    if (q.wall !== undefined) item.wall = q.wall;
+    return item;
+  });
+}
+
+/** Draws the items of the blocks and gives the hit of each block when its last part is drawn, in the order of the view. */
+function blockDrawer(ctx: CanvasRenderingContext2D, items: Item[], ghost: boolean, p: Paint, layers: Layers): (item: Item, o: Block) => { id: string; hull: Pt[] } | null {
+  const total = new Map<string, number>();
+  for (const item of items) if (item.o && item.color !== undefined) total.set(item.o.id, (total.get(item.o.id) ?? 0) + 1);
+  const drawn = new Map<string, number>();
+  return (item, o) => {
+    if (item.color === undefined) return drawBox(ctx, o, item.b, ghost, p, layers);
+    const n = (drawn.get(o.id) ?? 0) + 1;
+    drawn.set(o.id, n);
+    const last = n === total.get(o.id);
+    const hit = drawBox(ctx, o, item.b, ghost, p, layers, { color: item.color, shape: item.shape, wall: item.wall, first: n === 1, last, whole: inView(o.position, o.size) });
+    return last ? hit : null;
+  };
 }
 
 /** One handle per side face, on the edge of the top, and one above the top for the height. */
@@ -278,17 +265,26 @@ export function render(ctx: CanvasRenderingContext2D, width: number, height: num
   layers.under?.();
   const items: Item[] = [
     // The scene view shows the room without its screen.
-    ...state.objects.filter((o) => !state.lit || o.kind !== "screen").map((o) => ({ o, b: inView(o.position, o.size) })),
+    ...state.objects.filter((o) => !state.lit || o.kind !== "screen").flatMap((o) => blockItems(o)),
     ...state.lights.flatMap((l) => parts(l).map((q) => ({ l, part: q.part, b: inView(q.position, q.size) }))),
   ];
   const objects: { id: string; hull: Pt[] }[] = [];
   const lights = new Map<string, LightHit>();
+  const block = blockDrawer(ctx, items, false, p, layers);
   for (const item of cachedOrder(items)) {
-    if (item.o) objects.push(drawBox(ctx, item.o, item.b, false, p, layers));
-    else if (item.l) lights.set(item.l.device, drawLight(ctx, item.l, false, item.part, p));
+    const hit = item.o ? block(item, item.o) : null;
+    if (hit) objects.push(hit);
+    if (item.l) lights.set(item.l.device, drawLight(ctx, item.l, false, item.part, p));
   }
   const d = state.draft;
-  if (d) drawBox(ctx, d, inView(d.position, d.size), true, p);
+  if (d) {
+    const ghost = blockItems(d);
+    const drawGhost = blockDrawer(ctx, ghost, true, p, {});
+    for (const i of order(ghost)) {
+      const item = ghost[i];
+      if (item) drawGhost(item, d);
+    }
+  }
   if (state.ghost) drawLight(ctx, state.ghost, true, undefined, p);
   layers.over?.();
   const chosen = state.selection?.kind === "light" ? lights.get(state.selection.id) : undefined;

@@ -1,6 +1,5 @@
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import {
-  BLOCK,
   type Pt,
   changed,
   checkpoint,
@@ -15,7 +14,8 @@ import {
   snap,
   state,
 } from "./model.ts";
-import { type Bend, type Resize, bendTo, footprint, resize } from "./edit.ts";
+import { type Bend, type Resize, bendTo, resize } from "./edit.ts";
+import { draftOf } from "./next.ts";
 import { distanceToSegment, inside, unproject, zoom } from "./iso.ts";
 import { place } from "./lamp.ts";
 import { type Joint, jointTo } from "./flood.ts";
@@ -128,7 +128,7 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
   if (state.tool === "block") {
     const [x, y] = unproject(s[0], s[1], 0, state.view);
     const start: Pt = [clampX(snap(x)), clampY(snap(y))];
-    state.draft = { id: "", label: BLOCK.label, color: BLOCK.color, ...footprint(start, start) };
+    state.draft = draftOf(start, start);
     redraw();
     return { kind: "draw", start };
   }
@@ -193,7 +193,7 @@ function step(drag: Drag, s: Pt, event: PointerEvent): void {
     redraw();
   } else if (drag.kind === "draw") {
     const [x, y] = unproject(s[0], s[1], 0, state.view);
-    if (state.draft) Object.assign(state.draft, footprint(drag.start, [clampX(snap(x)), clampY(snap(y))]));
+    if (state.draft) state.draft = draftOf(drag.start, [clampX(snap(x)), clampY(snap(y))]);
     redraw();
   } else if (drag.kind === "bend") {
     bendTo(drag, s);
@@ -232,8 +232,10 @@ function finish(drag: Drag | null): void {
   if (drag?.kind === "draw" && state.draft) {
     checkpoint();
     const d = state.draft;
-    const id = newId(d.label);
+    const id = newId(d.kind ?? d.label);
     state.objects.push({ ...d, id });
+    // A room holds one screen at most.
+    if (d.kind === "screen") state.next.kind = "block";
     Object.assign(state, { selection: { kind: "object", id }, draft: null, tool: "select" });
     changed();
   } else if (drag && drag.kind !== "pan" && drag.kind !== "draw" && drag.dirty) {

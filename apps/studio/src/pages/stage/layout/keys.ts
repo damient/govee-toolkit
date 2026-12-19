@@ -3,6 +3,8 @@ import { type Tool, changed, checkpoint, newId, object, redo, remove, round, sel
 
 export function tool(name: Tool, placing: string | null = null): void {
   Object.assign(state, { tool: name, placing, ghost: null, draft: null });
+  // The block tool shows its options alone in the panel: nothing stays selected.
+  if (name === "block") Object.assign(state, { selection: null, choosing: false });
   changed({ save: false });
 }
 

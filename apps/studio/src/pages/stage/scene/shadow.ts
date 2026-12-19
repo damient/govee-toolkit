@@ -5,6 +5,7 @@ import type { Pixel } from "../../../core/stage.ts";
 import { type Box, box, rotate } from "../layout/iso.ts";
 import { state } from "../layout/model.ts";
 import { unit } from "../layout/angles.ts";
+import { type Part, partsOf } from "../layout/furniture.ts";
 
 /** Added to d², in m²: a source that touches a surface stays finite. */
 const SOFT = 0.06;
@@ -40,7 +41,7 @@ function frontOf(p: Pixel): Vec | null {
 
 /** Starts over when the pixels, the objects, the room or the turn of the view change. */
 export function useGeometry(pixels: Pixel[]): void {
-  const key = JSON.stringify([state.view.rot, state.size, state.objects.map((o) => [o.position, o.size]), state.lights.map((l) => l.facings ?? null)]);
+  const key = JSON.stringify([state.view.rot, state.size, state.objects.map((o) => [o.position, o.size, o.kind, o.facing, o.levels, o.leaves, o.trunk, o.shape, o.wall]), state.lights.map((l) => l.facings ?? null)]);
   if (key === geometry.key && pixels === geometry.pixels) return;
   const at = new Float32Array(pixels.length * 3);
   const front = new Float32Array(pixels.length * 3);
@@ -50,9 +51,17 @@ export function useGeometry(pixels: Pixel[]): void {
     const f = frontOf(p);
     if (f) front.set([...rotate(f[0], f[1], state.view.rot), f[2]], i * 3);
   }
-  const boxes = state.objects.filter((o) => o.kind !== "screen").map((o) => {
+  // A piece of furniture blocks the light with its parts: a shelf lets light through between its boards.
+  const solids = state.objects.filter((o) => o.kind !== "screen").flatMap((o): Part[] => partsOf(o) ?? [{ position: o.position, size: o.size, color: o.color }])
+    // A tube lets the light of a lamp inside it out through its opening: it blocks no light.
+    .filter((o) => o.wall === undefined);
+  const boxes = solids.map((o) => {
     const b = box(o.position, o.size, state.view.rot);
-    return { u0: b.u0 + SKIN, u1: b.u1 - SKIN, v0: b.v0 + SKIN, v1: b.v1 - SKIN, z0: b.z0 + SKIN, z1: b.z1 - SKIN };
+    // A round part blocks as the box inside it: a cylinder by 1/√2 across, an ellipsoid by 1/√3 on each side.
+    const keep = o.shape === "sphere" ? 1 / Math.sqrt(3) : o.shape === "cylinder" ? Math.SQRT1_2 : 1;
+    const [su, sv] = [((b.u1 - b.u0) * (1 - keep)) / 2, ((b.v1 - b.v0) * (1 - keep)) / 2];
+    const sz = o.shape === "sphere" ? ((b.z1 - b.z0) * (1 - keep)) / 2 : 0;
+    return { u0: b.u0 + su + SKIN, u1: b.u1 - su - SKIN, v0: b.v0 + sv + SKIN, v1: b.v1 - sv - SKIN, z0: b.z0 + sz + SKIN, z1: b.z1 - sz - SKIN };
   });
   geometry = { key, pixels, at, front, boxes, memo: new Map() };
 }

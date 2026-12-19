@@ -6,7 +6,11 @@ import { chainOf, row as lineUp, valid } from "./flood.ts";
 import { erase, tool } from "./keys.ts";
 import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
-import { isScreen, screenSection, screenSize } from "./screen.ts";
+import { isScreen, screenSize } from "./screen.ts";
+import { hasFront, kindOf } from "./furniture.ts";
+import { kindFields } from "./kinds.ts";
+import { blocksSection } from "./next.ts";
+import { kindName } from "./widgets.ts";
 import { turnFacing } from "./tv.ts";
 import { soundSection } from "./audio.ts";
 import { frontOrientation, lampOrientation, turnFronts } from "./orient.ts";
@@ -76,7 +80,7 @@ function toPlace(all: Fixture[]): HTMLElement {
 /** A block turns about its center on the floor, or tips onto its side. */
 function turnBlock(o: Block, vertical: boolean): void {
   const s: Vec3 = [...o.size];
-  if (isScreen(o) && !vertical) turnFacing(o);
+  if (hasFront(o) && !vertical) turnFacing(o);
   if (vertical) {
     o.size = [s[0], s[2], s[1]];
     return;
@@ -116,8 +120,8 @@ function actions(item: Block | Placed): HTMLElement {
       else turnBlock(item, vertical);
     };
     row.append(act(SPIN, t("stage.turn.flat"), run(false)));
-    // A screen stands upright.
-    if (isLight || !isScreen(item)) row.append(act(TIP, t(flood ? "stage.turn.tilt" : "stage.turn.up"), run(true)));
+    // A screen, a piece of furniture and a round block stand upright.
+    if (isLight || (kindOf(item) === "block" && !item.shape)) row.append(act(TIP, t(flood ? "stage.turn.tilt" : "stage.turn.up"), run(true)));
   }
   const chain = isLight ? chainOf(item.device) : null;
   if (isLight && item.path && chain) {
@@ -153,6 +157,7 @@ function blockFields(o: Block): HTMLElement[] {
       screenSize(o),
     ];
   return [
+    ...kindFields(o),
     textField(t("stage.block.label"), o.label, "text", (v) => {
       o.label = v;
     }),
@@ -162,9 +167,14 @@ function blockFields(o: Block): HTMLElement[] {
     triple(t("stage.position"), XYZ, o.position, (i, v) => {
       o.position[i] = Math.max(0, v);
     }),
-    triple(t("stage.size"), XYZ, o.size, (i, v) => {
-      o.size[i] = Math.max(0.01, v);
-    }),
+    // A tree takes its size from its trunk and its crown.
+    ...(o.kind === "tree"
+      ? []
+      : [
+          triple(t("stage.size"), XYZ, o.size, (i, v) => {
+            o.size[i] = Math.max(0.01, v);
+          }),
+        ]),
   ];
 }
 
@@ -210,7 +220,7 @@ function inspector(): HTMLElement | null {
   const isLight = "device" in item;
   const fields = isLight ? lightFields(item) : blockFields(item);
   const head = element("div", "stage-section-head");
-  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : t(isScreen(item) ? "stage.screen" : "stage.block")), actions(item));
+  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : kindName(kindOf(item))), actions(item));
   const box = element("section", "stage-section");
   box.append(head, ...fields);
   return box;
@@ -255,6 +265,6 @@ function outdoor(): HTMLElement {
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
 export function refresh(side: HTMLElement, all: Fixture[]): void {
   if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
-  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : [toPlace(all), room(), screenSection(), soundSection()];
+  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), blocksSection(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
 }

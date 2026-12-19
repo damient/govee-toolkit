@@ -1,4 +1,5 @@
 import type { Block, Fixture, Placed, Stage, Vec3 } from "../../../core/stage.ts";
+import type { Kind, Solid } from "./furniture.ts";
 
 export type Pt = [number, number];
 
@@ -75,6 +76,8 @@ export const state = {
   /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
   lit: false,
   choosing: false,
+  /** What the block tool draws. */
+  next: { kind: "block" as Kind, shape: "box" as Solid, hollow: false, wall: 0.05, levels: 4, leaves: true, trunk: 0.7, width: 0.8, crown: 1.3 },
 };
 
 type Event = "render" | "panel" | "save";

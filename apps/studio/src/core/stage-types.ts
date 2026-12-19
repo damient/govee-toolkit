@@ -1,6 +1,11 @@
 /** Metres. `x` along the width, `y` along the depth, `z` up. */
 export type Vec3 = [number, number, number];
 
+export type BlockKind = "screen" | "shelf" | "chair" | "sofa" | "tree";
+
+/** The shape of a plain block inside its `size`. Absent: a box. */
+export type BlockShape = "cylinder" | "sphere";
+
 export interface Block {
   id: string;
   label: string;
@@ -8,10 +13,20 @@ export interface Block {
   /** The corner nearest to the origin. */
   position: Vec3;
   size: Vec3;
-  /** `screen`: the screen that DreamView maps. A room holds one at most. Absent: furniture. */
-  kind?: "screen";
-  /** The direction of the front of a screen, on the floor. Absent: the screen faces the middle of the room. */
+  /** `screen`: the screen that DreamView maps. A room holds one at most. Absent: a plain block. */
+  kind?: BlockKind;
+  /** The direction of the front, on the floor. Absent: the block faces the middle of the room. */
   facing?: Vec3;
+  /** The shelf count of a `shelf`, 1 to 20. Absent: 4. */
+  levels?: number;
+  /** A `tree` with leaves. Absent: `true`. */
+  leaves?: boolean;
+  /** The shape of a plain block. Absent: a box. */
+  shape?: BlockShape;
+  /** The wall thickness of a hollow `cylinder`, in metres, below half of its thinner side. Absent: a full cylinder. */
+  wall?: number;
+  /** The trunk height of a `tree` under its crown, in metres, 0 to the height of `size`. Absent: 35 % of that height. */
+  trunk?: number;
 }
 
 /** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */
