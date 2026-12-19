@@ -23,6 +23,8 @@ workspace crates with `publish = false`, and the same entries cover them.
 - An installed catalog release drops an unknown key of `geometry:` or of a
   listing row, and keeps the file
   ([`docs/catalog-updates.md`](../../docs/catalog-updates.md)).
+- `profile::served` leaves out a personality wider than one universe.
+  `Profile::of` still returns `Error::TooWide` for it.
 
 ## [1.23.0] — 2026-12-15
 

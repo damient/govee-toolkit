@@ -328,3 +328,21 @@ fn the_catalog_entry_lists_every_served_table() {
         assert_eq!(tables.len(), super::served(device).len(), "{}", device.sku);
     }
 }
+
+#[test]
+fn a_pixel_table_wider_than_one_universe_is_not_served() {
+    let catalog = catalog();
+    let too_wide = catalog.devices().find(|device| {
+        device
+            .capabilities
+            .native_pixels()
+            .is_some_and(|pixels| pixels * 3 + 3 > u32::from(UNIVERSE))
+    });
+    let device = too_wide.expect("a device file with more than 169 LEDs");
+    assert!(matches!(
+        Profile::of(device, Personality::Pixel),
+        Err(Error::TooWide { .. })
+    ));
+    assert!(!personalities(device).contains(&Personality::Pixel));
+    assert!(personalities(device).contains(&Personality::Segment));
+}

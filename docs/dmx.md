@@ -107,7 +107,8 @@ it.
 The mode channel carries 0 to 9 for no action, and 250 to 255 to force a full
 resend. Every other value is reserved.
 
-A personality wider than 512 channels is an error when the patch loads. See
+A personality wider than 512 channels is not offered, and a patch that names
+it is an error when it loads. See
 [8. Open questions](#8-open-questions) for a device that needs more.
 
 ### 1.3 Slot values
