@@ -27,7 +27,7 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
-### 2026-12-18
+### 2026-12-19
 
 #### Added
 
@@ -43,6 +43,12 @@ generated artifact, and it carries the schema revision that it was built at.
   as `(5m)`. A kit as `(2*10m)` gets the sum.
 - `H619A` to `H619E`, `H619Z`, `H61C2`, `H61C3` and `H61F2` get the
   `geometry.length_m` that their model name gives.
+- `listed/govee-lan-white-2700-9000.yaml` takes the 12 listed models with
+  that range.
+- 142 listed models get `colortemp`, which the phone controller offers in
+  their color tab, over the newest range that it gives each model.
+- `H6061`, `H6066`, `H6067`, `H619A` to `H619E` and `H619Z` get `colortemp`
+  from 2000 to 9000 K, from the same source. Not tested on a unit.
 
 #### Changed
 
@@ -53,8 +59,9 @@ generated artifact, and it carries the schema revision that it was built at.
   keeps its own.
 - `H6022` and `H61A0` over `lan` go from `capped` to `full`: they reach zone
   brightness there.
-- `listed/govee-lan-white-2000-6500.yaml`, `-2000-9000`, `-2200-6500` and
-  `-2700-6500` require `govee-toolkit` 1.23. An earlier build keeps its own.
+- `listed/govee-lan-white-2000-6500.yaml` requires `govee-toolkit` 1.23.
+  `-2000-9000`, `-2200-6500`, `-2700-6500` and `-2700-9000` require 1.24. An
+  earlier build keeps its own.
 
 ### 2026-12-15
 

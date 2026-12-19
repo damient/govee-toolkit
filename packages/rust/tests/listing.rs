@@ -183,7 +183,7 @@ fn a_draw_row_bounds_the_drawing_of_its_model_alone() {
     assert!(listing.device.command_for(Mode::Lan, Role::Draw).is_none());
 
     let strip = catalog.device("H6173").unwrap();
-    assert_eq!(strip.listing.as_deref(), Some("govee-lan"));
+    assert_eq!(strip.listing.as_deref(), Some("govee-lan-white-2000-9000"));
     for mode in [Mode::Lan, Mode::Ble] {
         let draw = draw_entry(strip, mode);
         let cells = serde_json::to_value(draw.args.get("cells").unwrap()).unwrap();
