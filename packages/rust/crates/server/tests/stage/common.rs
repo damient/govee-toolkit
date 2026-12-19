@@ -3,7 +3,8 @@
 use std::sync::Arc;
 
 use govee_toolkit_server::stage::{
-    DeviceFacts, EffectHost, Engine, Modules, Music, Placement, RoomLight, RoomPixels, Scene, Stage,
+    DeviceFacts, EffectHost, Engine, Floor, Modules, Music, Placement, RoomLight, RoomPixels,
+    Scene, Stage,
 };
 
 pub(crate) const SCRIPT: &str = include_str!("data/effects.luau");
@@ -38,6 +39,7 @@ pub(crate) fn room() -> RoomPixels {
         room: "test-room".to_owned(),
         size: [4.0, 4.0, 3.0],
         outdoor: false,
+        floor: Floor::Flat,
         objects: Vec::new(),
         lights: vec![
             Placement {

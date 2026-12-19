@@ -32,6 +32,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   light ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
 - A layout of `stages.json` takes `outdoor`: the views of Studio draw no
   walls for it ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+- A layout of `stages.json` takes `floor`, `flat`, `gravel` or `grass`.
+  Without `floor`, the floor is flat
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
 
 ### Changed
 

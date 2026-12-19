@@ -176,7 +176,7 @@ fn a_point_projects_on_the_screen_that_the_viewer_faces() {
 
 #[test]
 fn the_screen_block_of_a_stage_gives_its_center_and_width() {
-    use crate::stage::{ObjectKind, Stage, StageObject};
+    use crate::stage::{Floor, ObjectKind, Stage, StageObject};
     let block = |kind, size| StageObject {
         id: "tv".to_owned(),
         label: String::new(),
@@ -197,6 +197,7 @@ fn the_screen_block_of_a_stage_gives_its_center_and_width() {
         room: "room-1".to_owned(),
         size: [4.0, 3.0, 2.5],
         outdoor: false,
+        floor: Floor::Flat,
         objects: vec![block(ObjectKind::Block, [1.2, 0.04, 0.7])],
         lights: Vec::new(),
     };

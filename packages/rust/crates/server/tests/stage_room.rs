@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use govee_toolkit_server::stage::fx::Kind;
-use govee_toolkit_server::stage::{DeviceFacts, Placement, RoomLight, RoomPixels, Stage};
+use govee_toolkit_server::stage::{DeviceFacts, Floor, Placement, RoomLight, RoomPixels, Stage};
 
 fn facts(native: u32) -> DeviceFacts {
     DeviceFacts {
@@ -17,6 +17,7 @@ fn parts() -> (Stage, Vec<RoomLight>) {
         room: "living-room".to_owned(),
         size: [4.0, 3.5, 2.5],
         outdoor: false,
+        floor: Floor::Flat,
         objects: Vec::new(),
         lights: vec![
             Placement {

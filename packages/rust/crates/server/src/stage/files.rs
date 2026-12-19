@@ -39,6 +39,9 @@ pub struct Stage {
     /// layout.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub outdoor: bool,
+    /// The look of the floor in the views of Studio.
+    #[serde(default, skip_serializing_if = "Floor::is_flat")]
+    pub floor: Floor,
     /// The furniture.
     #[serde(default)]
     pub objects: Vec<StageObject>,
@@ -95,6 +98,25 @@ pub struct StageObject {
     /// `false`, a 16:9 frame.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub portrait: Option<bool>,
+}
+
+/// The look of the floor. It changes no light.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Floor {
+    /// One plain color.
+    #[default]
+    Flat,
+    /// Small stones.
+    Gravel,
+    /// Grass.
+    Grass,
+}
+
+impl Floor {
+    fn is_flat(&self) -> bool {
+        *self == Self::Flat
+    }
 }
 
 /// What a block of the stage stands for.

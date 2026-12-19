@@ -127,6 +127,10 @@ In the lit view of Studio, a light with a front shines ahead only. `up` and
 views draw the ground and no walls. The height still bounds the layout.
 Without `outdoor`, the area is a room.
 
+`floor` gives the look of the floor in the views of Studio: `flat`,
+`gravel` or `grass`. Without `floor`, the floor is flat. The floor changes
+no light.
+
 The `kind` of an object gives what it stands for. Without `kind`, the
 object is a plain block. The `shape` of a plain block is `cylinder` (an
 upright cylinder) or `sphere` (an ellipsoid) inside its `size`. Without
