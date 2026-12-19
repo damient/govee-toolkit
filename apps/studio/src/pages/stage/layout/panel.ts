@@ -15,7 +15,8 @@ import { kindName } from "./widgets.ts";
 import { turnFacing } from "./tv.ts";
 import { soundSection } from "./audio.ts";
 import { frontOrientation, lampOrientation, turnFronts } from "./orient.ts";
-import { BACK, CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
+import { BACK, CLOSE, PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
+import { KIND_ICONS } from "./tiles.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
@@ -52,15 +53,8 @@ function toPlace(all: Fixture[]): HTMLElement {
     box.append(lightList(all));
     return box;
   }
-  if (state.devices.length === 0) {
-    box.append(element("p", "stage-quiet", t("stage.place.empty")));
-    return box;
-  }
-  if (loose.length === 0) {
-    box.append(element("p", "stage-quiet", t("stage.place.done")));
-    return box;
-  }
   const list = element("div", "stage-chips");
+  list.append(blockChip());
   for (const d of loose) {
     const chip = element("button", "chip stage-chip");
     chip.type = "button";
@@ -75,7 +69,22 @@ function toPlace(all: Fixture[]): HTMLElement {
     list.append(chip);
   }
   box.append(list);
+  if (state.devices.length === 0) box.append(element("p", "stage-quiet", t("stage.place.empty")));
+  else if (loose.length === 0) box.append(element("p", "stage-quiet", t("stage.place.done")));
   return box;
+}
+
+/** The first chip of the list opens the block tool. */
+function blockChip(): HTMLButtonElement {
+  const chip = element("button", "chip stage-chip");
+  chip.type = "button";
+  const mark = element("span", "chip-icon");
+  mark.append(icon(KIND_ICONS.block));
+  chip.append(mark, element("span", "chip-label", t("stage.blocks.add")));
+  chip.addEventListener("click", () => {
+    tool("block");
+  });
+  return chip;
 }
 
 /** A block turns about its center on the floor, or tips onto its side. */
@@ -265,7 +274,12 @@ function outdoor(): HTMLElement {
 
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
 export function refresh(side: HTMLElement, all: Fixture[]): void {
-  if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
-  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), blocksSection(), soundSection()];
+  const focused = side.contains(document.activeElement) ? document.activeElement : null;
+  const tile = focused instanceof HTMLInputElement && focused.type === "radio" ? focused : null;
+  if (focused instanceof HTMLInputElement && !tile) return;
+  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
+  // A tile that a redraw replaced gives the focus to its copy, for the arrow keys.
+  const group = tile?.closest("[role=radiogroup]")?.getAttribute("aria-label") ?? null;
+  if (tile && group !== null) side.querySelector<HTMLInputElement>(`[role=radiogroup][aria-label="${CSS.escape(group)}"] input[value="${CSS.escape(tile.value)}"]`)?.focus();
 }

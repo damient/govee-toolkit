@@ -1,0 +1,14 @@
+.stage-tiles-field { gap: 8px; }
+.stage-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; }
+.stage-tile {
+  position: relative; display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 8px 2px 6px;
+  border: 1px solid var(--line); border-radius: 8px; color: var(--muted); cursor: pointer;
+}
+.stage-tile input { position: absolute; opacity: 0; pointer-events: none; }
+.stage-tile svg { width: 22px; height: 22px; }
+.stage-tile-name { max-width: 100%; overflow: hidden; font: 500 11px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.stage-tile:hover { background: var(--panel-2); color: var(--text); }
+.stage-tile:has(input:checked) { border-color: var(--ember); color: var(--ember); }
+.stage-tile:has(input:focus-visible) { outline: 2px solid var(--ember); outline-offset: 1px; }
+.stage-tile:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.stage-tile:has(input:disabled):hover { background: none; color: var(--muted); }

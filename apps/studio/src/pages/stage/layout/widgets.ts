@@ -1,6 +1,7 @@
 import type { Vec3 } from "../../../core/stage.ts";
 import { round, state } from "./model.ts";
-import { KINDS, type Kind, SOLIDS, type Solid } from "./furniture.ts";
+import { type Kind, SOLIDS, type Solid } from "./furniture.ts";
+import { KIND_ICONS, SOLID_ICONS, tiles } from "./tiles.ts";
 import { element } from "../../../core/dom.ts";
 import { toggle } from "../../../components/switch/switch.ts";
 import { t } from "../../../core/i18n.ts";
@@ -12,34 +13,14 @@ export const kindName = (kind: Kind): string => t(`stage.kind.${kind}`);
 export const levelsOf = (v: number): number => Math.max(1, Math.min(MAX_LEVELS, Math.round(v)));
 
 export function kindSelect(value: Kind, kinds: readonly Kind[], change: (kind: Kind) => void, taken = false): HTMLElement {
-  const box = element("label", "stage-field wide");
-  const select = element("select", "stage-input");
-  for (const kind of kinds) {
-    const option = new Option(kindName(kind), kind);
-    // A room holds one screen at most.
-    option.disabled = kind === "screen" && taken;
-    select.append(option);
-  }
-  select.value = value;
-  select.addEventListener("change", () => {
-    const kind = KINDS.find((k) => k === select.value);
-    if (kind) change(kind);
-  });
-  box.append(element("span", "stage-field-name", t("stage.kind")), select);
-  return box;
+  // A room holds one screen at most.
+  const items = kinds.map((kind) => ({ value: kind, label: kindName(kind), icon: KIND_ICONS[kind], disabled: kind === "screen" && taken }));
+  return tiles(t("stage.kind"), items, value, change);
 }
 
 export function shapeSelect(value: Solid, change: (shape: Solid) => void): HTMLElement {
-  const box = element("label", "stage-field wide");
-  const select = element("select", "stage-input");
-  for (const shape of SOLIDS) select.append(new Option(t(`stage.shape.${shape}`), shape));
-  select.value = value;
-  select.addEventListener("change", () => {
-    const shape = SOLIDS.find((s) => s === select.value);
-    if (shape) change(shape);
-  });
-  box.append(element("span", "stage-field-name", t("stage.shape")), select);
-  return box;
+  const items = SOLIDS.map((shape) => ({ value: shape, label: t(`stage.shape.${shape}`), icon: SOLID_ICONS[shape] }));
+  return tiles(t("stage.shape"), items, value, change);
 }
 
 export function switchRow(name: string, on: boolean, change: (on: boolean) => void): HTMLElement {

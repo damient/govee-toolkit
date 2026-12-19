@@ -6,7 +6,7 @@ import { footprint } from "./edit.ts";
 import { tool } from "./keys.ts";
 import { kindName, kindSelect, leavesRow, nextLevels, nextNumber, shapeSelect, switchRow, treeRows, wallOf } from "./widgets.ts";
 import { iconButton } from "../../../components/button/button.ts";
-import { CLOSE, PLUS } from "../../../components/icon/icon.ts";
+import { CLOSE } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
 import { help } from "../../../components/help/help.ts";
 import { t } from "../../../core/i18n.ts";
@@ -89,20 +89,17 @@ function nextTree(): HTMLElement[] {
   ];
 }
 
-/** Closed: the title and a button that opens it. Open, while the block tool is on: the type of the next block and its options, alone in the panel. */
+/** The type of the next block and its options, alone in the panel while the block tool is on. */
 export function blocksSection(): HTMLElement {
-  const adding = state.tool === "block";
   const head = element("h2", "stage-section-title", t("stage.blocks"));
-  const action = adding ? iconButton(CLOSE, t("modal.close")) : iconButton(PLUS, t("stage.blocks.add"));
+  const action = iconButton(CLOSE, t("modal.close"));
   action.classList.add("stage-section-action");
   action.addEventListener("click", () => {
-    tool(adding ? "select" : "block");
+    tool("select");
   });
-  if (adding) head.append(help(t("stage.blocks.help")));
-  head.append(action);
+  head.append(help(t("stage.blocks.help")), action);
   const section = element("section", "stage-section");
   section.append(head);
-  if (!adding) return section;
   const taken = state.objects.some((o) => isScreen(o));
   if (taken && state.next.kind === "screen") state.next.kind = "block";
   const pick = kindSelect(

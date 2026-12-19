@@ -8,15 +8,17 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 ### Added
 
 - A Stage block has a type: a plain block, a TV, a shelf, a chair, a sofa or
-  a tree. The add button of the Blocks section, or the block tool, shows the
-  type of the next block alone in the side panel, with the shelf count of a
-  shelf and the leaves of a tree. The TV is one of these types and takes the
-  place of the screen section.
+  a tree. A tile with an icon picks each type. "Add a block", the first item
+  of the To place list, or the block tool, shows the type of the next block
+  alone in the side panel, with the shelf count of a shelf and the leaves of
+  a tree. The TV is one of these types and takes the place of the screen
+  section.
 - A Stage tree takes the height of its trunk, and the width and the height
   of its foliage or of its branches. The foliage is a stack of flat
   cylinders that fills that size.
-- A plain Stage block can be a box, a cylinder or a sphere. A cylinder can
-  be hollow, with the thickness of its wall.
+- A plain Stage block can be a box, a cylinder or a sphere, picked from a
+  tile with an icon. A cylinder can be hollow, with the thickness of its
+  wall.
 
 - Stage draws every strip and neon rope with a known length as a chain to
   bend, also a model of the LAN list.
