@@ -12,7 +12,7 @@ const FOV_RANGE = [10, 150] as const;
 /** The diagonal of a 36 x 24 mm frame, which a 35 mm equivalent focal length refers to. */
 const DIAGONAL = Math.hypot(36, 24);
 /** The focal length of the main lens of a phone, in mm: the 1× zoom. */
-const MAIN = 26;
+export const MAIN = 26;
 const ZOOMS = ["0.5", "1", "2"] as const;
 type Zoom = (typeof ZOOMS)[number];
 const RAD = Math.PI / 180;

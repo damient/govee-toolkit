@@ -1,5 +1,6 @@
 import type { Block, Fixture, Floor, Placed, Stage, Vec3 } from "../../../core/stage.ts";
 import type { Kind, Solid } from "./furniture.ts";
+import type { Drawing } from "./draw.ts";
 import { holdAim } from "./angles.ts";
 
 export type Pt = [number, number];
@@ -61,6 +62,8 @@ export interface LightHit {
   screen: Pt[];
   box?: [number, number, number, number];
   strip?: boolean;
+  /** A free path: once the light is selected, each joint moves on its own. */
+  free?: boolean;
   /** A chain of lights: each point is one light, which moves on its own. */
   chain?: boolean;
   /** The tip of the chevron of a lamp, or of each light of a chain: a drag on it aims the light. */
@@ -74,7 +77,7 @@ export interface Hits {
   handles: Handle[];
 }
 
-export type Tool = "select" | "block" | "place" | "view" | "group";
+export type Tool = "select" | "block" | "place" | "view" | "group" | "draw";
 
 export const state = {
   /** Empty for a room that the server does not have yet. */
@@ -101,6 +104,10 @@ export const state = {
   placing: null as string | null,
   draft: null as Block | null,
   ghost: null as Placed | null,
+  /** The strip that the user draws line by line: `draw.ts`. */
+  drawing: null as Drawing | null,
+  /** The joint of a free path that a click picked: Delete takes it away. */
+  joint: null as { id: string; index: number } | null,
   hit: { block: () => null, lights: [], handles: [] } as Hits,
   /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
   lit: false,
@@ -132,6 +139,7 @@ export function changed({ panel = true, save = true } = {}): void {
 
 export function select(selection: Selection): void {
   state.selection = selection;
+  state.joint = null;
   changed({ save: false });
 }
 
@@ -209,14 +217,14 @@ export const snap = (v: number, free = false): number => (free ? round(v) : roun
 export type Shape = "bulb" | "lamp" | "strip" | "flood" | "point";
 
 /** The shape that a family is drawn in. A strip needs a length to draw its chain. */
-const SHAPES: Record<string, Shape> = {
+export const SHAPES: Record<string, Shape> = {
   "rgbww-bulb": "bulb",
   "rgbic-table-lamp": "lamp",
   "rgbic-neon-rope": "strip",
   "rgbic-strip": "strip",
 };
 /** The shape of a listed model, by the category of the LAN list. Its family is the generic one of the listing. */
-const CATEGORIES: Record<string, Shape> = {
+export const CATEGORIES: Record<string, Shape> = {
   "LED Bulbs": "bulb",
   "RGBIC Strip Lights": "strip",
   "RGB Strip Lights": "strip",
@@ -255,13 +263,8 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     floor: stage.floor ?? "flat",
     objects: structuredClone(stage.objects),
     devices,
-    selection: null,
-    group: [],
-    marquee: null,
-    tool: "select",
-    placing: null,
-    draft: null,
-    ghost: null,
+    selection: null, group: [], marquee: null,
+    tool: "select", placing: null, draft: null, ghost: null, drawing: null, joint: null,
     view: freshView(),
     look: "iso",
   });

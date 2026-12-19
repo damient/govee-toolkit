@@ -96,11 +96,18 @@ function drawStrip(ctx: CanvasRenderingContext2D, l: Placed, selected: boolean, 
     for (const s of screen) ctx.lineTo(...s);
     ctx.stroke();
   }
+  const picked = state.joint?.id === l.device ? state.joint.index : -1;
   for (const [i, s] of screen.entries()) {
     ctx.beginPath();
     ctx.arc(s[0], s[1], i === 0 ? 4.5 : selected ? 3.5 : 2, 0, Math.PI * 2);
     ctx.fillStyle = i === 0 ? "#fff" : "rgba(0,0,0,0.7)";
     ctx.fill();
+    if (i !== picked) continue;
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], 7, 0, Math.PI * 2);
+    ctx.strokeStyle = p.accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
   }
   const start = screen[0];
   if (start) {
@@ -109,7 +116,8 @@ function drawStrip(ctx: CanvasRenderingContext2D, l: Placed, selected: boolean, 
     ctx.fillText("1", start[0] - 12, start[1] - 6);
     caption(ctx, l.device, [start[0] + 10, start[1] - 10], p);
   }
-  return { id: l.device, screen, strip: true };
+  // The joints of a free path do not bend. Once the light is selected, a drag on a joint moves that joint alone.
+  return { id: l.device, screen, strip: l.free !== true, free: l.free === true && selected };
 }
 
 /** The lit view shows the pixels and no name: the light keeps its hit target. */

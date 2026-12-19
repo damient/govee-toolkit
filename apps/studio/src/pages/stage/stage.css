@@ -59,6 +59,9 @@
 .stage-moves { display: flex; flex-wrap: wrap; gap: 6px; }
 .stage-danger:hover { color: var(--ember); }
 .stage-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.stage-trace-open { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stage-draw-length, .stage-draw-marks { margin: 0 0 8px; }
+.stage-draw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .stage-select { width: 100%; }
 .stage-color { display: flex; gap: 6px; }
 .stage-swatch { flex: none; width: 40px; height: var(--control-h); padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }

@@ -16,7 +16,9 @@ import {
 } from "./model.ts";
 import { type Bend, type Resize, bendTo, resize } from "./edit.ts";
 import { draftOf } from "./next.ts";
-import { distanceToSegment, pan, unproject, zoom } from "./iso.ts";
+import { distanceToSegment, pan, slide, unproject, zoom } from "./iso.ts";
+import { drawAt, drawHover, startDrawing } from "./draw.ts";
+import { dropJoint } from "./free.ts";
 import { type Move, moveTo, moving } from "./move.ts";
 import { type GroupDrag, frameEnd, frameTo, groupBegin, toggle } from "./group.ts";
 import { place } from "./lamp.ts";
@@ -45,9 +47,9 @@ function pick(s: Pt): Hit {
     if (!l) continue;
     const b = l.box;
     if (b && s[0] >= b[0] && s[0] <= b[2] && s[1] >= b[1] && s[1] <= b[3]) return { kind: "light", id: l.id, point: null };
-    const i = l.screen.findIndex((q) => Math.hypot(q[0] - s[0], q[1] - s[1]) < (l.strip === true ? 7 : l.chain === true ? 14 : 10));
-    // Each light of a chain moves on its own.
-    if (i >= 0 && l.chain === true) return { kind: "light", id: l.id, point: i };
+    const i = l.screen.findIndex((q) => Math.hypot(q[0] - s[0], q[1] - s[1]) < (l.strip === true || l.free === true ? 7 : l.chain === true ? 14 : 10));
+    // Each light of a chain, and each joint of a selected free path, moves on its own.
+    if (i >= 0 && (l.chain === true || l.free === true)) return { kind: "light", id: l.id, point: i };
     // Joint 0 moves the whole strip. Any other joint bends the link before it.
     if (i >= 0) return { kind: "light", id: l.id, point: l.strip === true && i > 0 ? i : null };
     for (let k = 1; k < l.screen.length; k += 1) {
@@ -99,9 +101,23 @@ type Drag =
   | ({ kind: "move" } & Move)
   | GroupDrag;
 
+/** A point of the drawing: on the floor or a block in the iso view, on the plane of the last joint in a side view. */
+function drawPoint(s: Pt, free: boolean): Vec3 {
+  const last = state.drawing?.path.at(-1);
+  if (last && state.view.lens) {
+    const [x, y, z] = slide(s, last, state.view);
+    return [round(x), round(y), round(z)];
+  }
+  return surface(s, free);
+}
+
 function placeAt(s: Pt, free: boolean): void {
   const id = state.placing;
   if (id === null) return;
+  if (shape(id) === "strip") {
+    startDrawing(id, surface(s, free));
+    return;
+  }
   checkpoint();
   state.lights = state.lights.filter((l) => l.device !== id);
   state.lights.push(place(id, surface(s, free)));
@@ -109,12 +125,26 @@ function placeAt(s: Pt, free: boolean): void {
   changed();
 }
 
+/** A right click on a joint of a selected free path takes it away. True when it did. */
+function rightClick(s: Pt): boolean {
+  const hit = pick(s);
+  if (hit?.kind !== "light" || hit.point === null || light(hit.id)?.free !== true) return false;
+  dropJoint(hit.id, hit.point);
+  return true;
+}
+
+/** A click of the place tool or of the draw tool. True when the tool took it. */
+function toolClick(s: Pt, event: PointerEvent): boolean {
+  if (state.tool === "place") placeAt(s, event.altKey);
+  else if (state.tool === "draw") drawAt((state.drawing?.path.length ?? 0) > 0 ? drawPoint(s, event.altKey) : surface(s, event.altKey));
+  else return false;
+  return true;
+}
+
 function begin(s: Pt, event: PointerEvent): Drag | null {
+  if (event.button === 2 && rightClick(s)) return null;
   if (event.button !== 0) return { kind: "pan", last: s };
-  if (state.tool === "place") {
-    placeAt(s, event.altKey);
-    return null;
-  }
+  if (toolClick(s, event)) return null;
   if (state.tool === "block") {
     const [x, y] = unproject(s[0], s[1], 0, state.view);
     const start: Pt = [clampX(snap(x)), clampY(snap(y))];
@@ -142,7 +172,8 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
   if (!hit) return { kind: "pan", last: s };
   const target = hit.kind === "object" ? object(hit.id) : light(hit.id);
   if (!target) return null;
-  if (hit.kind === "light" && hit.point !== null && "device" in target && target.path && shape(target.device) === "flood") {
+  const own = "device" in target && (shape(target.device) === "flood" || target.free === true);
+  if (hit.kind === "light" && hit.point !== null && "device" in target && target.path && own) {
     const joint = target.path[hit.point];
     if (!joint) return null;
     const plane = unproject(s[0], s[1], joint[2], state.view);
@@ -151,7 +182,8 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
   if (hit.kind === "light" && hit.point !== null && "device" in target && target.path) {
     return { kind: "bend", target, k: hit.point - 1, origin: structuredClone(target.path), dirty: false };
   }
-  return { kind: "move", ...moving("device" in target ? points(target) : [target.position], s) };
+  const keep = "device" in target && target.free === true;
+  return { kind: "move", ...moving("device" in target ? points(target) : [target.position], s), ...(keep ? { keep } : {}) };
 }
 
 function aimAt(s: Pt, id: string, point: number): Drag | null {
@@ -167,7 +199,7 @@ function liftDrag(s: Pt, target: Placed, point: number | null): Drag | null {
     if (!joint) return null;
     return { kind: "joint", start: s, target, index: point, origin: structuredClone(target.path), plane: [joint[0], joint[1]], dirty: false, lift: true };
   }
-  return { kind: "move", ...moving(points(target), s), lift: true };
+  return { kind: "move", ...moving(points(target), s), lift: true, ...(target.free === true ? { keep: true } : {}) };
 }
 
 function step(drag: Drag, s: Pt, event: PointerEvent): void {
@@ -212,6 +244,10 @@ function finish(drag: Drag | null): void {
     frameEnd(drag);
   } else if (drag?.kind === "move" && !drag.dirty && "toggle" in drag && drag.toggle !== undefined) {
     toggle(drag.toggle);
+  } else if (drag?.kind === "joint" && !drag.dirty && drag.target.free === true) {
+    // A click on a joint of a free path picks it, for Delete.
+    state.joint = { id: drag.target.device, index: drag.index };
+    changed({ save: false });
   } else if (drag && drag.kind !== "pan" && drag.kind !== "draw" && drag.dirty) {
     changed();
   }
@@ -235,6 +271,7 @@ export function install(canvas: HTMLCanvasElement, signal: AbortSignal, editing 
   }, options);
   canvas.addEventListener("pointermove", (event) => {
     const s = at(event);
+    if (editing && state.tool === "draw" && !drag) drawHover(drawPoint(s, event.altKey));
     if (editing && state.tool === "place" && state.placing !== null && !drag) {
       state.ghost = place(state.placing, surface(s, event.altKey));
       redraw();

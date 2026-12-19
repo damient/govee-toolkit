@@ -57,11 +57,17 @@ export interface Joint {
 /** The height of the face of a flood light on the screen, in pixels. */
 export const faceHeight = (at: Vec3): number => FACE.height * scaleAt(at, state.view);
 
-/** Shift, or a lift handle, moves up and down. Alt turns the snap off. A place out of reach of a neighbour is refused. */
+/** Pixels that the pointer can move in a click. */
+const CLICK = 3;
+
+/** Shift, or a lift handle, moves up and down. Alt turns the snap off. In a chain, a place out of reach of a neighbour is
+ * refused. A joint of a free path goes anywhere. */
 export function jointTo(d: Joint, s: Pt, start: Pt, event: PointerEvent): void {
   const chain = chainOf(d.target.device);
   const o = d.origin[d.index];
-  if (!chain || !o) return;
+  if ((!chain && d.target.free !== true) || !o) return;
+  // A click moves the pointer a little: below this, the joint stays, and the click can pick it.
+  if (!d.dirty && Math.hypot(s[0] - start[0], s[1] - start[1]) < CLICK) return;
   const p: Vec3 = [...o];
   if (event.shiftKey || d.lift === true) {
     p[2] = Math.max(0, snap(o[2] + liftBy(start, s, o, state.view), event.altKey));
@@ -74,7 +80,7 @@ export function jointTo(d: Joint, s: Pt, start: Pt, event: PointerEvent): void {
     p[1] = snap(o[1] + y - d.plane[1], event.altKey);
   }
   const path = d.origin.map((q, i): Vec3 => (i === d.index ? p : q));
-  if (!valid(path, chain.units, chain.spacing)) return;
+  if (chain && !valid(path, chain.units, chain.spacing)) return;
   if (!d.dirty) {
     checkpoint();
     d.dirty = true;

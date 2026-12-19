@@ -1,5 +1,7 @@
 import { historyKey } from "../save.ts";
 import { type Tool, changed, checkpoint, newId, object, redo, remove, round, select, state, undo } from "./model.ts";
+import { endDrawing, undoPoint } from "./draw.ts";
+import { dropJoint } from "./free.ts";
 
 export function tool(name: Tool, placing: string | null = null): void {
   Object.assign(state, { tool: name, placing, ghost: null, draft: null });
@@ -25,6 +27,10 @@ export function duplicate(): void {
 }
 
 export function erase(): void {
+  if (state.joint) {
+    dropJoint(state.joint.id, state.joint.index);
+    return;
+  }
   const gone = state.selection ? [state.selection] : [...state.group];
   if (gone.length === 0) return;
   checkpoint();
@@ -43,6 +49,14 @@ function command(event: KeyboardEvent, key: string): void {
   event.preventDefault();
 }
 
+/** While the user draws a strip: Enter or Escape ends the drawing, Backspace takes back the last joint. */
+function drawKey(event: KeyboardEvent, key: string): void {
+  if (key === "enter" || key === "escape") endDrawing();
+  else if (key === "backspace" || key === "delete") undoPoint();
+  else return;
+  event.preventDefault();
+}
+
 /** The keys of the layout. A key in a field does nothing here. */
 export function keys(actions: ViewActions, signal: AbortSignal): void {
   addEventListener(
@@ -50,6 +64,10 @@ export function keys(actions: ViewActions, signal: AbortSignal): void {
     (event) => {
       if (event.target instanceof Element && event.target.closest("input, select, textarea, [contenteditable]")) return;
       const key = event.key.toLowerCase();
+      if (state.drawing) {
+        drawKey(event, key);
+        return;
+      }
       if (event.metaKey || event.ctrlKey) command(event, key);
       else if (key === "v") tool("select");
       else if (key === "b") tool("block");

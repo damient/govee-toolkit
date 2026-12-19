@@ -49,6 +49,8 @@ export interface Placed {
   path?: Vec3[];
   /** A chain of lights: the front of each light, one per joint of `path`. */
   facings?: Vec3[];
+  /** A `path` traced from photos: any spacing and any direction, off the 25 cm grid. */
+  free?: true;
 }
 
 export type Floor = "flat" | "gravel" | "grass";

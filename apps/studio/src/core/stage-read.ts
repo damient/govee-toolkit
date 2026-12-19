@@ -45,6 +45,7 @@ function placed(value: unknown): Placed | null {
   if (isVec3(value.facing)) light.facing = value.facing;
   if (Array.isArray(value.path) && value.path.every((point) => isVec3(point))) light.path = value.path;
   if (Array.isArray(value.facings) && value.facings.every((front) => isVec3(front))) light.facings = value.facings;
+  if (value.free === true && light.path) light.free = true;
   return light.position === undefined && light.path === undefined ? null : light;
 }
 

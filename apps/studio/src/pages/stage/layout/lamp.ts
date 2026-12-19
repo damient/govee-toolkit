@@ -52,7 +52,8 @@ export function place(id: string, at: Vec3): Placed {
     const path = row(at, chain.units, chain.spacing, state.size);
     return { device: id, path, facings: fronts(path, undefined, state.size) };
   }
-  if (kind === "strip") return { device: id, path: straight(at, count(device(id)?.length ?? 0), state.size) };
+  // The first joint of a drawing: `draw.ts` adds the lines.
+  if (kind === "strip") return { device: id, path: [at, [at[0] + 0.05, at[1], at[2]]], free: true };
   if (kind === "lamp") return { device: id, position: at, ...orientation({ device: id }) };
   return { device: id, position: at };
 }
@@ -67,6 +68,7 @@ export function normalize(l: Placed): Placed {
     const path = fits && l.path ? l.path : row(first, chain.units, chain.spacing, state.size);
     return { device: l.device, path, facings: fronts(path, l.facings, state.size) };
   }
+  if (l.free === true && l.path && l.path.length > 1) return { device: l.device, path: l.path, free: true };
   if (kind === "strip" && length !== null) {
     const n = count(length);
     return l.path && valid(l.path, n) ? { device: l.device, path: l.path } : { device: l.device, path: straight(first, n, state.size) };

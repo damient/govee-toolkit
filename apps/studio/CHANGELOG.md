@@ -7,6 +7,33 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- In the room editor, a strip or a neon rope is drawn by hand: each click
+  adds a straight line, up to the length of the light, and the LEDs spread
+  over the part that is drawn. While the user draws, the real light shows a
+  rainbow with a white mark every 20 LEDs, and the panel counts the marks
+  passed. "Draw by hand" in the panel of the light draws it again.
+- "Trace from a photo" in the panel of a strip or a neon rope gives the
+  light its real shape. The light shows a rainbow, the user uploads one
+  photo taken from a camera block of the room, and drags 4 corners of the
+  room onto the photo. A dashed line shows how far each corner is from the
+  fit. Each LED then lands on the block, the wall or the floor behind it.
+  In the "Light" step, the user clicks along the light from the plug,
+  drags a point, or clicks a line to add a point there. The settings sit
+  beside the photo. Sliders set the brightness, the color, the lens and the
+  gap of the white marks. The app opens a JPEG or a HEIC photo in every
+  browser, and keeps no photo after the window closes. The HEIC decoder is
+  libheif (LGPL-3.0), served apart as `heif/libheif.js` with its license,
+  and loaded on the first HEIC photo.
+- The panel of a strip or a neon rope on the 25 cm grid swaps its ends.
+- The view tabs over a 3D view of a room take the background of the view,
+  in the room editor and in a scene.
+- In the room editor, a drag on a joint of a selected strip or neon rope
+  that was drawn by hand or traced moves that joint alone. Shift moves it
+  up and down. A click picks a joint, and Delete takes it away. A right
+  click on a joint takes it away too.
+- A traced light keeps its shape off the 25 cm grid. Its panel turns and
+  tips it by 15°, swaps its ends, scales a light of unknown length, and
+  takes it back to a straight line on the grid.
 - The iso view of a room, in the room editor and in the preview of a
   scene, shows an arrow and the name of the front side on the floor.
 - In the live editor of a scene, the frame and the lens of a camera view

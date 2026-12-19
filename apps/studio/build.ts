@@ -9,16 +9,22 @@ export const dist = join(root, "dist");
 const assets = join(src, "assets");
 const familyIcons = join(src, "icons/family");
 
+/** The HEIC decoder, served apart: `src/pages/stage/layout/trace/heic.ts`. */
+const HEIF = join(root, "node_modules/libheif-js/libheif-wasm");
+
 const FONTS = ["ibm-plex-sans-latin.woff2", "ibm-plex-mono-500-latin.woff2", "ibm-plex-mono-600-latin.woff2", "OFL.txt"];
 
 export async function copyStatic(): Promise<void> {
   await mkdir(join(dist, "fonts"), { recursive: true });
+  await mkdir(join(dist, "heif"), { recursive: true });
   await Promise.all([
     cp(join(src, "index.html"), join(dist, "index.html")),
     cp(join(src, "assets/locales"), join(dist, "locales"), { recursive: true }),
     cp(join(src, "manifest.webmanifest"), join(dist, "manifest.webmanifest")),
     cp(join(assets, "favicon.svg"), join(dist, "favicon.svg")),
     cp(join(assets, "apple-touch-icon.png"), join(dist, "apple-touch-icon.png")),
+    cp(join(HEIF, "libheif-bundle.mjs"), join(dist, "heif/libheif.js")),
+    cp(join(HEIF, "LICENSE"), join(dist, "heif/LICENSE")),
     ...FONTS.map((font) => cp(join(assets, "fonts", font), join(dist, "fonts", font))),
   ]);
 }
@@ -56,7 +62,7 @@ export function options(dev: boolean): esbuild.BuildOptions {
     define: { STUDIO_DEV: JSON.stringify(dev), STUDIO_VERSION: JSON.stringify(version()), STUDIO_FAMILY_ICONS: JSON.stringify(families()) },
     entryPoints: [join(src, "main.ts")],
     outfile: join(dist, "app.js"),
-    external: ["/fonts/*"],
+    external: ["/fonts/*", "/heif/*"],
     bundle: true,
     format: "esm",
     target: "es2022",

@@ -1,5 +1,7 @@
 .stage-views { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .stage-views > * { pointer-events: auto; }
+/* The tabs lie on the 3D view: its own background keeps them readable over the room. */
+.stage-views .seg, .stage-views .seg-select, .stage-focal { background: var(--stage-canvas); }
 .stage-lens { display: flex; flex-wrap: wrap; gap: 6px; }
 .stage-lens[hidden] { display: none; }
 .stage-focal {

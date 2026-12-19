@@ -41,7 +41,8 @@ export function groupBegin(s: Pt, member: Member | null, shift: boolean): GroupD
   const had = inGroup(member);
   if (!had) state.group = [...state.group, member];
   changed({ save: false });
-  return { kind: "move", ...moving(groupPoints(), s), ...(had ? { toggle: member } : {}) };
+  const keep = state.group.some((m) => m.kind === "light" && light(m.id)?.free === true);
+  return { kind: "move", ...moving(groupPoints(), s), ...(keep ? { keep } : {}), ...(had ? { toggle: member } : {}) };
 }
 
 export function frameTo(s: Pt): void {

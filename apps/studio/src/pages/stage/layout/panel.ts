@@ -24,6 +24,10 @@ import { help } from "../../../components/help/help.ts";
 import { floor, outdoor } from "./ground.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
+import { openTrace } from "./trace/trace.ts";
+import { traceable } from "./trace/keep.ts";
+import { drawingSection } from "./drawing.ts";
+import { startDrawing } from "./draw.ts";
 
 
 function section(title: string, ...nodes: (Node | null)[]): HTMLElement {
@@ -174,7 +178,22 @@ function lightGroups(l: Placed): HTMLElement[] {
   const turns = moves(l);
   const heading = { title: t("stage.group.place"), actions: turns ? [turns] : [] };
   const rows = lightFields(l);
+  if (traceable(l.device)) rows.push(traceButton(l.device));
   return l.path && chainOf(l.device) && shape(l.device) === "flood" ? [group(heading), ...rows] : [group(heading, ...rows)];
+}
+
+function traceButton(id: string): HTMLElement {
+  const draw = element("button", "button", t("stage.draw.open"));
+  draw.type = "button";
+  draw.addEventListener("click", () => {
+    startDrawing(id);
+  });
+  const button = element("button", "button", t("stage.trace.open"));
+  button.type = "button";
+  button.addEventListener("click", () => void openTrace(id));
+  const row = element("div", "stage-trace-open");
+  row.append(draw, button, help(t("stage.trace.open.help")));
+  return row;
 }
 
 function inspector(all: Fixture[]): HTMLElement | null {
@@ -219,7 +238,7 @@ export function refresh(side: HTMLElement, all: Fixture[]): void {
   const focused = side.contains(document.activeElement) ? document.activeElement : null;
   const tile = focused instanceof HTMLInputElement && focused.type === "radio" ? focused : null;
   if (focused instanceof HTMLInputElement && !tile) return;
-  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector(all)] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
+  const content = state.drawing ? [drawingSection()] : state.choosing ? [toPlace(all)] : state.selection ? [inspector(all)] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
   // A tile that a redraw replaced gives the focus to its copy, for the arrow keys.
   const radios = tile?.closest("[role=radiogroup]")?.getAttribute("aria-label") ?? null;

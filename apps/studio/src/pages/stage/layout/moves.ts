@@ -9,6 +9,7 @@ import { hasFront, kindOf } from "./furniture.ts";
 import { isCamera } from "./camera.ts";
 import { turnFacing } from "./tv.ts";
 import { turnFronts } from "./orient.ts";
+import { FLIP, freeMoves } from "./free.ts";
 import { element } from "../../../core/dom.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
@@ -53,6 +54,10 @@ function act(d: string, text: string, run: () => void): HTMLButtonElement {
 export function moves(item: Block | Placed): HTMLElement | null {
   const row = element("div", "stage-moves");
   const isLight = "device" in item;
+  if (isLight && item.free === true && item.path) {
+    row.append(...freeMoves(item, act));
+    return row;
+  }
   const flood = isLight && shape(item.device) === "flood";
   const turns = flood || (!isLight && !isCamera(item)) || (isLight && (item.path !== undefined || shape(item.device) === "lamp"));
   if (turns) {
@@ -75,6 +80,13 @@ export function moves(item: Block | Placed): HTMLElement | null {
     );
   }
   const length = isLight ? device(item.device)?.length : null;
+  if (isLight && item.path && !chain && shape(item.device) === "strip") {
+    row.append(
+      act(FLIP, t("stage.free.flip"), () => {
+        item.path?.reverse();
+      }),
+    );
+  }
   if (isLight && item.path && typeof length === "number") {
     row.append(
       act(STRAIGHT, t("stage.straighten"), () => {
