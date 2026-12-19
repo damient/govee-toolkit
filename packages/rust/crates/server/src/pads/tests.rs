@@ -99,3 +99,21 @@ fn the_live_json_of_an_older_server_moves_to_pads_json() {
     assert_eq!(open(Some(&storage)).unwrap().get().grids.len(), 1);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_grid_keeps_its_room_until_the_room_goes() {
+    let values = json!([{ "name": "Bar", "room": "room-2", "columns": 2, "rows": 2 }]);
+    let mut grids = list(values).unwrap();
+    assert_eq!(grids[0].room.as_deref(), Some("room-2"));
+    unlink(&mut grids, &Gone::default(), "room-1");
+    assert_eq!(grids[0].room.as_deref(), Some("room-2"));
+    unlink(&mut grids, &Gone::default(), "room-2");
+    assert!(
+        serde_json::to_value(&grids[0])
+            .unwrap()
+            .get("room")
+            .is_none()
+    );
+    let bad = json!([{ "name": "Bar", "room": "../x", "columns": 2, "rows": 2 }]);
+    assert!(list(bad).is_err());
+}

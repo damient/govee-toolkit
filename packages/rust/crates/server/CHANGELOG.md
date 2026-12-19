@@ -6,6 +6,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A grid of `pads.json` takes `room`, the ID of its room. The check refuses
+  a `room` that is not an ID. A delete of the room removes the `room` of the
+  grid and keeps the grid ([`docs/server.md`](../../../../docs/server.md)).
 - An object of `stages.json` takes the kinds `shelf`, `chair`, `sofa` and
   `tree`, with `levels` for a shelf, and `leaves` and `trunk` for a tree.
   The check refuses `levels` outside 1 to 20, and `trunk` outside 0 to the
