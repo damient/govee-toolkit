@@ -7,7 +7,6 @@ import { drawFrame } from "./group.ts";
 import type { Paint } from "./paint.ts";
 import { drawLight, drop } from "./lights.ts";
 import { liftHandles } from "./lift.ts";
-import { drawCameras } from "./camera.ts";
 
 const cm = (v: number): number => Math.round(v * 100);
 
@@ -103,7 +102,6 @@ export function render(ctx: CanvasRenderingContext2D, width: number, height: num
     if (chosen) drop(ctx, [chosen.position[0] + chosen.size[0] / 2, chosen.position[1] + chosen.size[1] / 2, chosen.position[2]], p);
   }
   for (const l of state.lights) lights.set(l.device, drawLight(ctx, l, p));
-  drawCameras(ctx, p);
   drawFrame(ctx, p);
   const chosen = state.selection?.kind === "light" ? lights.get(state.selection.id) : undefined;
   const handles = state.lit ? [] : [...drawHandles(ctx, p), ...liftHandles(ctx, chosen, p)];

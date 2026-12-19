@@ -6,6 +6,7 @@ import { render } from "./render.ts";
 import { type Look, state } from "./model.ts";
 import { lookOf, turnLook, viewPicker } from "./views.ts";
 import { type Glow, space } from "./space/space.ts";
+import { steer } from "./steer.ts";
 
 export interface Canvas {
   canvas: HTMLCanvasElement;
@@ -21,9 +22,11 @@ function resize(canvas: HTMLCanvasElement, w: number, h: number, dpr: number): v
   canvas.height = Math.round(h * dpr);
 }
 
-/** The overlay of the iso view and of a side view takes the pointer. A camera view shows the room and edits nothing. */
-function show(look: Look, overlay: HTMLCanvasElement): void {
-  overlay.style.display = look.startsWith("camera:") ? "none" : "";
+/** The overlay of the iso view and of a side view takes the pointer. In a camera view, a drag turns the camera: `steer.ts`. */
+function show(look: Look, overlay: HTMLCanvasElement, scene: HTMLCanvasElement): void {
+  const camera = look.startsWith("camera:");
+  overlay.style.display = camera ? "none" : "";
+  scene.style.cursor = camera ? "grab" : "";
 }
 
 /** A turn of a side view gives the next side. Any other turn turns the iso view. */
@@ -60,6 +63,7 @@ function refit(look: Look, w: number, h: number): void {
 /** The room in 3D: the iso view, with the overlay that edits it, or a side, or a camera. `glow` gives the pixels of the lit view. */
 export function isoCanvas(host: HTMLElement, signal: AbortSignal, glow?: () => Glow): Canvas {
   const deep = space(host, glow);
+  steer(deep.canvas, signal);
   const canvas = element("canvas", "stage-canvas stage-overlay");
   host.append(canvas);
   const context = canvas.getContext("2d");
@@ -72,7 +76,7 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, glow?: () => G
     if (!context || !canvas.isConnected) return;
     const look = lookOf();
     const dpr = devicePixelRatio || 1;
-    show(look, canvas);
+    show(look, canvas, deep.canvas);
     const { clientWidth: w, clientHeight: h } = deep.canvas;
     if (w === 0 || h === 0) return;
     colors ??= paint(host);

@@ -1,4 +1,6 @@
 import type { Block } from "../../../core/stage.ts";
+import { holdAim } from "./angles.ts";
+import { mainLens } from "./lens.ts";
 import { changed, checkpoint, round, state } from "./model.ts";
 import { trunkOf } from "./tree.ts";
 import { DEFAULTS, KINDS, type Kind, LEVELS, hasFront, kindOf } from "./furniture.ts";
@@ -33,8 +35,14 @@ function setKind(o: Block, kind: Kind): void {
     delete o.leaves;
     delete o.trunk;
   }
-  if (kind === "camera") o.size = [...DEFAULTS.camera.size];
-  else delete o.fov;
+  if (kind === "camera") {
+    o.size = [...DEFAULTS.camera.size];
+    holdAim(o, state.size);
+    mainLens(o);
+  } else {
+    delete o.fov;
+    delete o.portrait;
+  }
   if (!hasFront(o) && kind !== "camera") delete o.facing;
 }
 

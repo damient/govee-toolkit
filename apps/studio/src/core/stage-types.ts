@@ -29,6 +29,8 @@ export interface Block {
   trunk?: number;
   /** The vertical field of view of a `camera`, in degrees, 10 to 150. Absent: 60. */
   fov?: number;
+  /** A `camera` with an upright 9:16 frame. Absent: 16:9. */
+  portrait?: true;
 }
 
 /** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */

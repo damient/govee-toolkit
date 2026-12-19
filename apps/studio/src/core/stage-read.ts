@@ -33,6 +33,7 @@ function block(value: unknown): Block | null {
   if (value.shape === "cylinder" && isNumber(value.wall) && value.wall > 0) found.wall = value.wall;
   if (isNumber(value.trunk) && value.trunk >= 0 && value.trunk <= value.size[2]) found.trunk = value.trunk;
   if (isNumber(value.fov) && value.fov >= 10 && value.fov <= 150) found.fov = value.fov;
+  if (value.portrait === true) found.portrait = true;
   return found;
 }
 

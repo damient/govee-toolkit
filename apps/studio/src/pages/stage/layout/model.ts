@@ -1,5 +1,6 @@
 import type { Block, Fixture, Placed, Stage, Vec3 } from "../../../core/stage.ts";
 import type { Kind, Solid } from "./furniture.ts";
+import { holdAim } from "./angles.ts";
 
 export type Pt = [number, number];
 
@@ -262,6 +263,7 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     view: freshView(),
     look: "iso",
   });
+  for (const o of state.objects) holdAim(o, state.size);
   state.lights = stage.lights.filter((l) => ids.has(l.device)).map((l) => fit(structuredClone(l)));
   state.away = stage.lights.filter((l) => !ids.has(l.device));
   past.length = 0;

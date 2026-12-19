@@ -1,4 +1,6 @@
 import type { Block, Vec3 } from "../../../core/stage.ts";
+import { holdAim } from "./angles.ts";
+import { mainLens } from "./lens.ts";
 import { BLOCK, type Pt, changed, round, state } from "./model.ts";
 import { DEFAULTS, KINDS } from "./furniture.ts";
 import { fitScreen, isScreen } from "./screen.ts";
@@ -12,7 +14,7 @@ import { help } from "../../../components/help/help.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** The height of a new camera, in metres. */
-const EYE = 1.6;
+const EYE = 1.4;
 
 /** The block that the block tool draws from `a` to `b`, as `state.next` sets it. */
 export function draftOf(a: Pt, b: Pt): Block {
@@ -40,6 +42,8 @@ export function draftOf(a: Pt, b: Pt): Block {
     const at = footprint(a, a, base.size).position;
     draft.position = [at[0], at[1], round(Math.max(0, Math.min(EYE, state.size[2] - base.size[2])))];
     draft.size = [...base.size];
+    holdAim(draft, state.size);
+    mainLens(draft);
   }
   return draft;
 }

@@ -6,6 +6,10 @@ import { type Part, partsOf, solid } from "../furniture.ts";
 import { BODY, facingOf } from "../tv.ts";
 import { marked, state } from "../model.ts";
 import { ROOM, color, ghost, surface } from "./tone.ts";
+import { aimOf, centerOf, fovLines } from "../camera.ts";
+
+const LENS = "#111216";
+const FOV_LINE = 0x4f_9c_ff;
 
 export interface Colors {
   floor: string;
@@ -65,8 +69,38 @@ function screen(o: Block): THREE.Object3D[] {
   return [body, panel];
 }
 
+/** A camera: a body and a lens in front, turned to its aim. `size` gives the side, the height and the depth of the body. */
+function camera(o: Block): THREE.Object3D[] {
+  const [w, d, h] = o.size;
+  const group = new THREE.Group();
+  const at = centerOf(o);
+  const aim = aimOf(o);
+  group.position.set(...at);
+  // A camera that looks straight up or down takes `y` as the top of its body.
+  group.up.set(0, Math.abs(aim[2]) > 0.999 ? 1 : 0, Math.abs(aim[2]) > 0.999 ? 0 : 1);
+  group.lookAt(at[0] + aim[0], at[1] + aim[1], at[2] + aim[2]);
+  // In the frame of the group, +z is the aim and +y is the top.
+  const body = solidMesh(UNIT.box, surface(o.color), o.id);
+  body.scale.set(w, h, d * 0.7);
+  body.position.z = -d * 0.15;
+  const lens = solidMesh(UNIT.cylinder, surface(LENS), o.id);
+  const r = Math.min(w, h) * 0.32;
+  lens.scale.set(2 * r, 2 * r, d * 0.4);
+  // The front of the lens is at 0.6 d: `lensTip` in `camera.ts` starts the field of view there.
+  lens.position.z = d * 0.4;
+  group.add(body, lens);
+  return [group];
+}
+
+/** The field of view of a camera, in blue. The depth test puts the lines behind the body of the camera. */
+function fovMesh(o: Block): THREE.Object3D {
+  const geometry = new THREE.BufferGeometry().setFromPoints(fovLines(o).map((v) => new THREE.Vector3(...v)));
+  return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: FOV_LINE }));
+}
+
 function blockMeshes(o: Block): THREE.Object3D[] {
   if (o.kind === "screen") return screen(o);
+  if (o.kind === "camera") return camera(o);
   const pieces = partsOf(o) ?? [{ position: o.position, size: o.size, color: o.color }];
   return pieces.map((q) => partMesh(q, o.id));
 }
@@ -92,6 +126,8 @@ function draft(o: Block): THREE.Object3D[] {
 export function blocks(skip: string | null, accent: string): THREE.Object3D[] {
   const shown = state.objects.filter((o) => o.id !== skip && (!state.lit || solid(o)));
   const out = shown.flatMap((o) => blockMeshes(o));
+  // A camera view shows the room, not the field of view of the other cameras.
+  if (!state.lit && skip === null) out.push(...shown.filter((o) => o.kind === "camera").map((o) => fovMesh(o)));
   if (!state.lit && skip === null) out.push(...shown.filter((o) => marked({ kind: "object", id: o.id })).map((o) => outline(o, accent)));
   if (state.draft) out.push(...draft(state.draft));
   return out;

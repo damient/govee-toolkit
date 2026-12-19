@@ -4,7 +4,8 @@ import "./views.css";
 import { type Seg, seg } from "../../../components/seg/seg.ts";
 import { element } from "../../../core/dom.ts";
 import { type Look, object, state } from "./model.ts";
-import { cameras } from "./camera.ts";
+import { cameras, lensOf } from "./camera.ts";
+import { lensBar } from "./lens.ts";
 import { t } from "../../../core/i18n.ts";
 
 const SIDES = ["front", "right", "back", "left"] as const;
@@ -32,6 +33,9 @@ export interface Views {
 /** `fit` frames the room again after a change. */
 export function viewPicker(fit: () => void): Views {
   const node = element("div", "stage-views");
+  const looks = element("div", "stage-looks");
+  const frame = lensBar(() => lensOf(lookOf()));
+  node.append(looks, frame.node);
   let picker: Seg<Look> | null = null;
   let names = "";
   const make = (): void => {
@@ -46,7 +50,7 @@ export function viewPicker(fit: () => void): Views {
         fit();
       },
     });
-    node.replaceChildren(picker.node);
+    looks.replaceChildren(picker.node);
   };
   return {
     node,
@@ -57,6 +61,7 @@ export function viewPicker(fit: () => void): Views {
         make();
       }
       picker?.set(lookOf());
+      frame.sync();
     },
   };
 }

@@ -2,7 +2,7 @@
 // A lamp: `turn` about the vertical, `tilt` of its axis from the vertical, `spin` about its own axis (z, x, z Euler angles).
 // A flood light: `turn` of its front about the vertical, from `x`, and `tilt` of its front above the horizontal.
 
-import type { Vec3 } from "../../../core/stage.ts";
+import type { Block, Vec3 } from "../../../core/stage.ts";
 
 const RAD = Math.PI / 180;
 /** Below this, an axis is vertical. */
@@ -65,6 +65,12 @@ export function defaultFront(at: Vec3, size: Vec3): Vec3 {
   const d: Vec3 = [size[0] / 2 - at[0], size[1] / 2 - at[1], 0];
   const n = Math.hypot(d[0], d[1]);
   return n < EPS ? [1, 0, 0] : tidy([d[0] / n, d[1] / n, 0]);
+}
+
+/** A camera keeps its aim when it moves: one without `facing` takes the aim toward the middle of the room, once. */
+export function holdAim(o: Block, size: Vec3): void {
+  if (o.kind !== "camera" || o.facing) return;
+  o.facing = defaultFront([o.position[0] + o.size[0] / 2, o.position[1] + o.size[1] / 2, 0], size);
 }
 
 /** One front per light of a chain. A front that is missing or 0 faces the middle of the room. */

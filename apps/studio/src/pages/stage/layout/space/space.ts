@@ -7,6 +7,8 @@ import { type Colors, blocks, free, room } from "./build.ts";
 import { fixtures } from "./fixtures.ts";
 import { type Glow, type GlowParts, glowObjects, glowParts, paintGlow } from "./glow.ts";
 import { aimLook } from "./aim.ts";
+import { lensOf } from "../camera.ts";
+import { ratioOf } from "../lens.ts";
 import { color } from "./tone.ts";
 
 export type { Glow } from "./glow.ts";
@@ -72,6 +74,25 @@ function sizeHalos(parts: GlowParts, camera: THREE.Camera): void {
 }
 
 /** The renderer starts at the first call of `render`. `glow` gives the pixels of the lit view. */
+/** `[x, y, width, height]` of the view. A camera takes the largest frame of its shape at the middle of the area. */
+function frameOf(look: Look, width: number, height: number): [number, number, number, number] {
+  const lens = lensOf(look);
+  if (!lens) return [0, 0, width, height];
+  const ratio = ratioOf(lens);
+  const [w, h] = ratio > width / height ? [width, width / ratio] : [height * ratio, height];
+  return [(width - w) / 2, (height - h) / 2, w, h];
+}
+
+/** Clear the area to black, then draw only inside `frame`. */
+function inFrame(renderer: THREE.WebGLRenderer, frame: [number, number, number, number]): void {
+  renderer.setScissorTest(false);
+  renderer.setClearColor(0x000000);
+  renderer.clear();
+  renderer.setViewport(...frame);
+  renderer.setScissor(...frame);
+  renderer.setScissorTest(true);
+}
+
 export function space(host: HTMLElement, glow?: () => Glow): Space {
   const canvas = document.createElement("canvas");
   canvas.className = "stage-canvas stage-space";
@@ -98,12 +119,14 @@ export function space(host: HTMLElement, glow?: () => Glow): Space {
       scene.background = color(colors.canvas);
       const g = glow?.();
       const lit = build(look, colors, g);
-      const camera = aimLook(look, flat, deep, width, height);
+      const [x, y, w, h] = frameOf(look, width, height);
+      const camera = aimLook(look, flat, deep, w, h);
       last = camera;
       if (lit && g) {
         paintGlow(g, lit);
         sizeHalos(lit, camera);
       }
+      inFrame(renderer, [x, y, w, h]);
       renderer.render(scene, camera);
     },
     pick: ([sx, sy]) => {

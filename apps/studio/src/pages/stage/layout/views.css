@@ -1,4 +1,15 @@
-.stage-views { position: absolute; top: 8px; left: 8px; }
+.stage-views { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.stage-views > * { pointer-events: auto; }
+.stage-lens { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-lens[hidden] { display: none; }
+.stage-focal {
+  display: inline-flex; gap: 4px; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--muted); font: 500 12px/1 var(--mono);
+}
+.stage-focal input { width: 3.5em; border: 0; background: none; color: var(--text); font: inherit; text-align: right; appearance: textfield; }
+.stage-focal input::-webkit-inner-spin-button { appearance: none; }
+.stage-focal input:focus { outline: none; }
+.stage-focal:has(input:focus-visible) { border-color: var(--ember); }
 /* The 3D view lies under the overlay of the iso view, which takes the pointer. */
 .stage-space { position: absolute; inset: 0; }
 .stage-overlay { position: relative; }

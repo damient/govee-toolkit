@@ -50,8 +50,14 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   moves a block across the screen and keeps its depth.
 - The group tool of the Stage layout (G) selects several blocks and lights,
   by a click on each or by a frame, and a drag moves them together.
-- A Stage block can be a camera, with an aim and a field of view. The view
-  picker shows the room as each camera sees it.
+- A Stage block can be a camera, with an aim. Stage draws it as a body and a
+  lens turned to its aim, with short lines that show its field of view. The
+  view picker shows the room as each camera sees it. A drag in that view
+  turns the camera, and the wheel changes its focal length. The bar of that
+  view sets the frame of the camera, 16:9 or 9:16, and its lens: a zoom of
+  0.5×, 1× or 2×, or a focal length in mm as a phone gives it. A new camera
+  stands 1.4 m high with the 1× zoom, and a camera keeps its aim when it
+  moves.
 
 ### Changed
 
