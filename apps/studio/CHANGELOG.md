@@ -93,6 +93,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   in a mirror.
 - The identify button shows a cross when the light does not answer, and the
   message asks to check that the light is on and connected.
+- `npm run dev` stops govee-server when it ends on an error, and a failed
+  rebuild no longer ends it.
 
 ## [0.7.0] — 2026-12-15
 
