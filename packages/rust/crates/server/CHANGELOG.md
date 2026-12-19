@@ -4,6 +4,59 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Added
+
+- A light of `stages.json` takes `free`, a `path` that follows the real light
+  off the 25 cm grid
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+- `POST /api/trace/light`, `DELETE /api/trace/light`, `POST /api/trace/detect`
+  and `POST /api/trace/solve` derive the path of a strip from one photo of
+  the lit light, taken from a camera block. Corners of the room placed on
+  the photo fit the pose, and from 6 corners the focal length too. `every`
+  adds a white LED each `every` LEDs to the scale. The photo stays in memory
+  ([`docs/stage.md`](../../../../docs/stage.md#trace-from-a-photo)).
+- A scene takes `lenses`, the lens of each camera block of the room for
+  that scene: `fov` and `portrait`. The check refuses `fov` outside 10 to
+  150 ([`docs/stage.md`](../../../../docs/stage.md#top-level)).
+- A grid of `pads.json` takes `room`, the ID of its room. The check refuses
+  a `room` that is not an ID. A delete of the room removes the `room` of the
+  grid and keeps the grid ([`docs/server.md`](../../../../docs/server.md)).
+- An object of `stages.json` takes the kinds `shelf`, `chair`, `sofa` and
+  `tree`, with `levels` for a shelf, and `leaves` and `trunk` for a tree.
+  The check refuses `levels` outside 1 to 20, and `trunk` outside 0 to the
+  height of the object
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+- A plain object of `stages.json` takes `shape`, `cylinder` or `sphere`, and
+  a cylinder takes `wall`, the thickness of a hollow cylinder. The check
+  refuses a `wall` that is not above 0 and below half of the thinner side.
+- An object of `stages.json` takes the kind `camera`, with `facing` for its
+  aim, `fov`, its vertical field of view in degrees, and `portrait`, `true`
+  for a 9:16 frame. The check refuses `fov` outside 10 to 150
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+
+- `GET /api/devices` gives `units` and `spacing_m` of a chain of lights. A
+  chain in a layout gets the pixels of each light at its joint
+  ([`docs/stage.md`](../../../../docs/stage.md#pixels)).
+- A chain of lights in `stages.json` takes `facings`, the front of each
+  light ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+- A layout of `stages.json` takes `outdoor`: the views of Studio draw no
+  walls for it ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+- A layout of `stages.json` takes `floor`, `flat`, `gravel` or `grass`.
+  Without `floor`, the floor is flat
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
+
+### Changed
+
+- A route that cannot bind the reply port of `lan` answers `port_forbidden`
+  with status 503. The statistics skip it.
+
+### Fixed
+
+- `POST /api/devices/{id}/identify` answers 503 when a `lan` light does not
+  answer. It answered 200 for a light that is gone. The 503 of both identify
+  routes carries `"code": "unreachable"`, and comes without the hold of 5 s
+  when no light lit.
+
 ## [0.7.0] — 2026-12-15
 
 ### Added

@@ -258,17 +258,17 @@ model in.
 | `H7051` | Smart Ground Lights | Landscape Lighting | listed, not verified |
 | `H7055` | Govee Path Lights RGBIC | Landscape Lighting | listed, not verified |
 | `H7056` | Govee Outdoor Pathway Lights 2 | Landscape Lighting | listed, not verified |
-| `H7057` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
-| `H7058` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
+| `H7057` | Outdoor Flood Lights 2 (4 Pack) | Landscape Lighting | [`H7057`](../devices/H7057.yaml) |
+| `H7058` | Outdoor Flood Lights 2 (6 Pack) | Landscape Lighting | [`H7058`](../devices/H7058.yaml) |
 | `H705A` | Permanent Outdoor Lights (30m) | Landscape Lighting | listed, not verified |
 | `H705B` | Permanent Outdoor Lights (15m) | Landscape Lighting | listed, not verified |
 | `H705D` | Permanent Outdoor Lights 2 (15m) | Landscape Lighting | listed, not verified |
 | `H705E` | Permanent Outdoor Lights 2 (30m) | Landscape Lighting | listed, not verified |
 | `H705F` | Permanent Outdoor Lights 2 (45m) | Landscape Lighting | listed, not verified |
-| `H7060` | Govee Flood Lights RGBIC | Landscape Lighting | listed, not verified |
+| `H7060` | Flood Lights RGBIC (4 Pack) | Landscape Lighting | listed, not verified |
 | `H7061` | Flood Lights RGBIC (2 Pack) | Landscape Lighting | listed, not verified |
 | `H7062` | Flood Lights RGBIC (6 Pack) | Landscape Lighting | listed, not verified |
-| `H7063` | Govee Outdoor Flood Light | Landscape Lighting | listed, not verified |
+| `H7063` | Outdoor Triad Flood Light | Landscape Lighting | listed, not verified |
 | `H7065` | Govee Spotlights RGBIC | Landscape Lighting | listed, not verified |
 | `H7066` | Govee Spotlights RGBIC | Landscape Lighting | listed, not verified |
 | `H706A` | Permanent Outdoor Lights Pro (30m) | Landscape Lighting | listed, not verified |
@@ -292,10 +292,10 @@ model in.
 | `H70BC` | Curtain Lights (400 LED) | Curtain Lights | listed, not verified |
 | `H70C1` | String Light RGBIC (10m) | Strip Lights | listed, not verified |
 | `H70C2` | String Light RGBIC (20m) | Strip Lights | listed, not verified |
-| `H70C4` | Christmas String Lights 2 (20m) | Holiday Lights | listed, not verified |
-| `H70C5` | Christmas String Lights 2 (30m) | Holiday Lights | listed, not verified |
-| `H70C7` | Christmas String Lights 2 (50m) | Holiday Lights | listed, not verified |
-| `H70C9` | Christmas String Lights 2 (100m) | Holiday Lights | listed, not verified |
+| `H70C4` | Christmas String Lights 2 (20m) | Holiday Lights | [`H70C4`](../devices/H70C4.yaml) |
+| `H70C5` | Christmas String Lights 2 (30m) | Holiday Lights | [`H70C5`](../devices/H70C5.yaml) |
+| `H70C7` | Christmas String Lights 2 (50m) | Holiday Lights | [`H70C7`](../devices/H70C7.yaml) |
+| `H70C9` | Christmas String Lights 2 (100m) | Holiday Lights | [`H70C9`](../devices/H70C9.yaml) |
 | `H70D1` | Outdoor Icicle Lights RGBIC (10m) | Holiday Lights | listed, not verified |
 | `H70D2` | Outdoor Icicle Lights RGBIC (20m) | Holiday Lights | listed, not verified |
 | `H70D3` | Outdoor Icicle Lights RGBIC (30m) | Holiday Lights | listed, not verified |
@@ -308,7 +308,7 @@ model in.
 | `H8026` | Govee Outdoor Clear Bulb String Lights | String Lights | listed, not verified |
 | `H802A` | Basic Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |
 | `H8048` | Govee Gaming Light Bars Pro RGBIC | Table Lamps | listed, not verified |
-| `H8057` | Outdoor Flood Lights 2 | Landscape Lighting | listed, not verified |
+| `H8057` | Outdoor Flood Lights 2 (4 Pack) | Landscape Lighting | [`H8057`](../devices/H8057.yaml) |
 | `H805A` | Permanent Outdoor Lights Elite (30m) | Landscape Lighting | listed, not verified |
 | `H805B` | Permanent Outdoor Lights Elite (15m) | Landscape Lighting | listed, not verified |
 | `H805C` | Permanent Outdoor Lights Elite (45m) | Landscape Lighting | listed, not verified |
@@ -321,8 +321,8 @@ model in.
 | `H807C` | Govee Corner Floor Lamp 2 | Floor Lamps | listed, not verified |
 | `H80A1` | Ceiling Light (30cm) | Ceiling Light | listed, not verified |
 | `H80A4` | Govee Square Ceiling Light | Ceiling Light | listed, not verified |
-| `H80C4` | Christmas String Lights 2 (20m) | Holiday Lights | listed, not verified |
-| `H80C5` | Christmas String Lights 2 (30m) | Holiday Lights | listed, not verified |
+| `H80C4` | Christmas String Lights 2 (20m) | Holiday Lights | [`H80C4`](../devices/H80C4.yaml) |
+| `H80C5` | Christmas String Lights 2 (30m) | Holiday Lights | [`H80C5`](../devices/H80C5.yaml) |
 | `H80D1` | Outdoor Icicle Lights RGBIC (10m) | Holiday Lights | listed, not verified |
 | `H8630` | Govee Gaming Pixel Light | Pixel Light | listed, not verified |
 | `H8811` | Net Lights (480 LED) | Holiday Lights | listed, not verified |

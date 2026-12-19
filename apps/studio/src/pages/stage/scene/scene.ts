@@ -14,6 +14,7 @@ import { loading } from "../../../components/loading/loading.ts";
 import { normalize } from "../layout/lamp.ts";
 import { open as openRoom } from "../layout/model.ts";
 import { sceneKeys } from "./keys.ts";
+import { sceneLenses } from "./lenses.ts";
 import { sceneTools } from "./save.ts";
 import { split } from "./split.ts";
 import { t } from "../../../core/i18n.ts";
@@ -126,6 +127,7 @@ export function sceneMode(host: HTMLElement, ctx: SceneContext, signal: AbortSig
     .then((editor) => {
       if (signal.aborted) return;
       sceneTools(ctx.tools, editor, clock, signal);
+      sceneLenses(editor, signal);
       mountScene(editor, clock, { side, bottom }, ctx.devices, signal);
     })
     .catch((error: unknown) => {

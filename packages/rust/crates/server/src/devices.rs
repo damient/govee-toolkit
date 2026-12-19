@@ -6,7 +6,6 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use govee_toolkit::{Config, DeviceConfig, DeviceId, Govee, Mode, Walk};
 use serde_json::{Value, json};
@@ -16,7 +15,7 @@ use crate::fade::Fades;
 use crate::fault::failed;
 use crate::shown::Shown;
 use crate::storage::Storage;
-use crate::{refuse, rooms};
+use crate::{rooms, unanswered};
 
 /// The one mode of the server. `config.yaml` is shared with the CLI, so a light
 /// that it does not enable for this mode stays out of `GET /api/devices`.
@@ -142,6 +141,9 @@ fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config
         fields.insert("category".to_owned(), json!(category));
         let length = crate::facts::length_m(Some(&device.sku));
         fields.insert("length_m".to_owned(), json!(length));
+        let chain = crate::facts::chain(Some(&device.sku));
+        fields.insert("units".to_owned(), json!(chain.map(|c| c.0)));
+        fields.insert("spacing_m".to_owned(), json!(chain.map(|c| c.1)));
         let name = config.and_then(|config| config.name_for(&device.id));
         let configured = config.is_some_and(|config| config.devices.contains_key(&device.id));
         fields.insert("name".to_owned(), json!(name));
@@ -152,6 +154,7 @@ fn scanned(govee: &Govee, device: &govee_toolkit::Device, config: Option<&Config
 
 fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
     let (family, category) = kind(govee, entry.sku.as_deref());
+    let chain = crate::facts::chain(entry.sku.as_deref());
     // Recorded state, no packet: an unknown device waits for a scan.
     let reachable = govee
         .device(id, Some(MODE))
@@ -165,6 +168,8 @@ fn entry(govee: &Govee, id: &DeviceId, entry: &DeviceConfig) -> Value {
         "family": family,
         "category": category,
         "length_m": crate::facts::length_m(entry.sku.as_deref()),
+        "units": chain.map(|c| c.0),
+        "spacing_m": chain.map(|c| c.1),
         "reachable": reachable,
     })
 }
@@ -223,7 +228,7 @@ pub(crate) async fn identify(State(sdk): State<Arc<Sdk>>, Path(id): Path<String>
     match report {
         Ok(report) => match report.summary("light") {
             None => Json(json!({})).into_response(),
-            Some(line) => refuse(StatusCode::SERVICE_UNAVAILABLE, &line),
+            Some(line) => unanswered(&line),
         },
         Err(error) => failed(&error),
     }

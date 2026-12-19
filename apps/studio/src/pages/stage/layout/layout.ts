@@ -20,6 +20,7 @@ import { t } from "../../../core/i18n.ts";
 const ICONS = {
   select: "M5 3l14 8-6 1.5L10 19z",
   block: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
+  group: "M4 8V4h4M11 4h2M16 4h4v4M20 11v2M20 16v4h-4M13 20h-2M8 20H4v-4M4 13v-2",
   left: "M6.3 17.7a8 8 0 1 0 5.7-13.7 8.7 8.7 0 0 0-6 2.4L4 8.5M4 4v4.5h4.5",
   right: "M17.7 17.7a8 8 0 1 1-5.7-13.7 8.7 8.7 0 0 1 6 2.4L20 8.5M20 4v4.5h-4.5",
   fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
@@ -30,6 +31,7 @@ function bar(rotate: (step: number) => void, fit: () => void): HTMLElement {
   const tools: [Tool, string, string][] = [
     ["select", ICONS.select, t("stage.tool.select")],
     ["block", ICONS.block, t("stage.tool.block")],
+    ["group", ICONS.group, t("stage.tool.group")],
   ];
   for (const [name, d, text] of tools) {
     const button = iconButton(d, text);

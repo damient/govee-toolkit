@@ -398,6 +398,10 @@ the run, since a tag moved to a new commit reruns the job.
 - MIT. A dependency carries a permissive license or MPL-2.0, a weak copyleft
   that applies file by file. No strong copyleft (GPL, LGPL, AGPL):
   `packages/rust/deny.toml` enforces it.
+  One exception: Studio serves `libheif-js` (LGPL-3.0) as the separate
+  file `heif/libheif.js`, with its license beside it, and loads it only to
+  decode a HEIC photo. Do not bundle it into `app.js`: a user must be able
+  to replace the file.
 - A pull request lands as one squashed commit: the title of the pull request
   becomes the subject on `main`, and the body becomes the message. Merge
   commits and rebase merges are off in the repository settings.

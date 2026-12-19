@@ -15,7 +15,10 @@ mod scene;
 
 pub use check::{DURATION_MAX, DURATION_MIN, Problem};
 pub use engine::{Engine, Fault, FaultKind, Output};
-pub use files::{AUDIO_EXTENSIONS, ObjectKind, Placement, Stage, StageObject, StagesFile, Track};
+pub use files::{
+    AUDIO_EXTENSIONS, BlockShape, Floor, ObjectKind, Placement, Stage, StageObject, StagesFile,
+    Track,
+};
 pub mod fx;
 pub use cue::Cue;
 pub(crate) use cue::{Cues, paint};
@@ -23,6 +26,6 @@ pub use host::{EffectHost, EffectModule, Limits, LoadError, Modules, resolve_par
 pub use music::{Music, MusicData, SILENT_TEMPO, Series, WordData};
 pub use room::{DeviceFacts, LightPixels, PixelRecord, RoomLight, RoomPixels};
 pub use scene::{
-    Blend, Bulbs, DEFAULT_STOPS, Duck, Fade, Layer, LayerPalette, LightSettings, Master, Mode,
-    Modulate, PaletteEntry, Row, Scene, ZoneStep, Zones,
+    Blend, Bulbs, DEFAULT_STOPS, Duck, Fade, Layer, LayerPalette, Lens, LightSettings, Master,
+    Mode, Modulate, PaletteEntry, Row, Scene, ZoneStep, Zones,
 };

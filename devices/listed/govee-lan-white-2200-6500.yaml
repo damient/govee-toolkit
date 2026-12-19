@@ -1,6 +1,7 @@
 # Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
 
 schema_version: 1
+requires: "1.24"
 
 listing: "govee-lan-white-2200-6500"
 source: "docs/lan-supported-devices.json"
@@ -48,6 +49,9 @@ device:
 
 models:
   - { sku: "H16C0", name: "Floor Lamp 3 Lite", category: "Floor Lamps" }
+  - { sku: "H6051", name: "Table Lamp Lite", category: "Table Lamps" }
+  - { sku: "H6059", name: "Night Light Mini", category: "Discontinued" }
+  - { sku: "H6073", name: "Smart RGB LED Floor Lamp", category: "Floor Lamps" }
   - { sku: "H607C", name: "Floor Lamp 2 RGBICWW", category: "Floor Lamps" }
   - { sku: "H6087", name: "Fixture Lights RGBIC", category: "Discontinued" }
   - { sku: "H7061", name: "Flood Lights RGBIC (2 Pack)", category: "Landscape Lighting" }

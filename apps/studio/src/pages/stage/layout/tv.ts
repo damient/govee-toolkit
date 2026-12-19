@@ -1,11 +1,7 @@
 import type { Block } from "../../../core/stage.ts";
-import { rotate } from "./iso.ts";
 import { state } from "./model.ts";
 
 export const BODY = "#202227";
-
-/** The side of the box in view space that holds the front: `u1` and `v1` face the viewer, `u0` and `v0` face away. */
-export type Side = "u0" | "u1" | "v0" | "v1";
 
 /** `x` then `y`. With no `facing`, a screen faces the room center across its thinner side, as on the server. */
 export function facingOf(o: Block): [number, number] {
@@ -21,11 +17,4 @@ export function facingOf(o: Block): [number, number] {
 export function turnFacing(o: Block): void {
   const [fx, fy] = facingOf(o);
   o.facing = [-fy, fx, 0];
-}
-
-export function frontOf(o: Block): Side | null {
-  if (o.kind !== "screen") return null;
-  const [du, dv] = rotate(...facingOf(o), state.view.rot);
-  if (Math.abs(du) > Math.abs(dv)) return du > 0 ? "u1" : "u0";
-  return dv > 0 ? "v1" : "v0";
 }

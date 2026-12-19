@@ -35,6 +35,13 @@ pub struct Stage {
     pub room: String,
     /// `[width, depth, height]`.
     pub size: [f64; 3],
+    /// An outdoor area: the views draw no walls. The height still bounds the
+    /// layout.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub outdoor: bool,
+    /// The look of the floor in the views of Studio.
+    #[serde(default, skip_serializing_if = "Floor::is_flat")]
+    pub floor: Floor,
     /// The furniture.
     #[serde(default)]
     pub objects: Vec<StageObject>,
@@ -61,9 +68,59 @@ pub struct StageObject {
     /// What the block stands for.
     #[serde(default, skip_serializing_if = "ObjectKind::is_block")]
     pub kind: ObjectKind,
-    /// The front of a screen, on the floor. `None` faces the room middle.
+    /// The front of a screen or of a piece of furniture, on the floor, or
+    /// the aim of a [`ObjectKind::Camera`]. `None` faces the room middle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
+    /// The shelf count of a [`ObjectKind::Shelf`], 1 to 20. `None` is 4.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub levels: Option<u32>,
+    /// A [`ObjectKind::Tree`] with leaves. `None` is `true`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leaves: Option<bool>,
+    /// The shape of a [`ObjectKind::Block`]. `None` is a box.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<BlockShape>,
+    /// The wall thickness of a hollow [`BlockShape::Cylinder`], in metres,
+    /// above 0 and below half of its thinner side. `None` is a full
+    /// cylinder.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wall: Option<f64>,
+    /// The trunk height of a [`ObjectKind::Tree`] under its crown, in
+    /// metres, 0 to the height of `size`. `None` is 35 % of that height.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trunk: Option<f64>,
+    /// The vertical field of view of a [`ObjectKind::Camera`], in degrees,
+    /// 10 to 150. `None` is 60.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fov: Option<f64>,
+    /// A [`ObjectKind::Camera`] with an upright 9:16 frame. `None` is
+    /// `false`, a 16:9 frame.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portrait: Option<bool>,
+}
+
+/// The look of the floor. It changes no light.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Floor {
+    /// One plain color.
+    #[default]
+    Flat,
+    /// Small stones.
+    Gravel,
+    /// Grass.
+    Grass,
+}
+
+impl Floor {
+    #[allow(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "`skip_serializing_if` passes a reference"
+    )]
+    fn is_flat(&self) -> bool {
+        *self == Self::Flat
+    }
 }
 
 /// What a block of the stage stands for.
@@ -75,6 +132,27 @@ pub enum ObjectKind {
     Block,
     /// The screen that `DreamView` maps. A stage holds one at most.
     Screen,
+    /// A shelf unit with `levels` shelves.
+    Shelf,
+    /// A chair.
+    Chair,
+    /// A sofa.
+    Sofa,
+    /// A tree, with or without `leaves`.
+    Tree,
+    /// A camera that looks along `facing`, with `fov`. It gives Studio a
+    /// view of the room.
+    Camera,
+}
+
+/// The shape of a plain block inside its `size`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BlockShape {
+    /// An upright cylinder.
+    Cylinder,
+    /// An ellipsoid, a sphere when the three sides are equal.
+    Sphere,
 }
 
 impl ObjectKind {
@@ -99,9 +177,16 @@ pub struct Placement {
     /// Where column 0 of a lamp faces.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
-    /// The joints of a strip, 25 cm apart.
+    /// The joints of a strip, 25 cm apart, or any joints when `free`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path: Option<Vec<[f64; 3]>>,
+    /// A `path` that follows the real light, as a photo trace gives it, off the
+    /// 25 cm grid.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub free: bool,
+    /// The front of each light of a chain, one per joint of `path`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facings: Option<Vec<[f64; 3]>>,
 }
 
 impl StagesFile {

@@ -4,7 +4,7 @@ import { familyIcon } from "../../components/family/family.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { loading } from "../../components/loading/loading.ts";
-import { CHECK, EDIT, SEARCH, icon } from "../../components/icon/icon.ts";
+import { CHECK, CLOSE, EDIT, SEARCH, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
 import { iconButton } from "../../components/button/button.ts";
 import { statusMark } from "../../components/light/mark.ts";
@@ -24,20 +24,22 @@ export function identifyButton(run: () => Promise<void>, name: string, face: () 
   const button = iconButton(SEARCH, t("light.identify"));
   button.classList.add("light-find");
   button.replaceChildren(...face());
+  const settle = (d: string): void => {
+    button.replaceChildren(icon(d));
+    setTimeout(() => {
+      button.disabled = false;
+      button.replaceChildren(...face());
+    }, 1500);
+  };
   button.addEventListener("click", () => {
     button.disabled = true;
     button.replaceChildren(loading({ size: "s" }));
     run().then(
       () => {
-        button.replaceChildren(icon(CHECK));
-        setTimeout(() => {
-          button.disabled = false;
-          button.replaceChildren(...face());
-        }, 1500);
+        settle(CHECK);
       },
       (failure: unknown) => {
-        button.disabled = false;
-        button.replaceChildren(...face());
+        settle(CLOSE);
         faultToast(failure, name);
       },
     );
@@ -118,7 +120,7 @@ export function lightCard(found: Found, draft: Draft, checking = false): HTMLEle
   card.classList.toggle("selected", draft.selected);
   const top = element("div", "light-top");
   const shape = element("span", "light-icon");
-  shape.append(familyIcon(found.family), check);
+  shape.append(familyIcon(found), check);
   const sku = element("div", "light-sku", found.sku ?? "");
   top.append(shape, sku, status(found, checking));
   card.append(top, nameRow(found, draft));

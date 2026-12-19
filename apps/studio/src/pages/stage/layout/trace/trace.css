@@ -1,0 +1,47 @@
+.modal.trace-modal { width: min(1100px, calc(100vw - 32px)); }
+.trace { display: grid; gap: 12px; margin-bottom: 16px; }
+.trace-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* `.modal p` gives a paragraph a bottom margin, which pushes the help badge off the line. */
+.modal .trace p { margin: 0; }
+.trace-drop { display: grid; place-items: center; gap: 8px; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
+.trace-drop[hidden] { display: none; }
+.trace-drop.over { border-color: var(--ember); background: rgb(255 255 255 / 3%); }
+.trace-drop-hint { font-size: 13px; color: var(--muted); }
+.trace-more summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.trace-more[open] summary { margin-bottom: 8px; }
+.trace-photos { display: grid; gap: 12px; }
+.trace-photos:empty { display: none; }
+.trace-photo { margin: 0; }
+.trace-frame { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+.trace-photo img { display: block; max-width: 100%; max-height: 62vh; border-radius: 8px; }
+.trace-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.trace-controls { display: grid; gap: 14px; }
+.trace-controls .range { flex: 1; min-width: 120px; }
+.trace-value { min-width: 9ch; font-variant-numeric: tabular-nums; font-size: 13px; }
+.trace-camera { display: grid; gap: 4px; }
+.trace-edge { stroke: #fff; stroke-opacity: 0.7; stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.trace-led { opacity: 0.9; pointer-events: none; }
+.trace-corner { fill: transparent; stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: grab; }
+.trace-pin { fill: var(--ember); stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: grab; }
+.trace-corner:active, .trace-pin:active { cursor: grabbing; }
+.trace-frame svg[data-step="light"] { cursor: crosshair; }
+.trace-tap-line { stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.trace-tap { fill: #000; stroke: #fff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: grab; }
+.trace-tap-start { fill: #fff; stroke: #000; stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: grab; }
+.trace-miss { stroke: var(--ember); stroke-width: 2px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.trace-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 24px; align-items: start; }
+.trace-body:has(.trace-side[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.trace-side { display: grid; gap: 14px; }
+.trace-side[hidden] { display: none; }
+.trace-side-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.trace-side .range { min-width: 0; }
+.trace-more .trace-controls, .trace-more > .line { margin-top: 14px; }
+
+@media (max-width: 820px) {
+  .trace-body { grid-template-columns: minmax(0, 1fr); }
+}
+.trace-tap-hit { stroke: transparent; stroke-width: 14px; vector-effect: non-scaling-stroke; cursor: copy; }
+.trace-top { display: flex; margin-bottom: 10px; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.modal .trace-top h2 { margin: 0; }
+.trace-top .seg { flex: 0 0 auto; }
+.trace-top [hidden] { display: none; }

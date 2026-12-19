@@ -134,3 +134,22 @@ fn a_payload_that_names_an_argument_keeps_its_envelope() {
 
     assert_eq!(batch.len(), 3);
 }
+
+#[test]
+fn a_recorded_frame_gap_keeps_each_command_in_its_own_envelope() {
+    let catalog = catalog(&format!(
+        "{TWO}measurements:\n  frame_gap_ms: {{ lan: 50 }}\n"
+    ));
+    let device = catalog.device("HTEST").expect("the SKU resolves");
+
+    let one = Args::new().int("v", 1);
+    let batch = super::encode_batch(
+        device,
+        Mode::Lan,
+        &[("first", &one), ("second", &one), ("second", &one)],
+    )
+    .expect("it encodes");
+
+    assert_eq!(batch.len(), 3);
+    assert!(batch.iter().all(|encoded| encoded.frames.len() == 1));
+}

@@ -65,7 +65,7 @@ export function card(state: State, light: Found, draw: () => void): HTMLElement 
   });
   const top = element("div", "light-top");
   const shape = element("span", "light-icon");
-  shape.append(familyIcon(light.family), checkbox(state, light, free, flip));
+  shape.append(familyIcon(light), checkbox(state, light, free, flip));
   top.append(shape, element("div", "light-sku", light.sku ?? ""));
   const mark = status(state, light);
   if (mark !== null) top.append(mark);

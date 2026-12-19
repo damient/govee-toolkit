@@ -8,7 +8,9 @@ use serde_json::json;
 pub(crate) fn status_of(error: &Error) -> StatusCode {
     match error.code() {
         _ if error.is_offline() => StatusCode::SERVICE_UNAVAILABLE,
-        "shut_down" | "stream_closed" | "no_radio" => StatusCode::SERVICE_UNAVAILABLE,
+        "shut_down" | "stream_closed" | "no_radio" | "port_forbidden" => {
+            StatusCode::SERVICE_UNAVAILABLE
+        }
         "no_such_target" => StatusCode::NOT_FOUND,
         "target_not_understood" | "ambiguous_target" => StatusCode::BAD_REQUEST,
         "out_of_range" => StatusCode::UNPROCESSABLE_ENTITY,
@@ -66,6 +68,15 @@ mod tests {
         let error = Error::Transport(govee_toolkit::transport::Error::NoRadio {
             context: "ble: starting a scan".to_owned(),
             source: std::io::Error::other("The device is not ready for use."),
+        });
+        assert_eq!(status_of(&error), StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    #[test]
+    fn a_reply_port_that_the_system_forbids_answers_503() {
+        let error = Error::Transport(govee_toolkit::transport::Error::PortForbidden {
+            addr: ([0, 0, 0, 0], 4002).into(),
+            source: std::io::ErrorKind::PermissionDenied.into(),
         });
         assert_eq!(status_of(&error), StatusCode::SERVICE_UNAVAILABLE);
     }

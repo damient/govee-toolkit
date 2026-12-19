@@ -7,6 +7,37 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Added
+
+- `Transport::acknowledges`: whether a successful send tells that the device
+  got the command. It is `false` for `lan`, and `true` by default.
+
+### Fixed
+
+- `DeviceHandle::identify`, and so the identify walk, fails with
+  `Unreachable` when a `lan` device does not answer a status request. A
+  device that is gone no longer passes as identified.
+- The identify walk skips its closing hold when no device took the pass.
+
+## [1.24.0] — 2026-12-18
+
+### Added
+
+- A model row of a `devices/listed/` file takes `length_m`. The model gets it
+  as `Device::geometry`, a `Geometry::Line`.
+- `Geometry::Chain { units, spacing_m }`: separate lights on one cable, read
+  from `units` and `spacing_m` of `geometry:`.
+- `Measurements::frame_gap_ms`: where a file records it, a paint of several
+  colors sends each frame in its own command, that many ms apart.
+
+### Changed
+
+- An installed catalog release drops an unknown key of `geometry:` or of a
+  listing row, and keeps the file
+  ([`docs/catalog-updates.md`](../../docs/catalog-updates.md)).
+- `profile::served` leaves out a personality wider than one universe.
+  `Profile::of` still returns `Error::TooWide` for it.
+
 ## [1.23.0] — 2026-12-15
 
 ### Added

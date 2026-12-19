@@ -78,7 +78,7 @@ fn remove(links: &Links, room: &str, found: &Found) -> Result<(), Failure> {
     links
         .pads
         .edit(|grids| {
-            pads::unlink(grids, gone);
+            pads::unlink(grids, gone, room);
             Ok(())
         })
         .map_err(failed)?;

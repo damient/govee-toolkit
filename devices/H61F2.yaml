@@ -79,6 +79,9 @@ overrides:
   cloud:
     colortemp: { drop: true }
 
+geometry:
+  length_m: 2
+
 measurements:
   segment_max_zones: 20     # the highest nbSeg this firmware renders. 21 and
                             # above leave the strip dark and report nothing

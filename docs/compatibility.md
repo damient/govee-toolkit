@@ -31,9 +31,9 @@ this page is written by hand.
 | **?** | Not tested yet. The device file spells this `unknown` |
 
 `capped` and `partial` are not the same answer. `capped` says the mode goes as
-far as the transport goes: nobody can do better over it, on any device. Every
-RGBIC device is `capped` over `lan`, because `lan` carries no per-segment
-brightness. `partial` says this device file falls short of what
+far as the transport goes: nobody can do better over it, on that device. A
+model is `capped` over `cloud` when the account list declares no per-zone
+brightness for it. `partial` says this device file falls short of what
 the transport carries, so somebody can close the gap. Both list each capability
 out of reach, with the reason, under `modes.<mode>.unreachable`.
 
@@ -90,7 +90,7 @@ such in the device file until someone verifies them.
 | [H6009](../devices/H6009.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H600A](../devices/H600A.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
 | [H6010](../devices/H6010.yaml) | rgbww-bulb | Smart LED Bulb RGBWW | ? | ? | ? | ? |
-| [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | capped | full | capped | ✅ 2026-09-22 |
+| [H6022](../devices/H6022.yaml) | rgbic-table-lamp | Table Lamp 2 | full | full | capped | ✅ 2026-09-22 |
 | [H6046](../devices/H6046.yaml) | rgbic-light-bars | TV Light Bars RGBIC | ? | ? | ? | ? |
 | [H6047](../devices/H6047.yaml) | rgbic-light-bars | Gaming Light Bars RGBIC | ? | ? | ? | ? |
 | [H6056](../devices/H6056.yaml) | rgbic-light-bars | Light Bars RGBICWW | partial | ? | ? | ✅ 2026-11-21 |
@@ -106,7 +106,7 @@ such in the device file until someone verifies them.
 | [H619D](../devices/H619D.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (2*7.5m) | ? | ? | ? | ? |
 | [H619E](../devices/H619E.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (2*10m) | ? | ? | ? | ? |
 | [H619Z](../devices/H619Z.yaml) | rgbic-strip | Pro Strip Lights RGBIC with Alexa (3m) | ? | ? | ? | ? |
-| [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (3m) | capped | full | full | ✅ 2026-09-22 |
+| [H61A0](../devices/H61A0.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (3m) | full | full | full | ✅ 2026-09-22 |
 | [H61A1](../devices/H61A1.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (2m) | ? | ? | ? | ? |
 | [H61A2](../devices/H61A2.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (5m) | ? | ? | ? | ? |
 | [H61A3](../devices/H61A3.yaml) | rgbic-neon-rope | LED Neon Rope Lights RGBIC (4m) | ? | ? | ? | ? |
@@ -116,50 +116,68 @@ such in the device file until someone verifies them.
 | [H61E0](../devices/H61E0.yaml) | rgbic-strip | LED Strip Light M1 | ? | ? | ? | ? |
 | [H61E1](../devices/H61E1.yaml) | rgbic-strip | LED Strip Light M1 | ? | ? | ? | ? |
 | [H61F2](../devices/H61F2.yaml) | rgbic-strip | Strip Light 2 Pro (2m) | partial | ? | ? | ✅ 2026-11-21 |
+| [H7057](../devices/H7057.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (4 Pack) | full | full | full | ✅ 2026-12-18 |
+| [H7058](../devices/H7058.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (6 Pack) | ? | ? | ? | ? |
+| [H70C4](../devices/H70C4.yaml) | rgbic-strip | Christmas String Lights 2 (20m) | full | full | full | ✅ 2026-12-19 |
+| [H70C5](../devices/H70C5.yaml) | rgbic-strip | Christmas String Lights 2 (30m) | ? | ? | ? | ? |
+| [H70C7](../devices/H70C7.yaml) | rgbic-strip | Christmas String Lights 2 (50m) | ? | ? | ? | ? |
+| [H70C9](../devices/H70C9.yaml) | rgbic-strip | Christmas String Lights 2 (100m) | ? | ? | ? | ? |
+| [H8057](../devices/H8057.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (4 Pack) | ? | ? | ? | ? |
+| [H80C4](../devices/H80C4.yaml) | rgbic-strip | Christmas String Lights 2 (20m) | ? | ? | ? | ? |
+| [H80C5](../devices/H80C5.yaml) | rgbic-strip | Christmas String Lights 2 (30m) | ? | ? | ? | ? |
 | [R14B1](../devices/R14B1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 <!-- /generated -->
 
 ## Capabilities by SKU
 
 <!-- generated: capabilities-by-sku -->
-| SKU | brightness | color | colortemp | music | power | segment_brightness | segments |
-| --- | ---------- | ----- | --------- | ----- | ----- | ------------------ | -------- |
-| H1401 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H14A1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H6004 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H6006 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H6008 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H6009 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H600A | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H6010 | ✅ | ✅ | ✅ | - | ✅ | - | - |
-| H6022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| H6046 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H6047 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H6056 | ✅ | ✅ | ✅ | ✅ | ✅ | - | ✅ |
-| H6061 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H6062 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H6065 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H6066 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H6067 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H6072 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H619A | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H619B | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H619C | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H619D | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H619E | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H619Z | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| H61A1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| H61A3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| H61A5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| H61C2 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H61C3 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H61E0 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H61E1 | ✅ | ✅ | - | - | ✅ | - | ✅ |
-| H61F2 | ✅ | ✅ | ✅ | ✅ | ✅ | - | ✅ |
-| R14B1 | ✅ | ✅ | ✅ | - | ✅ | - | - |
+| SKU | brightness | color | colortemp | music | power | segments |
+| --- | ---------- | ----- | --------- | ----- | ----- | -------- |
+| H1401 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H14A1 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H14B1 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H6004 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H6006 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H6008 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H6009 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H600A | ✅ | ✅ | ✅ | - | ✅ | - |
+| H6010 | ✅ | ✅ | ✅ | - | ✅ | - |
+| H6022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H6046 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H6047 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H6056 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H6061 | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H6062 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H6065 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H6066 | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H6067 | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H6072 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H619A | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619B | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619C | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619D | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619E | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619Z | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61A5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H61C2 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H61C3 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H61E0 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H61E1 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H61F2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H7057 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H7058 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C9 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H8057 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H80C4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H80C5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| R14B1 | ✅ | ✅ | ✅ | - | ✅ | - |
 <!-- /generated -->
 
 Capabilities are hardware facts; what is reachable depends on the active mode.
@@ -187,8 +205,8 @@ addresses individually. The device file carries the counts.
 Verified on the devices in the table above. Confirm before generalizing to
 another:
 
-- **Per-segment brightness does not travel over `lan`.** Brightness is global
-  there. `ble` carries it per zone and by mask, and `cloud` per zone.
+- **Per-segment brightness travels over `lan` in `ptReal` alone.** The segment
+  channel carries color only. `ble` carries it by mask, and `cloud` per zone.
 - **Nothing is ever rejected.** Out-of-range values are clamped in silence and
   unknown commands are ignored with no error: a failed probe looks exactly like
   an unsupported feature.

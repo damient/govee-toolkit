@@ -115,12 +115,48 @@ user placed the lights. It is the order of the pixels of the room.
 Units are metres. The origin is a floor corner. `x` runs along the width, `y`
 along the depth, `z` up. `position` of an object is its corner nearest to the
 origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
-of its chain, 25 cm apart, and the first joint is segment 1.
+of its chain, 25 cm apart, and the first joint is segment 1. A strip with
+`"free": true` carries any joints: the path follows the real light, as the
+user draws it line by line or as a trace from a photo gives it
+([Trace from a photo](#trace-from-a-photo)). A chain of
+lights, such as a pack of flood lights, carries `path` too: one joint per light,
+at most `geometry.spacing_m` from the next, and the first joint is the light
+at the controller. It can also carry `facings`, the front of each light, one
+vector per joint. A light without a front faces the middle of the room, level.
+In the lit view of Studio, a light with a front shines ahead only. `up` and
+`facing` of a lamp take any direction, square to each other.
 
-An object with `"kind": "screen"` is the screen that DreamView maps
-(`dreamview.md`, "Room"). A stage holds one screen at most. Its `facing` is
-the direction of its front on the floor, for example `[0, 1, 0]`. Without
-`facing`, the screen faces the middle of the room across its thinner side.
+`"outdoor": true` marks an outdoor area, such as a garden or a terrace. The
+views draw the ground and no walls. The height still bounds the layout.
+Without `outdoor`, the area is a room.
+
+`floor` gives the look of the floor in the views of Studio: `flat`,
+`gravel` or `grass`. Without `floor`, the floor is flat. The floor changes
+no light.
+
+The `kind` of an object gives what it stands for. Without `kind`, the
+object is a plain block. The `shape` of a plain block is `cylinder` (an
+upright cylinder) or `sphere` (an ellipsoid) inside its `size`. Without
+`shape`, the block is a box. `wall` makes a cylinder hollow: it gives the
+thickness of the wall in metres, above 0 and below half of the thinner side.
+In the lit view of Studio, a hollow cylinder stops no light.
+
+| `kind` | Object | Option |
+| ------ | ------ | ------ |
+| `screen` | The screen that DreamView maps (`dreamview.md`, "Room"). A stage holds one screen at most | |
+| `shelf` | A shelf unit | `levels`: the shelf count, 1 to 20, 4 by default |
+| `chair` | A chair | |
+| `sofa` | A sofa | |
+| `tree` | A tree | `leaves`: `false` for a tree without leaves, `true` by default. `trunk`: the trunk height under the crown in metres, 0 to the height of `size`, 35 % of that height by default |
+| `camera` | A camera that gives Studio a view of the room | `facing`: the direction of the view, which can point up or down. `fov`: the vertical field of view in degrees, 10 to 150, 60 by default. `portrait`: `true` gives an upright 9:16 frame, 16:9 by default |
+
+`facing` is the direction of the front of a screen, a shelf, a chair or a
+sofa, on the floor, for example `[0, 1, 0]`. Without `facing`, the object
+faces the middle of the room across its thinner side. A camera without
+`facing` looks at the middle of the room, level. Studio draws a piece
+of furniture as boxes inside its `size`, and the crown of a tree with leaves
+as a stack of flat cylinders inside its `size`, above `trunk`. In the lit
+view, these parts, not the whole `size`, stop the light.
 
 ### Pixels
 
@@ -136,6 +172,7 @@ again after its removal goes last.
 | ------ | ---- | ------ |
 | `bulb` | The family is a bulb, or the device file gives no native pixel count | One |
 | `lamp` | `measurements.segment_grid` is set and the light has `position` | The grid, in ring order, `segment_chain` and `zone_0_end` applied |
+| `strip` | The light has `path`, and the device file gives `geometry.units` equal to its joint count | `native_pixels`, shared by the lights in zone order, each at its joint |
 | `strip` | The light has `path` | `native_pixels`, spread evenly along the path |
 | `point` | Any other | `native_pixels`, all at `position` |
 
@@ -143,6 +180,51 @@ The lamp geometry (radius 0.06 m, height 0.28 m) is an estimate, not in a
 device file. The direction of the ring (counter-clockwise about `up`, from
 `facing`) is an assumption. Only the look of a spatial effect on the lamp
 depends on them.
+
+### Trace from a photo
+
+Studio derives the `path` of a strip from one photo of the lit light and the
+room. The server does the computation, in the `trace` module of
+`crates/server`, and keeps no photo.
+
+1. `POST /trace/light` paints LED `k` of `n` in the hue `300 * k / (n - 1)`
+   degrees, over the `lan` stream. The light shows one hue per LED where the
+   stream reaches every LED, else one hue per zone. The scale stops at 300°,
+   so the two ends do not meet on the hue circle. With `every`, LED `k` is
+   white when `k` is a multiple of `every`: the user can count the marks
+   along the cable. The server sends the scale again each second, for 10
+   minutes at most.
+2. The user takes the photo from a camera block of the room. The pose of
+   the block is the first pose of the photo.
+3. `POST /trace/detect` finds the spots of the photo: the bright and
+   saturated pixels, split into blobs and then by hue. The hue of a spot
+   gives `t`, its place along the light: 0 at the controller, 1 at the far
+   end. A white mark is not saturated, so it is not a spot.
+4. Studio draws the edges of the room and of its blocks on the photo. The
+   user drags 4 corners or more onto their place on the photo. These anchors
+   fit the pose (Levenberg-Marquardt on the turn and the eye). From 6
+   anchors, the fit also finds the focal length. The camera block pulls the
+   fit, so anchors on one plane do not move the pose far. The pull falls as
+   `4 / n` with `n` anchors. A dashed line joins each anchor to the place of
+   its corner in the fit.
+5. `POST /trace/solve` groups the spots of one LED into a unit, and casts
+   the ray of each unit into the room: the first block it enters, else the
+   wall, the floor or the ceiling that it leaves by. A camera block stops no
+   ray. The units go in their order along the light: from the controller,
+   the next unit is the one with the smallest sum of the gap and the
+   difference of `t`.
+6. The path has one joint each 10 cm, 400 joints at most. Fewer than 8 units
+   give an empty path.
+7. The user can also click along the light on the photo, from the plug.
+   Studio casts the ray of each click into the room in the same way. Two
+   clicks or more replace the path that the server found.
+
+The LEDs then spread over the path. The path is a guess where the light
+hides from the camera, and the effects of Stage need the place of the light
+in the room more than its exact order.
+
+The focal length is a 35 mm equivalent, as a phone gives it. The server
+reads no EXIF: Studio sends the photo upright.
 
 ## `track.json`
 
@@ -234,6 +316,7 @@ that was probed (`devices/H6008.yaml`).
 | `rows` | The rows of the timeline, in order. A row has no effect on the render | one row per layer or cue, one row per light of the room in a `cues` scene |
 | `layers` | The layers. A `cues` scene must give none | `[]` |
 | `cues` | The cues. A `stream` scene must give none | `[]` |
+| `lenses.<id>` | The lens of the camera block `<id>` of the room for this scene: `fov`, 10 to 150, and `portrait`. It replaces the lens of the room in the views of Studio. The aim stays the one of the room. The player does not read it | the lens of the room |
 
 `palettes`, `cycle`, `master` and `bulbs` are for the effects: a `cues`
 scene must not give them.
@@ -577,6 +660,9 @@ bodies, the answers and the errors.
 | ----- | ------ |
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
 | `GET /stages/{room}/pixels` | `{ "pixels": [...] }`: the pixels of the room, as the engine sees them |
+| `POST /trace/light`, `DELETE /trace/light` | `{ "device", "every"? }`: shows the hue scale on the light, with a white LED each `every` LEDs, and answers `{ "zones", "leds", "every" }`. `DELETE` puts the light back as it was |
+| `POST /trace/detect` | Multipart: `photo` (JPEG), `params` (`{ "value_min", "saturation_min", "zones", "contrast_min"? }`). Answers `{ "spots", "size" }`: the spots `[x, y, t]` |
+| `POST /trace/solve` | `{ "spots", "size", "focal_35mm", "camera": { "eye", "forward" }, "anchors"?: [{ "room", "px" }], "room": { "size", "outdoor"?, "blocks"? }, "leds"? }`. Answers `{ "path", "camera", "error_px", "focal_35mm", "leds", "length_m" }` |
 | `GET /library` | Tracks (with their scenes), `scenes` (the scenes with no track, with their `duration`) and effect modules (with their manifests) |
 | `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac, ogg or m4a), optional `music` (`music.json`, which a scene needs), optional `title` (the name of the audio file by default) and `scene` files |
 | `GET /library/tracks/{track}/audio` | The audio file, with range requests |
@@ -725,15 +811,27 @@ menu of a scene card renames, duplicates or deletes the scene. The menu of a roo
 card renames the room. Each room has two pages:
 
 - **`/stage/<room>`**: the 3D editor. An isometric view of the room, blocks
-  for the furniture, the place tool, the joints of a strip, the turn of a
-  lamp. The lights of the room that have no position are in a list "to
-  place". The tools, undo and redo are in the title row. The Save button
+  for the furniture (a plain block, a TV, a shelf, a chair, a sofa, a tree
+  or a camera, picked in the side panel before the block is drawn), the
+  place tool, the joints of a strip, the turn of a lamp. The lights of the
+  room that have no position are in a list "to place". The view picker
+  also shows the room in perspective from the front, the right, the back
+  or the left, and from each camera. A side view edits the room as the
+  view from above does, but a drag keeps the depth of the block. A camera
+  view does not edit the room. The group tool (G) takes several blocks and
+  lights, by a click on each or by a frame, and a drag moves them
+  together. The front view looks from +x toward -x,
+  and the right view looks from +y. The
+  tools, undo and redo are in the title row. The Save button
   writes the layout. A change stays on the page until a save, and the page
   asks before it goes with changes that are not saved.
 - **`/stage-live/<room>?track=<track>&scene=<scene>`**: the live editor of
   one scene. The title gives the names of the scene and of the room. The
   page shows the floor with the preview frames, the inspector of the
-  selected layer, and the timeline. The timeline shows a ruler, the level
+  selected layer, and the timeline. A change of the frame or of the lens of
+  a camera view goes into `lenses` of the file at once, without the other
+  changes of the page, and Undo does not take it back. A drag that turns
+  the camera stays on the page. The timeline shows a ruler, the level
   of the audio with a mark at the start of each section of the music (the
   label shows on hover), and one row per `rows` entry. A scene with no
   track shows no sections and no audio, and the inspector gives its

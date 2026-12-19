@@ -131,6 +131,12 @@ class PadsView {
     }
   }
 
+  private setRoom(room: string | null): void {
+    if (this.draft === null) return;
+    if (room === null) delete this.draft.room;
+    else this.draft.room = room;
+  }
+
   private async resize(): Promise<void> {
     const grid = this.draft;
     if (grid === null) return;
@@ -201,6 +207,8 @@ class PadsView {
       fresh: this.draft?.id === "",
       edit: () => { this.edit(); },
       rename: (name) => { if (this.draft !== null) this.draft.name = name; },
+      rooms: this.catalog.rooms,
+      setRoom: (room) => { this.setRoom(room); },
       resize: () => void this.resize(),
       remove: () => void this.remove(),
       save: () => { this.save(); },

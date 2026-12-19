@@ -1,0 +1,22 @@
+schema_version: 1
+
+family: "lan-zone-brightness"
+
+description: >-
+  The masked zone brightness of `ble` sub-mode 21, carried over `lan` inside a
+  `ptReal` command. The frame is the `ble` frame, byte for byte. Include it
+  where `ble` or `cloud` reaches the zone brightness of the model. See
+  docs/protocol/lan.md 2.5, and docs/protocol/ble.md 2.4.
+
+commands:
+  lan:
+    segment_brightness_masked:
+      cmd: "ptReal"
+      frame: "33 05 15 02 ${level} ${zones:mask16} <pad:20> <xor>"
+      payload: { command: "${frames}" }
+      args:
+        level: { type: int, range: [1, 100] }
+        zones: { type: zones, count: 15 }
+      notes: >-
+        The firmware answers nothing. Dim a subset and look at the device: a
+        mask that names every zone looks like the global brightness.

@@ -112,6 +112,7 @@ export function layoutShortcuts(): Group[] {
       items: [
         [[["v"]], t("stage.keys.select")],
         [[["b"]], t("stage.keys.block")],
+        [[["g"]], t("stage.keys.group")],
         [[["q"], ["e"]], t("stage.keys.turn")],
         [[["f"]], t("stage.keys.fitroom")],
         [[["shift", "drag"]], t("stage.keys.lift")],

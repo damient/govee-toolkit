@@ -1,0 +1,82 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+
+schema_version: 1
+
+sku: "H70C9"
+family: "rgbic-strip"
+name: "Christmas String Lights 2 (100m)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-music
+  - scene-rgbic
+  - ble-core
+  - ble-reads
+  - ble-music
+  - ble-color
+  - ble-white
+  - ble-wifi-provision
+  - cloud-openapi
+  - cloud-segments
+  - cloud-zone-settings
+  - cloud-music
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 9000] }
+  music:
+  segment_brightness:
+  segments:
+    count: 20             # the phone controller's per-model configuration
+    native_pixels: 1000  # the same source
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, music]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. Nobody probed this model: the commands are the ones that H70C4 answered. The segment channel carries 255 zones at most, against 1000 LEDs. The 20 zones need a mask wider than the 15 bits of the masked zone commands, so the file declares none.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, music]
+    unreachable: {}
+    notes: >-
+      Nobody probed this model: the commands are the ones that H70C4 answered. The 20 zones need a mask wider than 15 bits, so color and white go over the whole string.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API. Nobody probed this model.
+
+overrides:
+  lan:
+    segment_color:
+      args:
+        gradient: { default: 0 }
+  cloud:
+    segment_color:
+      args:
+        zones: { count: 20 }
+    segment_brightness:
+      args:
+        zones: { count: 20 }
+
+geometry:
+  length_m: 100
+
+measurements:
+  frame_gap_ms: { lan: 50, ble: 10 }  # the values measured on H70C4, not on
+                                     # this model
+
+verified:
+  by: ""
+  firmware: ""
+  date: ""
+  notes: ""

@@ -1,6 +1,11 @@
 /** Metres. `x` along the width, `y` along the depth, `z` up. */
 export type Vec3 = [number, number, number];
 
+export type BlockKind = "screen" | "shelf" | "chair" | "sofa" | "tree" | "camera";
+
+/** The shape of a plain block inside its `size`. Absent: a box. */
+export type BlockShape = "cylinder" | "sphere";
+
 export interface Block {
   id: string;
   label: string;
@@ -8,10 +13,31 @@ export interface Block {
   /** The corner nearest to the origin. */
   position: Vec3;
   size: Vec3;
-  /** `screen`: the screen that DreamView maps. A room holds one at most. Absent: furniture. */
-  kind?: "screen";
-  /** The direction of the front of a screen, on the floor. Absent: the screen faces the middle of the room. */
+  /** `screen`: the screen that DreamView maps. A room holds one at most. Absent: a plain block. */
+  kind?: BlockKind;
+  /** The direction of the front, on the floor, or the aim of a `camera`. Absent: the block faces the middle of the room. */
   facing?: Vec3;
+  /** The shelf count of a `shelf`, 1 to 20. Absent: 4. */
+  levels?: number;
+  /** A `tree` with leaves. Absent: `true`. */
+  leaves?: boolean;
+  /** The shape of a plain block. Absent: a box. */
+  shape?: BlockShape;
+  /** The wall thickness of a hollow `cylinder`, in metres, below half of its thinner side. Absent: a full cylinder. */
+  wall?: number;
+  /** The trunk height of a `tree` under its crown, in metres, 0 to the height of `size`. Absent: 35 % of that height. */
+  trunk?: number;
+  /** The vertical field of view of a `camera`, in degrees, 10 to 150. Absent: 60. */
+  fov?: number;
+  /** A `camera` with an upright 9:16 frame. Absent: 16:9. */
+  portrait?: true;
+}
+
+/** The lens of a camera block for one scene. */
+export interface Lens {
+  /** Degrees, 10 to 150. */
+  fov: number;
+  portrait?: true;
 }
 
 /** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */
@@ -21,11 +47,21 @@ export interface Placed {
   up?: Vec3;
   facing?: Vec3;
   path?: Vec3[];
+  /** A chain of lights: the front of each light, one per joint of `path`. */
+  facings?: Vec3[];
+  /** A `path` traced from photos: any spacing and any direction, off the 25 cm grid. */
+  free?: true;
 }
+
+export type Floor = "flat" | "gravel" | "grass";
 
 export interface Stage {
   room: string;
   size: Vec3;
+  /** An outdoor area: the views draw the ground and no walls. */
+  outdoor?: boolean;
+  /** The look of the floor. Without it, the floor is flat. */
+  floor?: Floor;
   objects: Block[];
   lights: Placed[];
 }
@@ -162,6 +198,8 @@ export interface Scene {
   /** Empty in a `cues` scene. */
   layers: Layer[];
   cues?: Cue[];
+  /** By camera block id. It replaces the lens of the room for this scene. */
+  lenses?: Record<string, Lens>;
 }
 
 export interface Section {
@@ -190,6 +228,8 @@ export interface Fixture {
   family: string | null;
   /** The product category of a listed model, for example `LED Bulbs`. `null` for a device file. */
   category: string | null;
-  /** `geometry.length_m` of its device file: a strip needs it to draw its chain. */
+  /** `geometry.length_m` of its device file or of its listing row: a strip needs it to draw its chain. */
   length: number | null;
+  /** `geometry.units` and `geometry.spacing_m`: separate lights on one cable, at most `spacing` metres apart. */
+  chain: { units: number; spacing: number } | null;
 }

@@ -57,7 +57,7 @@ futures-util = { version = "0.3", default-features = false }
 # The capture of DreamView. The minor version follows the one that rodio 0.23 takes.
 cpal = { version = "0.18", optional = true }
 # `catalog-update` is what the server installs catalog releases with.
-govee-toolkit = { path = "../..", version = "1.23", default-features = false, features = [
+govee-toolkit = { path = "../..", version = "1.24", default-features = false, features = [
   "catalog-update",
 ] }
 mime_guess = "2"
@@ -85,6 +85,8 @@ tracing.workspace = true
 trash = "5"
 # The backup zip. `zlib-rs` (Zlib) compresses the JSON and the effects.
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+# The photos of a strip trace: the browser sends them as JPEG.
+zune-jpeg = "0.5"
 rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
 
 [target.'cfg(windows)'.dependencies]

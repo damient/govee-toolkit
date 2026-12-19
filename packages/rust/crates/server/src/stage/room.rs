@@ -30,6 +30,10 @@ pub struct DeviceFacts {
     /// `measurements.zone_0_end` is `top`.
     #[serde(default)]
     pub zone_0_top: bool,
+    /// `geometry.units`: separate lights on one cable. Each joint of the path
+    /// is one light.
+    #[serde(default)]
+    pub units: Option<u32>,
 }
 
 /// A light of the room, as `rooms.json` lists it.
@@ -186,6 +190,11 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>
         return Some((Kind::Lamp, lamp(place, base, grid, facts)));
     }
     if let Some(path) = place.path.as_deref()
+        && facts.units.and_then(|n| usize::try_from(n).ok()) == Some(path.len())
+    {
+        return Some((Kind::Strip, chain(path, native)));
+    }
+    if let Some(path) = place.path.as_deref()
         && path.len() >= 2
     {
         return Some((Kind::Strip, strip(path, native)));
@@ -266,6 +275,29 @@ fn lamp(
                 ring: r,
                 col: a,
                 kind: Kind::Lamp,
+                light: 0,
+                seed: 0,
+            }
+        })
+        .collect()
+}
+
+/// The pixels share the lights in zone order: light k holds the pixels from
+/// `k * n / units` on, at its joint.
+fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
+    let units = joints.len().max(1);
+    (0..n)
+        .map(|i| {
+            let u = (f64::from(i) + 0.5) / f64::from(n);
+            let k = usize::try_from(i).unwrap_or(0) * units / usize::try_from(n).unwrap_or(1);
+            Pixel {
+                pos: joints.get(k).copied().unwrap_or_default(),
+                u,
+                h: 0.5,
+                angle: u * TAU,
+                ring: 0,
+                col: i,
+                kind: Kind::Strip,
                 light: 0,
                 seed: 0,
             }

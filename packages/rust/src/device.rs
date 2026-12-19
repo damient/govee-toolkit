@@ -287,6 +287,23 @@ impl<'a> DeviceHandle<'a> {
         self.resolve()?.status().await
     }
 
+    /// Whether a send leaves the presence of the device unknown, and the
+    /// device file gives a status request that can settle it. A device with an
+    /// armed segment channel answers no status until the disarm
+    /// (`docs/protocol/lan.md` 2.3).
+    pub(crate) fn needs_answer(&self) -> Result<bool> {
+        let mode = self.mode()?;
+        if self.govee.transport(&self.id, mode)?.acknowledges()
+            || self.govee.stream_armed(&self.id, mode)
+        {
+            return Ok(false);
+        }
+        Ok(self
+            .govee
+            .sku(&self.id)
+            .is_ok_and(|sku| self.govee.status_request(&sku, mode).is_ok()))
+    }
+
     /// Run a command's exchanges and return what its `reply:` layouts
     /// captured.
     ///

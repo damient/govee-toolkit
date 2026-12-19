@@ -1,24 +1,34 @@
 import type { Block, Fixture, Placed, Vec3 } from "../../../core/stage.ts";
-import { changed, checkpoint, device, label, round, select, selected, shape, state } from "./model.ts";
+import { label, round, select, selected, shape, state } from "./model.ts";
 import { choose, lightList } from "./pick.ts";
-import { count, links, rotateChain, straight, tilt } from "./strip.ts";
+import { chainOf, valid } from "./flood.ts";
 import { erase, tool } from "./keys.ts";
-import { spin, tip } from "./lamp.ts";
 import { textField, triple } from "./fields.ts";
-import { isScreen, screenSection, screenSize } from "./screen.ts";
-import { turnFacing } from "./tv.ts";
+import { moves } from "./moves.ts";
+import { XYZ } from "./marks.ts";
+import { group } from "../../../components/line/line.ts";
+import { isScreen, screenSize } from "./screen.ts";
+import { kindOf } from "./furniture.ts";
+import { kindFields } from "./kinds.ts";
+import { isCamera } from "./camera.ts";
+import { blocksSection } from "./next.ts";
+import { kindName } from "./widgets.ts";
+import { findButton, swapMenu } from "./swap.ts";
 import { soundSection } from "./audio.ts";
-import { BACK, CLOSE, PLUS, TRASH } from "../../../components/icon/icon.ts";
+import { frontOrientation, lampOrientation } from "./orient.ts";
+import { BACK, CLOSE, PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
+import { KIND_ICONS } from "./tiles.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
+import { floor, outdoor } from "./ground.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
+import { openTrace } from "./trace/trace.ts";
+import { traceable } from "./trace/keep.ts";
+import { drawingSection } from "./drawing.ts";
+import { startDrawing } from "./draw.ts";
 
-const SPIN = "M3 12a9 4.5 0 1 0 9-4.5M14.8 5.2L12 7.5l2.8 2.3";
-const TIP = "M12 3a4.5 9 0 1 1-4.5 9M5.2 14.8L7.5 12l2.3 2.8";
-const STRAIGHT = "M4 12h16";
-const XYZ = ["x", "y", "z"] as const;
 
 function section(title: string, ...nodes: (Node | null)[]): HTMLElement {
   const box = element("section", "stage-section");
@@ -44,21 +54,14 @@ function toPlace(all: Fixture[]): HTMLElement {
     box.append(lightList(all));
     return box;
   }
-  if (state.devices.length === 0) {
-    box.append(element("p", "stage-quiet", t("stage.place.empty")));
-    return box;
-  }
-  if (loose.length === 0) {
-    box.append(element("p", "stage-quiet", t("stage.place.done")));
-    return box;
-  }
   const list = element("div", "stage-chips");
+  list.append(blockChip());
   for (const d of loose) {
     const chip = element("button", "chip stage-chip");
     chip.type = "button";
     chip.setAttribute("aria-pressed", String(state.placing === d.id));
     const mark = element("span", "chip-icon");
-    mark.append(familyIcon(d.family));
+    mark.append(familyIcon(d));
     chip.append(mark, element("span", "chip-label", label(d.id)));
     chip.addEventListener("click", () => {
       if (state.placing === d.id) tool("select");
@@ -67,61 +70,31 @@ function toPlace(all: Fixture[]): HTMLElement {
     list.append(chip);
   }
   box.append(list);
+  if (state.devices.length === 0) box.append(element("p", "stage-quiet", t("stage.place.empty")));
+  else if (loose.length === 0) box.append(element("p", "stage-quiet", t("stage.place.done")));
   return box;
 }
 
-/** A block turns about its center on the floor, or tips onto its side. */
-function turnBlock(o: Block, vertical: boolean): void {
-  const s: Vec3 = [...o.size];
-  if (isScreen(o) && !vertical) turnFacing(o);
-  if (vertical) {
-    o.size = [s[0], s[2], s[1]];
-    return;
-  }
-  o.size = [s[1], s[0], s[2]];
-  const shift = (s[0] - s[1]) / 2;
-  o.position = [round(Math.max(0, o.position[0] + shift)), round(Math.max(0, o.position[1] - shift)), o.position[2]];
-}
-
-function turnLight(l: Placed, vertical: boolean): void {
-  if (l.path) {
-    const first = links(l.path)[0] ?? [1, 0, 0];
-    l.path = rotateChain(l.path, vertical ? tilt(first) : [0, 0, 1]);
-  } else if (vertical) tip(l);
-  else spin(l);
-}
-
-function act(d: string, text: string, run: () => void): HTMLButtonElement {
-  const button = iconButton(d, text);
-  button.addEventListener("click", () => {
-    checkpoint();
-    run();
-    changed();
+/** The first chip of the list opens the block tool. */
+function blockChip(): HTMLButtonElement {
+  const chip = element("button", "chip stage-chip");
+  chip.type = "button";
+  const mark = element("span", "chip-icon");
+  mark.append(icon(KIND_ICONS.block));
+  chip.append(mark, element("span", "chip-label", t("stage.blocks.add")));
+  chip.addEventListener("click", () => {
+    tool("block");
   });
-  return button;
+  return chip;
 }
 
-function actions(item: Block | Placed): HTMLElement {
+function actions(item: Block | Placed, all: Fixture[]): HTMLElement {
   const row = element("div", "stage-actions");
   const isLight = "device" in item;
-  const turns = !isLight || item.path !== undefined || shape(item.device) === "lamp";
-  if (turns) {
-    const run = (vertical: boolean) => (): void => {
-      if (isLight) turnLight(item, vertical);
-      else turnBlock(item, vertical);
-    };
-    row.append(act(SPIN, t("stage.turn.flat"), run(false)));
-    // A screen stands upright.
-    if (isLight || !isScreen(item)) row.append(act(TIP, t("stage.turn.up"), run(true)));
-  }
-  const length = isLight ? device(item.device)?.length : null;
-  if (isLight && item.path && typeof length === "number") {
-    row.append(
-      act(STRAIGHT, t("stage.straighten"), () => {
-        const start = item.path?.[0];
-        if (start) item.path = straight(start, count(length), state.size);
-      }),
-    );
+  if (isLight) {
+    row.append(findButton(item.device));
+    const others = swapMenu(item.device, all);
+    if (others) row.append(others);
   }
   const remove = iconButton(TRASH, t(isLight ? "stage.light.remove" : "stage.block.delete"));
   remove.classList.add("stage-danger");
@@ -130,53 +103,106 @@ function actions(item: Block | Placed): HTMLElement {
   return row;
 }
 
+/** The name, the look of the block, its place, then the options of its type. */
 function blockFields(o: Block): HTMLElement[] {
-  if (isScreen(o))
-    return [
-      triple(t("stage.position"), XYZ, o.position, (i, v) => {
-        o.position[i] = Math.max(0, v);
-      }),
-      screenSize(o),
-    ];
+  const at = triple(t("stage.position"), XYZ, o.position, (i, v) => {
+    o.position[i] = Math.max(0, v);
+  });
+  const turns = moves(o);
+  // A screen keeps its type and takes its size from its diagonal. A tree takes its size from its trunk and its crown. A camera has a fixed size.
+  const size =
+    isScreen(o) || o.kind === "tree" || isCamera(o)
+      ? []
+      : [
+          triple(t("stage.size"), XYZ, o.size, (i, v) => {
+            o.size[i] = Math.max(0.01, v);
+          }),
+        ];
+  const place = group({ title: t("stage.group.place"), actions: turns ? [turns] : [] }, at, ...size);
+  if (isScreen(o)) return [place, group(t("stage.kind"), ...screenSize(o))];
+  const { head, options } = kindFields(o);
+  const color = textField(t("stage.block.color"), o.color, "color", (v) => {
+    o.color = v;
+  });
   return [
     textField(t("stage.block.label"), o.label, "text", (v) => {
       o.label = v;
     }),
-    textField(t("stage.block.color"), o.color, "color", (v) => {
-      o.color = v;
-    }),
-    triple(t("stage.position"), XYZ, o.position, (i, v) => {
-      o.position[i] = Math.max(0, v);
-    }),
-    triple(t("stage.size"), XYZ, o.size, (i, v) => {
-      o.size[i] = Math.max(0.01, v);
-    }),
+    group(t("stage.group.block"), ...head, color),
+    place,
+    ...(options.length > 0 ? [group(kindName(kindOf(o)), ...options)] : []),
   ];
 }
 
-function lightFields(l: Placed): HTMLElement {
+/** One group per light of a chain, numbered from the controller. A place out of reach of a neighbour is refused. */
+function chainFields(l: Placed, path: Vec3[], units: number, spacing: number): HTMLElement[] {
+  return path.map((joint, n) =>
+    group(
+      t("stage.flood.light", { n: String(n + 1) }),
+      triple(t("stage.position"), XYZ, joint, (i, v) => {
+        const next: Vec3 = [...joint];
+        next[i] = Math.max(0, v);
+        const moved = path.map((q, k): Vec3 => (k === n ? next : q));
+        if (!valid(moved, units, spacing)) return;
+        joint[i] = next[i];
+        l.path = path;
+      }),
+      frontOrientation(l, n),
+    ),
+  );
+}
+
+function lightFields(l: Placed): HTMLElement[] {
+  const chain = chainOf(l.device);
+  if (l.path && chain && shape(l.device) === "flood") return chainFields(l, l.path, chain.units, chain.spacing);
   if (l.path) {
     // A change of the start moves every joint by the same amount.
     const path = l.path;
     const first = path[0] ?? [0, 0, 0];
-    return triple(t("stage.start"), XYZ, first, (i, v) => {
-      const delta = v - (first[i] ?? 0);
-      for (const p of path) p[i] = round((p[i] ?? 0) + delta);
-    });
+    return [
+      triple(t("stage.start"), XYZ, first, (i, v) => {
+        const delta = v - (first[i] ?? 0);
+        for (const p of path) p[i] = round((p[i] ?? 0) + delta);
+      }),
+    ];
   }
   const p = l.position ?? [0, 0, 0];
-  return triple(t("stage.position"), XYZ, p, (i, v) => {
+  const at = triple(t("stage.position"), XYZ, p, (i, v) => {
     p[i] = Math.max(0, v);
   });
+  return shape(l.device) === "lamp" ? [at, lampOrientation(l)] : [at];
 }
 
-function inspector(): HTMLElement | null {
+/** The moves of the light sit in the title of its placement. Each light of a chain has a group of its own below. */
+function lightGroups(l: Placed): HTMLElement[] {
+  const turns = moves(l);
+  const heading = { title: t("stage.group.place"), actions: turns ? [turns] : [] };
+  const rows = lightFields(l);
+  if (traceable(l.device)) rows.push(traceButton(l.device));
+  return l.path && chainOf(l.device) && shape(l.device) === "flood" ? [group(heading), ...rows] : [group(heading, ...rows)];
+}
+
+function traceButton(id: string): HTMLElement {
+  const draw = element("button", "button", t("stage.draw.open"));
+  draw.type = "button";
+  draw.addEventListener("click", () => {
+    startDrawing(id);
+  });
+  const button = element("button", "button", t("stage.trace.open"));
+  button.type = "button";
+  button.addEventListener("click", () => void openTrace(id));
+  const row = element("div", "stage-trace-open");
+  row.append(draw, button, help(t("stage.trace.open.help")));
+  return row;
+}
+
+function inspector(all: Fixture[]): HTMLElement | null {
   const item = selected();
   if (!item) return null;
   const isLight = "device" in item;
-  const fields = isLight ? [lightFields(item)] : blockFields(item);
+  const fields = isLight ? lightGroups(item) : blockFields(item);
   const head = element("div", "stage-section-head");
-  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : t(isScreen(item) ? "stage.screen" : "stage.block")), actions(item));
+  head.append(backToRoom(), element("h2", "stage-section-title", isLight ? label(item.device) : kindName(kindOf(item))), actions(item, all));
   const box = element("section", "stage-section");
   box.append(head, ...fields);
   return box;
@@ -202,12 +228,19 @@ function room(): HTMLElement {
       },
       { min: 0.5 },
     ),
+    floor(),
+    outdoor(),
   );
 }
 
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
 export function refresh(side: HTMLElement, all: Fixture[]): void {
-  if (side.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) return;
-  const content = state.choosing ? [toPlace(all)] : state.selection ? [inspector()] : [toPlace(all), room(), screenSection(), soundSection()];
+  const focused = side.contains(document.activeElement) ? document.activeElement : null;
+  const tile = focused instanceof HTMLInputElement && focused.type === "radio" ? focused : null;
+  if (focused instanceof HTMLInputElement && !tile) return;
+  const content = state.drawing ? [drawingSection()] : state.choosing ? [toPlace(all)] : state.selection ? [inspector(all)] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
+  // A tile that a redraw replaced gives the focus to its copy, for the arrow keys.
+  const radios = tile?.closest("[role=radiogroup]")?.getAttribute("aria-label") ?? null;
+  if (tile && radios !== null) side.querySelector<HTMLInputElement>(`[role=radiogroup][aria-label="${CSS.escape(radios)}"] input[value="${CSS.escape(tile.value)}"]`)?.focus();
 }

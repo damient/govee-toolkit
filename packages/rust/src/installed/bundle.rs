@@ -84,7 +84,7 @@ impl Bundle {
             refused(format!("{} does not load in this build: {e}", self.version))
         };
         Ok(Opened {
-            catalog: Catalog::from_parts(devices, families, listed).map_err(unreadable)?,
+            catalog: Catalog::from_bundle_parts(devices, families, listed).map_err(unreadable)?,
             music: Music::from_sources(music).map_err(unreadable)?,
             held,
         })

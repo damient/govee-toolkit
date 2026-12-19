@@ -8,7 +8,9 @@ import { type Section, type ShelfSpec, shelf } from "./shelf.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { type Library, sharedLibrary } from "../../core/library.ts";
 import { type Preset, loadPresets, presets } from "../../core/presets.ts";
-import { type Found, devices, labelOf } from "../../core/api.ts";
+import { type Found, type Room, devices, labelOf, rooms } from "../../core/api.ts";
+import { keepRoom, pickedRoom, roomSelect } from "./room-select.ts";
+import { element } from "../../core/dom.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";
@@ -29,9 +31,13 @@ export function resetLibrary(): void {
 
 type Data = Library & { presets: readonly Preset[]; basic: BasicScene[] };
 
-function content(data: Data, context: Context): Section<Segment>[] {
+/** `room` keeps the scenes of that room. The tracks and the presets belong to no room. */
+function content(data: Data, context: Context, room: string | null): Section<Segment>[] {
+  const basic = data.basic.filter((scene) => room === null || scene.room === room);
+  const scenes: Section<Segment> = { segment: "scenes", cards: basic.map((scene) => basicSceneCard(scene, context)) };
+  if (room !== null && SPEC.memory.segment !== "tracks" && SPEC.memory.segment !== "presets") return [scenes];
   return [
-    { segment: "scenes", cards: data.basic.map((scene) => basicSceneCard(scene, context)) },
+    scenes,
     { segment: "tracks", cards: data.tracks.map((track) => trackCard(track, context)) },
     { segment: "presets", cards: data.presets.map((preset) => presetCard(preset, context)), optional: true },
   ];
@@ -43,6 +49,7 @@ function empty(): HTMLElement {
 
 interface Names {
   lights: Found[];
+  rooms: Room[];
 }
 
 function contextOf(names: Names, reload: () => void): Context {
@@ -55,31 +62,55 @@ function contextOf(names: Names, reload: () => void): Context {
   };
 }
 
+/** A failed read of the scenes, the lights or the rooms keeps the last list. */
+const readAll = (data: Data | null, names: Names) =>
+  Promise.all([
+    sharedLibrary(),
+    loadPresets().then(presets, presets),
+    loadBasicScenes().catch(() => data?.basic ?? []),
+    devices().catch(() => names.lights),
+    rooms().catch(() => names.rooms),
+  ]);
+
+/** The room filter shows when there is a room, on a segment that holds the scenes. */
+const filterHidden = (names: Names): boolean => names.rooms.length === 0 || ["tracks", "presets"].includes(SPEC.memory.segment);
+
 export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   let data: Data | null = null;
-  const names: Names = { lights: [] };
+  let room: string | null = null;
+  const names: Names = { lights: [], rooms: [] };
   const context = contextOf(names, () => {
     load();
   });
-  const { group, body, draw: show } = shelf({ ...SPEC, label: t("nav.library") }, signal);
-  const end = [group];
+  const holder = element("span", "library-room");
+  const changed = (): void => void (holder.hidden = filterHidden(names));
+  const { group, body, draw: show } = shelf({ ...SPEC, label: t("nav.library"), changed }, signal);
   const draw = (): void => {
     if (data === null) return;
+    holder.replaceChildren(
+      roomSelect(names.rooms, room, (next) => {
+        room = next;
+        keepRoom(room);
+        draw();
+      }),
+    );
     const blank = [data.tracks, data.presets, data.basic].every((list) => list.length === 0);
-    for (const node of end) node.hidden = blank;
+    group.hidden = blank;
+    holder.hidden = blank || filterHidden(names);
     if (blank) body.replaceChildren(empty());
-    else show(content(data, context));
+    else show(content(data, context, room));
   };
-  view.append(title({ text: t("nav.library"), page: "library", end }), body);
+  view.append(title({ text: t("nav.library"), page: "library", end: [holder, group] }), body);
   body.append(loading({ block: true }));
-  const read = () =>
-    Promise.all([sharedLibrary(), loadPresets().then(presets, presets), loadBasicScenes().catch(() => data?.basic ?? []), devices().catch(() => names.lights)]);
   const load = reloader(
-    read,
+    () => readAll(data, names),
     signal,
-    ([next, kept, basic, found]) => {
+    ([next, kept, basic, found, list]) => {
       data = { ...next, presets: kept, basic };
       names.lights = found;
+      names.rooms = list;
+      room = pickedRoom(list);
+      keepRoom(room);
       draw();
     },
     (failure) => {
@@ -88,7 +119,7 @@ export function libraryPage(view: HTMLElement, signal: AbortSignal): void {
   );
   const stop = listen((event) => {
     if (event.kind !== "changed") return;
-    if (["library", "presets", "basic-scenes", "devices", "all"].includes(event.what)) load();
+    if (["library", "presets", "basic-scenes", "devices", "rooms", "all"].includes(event.what)) load();
   });
   signal.addEventListener("abort", stop);
   load();

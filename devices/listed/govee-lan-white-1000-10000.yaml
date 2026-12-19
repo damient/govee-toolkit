@@ -1,6 +1,7 @@
 # Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
 
 schema_version: 1
+requires: "1.24"
 
 listing: "govee-lan-white-1000-10000"
 source: "docs/lan-supported-devices.json"
@@ -57,29 +58,44 @@ models:
   - { sku: "H16B0", name: "Floor Lamp 3", category: "Floor Lamps" }
   - { sku: "H1771", name: "Wallwash Table Lamp", category: "Table Lamps" }
   - { sku: "H1A42", name: "LED Strip Light 2", category: "RGBIC Strip Lights" }
-  - { sku: "H1A43", name: "LED Strip Light 2 (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H1A44", name: "LED Strip Light 2 (10m)", category: "RGBIC Strip Lights" }
-  - { sku: "H1A45", name: "LED Strip Light 2 (20m)", category: "RGBIC Strip Lights" }
-  - { sku: "H1AA2", name: "COB Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights" }
-  - { sku: "H1AA5", name: "COB Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights" }
+  - { sku: "H1A43", name: "LED Strip Light 2 (5m)", category: "RGBIC Strip Lights", length_m: 5 }
+  - { sku: "H1A44", name: "LED Strip Light 2 (10m)", category: "RGBIC Strip Lights", length_m: 10 }
+  - { sku: "H1A45", name: "LED Strip Light 2 (20m)", category: "RGBIC Strip Lights", length_m: 20 }
+  - { sku: "H1AA2", name: "COB Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights", length_m: 2 }
+  - { sku: "H1AA5", name: "COB Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights", length_m: 5 }
+  - { sku: "H1AB1", name: "COB Strip Light 2 (3m)", category: "RGBIC Strip Lights", length_m: 3 }
+  - { sku: "H1AB2", name: "COB Strip Light 2 (5m)", category: "RGBIC Strip Lights", length_m: 5 }
+  - { sku: "H1AB3", name: "COB Strip Light 2 (10m)", category: "RGBIC Strip Lights", length_m: 10 }
   - { sku: "H3010", name: "Outdoor String Lights 3", category: "String Lights" }
   - { sku: "H3011", name: "Outdoor String Lights 3", category: "String Lights" }
   - { sku: "H3012", name: "Outdoor String Lights 3", category: "String Lights" }
   - { sku: "H3013", name: "Outdoor String Lights 3", category: "String Lights" }
+  - { sku: "H30D0", name: "Outdoor Filament String Lights", category: "String Lights" }
+  - { sku: "H30D1", name: "Outdoor Filament String Lights", category: "String Lights" }
+  - { sku: "H3200", name: "Outdoor Spotlights Lite", category: "Landscape Lighting" }
+  - { sku: "H3270", name: "Outdoor TriBeam Spotlights", category: "Landscape Lighting" }
   - { sku: "H3401", name: "Outdoor Deck Lights 2", category: "Landscape Lighting" }
+  - { sku: "H3500", name: "Outdoor Pathway Lights 2 Lite", category: "Landscape Lighting" }
+  - { sku: "H3501", name: "Outdoor Pathway Lights 2 Lite", category: "Landscape Lighting" }
+  - { sku: "H3510", name: "Outdoor Cylinder Pathway Lights", category: "Landscape Lighting" }
+  - { sku: "H3511", name: "Outdoor Cylinder Pathway Lights", category: "Landscape Lighting" }
   - { sku: "H3700", name: "Outdoor Classic Wall Light", category: "Landscape Lighting" }
   - { sku: "H3751", name: "Outdoor Wall Light Pro", category: "Landscape Lighting" }
   - { sku: "H3A51", name: "Permanent Outdoor Lights 2 Pro (30m)", category: "Landscape Lighting" }
   - { sku: "H3A52", name: "Permanent Outdoor Lights 2 Pro (45m)", category: "Landscape Lighting" }
   - { sku: "H3A53", name: "Permanent Outdoor Lights 2 Pro (60m)", category: "Landscape Lighting" }
-  - { sku: "H61F2", name: "Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61F5", name: "Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights" }
-  - { sku: "H61F6", name: "Strip Light 2 Pro (10m)", category: "RGBIC Strip Lights" }
+  - { sku: "H61F2", name: "Strip Light 2 Pro (2m)", category: "RGBIC Strip Lights", length_m: 2 }
+  - { sku: "H61F5", name: "Strip Light 2 Pro (5m)", category: "RGBIC Strip Lights", length_m: 5 }
+  - { sku: "H61F6", name: "Strip Light 2 Pro (10m)", category: "RGBIC Strip Lights", length_m: 10 }
+  - { sku: "H7045", name: "Outdoor Chromatic String Lights", category: "String Lights" }
+  - { sku: "H7046", name: "Outdoor Chromatic String Lights", category: "String Lights" }
   - { sku: "H707A", name: "Permanent Outdoor Lights Prism (30m)", category: "Landscape Lighting" }
   - { sku: "H707B", name: "Permanent Outdoor Lights Prism (45m)", category: "Landscape Lighting" }
   - { sku: "H707C", name: "Permanent Outdoor Lights Prism (60m)", category: "Landscape Lighting" }
+  - { sku: "H8067", name: "Smart Outdoor Spotlights", category: "Landscape Lighting" }
   - { sku: "R1310", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
   - { sku: "R1311", name: "Ceiling Fan with Lights", category: "Ceiling Fan Light" }
   - { sku: "R1630", name: "Lantern Floor Lamp S", category: "Floor Lamps" }
   - { sku: "R1771", name: "Wallwash Table Lamp", category: "Table Lamps" }
   - { sku: "R3A51", name: "Permanent Outdoor Lights Pro Dual (30m)", category: "Landscape Lighting" }
+  - { sku: "R8067", name: "Smart Outdoor Spotlights", category: "Landscape Lighting" }

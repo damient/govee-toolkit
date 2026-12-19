@@ -97,6 +97,29 @@ async fn a_walk_takes_the_rig_off_lights_it_then_takes_it_off_again() {
     assert_eq!(sent.len(), 5, "{sent:?}");
 }
 
+/// A `lan` write acknowledges nothing: the status request is what tells a
+/// device that is gone from one that took the pass.
+#[tokio::test]
+async fn a_device_that_does_not_answer_fails_the_pass() {
+    let rig = rig("defaults:\n  modes: [lan]\n").await;
+    rig.simulator.set_silent(true);
+    let seen = Seen::default();
+    let targets = [id()];
+
+    let report = rig
+        .govee
+        .identify_walk(&targets, &targets, &walk(), &seen)
+        .await
+        .expect("the configuration enables lan");
+
+    assert_eq!(report.failed, targets, "{report:?}");
+    assert!(report.summary("device").is_some());
+    assert_eq!(
+        seen.refused.lock().expect("no panic").as_slice(),
+        [id().to_string()]
+    );
+}
+
 /// `keep` leaves the room lit: the operator reads the last fixture for as
 /// long as they need it.
 #[tokio::test]

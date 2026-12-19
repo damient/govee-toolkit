@@ -1,4 +1,5 @@
 import { element } from "../../../core/dom.ts";
+import { type Mark, inset, line } from "../../../components/line/line.ts";
 import { checkpoint, changed, round } from "./model.ts";
 
 export interface NumberSpec {
@@ -6,10 +7,9 @@ export interface NumberSpec {
   step?: number;
 }
 
-/** A number field. A focus makes one undo step, each input redraws. */
-export function numberField(name: string, value: number, set: (v: number) => void, spec: NumberSpec = {}): HTMLElement {
-  const box = element("label", "stage-field");
-  const input = element("input", "stage-input");
+/** A number field with `mark` inside it. A focus makes one undo step, each input redraws. */
+export function numberField(mark: Mark, value: number, set: (v: number) => void, spec: NumberSpec = {}): HTMLElement {
+  const input = element("input", "");
   input.type = "number";
   input.step = String(spec.step ?? 0.05);
   if (spec.min !== undefined) input.min = String(spec.min);
@@ -23,33 +23,31 @@ export function numberField(name: string, value: number, set: (v: number) => voi
     set(round(v));
     changed({ panel: false });
   });
-  box.append(element("span", "stage-field-name", name), input);
-  return box;
+  return inset(mark, input);
 }
 
-export function triple(title: string, names: readonly string[], values: number[], set: (i: number, v: number) => void, spec: NumberSpec = {}): HTMLElement {
-  const row = element("div", "stage-row");
-  row.append(element("span", "stage-row-title", title));
-  for (const [i, name] of names.entries()) {
-    row.append(
+/** One line of number fields, one per mark. */
+export function triple(title: string, marks: readonly Mark[], values: number[], set: (i: number, v: number) => void, spec: NumberSpec = {}): HTMLElement {
+  return line(
+    title,
+    ...marks.map((mark, i) =>
       numberField(
-        name,
+        mark,
         values[i] ?? 0,
         (v) => {
           set(i, v);
         },
         spec,
       ),
-    );
-  }
-  return row;
+    ),
+  );
 }
 
 export function textField(name: string, value: string, type: "text" | "color", set: (v: string) => void): HTMLElement {
-  const box = element("label", "stage-field wide");
   const input = element("input", "stage-input");
   input.type = type;
   input.value = value;
+  input.setAttribute("aria-label", name);
   input.addEventListener("focus", () => {
     checkpoint();
   });
@@ -57,6 +55,5 @@ export function textField(name: string, value: string, type: "text" | "color", s
     set(input.value);
     changed({ panel: false });
   });
-  box.append(element("span", "stage-field-name", name), input);
-  return box;
+  return line(name, input);
 }

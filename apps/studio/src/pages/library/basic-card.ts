@@ -38,7 +38,7 @@ async function favor(scene: BasicScene, context: Context): Promise<void> {
 async function edit(scene: BasicScene, context: Context): Promise<void> {
   const fields = await askScene(t("scene.edit.title", { name: scene.name }), scene);
   if (fields === null) return;
-  const { id, track: _track, repeat: _repeat, ...kept } = scene;
+  const { id, room: _room, track: _track, repeat: _repeat, ...kept } = scene;
   try {
     await updateBasicScene(id, { ...kept, ...fields });
     context.reload();

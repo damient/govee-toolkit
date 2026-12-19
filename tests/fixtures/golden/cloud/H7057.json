@@ -1,0 +1,314 @@
+{
+  "description": "Conformance vectors for H7057 over cloud. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bodies for these arguments. See ../README.md.",
+  "sku": "H7057",
+  "mode": "cloud",
+  "vectors": [
+    {
+      "name": "power on",
+      "command": "power",
+      "args": {
+        "on": 1
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.on_off",
+          "instance": "powerSwitch",
+          "value": 1
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights turned off then on, and the status read each state back."
+    },
+    {
+      "name": "power off",
+      "command": "power",
+      "args": {
+        "on": 0
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.on_off",
+          "instance": "powerSwitch",
+          "value": 0
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights turned off then on, and the status read each state back."
+    },
+    {
+      "name": "brightness 100%",
+      "command": "brightness",
+      "args": {
+        "level": 100
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.range",
+          "instance": "brightness",
+          "value": 100
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights applied 30, and the status read it back."
+    },
+    {
+      "name": "brightness 1%, the lowest the API takes",
+      "command": "brightness",
+      "args": {
+        "level": 1
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.range",
+          "instance": "brightness",
+          "value": 1
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights applied 30, and the status read it back."
+    },
+    {
+      "name": "colour red, packed into one integer",
+      "command": "color",
+      "args": {
+        "r": 255,
+        "g": 0,
+        "b": 0
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorRgb",
+          "value": 16711680
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights turned blue, and the status read it back."
+    },
+    {
+      "name": "colour blue, the low channel",
+      "command": "color",
+      "args": {
+        "r": 0,
+        "g": 0,
+        "b": 255
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorRgb",
+          "value": 255
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights turned blue, and the status read it back."
+    },
+    {
+      "name": "colour temperature 2700 K, the warm bound",
+      "command": "colortemp",
+      "args": {
+        "kelvin": 2700
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorTemperatureK",
+          "value": 2700
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights applied 6500 K, and the status read it back."
+    },
+    {
+      "name": "colour temperature 6500 K, the cold bound",
+      "command": "colortemp",
+      "args": {
+        "kelvin": 6500
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.color_setting",
+          "instance": "colorTemperatureK",
+          "value": 6500
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights applied 6500 K, and the status read it back."
+    },
+    {
+      "name": "status request",
+      "command": "status",
+      "args": {},
+      "reads": {
+        "brightness": "level",
+        "colorRgb": "color",
+        "colorTemperatureK": "kelvin",
+        "powerSwitch": "on"
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights answered power, brightness, color and kelvin."
+    },
+    {
+      "name": "segment color on one zone",
+      "command": "segment_color",
+      "args": {
+        "zones": [
+          0
+        ],
+        "colors": [
+          [
+            0,
+            255,
+            0
+          ]
+        ]
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.segment_color_setting",
+          "instance": "segmentedColorRgb",
+          "value": {
+            "segment": [
+              0
+            ],
+            "rgb": 65280
+          }
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights painted zones 0 and 1 red, then 2 and 3 blue, one request per color."
+    },
+    {
+      "name": "segment color holds a zone once, in ascending order",
+      "command": "segment_color",
+      "args": {
+        "zones": [
+          2,
+          1,
+          1
+        ],
+        "colors": [
+          [
+            255,
+            40,
+            0
+          ]
+        ]
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.segment_color_setting",
+          "instance": "segmentedColorRgb",
+          "value": {
+            "segment": [
+              1,
+              2
+            ],
+            "rgb": 16721920
+          }
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture."
+    },
+    {
+      "name": "music effect 1 at half sensitivity",
+      "command": "music",
+      "args": {
+        "effect": 1,
+        "sensitivity": 50
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.music_setting",
+          "instance": "musicMode",
+          "value": {
+            "musicMode": 1,
+            "sensitivity": 50
+          }
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights played effect 1, at sensitivity 100, on sound."
+    },
+    {
+      "name": "music effect 5, the last value the API declares for this model",
+      "command": "music",
+      "args": {
+        "effect": 5,
+        "sensitivity": 100
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.music_setting",
+          "instance": "musicMode",
+          "value": {
+            "musicMode": 5,
+            "sensitivity": 100
+          }
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture."
+    },
+    {
+      "name": "music sensitivity 0 is a value, not an omission",
+      "command": "music",
+      "args": {
+        "effect": 1,
+        "sensitivity": 0
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.music_setting",
+          "instance": "musicMode",
+          "value": {
+            "musicMode": 1,
+            "sensitivity": 0
+          }
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture."
+    },
+    {
+      "name": "segment brightness on one zone",
+      "command": "segment_brightness",
+      "args": {
+        "zones": [
+          0
+        ],
+        "level": 10
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.segment_color_setting",
+          "instance": "segmentedBrightness",
+          "value": {
+            "segment": [
+              0
+            ],
+            "brightness": 10
+          }
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. The flood lights dimmed the zone that the array named, and the others kept their brightness."
+    },
+    {
+      "name": "gradient on",
+      "command": "gradient",
+      "args": {
+        "on": 1
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.toggle",
+          "instance": "gradientToggle",
+          "value": 1
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. Not sent to the flood lights."
+    },
+    {
+      "name": "gradient off",
+      "command": "gradient",
+      "args": {
+        "on": 0
+      },
+      "message": {
+        "capability": {
+          "type": "devices.capabilities.toggle",
+          "instance": "gradientToggle",
+          "value": 0
+        }
+      },
+      "source": "docs/protocol/cloud.md, the documented API. No capture. Not sent to the flood lights."
+    }
+  ]
+}

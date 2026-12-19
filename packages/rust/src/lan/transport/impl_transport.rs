@@ -55,6 +55,10 @@ impl Transport for LanTransport {
         Self::command_gap(self)
     }
 
+    fn acknowledges(&self) -> bool {
+        false
+    }
+
     fn problems(&self) -> Vec<String> {
         Self::problems(self)
     }

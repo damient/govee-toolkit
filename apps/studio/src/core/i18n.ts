@@ -77,11 +77,20 @@ export function translate(root: ParentNode = document): void {
   }
 }
 
+/** The codes of `/api/trace/*` and of the decode of a photo. */
+const TRACE: Partial<Record<string, Key>> = {
+  trace_photos: "error.trace.photo_read",
+  trace_no_stream: "error.trace.no_stream",
+  trace_photo_read: "error.trace.photo_read",
+};
+
 /** A plain sentence for the user about `error`. A string is one already. `detail` gives the technical text. */
 export function explain(error: unknown): string {
   if (typeof error === "string") return error;
   if (error instanceof Failure && error.code === "port_forbidden") return t("error.port");
   if (error instanceof Failure && error.code === "no_radio") return t("error.radio");
+  const trace = error instanceof Failure ? TRACE[error.code ?? ""] : undefined;
+  if (trace) return t(trace);
   return error instanceof Failure ? t(`error.${error.kind}`) : t("error.other");
 }
 

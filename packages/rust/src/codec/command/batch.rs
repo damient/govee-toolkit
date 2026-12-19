@@ -7,7 +7,9 @@ use crate::codec::error::Result;
 /// Encode several commands of one device, in order.
 ///
 /// Consecutive commands share one envelope when they carry one `payload:`
-/// that names `${frames}` alone, and no frame expects an answer.
+/// that names `${frames}` alone, and no frame expects an answer. A device
+/// that records `measurements.frame_gap_ms` for `mode` gets one envelope per
+/// command: it loses frames that share one.
 ///
 /// # Errors
 ///
@@ -18,9 +20,12 @@ pub fn encode_batch(
     commands: &[(&str, &Args)],
 ) -> Result<Vec<Encoded>> {
     let mut batch: Vec<Run<'_>> = Vec::new();
+    let apart = device.measurements.frame_gap(mode).is_some();
     for (command, args) in commands {
         let encoded = encode(device, mode, command, args)?;
-        let template = shared(device, mode, command, &encoded);
+        let template = (!apart)
+            .then(|| shared(device, mode, command, &encoded))
+            .flatten();
         if let (Some(template), Some(last)) = (template, batch.last_mut())
             && last.template == Some(template)
             && last.encoded.cmd == encoded.cmd
