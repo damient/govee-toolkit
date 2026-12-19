@@ -7,6 +7,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- The iso view of a room, in the room editor and in the preview of a
+  scene, shows an arrow and the name of the front side on the floor.
 - In the live editor of a scene, the frame and the lens of a camera view
   stay with the scene. The scene keeps them at once, without Save, and
   without the other changes of the page. A drag that turns the camera

@@ -7,6 +7,7 @@ import { drawFrame } from "./group.ts";
 import type { Paint } from "./paint.ts";
 import { drawLight, drop } from "./lights.ts";
 import { liftHandles } from "./lift.ts";
+import { t } from "../../../core/i18n.ts";
 
 const cm = (v: number): number => Math.round(v * 100);
 
@@ -21,6 +22,37 @@ function drawAxes(ctx: CanvasRenderingContext2D): void {
     ctx.fillStyle = color;
     ctx.fillText(name, e[0] + 4, e[1] + 4);
   }
+}
+
+/** An arrow on the floor out of the middle of the +x edge, the front of the room, and its name. The iso view only: a side view names its side. */
+function drawFront(ctx: CanvasRenderingContext2D, p: Paint): void {
+  if (state.view.lens) return;
+  const [w, d] = state.size;
+  const from = project([w + 0.15, d / 2, 0], state.view);
+  const to = project([w + 0.65, d / 2, 0], state.view);
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const length = Math.hypot(dx, dy) || 1;
+  const [ux, uy] = [dx / length, dy / length];
+  const head = 7;
+  ctx.strokeStyle = p.muted;
+  ctx.fillStyle = p.muted;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(...from);
+  ctx.lineTo(to[0] - ux * head, to[1] - uy * head);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(...to);
+  ctx.lineTo(to[0] - ux * head * 1.6 - uy * head, to[1] - uy * head * 1.6 + ux * head);
+  ctx.lineTo(to[0] - ux * head * 1.6 + uy * head, to[1] - uy * head * 1.6 - ux * head);
+  ctx.closePath();
+  ctx.fill();
+  ctx.font = "11px 'IBM Plex Sans', system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(t("stage.side.front"), to[0] + ux * 18, to[1] + uy * 18);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
 }
 
 /** The label of a block, on the middle of its top, when it fits in the width of the top on the screen. */
@@ -93,6 +125,7 @@ function drawHandles(ctx: CanvasRenderingContext2D, p: Paint): Handle[] {
 /** `pick` gives the block in front at a point of the screen, from the 3D view. */
 export function render(ctx: CanvasRenderingContext2D, width: number, height: number, p: Paint, pick: (s: Pt) => string | null): void {
   ctx.clearRect(0, 0, width, height);
+  drawFront(ctx, p);
   const lights = new Map<string, LightHit>();
   if (!state.lit) {
     drawAxes(ctx);
