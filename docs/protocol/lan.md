@@ -113,6 +113,13 @@ lose a command. The device file records the gap measured on a unit as
 `measurements.command_gap_ms`. This applies to a caller that sets several
 things at once, such as power, brightness and color for one look.
 
+**A device can lose frames that share one `ptReal`.** A paint of several
+colors sends one masked frame per color. One `ptReal` can carry all of them,
+and most devices apply each one. Some devices apply only part of them, with
+no error. The device file records the wait that such a device needs between
+two frames as `measurements.frame_gap_ms`. The SDK then sends each frame in
+its own `ptReal`, that far apart.
+
 ### Read after a command
 
 **A `devStatus` sent directly after a command can report the previous value.**

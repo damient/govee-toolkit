@@ -15,6 +15,8 @@ workspace crates with `publish = false`, and the same entries cover them.
   as `Device::geometry`, a `Geometry::Line`.
 - `Geometry::Chain { units, spacing_m }`: separate lights on one cable, read
   from `units` and `spacing_m` of `geometry:`.
+- `Measurements::frame_gap_ms`: where a file records it, a paint of several
+  colors sends each frame in its own command, that many ms apart.
 
 ### Changed
 

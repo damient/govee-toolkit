@@ -156,7 +156,8 @@ impl<'a> Resolved<'a> {
             .await
     }
 
-    /// [`crate::codec::encode_batch`], then send. `None` for an empty list.
+    /// [`crate::codec::encode_batch`], then send, `measurements.frame_gap_ms`
+    /// apart where the file records it. `None` for an empty list.
     pub(crate) async fn send_batch(&self, commands: &[(String, Args)]) -> Result<Option<Served>> {
         let named: Vec<(&str, &Args)> = commands
             .iter()
@@ -170,8 +171,18 @@ impl<'a> Resolved<'a> {
             .last()
             .map(|(command, _)| command.as_str())
             .unwrap_or_default();
+        let gap = self
+            .handle
+            .govee
+            .catalog()
+            .device(&self.sku)
+            .ok()
+            .and_then(|device| device.measurements.frame_gap(self.mode));
         let mut served = None;
         for encoded in &batch {
+            if let (Some(gap), Some(_)) = (gap, &served) {
+                tokio::time::sleep(gap).await;
+            }
             served = Some(
                 self.handle
                     .send_encoded(self.mode, &self.sku, last, encoded)
