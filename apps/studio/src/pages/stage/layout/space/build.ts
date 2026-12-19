@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { Block, Vec3 } from "../../../../core/stage.ts";
 import { type Part, partsOf, solid } from "../furniture.ts";
 import { BODY, facingOf } from "../tv.ts";
-import { state } from "../model.ts";
+import { marked, state } from "../model.ts";
 import { ROOM, color, ghost, surface } from "./tone.ts";
 
 export interface Colors {
@@ -92,8 +92,7 @@ function draft(o: Block): THREE.Object3D[] {
 export function blocks(skip: string | null, accent: string): THREE.Object3D[] {
   const shown = state.objects.filter((o) => o.id !== skip && (!state.lit || solid(o)));
   const out = shown.flatMap((o) => blockMeshes(o));
-  const chosen = state.selection?.kind === "object" ? shown.find((o) => o.id === state.selection?.id) : undefined;
-  if (chosen && !state.lit && skip === null) out.push(outline(chosen, accent));
+  if (!state.lit && skip === null) out.push(...shown.filter((o) => marked({ kind: "object", id: o.id })).map((o) => outline(o, accent)));
   if (state.draft) out.push(...draft(state.draft));
   return out;
 }

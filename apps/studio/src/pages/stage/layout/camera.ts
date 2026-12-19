@@ -1,7 +1,7 @@
 import type { Block, Vec3 } from "../../../core/stage.ts";
 import { defaultFront, frontAngles, frontVector, unit } from "./angles.ts";
 import { project } from "./iso.ts";
-import { state } from "./model.ts";
+import { marked, state } from "./model.ts";
 import type { Paint } from "./paint.ts";
 import { numberField, triple } from "./fields.ts";
 import { t } from "../../../core/i18n.ts";
@@ -58,7 +58,7 @@ export function drawCameras(ctx: CanvasRenderingContext2D, p: Paint): void {
   for (const o of cameras()) {
     const from = project(centerOf(o), state.view);
     const ends = frustum(o, REACH).map((v) => project(v, state.view));
-    const chosen = state.selection?.kind === "object" && state.selection.id === o.id;
+    const chosen = marked({ kind: "object", id: o.id });
     ctx.strokeStyle = chosen ? p.accent : p.muted;
     ctx.lineWidth = chosen ? 1.5 : 1;
     ctx.beginPath();

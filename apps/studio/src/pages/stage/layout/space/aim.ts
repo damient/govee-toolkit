@@ -2,7 +2,7 @@
 // so that the overlay and the pointer of the editor meet the 3D view.
 
 import * as THREE from "three";
-import { type Look, type View, object, state } from "../model.ts";
+import { type Lens, type Look, type View, object, state } from "../model.ts";
 import { aimOf, centerOf, fovOf } from "../camera.ts";
 import { rotate, toViewer } from "../iso.ts";
 
@@ -12,8 +12,8 @@ const RAD = Math.PI / 180;
 
 type Side = "front" | "right" | "back" | "left";
 
-/** The direction from the room to the eye of each side, on the floor. */
-const SIDES: Record<Side, [number, number]> = { front: [0, 1], back: [0, -1], right: [1, 0], left: [-1, 0] };
+/** The direction from the room to the eye. The front faces +x. Seen from the front, the right side is +y. */
+const SIDES: Record<Side, [number, number]> = { front: [1, 0], right: [0, 1], back: [-1, 0], left: [0, -1] };
 const SIDE_FOV = 40;
 /** The angle of the eye of a side view above the floor, in degrees. */
 const ELEVATION = 22;
@@ -50,22 +50,35 @@ export function aimIso(camera: THREE.OrthographicCamera, view: View, width: numb
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 
-export function aimSide(camera: THREE.PerspectiveCamera, side: Side, aspect: number): void {
+/**
+ * The eye of a side, then the zoom and the pan of `view.side` on the screen.
+ * Answers the lens that the editor reads to project, to pick and to drag.
+ */
+export function aimSide(camera: THREE.PerspectiveCamera, side: Side, view: View, width: number, height: number): Lens {
+  const aspect = width / height;
   const [x, y, z] = state.size;
   const center = new THREE.Vector3(x / 2, y / 2, z * 0.4);
   const radius = 0.5 * Math.hypot(x, y, z);
   const half = Math.min(SIDE_FOV / 2, Math.atan(Math.tan((SIDE_FOV / 2) * RAD) * aspect) / RAD);
   const distance = radius / Math.sin(half * RAD);
   const e = ELEVATION * RAD;
-  const [dx, dy] = SIDES[side];
+  const [ex, ey] = SIDES[side];
   camera.fov = SIDE_FOV;
   camera.aspect = aspect;
   camera.up.set(0, 0, 1);
-  camera.position.set(center.x + dx * distance * Math.cos(e), center.y + dy * distance * Math.cos(e), center.z + distance * Math.sin(e));
+  camera.position.set(center.x + ex * distance * Math.cos(e), center.y + ey * distance * Math.cos(e), center.z + distance * Math.sin(e));
   camera.near = Math.max(0.05, distance - radius * 1.5);
   camera.far = distance + radius * 2;
   camera.lookAt(center);
   camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  const { k, dx, dy } = view.side;
+  // In clip space, so the w of each point scales the pan as the projection does.
+  const screen = new THREE.Matrix4().set(k, 0, 0, (2 * dx) / width, 0, k, 0, (-2 * dy) / height, 0, 0, 1, 0, 0, 0, 0, 1);
+  camera.projectionMatrix.premultiply(screen);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  const clip = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
+  return { clip: [...clip.elements], inverse: [...clip.clone().invert().elements], width, height, depth: ex === 0 ? 1 : 0 };
 }
 
 export function aimCamera(camera: THREE.PerspectiveCamera, id: string, aspect: number): void {
@@ -83,4 +96,16 @@ export function aimCamera(camera: THREE.PerspectiveCamera, id: string, aspect: n
   camera.far = 2 * Math.hypot(...state.size) + 1;
   camera.lookAt(at[0] + aim[0], at[1] + aim[1], at[2] + aim[2]);
   camera.updateProjectionMatrix();
+}
+
+/** Aim the camera of `look` and answer it. A side view leaves its lens in `state.view`, the other views clear it. */
+export function aimLook(look: Look, flat: THREE.OrthographicCamera, deep: THREE.PerspectiveCamera, width: number, height: number): THREE.Camera {
+  state.view.lens = null;
+  if (look === "iso") {
+    aimIso(flat, state.view, width, height);
+    return flat;
+  }
+  if (isSide(look)) state.view.lens = aimSide(deep, look, state.view, width, height);
+  else aimCamera(deep, look.slice(7), width / height);
+  return deep;
 }

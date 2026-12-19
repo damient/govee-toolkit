@@ -16,7 +16,9 @@ import {
 } from "./model.ts";
 import { type Bend, type Resize, bendTo, resize } from "./edit.ts";
 import { draftOf } from "./next.ts";
-import { distanceToSegment, unproject, zoom } from "./iso.ts";
+import { distanceToSegment, pan, unproject, zoom } from "./iso.ts";
+import { type Move, moveTo, moving } from "./move.ts";
+import { type GroupDrag, frameEnd, frameTo, groupBegin, toggle } from "./group.ts";
 import { place } from "./lamp.ts";
 import { type Joint, jointTo } from "./flood.ts";
 import { type Aim, aim, aimTo } from "./aim.ts";
@@ -87,16 +89,6 @@ function cursor(hit: Hit): string {
   return CURSORS[((Math.round(angle / (Math.PI / 4)) % 4) + 4) % 4] ?? "move";
 }
 
-interface Move {
-  start: Pt;
-  moved: Vec3[];
-  origin: Vec3[];
-  plane: Pt[];
-  dirty: boolean;
-  /** Moves up and down only, as Shift does. */
-  lift?: boolean;
-}
-
 type Drag =
   | { kind: "pan"; last: Pt }
   | { kind: "draw"; start: Pt }
@@ -104,7 +96,8 @@ type Drag =
   | ({ kind: "bend" } & Bend)
   | ({ kind: "joint"; start: Pt } & Joint)
   | ({ kind: "aim" } & Aim)
-  | ({ kind: "move" } & Move);
+  | ({ kind: "move" } & Move)
+  | GroupDrag;
 
 function placeAt(s: Pt, free: boolean): void {
   const id = state.placing;
@@ -130,6 +123,10 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
     return { kind: "draw", start };
   }
   const hit = pick(s);
+  if (state.tool === "group") {
+    const member = hit && hit.kind !== "handle" ? { kind: hit.kind === "object" ? ("object" as const) : ("light" as const), id: hit.id } : null;
+    return groupBegin(s, member, event.shiftKey);
+  }
   const handle = hit?.kind === "handle" ? state.hit.handles[hit.index] : undefined;
   const block = state.selection?.kind === "object" ? object(state.selection.id) : undefined;
   if (handle && block) {
@@ -154,15 +151,7 @@ function begin(s: Pt, event: PointerEvent): Drag | null {
   if (hit.kind === "light" && hit.point !== null && "device" in target && target.path) {
     return { kind: "bend", target, k: hit.point - 1, origin: structuredClone(target.path), dirty: false };
   }
-  const moved = "device" in target ? points(target) : [target.position];
-  return {
-    kind: "move",
-    start: s,
-    moved,
-    dirty: false,
-    origin: moved.map((p) => [...p] as Vec3),
-    plane: moved.map((p) => unproject(s[0], s[1], p[2], state.view)),
-  };
+  return { kind: "move", ...moving("device" in target ? points(target) : [target.position], s) };
 }
 
 function aimAt(s: Pt, id: string, point: number): Drag | null {
@@ -178,20 +167,20 @@ function liftDrag(s: Pt, target: Placed, point: number | null): Drag | null {
     if (!joint) return null;
     return { kind: "joint", start: s, target, index: point, origin: structuredClone(target.path), plane: [joint[0], joint[1]], dirty: false, lift: true };
   }
-  const moved = points(target);
-  return { kind: "move", start: s, moved, dirty: false, lift: true, origin: moved.map((p) => [...p] as Vec3), plane: moved.map((p) => [p[0], p[1]]) };
+  return { kind: "move", ...moving(points(target), s), lift: true };
 }
 
 function step(drag: Drag, s: Pt, event: PointerEvent): void {
   if (drag.kind === "pan") {
-    state.view.ox += s[0] - drag.last[0];
-    state.view.oy += s[1] - drag.last[1];
+    pan(state.view, s[0] - drag.last[0], s[1] - drag.last[1]);
     drag.last = s;
     redraw();
   } else if (drag.kind === "draw") {
     const [x, y] = unproject(s[0], s[1], 0, state.view);
     if (state.draft) state.draft = draftOf(drag.start, [clampX(snap(x)), clampY(snap(y))]);
     redraw();
+  } else if (drag.kind === "frame") {
+    frameTo(s);
   } else if (drag.kind === "bend") {
     bendTo(drag, s);
   } else if (drag.kind === "aim") {
@@ -209,22 +198,6 @@ function step(drag: Drag, s: Pt, event: PointerEvent): void {
   }
 }
 
-/** Shift, or a lift handle, moves up and down. Alt turns the snap off. */
-function moveTo(drag: Move, s: Pt, event: PointerEvent): void {
-  for (const [i, p] of drag.moved.entries()) {
-    const o = drag.origin[i];
-    const plane = drag.plane[i];
-    if (!o || !plane) continue;
-    if (event.shiftKey || drag.lift === true) {
-      p[2] = Math.max(0, snap(o[2] + (drag.start[1] - s[1]) / state.view.scale, event.altKey));
-      continue;
-    }
-    const [x, y] = unproject(s[0], s[1], o[2], state.view);
-    p[0] = snap(o[0] + x - plane[0], event.altKey);
-    p[1] = snap(o[1] + y - plane[1], event.altKey);
-  }
-}
-
 function finish(drag: Drag | null): void {
   if (drag?.kind === "draw" && state.draft) {
     checkpoint();
@@ -235,6 +208,10 @@ function finish(drag: Drag | null): void {
     if (d.kind === "screen") state.next.kind = "block";
     Object.assign(state, { selection: { kind: "object", id }, draft: null, tool: "select" });
     changed();
+  } else if (drag?.kind === "frame") {
+    frameEnd(drag);
+  } else if (drag?.kind === "move" && !drag.dirty && "toggle" in drag && drag.toggle !== undefined) {
+    toggle(drag.toggle);
   } else if (drag && drag.kind !== "pan" && drag.kind !== "draw" && drag.dirty) {
     changed();
   }

@@ -6,7 +6,7 @@ import { type Look, type Pt, state } from "../model.ts";
 import { type Colors, blocks, free, room } from "./build.ts";
 import { fixtures } from "./fixtures.ts";
 import { type Glow, type GlowParts, glowObjects, glowParts, paintGlow } from "./glow.ts";
-import { aimCamera, aimIso, aimSide, isSide } from "./aim.ts";
+import { aimLook } from "./aim.ts";
 import { color } from "./tone.ts";
 
 export type { Glow } from "./glow.ts";
@@ -14,7 +14,7 @@ export type { Glow } from "./glow.ts";
 export interface Space {
   canvas: HTMLCanvasElement;
   render: (look: Look, width: number, height: number, colors: Colors & { canvas: string }) => void;
-  /** The block in front at a point of the iso view, from its last frame. */
+  /** The block in front at a point of the screen, from the last frame. */
   pick: (s: Pt) => string | null;
   dispose: () => void;
 }
@@ -31,8 +31,8 @@ function builder(content: THREE.Group): Builder {
   let litPixels: Pixel[] | null = null;
   return (look, colors, g) => {
     const skip = look.startsWith("camera:") ? look.slice(7) : null;
-    const { size, outdoor, objects, lights, lit: on, selection, draft, ghost } = state;
-    const key = JSON.stringify([size, outdoor, objects, lights, on, selection, draft, ghost, skip, colors]);
+    const { size, outdoor, objects, lights, lit: on, selection, group, draft, ghost } = state;
+    const key = JSON.stringify([size, outdoor, objects, lights, on, selection, group, draft, ghost, skip, colors]);
     if (key === built && litPixels === (g?.pixels ?? null)) return lit;
     built = key;
     litPixels = g?.pixels ?? null;
@@ -66,7 +66,8 @@ function sizeHalos(parts: GlowParts, camera: THREE.Camera): void {
     const base: unknown = points.userData.size ?? points.material.size;
     points.userData.size = base;
     const metres = typeof base === "number" ? base : 0.1;
-    points.material.size = camera instanceof THREE.PerspectiveCamera ? metres / Math.tan((camera.fov * Math.PI) / 360) : metres * state.view.scale;
+    const zoom = state.view.lens ? state.view.side.k : 1;
+    points.material.size = camera instanceof THREE.PerspectiveCamera ? (zoom * metres) / Math.tan((camera.fov * Math.PI) / 360) : metres * state.view.scale;
   }
 }
 
@@ -84,6 +85,7 @@ export function space(host: HTMLElement, glow?: () => Glow): Space {
   const build = builder(content);
   const ray = new THREE.Raycaster();
   let size: Pt = [1, 1];
+  let last: THREE.Camera = flat;
   return {
     canvas,
     render: (look, width, height, colors) => {
@@ -96,10 +98,8 @@ export function space(host: HTMLElement, glow?: () => Glow): Space {
       scene.background = color(colors.canvas);
       const g = glow?.();
       const lit = build(look, colors, g);
-      const camera = look === "iso" ? flat : deep;
-      if (look === "iso") aimIso(flat, state.view, width, height);
-      else if (isSide(look)) aimSide(deep, look, width / height);
-      else aimCamera(deep, look.slice(7), width / height);
+      const camera = aimLook(look, flat, deep, width, height);
+      last = camera;
       if (lit && g) {
         paintGlow(g, lit);
         sizeHalos(lit, camera);
@@ -107,7 +107,7 @@ export function space(host: HTMLElement, glow?: () => Glow): Space {
       renderer.render(scene, camera);
     },
     pick: ([sx, sy]) => {
-      const ndc = (z: number): THREE.Vector3 => new THREE.Vector3((2 * sx) / size[0] - 1, 1 - (2 * sy) / size[1], z).unproject(flat);
+      const ndc = (z: number): THREE.Vector3 => new THREE.Vector3((2 * sx) / size[0] - 1, 1 - (2 * sy) / size[1], z).unproject(last);
       const from = ndc(-1);
       ray.set(from, ndc(1).sub(from).normalize());
       const hit = ray.intersectObject(content, true).find((h) => typeof h.object.userData.block === "string");

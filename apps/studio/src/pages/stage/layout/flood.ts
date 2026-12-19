@@ -4,7 +4,7 @@
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { type LightHit, NOWHERE, type Pt, SHORT, SNAP, changed, checkpoint, device, label, round, snap, state } from "./model.ts";
 import { type Paint, colorOf } from "./paint.ts";
-import { project, unproject } from "./iso.ts";
+import { liftBy, project, scaleAt, slide, unproject } from "./iso.ts";
 import { add } from "./strip.ts";
 import { fronts } from "./angles.ts";
 
@@ -55,7 +55,7 @@ export interface Joint {
 }
 
 /** The height of the face of a flood light on the screen, in pixels. */
-export const faceHeight = (): number => FACE.height * state.view.scale;
+export const faceHeight = (at: Vec3): number => FACE.height * scaleAt(at, state.view);
 
 /** Shift, or a lift handle, moves up and down. Alt turns the snap off. A place out of reach of a neighbour is refused. */
 export function jointTo(d: Joint, s: Pt, start: Pt, event: PointerEvent): void {
@@ -64,7 +64,10 @@ export function jointTo(d: Joint, s: Pt, start: Pt, event: PointerEvent): void {
   if (!chain || !o) return;
   const p: Vec3 = [...o];
   if (event.shiftKey || d.lift === true) {
-    p[2] = Math.max(0, snap(o[2] + (start[1] - s[1]) / state.view.scale, event.altKey));
+    p[2] = Math.max(0, snap(o[2] + liftBy(start, s, o, state.view), event.altKey));
+  } else if (state.view.lens) {
+    const k = state.view.lens.depth === 0 ? 1 : 0;
+    p[k] = snap(o[k] + slide(s, o, state.view)[k] - slide(start, o, state.view)[k], event.altKey);
   } else {
     const [x, y] = unproject(s[0], s[1], o[2], state.view);
     p[0] = snap(o[0] + x - d.plane[0], event.altKey);
@@ -117,10 +120,10 @@ export function drawFlood(ctx: CanvasRenderingContext2D, l: Placed, selected: bo
   const front = fronts(path, l.facings, state.size);
   const centers = path.map((pt) => centerOf(pt));
   const screen = centers.map((pt) => project(pt, state.view));
-  const half = (FACE.width * state.view.scale) / 2;
   for (const [i, at] of screen.entries()) {
     const [center, f, before] = [centers[i], front[i], screen[i - 1]];
     if (!center || !f) continue;
+    const half = (FACE.width * scaleAt(center, state.view)) / 2;
     if (before) {
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = selected ? 2 : 1.4;
@@ -137,7 +140,7 @@ export function drawFlood(ctx: CanvasRenderingContext2D, l: Placed, selected: bo
     ctx.fillText(String(i + 1), at[0] + half + 3, at[1] + 4);
     if (i === 0) {
       ctx.font = "12px 'IBM Plex Sans', system-ui, sans-serif";
-      ctx.fillText(label(l.device), at[0] + half + 3, at[1] - faceHeight() / 2 - 4);
+      ctx.fillText(label(l.device), at[0] + half + 3, at[1] - faceHeight(center) / 2 - 4);
     }
   }
   // The pointer takes a light by the center of its face.

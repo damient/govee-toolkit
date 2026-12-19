@@ -43,8 +43,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   vertical, by steps of 15°. With Shift, the drag tilts it, and Alt turns
   the steps off.
 - Every 3D view of a room, the layout and the lit view included, shows the
-  room from above, where the layout edits it, or in perspective from the
-  front, the right, the back or the left.
+  room from above or in perspective from the front, the right, the back or
+  the left. Each of these views edits the layout. A drag in a side view
+  moves a block across the screen and keeps its depth.
+- The group tool of the Stage layout (G) selects several blocks and lights,
+  by a click on each or by a frame, and a drag moves them together.
 - A Stage block can be a camera, with an aim and a field of view. The view
   picker shows the room as each camera sees it.
 

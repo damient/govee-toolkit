@@ -3,7 +3,7 @@
 
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { LAMP, base, orientation } from "./lamp.ts";
-import { type LightHit, NOWHERE, type Pt, SHORT, label, points, shape, state } from "./model.ts";
+import { type LightHit, NOWHERE, type Pt, SHORT, label, marked, points, shape, state } from "./model.ts";
 import { type Paint, colorOf } from "./paint.ts";
 import { add } from "./strip.ts";
 import { project } from "./iso.ts";
@@ -119,7 +119,7 @@ function hitOnly(l: Placed): LightHit {
 
 export function drawLight(ctx: CanvasRenderingContext2D, l: Placed, p: Paint): LightHit {
   if (state.lit) return hitOnly(l);
-  const selected = state.selection?.kind === "light" && state.selection.id === l.device;
+  const selected = marked({ kind: "light", id: l.device });
   if (l.path && shape(l.device) === "flood") return drawFlood(ctx, l, selected, p);
   if (l.path) return drawStrip(ctx, l, selected, p);
   return drawBody(ctx, l, selected, p);

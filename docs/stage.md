@@ -760,7 +760,12 @@ card renames the room. Each room has two pages:
   place tool, the joints of a strip, the turn of a lamp. The lights of the
   room that have no position are in a list "to place". The view picker
   also shows the room in perspective from the front, the right, the back
-  or the left, and from each camera. These views do not edit the room. The
+  or the left, and from each camera. A side view edits the room as the
+  view from above does, but a drag keeps the depth of the block. A camera
+  view does not edit the room. The group tool (G) takes several blocks and
+  lights, by a click on each or by a frame, and a drag moves them
+  together. The front view looks from +x toward -x,
+  and the right view looks from +y. The
   tools, undo and redo are in the title row. The Save button
   writes the layout. A change stays on the page until a save, and the page
   asks before it goes with changes that are not saved.

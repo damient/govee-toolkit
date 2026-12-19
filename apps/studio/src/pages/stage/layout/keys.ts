@@ -5,6 +5,9 @@ export function tool(name: Tool, placing: string | null = null): void {
   Object.assign(state, { tool: name, placing, ghost: null, draft: null });
   // The block tool shows its options alone in the panel: nothing stays selected.
   if (name === "block") Object.assign(state, { selection: null, choosing: false });
+  // The group tool starts from the selection. Another tool lets the group go.
+  if (name === "group" && state.selection) Object.assign(state, { group: [state.selection], selection: null });
+  if (name !== "group") Object.assign(state, { group: [], marquee: null });
   changed({ save: false });
 }
 
@@ -22,9 +25,10 @@ export function duplicate(): void {
 }
 
 export function erase(): void {
-  if (!state.selection) return;
+  const gone = state.selection ? [state.selection] : [...state.group];
+  if (gone.length === 0) return;
   checkpoint();
-  remove(state.selection);
+  for (const m of gone) remove(m);
   changed();
 }
 
@@ -49,6 +53,7 @@ export function keys(actions: ViewActions, signal: AbortSignal): void {
       if (event.metaKey || event.ctrlKey) command(event, key);
       else if (key === "v") tool("select");
       else if (key === "b") tool("block");
+      else if (key === "g") tool("group");
       else if (key === "q") actions.rotate(-1);
       else if (key === "e") actions.rotate(1);
       else if (key === "f") actions.fit();

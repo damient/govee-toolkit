@@ -21,9 +21,9 @@ function resize(canvas: HTMLCanvasElement, w: number, h: number, dpr: number): v
   canvas.height = Math.round(h * dpr);
 }
 
-/** The overlay of the iso view takes the pointer. The other views show the room and edit nothing. */
+/** The overlay of the iso view and of a side view takes the pointer. A camera view shows the room and edits nothing. */
 function show(look: Look, overlay: HTMLCanvasElement): void {
-  overlay.style.display = look === "iso" ? "" : "none";
+  overlay.style.display = look.startsWith("camera:") ? "none" : "";
 }
 
 /** A turn of a side view gives the next side. Any other turn turns the iso view. */
@@ -47,6 +47,16 @@ function watch(canvases: HTMLCanvasElement[], draw: () => void, signal: AbortSig
   });
 }
 
+/** Fit the iso view to the room, and take the zoom and the pan off a side view. */
+function refit(look: Look, w: number, h: number): void {
+  if (look === "iso") {
+    // The fit projects through the iso view: the lens of the last side view must go first.
+    state.view.lens = null;
+    fitView(state.view, state.size, w, h);
+  }
+  state.view.side = { k: 1, dx: 0, dy: 0 };
+}
+
 /** The room in 3D: the iso view, with the overlay that edits it, or a side, or a camera. `glow` gives the pixels of the lit view. */
 export function isoCanvas(host: HTMLElement, signal: AbortSignal, glow?: () => Glow): Canvas {
   const deep = space(host, glow);
@@ -67,10 +77,10 @@ export function isoCanvas(host: HTMLElement, signal: AbortSignal, glow?: () => G
     if (w === 0 || h === 0) return;
     colors ??= paint(host);
     views.sync();
-    if (look === "iso" && !fitted) fitView(state.view, state.size, w, h);
-    fitted ||= look === "iso";
+    if (!fitted) refit(look, w, h);
+    fitted = true;
     deep.render(look, w, h, colors);
-    if (look !== "iso") return;
+    if (look.startsWith("camera:")) return;
     resize(canvas, w, h, dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     render(context, w, h, colors, deep.pick);

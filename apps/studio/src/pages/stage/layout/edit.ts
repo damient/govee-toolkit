@@ -1,7 +1,7 @@
 import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
 import { AXES, LINK, add, bend } from "./strip.ts";
 import { BLOCK, type Handle, type Pt, SNAP, changed, checkpoint, round, snap, state } from "./model.ts";
-import { project, unproject } from "./iso.ts";
+import { liftBy, project, unproject } from "./iso.ts";
 
 const atLeast = (v: number): number => round(Math.max(SNAP, v));
 
@@ -32,7 +32,7 @@ export function resize(d: Resize, s: Pt, free: boolean): void {
   const p: Vec3 = [...d.origin.position];
   const size: Vec3 = [...d.origin.size];
   if (axis === 2) {
-    size[2] = Math.max(SNAP, snap(size[2] + (d.start[1] - s[1]) / state.view.scale, free));
+    size[2] = Math.max(SNAP, snap(size[2] + liftBy(d.start, s, [p[0] + size[0] / 2, p[1] + size[1] / 2, p[2] + size[2]], state.view), free));
   } else {
     const a = axis === 0 ? 0 : 1;
     const delta = unproject(s[0], s[1], p[2] + size[2], state.view)[a] - d.plane[a];

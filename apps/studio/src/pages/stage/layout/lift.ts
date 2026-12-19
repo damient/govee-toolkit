@@ -1,6 +1,6 @@
 import { type Handle, type LightHit, type Pt, light, points, state } from "./model.ts";
 import type { Paint } from "./paint.ts";
-import { faceHeight } from "./flood.ts";
+import { centerOf, faceHeight } from "./flood.ts";
 
 /** The length of the stem between a light and its lift handle, in pixels. */
 const STEM = 26;
@@ -14,7 +14,10 @@ export function liftHandles(ctx: CanvasRenderingContext2D, hit: LightHit | undef
   const first = hit.screen[0];
   const anchors: { lift: number | null; at: Pt; z: number }[] =
     hit.chain === true
-      ? hit.screen.map((at, i) => ({ lift: i, at: [at[0], at[1] - faceHeight() / 2], z: l.path?.[i]?.[2] ?? 0 }))
+      ? hit.screen.map((at, i) => {
+          const joint = l.path?.[i] ?? [0, 0, 0];
+          return { lift: i, at: [at[0], at[1] - faceHeight(centerOf(joint)) / 2], z: joint[2] };
+        })
       : first
         ? [{ lift: null, at: hit.box ? [(hit.box[0] + hit.box[2]) / 2, hit.box[1]] : first, z: points(l)[0]?.[2] ?? 0 }]
         : [];

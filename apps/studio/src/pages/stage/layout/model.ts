@@ -19,12 +19,32 @@ export interface View {
   scale: number;
   ox: number;
   oy: number;
+  /** The perspective of a side view, from its last frame. `null` in the iso view. */
+  lens: Lens | null;
+  /** The zoom and the pan of a side view on the screen, in pixels. */
+  side: { k: number; dx: number; dy: number };
 }
 
-/** The iso view, which edits the room, or a 3D view that only shows it: a side, or a camera block as `camera:<id>`. */
+/** A perspective camera, as the 3D view drew its last frame. */
+export interface Lens {
+  /** Room space to clip space, 16 values by column. */
+  clip: number[];
+  /** Clip space to room space. */
+  inverse: number[];
+  width: number;
+  height: number;
+  /** The axis that runs away from the viewer: a drag keeps it. */
+  depth: 0 | 1;
+}
+
+/** The view of a new room: the iso view, not zoomed. Turn 3 puts the front (+x) at the bottom right and the left side (-y) at the bottom left. */
+export const freshView = (): View => ({ rot: 3, scale: 100, ox: 0, oy: 0, lens: null, side: { k: 1, dx: 0, dy: 0 } });
+
+/** The iso view or a side, which edit the room, or a camera block as `camera:<id>`, which only shows it. */
 export type Look = "iso" | "front" | "right" | "back" | "left" | `camera:${string}`;
 
 export type Selection = { kind: "object"; id: string } | { kind: "light"; id: string } | null;
+export type Member = NonNullable<Selection>;
 
 export interface Handle {
   axis: number;
@@ -53,7 +73,7 @@ export interface Hits {
   handles: Handle[];
 }
 
-export type Tool = "select" | "block" | "place" | "view";
+export type Tool = "select" | "block" | "place" | "view" | "group";
 
 export const state = {
   /** Empty for a room that the server does not have yet. */
@@ -68,9 +88,13 @@ export const state = {
   /** Lights that left the room. The file keeps them, the view does not show them. */
   away: [] as Placed[],
   devices: [] as Fixture[],
-  view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+  view: freshView(),
   look: "iso" as Look,
   selection: null as Selection,
+  /** What the group tool holds. A drag on one of them moves them all. */
+  group: [] as Member[],
+  /** The frame that the group tool draws, from its first corner to the pointer. */
+  marquee: null as [Pt, Pt] | null,
   tool: "select" as Tool,
   placing: null as string | null,
   draft: null as Block | null,
@@ -122,6 +146,12 @@ export function points(l: Placed): Vec3[] {
   return l.position ? [l.position] : [];
 }
 
+const same = (a: Member, b: Member): boolean => a.kind === b.kind && a.id === b.id;
+export const inGroup = (m: Member): boolean => state.group.some((g) => same(g, m));
+/** The selection or a member of the group: the views mark it. */
+export const marked = (m: Member): boolean => (state.selection !== null && same(state.selection, m)) || inGroup(m);
+const exists = (m: Member): boolean => (m.kind === "object" ? object(m.id) : light(m.id)) !== undefined;
+
 export function selected(): Block | Placed | undefined {
   const s = state.selection;
   if (!s) return undefined;
@@ -133,6 +163,7 @@ function restore(text: string): void {
   if (typeof saved !== "object" || saved === null) return;
   Object.assign(state, saved);
   if (!selected()) state.selection = null;
+  state.group = state.group.filter(exists);
   changed();
 }
 
@@ -160,6 +191,7 @@ export function remove(selection: NonNullable<Selection>): void {
   if (selection.kind === "object") state.objects = state.objects.filter((o) => o.id !== selection.id);
   else state.lights = state.lights.filter((l) => l.device !== selection.id);
   if (state.selection?.id === selection.id) state.selection = null;
+  state.group = state.group.filter((m) => !same(m, selection));
 }
 
 export function newId(name: string): string {
@@ -221,11 +253,13 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     objects: structuredClone(stage.objects),
     devices,
     selection: null,
+    group: [],
+    marquee: null,
     tool: "select",
     placing: null,
     draft: null,
     ghost: null,
-    view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+    view: freshView(),
     look: "iso",
   });
   state.lights = stage.lights.filter((l) => ids.has(l.device)).map((l) => fit(structuredClone(l)));
@@ -243,6 +277,7 @@ export function regroup(devices: Fixture[], fit: (l: Placed) => Placed): void {
   state.lights = [...all.filter((l) => ids.has(l.device)), ...back];
   state.away = all.filter((l) => !ids.has(l.device));
   if (state.selection?.kind === "light" && !ids.has(state.selection.id)) state.selection = null;
+  state.group = state.group.filter(exists);
 }
 
 export function current(): Stage {

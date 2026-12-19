@@ -7,7 +7,7 @@ import { type Look, object, state } from "./model.ts";
 import { cameras } from "./camera.ts";
 import { t } from "../../../core/i18n.ts";
 
-const SIDES = ["front", "left", "back", "right"] as const;
+const SIDES = ["front", "right", "back", "left"] as const;
 
 /** The next side after a turn. A camera view goes back to the iso view. */
 export function turnLook(step: number): boolean {
