@@ -56,6 +56,7 @@ function stageOf(value: unknown): Stage | null {
     room: value.room,
     size: value.size,
     ...(value.outdoor === true ? { outdoor: true } : {}),
+    ...(value.floor === "gravel" || value.floor === "grass" ? { floor: value.floor } : {}),
     objects: objects.filter((item) => item !== null),
     lights: lights.filter((item) => item !== null),
   };

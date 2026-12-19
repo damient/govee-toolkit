@@ -1,4 +1,4 @@
-import type { Block, Fixture, Placed, Stage, Vec3 } from "../../../core/stage.ts";
+import type { Block, Fixture, Floor, Placed, Stage, Vec3 } from "../../../core/stage.ts";
 import type { Kind, Solid } from "./furniture.ts";
 import { holdAim } from "./angles.ts";
 
@@ -84,6 +84,7 @@ export const state = {
   audio: undefined as string | undefined,
   size: [4, 3.5, 2.5] as Vec3,
   outdoor: false,
+  floor: "flat" as Floor,
   objects: [] as Block[],
   lights: [] as Placed[],
   /** Lights that left the room. The file keeps them, the view does not show them. */
@@ -136,7 +137,7 @@ export function select(selection: Selection): void {
 
 const past: string[] = [];
 const future: string[] = [];
-const snapshot = (): string => JSON.stringify({ name: state.name, audio: state.audio ?? null, size: state.size, outdoor: state.outdoor, objects: state.objects, lights: state.lights, away: state.away, devices: state.devices });
+const snapshot = (): string => JSON.stringify({ name: state.name, audio: state.audio ?? null, size: state.size, outdoor: state.outdoor, floor: state.floor, objects: state.objects, lights: state.lights, away: state.away, devices: state.devices });
 
 export const device = (id: string): Fixture | undefined => state.devices.find((d) => d.id === id);
 export const light = (id: string): Placed | undefined => state.lights.find((l) => l.device === id);
@@ -251,6 +252,7 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     choosing: false,
     size: [...stage.size],
     outdoor: stage.outdoor === true,
+    floor: stage.floor ?? "flat",
     objects: structuredClone(stage.objects),
     devices,
     selection: null,
@@ -283,7 +285,7 @@ export function regroup(devices: Fixture[], fit: (l: Placed) => Placed): void {
 }
 
 export function current(): Stage {
-  return { room: state.room, size: state.size, ...(state.outdoor ? { outdoor: true } : {}), objects: state.objects, lights: [...state.lights, ...state.away] };
+  return { room: state.room, size: state.size, ...(state.outdoor ? { outdoor: true } : {}), ...(state.floor === "flat" ? {} : { floor: state.floor }), objects: state.objects, lights: [...state.lights, ...state.away] };
 }
 
 export function close(): void {

@@ -7,6 +7,8 @@ import { BODY, facingOf } from "../tv.ts";
 import { marked, state } from "../model.ts";
 import { ROOM, color, ghost, surface } from "./tone.ts";
 import { aimOf, centerOf, fovLines } from "../camera.ts";
+import { floorMaps, texturedFloor } from "./floor.ts";
+import { cover } from "./cover.ts";
 
 const LENS = "#111216";
 const FOV_LINE = 0x4f_9c_ff;
@@ -169,7 +171,9 @@ export function room(colors: Colors): THREE.Object3D[] {
   const lit = state.lit;
   // The editor shows each surface of the room in the color of the theme, also in the shade: the light adds to it.
   const wall = (css: string, dark: string): THREE.Material => (lit ? surface(css, dark) : new THREE.MeshStandardMaterial({ color: color(css), emissive: color(css), roughness: 0.9 }));
-  const out: THREE.Object3D[] = [plane(x, y, wall(colors.floor, ROOM.floor), [x / 2, y / 2, 0], [0, 0, 0])];
+  const maps = floorMaps(state.floor, x, y);
+  const ground = maps ? texturedFloor(maps, lit) : wall(colors.floor, ROOM.floor);
+  const out: THREE.Object3D[] = [plane(x, y, ground, [x / 2, y / 2, 0], [0, 0, 0]), ...cover(state.floor, state.size, lit)];
   if (!state.outdoor) {
     out.push(
       plane(x, z, wall(colors.wallB, ROOM.wallB), [x / 2, 0, z / 2], [-Math.PI / 2, 0, 0]),

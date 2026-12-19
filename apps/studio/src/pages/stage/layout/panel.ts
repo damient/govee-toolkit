@@ -21,7 +21,7 @@ import { KIND_ICONS } from "./tiles.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
-import { toggle } from "../../../components/switch/switch.ts";
+import { floor, outdoor } from "./ground.ts";
 import { button as labeled, iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -271,20 +271,9 @@ function room(): HTMLElement {
       },
       { min: 0.5 },
     ),
+    floor(),
     outdoor(),
   );
-}
-
-function outdoor(): HTMLElement {
-  const row = element("label", "stage-toggle");
-  const text = element("span", "stage-field-name", t("stage.room.outdoor"));
-  const button = toggle(state.outdoor, (on) => {
-    checkpoint();
-    state.outdoor = on;
-    changed({ panel: false });
-  }, t("stage.room.outdoor"));
-  row.append(text, button);
-  return row;
 }
 
 /** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */

@@ -78,6 +78,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   the place of the other one. A light from outside the room joins it, and
   the old light leaves the room. The menu sorts the lights by name, and a
   check marks the lights of the room.
+- The Room section of the Stage editor picks the floor: flat, gravel or
+  grass. Gravel and grass are stones and blades in 3D, so the light of
+  each pixel shows them from its own side.
 
 ### Changed
 

@@ -51,11 +51,15 @@ export interface Placed {
   facings?: Vec3[];
 }
 
+export type Floor = "flat" | "gravel" | "grass";
+
 export interface Stage {
   room: string;
   size: Vec3;
   /** An outdoor area: the views draw the ground and no walls. */
   outdoor?: boolean;
+  /** The look of the floor. Without it, the floor is flat. */
+  floor?: Floor;
   objects: Block[];
   lights: Placed[];
 }

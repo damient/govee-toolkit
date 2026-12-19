@@ -33,8 +33,8 @@ function builder(content: THREE.Group): Builder {
   let litPixels: Pixel[] | null = null;
   return (look, colors, g) => {
     const skip = look.startsWith("camera:") ? look.slice(7) : null;
-    const { size, outdoor, objects, lights, lit: on, selection, group, draft, ghost } = state;
-    const key = JSON.stringify([size, outdoor, objects, lights, on, selection, group, draft, ghost, skip, colors]);
+    const { size, outdoor, floor, objects, lights, lit: on, selection, group, draft, ghost } = state;
+    const key = JSON.stringify([size, outdoor, floor, objects, lights, on, selection, group, draft, ghost, skip, colors]);
     if (key === built && litPixels === (g?.pixels ?? null)) return lit;
     built = key;
     litPixels = g?.pixels ?? null;
