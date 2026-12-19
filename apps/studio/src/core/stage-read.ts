@@ -18,7 +18,7 @@ const list = (value: unknown, key: string): unknown[] => {
   return inner;
 };
 
-const KINDS: readonly BlockKind[] = ["screen", "shelf", "chair", "sofa", "tree"];
+const KINDS: readonly BlockKind[] = ["screen", "shelf", "chair", "sofa", "tree", "camera"];
 
 function block(value: unknown): Block | null {
   if (!isBag(value) || !isString(value.id) || !isVec3(value.position) || !isVec3(value.size)) return null;
@@ -32,6 +32,7 @@ function block(value: unknown): Block | null {
   if (value.shape === "cylinder" || value.shape === "sphere") found.shape = value.shape;
   if (value.shape === "cylinder" && isNumber(value.wall) && value.wall > 0) found.wall = value.wall;
   if (isNumber(value.trunk) && value.trunk >= 0 && value.trunk <= value.size[2]) found.trunk = value.trunk;
+  if (isNumber(value.fov) && value.fov >= 10 && value.fov <= 150) found.fov = value.fov;
   return found;
 }
 

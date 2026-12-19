@@ -1,1 +1,4 @@
 .stage-views { position: absolute; top: 8px; left: 8px; }
+/* The 3D view lies under the overlay of the iso view, which takes the pointer. */
+.stage-space { position: absolute; inset: 0; }
+.stage-overlay { position: relative; }

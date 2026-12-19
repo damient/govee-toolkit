@@ -4,7 +4,7 @@ import { type Piece, tree } from "./tree.ts";
 
 export type Kind = BlockKind | "block";
 
-export const KINDS: readonly Kind[] = ["block", "screen", "shelf", "chair", "sofa", "tree"];
+export const KINDS: readonly Kind[] = ["block", "screen", "shelf", "chair", "sofa", "tree", "camera"];
 
 export const kindOf = (o: Block): Kind => o.kind ?? "block";
 
@@ -21,7 +21,11 @@ export const DEFAULTS: Record<Kind, { size: Vec3; color: string }> = {
   chair: { size: [0.45, 0.5, 0.9], color: "#8b6f55" },
   sofa: { size: [2, 0.9, 0.85], color: "#6f7a8c" },
   tree: { size: [0.8, 0.8, 2], color: "#4f8a4b" },
+  camera: { size: [0.12, 0.12, 0.1], color: "#2b2d33" },
 };
+
+/** A screen and a camera stop no light: the lit view leaves them out. */
+export const solid = (o: Block): boolean => o.kind !== "screen" && o.kind !== "camera";
 
 export const LEVELS = 4;
 
@@ -38,7 +42,7 @@ export interface Part {
   wall?: number;
 }
 
-/** `a` runs along the front, `d` from the back to the front. The parts do not intersect: the view sorts them as boxes. */
+/** `a` runs along the front, `d` from the back to the front. */
 type Local = [a0: number, a1: number, d0: number, d1: number, z0: number, z1: number, color?: string];
 
 function shelf(w: number, d: number, h: number, levels: number): Local[] {
@@ -81,10 +85,10 @@ function sofa(w: number, d: number, h: number): Local[] {
   ];
 }
 
-/** The boxes that draw a piece of furniture, in room space. `null` for a plain block and a screen, which draw as one box. */
+/** The boxes that draw a piece of furniture, in room space. `null` for a plain block, a screen and a camera, which draw as one box. */
 export function partsOf(o: Block): Part[] | null {
   const kind = kindOf(o);
-  if (kind === "screen" || (kind === "block" && !o.shape)) return null;
+  if (kind === "screen" || kind === "camera" || (kind === "block" && !o.shape)) return null;
   if (kind === "block") return [{ position: o.position, size: o.size, color: o.color, ...(o.shape ? { shape: o.shape } : {}), ...(o.wall === undefined ? {} : { wall: o.wall }) }];
   if (kind === "tree") return place(o, tree(o), 0, 1);
   const [fx, fy] = facingOf(o);

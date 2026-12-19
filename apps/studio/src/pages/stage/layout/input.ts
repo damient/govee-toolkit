@@ -16,18 +16,15 @@ import {
 } from "./model.ts";
 import { type Bend, type Resize, bendTo, resize } from "./edit.ts";
 import { draftOf } from "./next.ts";
-import { distanceToSegment, inside, unproject, zoom } from "./iso.ts";
+import { distanceToSegment, unproject, zoom } from "./iso.ts";
 import { place } from "./lamp.ts";
 import { type Joint, jointTo } from "./flood.ts";
 import { type Aim, aim, aimTo } from "./aim.ts";
 
-/** The last block drawn under `s`: the one in front. */
+/** The block in front under `s`. */
 function topAt(s: Pt): { id: string } | undefined {
-  for (let n = state.hit.objects.length - 1; n >= 0; n -= 1) {
-    const o = state.hit.objects[n];
-    if (o && inside(s, o.hull)) return o;
-  }
-  return undefined;
+  const id = state.hit.block(s);
+  return id === null ? undefined : { id };
 }
 
 type Hit = { kind: "handle"; index: number } | { kind: "aim"; id: string; point: number } | { kind: "light"; id: string; point: number | null } | { kind: "object"; id: string } | null;

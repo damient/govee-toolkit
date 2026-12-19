@@ -15,13 +15,14 @@ export const BLOCK = { label: "block", size: [0.25, 0.25, 0.25] as Vec3, color: 
 export interface View {
   /** Quarter turns about `z`. */
   rot: number;
-  /** A flat view of one side: `v` points to the viewer, `u` runs to the right, `z` up. */
-  flat: boolean;
   /** Pixels per metre. */
   scale: number;
   ox: number;
   oy: number;
 }
+
+/** The iso view, which edits the room, or a 3D view that only shows it: a side, or a camera block as `camera:<id>`. */
+export type Look = "iso" | "front" | "right" | "back" | "left" | `camera:${string}`;
 
 export type Selection = { kind: "object"; id: string } | { kind: "light"; id: string } | null;
 
@@ -46,7 +47,8 @@ export interface LightHit {
 }
 
 export interface Hits {
-  objects: { id: string; hull: Pt[] }[];
+  /** The block in front at a point of the screen. */
+  block: (s: Pt) => string | null;
   lights: LightHit[];
   handles: Handle[];
 }
@@ -66,13 +68,14 @@ export const state = {
   /** Lights that left the room. The file keeps them, the view does not show them. */
   away: [] as Placed[],
   devices: [] as Fixture[],
-  view: { rot: 0, flat: false, scale: 100, ox: 0, oy: 0 },
+  view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+  look: "iso" as Look,
   selection: null as Selection,
   tool: "select" as Tool,
   placing: null as string | null,
   draft: null as Block | null,
   ghost: null as Placed | null,
-  hit: { objects: [], lights: [], handles: [] } as Hits,
+  hit: { block: () => null, lights: [], handles: [] } as Hits,
   /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
   lit: false,
   choosing: false,
@@ -222,7 +225,8 @@ export function open(stage: Stage, devices: Fixture[], fit: (l: Placed) => Place
     placing: null,
     draft: null,
     ghost: null,
-    view: { rot: 0, flat: false, scale: 100, ox: 0, oy: 0 },
+    view: { rot: 0, scale: 100, ox: 0, oy: 0 },
+    look: "iso",
   });
   state.lights = stage.lights.filter((l) => ids.has(l.device)).map((l) => fit(structuredClone(l)));
   state.away = stage.lights.filter((l) => !ids.has(l.device));

@@ -43,9 +43,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   vertical, by steps of 15°. With Shift, the drag tilts it, and Alt turns
   the steps off.
 - Every 3D view of a room, the layout and the lit view included, shows the
-  room in 3D or flat from the front, the right, the back or the left. In a
-  flat view, a drag moves a light across the screen, and Shift or the handle
-  lifts it.
+  room from above, where the layout edits it, or in perspective from the
+  front, the right, the back or the left.
+- A Stage block can be a camera, with an aim and a field of view. The view
+  picker shows the room as each camera sees it.
 
 ### Changed
 
@@ -56,6 +57,14 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   group is in the order of the names.
 - The list of lights in the rooms step no longer shows the number of rooms of
   each light.
+- Stage draws the room with WebGL. The faces of the blocks hide each other
+  exactly, and in the lit view each light throws its color and its shadows
+  on the room.
+
+### Fixed
+
+- The view from above of Stage shows the room as it is. It showed the room
+  in a mirror.
 
 ## [0.7.0] — 2026-12-15
 

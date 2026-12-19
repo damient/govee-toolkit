@@ -11,6 +11,9 @@ import { element } from "../../../core/dom.ts";
 import { help } from "../../../components/help/help.ts";
 import { t } from "../../../core/i18n.ts";
 
+/** The height of a new camera, in metres. */
+const EYE = 1.6;
+
 /** The block that the block tool draws from `a` to `b`, as `state.next` sets it. */
 export function draftOf(a: Pt, b: Pt): Block {
   const { kind, shape, levels, leaves, trunk, width, crown } = state.next;
@@ -32,6 +35,12 @@ export function draftOf(a: Pt, b: Pt): Block {
     draft.size = [side, side, draft.size[2]];
   }
   if (kind === "screen") fitScreen(draft);
+  if (kind === "camera") {
+    // A camera takes its size from a click, at the height of the eyes.
+    const at = footprint(a, a, base.size).position;
+    draft.position = [at[0], at[1], round(Math.max(0, Math.min(EYE, state.size[2] - base.size[2])))];
+    draft.size = [...base.size];
+  }
   return draft;
 }
 

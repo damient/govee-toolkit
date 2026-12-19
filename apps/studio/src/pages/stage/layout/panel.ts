@@ -9,6 +9,7 @@ import { textField, triple } from "./fields.ts";
 import { isScreen, screenSize } from "./screen.ts";
 import { hasFront, kindOf } from "./furniture.ts";
 import { kindFields } from "./kinds.ts";
+import { isCamera } from "./camera.ts";
 import { blocksSection } from "./next.ts";
 import { kindName } from "./widgets.ts";
 import { turnFacing } from "./tv.ts";
@@ -112,7 +113,7 @@ function actions(item: Block | Placed): HTMLElement {
   const row = element("div", "stage-actions");
   const isLight = "device" in item;
   const flood = isLight && shape(item.device) === "flood";
-  const turns = flood || !isLight || item.path !== undefined || shape(item.device) === "lamp";
+  const turns = flood || (!isLight && !isCamera(item)) || (isLight && (item.path !== undefined || shape(item.device) === "lamp"));
   if (turns) {
     const run = (vertical: boolean) => (): void => {
       if (flood) turnFronts(item, vertical);
@@ -167,8 +168,8 @@ function blockFields(o: Block): HTMLElement[] {
     triple(t("stage.position"), XYZ, o.position, (i, v) => {
       o.position[i] = Math.max(0, v);
     }),
-    // A tree takes its size from its trunk and its crown.
-    ...(o.kind === "tree"
+    // A tree takes its size from its trunk and its crown. A camera has a fixed size.
+    ...(o.kind === "tree" || isCamera(o)
       ? []
       : [
           triple(t("stage.size"), XYZ, o.size, (i, v) => {

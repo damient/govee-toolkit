@@ -37,9 +37,3 @@ export function paint(root: HTMLElement): Paint {
 }
 
 export const colorOf = (id: string, alpha = 1): string => `hsla(${hue(id)}, 90%, 62%, ${alpha})`;
-
-export function shade(hex: string, k: number): string {
-  const n = Number.parseInt(hex.slice(1), 16) || 0;
-  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.min(255, Math.round(v * k)));
-  return `rgb(${c.join(",")})`;
-}

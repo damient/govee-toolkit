@@ -1,5 +1,5 @@
-// The view turns in steps of 90° about `z`, so every box stays aligned with the axes of the view space (u, v).
-// A flat view drops `v`: it shows the side of the room that faces +v.
+// The iso view turns in steps of 90° about `z`. `project` gives the place of a point on the screen, as a camera that looks
+// from +u, +v, +z sees it. The 3D view uses the same map (`space/aim.ts`).
 
 import type { Pt, View } from "./model.ts";
 import type { Vec3 } from "../../../core/stage.ts";
@@ -33,66 +33,20 @@ function unrotate(u: number, v: number, r: number): Pt {
   }
 }
 
-export function projectUV(u: number, v: number, z: number, view: View): Pt {
-  if (view.flat) return [view.ox + u * view.scale, view.oy - z * view.scale];
-  return [view.ox + (u - v) * C * view.scale, view.oy + ((u + v) * S - z) * view.scale];
-}
-
 export function project([x, y, z]: Vec3, view: View): Pt {
   const [u, v] = rotate(x, y, view.rot);
-  return projectUV(u, v, z, view);
+  return [view.ox + (v - u) * C * view.scale, view.oy + ((u + v) * S - z) * view.scale];
 }
 
-/** A flat view gives `v` = 0: a drag there moves across the screen, and Shift moves up. */
 export function unproject(sx: number, sy: number, z: number, view: View): Pt {
-  if (view.flat) return unrotate((sx - view.ox) / view.scale, 0, view.rot);
   const a = (sx - view.ox) / (C * view.scale);
   const b = ((sy - view.oy) / view.scale + z) / S;
-  return unrotate((a + b) / 2, (b - a) / 2, view.rot);
-}
-
-/** The direction from the room to the viewer, in view space. */
-export function viewerUV(view: View): Vec3 {
-  return view.flat ? [0, 1, 0] : [1, 1, 1];
+  return unrotate((b - a) / 2, (a + b) / 2, view.rot);
 }
 
 /** The direction from the room to the viewer, in room space. */
 export function toViewer(view: View): Vec3 {
-  const [u, v, z] = viewerUV(view);
-  return [...unrotate(u, v, view.rot), z];
-}
-
-export interface Box {
-  u0: number;
-  u1: number;
-  v0: number;
-  v1: number;
-  z0: number;
-  z1: number;
-}
-
-/** The box in view space. A larger u or v is nearer to the viewer. */
-export function box(position: Vec3, size: Vec3, r: number): Box {
-  const [ua, va] = rotate(position[0], position[1], r);
-  const [ub, vb] = rotate(position[0] + size[0], position[1] + size[1], r);
-  return {
-    u0: Math.min(ua, ub),
-    u1: Math.max(ua, ub),
-    v0: Math.min(va, vb),
-    v1: Math.max(va, vb),
-    z0: position[2],
-    z1: position[2] + size[2],
-  };
-}
-
-export function inside([x, y]: Pt, polygon: Pt[]): boolean {
-  let hit = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
-    const [xi, yi] = polygon[i] ?? [0, 0];
-    const [xj, yj] = polygon[j] ?? [0, 0];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
+  return [...unrotate(1, 1, view.rot), 1];
 }
 
 export function distanceToSegment([px, py]: Pt, [ax, ay]: Pt, [bx, by]: Pt): number {

@@ -1,7 +1,7 @@
 /** Metres. `x` along the width, `y` along the depth, `z` up. */
 export type Vec3 = [number, number, number];
 
-export type BlockKind = "screen" | "shelf" | "chair" | "sofa" | "tree";
+export type BlockKind = "screen" | "shelf" | "chair" | "sofa" | "tree" | "camera";
 
 /** The shape of a plain block inside its `size`. Absent: a box. */
 export type BlockShape = "cylinder" | "sphere";
@@ -15,7 +15,7 @@ export interface Block {
   size: Vec3;
   /** `screen`: the screen that DreamView maps. A room holds one at most. Absent: a plain block. */
   kind?: BlockKind;
-  /** The direction of the front, on the floor. Absent: the block faces the middle of the room. */
+  /** The direction of the front, on the floor, or the aim of a `camera`. Absent: the block faces the middle of the room. */
   facing?: Vec3;
   /** The shelf count of a `shelf`, 1 to 20. Absent: 4. */
   levels?: number;
@@ -27,6 +27,8 @@ export interface Block {
   wall?: number;
   /** The trunk height of a `tree` under its crown, in metres, 0 to the height of `size`. Absent: 35 % of that height. */
   trunk?: number;
+  /** The vertical field of view of a `camera`, in degrees, 10 to 150. Absent: 60. */
+  fov?: number;
 }
 
 /** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */

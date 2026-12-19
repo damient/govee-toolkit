@@ -1,7 +1,8 @@
 import type { Block } from "../../../core/stage.ts";
 import { changed, checkpoint, round, state } from "./model.ts";
 import { trunkOf } from "./tree.ts";
-import { KINDS, type Kind, LEVELS, hasFront, kindOf } from "./furniture.ts";
+import { DEFAULTS, KINDS, type Kind, LEVELS, hasFront, kindOf } from "./furniture.ts";
+import { cameraFields } from "./camera.ts";
 import { numberField } from "./fields.ts";
 import { kindSelect, leavesRow, levelsOf, shapeSelect, switchRow, treeRows, wallOf } from "./widgets.ts";
 import { t } from "../../../core/i18n.ts";
@@ -32,7 +33,9 @@ function setKind(o: Block, kind: Kind): void {
     delete o.leaves;
     delete o.trunk;
   }
-  if (!hasFront(o)) delete o.facing;
+  if (kind === "camera") o.size = [...DEFAULTS.camera.size];
+  else delete o.fov;
+  if (!hasFront(o) && kind !== "camera") delete o.facing;
 }
 
 /** The shape of a plain block. A cylinder can be hollow, with a wall in metres. */
@@ -84,6 +87,7 @@ export function kindFields(o: Block): HTMLElement[] {
     ),
   ];
   if (o.kind === undefined) fields.push(...shapeFields(o));
+  if (o.kind === "camera") fields.push(...cameraFields(o));
   if (o.kind === "shelf") {
     fields.push(
       numberField(
