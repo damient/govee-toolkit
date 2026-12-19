@@ -9,14 +9,15 @@ import { t } from "../../../core/i18n.ts";
 const SWAP = "M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7";
 
 const name = (f: Fixture): string => f.name ?? f.sku ?? f.id;
+const placed = (f: Fixture): number => (light(f.id) ? 0 : 1);
 
-/** The known lights of the model of `id`, in the room or not, `id` excepted, sorted by name. */
+/** The known lights of the model of `id`, `id` excepted: the lights placed in the room first, then the others, each part sorted by name. */
 function twins(id: string, all: Fixture[]): Fixture[] {
   const sku = device(id)?.sku ?? null;
   if (sku === null) return [];
   const every = [...all, ...state.devices.filter((d) => !all.some((f) => f.id === d.id))];
   const list = every.filter((f) => f.sku === sku && f.id !== id);
-  list.sort((a, b) => name(a).localeCompare(name(b), undefined, { numeric: true }));
+  list.sort((a, b) => placed(a) - placed(b) || name(a).localeCompare(name(b), undefined, { numeric: true }));
   return list;
 }
 
@@ -48,7 +49,7 @@ export function swap(from: string, to: Fixture): void {
   changed();
 }
 
-/** A menu of the lights of the same model. `null` when there is none. */
+/** A menu of the lights of the same model. A light placed in the room carries a check, and a pick swaps the two places. `null` when there is none. */
 export function swapMenu(id: string, all: Fixture[]): HTMLElement | null {
   const others = twins(id, all);
   if (others.length === 0) return null;
@@ -63,7 +64,7 @@ export function swapMenu(id: string, all: Fixture[]): HTMLElement | null {
           swap(id, f);
         },
       };
-      if (state.devices.some((d) => d.id === f.id)) item.trailing = CHECK;
+      if (light(f.id)) item.trailing = CHECK;
       return item;
     }),
   });

@@ -115,6 +115,10 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- In the room editor, the swap menu of a light lists first the lights of
+  the same model that the room places, each with a check. A pick swaps the
+  two places.
+
 - In the 3D view, a tree with leaves shows a crown of real leaves in place
   of a stack of discs. The light of a lamp goes through the gaps between
   the leaves, and the shadow of the crown keeps those gaps.
