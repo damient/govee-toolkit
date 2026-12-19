@@ -1,0 +1,105 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+
+schema_version: 1
+
+sku: "H80C4"
+family: "rgbic-strip"
+name: "Christmas String Lights 2 (20m)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-segments
+  - lan-zone-brightness
+  - lan-music
+  - scene-rgbic
+  - ble-core
+  - ble-reads
+  - ble-music
+  - ble-segments
+  - ble-zone-mask
+  - ble-wifi-provision
+  - cloud-openapi
+  - cloud-segments
+  - cloud-zone-settings
+  - cloud-music
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 9000] }
+  music:
+  segment_brightness:
+  segments:
+    count: 10             # the phone controller's per-model configuration
+    native_pixels: 200   # the same source
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. Nobody probed this model: the commands are the ones that H70C4 answered.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Nobody probed this model: the commands are the ones that H70C4 answered.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API. Nobody probed this model.
+
+overrides:
+  lan:
+    segment_brightness_masked:
+      args:
+        zones: { count: 10 }
+    segment_color_masked:
+      args:
+        zones: { count: 10 }
+    segment_color:
+      args:
+        gradient: { default: 0 }
+        nb_seg: { range: [1, 200] }
+        colors: { max_len: 200 }
+  ble:
+    segment_brightness_masked:
+      args:
+        zones: { count: 10 }
+    color:
+      args:
+        zones: { count: 10 }
+    colortemp:
+      args:
+        zones: { count: 10 }
+    segment_color:
+      args:
+        zones: { count: 10 }
+  cloud:
+    segment_color:
+      args:
+        zones: { count: 10 }
+    segment_brightness:
+      args:
+        zones: { count: 10 }
+
+geometry:
+  length_m: 20
+
+measurements:
+  frame_gap_ms: { lan: 50, ble: 10 }  # the values measured on H70C4, not on
+                                     # this model
+
+verified:
+  by: ""
+  firmware: ""
+  date: ""
+  notes: ""

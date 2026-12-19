@@ -1,0 +1,515 @@
+{
+  "description": "Conformance vectors for H70C4 over ble. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bytes for these arguments. The wire carries no envelope here, so a vector states `frames_hex` and no `message`. See ../README.md.",
+  "sku": "H70C4",
+  "mode": "ble",
+  "errors": [
+    {
+      "name": "a timezone offset in minutes that is not minutes",
+      "command": "wifi_provision",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 90,
+        "iot_version": 0
+      },
+      "code": "out_of_range"
+    },
+    {
+      "name": "an SSID longer than the field can carry",
+      "command": "wifi_provision",
+      "args": {
+        "network": "0123456789012345678901234567890123456789",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 0,
+        "iot_version": 0
+      },
+      "code": "out_of_range"
+    },
+    {
+      "name": "the API block is a command of its own, not an argument to add",
+      "command": "wifi_provision",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 0,
+        "iot_version": 0,
+        "api_url": "https://device.govee.com"
+      },
+      "code": "unknown_arg"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "music, effect 3 with the colors left to the firmware",
+      "command": "music",
+      "args": {
+        "effect": 3,
+        "sensitivity": 99,
+        "soft": 0,
+        "color_mode": 0,
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "frames_hex": [
+        "3305130363000000000000000000000000000045"
+      ],
+      "source": "docs/protocol/ble.md 2.7: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the live sub-mode",
+      "command": "read_mode",
+      "args": {},
+      "frames_hex": [
+        "aa050000000000000000000000000000000000af"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "power on",
+      "command": "power",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "3301010000000000000000000000000000000033"
+      ],
+      "source": "docs/protocol/ble.md 2.1: derived from the documented layout, not captured"
+    },
+    {
+      "name": "power off",
+      "command": "power",
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "3301000000000000000000000000000000000032"
+      ],
+      "source": "docs/protocol/ble.md 2.1: derived from the documented layout, not captured"
+    },
+    {
+      "name": "brightness 50%",
+      "command": "brightness",
+      "args": {
+        "level": 50
+      },
+      "frames_hex": [
+        "3304320000000000000000000000000000000005"
+      ],
+      "source": "docs/protocol/ble.md 2.2: derived from the documented layout, not captured"
+    },
+    {
+      "name": "one color over the whole pack",
+      "command": "color",
+      "args": {
+        "r": 255,
+        "g": 0,
+        "b": 0,
+        "zones": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "frames_hex": [
+        "33051501ff000000000000000f000000000000d2"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "colour red over the four zones",
+      "command": "segment_color",
+      "args": {
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "zones": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "frames_hex": [
+        "33051501ff000000000000000f000000000000d2"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured. See the other segment_color vector"
+    },
+    {
+      "name": "colour green over zones 0 and 2 only",
+      "command": "segment_color",
+      "args": {
+        "colors": [
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "zones": [
+          0,
+          2
+        ]
+      },
+      "frames_hex": [
+        "3305150100ff00000000000005000000000000d8"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured. Least significant bit first, so zones 0 and 2 are 0x05"
+    },
+    {
+      "name": "4000 K with the rendering the caller supplies",
+      "command": "colortemp",
+      "args": {
+        "kelvin": 4000,
+        "white_r": 255,
+        "white_g": 170,
+        "white_b": 110,
+        "zones": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "frames_hex": [
+        "330515010000000fa0ffaa6e0f000000000000b9"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "brightness of zones 0 and 1",
+      "command": "segment_brightness_masked",
+      "args": {
+        "level": 50,
+        "zones": [
+          0,
+          1
+        ]
+      },
+      "frames_hex": [
+        "3305150232030000000000000000000000000010"
+      ],
+      "source": "docs/protocol/ble.md 2.4: derived from the documented layout, not captured"
+    },
+    {
+      "name": "all fifteen zone brightnesses at once",
+      "command": "segment_brightness",
+      "args": {
+        "levels": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50,
+          40,
+          30,
+          20,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "frames_hex": [
+        "33051503645a50463c32281e140a0a0a0a0a0a24"
+      ],
+      "source": "docs/protocol/ble.md 2.5: derived from the documented layout, not captured"
+    },
+    {
+      "name": "zone interpolation on",
+      "command": "gradient",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "33a3010000000000000000000000000000000091"
+      ],
+      "source": "docs/protocol/ble.md 2.6: derived from the documented layout, not captured"
+    },
+    {
+      "name": "zone interpolation off",
+      "command": "gradient",
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "33a3000000000000000000000000000000000090"
+      ],
+      "source": "docs/protocol/ble.md 2.6: derived from the documented layout, not captured"
+    },
+    {
+      "name": "status: power, then brightness",
+      "command": "status",
+      "args": {},
+      "frames_hex": [
+        "aa010000000000000000000000000000000000ab",
+        "aa040000000000000000000000000000000000ae"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the segment count",
+      "command": "read_segment_count",
+      "args": {},
+      "frames_hex": [
+        "aa0f0000000000000000000000000000000000a5"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the IC count",
+      "command": "read_ic_count",
+      "args": {},
+      "frames_hex": [
+        "aa400000000000000000000000000000000000ea"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the hardware version",
+      "command": "read_hardware_version",
+      "args": {},
+      "frames_hex": [
+        "aa2000000000000000000000000000000000008a"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the software version",
+      "command": "read_software_version",
+      "args": {},
+      "frames_hex": [
+        "aa2100000000000000000000000000000000008b"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the first zone group",
+      "command": "read_zone_state",
+      "args": {
+        "group": 1
+      },
+      "frames_hex": [
+        "aaa501000000000000000000000000000000000e"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the last zone group",
+      "command": "read_zone_state",
+      "args": {
+        "group": 5
+      },
+      "frames_hex": [
+        "aaa505000000000000000000000000000000000a"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured"
+    },
+    {
+      "name": "a scene of 40 bytes, code 16182, low byte first",
+      "command": "scene_rgbic",
+      "args": {
+        "code": 16182,
+        "param": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "scene_type": 2
+      },
+      "frames_hex": [
+        "a3000103020102030405060708090a0b0c0d0eac",
+        "a3010f101112131415161718191a1b1c1d1e1fad",
+        "a3ff202122232425262728000000000000000074",
+        "330504363f00000000000000000000000000003b"
+      ],
+      "source": "docs/protocol/ble.md 6.5: derived from the documented layout, not captured"
+    },
+    {
+      "name": "a stored scene, code 8",
+      "command": "scene_builtin",
+      "args": {
+        "code": 8
+      },
+      "frames_hex": [
+        "330504080000000000000000000000000000003a"
+      ],
+      "source": "docs/protocol/ble.md 6.5: derived from the documented layout, not captured"
+    },
+    {
+      "name": "a type 1 scene of 20 bytes, code 107",
+      "command": "scene_rgb",
+      "args": {
+        "code": 107,
+        "param": [
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84
+        ],
+        "scene_type": 1
+      },
+      "frames_hex": [
+        "a3000102014142434445464748494a4b4c4d4eae",
+        "a3ff4f5051525354000000000000000000000047",
+        "3305046b00000000000000000000000000000059"
+      ],
+      "source": "docs/protocol/ble.md 6.5: derived from the documented layout, not captured"
+    },
+    {
+      "name": "read the dynamic API type",
+      "command": "read_dynamic_api",
+      "args": {},
+      "frames_hex": [
+        "aaab000000000000000000000000000000000001"
+      ],
+      "source": "docs/protocol/ble.md 3: worked out from the documented layout, not captured and not sent to this model"
+    },
+    {
+      "name": "wake the Wi-Fi module before provisioning",
+      "command": "wifi_link_start",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "3317010000000000000000000000000000000025"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout, not captured and not sent to this model"
+    },
+    {
+      "name": "release the Wi-Fi module after provisioning",
+      "command": "wifi_link_start",
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "3317000000000000000000000000000000000024"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout, not captured and not sent to this model"
+    },
+    {
+      "name": "Wi-Fi provisioning, SSID Test, password abc, UTC+2",
+      "command": "wifi_provision",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 0,
+        "iot_version": 0
+      },
+      "frames_hex": [
+        "a1110001000000000000000000000000000000b1",
+        "a1110104546573740361626300020000000000e2",
+        "a111ff000000000000000000000000000000004f"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout, not captured and not sent to this model"
+    },
+    {
+      "name": "Wi-Fi provisioning with an empty password",
+      "command": "wifi_provision",
+      "args": {
+        "network": "Test",
+        "password": "",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 0,
+        "iot_version": 0
+      },
+      "frames_hex": [
+        "a1110001000000000000000000000000000000b1",
+        "a111010454657374000002000000000000000081",
+        "a111ff000000000000000000000000000000004f"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout, not captured and not sent to this model"
+    },
+    {
+      "name": "Wi-Fi provisioning carrying the API block, three data frames",
+      "command": "wifi_provision_with_api",
+      "args": {
+        "network": "Test",
+        "password": "abc",
+        "run_mode": 0,
+        "timezone_hours": 2,
+        "timezone_minutes": 0,
+        "iot_version": 0,
+        "api_url": "https://device.govee.com"
+      },
+      "frames_hex": [
+        "a1110003000000000000000000000000000000b3",
+        "a111010454657374036162630002000000186892",
+        "a11102747470733a2f2f6465766963652e676fb5",
+        "a111037665652e636f6d0000000000000000008a",
+        "a111ff000000000000000000000000000000004f"
+      ],
+      "source": "docs/protocol/ble.md 4: worked out from the documented layout, not captured and not sent to this model"
+    }
+  ]
+}

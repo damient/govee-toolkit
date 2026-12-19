@@ -43,6 +43,12 @@ generated artifact, and it carries the schema revision that it was built at.
   as `(5m)`. A kit as `(2*10m)` gets the sum.
 - `H619A` to `H619E`, `H619Z`, `H61C2`, `H61C3` and `H61F2` get the
   `geometry.length_m` that their model name gives.
+- `H70C4`, a 20 m string of 200 LEDs, tested over every mode: 2700 to 9000 K,
+  10 zones, music, scenes on `lan`, and each LED through the segment channel.
+- `H80C4`, `H70C5`, `H80C5`, `H70C7` and `H70C9` take the commands of
+  `H70C4`, with their LED count, zones and length. Not tested on a unit.
+- `frame_gap_ms` in `measurements:`: `H70C4` records 50 ms over `lan` and
+  10 ms over `ble`, and its five siblings take the same values.
 - `listed/govee-lan-white-2700-9000.yaml` takes the 12 listed models with
   that range.
 - 142 listed models get `colortemp`, which the phone controller offers in

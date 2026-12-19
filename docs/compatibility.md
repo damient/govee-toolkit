@@ -118,7 +118,13 @@ such in the device file until someone verifies them.
 | [H61F2](../devices/H61F2.yaml) | rgbic-strip | Strip Light 2 Pro (2m) | partial | ? | ? | ✅ 2026-11-21 |
 | [H7057](../devices/H7057.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (4 Pack) | full | full | full | ✅ 2026-12-18 |
 | [H7058](../devices/H7058.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (6 Pack) | ? | ? | ? | ? |
+| [H70C4](../devices/H70C4.yaml) | rgbic-strip | Christmas String Lights 2 (20m) | full | full | full | ✅ 2026-12-19 |
+| [H70C5](../devices/H70C5.yaml) | rgbic-strip | Christmas String Lights 2 (30m) | ? | ? | ? | ? |
+| [H70C7](../devices/H70C7.yaml) | rgbic-strip | Christmas String Lights 2 (50m) | ? | ? | ? | ? |
+| [H70C9](../devices/H70C9.yaml) | rgbic-strip | Christmas String Lights 2 (100m) | ? | ? | ? | ? |
 | [H8057](../devices/H8057.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (4 Pack) | ? | ? | ? | ? |
+| [H80C4](../devices/H80C4.yaml) | rgbic-strip | Christmas String Lights 2 (20m) | ? | ? | ? | ? |
+| [H80C5](../devices/H80C5.yaml) | rgbic-strip | Christmas String Lights 2 (30m) | ? | ? | ? | ? |
 | [R14B1](../devices/R14B1.yaml) | rgbww-bulb | Smart Bulb | ? | ? | ? | ? |
 <!-- /generated -->
 
@@ -140,18 +146,18 @@ such in the device file until someone verifies them.
 | H6046 | ✅ | ✅ | - | - | ✅ | ✅ |
 | H6047 | ✅ | ✅ | - | - | ✅ | ✅ |
 | H6056 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| H6061 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H6061 | ✅ | ✅ | ✅ | - | ✅ | ✅ |
 | H6062 | ✅ | ✅ | - | - | ✅ | ✅ |
 | H6065 | ✅ | ✅ | - | - | ✅ | ✅ |
-| H6066 | ✅ | ✅ | - | - | ✅ | ✅ |
-| H6067 | ✅ | ✅ | - | - | ✅ | ✅ |
+| H6066 | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H6067 | ✅ | ✅ | ✅ | - | ✅ | ✅ |
 | H6072 | ✅ | ✅ | - | - | ✅ | ✅ |
-| H619A | ✅ | ✅ | - | - | ✅ | ✅ |
-| H619B | ✅ | ✅ | - | - | ✅ | ✅ |
-| H619C | ✅ | ✅ | - | - | ✅ | ✅ |
-| H619D | ✅ | ✅ | - | - | ✅ | ✅ |
-| H619E | ✅ | ✅ | - | - | ✅ | ✅ |
-| H619Z | ✅ | ✅ | - | - | ✅ | ✅ |
+| H619A | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619B | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619C | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619D | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619E | ✅ | ✅ | ✅ | - | ✅ | ✅ |
+| H619Z | ✅ | ✅ | ✅ | - | ✅ | ✅ |
 | H61A0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H61A2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -164,7 +170,13 @@ such in the device file until someone verifies them.
 | H61F2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H7057 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H7058 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H70C9 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H8057 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H80C4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H80C5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | R14B1 | ✅ | ✅ | ✅ | - | ✅ | - |
 <!-- /generated -->
 
