@@ -114,6 +114,10 @@ pub enum Floor {
 }
 
 impl Floor {
+    #[allow(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "`skip_serializing_if` passes a reference"
+    )]
     fn is_flat(&self) -> bool {
         *self == Self::Flat
     }
@@ -173,9 +177,13 @@ pub struct Placement {
     /// Where column 0 of a lamp faces.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
-    /// The joints of a strip, 25 cm apart.
+    /// The joints of a strip, 25 cm apart, or any joints when `free`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path: Option<Vec<[f64; 3]>>,
+    /// A `path` that follows the real light, as a photo trace gives it, off the
+    /// 25 cm grid.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub free: bool,
     /// The front of each light of a chain, one per joint of `path`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facings: Option<Vec<[f64; 3]>>,

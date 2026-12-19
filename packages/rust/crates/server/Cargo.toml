@@ -85,6 +85,8 @@ tracing.workspace = true
 trash = "5"
 # The backup zip. `zlib-rs` (Zlib) compresses the JSON and the effects.
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+# The photos of a strip trace: the browser sends them as JPEG.
+zune-jpeg = "0.5"
 rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
 
 [target.'cfg(windows)'.dependencies]

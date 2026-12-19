@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Weak};
 
 mod access;
+mod answer;
 mod apply;
 #[cfg(feature = "ble")]
 mod arp;
@@ -59,48 +60,19 @@ mod store;
 mod studio;
 mod sync;
 mod tls;
+mod trace;
 mod web;
 mod wifi;
 mod work;
 
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use axum::{Extension, Json, Router, middleware};
+use axum::{Extension, Router, middleware};
 
+pub(crate) use crate::answer::{refuse, refuse_io, unanswered};
 pub(crate) use crate::dreamview::Capture;
 pub use crate::signals::{Awake, Welcomed};
 pub use crate::stats::flush;
 pub use crate::storage::{Storage, Trash};
-
-/// An answer 500 enters the statistics of the server: `stats/mod.rs`.
-#[track_caller]
-pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
-    if status == StatusCode::INTERNAL_SERVER_ERROR {
-        stats::fault(error, std::panic::Location::caller());
-    }
-    (status, Json(serde_json::json!({ "error": error }))).into_response()
-}
-
-/// A walk that a light did not take. The code is the one of a transport
-/// `Unreachable`, so a client explains both the same way.
-pub(crate) fn unanswered(error: &str) -> Response {
-    (
-        StatusCode::SERVICE_UNAVAILABLE,
-        Json(serde_json::json!({ "error": error, "code": "unreachable" })),
-    )
-        .into_response()
-}
-
-#[track_caller]
-pub(crate) fn refuse_io(error: &io::Error) -> Response {
-    let status = if error.kind() == io::ErrorKind::InvalidData {
-        StatusCode::CONFLICT
-    } else {
-        StatusCode::INTERNAL_SERVER_ERROR
-    };
-    refuse(status, &error.to_string())
-}
 
 /// Loopback only. On the network, `access.rs` asks for the code.
 pub const DEFAULT_LISTEN: &str = "127.0.0.1:4080";
@@ -181,7 +153,8 @@ fn stage(
     };
     let routes = stages::routes(Arc::clone(stages), Arc::clone(rooms), Arc::clone(sdk))
         .merge(library::routes(Arc::clone(&library)))
-        .merge(player::routes(sources));
+        .merge(player::routes(sources))
+        .merge(trace::routes(sdk));
     (routes, library, players)
 }
 

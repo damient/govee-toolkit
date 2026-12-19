@@ -27,6 +27,7 @@ fn parts() -> (Stage, Vec<RoomLight>) {
                 facing: Some([0.0, 1.0, 0.0]),
                 path: None,
                 facings: None,
+                free: false,
             },
             Placement {
                 device: "STRIP".to_owned(),
