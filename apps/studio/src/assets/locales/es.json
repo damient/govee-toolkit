@@ -341,6 +341,7 @@
   "title.back": "Atrás",
   "loading.label": "Cargando",
   "stage.rooms.none": "Crea tu primera estancia",
+  "stage.rooms.all": "Todas las habitaciones",
   "stage.rooms.body": "Coloca tus luces en 3D y luego crea espectáculos de luz.",
   "stage.failed": "Stage no se pudo cargar.",
   "stage.library.failed": "Las escenas no se pudieron cargar.",

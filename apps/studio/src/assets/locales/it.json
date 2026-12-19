@@ -341,6 +341,7 @@
   "title.back": "Indietro",
   "loading.label": "Caricamento",
   "stage.rooms.none": "Crea la tua prima stanza",
+  "stage.rooms.all": "Tutte le stanze",
   "stage.rooms.body": "Posiziona le luci in 3D, poi crea spettacoli di luce.",
   "stage.failed": "Stage non è riuscito a caricarsi.",
   "stage.library.failed": "Le scene non sono riuscite a caricarsi.",

@@ -7,6 +7,15 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Stage and Library keep their tab in the address (`?tab=`), so a reload
+  shows the same tab.
+- Stage and Library have a room select. Stage then shows the room, its pads
+  and its scenes, and leaves out the effects. Library shows the Home scenes
+  of the room, and leaves out the tracks and the presets. Home, Library and
+  Stage share the room that the user picked last, and `?room=` keeps it in
+  the address.
+- The form of a Home scene sets its room.
+- The edit mode of a pad grid sets its room. The room is optional.
 - A Stage block has a type: a plain block, a TV, a shelf, a chair, a sofa or
   a tree. A tile with an icon picks each type. "Add a block", the first item
   of the To place list, or the block tool, shows the type of the next block

@@ -6,9 +6,10 @@ import { padsHref } from "../pads/paths.ts";
 import { pageIcon } from "../../components/icon/pages.ts";
 import { reloader } from "../../core/reload.ts";
 
-export type Pads = HTMLLIElement[] | string;
+/** The grids, or the text of the failure. */
+export type Pads = Grid[] | string;
 
-function cards(grids: Grid[]): HTMLLIElement[] {
+export function padCards(grids: Grid[]): HTMLLIElement[] {
   return grids.map((grid) => linkCard(pageIcon("pads"), grid.name, `${String(grid.columns)} × ${String(grid.rows)}`, padsHref(grid.id)));
 }
 
@@ -16,11 +17,11 @@ export function watchPads(first: Grid[] | { failure: unknown }, signal: AbortSig
   const fail = (failure: unknown): void => {
     show(explain(failure));
   };
-  const load = reloader(loadGrids, signal, (grids) => { show(cards(grids)); }, fail);
+  const load = reloader(loadGrids, signal, (grids) => { show(grids); }, fail);
   const stop = listen((event) => {
     if (event.kind === "changed" && ["pads", "all"].includes(event.what)) load();
   });
   signal.addEventListener("abort", stop);
   if ("failure" in first) fail(first.failure);
-  else show(cards(first));
+  else show(first);
 }

@@ -1,9 +1,10 @@
 // A page of cards in sections, with segments that pick one section or All. Library and Stage use it.
-// A click on the segment that is checked goes back to All.
+// A click on the segment that is checked goes back to All. `?tab=` in the address keeps the segment over a reload.
 
 import { type Fit, follow, grid } from "./grid.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";
+import { queryOf, setQuery } from "../../core/router.ts";
 import { seg } from "../../components/seg/seg.ts";
 
 export interface Section<S extends string> {
@@ -21,7 +22,11 @@ export interface ShelfSpec<S extends string> {
   labels: Record<S | "all", Key>;
   /** The segment of the page. It stays while the user moves between pages. */
   memory: { segment: S | "all" };
+  /** Called after the user picks another segment. */
+  changed?: (segment: S | "all") => void;
 }
+
+const TAB = "tab";
 
 export interface Shelf<S extends string> {
   group: HTMLElement;
@@ -39,7 +44,23 @@ function spacer(heading: HTMLElement): HTMLElement {
   return heading;
 }
 
+/** The segment of the address wins over the memory. The address then shows the segment. */
+function start<S extends string>(spec: ShelfSpec<S>): void {
+  const asked = queryOf(TAB);
+  const found = spec.order.find((value) => value === asked);
+  if (found !== undefined) spec.memory.segment = found;
+  else if (asked === "all") spec.memory.segment = "all";
+  setQuery(TAB, spec.memory.segment === "all" ? null : spec.memory.segment);
+}
+
+function pick<S extends string>(spec: ShelfSpec<S>, to: S | "all"): void {
+  spec.memory.segment = to;
+  setQuery(TAB, to === "all" ? null : to);
+  spec.changed?.(to);
+}
+
 export function shelf<S extends string>(spec: ShelfSpec<S>, signal: AbortSignal): Shelf<S> {
+  start(spec);
   const body = element("div", "library-body");
   let last: Section<S>[] = [];
   const fit = follow(body, signal);
@@ -60,12 +81,12 @@ export function shelf<S extends string>(spec: ShelfSpec<S>, signal: AbortSignal)
     value: spec.memory.segment,
     again: "all",
     change: (value) => {
-      spec.memory.segment = value;
+      pick(spec, value);
       draw(last);
     },
   });
   const go = (to: S): void => {
-    spec.memory.segment = to;
+    pick(spec, to);
     segments.set(to, true);
     draw(last);
     toTop(body);

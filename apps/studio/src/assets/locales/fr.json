@@ -341,6 +341,7 @@
   "title.back": "Retour",
   "loading.label": "Chargement",
   "stage.rooms.none": "Créez votre première pièce",
+  "stage.rooms.all": "Toutes les pièces",
   "stage.rooms.body": "Placez vos lumières en 3D, puis créez des spectacles lumineux.",
   "stage.failed": "Stage n'a pas pu se charger.",
   "stage.library.failed": "Les scènes n'ont pas pu se charger.",

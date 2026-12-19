@@ -58,7 +58,7 @@ export function stagePage(view: HTMLElement, signal: AbortSignal): void {
       showRoom(root, data, room, signal);
       return;
     }
-    const { group, body } = stageIndex(data, signal);
-    root.replaceChildren(title({ text: t("nav.stage"), page: "stage", end: [group, addMenu(data.rooms)] }), body);
+    const { group, filter, body } = stageIndex(data, signal);
+    root.replaceChildren(title({ text: t("nav.stage"), page: "stage", end: [filter, group, addMenu(data.rooms)] }), body);
   });
 }

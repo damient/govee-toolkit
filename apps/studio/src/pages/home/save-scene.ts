@@ -33,11 +33,12 @@ const only = (lights: LightState[], chosen: string[] | undefined): LightState[] 
 async function addScene(cards: HomeCard[], lights: LightState[], room: string): Promise<void> {
   // The event stream keeps `basicScenes()` current: a read here waits behind the status reads of the cards.
   const choices = choicesOf(cards, () => true);
-  const asked = await askScene(t("scene.save.title"), { name: defaultName(), repeat: false }, choices);
+  const start = { name: defaultName(), repeat: false, ...(room === ALL ? {} : { room }) };
+  const asked = await askScene(t("scene.save.title"), start, choices);
   if (asked === null) return;
   const { chosen, ...fields } = asked;
   try {
-    await addBasicScene({ ...fields, ...(room === ALL ? {} : { room }), lights: only(lights, chosen) });
+    await addBasicScene({ ...fields, lights: only(lights, chosen) });
     toast({ tone: "success", title: t("scene.saved", { name: fields.name }) });
   } catch (failure) {
     faultToast(failure, fields.name);
@@ -50,7 +51,7 @@ async function updateScene(scene: BasicScene, cards: HomeCard[], lights: LightSt
   const choices = choicesOf(cards, (card) => held.has(card.found.id));
   const asked = await askScene(t("scene.edit.title", { name: scene.name }), scene, choices);
   if (asked === null) return;
-  const { id, track: _track, repeat: _repeat, ...kept } = scene;
+  const { id, room: _room, track: _track, repeat: _repeat, ...kept } = scene;
   const { chosen, ...fields } = asked;
   const listed = new Set(choices.map((choice) => choice.id));
   const away = scene.lights.filter((light) => !listed.has(light.device));

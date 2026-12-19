@@ -341,6 +341,7 @@
   "title.back": "Back",
   "loading.label": "Loading",
   "stage.rooms.none": "Create your first room",
+  "stage.rooms.all": "All rooms",
   "stage.rooms.body": "Place your lights in 3D, then create light shows.",
   "stage.failed": "Stage could not load.",
   "stage.library.failed": "The scenes could not load.",
