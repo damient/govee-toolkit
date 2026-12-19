@@ -113,7 +113,8 @@ export function roomCard(room: Room, index: number, lights: Map<string, Found>, 
   const card = element("section", "room-card");
   card.dataset.drop = String(index);
   const list = element("div", "room-lights");
-  const placed = room.devices.flatMap((id) => lights.get(id) ?? []).sort(byLabel);
+  const placed = room.devices.flatMap((id) => lights.get(id) ?? []);
+  placed.sort(byLabel);
   for (const light of placed) {
     const id = light.id;
     const chip = actions.chip(light, index);

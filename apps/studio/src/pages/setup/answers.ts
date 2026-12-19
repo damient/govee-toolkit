@@ -35,7 +35,9 @@ export class Answers {
   /** The lights that answer first, then by name. */
   order(lights: Found[]): Found[] {
     const late = (light: Found): number => (this.answers.get(light.id) === true ? 0 : 1);
-    return [...lights].sort((a, b) => late(a) - late(b) || byLabel(a, b));
+    const sorted = [...lights];
+    sorted.sort((a, b) => late(a) - late(b) || byLabel(a, b));
+    return sorted;
   }
 
   /** Swap the dot in place: a render in the middle of a drag would drop the gesture. */

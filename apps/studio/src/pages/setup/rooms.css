@@ -40,8 +40,11 @@
 .chip-dot { flex: none; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--muted); cursor: help; }
 .chip-dot.online { background: var(--accent-green); }
 .chip-dot.checking { animation: chip-dot-pulse 1.2s ease-in-out infinite; }
+
 @keyframes chip-dot-pulse { 50% { opacity: .3; } }
+
 @media (prefers-reduced-motion: reduce) { .chip-dot.checking { animation: none; } }
+
 .chip-dot:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
 .chip .chip-find { flex: none; width: 28px; height: 28px; }
 .chip .chip-find svg { width: 15px; height: 15px; }
