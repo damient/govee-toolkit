@@ -70,7 +70,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - In the Stage room editor, the panel of a selected light identifies it, and
   swaps it with another light of the same model. A light of the room takes
   the place of the other one. A light from outside the room joins it, and
-  the old light leaves the room.
+  the old light leaves the room. The menu sorts the lights by name, and a
+  check marks the lights of the room.
 
 ### Changed
 

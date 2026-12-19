@@ -13,5 +13,6 @@
   background: none; color: var(--text); font: 500 14px/1.2 var(--sans); text-align: left; cursor: pointer;
 }
 .menu-item svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.menu-item svg.menu-trailing { margin-left: auto; color: var(--text); }
 .menu-item:is(:hover, :focus-visible) { background: var(--panel); outline: none; }
 .menu-item.danger, .menu-item.danger svg { color: var(--ember); }

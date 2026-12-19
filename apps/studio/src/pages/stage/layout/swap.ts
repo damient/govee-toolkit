@@ -2,18 +2,22 @@ import type { Fixture } from "../../../core/stage.ts";
 import { type Member, changed, checkpoint, device, label, light, state } from "./model.ts";
 import { identify } from "../../../core/api.ts";
 import { identifyButton } from "../../setup/light.ts";
-import { menu } from "../../../components/menu/menu.ts";
-import { BULB, SEARCH, icon } from "../../../components/icon/icon.ts";
+import { type MenuItem, menu } from "../../../components/menu/menu.ts";
+import { BULB, CHECK, SEARCH, icon } from "../../../components/icon/icon.ts";
 import { t } from "../../../core/i18n.ts";
 
 const SWAP = "M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7";
 
-/** The known lights of the model of `id`, in the room or not, `id` excepted. */
+const name = (f: Fixture): string => f.name ?? f.sku ?? f.id;
+
+/** The known lights of the model of `id`, in the room or not, `id` excepted, sorted by name. */
 function twins(id: string, all: Fixture[]): Fixture[] {
   const sku = device(id)?.sku ?? null;
   if (sku === null) return [];
   const every = [...all, ...state.devices.filter((d) => !all.some((f) => f.id === d.id))];
-  return every.filter((f) => f.sku === sku && f.id !== id);
+  const list = every.filter((f) => f.sku === sku && f.id !== id);
+  list.sort((a, b) => name(a).localeCompare(name(b), undefined, { numeric: true }));
+  return list;
 }
 
 /**
@@ -51,13 +55,17 @@ export function swapMenu(id: string, all: Fixture[]): HTMLElement | null {
   return menu({
     label: t("stage.light.swap"),
     icon: SWAP,
-    items: others.map((f) => ({
-      text: f.name ?? f.sku ?? f.id,
-      icon: BULB,
-      run: () => {
-        swap(id, f);
-      },
-    })),
+    items: others.map((f) => {
+      const item: MenuItem = {
+        text: name(f),
+        icon: BULB,
+        run: () => {
+          swap(id, f);
+        },
+      };
+      if (state.devices.some((d) => d.id === f.id)) item.trailing = CHECK;
+      return item;
+    }),
   });
 }
 
