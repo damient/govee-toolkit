@@ -65,8 +65,8 @@ pub struct StageObject {
     /// What the block stands for.
     #[serde(default, skip_serializing_if = "ObjectKind::is_block")]
     pub kind: ObjectKind,
-    /// The front of a screen or of a piece of furniture, on the floor.
-    /// `None` faces the room middle.
+    /// The front of a screen or of a piece of furniture, on the floor, or
+    /// the aim of a [`ObjectKind::Camera`]. `None` faces the room middle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
     /// The shelf count of a [`ObjectKind::Shelf`], 1 to 20. `None` is 4.
@@ -87,6 +87,10 @@ pub struct StageObject {
     /// metres, 0 to the height of `size`. `None` is 35 % of that height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trunk: Option<f64>,
+    /// The vertical field of view of a [`ObjectKind::Camera`], in degrees,
+    /// 10 to 150. `None` is 60.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fov: Option<f64>,
 }
 
 /// What a block of the stage stands for.
@@ -106,6 +110,9 @@ pub enum ObjectKind {
     Sofa,
     /// A tree, with or without `leaves`.
     Tree,
+    /// A camera that looks along `facing`, with `fov`. It gives Studio a
+    /// view of the room.
+    Camera,
 }
 
 /// The shape of a plain block inside its `size`.

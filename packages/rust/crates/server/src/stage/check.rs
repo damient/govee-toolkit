@@ -262,6 +262,11 @@ impl Stage {
             {
                 return fail(format!("objects[{i}].trunk"), "must be 0 to the height");
             }
+            if o.fov
+                .is_some_and(|f| !(f.is_finite() && (10.0..=150.0).contains(&f)))
+            {
+                return fail(format!("objects[{i}].fov"), "must be 10 to 150");
+            }
         }
         let screens = self.objects.iter().filter(|o| o.kind == ObjectKind::Screen);
         if screens.count() > 1 {

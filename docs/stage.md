@@ -141,10 +141,12 @@ In the lit view of Studio, a hollow cylinder stops no light.
 | `chair` | A chair | |
 | `sofa` | A sofa | |
 | `tree` | A tree | `leaves`: `false` for a tree without leaves, `true` by default. `trunk`: the trunk height under the crown in metres, 0 to the height of `size`, 35 % of that height by default |
+| `camera` | A camera that gives Studio a view of the room | `facing`: the direction of the view, which can point up or down. `fov`: the vertical field of view in degrees, 10 to 150, 60 by default |
 
 `facing` is the direction of the front of a screen, a shelf, a chair or a
 sofa, on the floor, for example `[0, 1, 0]`. Without `facing`, the object
-faces the middle of the room across its thinner side. Studio draws a piece
+faces the middle of the room across its thinner side. A camera without
+`facing` looks at the middle of the room, level. Studio draws a piece
 of furniture as boxes inside its `size`, and the crown of a tree with leaves
 as a stack of flat cylinders inside its `size`, above `trunk`. In the lit
 view, these parts, not the whole `size`, stop the light.
@@ -753,11 +755,13 @@ menu of a scene card renames, duplicates or deletes the scene. The menu of a roo
 card renames the room. Each room has two pages:
 
 - **`/stage/<room>`**: the 3D editor. An isometric view of the room, blocks
-  for the furniture (a plain block, a TV, a shelf, a chair, a sofa or a
-  tree, picked in the side panel before the block is drawn), the place
-  tool, the joints of a strip, the turn of a lamp. The lights of the room
-  that have no position are in a list "to place". The tools, undo and redo
-  are in the title row. The Save button
+  for the furniture (a plain block, a TV, a shelf, a chair, a sofa, a tree
+  or a camera, picked in the side panel before the block is drawn), the
+  place tool, the joints of a strip, the turn of a lamp. The lights of the
+  room that have no position are in a list "to place". The view picker
+  also shows the room in perspective from the front, the right, the back
+  or the left, and from each camera. These views do not edit the room. The
+  tools, undo and redo are in the title row. The Save button
   writes the layout. A change stays on the page until a save, and the page
   asks before it goes with changes that are not saved.
 - **`/stage-live/<room>?track=<track>&scene=<scene>`**: the live editor of

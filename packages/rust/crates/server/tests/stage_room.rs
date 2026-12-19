@@ -311,7 +311,8 @@ fn a_piece_of_furniture_keeps_its_kind_and_options() {
         {"id":"shelf-1","position":[0,0,0],"size":[0.8,0.3,1.8],"kind":"shelf","facing":[0,1,0],"levels":5},
         {"id":"tree-1","position":[2,2,0],"size":[0.8,0.8,2],"kind":"tree","leaves":false,"trunk":0.6},
         {"id":"ball-1","position":[1,1,0],"size":[0.5,0.5,0.5],"shape":"sphere"},
-        {"id":"tube-1","position":[3,3,0],"size":[0.4,0.4,1],"shape":"cylinder","wall":0.05}]}"#;
+        {"id":"tube-1","position":[3,3,0],"size":[0.4,0.4,1],"shape":"cylinder","wall":0.05},
+        {"id":"camera-1","position":[0,0,2],"size":[0.15,0.1,0.1],"kind":"camera","facing":[1,1,-0.5],"fov":50}]}"#;
     let mut stage: Stage = serde_json::from_str(text).unwrap();
     assert_eq!(stage.check(), Ok(()));
     let back = serde_json::to_value(&stage).unwrap();
@@ -328,6 +329,11 @@ fn a_piece_of_furniture_keeps_its_kind_and_options() {
     stage.objects[1].trunk = Some(2.5);
     assert_eq!(stage.check().unwrap_err().path, "objects[1].trunk");
     stage.objects[1].trunk = None;
+    assert_eq!(back["objects"][4]["kind"], "camera");
+    assert_eq!(back["objects"][4]["fov"], 50.0);
+    stage.objects[4].fov = Some(5.0);
+    assert_eq!(stage.check().unwrap_err().path, "objects[4].fov");
+    stage.objects[4].fov = None;
     stage.objects[0].levels = Some(0);
     assert_eq!(stage.check().unwrap_err().path, "objects[0].levels");
 }

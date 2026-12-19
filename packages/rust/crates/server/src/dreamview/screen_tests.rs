@@ -190,6 +190,7 @@ fn the_screen_block_of_a_stage_gives_its_center_and_width() {
         shape: None,
         wall: None,
         trunk: None,
+        fov: None,
     };
     let mut stage = Stage {
         room: "room-1".to_owned(),

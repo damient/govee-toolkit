@@ -14,6 +14,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - A plain object of `stages.json` takes `shape`, `cylinder` or `sphere`, and
   a cylinder takes `wall`, the thickness of a hollow cylinder. The check
   refuses a `wall` that is not above 0 and below half of the thinner side.
+- An object of `stages.json` takes the kind `camera`, with `facing` for its
+  aim and `fov`, its vertical field of view in degrees. The check refuses
+  `fov` outside 10 to 150
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
 
 - `GET /api/devices` gives `units` and `spacing_m` of a chain of lights. A
   chain in a layout gets the pixels of each light at its joint
