@@ -5,6 +5,7 @@
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { changed, checkpoint, device, light, round, select, state } from "./model.ts";
 import { lengthOf } from "./free.ts";
+import { sub } from "./strip.ts";
 
 export interface Drawing {
   id: string;
@@ -19,8 +20,6 @@ export interface Drawing {
 
 /** The mode of the last drawing, for the next one. */
 let straight = true;
-
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 /** The length of the light, or `null` when the catalog does not know it. */
 const lengthFor = (id: string): number | null => device(id)?.length ?? null;

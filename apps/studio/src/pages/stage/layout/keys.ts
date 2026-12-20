@@ -1,7 +1,8 @@
-import { historyKey } from "../save.ts";
+import { historyKey } from "../history.ts";
 import { type Tool, changed, checkpoint, newId, object, redo, remove, round, select, state, undo } from "./model.ts";
 import { endDrawing, undoPoint } from "./draw.ts";
 import { dropJoint } from "./free.ts";
+import { kindOf, single } from "./furniture.ts";
 
 export function tool(name: Tool, placing: string | null = null): void {
   Object.assign(state, { tool: name, placing, ghost: null, draft: null });
@@ -15,8 +16,7 @@ export function tool(name: Tool, placing: string | null = null): void {
 
 export function duplicate(): void {
   const o = state.selection?.kind === "object" ? object(state.selection.id) : undefined;
-  // A room holds one screen at most.
-  if (!o || o.kind === "screen") return;
+  if (!o || single(kindOf(o))) return;
   checkpoint();
   const copy = structuredClone(o);
   copy.id = newId(o.label);

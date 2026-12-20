@@ -1,41 +1,33 @@
 import type { Foliage, Leaf, Vec3 } from "../../../core/stage.ts";
 import { round, state } from "./model.ts";
-import { type Kind, SOLIDS, type Solid } from "./furniture.ts";
+import { type Kind, SOLIDS, type Solid, single } from "./furniture.ts";
 import { FOLIAGE_ICONS, KIND_ICONS, LEAF_ICONS, SOLID_ICONS, type Tile } from "./tiles.ts";
 import { choice } from "./fold.ts";
-import { element } from "../../../core/dom.ts";
 import { toggle } from "../../../components/switch/switch.ts";
 import { type Mark, inset, line } from "../../../components/line/line.ts";
 import { marks } from "./marks.ts";
+import { numberInput } from "./fields.ts";
 import { t } from "../../../core/i18n.ts";
+import { clamp } from "../../../core/math.ts";
 
-export const MAX_LEVELS = 20;
+const MAX_LEVELS = 20;
 
 export const kindName = (kind: Kind): string => t(`stage.kind.${kind}`);
 
-export const levelsOf = (v: number): number => Math.max(1, Math.min(MAX_LEVELS, Math.round(v)));
+export const levelsOf = (v: number): number => clamp(Math.round(v), [1, MAX_LEVELS]);
 
-/** A room holds one screen at most: `taken` turns its tile off. */
-export const kindItems = (kinds: readonly Kind[], taken = false): Tile<Kind>[] => kinds.map((kind) => ({ value: kind, label: kindName(kind), icon: KIND_ICONS[kind], disabled: kind === "screen" && taken }));
+/** `taken` turns off the tile of a kind that a room holds once. */
+export const kindItems = (kinds: readonly Kind[], taken = false): Tile<Kind>[] => kinds.map((kind) => ({ value: kind, label: kindName(kind), icon: KIND_ICONS[kind], disabled: single(kind) && taken }));
 
 export const solidItems = (): Tile<Solid>[] => SOLIDS.map((shape) => ({ value: shape, label: t(`stage.shape.${shape}`), icon: SOLID_ICONS[shape] }));
 
 export const switchRow = (name: string, on: boolean, change: (on: boolean) => void): HTMLElement => line(name, toggle(on, change, name));
 
-
 /** The wall of a tube stays below half of its thinner side, by 1 cm. */
 export const wallOf = (v: number, size: Vec3): number => round(Math.max(0.005, Math.min(v, Math.min(size[0], size[1]) / 2 - 0.01)));
 
 /** A field of `state.next` changes no layout: it makes no undo step and saves nothing. */
-export function nextNumber(mark: Mark, value: number, set: (v: number) => void, min: number, step: number): HTMLElement {
-  const input = element("input", "");
-  Object.assign(input, { type: "number", min: String(min), step: String(step), value: String(value) });
-  input.addEventListener("input", () => {
-    const v = Number(input.value);
-    if (input.value !== "" && Number.isFinite(v) && v >= min) set(v);
-  });
-  return inset(mark, input);
-}
+export const nextNumber = (mark: Mark, value: number, set: (v: number) => void, min: number, step: number): HTMLElement => inset(mark, numberInput(value, set, { min, step }));
 
 export const nextLevels = (): HTMLElement =>
   line(

@@ -3,6 +3,7 @@
 // A flood light: `turn` of its front about the vertical, from `x`, and `tilt` of its front above the horizontal.
 
 import type { Block, Vec3 } from "../../../core/stage.ts";
+import { clamp } from "../../../core/math.ts";
 
 const RAD = Math.PI / 180;
 /** Below this, an axis is vertical. */
@@ -26,7 +27,7 @@ export interface LampAngles {
 }
 
 export function lampAngles(up: Vec3, facing: Vec3): LampAngles {
-  const theta = Math.acos(Math.max(-1, Math.min(1, up[2])));
+  const theta = Math.acos(clamp(up[2], [-1, 1]));
   if (Math.sin(theta) < EPS) return { turn: degrees(Math.atan2(facing[1], facing[0])), tilt: degrees(theta), spin: 0 };
   const psi = Math.atan2(up[0], -up[1]);
   const f = turnZ(facing, -psi);
@@ -49,14 +50,14 @@ export interface FrontAngles {
 
 export function frontAngles(facing: Vec3): FrontAngles {
   const n = Math.hypot(...facing) || 1;
-  const z = Math.max(-1, Math.min(1, facing[2] / n));
+  const z = clamp(facing[2] / n, [-1, 1]);
   const flat = Math.hypot(facing[0], facing[1]) < EPS;
   const tilt = Math.round((Math.asin(z) / RAD) * 10) / 10;
   return { turn: flat ? 0 : degrees(Math.atan2(facing[1], facing[0])), tilt };
 }
 
 export function frontVector({ turn, tilt }: FrontAngles): Vec3 {
-  const [a, t] = [turn * RAD, Math.max(-90, Math.min(90, tilt)) * RAD];
+  const [a, t] = [turn * RAD, clamp(tilt, [-90, 90]) * RAD];
   return tidy([Math.cos(t) * Math.cos(a), Math.cos(t) * Math.sin(a), Math.sin(t)]);
 }
 

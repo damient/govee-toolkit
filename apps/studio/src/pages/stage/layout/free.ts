@@ -2,7 +2,7 @@
 // as one rigid shape, and keep it above the floor.
 
 import type { Placed, Vec3 } from "../../../core/stage.ts";
-import { count, cross, dot, straight } from "./strip.ts";
+import { count, cross, dist, dot, straight } from "./strip.ts";
 import { changed, checkpoint, device, light, round, state } from "./model.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -66,7 +66,7 @@ export function lengthOf(path: Vec3[]): number {
   let sum = 0;
   for (let k = 1; k < path.length; k += 1) {
     const [a, b] = [path[k - 1], path[k]];
-    if (a && b) sum += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    if (a && b) sum += dist(a, b);
   }
   return sum;
 }

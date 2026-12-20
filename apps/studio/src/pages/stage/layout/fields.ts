@@ -7,21 +7,32 @@ export interface NumberSpec {
   step?: number;
 }
 
-/** A number field with `mark` inside it. A focus makes one undo step, each input redraws. */
-export function numberField(mark: Mark, value: number, set: (v: number) => void, spec: NumberSpec = {}): HTMLElement {
+/** A number input that gives `set` each value that is a number at or above `spec.min`. */
+export function numberInput(value: number, set: (v: number) => void, spec: NumberSpec = {}): HTMLInputElement {
   const input = element("input", "");
   input.type = "number";
   input.step = String(spec.step ?? 0.05);
   if (spec.min !== undefined) input.min = String(spec.min);
   input.value = String(value);
-  input.addEventListener("focus", () => {
-    checkpoint();
-  });
   input.addEventListener("input", () => {
     const v = Number(input.value);
-    if (input.value === "" || !Number.isFinite(v) || (spec.min !== undefined && v < spec.min)) return;
-    set(round(v));
-    changed({ panel: false });
+    if (input.value !== "" && Number.isFinite(v) && (spec.min === undefined || v >= spec.min)) set(v);
+  });
+  return input;
+}
+
+/** A number field with `mark` inside it. A focus makes one undo step, each input redraws. */
+export function numberField(mark: Mark, value: number, set: (v: number) => void, spec: NumberSpec = {}): HTMLElement {
+  const input = numberInput(
+    value,
+    (v) => {
+      set(round(v));
+      changed({ panel: false });
+    },
+    spec,
+  );
+  input.addEventListener("focus", () => {
+    checkpoint();
   });
   return inset(mark, input);
 }

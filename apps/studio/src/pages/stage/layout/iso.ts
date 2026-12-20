@@ -3,6 +3,7 @@
 
 import type { Lens, Pt, View } from "./model.ts";
 import type { Vec3 } from "../../../core/stage.ts";
+import { wheelScale, zoomAbout } from "../../../core/math.ts";
 
 const C = Math.cos(Math.PI / 6);
 const S = Math.sin(Math.PI / 6);
@@ -135,16 +136,14 @@ export function fit(view: View, size: Vec3, width: number, height: number): void
 export function zoom(view: View, at: Pt, deltaY: number): void {
   if (view.lens) {
     const { side, lens } = view;
-    const k = Math.max(0.3, Math.min(8, side.k * Math.exp(-deltaY * 0.0015)));
-    const f = k / side.k;
+    const k = wheelScale(side.k, deltaY, [0.3, 8]);
     const [cx, cy] = [lens.width / 2, lens.height / 2];
-    view.side = { k, dx: at[0] - cx - (at[0] - cx - side.dx) * f, dy: at[1] - cy - (at[1] - cy - side.dy) * f };
+    view.side = { k, dx: zoomAbout(at[0] - cx, side.dx, side.k, k), dy: zoomAbout(at[1] - cy, side.dy, side.k, k) };
     return;
   }
-  const scale = Math.max(20, Math.min(600, view.scale * Math.exp(-deltaY * 0.0015)));
-  const k = scale / view.scale;
-  view.ox = at[0] - (at[0] - view.ox) * k;
-  view.oy = at[1] - (at[1] - view.oy) * k;
+  const scale = wheelScale(view.scale, deltaY, [20, 600]);
+  view.ox = zoomAbout(at[0], view.ox, view.scale, scale);
+  view.oy = zoomAbout(at[1], view.oy, view.scale, scale);
   view.scale = scale;
 }
 

@@ -40,7 +40,7 @@ export interface Lens {
 }
 
 /** The view of a new room: the iso view, not zoomed. Turn 3 puts the front (+x) at the bottom right and the left side (-y) at the bottom left. */
-export const freshView = (): View => ({ rot: 3, scale: 100, ox: 0, oy: 0, lens: null, side: { k: 1, dx: 0, dy: 0 } });
+const freshView = (): View => ({ rot: 3, scale: 100, ox: 0, oy: 0, lens: null, side: { k: 1, dx: 0, dy: 0 } });
 
 /** The iso view or a side, which edit the room, or a camera block as `camera:<id>`, which only shows it. */
 export type Look = "iso" | "front" | "right" | "back" | "left" | `camera:${string}`;

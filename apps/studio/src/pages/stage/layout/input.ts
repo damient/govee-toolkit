@@ -16,6 +16,7 @@ import {
 } from "./model.ts";
 import { type Bend, type Resize, bendTo, resize } from "./edit.ts";
 import { draftOf } from "./next.ts";
+import { single } from "./furniture.ts";
 import { distanceToSegment, pan, slide, unproject, zoom } from "./iso.ts";
 import { faceAt } from "./ray.ts";
 import { drawAt, drawHover, startDrawing } from "./draw.ts";
@@ -240,8 +241,7 @@ function finish(drag: Drag | null): void {
     const d = state.draft;
     const id = newId(d.kind ?? d.label);
     state.objects.push({ ...d, id });
-    // A room holds one screen at most.
-    if (d.kind === "screen") state.next.kind = "block";
+    if (single(d.kind ?? "block")) state.next.kind = "block";
     Object.assign(state, { selection: { kind: "object", id }, draft: null, tool: "select" });
     changed();
   } else if (drag?.kind === "frame") {

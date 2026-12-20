@@ -22,6 +22,8 @@ export const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2
 export const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const same = (a: Vec3, b: Vec3): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 export const add = (a: Vec3, b: Vec3, k = 1): Vec3 => v3((i) => a[i] + b[i] * k);
+export const sub = (a: Vec3, b: Vec3): Vec3 => v3((i) => a[i] - b[i]);
+export const dist = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 export const count = (length: number): number => Math.max(1, Math.round(length / LINK));
 

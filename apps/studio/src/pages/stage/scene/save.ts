@@ -4,7 +4,7 @@ import { magnet, onMagnet, setMagnet } from "./snap.ts";
 import { sceneShortcuts, shortcutsButton } from "../shortcuts.ts";
 import { element, typing } from "../../../core/dom.ts";
 import type { Editor } from "./edit.ts";
-import { historyKey } from "../save.ts";
+import { historyKey } from "../history.ts";
 import { saveButton } from "../../../components/save/save.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { lightsButton } from "../output.ts";

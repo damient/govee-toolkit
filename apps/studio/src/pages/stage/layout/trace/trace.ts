@@ -15,6 +15,7 @@ import { faultToast } from "../../../../components/toast/toast.ts";
 import { alert } from "../../../../components/alert/alert.ts";
 import { element } from "../../../../core/dom.ts";
 import { explain, t } from "../../../../core/i18n.ts";
+import { clamp } from "../../../../core/math.ts";
 
 /** The fewest pins that fit the pose. */
 const PINS = 4;
@@ -218,7 +219,7 @@ export class Trace {
       }
       drop(this.photo);
       this.photo = photo;
-      if (photo.focal !== null) this.focal = Math.max(10, Math.min(120, photo.focal));
+      if (photo.focal !== null) this.focal = clamp(photo.focal, [10, 120]);
       this.view = pane(photo, t("stage.trace.title"), {
         pin: (corner, px) => {
           this.pins.set(corner, px);

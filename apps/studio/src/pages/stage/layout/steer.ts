@@ -6,6 +6,7 @@ import { aimOf, fovOf, lensOf } from "./camera.ts";
 import { focalOf, fovOfFocal, ratioOf } from "./lens.ts";
 import { changed, checkpoint } from "./model.ts";
 import { lookOf } from "./views.ts";
+import { clamp } from "../../../core/math.ts";
 
 /** The tilt stops short of straight up and down, where the turn has no meaning. */
 const TILT = 89;
@@ -66,7 +67,7 @@ export function steer(canvas: HTMLCanvasElement, signal: AbortSignal): void {
       const o = lensOf(lookOf());
       if (!drag || !o || event.pointerId !== drag.id) return;
       const turn = drag.from.turn + (event.clientX - drag.x) * drag.k;
-      const tilt = Math.max(-TILT, Math.min(TILT, drag.from.tilt + (event.clientY - drag.y) * drag.k));
+      const tilt = clamp(drag.from.tilt + (event.clientY - drag.y) * drag.k, [-TILT, TILT]);
       o.facing = frontVector({ turn, tilt });
       changed({ panel: false, save: false });
     },

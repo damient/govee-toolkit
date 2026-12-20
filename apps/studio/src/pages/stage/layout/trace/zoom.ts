@@ -3,6 +3,7 @@
 // scales inside a box that clips it. The view can go past the edges of the photo, where a corner of the room can sit.
 
 import { element } from "../../../../core/dom.ts";
+import { wheelScale, zoomAbout } from "../../../../core/math.ts";
 
 /** A press and its release closer than this, in screen pixels, make a click. A longer move drags the view. */
 export const CLICK = 5;
@@ -11,8 +12,6 @@ const MAX = 8;
 const MIN = 0.4;
 /** The part of the box that the photo keeps in view, on each axis. */
 const KEEP = 0.25;
-/** The zoom change for one pixel of wheel travel. */
-const RATE = 0.0015;
 
 /** The scale and the offset of the frame in its box, in screen pixels. */
 interface View {
@@ -31,9 +30,9 @@ function wheel(box: HTMLElement, view: View): void {
       const r = box.getBoundingClientRect();
       // The offset of the frame is from its place in the box: the frame is centered.
       const [px, py] = [event.clientX - r.left - view.frame.offsetLeft, event.clientY - r.top - view.frame.offsetTop];
-      const next = Math.min(MAX, Math.max(MIN, view.k * Math.exp(-event.deltaY * RATE)));
-      view.x = px - ((px - view.x) * next) / view.k;
-      view.y = py - ((py - view.y) * next) / view.k;
+      const next = wheelScale(view.k, event.deltaY, [MIN, MAX]);
+      view.x = zoomAbout(px, view.x, view.k, next);
+      view.y = zoomAbout(py, view.y, view.k, next);
       view.k = next;
       view.apply();
     },

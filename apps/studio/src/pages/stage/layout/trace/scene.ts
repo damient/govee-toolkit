@@ -5,6 +5,7 @@ import type { Vec3 } from "../../../../core/stage.ts";
 import type { Seen } from "./api.ts";
 import { state } from "../model.ts";
 import { type Box, blocks, hit } from "../ray.ts";
+import { dot, sub } from "../strip.ts";
 
 type Px = [number, number];
 
@@ -27,8 +28,6 @@ export function edges(): [Vec3, Vec3][] {
   return boxes().flatMap((b, i) => pairs.filter(([, c]) => !(i === 0 && state.outdoor && c & 4)).map(([a, c]): [Vec3, Vec3] => [corner(b, a), corner(b, c)]));
 }
 
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** Closer than this, in metres, a point is behind the photo. */
 const NEAR = 0.05;
 

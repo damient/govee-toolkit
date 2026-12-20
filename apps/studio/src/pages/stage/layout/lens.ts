@@ -6,6 +6,7 @@ import { seg } from "../../../components/seg/seg.ts";
 import { checkpoint, changed } from "./model.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";
+import { clamp } from "../../../core/math.ts";
 
 export const FOV = 60;
 const FOV_RANGE = [10, 150] as const;
@@ -33,7 +34,7 @@ export const ratioOf = (o: Block): number => (o.portrait ? 9 / 16 : 16 / 9);
 /** The height of the frame over its diagonal. */
 const heightShare = (ratio: number): number => 1 / Math.hypot(ratio, 1);
 
-export const clampFov = (fov: number): number => Math.max(FOV_RANGE[0], Math.min(FOV_RANGE[1], fov));
+const clampFov = (fov: number): number => clamp(fov, FOV_RANGE);
 
 export function fovOfFocal(mm: number, ratio: number): number {
   return clampFov(Math.round((20 * Math.atan((DIAGONAL * heightShare(ratio)) / (2 * mm))) / RAD) / 10);
@@ -49,7 +50,7 @@ export function mainLens(o: Block): void {
 }
 
 /** A change of frame keeps the focal length. */
-export function setFrame(o: Block, portrait: boolean): void {
+function setFrame(o: Block, portrait: boolean): void {
   const mm = focalOf(o);
   if (portrait) o.portrait = true;
   else delete o.portrait;

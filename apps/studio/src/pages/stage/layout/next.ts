@@ -2,7 +2,7 @@ import type { Block, Vec3 } from "../../../core/stage.ts";
 import { holdAim } from "./angles.ts";
 import { mainLens } from "./lens.ts";
 import { BLOCK, type Pt, changed, round, state } from "./model.ts";
-import { DEFAULTS, KINDS } from "./furniture.ts";
+import { DEFAULTS, KINDS, single } from "./furniture.ts";
 import { fitScreen, isScreen } from "./screen.ts";
 import { footprint } from "./edit.ts";
 import { tool } from "./keys.ts";
@@ -127,7 +127,7 @@ export function blocksSection(): HTMLElement {
   const section = element("section", "stage-section");
   section.append(head);
   const taken = state.objects.some((o) => isScreen(o));
-  if (taken && state.next.kind === "screen") state.next.kind = "block";
+  if (taken && single(state.next.kind)) state.next.kind = "block";
   const pick = choice({
     title: t("stage.kind"),
     items: kindItems(KINDS, taken),

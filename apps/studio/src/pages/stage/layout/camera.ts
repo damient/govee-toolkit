@@ -46,7 +46,7 @@ export function lensTip(o: Block): Vec3 {
 }
 
 /** The four corners of the field of view at `reach` metres from the lens, in the frame of the camera. */
-export function frustum(o: Block, reach: number): Vec3[] {
+function frustum(o: Block, reach: number): Vec3[] {
   const f = aimOf(o);
   const side = unit([f[1], -f[0], 0]) ?? [1, 0, 0];
   const up: Vec3 = [side[1] * f[2] - side[2] * f[1], side[2] * f[0] - side[0] * f[2], side[0] * f[1] - side[1] * f[0]];

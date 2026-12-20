@@ -5,6 +5,8 @@
 import type { Vec3 } from "../../../../core/stage.ts";
 import type { Seen } from "./api.ts";
 import { cast } from "./scene.ts";
+import { add, dist, sub } from "../strip.ts";
+import { button as shared } from "../../../../components/button/button.ts";
 import { seg } from "../../../../components/seg/seg.ts";
 import { alert } from "../../../../components/alert/alert.ts";
 import { element } from "../../../../core/dom.ts";
@@ -26,22 +28,19 @@ export interface Traced {
   along: number[];
 }
 
-function button(text: string, run: () => void, primary = false): HTMLButtonElement {
-  const b = element("button", primary ? "button primary" : "button", text);
-  b.type = "button";
+function button(text: string, run: () => void): HTMLButtonElement {
+  const b = shared(text);
   b.addEventListener("click", run);
   return b;
 }
 
 /** The LEDs that show white between the two ends. */
-export function marksOf(leds: number, every: number): number[] {
+function marksOf(leds: number, every: number): number[] {
   const out: number[] = [];
   if (every > 0) for (let k = every; k < leds - 1; k += every) out.push(k);
   return out;
 }
 
-const lerp = (a: Vec3, b: Vec3, f: number): Vec3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
-const dist = (a: Vec3, b: Vec3): number => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 
 /** The place on the line `line` nearest to `p`: the index of the part and the fraction along it. */
 function nearest(line: Px[], p: Px): { k: number; f: number } {
@@ -234,7 +233,7 @@ export class Steps {
       const [a, b] = [hits[k], hits[k + 1]];
       if (!a || !b) continue;
       const on: Px = [a.px[0] + (b.px[0] - a.px[0]) * f, a.px[1] + (b.px[1] - a.px[1]) * f];
-      joints.push({ at: k + Math.min(Math.max(f, 1e-6), 1 - 1e-6), p: cast(seen, size, on) ?? lerp(a.p, b.p, f), along: ref.led / last });
+      joints.push({ at: k + Math.min(Math.max(f, 1e-6), 1 - 1e-6), p: cast(seen, size, on) ?? add(a.p, sub(b.p, a.p), f), along: ref.led / last });
     }
     joints.sort((x, y) => x.at - y.at);
     const along = fill(joints.map((j) => j.p), joints.map((j) => j.along));

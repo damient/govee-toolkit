@@ -12,24 +12,36 @@ export type Solid = BlockShape | "box";
 
 export const SOLIDS: readonly Solid[] = ["box", "cylinder", "sphere"];
 
-/** The size that a click gives, in metres, and the first color. A screen takes its size from `screen.ts`. */
-export const DEFAULTS: Record<Kind, { size: Vec3; color: string }> = {
-  block: { size: [0.25, 0.25, 0.25], color: "#8b8f98" },
-  screen: { size: [1.22, 0.06, 0.68], color: "#4f7cff" },
-  shelf: { size: [0.8, 0.32, 1.8], color: "#a07850" },
-  chair: { size: [0.45, 0.5, 0.9], color: "#8b6f55" },
-  sofa: { size: [2, 0.9, 0.85], color: "#6f7a8c" },
-  tree: { size: [0.8, 0.8, 2], color: "#4f8a4b" },
-  camera: { size: [0.12, 0.12, 0.1], color: "#2b2d33" },
+/** What a kind of block is. A screen takes its size from `screen.ts`. */
+interface Traits {
+  /** The size that a click gives, in metres. */
+  size: Vec3;
+  color: string;
+  /** The block stops light. The lit view leaves out the others. */
+  solid: boolean;
+  /** The block has a front. A spin turns it. */
+  front: boolean;
+  /** A room holds one block of this kind at most. */
+  one: boolean;
+}
+
+export const DEFAULTS: Record<Kind, Traits> = {
+  block: { size: [0.25, 0.25, 0.25], color: "#8b8f98", solid: true, front: false, one: false },
+  screen: { size: [1.22, 0.06, 0.68], color: "#4f7cff", solid: false, front: true, one: true },
+  shelf: { size: [0.8, 0.32, 1.8], color: "#a07850", solid: true, front: true, one: false },
+  chair: { size: [0.45, 0.5, 0.9], color: "#8b6f55", solid: true, front: true, one: false },
+  sofa: { size: [2, 0.9, 0.85], color: "#6f7a8c", solid: true, front: true, one: false },
+  tree: { size: [0.8, 0.8, 2], color: "#4f8a4b", solid: true, front: false, one: false },
+  camera: { size: [0.12, 0.12, 0.1], color: "#2b2d33", solid: false, front: false, one: false },
 };
 
-/** A screen and a camera stop no light: the lit view leaves them out. */
-export const solid = (o: Block): boolean => o.kind !== "screen" && o.kind !== "camera";
+export const solid = (o: Block): boolean => DEFAULTS[kindOf(o)].solid;
+
+export const single = (kind: Kind): boolean => DEFAULTS[kind].one;
 
 export const LEVELS = 4;
 
-/** A screen, a shelf, a chair and a sofa have a front. A spin turns it. */
-export const hasFront = (o: Block): boolean => o.kind === "screen" || o.kind === "shelf" || o.kind === "chair" || o.kind === "sofa";
+export const hasFront = (o: Block): boolean => DEFAULTS[kindOf(o)].front;
 
 export interface Part {
   position: Vec3;

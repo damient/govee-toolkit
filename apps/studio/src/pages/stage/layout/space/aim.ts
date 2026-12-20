@@ -18,13 +18,13 @@ const SIDE_FOV = 40;
 /** The angle of the eye of a side view above the floor, in degrees. */
 const ELEVATION = 22;
 
-export const isSide = (look: Look): look is Side => look in SIDES;
+const isSide = (look: Look): look is Side => look in SIDES;
 
 /**
  * The projection matrix is the map from room space to clip space, times the place of the camera.
  * The renderer multiplies it by the inverse of that place, so the shaders still get a true view space.
  */
-export function aimIso(camera: THREE.OrthographicCamera, view: View, width: number, height: number): void {
+function aimIso(camera: THREE.OrthographicCamera, view: View, width: number, height: number): void {
   const [x, y, z] = state.size;
   const center = new THREE.Vector3(x / 2, y / 2, z / 2);
   const eye = new THREE.Vector3(...toViewer(view)).normalize();
@@ -54,7 +54,7 @@ export function aimIso(camera: THREE.OrthographicCamera, view: View, width: numb
  * The eye of a side, then the zoom and the pan of `view.side` on the screen.
  * Answers the lens that the editor reads to project, to pick and to drag.
  */
-export function aimSide(camera: THREE.PerspectiveCamera, side: Side, view: View, width: number, height: number): Lens {
+function aimSide(camera: THREE.PerspectiveCamera, side: Side, view: View, width: number, height: number): Lens {
   const aspect = width / height;
   const [x, y, z] = state.size;
   const center = new THREE.Vector3(x / 2, y / 2, z * 0.4);
@@ -81,7 +81,7 @@ export function aimSide(camera: THREE.PerspectiveCamera, side: Side, view: View,
   return { clip: [...clip.elements], inverse: [...clip.clone().invert().elements], width, height, depth: ex === 0 ? 1 : 0 };
 }
 
-export function aimCamera(camera: THREE.PerspectiveCamera, id: string, aspect: number): void {
+function aimCamera(camera: THREE.PerspectiveCamera, id: string, aspect: number): void {
   const o = object(id);
   if (!o) return;
   const at = centerOf(o);

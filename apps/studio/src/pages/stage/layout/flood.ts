@@ -5,15 +5,13 @@ import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { type LightHit, NOWHERE, type Pt, SHORT, SNAP, changed, checkpoint, device, label, round, snap, state } from "./model.ts";
 import { type Paint, colorOf } from "./paint.ts";
 import { liftBy, project, scaleAt, slide, unproject } from "./iso.ts";
-import { add } from "./strip.ts";
+import { add, dist } from "./strip.ts";
 import { fronts } from "./angles.ts";
 
 /** A size to draw at, not a measurement. */
 export const FACE = { width: 0.24, height: 0.16, depth: 0.06 };
 /** The gap that a new chain gets, under its spacing. */
 const GAP = 1;
-
-const gap = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 export function chainOf(id: string): { units: number; spacing: number } | null {
   return device(id)?.chain ?? null;
@@ -40,7 +38,7 @@ export function valid(path: Vec3[], units: number, spacing: number): boolean {
   if (path.length !== units) return false;
   return path.slice(1).every((p, i) => {
     const prev = path[i];
-    return prev !== undefined && gap(prev, p) <= spacing + 1e-6;
+    return prev !== undefined && dist(prev, p) <= spacing + 1e-6;
   });
 }
 

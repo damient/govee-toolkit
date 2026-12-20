@@ -7,6 +7,7 @@ import { frontAngles, frontVector, fronts, lampAngles, lampVectors } from "./ang
 import { base, orientation } from "./lamp.ts";
 import { centerOf } from "./flood.ts";
 import { unproject } from "./iso.ts";
+import { clamp } from "../../../core/math.ts";
 
 /** The snap of an angle, in degrees. */
 const STEP = 15;
@@ -43,7 +44,7 @@ function aimLamp(d: Aim, s: Pt, event: PointerEvent): boolean {
   if (!up || !facing) return false;
   const angles = lampAngles(up, facing);
   if (event.shiftKey) {
-    angles.tilt = Math.max(0, Math.min(180, snapAngle(angles.tilt + (d.start[1] - s[1]) * TILT, event.altKey)));
+    angles.tilt = clamp(snapAngle(angles.tilt + (d.start[1] - s[1]) * TILT, event.altKey), [0, 180]);
   } else {
     const center = base(d.target, up);
     const [now, then] = [azimuth(s, center), azimuth(d.start, center)];
@@ -60,7 +61,7 @@ function aimFront(d: Aim, s: Pt, event: PointerEvent): boolean {
   if (!joint || !was) return false;
   const angles = frontAngles(was);
   if (event.shiftKey) {
-    angles.tilt = Math.max(-90, Math.min(90, snapAngle(angles.tilt + (d.start[1] - s[1]) * TILT, event.altKey)));
+    angles.tilt = clamp(snapAngle(angles.tilt + (d.start[1] - s[1]) * TILT, event.altKey), [-90, 90]);
   } else {
     const turn = azimuth(s, centerOf(joint));
     if (turn === null) return false;
