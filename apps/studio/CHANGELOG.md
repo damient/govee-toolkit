@@ -17,26 +17,37 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - Studio speaks Dutch, Polish and Greek. Settings lists them, and a system
   in one of these languages opens Studio in it.
 - In the room editor, a strip or a neon rope is drawn by hand: each click
-  adds a straight line, up to the length of the light, and the LEDs spread
-  over the part that is drawn. While the user draws, the real light shows a
-  rainbow with a white mark every 20 LEDs, and the panel counts the marks
-  passed. "Draw by hand" in the panel of the light draws it again.
+  adds a line, up to the length of the light, and the LEDs spread over the
+  part that is drawn. A point lands on the face under the pointer: the top
+  or a side of a block, a wall or the floor. "Straight", the default, keeps
+  each line along the width, the depth or the height of the room, and
+  "Free" lets it run in any direction. A drag moves the view and adds no
+  point. The drawing shows over the room, in a thick line with large
+  points. The panel of the light shows the drawing, and an icon takes back
+  the last point. The old shape of the light leaves the view while the user
+  draws, and comes back when the drawing ends with no line.
 - "Trace from a photo" in the panel of a strip or a neon rope gives the
-  light its real shape. The light shows a rainbow, the user uploads one
-  photo taken from a camera block of the room, and drags 4 corners of the
-  room onto the photo. A dashed line shows how far each corner is from the
-  fit. In the "Light" step, "Shape" traces the light from the plug to its
-  far end, and "White dots" places each white mark in order, with a click on
-  the line of that shape. Each point lands on the block, the wall or the
-  floor behind it. The LEDs between two known places fill the line between
-  them, so the light keeps its full length. A click on a line adds a bend,
-  and a point moves with a drag. The wheel zooms the photo about the
-  pointer, and a drag moves it and adds no point. The line of each step sits
-  above the photo, and the settings sit beside it once it is in. Sliders set
-  the lens and the gap of the white marks. The app opens a JPEG or a HEIC
-  photo in every browser, and keeps no photo after the window closes. The
-  HEIC decoder is libheif (LGPL-3.0), served apart as `heif/libheif.js` with
-  its license, and loaded on the first HEIC photo.
+  light its real shape, in three steps: Photo, Room and Light. "Draw by
+  hand" and "Trace from a photo" show as two tiles under the light in the
+  list to place, and in the panel of the light. On the Photo step, the
+  light shows a rainbow with a white mark every 20 LEDs, and the user
+  uploads one photo taken from a camera block of the room. A light that
+  does not answer shows a warning with "Try again", and the user can go on
+  with a photo taken earlier. On the Room step, the user drags 4 corners of
+  the room onto the photo, and a dashed line shows how far each corner is
+  from the fit. A corner close to another one shows when the zoom pulls
+  them apart. On the Light step, "Shape" traces the light from the plug to
+  its far end, and "White dots" places each white mark with a click on the
+  line. The marks take their numbers from their order along the line, and
+  the 3D frame and the line of the light fade under them. A neon rope takes
+  the shape alone: its LEDs sit at one pitch along the cable. Each point
+  lands on the block, the wall or the floor behind it. The LEDs between two
+  known places fill the line between them, so the light keeps its full
+  length. The photo takes the full width, and the view zooms and moves past
+  its edges, so a corner outside the photo can be pinned. The app opens a
+  JPEG or a HEIC photo in every browser, and keeps no photo after the window
+  closes. The HEIC decoder is libheif (LGPL-3.0), served apart as
+  `heif/libheif.js` with its license, and loaded on the first HEIC photo.
 - The panel of a strip or a neon rope on the 25 cm grid swaps its ends.
 - The view tabs over a 3D view of a room take the background of the view,
   in the room editor and in a scene.

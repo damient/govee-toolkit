@@ -75,6 +75,16 @@ export function unproject(sx: number, sy: number, z: number, view: View): Pt {
   return unrotate((b - a) / 2, (a + b) / 2, view.rot);
 }
 
+/** The ray under a point of the screen, toward the room: its start in front of the room, and its direction. */
+export function viewRay(s: Pt, view: View): [Vec3, Vec3] {
+  if (view.lens) return ray(s[0], s[1], view.lens);
+  const [x0, y0] = unproject(s[0], s[1], 0, view);
+  const [x1, y1] = unproject(s[0], s[1], 1, view);
+  // The iso view looks down: the start sits high above the room, on the line of the pointer.
+  const high = 100;
+  return [[x0 + (x1 - x0) * high, y0 + (y1 - y0) * high, high], [x0 - x1, y0 - y1, -1]];
+}
+
 /**
  * The point under `s` on the plane that faces the view through `anchor`.
  * The iso view slides on the level of `anchor`, a side view on the plane square to its depth.

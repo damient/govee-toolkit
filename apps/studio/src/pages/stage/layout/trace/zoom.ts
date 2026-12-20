@@ -1,6 +1,6 @@
 // The zoom of the photo: the wheel zooms about the pointer, and a drag moves the view. A drag with the left button
 // starts after a move of `CLICK` pixels, so that a click stays a click. The photo keeps its place in the page: the frame
-// scales inside a box that clips it.
+// scales inside a box that clips it. The view can go past the edges of the photo, where a corner of the room can sit.
 
 import { element } from "../../../../core/dom.ts";
 
@@ -8,11 +8,15 @@ import { element } from "../../../../core/dom.ts";
 export const CLICK = 5;
 
 const MAX = 8;
+const MIN = 0.4;
+/** The part of the box that the photo keeps in view, on each axis. */
+const KEEP = 0.25;
 /** The zoom change for one pixel of wheel travel. */
 const RATE = 0.0015;
 
 /** The scale and the offset of the frame in its box, in screen pixels. */
 interface View {
+  frame: HTMLElement;
   k: number;
   x: number;
   y: number;
@@ -25,8 +29,9 @@ function wheel(box: HTMLElement, view: View): void {
     (event) => {
       event.preventDefault();
       const r = box.getBoundingClientRect();
-      const [px, py] = [event.clientX - r.left, event.clientY - r.top];
-      const next = Math.min(MAX, Math.max(1, view.k * Math.exp(-event.deltaY * RATE)));
+      // The offset of the frame is from its place in the box: the frame is centered.
+      const [px, py] = [event.clientX - r.left - view.frame.offsetLeft, event.clientY - r.top - view.frame.offsetTop];
+      const next = Math.min(MAX, Math.max(MIN, view.k * Math.exp(-event.deltaY * RATE)));
       view.x = px - ((px - view.x) * next) / view.k;
       view.y = py - ((py - view.y) * next) / view.k;
       view.k = next;
@@ -75,14 +80,17 @@ export function zoomable(frame: HTMLElement, zoomed: (scale: number) => void): H
   box.append(frame);
   frame.style.transformOrigin = "0 0";
   const view: View = {
+    frame,
     k: 1,
     x: 0,
     y: 0,
     apply: () => {
+      // The photo keeps a part of the box on each axis, so that the user does not lose it.
+      const [left, top] = [frame.offsetLeft, frame.offsetTop];
       const [w, h] = [box.clientWidth, box.clientHeight];
-      view.x = Math.min(0, Math.max(w - w * view.k, view.x));
-      view.y = Math.min(0, Math.max(h - h * view.k, view.y));
-      frame.style.transform = view.k === 1 ? "" : `translate(${String(view.x)}px, ${String(view.y)}px) scale(${String(view.k)})`;
+      view.x = Math.min(w * (1 - KEEP) - left, Math.max(w * KEEP - left - frame.offsetWidth * view.k, view.x));
+      view.y = Math.min(h * (1 - KEEP) - top, Math.max(h * KEEP - top - frame.offsetHeight * view.k, view.y));
+      frame.style.transform = `translate(${String(view.x)}px, ${String(view.y)}px) scale(${String(view.k)})`;
       zoomed(view.k);
     },
   };

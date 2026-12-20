@@ -5,7 +5,7 @@ import { project } from "./iso.ts";
 import { type Handle, type LightHit, type Pt, object, state } from "./model.ts";
 import { drawFrame } from "./group.ts";
 import type { Paint } from "./paint.ts";
-import { drawLight, drop } from "./lights.ts";
+import { drawLight, drawPath, drop } from "./lights.ts";
 import { liftHandles } from "./lift.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -136,6 +136,7 @@ export function render(ctx: CanvasRenderingContext2D, width: number, height: num
   }
   for (const l of state.lights) lights.set(l.device, drawLight(ctx, l, p));
   drawFrame(ctx, p);
+  if (!state.lit) drawPath(ctx, p);
   const chosen = state.selection?.kind === "light" ? lights.get(state.selection.id) : undefined;
   const handles = state.lit ? [] : [...drawHandles(ctx, p), ...liftHandles(ctx, chosen, p)];
   state.hit = { block: pick, lights: state.lights.flatMap((l) => lights.get(l.device) ?? []), handles };

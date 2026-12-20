@@ -1,46 +1,39 @@
-// A strip drawn by hand: each click adds a straight line from the last joint. The drawing stops at the length of the
-// light, or when the user ends it. The LEDs spread over the part that the user drew.
+// A strip drawn by hand: each click adds a straight line from the last joint. In the straight mode, the default, each
+// line runs along the width, the depth or the height of the room. The drawing stops at the length of the light, or when
+// the user ends it. The LEDs spread over the part that the user drew.
 
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { changed, checkpoint, device, light, round, select, state } from "./model.ts";
 import { lengthOf } from "./free.ts";
-import { lightOff, lightUp } from "./trace/api.ts";
-
-/** The white mark on the real light, every this many LEDs, while the user draws. */
-const MARK_EVERY = 20;
 
 export interface Drawing {
   id: string;
   path: Vec3[];
   /** The placement before the drawing, put back when the drawing ends with less than one line. */
   before: Placed | null;
-  /** Metres between two marks on the real light, once the light answers with its LED count. */
-  gap: number | null;
+  /** The index of the old placement in the lights: it comes back there, so that the room has no change. */
+  at: number;
+  /** Each line runs along one axis of the room. */
+  straight: boolean;
 }
+
+/** The mode of the last drawing, for the next one. */
+let straight = true;
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 /** The length of the light, or `null` when the catalog does not know it. */
 const lengthFor = (id: string): number | null => device(id)?.length ?? null;
 
-/** Starts a drawing of light `id`. The light shows its rainbow with marks, so that the user can follow the cable. */
+/** Starts a drawing of light `id`. The old placement leaves the view while the user draws. */
 export function startDrawing(id: string, first?: Vec3): void {
   const before = light(id);
-  const drawing: Drawing = { id, path: first ? [first] : [], before: before ? structuredClone(before) : null, gap: null };
+  const at = state.lights.findIndex((l) => l.device === id);
+  state.lights = state.lights.filter((l) => l.device !== id);
+  const drawing: Drawing = { id, path: first ? [first] : [], before: before ? structuredClone(before) : null, at, straight };
   state.drawing = drawing;
   Object.assign(state, { tool: "draw", placing: null, ghost: null });
   select({ kind: "light", id });
-  const length = lengthFor(id);
-  lightUp(id, MARK_EVERY).then(
-    (lit) => {
-      if (state.drawing !== drawing || lit.leds === null || length === null) return;
-      drawing.gap = (length / lit.leds) * MARK_EVERY;
-      show();
-    },
-    () => {
-      // The drawing works without the marks on the light.
-    },
-  );
   show();
 }
 
@@ -51,6 +44,24 @@ function show(pointer?: Vec3): void {
   const path = pointer ? [...d.path, pointer] : d.path;
   state.ghost = path.length > 1 ? { device: d.id, path, free: true } : null;
   changed({ save: false });
+}
+
+/** `p` on the axis from the last joint that it moves along most, in the straight mode. */
+function aligned(d: Drawing, p: Vec3): Vec3 {
+  const last = d.path.at(-1);
+  if (!d.straight || !last) return p;
+  const step = sub(p, last);
+  const [x, y, z] = [Math.abs(step[0]), Math.abs(step[1]), Math.abs(step[2])];
+  if (x >= y && x >= z) return [p[0], last[1], last[2]];
+  if (y >= z) return [last[0], p[1], last[2]];
+  return [last[0], last[1], p[2]];
+}
+
+/** Sets the mode of the drawing: straight lines along the room, or lines in any direction. */
+export function setStraight(on: boolean): void {
+  straight = on;
+  if (state.drawing) state.drawing.straight = on;
+  show();
 }
 
 /** `p` shortened so that the path stays within the length of the light. */
@@ -68,7 +79,7 @@ function within(path: Vec3[], p: Vec3, length: number | null): { point: Vec3; fu
 export function drawAt(p: Vec3): void {
   const d = state.drawing;
   if (!d) return;
-  const { point, full } = within(d.path, p, lengthFor(d.id));
+  const { point, full } = within(d.path, aligned(d, p), lengthFor(d.id));
   d.path.push(point);
   if (full) endDrawing();
   else show();
@@ -77,7 +88,7 @@ export function drawAt(p: Vec3): void {
 export function drawHover(p: Vec3): void {
   const d = state.drawing;
   if (!d || d.path.length === 0) return;
-  show(within(d.path, p, lengthFor(d.id)).point);
+  show(within(d.path, aligned(d, p), lengthFor(d.id)).point);
 }
 
 export function undoPoint(): void {
@@ -85,27 +96,26 @@ export function undoPoint(): void {
   show();
 }
 
-/** Ends the drawing: a path of one line or more becomes the free path of the light. `dark` false keeps the light lit, for a trace from a photo next. */
-export function endDrawing(dark = true): void {
+/** Ends the drawing: a path of one line or more becomes the free path of the light. */
+export function endDrawing(): void {
   const d = state.drawing;
   if (!d) return;
   Object.assign(state, { drawing: null, ghost: null, tool: "select" });
-  if (dark) void lightOff();
+  // The old placement comes back first: an undo after the drawing gives it back.
+  if (d.before) state.lights.splice(d.at < 0 ? state.lights.length : d.at, 0, d.before);
   if (d.path.length > 1) {
     checkpoint();
-    state.lights = state.lights.filter((l) => l.device !== d.id);
-    state.lights.push({ device: d.id, path: d.path, free: true });
-  } else if (!d.before) {
-    state.lights = state.lights.filter((l) => l.device !== d.id);
+    const made: Placed = { device: d.id, path: d.path, free: true };
+    state.lights = d.before ? state.lights.map((l) => (l.device === d.id ? made : l)) : [...state.lights, made];
   }
   select({ kind: "light", id: d.id });
   changed();
 }
 
-/** Metres drawn, the length of the light, and the marks of the real light that the drawing passed. */
-export function drawn(): { done: number; length: number | null; marks: number | null } | null {
+/** Metres drawn, and the length of the light. */
+export function drawn(): { done: number; length: number | null } | null {
   const d = state.drawing;
   if (!d) return null;
   const done = lengthOf(d.path);
-  return { done, length: lengthFor(d.id), marks: d.gap === null ? null : Math.floor(done / d.gap) };
+  return { done, length: lengthFor(d.id) };
 }

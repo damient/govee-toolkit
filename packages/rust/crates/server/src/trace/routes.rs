@@ -5,10 +5,10 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use axum::extract::State;
+use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::routing::post;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use govee_toolkit::DeviceId;
 use govee_toolkit::stream::reach;
@@ -55,6 +55,7 @@ pub(crate) fn routes(sdk: &Arc<Sdk>) -> Router {
     });
     Router::new()
         .route("/trace/light", post(light).delete(dark))
+        .route("/trace/scale", get(scale_of))
         .route("/trace/solve", post(path))
         .with_state(tracer)
 }
@@ -185,6 +186,26 @@ async fn light(State(tracer): State<Arc<Tracer>>, Json(ask): Json<LightAsk>) -> 
     });
     tokio::spawn(hold(Arc::clone(&tracer), ask.device));
     Json(json!({ "zones": n, "leds": leds, "every": ask.every })).into_response()
+}
+
+#[derive(Debug, Deserialize)]
+struct ScaleAsk {
+    device: String,
+}
+
+/// The hue count that [`light`] tries first, from the catalog alone: the
+/// marks of a photo taken earlier stay in use when the light does not answer
+/// now. A stream that refuses this count paints the next one.
+async fn scale_of(State(tracer): State<Arc<Tracer>>, Query(ask): Query<ScaleAsk>) -> Response {
+    let counts = counts_of(&tracer.sdk, &DeviceId::new(&ask.device)).await;
+    let Some((first, leds)) = counts.and_then(|(c, leds)| c.first().map(|n| (*n, leds))) else {
+        return coded(
+            StatusCode::CONFLICT,
+            "trace_no_stream",
+            "the light cannot show one color per zone over lan",
+        );
+    };
+    Json(json!({ "zones": first, "leds": leds })).into_response()
 }
 
 /// Sends the scale again until the light closes or [`HOLD`] ends.

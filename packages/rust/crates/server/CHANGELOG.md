@@ -27,7 +27,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   light, taken from a camera block. The light shows a hue scale, and `every`
   adds a white LED each `every` LEDs. Corners of the room placed on the
   photo fit the pose, and from 6 corners the focal length too. The server
-  never receives the photo
+  never receives the photo. `GET /api/trace/scale` gives the zones and the
+  LEDs of a light that does not answer, from the catalog
   ([`docs/stage.md`](../../../../docs/stage.md#trace-from-a-photo)).
 - A scene takes `lenses`, the lens of each camera block of the room for
   that scene: `fov` and `portrait`. The check refuses `fov` outside 10 to

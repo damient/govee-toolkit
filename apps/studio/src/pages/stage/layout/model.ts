@@ -287,8 +287,9 @@ export function regroup(devices: Fixture[], fit: (l: Placed) => Placed): void {
   state.group = state.group.filter(exists);
 }
 
+/** The stage to save. A light that the user draws again keeps its old placement until the drawing ends. */
 export function current(): Stage {
-  return { room: state.room, size: state.size, ...(state.outdoor ? { outdoor: true } : {}), ...(state.floor === "flat" ? {} : { floor: state.floor }), objects: state.objects, lights: [...state.lights, ...state.away] };
+  return { room: state.room, size: state.size, ...(state.outdoor ? { outdoor: true } : {}), ...(state.floor === "flat" ? {} : { floor: state.floor }), objects: state.objects, lights: [...state.lights, ...state.away, ...(state.drawing?.before ? [state.drawing.before] : [])] };
 }
 
 export function close(): void {

@@ -132,3 +132,31 @@ export function drawLight(ctx: CanvasRenderingContext2D, l: Placed, p: Paint): L
   if (l.path) return drawStrip(ctx, l, selected, p);
   return drawBody(ctx, l, selected, p);
 }
+
+/** The path that the user draws, over everything else: a thick line with a dark edge, so that it stands out on a
+ * block, and a white dot with a dark ring on each joint. */
+export function drawPath(ctx: CanvasRenderingContext2D, p: Paint): void {
+  const path = state.ghost?.free === true ? state.ghost.path : state.drawing?.path;
+  if (!path || path.length === 0) return;
+  const screen = path.map((pt) => project(pt, state.view));
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const [width, color] of [[7, "rgba(0,0,0,0.75)"], [4, p.accent]] as const) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    for (const s of screen) ctx.lineTo(...s);
+    ctx.stroke();
+  }
+  // The last point of the ghost follows the pointer: it is not a joint.
+  const joints = state.drawing?.path.length ?? 0;
+  for (const s of screen.slice(0, joints)) {
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(0,0,0,0.8)";
+    ctx.stroke();
+  }
+}

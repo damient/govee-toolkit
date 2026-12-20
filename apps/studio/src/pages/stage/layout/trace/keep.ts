@@ -10,6 +10,12 @@ export function traceable(id: string): boolean {
   return (SHAPES[d.family ?? ""] ?? CATEGORIES[d.category ?? ""]) === "strip";
 }
 
+/** A neon rope: its LEDs sit at one pitch along the cable, so the shape alone places them, with no white dots. */
+export function linear(id: string): boolean {
+  const d = device(id);
+  return d?.family === "rgbic-neon-rope" || d?.category === "Neon Rope Light";
+}
+
 /** Writes the shape to the light as a free path, as one step of the undo history. `along` gives the place of each joint along the light. */
 export function keep(id: string, path: Vec3[], along: number[]): void {
   if (path.length < 2) return;

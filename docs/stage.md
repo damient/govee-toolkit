@@ -205,7 +205,8 @@ room. The server fits the pose of the photo, and keeps no photo.
    the turn and the eye). From 6 anchors, the fit also finds the focal length.
    The camera block pulls the fit, so anchors on one plane do not move the
    pose far. The pull falls as `4 / n` with `n` anchors. A dashed line joins
-   each anchor to the place of its corner in the fit.
+   each anchor to the place of its corner in the fit. A corner that sits close
+   to another one on the photo shows when the zoom pulls them apart.
 4. The user traces the shape: the plug, then points along the light to its
    far end. A click on a line between two points adds a bend.
 5. Apart from the shape, the user places the white marks, in order, with a
@@ -220,8 +221,15 @@ room. The server fits the pose of the photo, and keeps no photo.
 
 The shape holds the whole light: the LEDs between two known places fill the
 line between them, whatever its length. More marks give a closer match.
-The wheel zooms the photo about the pointer. A drag moves the zoomed photo
-and adds no point: a point comes from a click alone.
+When the light does not turn on, the user traces the shape alone: the LEDs
+take their place from the distance along it.
+A neon rope takes no marks: its LEDs sit at one pitch along the cable, so the
+shape alone places them.
+The wheel zooms the photo about the pointer. A drag moves the photo and adds
+no point: a point comes from a click alone. The view goes past the edges of
+the photo, so a corner of the room that the photo cuts off can be pinned.
+The light shows a white mark every 20 LEDs. It shows the scale on the photo
+step alone, and goes back on the other steps.
 
 The focal length is a 35 mm equivalent, as a phone gives it. The server
 reads no EXIF: Studio sends the size of the photo upright.
@@ -677,6 +685,7 @@ bodies, the answers and the errors.
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
 | `GET /stages/{room}/pixels` | `{ "pixels": [...] }`: the pixels of the room, as the engine sees them |
 | `POST /trace/light`, `DELETE /trace/light` | `{ "device", "every"? }`: shows the hue scale on the light, with a white LED each `every` LEDs, and answers `{ "zones", "leds", "every" }`. `DELETE` puts the light back as it was |
+| `GET /trace/scale?device=` | Answers `{ "zones", "leds" }` from the catalog: the hue count that `POST /trace/light` tries first. For a photo taken earlier, when the light does not answer |
 | `POST /trace/solve` | `{ "size", "focal_35mm", "camera": { "eye", "forward" }, "anchors"?: [{ "room", "px" }] }`. Answers `{ "camera", "error_px", "focal_35mm" }`: the pose of the photo |
 | `GET /library` | Tracks (with their scenes), `scenes` (the scenes with no track, with their `duration`) and effect modules (with their manifests) |
 | `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac, ogg or m4a), optional `music` (`music.json`, which a scene needs), optional `title` (the name of the audio file by default) and `scene` files |

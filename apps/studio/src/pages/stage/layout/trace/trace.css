@@ -10,13 +10,11 @@
 .trace-photos { display: grid; gap: 12px; }
 .trace-photos:empty { display: none; }
 .trace-photo { margin: 0; }
-.trace-zoom { width: fit-content; max-width: 100%; margin: 0 auto; overflow: hidden; border-radius: 8px; }
+/* The box takes the width of the window: around the photo, the room goes on, and a corner there can be dragged. */
+.trace-zoom { display: flex; justify-content: center; overflow: hidden; border-radius: 8px; background: var(--panel-2); cursor: grab; user-select: none; }
 .trace-frame { position: relative; width: fit-content; max-width: 100%; }
 .trace-photo img { display: block; max-width: 100%; max-height: 62vh; border-radius: 8px; }
-.trace-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-.trace-controls { display: grid; gap: 14px; }
-.trace-controls .range { flex: 1; min-width: 120px; }
-.trace-value { min-width: 9ch; font-variant-numeric: tabular-nums; font-size: 13px; }
+.trace-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: none; }
 .trace-camera { display: grid; gap: 4px; }
 .trace-edge { stroke: #fff; stroke-opacity: 0.7; stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .trace-ref { fill: none; stroke: #fff; stroke-width: 3px; vector-effect: non-scaling-stroke; cursor: grab; pointer-events: all; }
@@ -25,22 +23,16 @@
 .trace-pin { fill: var(--ember); stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: grab; }
 .trace-corner:active, .trace-pin:active { cursor: grabbing; }
 .trace-frame svg[data-step="light"] { cursor: crosshair; }
+/* On the light step, the room only shows where each point lands: the light stays in front. */
+.trace-frame svg[data-step="light"] .trace-edge { stroke-opacity: 0.2; }
+.trace-frame svg[data-marks] .trace-tap-line { stroke-opacity: 0.35; }
 .trace-tap-line { stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .trace-tap { fill: #000; stroke: #fff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: grab; }
 .trace-tap-start { fill: #fff; stroke: #000; stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: grab; }
 .trace-miss { stroke: var(--ember); stroke-width: 2px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
-.trace-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 24px; align-items: start; }
-.trace-body:has(.trace-side[hidden]) { grid-template-columns: minmax(0, 1fr); }
-.trace-side { display: grid; gap: 14px; }
-.trace-side[hidden] { display: none; }
-.trace-side-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
-.trace-side .range { min-width: 0; }
-
-@media (max-width: 820px) {
-  .trace-body { grid-template-columns: minmax(0, 1fr); }
-}
 .trace-tap-hit { stroke: transparent; stroke-width: 14px; vector-effect: non-scaling-stroke; cursor: copy; }
 .trace-top { display: flex; margin-bottom: 10px; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .modal .trace-top h2 { margin: 0; }
 .trace-top .seg { flex: 0 0 auto; }
 .trace-top [hidden] { display: none; }
+.trace-head > .alert { flex: 1; }

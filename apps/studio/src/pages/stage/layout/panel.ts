@@ -24,10 +24,10 @@ import { help } from "../../../components/help/help.ts";
 import { floor, outdoor } from "./ground.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { t } from "../../../core/i18n.ts";
-import { openTrace } from "./trace/trace.ts";
 import { traceable } from "./trace/keep.ts";
-import { drawingSection } from "./drawing.ts";
-import { startDrawing } from "./draw.ts";
+import { shapeTiles } from "./trace/start.ts";
+import { drawingGroup } from "./drawing.ts";
+import { endDrawing } from "./draw.ts";
 
 
 function section(title: string, ...nodes: (Node | null)[]): HTMLElement {
@@ -69,6 +69,8 @@ function toPlace(all: Fixture[]): HTMLElement {
       else tool("place", d.id);
     });
     list.append(chip);
+    // A strip that the user starts to place can take its shape from a drawing or a photo.
+    if (state.placing === d.id && traceable(d.id)) list.append(shapeTiles(d.id));
   }
   box.append(list);
   if (state.devices.length > 0 && loose.length === 0) box.append(element("p", "stage-quiet", t("stage.place.done")));
@@ -188,29 +190,18 @@ function lightFields(l: Placed): HTMLElement[] {
 
 /** The moves of the light sit in the title of its placement. Each light of a chain has a group of its own below. */
 function lightGroups(l: Placed): HTMLElement[] {
+  const drawing = state.drawing?.id === l.device ? drawingGroup() : null;
+  if (drawing) return [drawing];
   const turns = moves(l);
   const heading = { title: t("stage.group.place"), actions: turns ? [turns] : [] };
   const rows = lightFields(l);
-  if (traceable(l.device)) rows.push(traceButton(l.device));
+  if (traceable(l.device)) rows.push(shapeTiles(l.device));
   return l.path && chainOf(l.device) && shape(l.device) === "flood" ? [group(heading), ...rows] : [group(heading, ...rows)];
 }
 
-function traceButton(id: string): HTMLElement {
-  const draw = element("button", "button", t("stage.draw.open"));
-  draw.type = "button";
-  draw.addEventListener("click", () => {
-    startDrawing(id);
-  });
-  const button = element("button", "button", t("stage.trace.open"));
-  button.type = "button";
-  button.addEventListener("click", () => void openTrace(id));
-  const row = element("div", "stage-trace-open");
-  row.append(draw, button, help(t("stage.trace.open.help")));
-  return row;
-}
-
 function inspector(all: Fixture[]): HTMLElement | null {
-  const item = selected();
+  // A light that the user starts to draw from the list to place has no placement yet.
+  const item = selected() ?? (state.drawing ? { device: state.drawing.id } : undefined);
   if (!item) return null;
   const isLight = "device" in item;
   const fields = isLight ? lightGroups(item) : blockFields(item);
@@ -224,6 +215,7 @@ function inspector(all: Fixture[]): HTMLElement | null {
 function backToRoom(): HTMLButtonElement {
   const back = iconButton(BACK, t("stage.back"));
   back.addEventListener("click", () => {
+    endDrawing();
     select(null);
   });
   return back;
@@ -251,13 +243,13 @@ const shown = new WeakMap<HTMLElement, string>();
 
 /** Draw the side again. A field that holds the focus keeps its section while the side shows the same item: a redraw would take the focus away. */
 export function refresh(side: HTMLElement, all: Fixture[]): void {
-  const key = JSON.stringify([state.drawing !== null, state.choosing, state.selection, state.tool]);
+  const key = JSON.stringify([state.drawing !== null, state.choosing, state.selection, state.tool, state.placing]);
   const same = shown.get(side) === key;
   shown.set(side, key);
   const focused = side.contains(document.activeElement) ? document.activeElement : null;
   const tile = focused instanceof HTMLInputElement && focused.type === "radio" ? focused : null;
   if (same && focused instanceof HTMLInputElement && !tile) return;
-  const content = state.drawing ? [drawingSection()] : state.choosing ? [toPlace(all)] : state.selection ? [inspector(all)] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
+  const content = state.drawing ? [inspector(all)] : state.choosing ? [toPlace(all)] : state.selection ? [inspector(all)] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
   // A tile that a redraw replaced gives the focus to its copy, for the arrow keys.
   const radios = tile?.closest("[role=radiogroup]")?.getAttribute("aria-label") ?? null;

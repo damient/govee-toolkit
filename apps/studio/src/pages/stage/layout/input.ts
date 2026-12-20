@@ -17,6 +17,7 @@ import {
 import { type Bend, type Resize, bendTo, resize } from "./edit.ts";
 import { draftOf } from "./next.ts";
 import { distanceToSegment, pan, slide, unproject, zoom } from "./iso.ts";
+import { faceAt } from "./ray.ts";
 import { drawAt, drawHover, startDrawing } from "./draw.ts";
 import { dropJoint } from "./free.ts";
 import { type Move, moveTo, moving } from "./move.ts";
@@ -93,6 +94,7 @@ function cursor(hit: Hit): string {
 
 type Drag =
   | { kind: "pan"; last: Pt }
+  | { kind: "tap"; last: Pt; at: Pt; alt: boolean; moved: boolean }
   | { kind: "draw"; start: Pt }
   | ({ kind: "resize"; dirty: boolean } & Resize)
   | ({ kind: "bend" } & Bend)
@@ -101,21 +103,21 @@ type Drag =
   | ({ kind: "move" } & Move)
   | GroupDrag;
 
-/** A point of the drawing: on the floor or a block in the iso view, on the plane of the last joint in a side view. */
+/** A point of the drawing: on the face under the pointer in the iso view, on the plane of the last joint in a side view. */
 function drawPoint(s: Pt, free: boolean): Vec3 {
   const last = state.drawing?.path.at(-1);
   if (last && state.view.lens) {
     const [x, y, z] = slide(s, last, state.view);
     return [round(x), round(y), round(z)];
   }
-  return surface(s, free);
+  return faceAt(s, free) ?? surface(s, free);
 }
 
 function placeAt(s: Pt, free: boolean): void {
   const id = state.placing;
   if (id === null) return;
   if (shape(id) === "strip") {
-    startDrawing(id, surface(s, free));
+    startDrawing(id, faceAt(s, free) ?? surface(s, free));
     return;
   }
   checkpoint();
@@ -133,18 +135,18 @@ function rightClick(s: Pt): boolean {
   return true;
 }
 
-/** A click of the place tool or of the draw tool. True when the tool took it. */
-function toolClick(s: Pt, event: PointerEvent): boolean {
-  if (state.tool === "place") placeAt(s, event.altKey);
-  else if (state.tool === "draw") drawAt((state.drawing?.path.length ?? 0) > 0 ? drawPoint(s, event.altKey) : surface(s, event.altKey));
-  else return false;
-  return true;
+function toolClick(s: Pt, alt: boolean): void {
+  if (state.tool === "place") placeAt(s, alt);
+  else drawAt((state.drawing?.path.length ?? 0) > 0 ? drawPoint(s, alt) : (faceAt(s, alt) ?? surface(s, alt)));
 }
+
+/** Pixels: a drag moves the view, and the place tool and the draw tool take a click without a move alone. */
+const TAP = 4;
 
 function begin(s: Pt, event: PointerEvent): Drag | null {
   if (event.button === 2 && rightClick(s)) return null;
   if (event.button !== 0) return { kind: "pan", last: s };
-  if (toolClick(s, event)) return null;
+  if (state.tool === "place" || state.tool === "draw") return { kind: "tap", last: s, at: s, alt: event.altKey, moved: false };
   if (state.tool === "block") {
     const [x, y] = unproject(s[0], s[1], 0, state.view);
     const start: Pt = [clampX(snap(x)), clampY(snap(y))];
@@ -203,8 +205,9 @@ function liftDrag(s: Pt, target: Placed, point: number | null): Drag | null {
 }
 
 function step(drag: Drag, s: Pt, event: PointerEvent): void {
-  if (drag.kind === "pan") {
-    pan(state.view, s[0] - drag.last[0], s[1] - drag.last[1]);
+  if (drag.kind === "tap") drag.moved ||= Math.hypot(s[0] - drag.at[0], s[1] - drag.at[1]) > TAP;
+  if (drag.kind === "pan" || drag.kind === "tap") {
+    if (drag.kind === "pan" || drag.moved) pan(state.view, s[0] - drag.last[0], s[1] - drag.last[1]);
     drag.last = s;
     redraw();
   } else if (drag.kind === "draw") {
@@ -231,7 +234,8 @@ function step(drag: Drag, s: Pt, event: PointerEvent): void {
 }
 
 function finish(drag: Drag | null): void {
-  if (drag?.kind === "draw" && state.draft) {
+  if (drag?.kind === "tap" && !drag.moved) toolClick(drag.at, drag.alt);
+  else if (drag?.kind === "draw" && state.draft) {
     checkpoint();
     const d = state.draft;
     const id = newId(d.kind ?? d.label);
@@ -248,7 +252,7 @@ function finish(drag: Drag | null): void {
     // A click on a joint of a free path picks it, for Delete.
     state.joint = { id: drag.target.device, index: drag.index };
     changed({ save: false });
-  } else if (drag && drag.kind !== "pan" && drag.kind !== "draw" && drag.dirty) {
+  } else if (drag && drag.kind !== "pan" && drag.kind !== "tap" && drag.kind !== "draw" && drag.dirty) {
     changed();
   }
 }

@@ -6,6 +6,7 @@ import { focal35 } from "./exif.ts";
 import { decodeHeic, isHeic } from "./heic.ts";
 import { element } from "../../../../core/dom.ts";
 import { t } from "../../../../core/i18n.ts";
+import { loading } from "../../../../components/loading/loading.ts";
 
 const LONG_SIDE = 1600;
 const QUALITY = 0.9;
@@ -55,8 +56,8 @@ export function drop(photo: Photo | null): void {
   if (photo) URL.revokeObjectURL(photo.url);
 }
 
-/** A drop zone with a button that opens the file picker. `pick` opens the picker from another button. */
-export function uploader(read: (file: File) => void): { node: HTMLElement; pick: () => void } {
+/** A drop zone with a button that opens the file picker. `pick` opens the picker from another button. `busy` shows the wait while a photo is read. */
+export function uploader(read: (file: File) => void): { node: HTMLElement; pick: () => void; busy: (on: boolean) => void } {
   const input = element("input", "");
   Object.assign(input, { type: "file", accept: "image/*,.heic,.heif", hidden: true });
   input.addEventListener("change", () => {
@@ -85,6 +86,10 @@ export function uploader(read: (file: File) => void): { node: HTMLElement; pick:
     const file = event.dataTransfer?.files[0];
     if (file) read(file);
   });
-  node.append(button, element("span", "trace-drop-hint", t("stage.trace.drop")), input);
-  return { node, pick };
+  const idle = [button, element("span", "trace-drop-hint", t("stage.trace.drop")), input];
+  node.append(...idle);
+  const busy = (on: boolean): void => {
+    node.replaceChildren(...(on ? [loading({ text: t("stage.trace.reading") }), input] : idle));
+  };
+  return { node, pick, busy };
 }

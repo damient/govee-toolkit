@@ -21,8 +21,6 @@ export interface Seen {
 
 export interface Solved {
   camera: Seen;
-  /** The mean distance on the photo between the anchors and their room points, in pixels. */
-  error: number;
   /** The focal length of the fit, as a 35 mm equivalent: from 6 anchors, the fit finds it. */
   focal: number;
 }
@@ -59,6 +57,13 @@ export async function lightUp(device: string, every: number): Promise<Lit> {
   return { zones: body.zones, leds: isNumber(body.leds) ? body.leds : null };
 }
 
+/** The hue count that `lightUp` paints first, from the catalog, without the light: for a photo taken earlier. */
+export async function scaleOf(device: string): Promise<number> {
+  const body = await request(`/api/trace/scale?device=${encodeURIComponent(device)}`);
+  if (!isBag(body) || !isNumber(body.zones) || body.zones < 1) throw new Failure("unreadable");
+  return body.zones;
+}
+
 /** Puts the light back as it was. A failure stays silent: the server lets the light go after 10 minutes. `keepalive` lets the request outlive the page. */
 export async function lightOff(keepalive = false): Promise<void> {
   try {
@@ -70,6 +75,6 @@ export async function lightOff(keepalive = false): Promise<void> {
 
 export async function solve(input: SolveInput): Promise<Solved> {
   const body = await send("/api/trace/solve", "POST", JSON.stringify(input));
-  if (!isBag(body) || !isNumber(body.error_px) || !isNumber(body.focal_35mm)) throw new Failure("unreadable");
-  return { camera: seen(body.camera), error: body.error_px, focal: body.focal_35mm };
+  if (!isBag(body) || !isNumber(body.focal_35mm)) throw new Failure("unreadable");
+  return { camera: seen(body.camera), focal: body.focal_35mm };
 }

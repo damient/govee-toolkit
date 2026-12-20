@@ -11,6 +11,11 @@ import { element } from "../../../../core/dom.ts";
 import { CLICK, zoomable } from "./zoom.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
+/** How far a corner can sit outside the photo, as a part of its width or height. A corner out of the frame of the camera
+ * still pins the pose. */
+const REACH = 0.5;
+/** A corner closer than this to a shown one, in radii of a handle, stays hidden until the zoom pulls them apart. */
+const GAP = 3;
 
 type Px = [number, number];
 
@@ -25,6 +30,8 @@ export interface View {
   pins: Map<number, Px>;
   /** The step: `room` moves the corners, `light` takes the clicks along the light. */
   step: "room" | "light";
+  /** The light step places the white dots: the line of the light fades under them. */
+  marks: boolean;
   /** The points of the light that the user clicked, from the plug. */
   taps: Px[];
   /** The white dots that the user placed. */
@@ -63,19 +70,21 @@ function pointOf(target: EventTarget | null): { kind: "tap" | "ref"; corner: num
   return ref === undefined ? null : { kind: "ref", corner: Number(ref) };
 }
 
-/** The place of the pointer on the photo, in pixels of the photo. */
-function pixelAt(svg: SVGSVGElement, photo: Photo, event: PointerEvent): Px {
+/** The place of the pointer on the photo, in pixels of the photo. `reach` is the part of the photo that a point can
+ * sit outside it. */
+function pixelAt(svg: SVGSVGElement, photo: Photo, event: PointerEvent, reach = 0): Px {
   const box = svg.getBoundingClientRect();
   const x = ((event.clientX - box.left) / box.width) * photo.width;
   const y = ((event.clientY - box.top) / box.height) * photo.height;
-  return [Math.max(0, Math.min(photo.width, x)), Math.max(0, Math.min(photo.height, y))];
+  const [w, h] = [photo.width * reach, photo.height * reach];
+  return [Math.max(-w, Math.min(photo.width + w, x)), Math.max(-h, Math.min(photo.height + h, y))];
 }
 
 /** A drag of a corner moves it on the screen, and the release pins it. A double click on a pin lets it go. In the light
  * step, a click adds a point and a drag of a point moves it. A drag elsewhere moves the view and adds nothing. */
 function grab(svg: SVGSVGElement, photo: Photo, hands: Hands): void {
   const { pin, unpin, tap, move, moveRef, insert } = hands;
-  const at = (event: PointerEvent): Px => pixelAt(svg, photo, event);
+  const at = (event: PointerEvent, reach = 0): Px => pixelAt(svg, photo, event, reach);
   /** `corner` is the index of the corner, of the point of the light, or of the white dot, as `kind` says. */
   let held: { corner: number; circle: SVGCircleElement; id: number; kind: "corner" | "tap" | "ref" } | null = null;
   /** A press on the photo or on a line, which adds a point if it ends as a click. */
@@ -98,7 +107,7 @@ function grab(svg: SVGSVGElement, photo: Photo, hands: Hands): void {
   });
   svg.addEventListener("pointermove", (event) => {
     if (!held || event.pointerId !== held.id) return;
-    const [x, y] = at(event);
+    const [x, y] = at(event, held.kind === "corner" ? REACH : 0);
     held.circle.setAttribute("cx", String(x));
     held.circle.setAttribute("cy", String(y));
   });
@@ -115,7 +124,7 @@ function grab(svg: SVGSVGElement, photo: Photo, hands: Hands): void {
     held = null;
     if (kind === "tap") move(corner, at(event));
     else if (kind === "ref") moveRef(corner, at(event));
-    else pin(corner, at(event));
+    else pin(corner, at(event, REACH));
   };
   svg.addEventListener("pointerup", release);
   svg.addEventListener("pointercancel", release);
@@ -124,9 +133,8 @@ function grab(svg: SVGSVGElement, photo: Photo, hands: Hands): void {
   });
 }
 
-/** The line of the clicks, in the rainbow of the light, with a white dot at the plug. A wide clear line under each
- * part takes the clicks that add a point there. */
-/** The shape points, joined in the rainbow of the light, with a white dot at the plug. */
+/** The shape points, joined in the rainbow of the light, with a white dot at the plug. A wide clear line under each part
+ * takes the clicks that add a point there. */
 function trail(taps: Px[], unit: number): SVGElement[] {
   const n = taps.length;
   const parts = taps.slice(1).flatMap((q, i) => {
@@ -155,11 +163,33 @@ function references(refs: Ref[], unit: number): SVGElement[] {
   });
 }
 
+/** The handles of the corners in reach. The pins come first, then the corners of the room, then those of the blocks. */
+function corners(view: View, size: Px, unit: number): SVGElement[] {
+  const [w, h] = [size[0] * REACH, size[1] * REACH];
+  const all = view.corners.map((_, i) => i);
+  const order = [...all.filter((i) => view.pins.has(i)), ...all.filter((i) => !view.pins.has(i))];
+  const shown: Px[] = [];
+  return order.flatMap((i) => {
+    const pinned = view.pins.get(i);
+    const c = view.corners[i];
+    const p = pinned ?? (c ? project(view.seen, size, c) : null);
+    if (!p || p[0] < -w || p[1] < -h || p[0] > size[0] + w || p[1] > size[1] + h) return [];
+    if (!pinned && shown.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < unit * 1.6 * GAP)) return [];
+    shown.push(p);
+    const circle = shape("circle", { cx: p[0], cy: p[1], r: unit * 1.6, class: pinned ? "trace-pin" : "trace-corner" });
+    circle.dataset.corner = String(i);
+    if (pinned) circle.dataset.pinned = "";
+    return [circle];
+  });
+}
+
 /** `hands` takes the drags of the corners and the clicks along the light. */
 export function pane(photo: Photo, label: string, hands: Hands): Pane {
   const node = element("figure", "trace-photo");
   const img = element("img", "");
   img.src = photo.url;
+  // A drag on the photo moves the view: the browser must not drag the image out.
+  img.draggable = false;
   img.alt = label;
   const svg = shape("svg", { viewBox: `0 0 ${String(photo.width)} ${String(photo.height)}`, preserveAspectRatio: "none" });
   const frame = element("div", "trace-frame");
@@ -183,15 +213,8 @@ export function pane(photo: Photo, label: string, hands: Hands): Pane {
       return seg ? [shape("line", { x1: seg[0][0], y1: seg[0][1], x2: seg[1][0], y2: seg[1][1], class: "trace-edge" })] : [];
     });
     svg.dataset.step = view.step;
-    const handles = view.step === "light" ? [] : view.corners.flatMap((c, i) => {
-      const pinned = view.pins.get(i);
-      const p = pinned ?? project(view.seen, size, c);
-      if (!p || p[0] < 0 || p[1] < 0 || p[0] > size[0] || p[1] > size[1]) return [];
-      const circle = shape("circle", { cx: p[0], cy: p[1], r: unit * 1.6, class: pinned ? "trace-pin" : "trace-corner" });
-      circle.dataset.corner = String(i);
-      if (pinned) circle.dataset.pinned = "";
-      return [circle];
-    });
+    svg.toggleAttribute("data-marks", view.marks);
+    const handles = view.step === "light" ? [] : corners(view, size, unit);
     // From each pin to the place of its corner in the fit: a long line shows a corner that does not fit.
     const misses = view.step === "light" ? [] : [...view.pins].flatMap(([i, px]) => {
       const c = view.corners[i];

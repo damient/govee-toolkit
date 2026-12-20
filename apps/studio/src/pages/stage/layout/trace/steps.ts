@@ -1,4 +1,4 @@
-// The two steps of a trace on the photo: line up the room with its corners, then trace the light. The light step has
+// The steps of a trace: take the photo, line up the room with its corners on it, then trace the light. The light step has
 // two kinds of points. The shape points follow the cable from the plug to the far end. The white dots pin their LED to
 // a place on that line. Each point lands in the room where its ray meets a block, a wall or the floor.
 
@@ -6,12 +6,12 @@ import type { Vec3 } from "../../../../core/stage.ts";
 import type { Seen } from "./api.ts";
 import { cast } from "./scene.ts";
 import { seg } from "../../../../components/seg/seg.ts";
-import { help } from "../../../../components/help/help.ts";
+import { alert } from "../../../../components/alert/alert.ts";
 import { element } from "../../../../core/dom.ts";
 import { t } from "../../../../core/i18n.ts";
 
 type Px = [number, number];
-export type Step = "room" | "light";
+export type Step = "photo" | "room" | "light";
 export type Mode = "shape" | "marks";
 
 /** A white dot on the photo, and the LED that shows it. */
@@ -79,7 +79,7 @@ function fill(points: Vec3[], known: (number | null)[]): number[] {
 }
 
 export class Steps {
-  step: Step = "room";
+  step: Step = "photo";
   mode: Mode = "shape";
   /** The shape points, from the plug to the far end. */
   readonly taps: Px[] = [];
@@ -87,26 +87,28 @@ export class Steps {
   readonly refs: Ref[] = [];
   /** The switch of the steps, shown once the photo is in. */
   readonly switch: HTMLElement;
-  /** The line of the light step: what to click next and its buttons. */
+  /** The line of the light step: what to click next, with the buttons of the points. */
   readonly row = element("div", "trace-head");
-  /** The button of the room step that goes to the light step. */
-  readonly next: HTMLButtonElement;
-  private readonly text = element("p", "trace-fit");
+  private readonly tools: HTMLElement[];
+  /** The light takes white dots: a neon rope takes the shape alone. */
+  private readonly dots: boolean;
   private readonly set: (step: Step) => void;
   private readonly changed: () => void;
   /** The LEDs of the white dots, once the light shows them. */
   private marks: number[] = [];
   private count = 0;
 
-  constructor(changed: () => void) {
+  constructor(changed: () => void, dots: boolean) {
     this.changed = changed;
+    this.dots = dots;
     const picker = seg({
       label: t("stage.trace.steps"),
       choices: [
+        { value: "photo", label: t("stage.trace.step.photo") },
         { value: "room", label: t("stage.trace.step.room") },
         { value: "light", label: t("stage.trace.step.light") },
       ],
-      value: "room",
+      value: "photo",
       change: (v) => {
         this.go(v);
       },
@@ -115,9 +117,6 @@ export class Steps {
     this.set = (v) => {
       picker.set(v);
     };
-    this.next = button(t("stage.trace.next"), () => {
-      this.go("light");
-    }, true);
     const mode = seg({
       label: t("stage.trace.mode"),
       choices: [
@@ -138,7 +137,7 @@ export class Steps {
       (this.mode === "shape" ? this.taps : this.refs).length = 0;
       changed();
     });
-    this.row.append(mode.node, this.text, help(t("stage.trace.taps.help")), undo, clear);
+    this.tools = dots ? [mode.node, undo, clear] : [undo, clear];
   }
 
   /** The white dots that the light shows: `leds` hues, a white one every `every`. A change clears the placed dots. */
@@ -161,9 +160,9 @@ export class Steps {
     this.changed();
   }
 
-  /** The light can be saved: the shape has two points or more. */
+  /** The light can be saved: the shape has two points or more. A light that did not turn on gives the shape alone. */
   done(): boolean {
-    return this.count > 1 && this.taps.length > 1;
+    return this.taps.length > 1;
   }
 
   /** A click off the line adds a shape point. A white dot goes on the line alone. */
@@ -179,8 +178,23 @@ export class Steps {
       const led = this.marks[this.refs.length];
       if (led === undefined) return;
       this.refs.push({ led, px: this.onLine(px) });
+      this.order();
     } else this.taps.splice(index, 0, px);
     this.changed();
+  }
+
+  /** Numbers the white dots from the plug: a dot placed before another one takes its LED, and the next ones move on. */
+  private order(): void {
+    const at = (ref: Ref): number => {
+      const { k, f } = nearest(this.taps, ref.px);
+      return k + f;
+    };
+    const sorted = [...this.refs];
+    sorted.sort((a, b) => at(a) - at(b));
+    this.refs.splice(0, this.refs.length, ...sorted);
+    this.refs.forEach((ref, i) => {
+      ref.led = this.marks[i] ?? ref.led;
+    });
   }
 
   /** The place on the shape nearest to `px`. */
@@ -201,6 +215,7 @@ export class Steps {
     const ref = this.refs[index];
     if (!ref) return;
     ref.px = this.onLine(px);
+    this.order();
     this.changed();
   }
 
@@ -226,18 +241,21 @@ export class Steps {
     return { path: joints.map((j) => j.p), along: along.map((v) => Math.round(v * 1e4) / 1e4) };
   }
 
-  /** Shows the step: the room step keeps the corner line, the light step this row. */
+  /** Shows the step: the room step shows the corner line, the light step this row. */
   show(fitRow: HTMLElement): void {
-    const light = this.step === "light";
-    this.row.hidden = !light;
-    fitRow.hidden = light;
+    this.row.hidden = this.step !== "light";
+    fitRow.hidden = this.step !== "room";
+    this.row.replaceChildren(alert({ tone: "info", title: this.next(), body: t(this.dots ? "stage.trace.taps.help" : "stage.trace.taps.help.shape"), actions: this.tools }));
+  }
+
+  /** What to click next. */
+  private next(): string {
     const k = this.refs.length;
     const total = this.marks.length;
-    if (this.count < 2) this.text.textContent = t("stage.trace.dark");
-    else if (this.mode === "shape") this.text.textContent = t(this.taps.length === 0 ? "stage.trace.taps.start" : "stage.trace.taps.along");
-    else if (total === 0) this.text.textContent = t("stage.trace.taps.nomarks");
-    else if (this.taps.length < 2) this.text.textContent = t("stage.trace.taps.shapefirst");
-    else if (k < total) this.text.textContent = t("stage.trace.taps.mark", { n: String(k + 1), total: String(total), led: String(this.marks[k] ?? 0) });
-    else this.text.textContent = t("stage.trace.taps.done");
+    if (this.mode === "shape") return t(this.taps.length === 0 ? "stage.trace.taps.start" : "stage.trace.taps.along");
+    if (total === 0) return t("stage.trace.taps.nomarks");
+    if (this.taps.length < 2) return t("stage.trace.taps.shapefirst");
+    if (k < total) return t("stage.trace.taps.mark", { n: String(k + 1), total: String(total), led: String(this.marks[k] ?? 0) });
+    return t("stage.trace.taps.done");
   }
 }
