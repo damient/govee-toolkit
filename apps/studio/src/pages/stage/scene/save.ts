@@ -4,7 +4,8 @@ import { magnet, onMagnet, setMagnet } from "./snap.ts";
 import { sceneShortcuts, shortcutsButton } from "../shortcuts.ts";
 import { element, typing } from "../../../core/dom.ts";
 import type { Editor } from "./edit.ts";
-import { historyKey, saveButton } from "../save.ts";
+import { historyKey } from "../save.ts";
+import { saveButton } from "../../../components/save/save.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { lightsButton } from "../output.ts";
 import { t } from "../../../core/i18n.ts";
@@ -51,7 +52,7 @@ export function sceneTools(host: HTMLElement, editor: Editor, clock: Clock, sign
         if (editor.track === null && editor.data.duration !== before) void reload(clock, editor);
       },
       saved: t("stage.scene.saved"),
-      failed: t("stage.scene.save.failed"),
+      failed: () => t("stage.scene.save.failed"),
       leave: t("stage.scene.leave.body"),
     },
     signal,

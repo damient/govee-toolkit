@@ -167,6 +167,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- A new room or a new pad grid that the user leaves before a change no
+  longer asks to stay or leave. Save stays on, so the empty room or grid
+  can be saved.
 - In the room editor, a click on another block or light shows it in the
   panel, also while a field of the panel holds the cursor.
 - In the room editor, a click on a tile of a folded choice, such as the

@@ -1,7 +1,7 @@
 import { iconButton } from "../../components/button/button.ts";
 import { EDIT, TRASH } from "../../components/icon/icon.ts";
 import { type Grid, NAME_MAX } from "../../core/pads.ts";
-import { button } from "../../components/button/button.ts";
+import type { SaveButton } from "../../components/save/save.ts";
 import { t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
 import type { Room } from "../../core/api.ts";
@@ -22,7 +22,8 @@ export interface Toolbar {
   setRoom: (room: string | null) => void;
   resize: () => void;
   remove: () => void;
-  save: () => void;
+  /** One button for the life of the page: it holds the keys and the question before a leave. */
+  save: SaveButton;
 }
 
 function roundButton(path: string, label: string, run: () => void): HTMLButtonElement {
@@ -31,14 +32,17 @@ function roundButton(path: string, label: string, run: () => void): HTMLButtonEl
   return node;
 }
 
+/** The name field and the room change the draft without a redraw: each one checks Save again. */
 function editEnd(bar: Toolbar): Node[] {
-  const room = roomSelect(bar.rooms, bar.current.room ?? null, bar.setRoom);
+  const { button: save, update } = bar.save;
+  const room = roomSelect(bar.rooms, bar.current.room ?? null, (next) => {
+    bar.setRoom(next);
+    update();
+  });
   room.hidden = bar.rooms.length === 0;
   const size = roundButton(SIZE, t("pads.grid.size"), bar.resize);
   const remove = roundButton(TRASH, t("pads.grid.delete"), bar.remove);
   remove.classList.add("danger");
-  const save = button(t("pads.grid.save"), { primary: true });
-  save.addEventListener("click", bar.save);
   return bar.fresh ? [room, size, save] : [room, size, remove, save];
 }
 
@@ -49,7 +53,12 @@ export function head(bar: Toolbar): HTMLElement {
     row.classList.add("pads-head");
     return row;
   }
-  const edit = { label: t("pads.grid.name"), maxLength: NAME_MAX, input: bar.rename };
+  bar.save.update();
+  const rename = (name: string): void => {
+    bar.rename(name);
+    bar.save.update();
+  };
+  const edit = { label: t("pads.grid.name"), maxLength: NAME_MAX, input: rename };
   const row = title({ text: grid.name, back: "/stage", end: editEnd(bar), edit });
   row.classList.add("pads-head", "editing");
   return row;

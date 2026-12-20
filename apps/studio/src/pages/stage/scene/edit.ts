@@ -1,4 +1,5 @@
 import { type Cue, type Effect, type Layer, type Lens, type Library, type Music, type Row, type Scene, type Track, effectOf, liveScene, saveScene } from "../../../core/stage.ts";
+import { stable } from "../../../core/same.ts";
 import type { CueLights } from "./cue-lights.ts";
 import { readScene } from "../../../core/stage-read.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
@@ -43,7 +44,7 @@ export class Editor {
     this.data = data;
     this.music = music;
     this.library = library;
-    this.stored = JSON.stringify(data);
+    this.stored = stable(data);
     this.storedDuration = data.duration;
     this.last = this.stored;
   }
@@ -58,7 +59,7 @@ export class Editor {
   }
 
   get dirty(): boolean {
-    return JSON.stringify(this.data) !== this.stored;
+    return stable(this.data) !== this.stored;
   }
 
   on(listener: (change: Change) => void): () => void {
@@ -124,7 +125,7 @@ export class Editor {
 
   /** Take `data` as the file and the start of the history, for a change that keeps what the scene plays. */
   rebase(): void {
-    this.stored = JSON.stringify(this.data);
+    this.stored = stable(this.data);
     this.last = this.stored;
   }
 
@@ -147,7 +148,7 @@ export class Editor {
     await this.queue(async () => {
       const copy = structuredClone(this.data);
       await saveScene(this.trackId, this.id, copy);
-      this.stored = JSON.stringify(copy);
+      this.stored = stable(copy);
       this.storedDuration = copy.duration;
     });
     this.emit("saved");
@@ -159,7 +160,7 @@ export class Editor {
     await this.queue(async () => {
       const file: Scene = { ...readScene(JSON.parse(this.stored)), lenses };
       await saveScene(this.trackId, this.id, file);
-      this.stored = JSON.stringify(file);
+      this.stored = stable(file);
     });
   }
 
@@ -172,7 +173,7 @@ export class Editor {
   }
 
   private commit(): void {
-    const now = JSON.stringify(this.data);
+    const now = stable(this.data);
     if (now === this.last) return;
     this.past.push(this.last);
     if (this.past.length > HISTORY) this.past.shift();

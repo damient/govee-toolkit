@@ -8,9 +8,9 @@ import { readLayout } from "./keys.ts";
 import { element, typing } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { alert } from "../../components/alert/alert.ts";
-import { confirmLeave } from "../../components/modal/modal.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { go, guard } from "../../core/router.ts";
+import { go } from "../../core/router.ts";
+import { type SaveButton, Saved, saveButton } from "../../components/save/save.ts";
 import { NEW_GRID, gridOfPath, padsHref } from "./paths.ts";
 import { head } from "./toolbar.ts";
 import { listen } from "../../core/events.ts";
@@ -29,7 +29,8 @@ class PadsView {
   private readonly id: string;
   /** `null` in Play mode. */
   private draft: Grid | null = null;
-  private base = "";
+  private readonly last = new Saved(() => this.draft);
+  private readonly saver: SaveButton;
   /** The name that Save keeps when the user empties the field. */
   private baseName = "";
   private selected: number | null = null;
@@ -60,6 +61,15 @@ class PadsView {
     this.view = view;
     this.signal = signal;
     this.id = id;
+    this.saver = saveButton({
+      dirty: () => this.dirty(),
+      // A new grid can be saved before a change.
+      ready: () => this.draft !== null && (this.draft.id === "" || this.last.dirty()),
+      write: () => this.save(),
+      label: t("pads.grid.save"),
+      failed: () => this.name(),
+      leave: t("pads.leave.body"),
+    }, signal);
     // The title of a grid gets its name with the grids. Until then, the back link holds its place.
     view.append(title({ text: "", back: BACK }), this.body);
     this.body.append(loading({ block: true }));
@@ -71,16 +81,15 @@ class PadsView {
   }
 
   dirty(): boolean {
-    return this.draft !== null && JSON.stringify(this.draft) !== this.base;
+    return this.draft !== null && this.last.dirty();
   }
 
   private show(grids: Grid[]): void {
     this.grids = grids;
     if (this.id === NEW_GRID && this.draft === null) {
-      // A new grid counts as a change until Save creates it.
       this.draft = { id: "", name: t("pads.grid.default", { n: String(grids.length + 1) }), ...START, pads: [] };
-      this.base = "";
       this.baseName = this.draft.name;
+      this.last.take();
     }
     this.draw();
   }
@@ -94,7 +103,7 @@ class PadsView {
     const grid = this.current();
     if (grid === null) return;
     this.draft = { ...grid, pads: [...grid.pads] };
-    this.base = JSON.stringify(this.draft);
+    this.last.take();
     this.baseName = grid.name;
     this.draw();
   }
@@ -105,30 +114,24 @@ class PadsView {
     this.show(grids);
   }
 
-  private save(): void {
-    const draft = this.draft;
-    if (draft === null) return;
-    const name = draft.name.trim() === "" ? this.baseName : draft.name.trim();
-    if (draft.id === "") {
-      void this.create({ ...draft, name });
-      return;
-    }
-    saveGrid({ ...draft, name }).then(
-      (grids) => { this.leave(grids); },
-      (failure: unknown) => { faultToast(failure, name); },
-    );
+  /** The name that Save keeps: the field, or the name before the edit when the field is empty. */
+  private name(): string {
+    const typed = this.draft?.name.trim() ?? "";
+    return typed === "" ? this.baseName : typed;
   }
 
-  private async create(grid: Grid): Promise<void> {
-    const { id: _, ...rest } = grid;
-    try {
-      const grids = await addGrid(rest);
-      const made = grids.at(-1);
-      this.draft = null;
-      go(made ? padsHref(made.id) : BACK, true);
-    } catch (failure) {
-      faultToast(failure, grid.name);
+  private async save(): Promise<void> {
+    const draft = this.draft;
+    if (draft === null) return;
+    const name = this.name();
+    if (draft.id !== "") {
+      this.leave(await saveGrid({ ...draft, name }));
+      return;
     }
+    const { id: _, ...rest } = draft;
+    const made = (await addGrid({ ...rest, name })).at(-1);
+    this.draft = null;
+    go(made ? padsHref(made.id) : BACK, true);
   }
 
   private setRoom(room: string | null): void {
@@ -211,7 +214,7 @@ class PadsView {
       setRoom: (room) => { this.setRoom(room); },
       resize: () => void this.resize(),
       remove: () => void this.remove(),
-      save: () => { this.save(); },
+      save: this.saver,
     });
     this.view.replaceChildren(row, this.body);
     this.body.classList.toggle("editing", this.draft !== null);
@@ -242,12 +245,7 @@ class PadsView {
 
   readCatalog(what: string): void {
     if (this.catalog === null) return;
-    refreshCatalog(this.catalog, what).then(
-      (catalog) => {
-        this.take(catalog);
-      },
-      () => null,
-    );
+    refreshCatalog(this.catalog, what).then((catalog) => { this.take(catalog); }, () => null);
   }
 
   /** The player bar reads the basic scenes again: the catalog takes its list. */
@@ -278,7 +276,6 @@ export function padsPage(view: HTMLElement, signal: AbortSignal): void {
   }
   const page = new PadsView(view, signal, id);
   document.addEventListener("keydown", (event) => { page.key(event); }, { signal });
-  guard(() => (page.dirty() ? confirmLeave(t("pads.leave.body")) : Promise.resolve(true)), signal);
   const paint = (): void => { page.paint(); };
   const stops = [
     onPlayerState(paint),

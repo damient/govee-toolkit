@@ -2,10 +2,11 @@ import { type NewProgram, type Program, type Status, addProgram, autopilot, dele
 import { type Room, rooms } from "../../core/api.ts";
 import { blank, programForm } from "./form.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { go, guard, partOfPath } from "../../core/router.ts";
+import { go, partOfPath } from "../../core/router.ts";
 import { type Targets, targets } from "../remote/targets.ts";
 import { alert } from "../../components/alert/alert.ts";
-import { ask, confirmLeave } from "../../components/modal/modal.ts";
+import { ask } from "../../components/modal/modal.ts";
+import { Saved, saveButton } from "../../components/save/save.ts";
 import { button, iconButton } from "../../components/button/button.ts";
 import { STOP, TRASH } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
@@ -97,44 +98,34 @@ function playOf(id: string | null): (scene: Played) => void {
 function draw(view: HTMLElement, signal: AbortSignal, start: NewProgram | Program, found: { rooms: Room[]; known: Targets; status: Status }): void {
   const id = "id" in start ? start.id : null;
   const form = programForm(start, found.rooms, found.known, playOf(id));
-  const first = JSON.stringify(form.read());
-  let saved = false;
-  const dirty = (): boolean => !saved && JSON.stringify(form.read()) !== first;
+  const last = new Saved(() => form.read());
   const cancel = button(t("modal.cancel"));
   cancel.addEventListener("click", () => {
     go(HOME);
   });
-  const store = button(t("autopilot.form.save"), { primary: true });
-  const update = (): void => {
-    store.disabled = form.read() === null;
-  };
-  store.addEventListener("click", () => {
-    const program = form.read();
-    if (program === null) return;
-    store.disabled = true;
-    save(id, program).then(
-      () => {
-        saved = true;
-        go(HOME);
-      },
-      (failure: unknown) => {
-        update();
-        faultToast(failure, program.name);
-      },
-    );
-  });
+  const { button: store, update } = saveButton({
+    dirty: () => last.dirty(),
+    // A new program can be saved as the form gives it.
+    ready: () => form.read() !== null && (id === null || last.dirty()),
+    write: async () => {
+      const program = form.read();
+      if (program === null) return;
+      const at = last.text();
+      await save(id, program);
+      last.take(at);
+      go(HOME);
+    },
+    label: t("autopilot.form.save"),
+    failed: () => form.read()?.name,
+    leave: t("autopilot.leave.body"),
+  }, signal);
   form.node.addEventListener("input", update);
   form.node.addEventListener("change", update);
-  guard(() => (dirty() ? confirmLeave(t("autopilot.leave.body")) : Promise.resolve(true)), signal);
-  addEventListener("beforeunload", (event) => {
-    if (dirty()) event.preventDefault();
-  }, { signal });
-  update();
   const end: HTMLElement[] = [cancel, store];
   if ("id" in start) {
     end.unshift(
       deleteButton(start, () => {
-        saved = true;
+        last.take();
         go(HOME);
       }),
     );
