@@ -16,7 +16,7 @@ import { kindName } from "./widgets.ts";
 import { findButton, swapMenu } from "./swap.ts";
 import { soundSection } from "./audio.ts";
 import { frontOrientation, lampOrientation } from "./orient.ts";
-import { BACK, CLOSE, PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
+import { BACK, BULB, CLOSE, PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
 import { KIND_ICONS } from "./tiles.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
@@ -56,6 +56,7 @@ function toPlace(all: Fixture[]): HTMLElement {
   }
   const list = element("div", "stage-chips");
   list.append(blockChip());
+  if (state.devices.length === 0) list.append(lightsChip());
   for (const d of loose) {
     const chip = element("button", "chip stage-chip");
     chip.type = "button";
@@ -70,8 +71,7 @@ function toPlace(all: Fixture[]): HTMLElement {
     list.append(chip);
   }
   box.append(list);
-  if (state.devices.length === 0) box.append(element("p", "stage-quiet", t("stage.place.empty")));
-  else if (loose.length === 0) box.append(element("p", "stage-quiet", t("stage.place.done")));
+  if (state.devices.length > 0 && loose.length === 0) box.append(element("p", "stage-quiet", t("stage.place.done")));
   return box;
 }
 
@@ -84,6 +84,19 @@ function blockChip(): HTMLButtonElement {
   chip.append(mark, element("span", "chip-label", t("stage.blocks.add")));
   chip.addEventListener("click", () => {
     tool("block");
+  });
+  return chip;
+}
+
+/** A room with no light shows this chip after the block chip. */
+function lightsChip(): HTMLButtonElement {
+  const chip = element("button", "chip stage-chip");
+  chip.type = "button";
+  const mark = element("span", "chip-icon");
+  mark.append(icon(BULB));
+  chip.append(mark, element("span", "chip-label", t("stage.place.choose")));
+  chip.addEventListener("click", () => {
+    choose(true);
   });
   return chip;
 }

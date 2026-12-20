@@ -371,7 +371,7 @@
   "stage.place.done": "Every light of the room has its place.",
   "stage.lights": "Lights of the room",
   "stage.lights.add": "Add lights",
-  "stage.place.empty": "Choose the lights of this room, then place them in 3D.",
+  "stage.place.choose": "Choose lights",
   "stage.room.name": "Room #{n}",
   "stage.room.delete": "Delete room",
   "stage.room.delete.body": "The room and its layout go.",

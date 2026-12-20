@@ -124,6 +124,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- In the room editor, a room with no light shows "Choose lights" after
+  "Add a block", in place of the line that asked to choose the lights.
 - The version number gives the year and the month of the release:
   `26.12.0` follows `0.7.0`. See
   [`versioning.md`](../../docs/versioning.md#calendar-versioning).
