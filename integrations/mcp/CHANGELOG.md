@@ -4,6 +4,17 @@ Changes to `govee-toolkit-mcp`, the MCP server in `integrations/mcp`. It
 versions apart from the binding it wraps and releases under `mcp-vX.Y.Z`. The
 policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [0.5.1] — 2026-12-20
+
+### Changed
+
+- The server wraps the Node binding `govee-toolkit` 1.12.0. It reads the
+  flood lights, the `H70C4` family and the white range of the listed models.
+
+### Fixed
+
+- `identify` fails when a `lan` light does not answer.
+
 ## [0.5.0] — 2026-12-09
 
 ### Added
