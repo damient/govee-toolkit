@@ -99,7 +99,7 @@
   "settings.update": "Aktualizacje",
   "settings.update.check": "Sprawdź aktualizacje",
   "settings.stats": "Anonimowe statystyki",
-  "settings.stats.help": "Aplikacja wysyła anonimowe dane, czyli otwierane ekrany i napotkane błędy, aby działać jak najlepiej.",
+  "settings.stats.help": "Aplikacja wysyła anonimowe dane, czyli otwierane strony i napotkane błędy, aby działać jak najlepiej.",
   "settings.contact": "Potrzebujesz pomocy? Napisz do nas:",
   "settings.data": "Dane",
   "settings.data.export": "Eksportuj",
