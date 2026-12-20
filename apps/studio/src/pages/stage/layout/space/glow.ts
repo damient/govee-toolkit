@@ -15,7 +15,7 @@ export interface Glow {
 }
 
 /** A pixel below this level is off: it throws no light. */
-export const DARK = 6;
+const DARK = 6;
 /** The length of a light that one source stands for, in metres. A longer strip gets more sources. */
 const REACH = 0.75;
 /** More sources make each frame slower, and each one that casts a shadow takes a texture unit. */
@@ -171,7 +171,7 @@ export function paintGlow(glow: Glow, parts: GlowParts): void {
   const { pixels, rgb } = glow;
   const c = new THREE.Color();
   for (let i = 0; i < pixels.length; i += 1) {
-    const [r = 0, g = 0, b = 0] = rgb ? rgb.subarray(i * 3, i * 3 + 3) : [];
+    const [r, g, b] = [rgb?.[i * 3] ?? 0, rgb?.[i * 3 + 1] ?? 0, rgb?.[i * 3 + 2] ?? 0];
     const top = Math.max(r, g, b);
     // A lit pixel shows the hue that it sends at full brightness: the halo and the sources carry the level. A pixel that is off shows black.
     const k = top < DARK ? 0 : 1 / top;

@@ -3,8 +3,8 @@
 import * as THREE from "three";
 import type { Pixel } from "../../../../core/stage.ts";
 import { type Look, type Pt, state } from "../model.ts";
-import { type Colors, blocks, free, room } from "./build.ts";
-import { fixtures } from "./fixtures.ts";
+import { type Colors, blocks, free, marks, room } from "./build.ts";
+import { fixtures, ghostLight } from "./fixtures.ts";
 import { type Glow, type GlowParts, glowObjects, glowParts, paintGlow } from "./glow.ts";
 import { aimLook } from "./aim.ts";
 import { lensOf } from "../camera.ts";
@@ -26,38 +26,59 @@ const DUSK = 0.15;
 
 type Builder = (look: Look, colors: Colors, g: Glow | undefined) => GlowParts | null;
 
-/** Fills `content` again when the room, the look or the pixels change. Answers the pixels of the lit view. */
+/** A group of `content` that builds again only when its key changes. */
+function part(content: THREE.Group): (key: string, make: () => THREE.Object3D[]) => void {
+  const group = new THREE.Group();
+  content.add(group);
+  let built: string | null = null;
+  return (key, make) => {
+    if (key === built) return;
+    built = key;
+    free(group);
+    const made = make();
+    if (made.length > 0) group.add(...made);
+  };
+}
+
+/** The light of the room: the pixels in the lit view, a sky and a sun in the editor. */
+function lighting(g: Glow | undefined): [THREE.Object3D[], GlowParts | null] {
+  if (!state.lit) {
+    const sun = new THREE.DirectionalLight(0xffffff, 0.6);
+    sun.position.set(state.size[0] * 0.3, -state.size[1], state.size[2] * 3);
+    const sky = new THREE.HemisphereLight(0xffffff, 0x44_44_50, 0.8);
+    sky.position.set(0, 0, 1);
+    return [[sky, sun], null];
+  }
+  // A dim light from above gives the walls and the floor a shade of their own before the pixels light them.
+  const dusk = new THREE.HemisphereLight(0xc8_cc_ff, 0x20_20_28, DUSK);
+  dusk.position.set(0, 0, 1);
+  const parts = g ? glowParts(g.pixels) : null;
+  return [[dusk, ...(parts ? glowObjects(parts) : [])], parts];
+}
+
+/**
+ * Fills `content` again where the room, the look or the pixels change. Answers the pixels of the lit view.
+ * The room, the blocks and lights, the marks and the light build apart: a pointer move changes only the marks.
+ */
 function builder(content: THREE.Group): Builder {
-  let built = "";
+  const [base, items, marked, light] = [part(content), part(content), part(content), part(content)];
   let lit: GlowParts | null = null;
   let litPixels: Pixel[] | null = null;
+  let pixelsRev = 0;
   return (look, colors, g) => {
     const skip = look.startsWith("camera:") ? look.slice(7) : null;
     const { size, outdoor, floor, objects, lights, lit: on, selection, group, draft, ghost } = state;
-    const key = JSON.stringify([size, outdoor, floor, objects, lights, on, selection, group, draft, ghost, skip, colors]);
-    if (key === built && litPixels === (g?.pixels ?? null)) return lit;
-    built = key;
-    litPixels = g?.pixels ?? null;
-    free(content);
-    lit = null;
-    content.add(...room(colors), ...blocks(skip, colors.accent), ...fixtures());
-    if (state.lit) {
-      // A dim light from above gives the walls and the floor a shade of their own before the pixels light them.
-      const dusk = new THREE.HemisphereLight(0xc8_cc_ff, 0x20_20_28, DUSK);
-      dusk.position.set(0, 0, 1);
-      content.add(dusk);
-      if (g) {
-        lit = glowParts(g.pixels);
-        content.add(...glowObjects(lit));
-      }
-      return lit;
-    }
-    const sun = new THREE.DirectionalLight(0xffffff, 0.6);
-    sun.position.set(size[0] * 0.3, -size[1], size[2] * 3);
-    const sky = new THREE.HemisphereLight(0xffffff, 0x44_44_50, 0.8);
-    sky.position.set(0, 0, 1);
-    content.add(sky, sun);
-    return null;
+    const things = JSON.stringify([objects, lights, on, skip]);
+    if ((g?.pixels ?? null) !== litPixels) [litPixels, pixelsRev] = [g?.pixels ?? null, pixelsRev + 1];
+    base(JSON.stringify([size, outdoor, floor, on, colors]), () => room(colors));
+    items(things, () => [...blocks(skip), ...fixtures()]);
+    marked(JSON.stringify([things, selection, group, draft, ghost, colors.accent]), () => [...marks(skip, colors.accent), ...ghostLight()]);
+    light(JSON.stringify([on, size, pixelsRev]), () => {
+      const [objects3d, parts] = lighting(g);
+      lit = parts;
+      return objects3d;
+    });
+    return lit;
   };
 }
 
@@ -113,8 +134,8 @@ export function space(host: HTMLElement, glow?: () => Glow): Space {
       renderer ??= new THREE.WebGLRenderer({ canvas, antialias: true });
       renderer.shadowMap.enabled = true;
       renderer.toneMapping = state.lit ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-      renderer.setPixelRatio(devicePixelRatio || 1);
-      renderer.setSize(width, height, false);
+      if (renderer.getPixelRatio() !== (devicePixelRatio || 1)) renderer.setPixelRatio(devicePixelRatio || 1);
+      if (width !== size[0] || height !== size[1]) renderer.setSize(width, height, false);
       size = [width, height];
       scene.background = color(colors.canvas);
       const g = glow?.();

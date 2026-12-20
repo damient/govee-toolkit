@@ -5,14 +5,21 @@ import { state } from "../model.ts";
 
 const probe = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
 
+/** The colors that the canvas read, by CSS text. A read costs a readback of the canvas. */
+const read = new Map<string, THREE.Color>();
+
 /** Any CSS color, as the canvas reads it. A token of the theme can be `color(srgb ...)` or `oklab(...)`, which `THREE.Color` does not read. */
 export function color(css: string): THREE.Color {
+  const known = read.get(css);
+  if (known) return known.clone();
   if (!probe) return new THREE.Color(0x808080);
   probe.clearRect(0, 0, 1, 1);
   probe.fillStyle = css;
   probe.fillRect(0, 0, 1, 1);
   const [r = 0, g = 0, b = 0] = probe.getImageData(0, 0, 1, 1).data;
-  return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+  const out = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+  read.set(css, out);
+  return out.clone();
 }
 
 /** The surfaces of the room in the lit view. */

@@ -56,14 +56,12 @@ function lightMeshes(l: Placed, see: number): THREE.Mesh[] {
   });
 }
 
-/** The lights of the room, and the light that the place tool shows under the pointer. */
-export function fixtures(): THREE.Object3D[] {
-  const out = state.lights.flatMap((l) => lightMeshes(l, 1));
-  if (state.ghost) {
-    for (const mesh of lightMeshes(state.ghost, 0.45)) {
-      for (const m of [mesh.material].flat()) ghost(m);
-      out.push(mesh);
-    }
-  }
+/** The lights of the room. */
+export const fixtures = (): THREE.Object3D[] => state.lights.flatMap((l) => lightMeshes(l, 1));
+
+/** The light that the place tool shows under the pointer. */
+export function ghostLight(): THREE.Object3D[] {
+  const out = state.ghost ? lightMeshes(state.ghost, 0.45) : [];
+  for (const mesh of out) for (const m of [mesh.material].flat()) ghost(m);
   return out;
 }

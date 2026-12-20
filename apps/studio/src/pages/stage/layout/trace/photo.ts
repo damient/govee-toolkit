@@ -23,6 +23,7 @@ export interface Photo {
 
 /** Throws a `Failure` with the code `trace_photo_read` when the browser cannot decode the file. */
 export async function readPhoto(file: File): Promise<Photo> {
+  const focal = focal35(file).catch(() => null);
   const bitmap = await decode(file);
   const k = Math.min(1, LONG_SIDE / Math.max(bitmap.width, bitmap.height));
   const [width, height] = [Math.round(bitmap.width * k), Math.round(bitmap.height * k)];
@@ -34,8 +35,7 @@ export async function readPhoto(file: File): Promise<Photo> {
     canvas.toBlob(resolve, "image/jpeg", QUALITY);
   });
   if (!jpeg) throw new Failure("refused", `${file.name}: no JPEG`, "trace_photo_read");
-  const focal = await focal35(file).catch(() => null);
-  return { jpeg, url: URL.createObjectURL(jpeg), width, height, focal };
+  return { jpeg, url: URL.createObjectURL(jpeg), width, height, focal: await focal };
 }
 
 async function decode(file: File): Promise<ImageBitmap> {

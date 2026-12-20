@@ -179,6 +179,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   pencil opens the tiles.
 - Each light of a chain of flood lights has a group of its own in the side
   panel. The angles show one decimal.
+- The 3D view of Stage builds again only the part that changed. A move of
+  the pointer with the block or the place tool redraws the draft alone,
+  and the grass, the gravel and the foliage stay.
 
 ### Fixed
 

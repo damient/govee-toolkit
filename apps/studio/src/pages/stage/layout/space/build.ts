@@ -133,13 +133,20 @@ function draft(o: Block): THREE.Object3D[] {
   return meshes;
 }
 
+const shownOf = (skip: string | null): Block[] => state.objects.filter((o) => o.id !== skip && (!state.lit || solid(o)));
+
 /** `skip` leaves out a block: the camera that a view looks through. The lit view leaves out the screen and the cameras. */
-export function blocks(skip: string | null, accent: string): THREE.Object3D[] {
-  const shown = state.objects.filter((o) => o.id !== skip && (!state.lit || solid(o)));
+export function blocks(skip: string | null): THREE.Object3D[] {
+  const shown = shownOf(skip);
   const out = shown.flatMap((o) => blockMeshes(o));
   // A camera view shows the room, not the field of view of the other cameras.
   if (!state.lit && skip === null) out.push(...shown.filter((o) => o.kind === "camera").map((o) => fovMesh(o)));
-  if (!state.lit && skip === null) out.push(...shown.filter((o) => marked({ kind: "object", id: o.id })).map((o) => outline(o, accent)));
+  return out;
+}
+
+/** The outlines of the marked blocks and the draft block. A pointer move changes them: they build apart from `blocks`. */
+export function marks(skip: string | null, accent: string): THREE.Object3D[] {
+  const out = !state.lit && skip === null ? shownOf(skip).filter((o) => marked({ kind: "object", id: o.id })).map((o) => outline(o, accent)) : [];
   if (state.draft) out.push(...draft(state.draft));
   return out;
 }
@@ -201,6 +208,8 @@ export function free(group: THREE.Object3D): void {
   group.traverse((node) => {
     // An instanced mesh holds the buffer of its matrices apart from its geometry.
     if (node instanceof THREE.InstancedMesh) node.dispose();
+    // A light that casts a shadow holds its shadow map apart.
+    if (node instanceof THREE.Light) node.dispose();
     if (!("geometry" in node && "material" in node)) return;
     const geometry: unknown = node.geometry;
     const materials: unknown[] = [node.material].flat();
