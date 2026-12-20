@@ -344,7 +344,7 @@ A rule that two pages apply has one source, which both pages call:
   reference: it gives the keys. A key that another file does not have, an
   empty text and a file that does not load show in English. A change of
   language shows the splash while the new file loads. Studio speaks
-  English, French, German, Spanish and Italian.
+  English, French, German, Spanish, Italian, Dutch, Polish and Greek.
 - Until the user picks a language in Settings, Studio takes the first
   language of `navigator.languages` that has a file, else English. In the
   desktop app, that list is the language of the system. A reset of the

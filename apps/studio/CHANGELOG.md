@@ -7,6 +7,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- Studio speaks Dutch, Polish and Greek. Settings lists them, and a system
+  in one of these languages opens Studio in it.
 - In the room editor, a strip or a neon rope is drawn by hand: each click
   adds a straight line, up to the length of the light, and the LEDs spread
   over the part that is drawn. While the user draws, the real light shows a

@@ -10,6 +10,9 @@ extend-exclude = [
   "**/apps/studio/src/assets/locales/es.json",
   "**/apps/studio/src/assets/locales/fr.json",
   "**/apps/studio/src/assets/locales/it.json",
+  "**/apps/studio/src/assets/locales/nl.json",
+  "**/apps/studio/src/assets/locales/pl.json",
+  "**/apps/studio/src/assets/locales/el.json",
   # The fixtures of the Studio mock carry the names of each language.
   "**/apps/studio/mock/names.json",
   "**/apps/studio/mock/api/devices/*.json",

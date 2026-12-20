@@ -6,7 +6,7 @@ import { prefs } from "./prefs.ts";
 export type Key = keyof typeof en;
 
 /** Each code needs a file `locales/<code>.json`. */
-export const LANGUAGES = ["en", "fr", "de", "es", "it"] as const;
+export const LANGUAGES = ["en", "fr", "de", "es", "it", "nl", "pl", "el"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /** The name of each language, in that language. */
@@ -16,6 +16,9 @@ export const NAMES: Record<Language, string> = {
   de: "Deutsch",
   es: "Español",
   it: "Italiano",
+  nl: "Nederlands",
+  pl: "Polski",
+  el: "Ελληνικά",
 };
 
 // The bundled English text stays until a file loads, so that an error can show.
