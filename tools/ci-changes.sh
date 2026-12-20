@@ -31,7 +31,7 @@ while IFS= read -r path; do
   docs/*) docs=true mcp=true ;;
   tools/ci-changes.sh) core=true python=true node=true mcp=true docs=true apps=true deps=true ;;
   # The jobs that always run cover these.
-  social/* | tools/*.sh | tools/README.md) ;;
+  social/* | tools/*.sh | tools/locales.mjs | tools/README.md) ;;
   *.md | LICENSE | typos.toml | .github/dependabot.yml) ;;
   .github/workflows/pr.yml | .github/workflows/*-release.yml) ;;
   *) core=true python=true node=true mcp=true docs=true apps=true deps=true ;;

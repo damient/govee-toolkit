@@ -155,8 +155,10 @@ SKU.
   of `apps/studio/src/assets/locales/` in a feature or a fix. A key that
   they do not have shows in English. `/doc-check` translates the branch:
   the `translator` agent adds the new keys, updates the changed ones and
-  deletes the removed ones in every language. QA does not check the
-  translations.
+  deletes the removed ones in every language. For 5 keys or fewer, translate
+  them yourself: `node tools/locales.mjs todo` lists them, and
+  `node tools/locales.mjs apply <file>` writes them. Follow the rules of
+  `.claude/agents/translator.md`. QA does not check the translations.
 - **Name no company.** Do not write "company", "manufacturer" or "vendor".
   The software a user drives these devices with is "the phone controller", or
   "another controller" where it competes for the link. "Govee" stays where it
