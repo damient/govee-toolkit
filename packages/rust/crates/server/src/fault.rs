@@ -8,7 +8,7 @@ use serde_json::json;
 pub(crate) fn status_of(error: &Error) -> StatusCode {
     match error.code() {
         _ if error.is_offline() => StatusCode::SERVICE_UNAVAILABLE,
-        "shut_down" | "stream_closed" | "no_radio" | "port_forbidden" => {
+        "shut_down" | "released" | "stream_closed" | "no_radio" | "port_forbidden" => {
             StatusCode::SERVICE_UNAVAILABLE
         }
         "no_such_target" => StatusCode::NOT_FOUND,

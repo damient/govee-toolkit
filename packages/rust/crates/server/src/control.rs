@@ -23,19 +23,15 @@ pub(crate) async fn status(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let govee = match sdk.get().await {
-        Ok(govee) => govee,
-        Err(error) => return failed(&error),
-    };
-    let answer = async {
-        let handle = govee.device(&DeviceId::new(&id), Some(MODE))?;
-        handle.ensure_known().await?;
-        let call = handle.resolve()?;
-        let supported = Supported::of(call.spec(), call.mode());
-        let features = apply::features(&supported, &call.spec().sku);
-        Ok::<_, govee_toolkit::Error>((call.status().await?, supported, features))
+    let mut answer = ask(&sdk, &id).await;
+    // A catalog update or a reload closes the SDK that the request holds. The
+    // next `get` gives the SDK that replaces it.
+    if answer
+        .as_ref()
+        .is_err_and(|error| error.code() == "released")
+    {
+        answer = ask(&sdk, &id).await;
     }
-    .await;
     match answer {
         Ok((status, supported, features)) => {
             let mut record = status.to_json();
@@ -64,4 +60,17 @@ pub(crate) async fn status(
         .into_response(),
         Err(error) => failed(&error),
     }
+}
+
+async fn ask(
+    sdk: &Sdk,
+    id: &str,
+) -> govee_toolkit::Result<(govee_toolkit::DeviceStatus, Supported, serde_json::Value)> {
+    let govee = sdk.get().await?;
+    let handle = govee.device(&DeviceId::new(id), Some(MODE))?;
+    handle.ensure_known().await?;
+    let call = handle.resolve()?;
+    let supported = Supported::of(call.spec(), call.mode());
+    let features = apply::features(&supported, &call.spec().sku);
+    Ok((call.status().await?, supported, features))
 }

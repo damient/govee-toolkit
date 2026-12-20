@@ -4,6 +4,11 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+### Fixed
+
+- `GET /api/devices/{id}/status` tries again once when a catalog update or a
+  reload closes the SDK during the request. Other routes answer 503 `released`.
+
 ## [0.8.0] — 2026-12-20
 
 ### Added

@@ -359,7 +359,7 @@ stable code of the SDK error, and the HTTP status follows it:
 | `code` | Status |
 | ------ | ------ |
 | `no_mode_available`, `mode_unavailable`, `unreachable`, `unknown_device`, and `io` when the system finds no route to the device: the device does not answer now | 503 |
-| `shut_down`, `stream_closed` | 503 |
+| `shut_down`, `stream_closed`, and `released`: a catalog update or a reload closed the SDK during the request | 503 |
 | `no_radio`: the machine has no Bluetooth radio, the radio is off, or the Bluetooth service of the system does not answer | 503 |
 | `port_forbidden`: the system forbids the reply port of `lan`, as in a port range that Windows reserves | 503 |
 | `no_such_target` | 404 |
