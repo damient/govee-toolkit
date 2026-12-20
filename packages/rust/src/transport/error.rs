@@ -99,6 +99,15 @@ pub enum Error {
     #[error("the transport has been shut down")]
     ShutDown,
 
+    /// A close of the transport released the socket while this request used
+    /// it. Nothing more was sent. A call on a transport that is still in use
+    /// binds the socket again.
+    #[error("`{mode}`: the transport was closed during this request")]
+    Released {
+        /// The mode whose transport was closed.
+        mode: Mode,
+    },
+
     /// The segment stream was closed, so it paints nothing more.
     #[error("this stream is closed")]
     StreamClosed,
@@ -182,6 +191,7 @@ impl Error {
             Self::Api { .. } => "api",
             Self::RateLimited { .. } => "rate_limited",
             Self::ShutDown => "shut_down",
+            Self::Released { .. } => "released",
             Self::StreamClosed => "stream_closed",
             Self::Io { .. } => "io",
             Self::NoRadio { .. } => "no_radio",

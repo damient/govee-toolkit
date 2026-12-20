@@ -38,3 +38,16 @@ async fn a_device_that_left_the_network_keeps_the_socket_open() {
     assert!(out.is_err());
     assert!(transport.shared.socket.is_open());
 }
+
+/// Regression: a status request in flight during a close failed with an `io`
+/// error, which the server reported as a fault.
+#[tokio::test]
+async fn a_send_after_a_close_is_released() {
+    let target = SocketAddr::from((Ipv4Addr::LOCALHOST, 9));
+    let transport = transport(target).await;
+
+    transport.close().await;
+    let sent = transport.shared.socket.send_to(b"{}", target).await;
+
+    assert_eq!(sent.unwrap_err().code(), "released");
+}

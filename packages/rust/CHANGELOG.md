@@ -7,6 +7,11 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Changed
+
+- A `lan` request that `Govee::close` interrupts fails with
+  `transport::Error::Released`, code `released`, in place of an `io` error.
+
 ## [1.24.0] — 2026-12-20
 
 ### Added

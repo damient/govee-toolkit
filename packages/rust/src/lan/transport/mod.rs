@@ -175,7 +175,7 @@ impl Transport {
     ///
     /// # Errors
     ///
-    /// [`Error::Io`] if the socket cannot report it, or after
+    /// [`Error::Io`] if the socket cannot report it. [`Error::Released`] after
     /// [`Transport::close`] until the next scan, command or status request.
     pub fn local_addr(&self) -> Result<SocketAddr> {
         self.shared.socket.local_addr()
@@ -348,7 +348,8 @@ impl Transport {
     ///
     /// [`Error::UnknownDevice`], [`Error::Unavailable`] or [`Error::Io`] as for
     /// [`Transport::send`], and [`Error::Unreachable`] if nothing answers two
-    /// requests in time.
+    /// requests in time. [`Error::Released`] if [`Transport::close`] runs
+    /// while the request waits.
     pub async fn status(&self, id: &DeviceId, request: &Encoded) -> Result<DeviceStatus> {
         self.reopen().await?;
         let answer = self

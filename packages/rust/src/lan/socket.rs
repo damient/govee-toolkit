@@ -12,6 +12,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 use socket2::{Domain, Protocol, Socket as Socket2, Type};
 use tokio::net::UdpSocket;
 
+use crate::codec::Mode;
 use crate::lan::discovery::Endpoints;
 use crate::transport::error::{Error, Result};
 
@@ -59,16 +60,11 @@ impl Socket {
             .read()
             .ok()
             .and_then(|inner| inner.clone())
-            .ok_or_else(|| {
-                Error::io(
-                    "the lan socket is released",
-                    std::io::ErrorKind::NotConnected.into(),
-                )
-            })
+            .ok_or(Error::Released { mode: Mode::Lan })
     }
 
     /// Until [`Socket::reopen`], every send and receive fails with
-    /// [`Error::Io`].
+    /// [`Error::Released`].
     pub(crate) fn close(&self) {
         self.inner
             .write()
