@@ -157,6 +157,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   message asks to check that the light is on and connected.
 - `npm run dev` stops govee-server when it ends on an error, and a failed
   rebuild no longer ends it.
+- DreamView and the search for lights work in the desktop app on macOS before
+  14.4.
+- The anonymous statistics skip the resize warning of the browser.
 
 ## [0.7.0] — 2026-12-15
 

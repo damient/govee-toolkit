@@ -1,4 +1,5 @@
 import { Failure, request, send } from "./http.ts";
+import { anySignal } from "./signal.ts";
 
 export interface Share {
   /** `--listen` opens the server to the network already: the switch does nothing. */
@@ -207,7 +208,7 @@ export function dialogAnswer(signal: AbortSignal): Promise<boolean> {
         clearTimeout(timer);
         answer();
       },
-      { once: true, signal: AbortSignal.any([signal, shown.signal]) },
+      { once: true, signal: anySignal([signal, shown.signal]) },
     );
   });
 }
