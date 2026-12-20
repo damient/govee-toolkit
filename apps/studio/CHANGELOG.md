@@ -165,6 +165,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- In the room editor, a click on another block or light shows it in the
+  panel, also while a field of the panel holds the cursor.
 - In the room editor, a click on a tile of a folded choice, such as the
   type or the shape of a block, applies the tile before the choice folds.
 - A language file that does not load, or that holds an empty or a wrong

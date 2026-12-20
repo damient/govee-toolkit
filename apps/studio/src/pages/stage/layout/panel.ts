@@ -233,11 +233,17 @@ function room(): HTMLElement {
   );
 }
 
-/** Draw the side again. A field that holds the focus keeps its section: a redraw would take the focus away. */
+/** What the side shows: a change of it redraws the side, also while a field holds the focus. */
+const shown = new WeakMap<HTMLElement, string>();
+
+/** Draw the side again. A field that holds the focus keeps its section while the side shows the same item: a redraw would take the focus away. */
 export function refresh(side: HTMLElement, all: Fixture[]): void {
+  const key = JSON.stringify([state.drawing !== null, state.choosing, state.selection, state.tool]);
+  const same = shown.get(side) === key;
+  shown.set(side, key);
   const focused = side.contains(document.activeElement) ? document.activeElement : null;
   const tile = focused instanceof HTMLInputElement && focused.type === "radio" ? focused : null;
-  if (focused instanceof HTMLInputElement && !tile) return;
+  if (same && focused instanceof HTMLInputElement && !tile) return;
   const content = state.drawing ? [drawingSection()] : state.choosing ? [toPlace(all)] : state.selection ? [inspector(all)] : state.tool === "block" ? [blocksSection()] : [toPlace(all), room(), soundSection()];
   side.replaceChildren(...content.filter((node) => node !== null));
   // A tile that a redraw replaced gives the focus to its copy, for the arrow keys.
