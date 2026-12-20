@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use govee_toolkit::DeviceId;
 
+use super::ahead::Ahead;
 use super::audio::Clock;
 #[cfg(not(feature = "audio"))]
 use super::audio::Silent;
@@ -119,6 +120,7 @@ impl Engine for Stage {
             reported: Vec::new(),
             beats: Vec::new(),
             blackout: load.blackout,
+            ahead: Ahead::default(),
         }))
     }
 
@@ -141,6 +143,7 @@ struct Playing {
     beats: Vec<crate::stage::fx::Event>,
     /// Without it, the lead-in sends the first frame of the scene.
     blackout: bool,
+    ahead: Ahead,
 }
 
 impl Playing {
@@ -189,6 +192,14 @@ impl Session for Playing {
             self.renderer.render(x);
             x += SETTLE_STEP;
         }
+        // The streams take these frames until the clock reaches the first
+        // frame rendered ahead.
+        self.ahead.clear();
+        let lead = self.renderer.scene().bulbs().lead;
+        while x < at + lead - SETTLE_STEP / 2.0 {
+            self.ahead.push(self.renderer.render(x));
+            x += SETTLE_STEP;
+        }
     }
 
     fn position(&self) -> f64 {
@@ -233,13 +244,19 @@ impl Session for Playing {
         let lead = self.renderer.scene().bulbs().lead;
         self.music.events("beat", at, at + lead, &mut self.beats);
         let beat = self.beats.first().map(|beat| beat.index);
-        let output = self.renderer.render(at);
+        self.ahead.push(self.renderer.render(at + lead));
+        let Some((now, ahead)) = self.ahead.at(at) else {
+            return Frame {
+                t,
+                rgb: vec![0; 3 * self.pixels],
+            };
+        };
         if self.lights_open {
-            self.lights.frame(at, output, beat);
+            self.lights.frame(at, now, ahead, beat);
         }
         Frame {
             t,
-            rgb: output.rgb().to_vec(),
+            rgb: now.rgb().to_vec(),
         }
     }
 

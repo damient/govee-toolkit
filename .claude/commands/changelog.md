@@ -223,7 +223,9 @@ format of the settings, and it moves only with a row in `compat::TABLE`.
 Studio and `desktop` carry one version number:
 
 - A cut of one is a cut of the other, at the same number.
-- The bump is the highest that the `studio` and `desktop` commit types give.
+- The number is `YY.M.N`: the year and the month of the heading date, and
+  `N` from 0 for the first cut of that month. The commit types give no bump
+  (`docs/versioning.md#calendar-versioning`).
 - A changelog with no entries for that number gets no heading. The manifest
   moves all the same.
 

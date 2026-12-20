@@ -10,6 +10,7 @@ include:
   - lan-documented
   - lan-razer
   - lan-segments
+  - lan-zone-brightness
   - lan-music
   - cells-strip
   - scene-rgbic
@@ -39,15 +40,14 @@ capabilities:
 
 modes:
   lan:
-    support: capped
-    capabilities: [power, brightness, color, colortemp, segments, music]
-    unreachable:
-      segment_brightness: transport
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
     notes: >-
       Requires LAN Control enabled in the Govee Home app. Reaches the segment
       channel, one color per LED. It also paints the 15 zones of the ble mask,
-      through `ptReal`, and leaves the other zones alone. Brightness is global
-      here: the segment channel carries color only. See
+      through `ptReal`, and leaves the other zones alone. The segment channel
+      carries color only. See
       docs/protocol/lan.md 2.5. Music runs off the device's own microphone,
       through the `ble` frame of sub-mode 19 in `ptReal`. See
       docs/protocol/lan.md 2.4.
@@ -56,7 +56,7 @@ modes:
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
     unreachable: {}
     notes: >-
-      Reaches these without the device being on the network. Music runs off
+      Reaches these when the device is not on the network. Music runs off
       the device's own microphone, at sub-mode 19, over two channels: one frame
       for the effects that need no parameters, and a chunked transfer for the
       ones that do. Segments are narrower here than over lan: zones are
@@ -468,3 +468,8 @@ verified:
     green rendered nothing either: the rope stayed green. The session of
     2026-09-22 saw 0 render over ble on the same firmware. What separates the
     two results was NOT established.
+
+    `segment_brightness_masked` was exercised over lan, in `ptReal`, through
+    the CLI (2026-12-19), and judged by eye: zones 0 to 4 at 5 %. The first
+    five zones dimmed, from the controller, and the other ten kept their
+    brightness.

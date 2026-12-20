@@ -1,7 +1,7 @@
 [package]
 name = "govee-toolkit-server"
 description = "Govee Toolkit Studio: take full control of your Govee lights from a browser."
-version = "0.7.0"
+version = "0.8.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -57,7 +57,7 @@ futures-util = { version = "0.3", default-features = false }
 # The capture of DreamView. The minor version follows the one that rodio 0.23 takes.
 cpal = { version = "0.18", optional = true }
 # `catalog-update` is what the server installs catalog releases with.
-govee-toolkit = { path = "../..", version = "1.23", default-features = false, features = [
+govee-toolkit = { path = "../..", version = "1.24", default-features = false, features = [
   "catalog-update",
 ] }
 mime_guess = "2"
@@ -75,7 +75,7 @@ tokio = { workspace = true, features = ["fs", "io-util", "rt-multi-thread", "sig
 # The relay link: `rustls` with the platform trust anchors, as the SDK uses for `reqwest`.
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 # The minor version follows the one that axum 0.8 takes for `ws`.
-tokio-tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 rustls-platform-verifier = "0.7"
 jiff = "1"
 uuid = { version = "1", features = ["v4"] }
@@ -124,7 +124,7 @@ govee-toolkit-sim = { path = "../sim" }
 http-body-util = "0.1"
 # `start_paused`: the setup tests run the waits off the clock.
 tokio = { workspace = true, features = ["test-util"] }
-tokio-tungstenite = "0.29"
+tokio-tungstenite = "0.30"
 
 # The workspace lints, with `unsafe_code` at `deny` and not `forbid`: the FFI
 # modules of `src/capture/` allow it. See the doc comment of `src/capture/mod.rs`.

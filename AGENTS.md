@@ -151,6 +151,14 @@ SKU.
   Studio are the one exception: `apps/studio/src/assets/locales/<lang>.json`.
 - **A translation follows its English text.** The rules of this section apply
   to a translation as they apply to the English text.
+- **A change to Studio writes `en.json` alone.** Do not edit the other files
+  of `apps/studio/src/assets/locales/` in a feature or a fix. A key that
+  they do not have shows in English. `/doc-check` translates the branch:
+  the `translator` agent adds the new keys, updates the changed ones and
+  deletes the removed ones in every language. For 5 keys or fewer, translate
+  them yourself: `node tools/locales.mjs todo` lists them, and
+  `node tools/locales.mjs apply <file>` writes them. Follow the rules of
+  `.claude/agents/translator.md`. QA does not check the translations.
 - **Name no company.** Do not write "company", "manufacturer" or "vendor".
   The software a user drives these devices with is "the phone controller", or
   "another controller" where it competes for the link. "Govee" stays where it
@@ -307,7 +315,7 @@ a single crate. Do not weaken it.
 
 Node and Python wrap the crate (napi-rs, PyO3). Each package versions and
 releases independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`,
-`server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `desktop-vX.Y.Z`) through
+`server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `desktop-vYY.M.N`) through
 the workflows in `.github/workflows/`. The policy is `docs/versioning.md`.
 A `catalog-YYYY-MM-DD` tag publishes the device catalog alone, as a signed
 bundle that every package installs at run time: `docs/catalog-updates.md`.
@@ -398,6 +406,10 @@ the run, since a tag moved to a new commit reruns the job.
 - MIT. A dependency carries a permissive license or MPL-2.0, a weak copyleft
   that applies file by file. No strong copyleft (GPL, LGPL, AGPL):
   `packages/rust/deny.toml` enforces it.
+  One exception: Studio serves `libheif-js` (LGPL-3.0) as the separate
+  file `heif/libheif.js`, with its license beside it, and loads it only to
+  decode a HEIC photo. Do not bundle it into `app.js`: a user must be able
+  to replace the file.
 - A pull request lands as one squashed commit: the title of the pull request
   becomes the subject on `main`, and the body becomes the message. Merge
   commits and rebase merges are off in the repository settings.

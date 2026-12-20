@@ -1,5 +1,15 @@
+// The room file and the scene file: `docs/stage.md`.
+
 /** Metres. `x` along the width, `y` along the depth, `z` up. */
 export type Vec3 = [number, number, number];
+
+export type BlockKind = "screen" | "shelf" | "chair" | "sofa" | "tree" | "camera";
+
+export type BlockShape = "cylinder" | "sphere";
+
+export type Foliage = "round" | "cone" | "cylinder" | "box";
+
+export type Leaf = "broad" | "needle";
 
 export interface Block {
   id: string;
@@ -8,10 +18,22 @@ export interface Block {
   /** The corner nearest to the origin. */
   position: Vec3;
   size: Vec3;
-  /** `screen`: the screen that DreamView maps. A room holds one at most. Absent: furniture. */
-  kind?: "screen";
-  /** The direction of the front of a screen, on the floor. Absent: the screen faces the middle of the room. */
+  kind?: BlockKind;
   facing?: Vec3;
+  levels?: number;
+  leaves?: boolean;
+  foliage?: Exclude<Foliage, "round">;
+  leaf?: "needle";
+  shape?: BlockShape;
+  wall?: number;
+  trunk?: number;
+  fov?: number;
+  portrait?: true;
+}
+
+export interface Lens {
+  fov: number;
+  portrait?: true;
 }
 
 /** A lamp carries `up` and `facing`. A strip carries `path`, 25 cm between joints, joint 0 is segment 1. */
@@ -21,11 +43,18 @@ export interface Placed {
   up?: Vec3;
   facing?: Vec3;
   path?: Vec3[];
+  facings?: Vec3[];
+  free?: true;
+  along?: number[];
 }
+
+export type Floor = "flat" | "gravel" | "grass";
 
 export interface Stage {
   room: string;
   size: Vec3;
+  outdoor?: boolean;
+  floor?: Floor;
   objects: Block[];
   lights: Placed[];
 }
@@ -162,6 +191,7 @@ export interface Scene {
   /** Empty in a `cues` scene. */
   layers: Layer[];
   cues?: Cue[];
+  lenses?: Record<string, Lens>;
 }
 
 export interface Section {
@@ -190,6 +220,7 @@ export interface Fixture {
   family: string | null;
   /** The product category of a listed model, for example `LED Bulbs`. `null` for a device file. */
   category: string | null;
-  /** `geometry.length_m` of its device file: a strip needs it to draw its chain. */
+  /** `geometry.length_m` of its device file or of its listing row. */
   length: number | null;
+  chain: { units: number; spacing: number } | null;
 }

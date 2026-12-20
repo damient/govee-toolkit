@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 
 use govee_toolkit_server::stage::fx::Kind;
-use govee_toolkit_server::stage::{DeviceFacts, Placement, RoomLight, RoomPixels, Stage};
+use govee_toolkit_server::stage::{DeviceFacts, Floor, Placement, RoomLight, RoomPixels, Stage};
 
 fn facts(native: u32) -> DeviceFacts {
     DeviceFacts {
@@ -16,6 +16,8 @@ fn parts() -> (Stage, Vec<RoomLight>) {
     let stage = Stage {
         room: "living-room".to_owned(),
         size: [4.0, 3.5, 2.5],
+        outdoor: false,
+        floor: Floor::Flat,
         objects: Vec::new(),
         lights: vec![
             Placement {
@@ -24,6 +26,9 @@ fn parts() -> (Stage, Vec<RoomLight>) {
                 up: Some([0.0, 0.0, 1.0]),
                 facing: Some([0.0, 1.0, 0.0]),
                 path: None,
+                facings: None,
+                along: None,
+                free: false,
             },
             Placement {
                 device: "STRIP".to_owned(),
@@ -249,4 +254,92 @@ fn a_model_without_a_pixel_count_is_a_bulb() {
     );
     assert_eq!(r.lights[0].kind, Kind::Bulb);
     assert_eq!(r.len(), 1);
+}
+
+#[test]
+fn a_chain_puts_the_pixels_of_each_light_at_its_joint() {
+    let joints = vec![
+        [0.5, 1.0, 0.0],
+        [2.5, 1.0, 0.0],
+        [3.5, 2.0, 0.0],
+        [3.5, 3.0, 1.0],
+    ];
+    let stage = Stage {
+        lights: vec![Placement {
+            device: "FLOOD".to_owned(),
+            path: Some(joints.clone()),
+            ..Placement::default()
+        }],
+        ..Stage::default()
+    };
+    let flood = DeviceFacts {
+        units: Some(4),
+        ..facts(8)
+    };
+    let r = RoomPixels::build(
+        &stage,
+        &[RoomLight {
+            device: "FLOOD".to_owned(),
+            facts: flood,
+        }],
+    );
+    let at: Vec<[f64; 3]> = r.pixels().map(|p| p.pos).collect();
+    let want: Vec<[f64; 3]> = joints.iter().flat_map(|j| [*j, *j]).collect();
+    assert_eq!(at, want);
+}
+
+#[test]
+fn a_chain_takes_one_front_per_joint() {
+    let mut stage = Stage {
+        room: "garden".to_owned(),
+        size: [4.0, 4.0, 3.0],
+        lights: vec![Placement {
+            device: "FLOOD".to_owned(),
+            path: Some(vec![[0.5, 1.0, 0.0], [1.5, 1.0, 0.0]]),
+            facings: Some(vec![[0.0, 1.0, 0.0], [0.0, 0.7, 0.7]]),
+            ..Placement::default()
+        }],
+        ..Stage::default()
+    };
+    assert_eq!(stage.check(), Ok(()));
+    stage.lights[0].facings = Some(vec![[0.0, 1.0, 0.0]]);
+    assert_eq!(stage.check().unwrap_err().path, "lights[0].facings");
+    stage.lights[0].facings = Some(vec![[0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]);
+    assert_eq!(stage.check().unwrap_err().path, "lights[0].facings");
+}
+
+#[test]
+fn a_piece_of_furniture_keeps_its_kind_and_options() {
+    let text = r#"{"room":"den","size":[4,4,3],"objects":[
+        {"id":"shelf-1","position":[0,0,0],"size":[0.8,0.3,1.8],"kind":"shelf","facing":[0,1,0],"levels":5},
+        {"id":"tree-1","position":[2,2,0],"size":[0.8,0.8,2],"kind":"tree","leaves":false,"foliage":"cone","leaf":"needle","trunk":0.6},
+        {"id":"ball-1","position":[1,1,0],"size":[0.5,0.5,0.5],"shape":"sphere"},
+        {"id":"tube-1","position":[3,3,0],"size":[0.4,0.4,1],"shape":"cylinder","wall":0.05},
+        {"id":"camera-1","position":[0,0,2],"size":[0.15,0.1,0.1],"kind":"camera","facing":[1,1,-0.5],"fov":50,"portrait":true}]}"#;
+    let mut stage: Stage = serde_json::from_str(text).unwrap();
+    assert_eq!(stage.check(), Ok(()));
+    let back = serde_json::to_value(&stage).unwrap();
+    assert_eq!(back["objects"][0]["kind"], "shelf");
+    assert_eq!(back["objects"][0]["levels"], 5);
+    assert_eq!(back["objects"][1]["kind"], "tree");
+    assert_eq!(back["objects"][1]["leaves"], false);
+    assert_eq!(back["objects"][1]["foliage"], "cone");
+    assert_eq!(back["objects"][1]["leaf"], "needle");
+    assert_eq!(back["objects"][1]["trunk"], 0.6);
+    assert_eq!(back["objects"][2]["shape"], "sphere");
+    assert_eq!(back["objects"][3]["wall"], 0.05);
+    stage.objects[3].wall = Some(0.2);
+    assert_eq!(stage.check().unwrap_err().path, "objects[3].wall");
+    stage.objects[3].wall = Some(0.05);
+    stage.objects[1].trunk = Some(2.5);
+    assert_eq!(stage.check().unwrap_err().path, "objects[1].trunk");
+    stage.objects[1].trunk = None;
+    assert_eq!(back["objects"][4]["kind"], "camera");
+    assert_eq!(back["objects"][4]["fov"], 50.0);
+    assert_eq!(back["objects"][4]["portrait"], true);
+    stage.objects[4].fov = Some(5.0);
+    assert_eq!(stage.check().unwrap_err().path, "objects[4].fov");
+    stage.objects[4].fov = None;
+    stage.objects[0].levels = Some(0);
+    assert_eq!(stage.check().unwrap_err().path, "objects[0].levels");
 }

@@ -80,6 +80,10 @@ a file without it:
 
 - A key that the schema does not name fails the load. Every type of the
   executable schema refuses an unknown key.
+- Two blocks are descriptive: `geometry:`, and a row of `models:` in a
+  listing. From `govee-toolkit` 1.24, an installed release drops an unknown key
+  there and loads the file. A new key in these blocks needs no `requires:`
+  for these builds. The embedded catalog and `cargo test` still refuse it.
 - A value that the build does not know fails the load: a new argument type, a
   new role, a new construct of the frame language.
 - A change to what an existing key means changes `schema_version`.

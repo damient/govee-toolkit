@@ -16,8 +16,9 @@ compare devices.
 A cell holds how many channels the personality takes. `-` says the device file
 gives the bridge no way to drive one channel of it: a capability the hardware
 does not have, a capability `lan` does not reach, or a measurement nobody made.
-A personality wider than 512 channels is an error when the patch loads, and it
-is never truncated to fit.
+`-` also marks a personality wider than 512 channels: no universe holds it. A
+patch that names it is an error when it loads, and it is never truncated to
+fit.
 
 <!-- generated: dmx-personalities -->
 | SKU | Name | `full` | `segment` | `pixel` |
@@ -57,6 +58,15 @@ is never truncated to fit.
 | [H61E0](../devices/H61E0.yaml) | LED Strip Light M1 | 6 | 33 | - |
 | [H61E1](../devices/H61E1.yaml) | LED Strip Light M1 | 6 | 33 | - |
 | [H61F2](../devices/H61F2.yaml) | Strip Light 2 Pro (2m) | 6 | 33 | 63 |
+| [H7057](../devices/H7057.yaml) | Outdoor Flood Lights 2 (4 Pack) | 6 | - | 15 |
+| [H7058](../devices/H7058.yaml) | Outdoor Flood Lights 2 (6 Pack) | 6 | - | 21 |
+| [H70C4](../devices/H70C4.yaml) | Christmas String Lights 2 (20m) | 6 | 33 | - |
+| [H70C5](../devices/H70C5.yaml) | Christmas String Lights 2 (30m) | 6 | 33 | - |
+| [H70C7](../devices/H70C7.yaml) | Christmas String Lights 2 (50m) | 6 | 33 | - |
+| [H70C9](../devices/H70C9.yaml) | Christmas String Lights 2 (100m) | 6 | 63 | - |
+| [H8057](../devices/H8057.yaml) | Outdoor Flood Lights 2 (4 Pack) | 6 | - | 15 |
+| [H80C4](../devices/H80C4.yaml) | Christmas String Lights 2 (20m) | 6 | 33 | - |
+| [H80C5](../devices/H80C5.yaml) | Christmas String Lights 2 (30m) | 6 | 33 | - |
 | [R14B1](../devices/R14B1.yaml) | Smart Bulb | 6 | - | - |
 <!-- /generated -->
 
@@ -96,18 +106,18 @@ know it before the show.
 | H6046 | 1 to 100 | 100 | - | - |
 | H6047 | 1 to 100 | 100 | - | - |
 | H6056 | 1 to 100 | 100 | - | - |
-| H6061 | 1 to 100 | 100 | - | - |
+| H6061 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H6062 | 1 to 100 | 100 | - | - |
 | H6065 | 1 to 100 | 100 | - | - |
-| H6066 | 1 to 100 | 100 | - | - |
-| H6067 | 1 to 100 | 100 | - | - |
+| H6066 | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H6067 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H6072 | 1 to 100 | 100 | - | - |
-| H619A | 1 to 100 | 100 | - | - |
-| H619B | 1 to 100 | 100 | - | - |
-| H619C | 1 to 100 | 100 | - | - |
-| H619D | 1 to 100 | 100 | - | - |
-| H619E | 1 to 100 | 100 | - | - |
-| H619Z | 1 to 100 | 100 | - | - |
+| H619A | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H619B | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H619C | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H619D | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H619E | 1 to 100 | 100 | 2000 to 9000 | 255 |
+| H619Z | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A0 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A1 | 1 to 100 | 100 | 2000 to 9000 | 255 |
 | H61A2 | 1 to 100 | 100 | 2000 to 9000 | 255 |
@@ -118,6 +128,15 @@ know it before the show.
 | H61E0 | 1 to 100 | 100 | - | - |
 | H61E1 | 1 to 100 | 100 | - | - |
 | H61F2 | 1 to 100 | 100 | - | - |
+| H7057 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H7058 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H70C4 | 1 to 100 | 100 | 2700 to 9000 | 255 |
+| H70C5 | 1 to 100 | 100 | 2700 to 9000 | 255 |
+| H70C7 | 1 to 100 | 100 | 2700 to 9000 | 255 |
+| H70C9 | 1 to 100 | 100 | 2700 to 9000 | 255 |
+| H8057 | 1 to 100 | 100 | 2700 to 6500 | 255 |
+| H80C4 | 1 to 100 | 100 | 2700 to 9000 | 255 |
+| H80C5 | 1 to 100 | 100 | 2700 to 9000 | 255 |
 | R14B1 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 <!-- /generated -->
 

@@ -109,6 +109,7 @@ fn lan(root: &Path, check: bool) {
     let updated = lan::listing(&listing, &file, &list, &other_listings(root, &listing));
     write_or_check(&listing, "lan", &file, updated, check);
     let catalog = build_catalog(&root.join("devices"));
+    lan::check_lengths(&list, &catalog);
     generate(
         &root.join("docs/lan-supported-devices.md"),
         "lan",
@@ -303,15 +304,17 @@ fn support_table(devices: &[serde_json::Value]) -> String {
     out
 }
 
-/// The capability columns, taken from the device files themselves: every name
-/// any of them declares, in name order. A device file may declare a capability
-/// no SDK has heard of, and it still gets a column.
+/// The device files still declare these, and `describe` reports them.
+const HIDDEN_COLUMNS: &[&str] = &["segment_brightness"];
+
+/// A capability that no SDK knows still gets a column.
 fn capability_columns(devices: &[serde_json::Value]) -> Vec<String> {
     let mut names: Vec<String> = devices
         .iter()
         .filter_map(|device| device.get("capabilities"))
         .filter_map(serde_json::Value::as_object)
         .flat_map(serde_json::Map::keys)
+        .filter(|name| !HIDDEN_COLUMNS.contains(&name.as_str()))
         .cloned()
         .collect();
     names.sort_unstable();

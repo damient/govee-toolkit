@@ -1,10 +1,12 @@
-import { type Found, type Room, labelOf } from "../../core/api.ts";
+import { type Found, type Room, identify, labelOf } from "../../core/api.ts";
 import { familyIcon } from "../../components/family/family.ts";
 import { menu } from "../../components/menu/menu.ts";
 import { t } from "../../core/i18n.ts";
-import { CLOSE, EDIT, TRASH } from "../../components/icon/icon.ts";
+import { CLOSE, EDIT, SEARCH, TRASH, icon } from "../../components/icon/icon.ts";
 import { iconButton } from "../../components/button/button.ts";
 import { element } from "../../core/dom.ts";
+import { tooltip } from "../../components/tooltip/tooltip.ts";
+import { identifyButton } from "./light.ts";
 
 export interface RoomActions {
   /** Answer an error to show, or `null` when the name is kept. */
@@ -18,8 +20,34 @@ export interface RoomActions {
 
 export function chipFace(light: Found): HTMLElement[] {
   const mark = element("span", "chip-icon");
-  mark.append(familyIcon(light.family));
+  mark.append(familyIcon(light));
   return [mark, element("span", "chip-label", labelOf(light))];
+}
+
+export const byLabel = (a: Found, b: Found): number => labelOf(a).localeCompare(labelOf(b), undefined, { numeric: true });
+
+/** `undefined` while the light has not answered the status request. */
+export type Answer = boolean | undefined;
+
+export function stateDot(id: string, answer: Answer): HTMLElement {
+  const text = t(answer === undefined ? "light.checking" : answer ? "home.light.online" : "light.offline");
+  const dot = element("span", answer === undefined ? "chip-dot checking" : answer ? "chip-dot online" : "chip-dot");
+  dot.dataset.dot = id;
+  dot.tabIndex = 0;
+  dot.setAttribute("role", "img");
+  dot.setAttribute("aria-label", text);
+  tooltip(dot, text);
+  return dot;
+}
+
+export function findButton(light: Found): HTMLButtonElement {
+  const find = identifyButton(() => identify(light.id), labelOf(light), () => [icon(SEARCH)]);
+  find.classList.add("chip-find");
+  find.dataset.nodrag = "";
+  find.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+  return find;
 }
 
 /** A name field. Enter and a click out keep the name, Esc cancels. `done` gets `null` on a cancel. */
@@ -84,9 +112,10 @@ export function roomCard(room: Room, index: number, lights: Map<string, Found>, 
   const card = element("section", "room-card");
   card.dataset.drop = String(index);
   const list = element("div", "room-lights");
-  for (const id of room.devices) {
-    const light = lights.get(id);
-    if (light === undefined) continue;
+  const placed = room.devices.flatMap((id) => lights.get(id) ?? []);
+  placed.sort(byLabel);
+  for (const light of placed) {
+    const id = light.id;
     const chip = actions.chip(light, index);
     const take = iconButton(CLOSE, t("setup.rooms.remove", { name: labelOf(light), room: room.name }));
     take.classList.add("chip-take");

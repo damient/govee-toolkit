@@ -1,0 +1,386 @@
+{
+  "description": "Conformance vectors for H7057 over ble. Every SDK (the Rust core, its bindings and any hand-written port) must produce exactly these bytes for these arguments. The wire carries no envelope here, so a vector states `frames_hex` and no `message`. See ../README.md.",
+  "sku": "H7057",
+  "mode": "ble",
+  "errors": [],
+  "vectors": [
+    {
+      "name": "music, effect 3 with the colors left to the firmware",
+      "command": "music",
+      "args": {
+        "effect": 3,
+        "sensitivity": 99,
+        "soft": 0,
+        "color_mode": 0,
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "frames_hex": [
+        "3305130363000000000000000000000000000045"
+      ],
+      "source": "docs/protocol/ble.md 2.7: derived from the documented layout, not captured. The flood lights played effect 1, at sensitivity 99, on sound."
+    },
+    {
+      "name": "read the live sub-mode",
+      "command": "read_mode",
+      "args": {},
+      "frames_hex": [
+        "aa050000000000000000000000000000000000af"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "power on",
+      "command": "power",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "3301010000000000000000000000000000000033"
+      ],
+      "source": "docs/protocol/ble.md 2.1: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "power off",
+      "command": "power",
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "3301000000000000000000000000000000000032"
+      ],
+      "source": "docs/protocol/ble.md 2.1: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "brightness 50%",
+      "command": "brightness",
+      "args": {
+        "level": 50
+      },
+      "frames_hex": [
+        "3304320000000000000000000000000000000005"
+      ],
+      "source": "docs/protocol/ble.md 2.2: derived from the documented layout, not captured. The flood lights applied 40, and the status read it back."
+    },
+    {
+      "name": "one color over the whole pack",
+      "command": "color",
+      "args": {
+        "r": 255,
+        "g": 0,
+        "b": 0,
+        "zones": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "frames_hex": [
+        "33051501ff000000000000000f000000000000d2"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured. The flood lights turned green."
+    },
+    {
+      "name": "colour red over the four zones",
+      "command": "segment_color",
+      "args": {
+        "colors": [
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "zones": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "frames_hex": [
+        "33051501ff000000000000000f000000000000d2"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured. Not sent to the flood lights as is. See the other segment_color vector."
+    },
+    {
+      "name": "colour green over zones 0 and 2 only",
+      "command": "segment_color",
+      "args": {
+        "colors": [
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "zones": [
+          0,
+          2
+        ]
+      },
+      "frames_hex": [
+        "3305150100ff00000000000005000000000000d8"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured. Least significant bit first, so zones 0 and 2 are 0x05. The flood lights painted the zones that each mask named: zone 1 red, the others green."
+    },
+    {
+      "name": "4000 K with the rendering the caller supplies",
+      "command": "colortemp",
+      "args": {
+        "kelvin": 4000,
+        "white_r": 255,
+        "white_g": 170,
+        "white_b": 110,
+        "zones": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "frames_hex": [
+        "330515010000000fa0ffaa6e0f000000000000b9"
+      ],
+      "source": "docs/protocol/ble.md 2.3: derived from the documented layout, not captured. The flood lights rendered 2700 K with the triplet that the CLI supplies."
+    },
+    {
+      "name": "brightness of zones 0 and 1",
+      "command": "segment_brightness_masked",
+      "args": {
+        "level": 50,
+        "zones": [
+          0,
+          1
+        ]
+      },
+      "frames_hex": [
+        "3305150232030000000000000000000000000010"
+      ],
+      "source": "docs/protocol/ble.md 2.4: derived from the documented layout, not captured. The flood lights dimmed the two lights that the mask named, and the others kept their brightness."
+    },
+    {
+      "name": "all fifteen zone brightnesses at once",
+      "command": "segment_brightness",
+      "args": {
+        "levels": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50,
+          40,
+          30,
+          20,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "frames_hex": [
+        "33051503645a50463c32281e140a0a0a0a0a0a24"
+      ],
+      "source": "docs/protocol/ble.md 2.5: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "zone interpolation on",
+      "command": "gradient",
+      "args": {
+        "on": 1
+      },
+      "frames_hex": [
+        "33a3010000000000000000000000000000000091"
+      ],
+      "source": "docs/protocol/ble.md 2.6: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "zone interpolation off",
+      "command": "gradient",
+      "args": {
+        "on": 0
+      },
+      "frames_hex": [
+        "33a3000000000000000000000000000000000090"
+      ],
+      "source": "docs/protocol/ble.md 2.6: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "status: power, then brightness",
+      "command": "status",
+      "args": {},
+      "frames_hex": [
+        "aa010000000000000000000000000000000000ab",
+        "aa040000000000000000000000000000000000ae"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. The flood lights answered power and brightness."
+    },
+    {
+      "name": "read the segment count",
+      "command": "read_segment_count",
+      "args": {},
+      "frames_hex": [
+        "aa0f0000000000000000000000000000000000a5"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. The flood lights answered 4."
+    },
+    {
+      "name": "read the IC count",
+      "command": "read_ic_count",
+      "args": {},
+      "frames_hex": [
+        "aa400000000000000000000000000000000000ea"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. The flood lights answered 4."
+    },
+    {
+      "name": "read the hardware version",
+      "command": "read_hardware_version",
+      "args": {},
+      "frames_hex": [
+        "aa2000000000000000000000000000000000008a"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "read the software version",
+      "command": "read_software_version",
+      "args": {},
+      "frames_hex": [
+        "aa2100000000000000000000000000000000008b"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. The flood lights answered 1.06.24."
+    },
+    {
+      "name": "read the first zone group",
+      "command": "read_zone_state",
+      "args": {
+        "group": 1
+      },
+      "frames_hex": [
+        "aaa501000000000000000000000000000000000e"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "read the last zone group",
+      "command": "read_zone_state",
+      "args": {
+        "group": 5
+      },
+      "frames_hex": [
+        "aaa505000000000000000000000000000000000a"
+      ],
+      "source": "docs/protocol/ble.md 3: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "a scene of 40 bytes, code 16182, low byte first",
+      "command": "scene_rgbic",
+      "args": {
+        "code": 16182,
+        "param": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "scene_type": 2
+      },
+      "frames_hex": [
+        "a3000103020102030405060708090a0b0c0d0eac",
+        "a3010f101112131415161718191a1b1c1d1e1fad",
+        "a3ff202122232425262728000000000000000074",
+        "330504363f00000000000000000000000000003b"
+      ],
+      "source": "docs/protocol/ble.md 6.5: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "a stored scene, code 8",
+      "command": "scene_builtin",
+      "args": {
+        "code": 8
+      },
+      "frames_hex": [
+        "330504080000000000000000000000000000003a"
+      ],
+      "source": "docs/protocol/ble.md 6.5: derived from the documented layout, not captured. Not sent to the flood lights."
+    },
+    {
+      "name": "a type 1 scene of 20 bytes, code 107",
+      "command": "scene_rgb",
+      "args": {
+        "code": 107,
+        "param": [
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84
+        ],
+        "scene_type": 1
+      },
+      "frames_hex": [
+        "a3000102014142434445464748494a4b4c4d4eae",
+        "a3ff4f5051525354000000000000000000000047",
+        "3305046b00000000000000000000000000000059"
+      ],
+      "source": "docs/protocol/ble.md 6.5: derived from the documented layout, not captured. Not sent to the flood lights."
+    }
+  ]
+}

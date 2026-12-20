@@ -5,6 +5,13 @@ crates.io from `packages/rust/crates/cli`. It versions apart from
 `govee-toolkit` and releases under `cli-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [1.16.0] — 2026-12-20
+
+### Added
+
+- `govee describe` prints the light count and the spacing of a chain of
+  lights.
+
 ## [1.15.0] — 2026-12-08
 
 ### Added

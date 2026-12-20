@@ -1,14 +1,15 @@
 import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
 import { AXES, LINK, add, bend } from "./strip.ts";
 import { BLOCK, type Handle, type Pt, SNAP, changed, checkpoint, round, snap, state } from "./model.ts";
-import { project, unproject } from "./iso.ts";
+import { liftBy, project, unproject } from "./iso.ts";
 
 const atLeast = (v: number): number => round(Math.max(SNAP, v));
 
-export function footprint(a: Pt, b: Pt): Pick<Block, "position" | "size"> {
+/** A click gives `size`. A drag gives the footprint and the height of `size`. */
+export function footprint(a: Pt, b: Pt, size: Vec3 = BLOCK.size): Pick<Block, "position" | "size"> {
   const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
   const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
-  const [w, d, h] = BLOCK.size;
+  const [w, d, h] = size;
   if (x1 - x0 < SNAP && y1 - y0 < SNAP) {
     const x = Math.max(0, Math.min(state.size[0] - w, snap(a[0] - w / 2)));
     const y = Math.max(0, Math.min(state.size[1] - d, snap(a[1] - d / 2)));
@@ -31,7 +32,7 @@ export function resize(d: Resize, s: Pt, free: boolean): void {
   const p: Vec3 = [...d.origin.position];
   const size: Vec3 = [...d.origin.size];
   if (axis === 2) {
-    size[2] = Math.max(SNAP, snap(size[2] + (d.start[1] - s[1]) / state.view.scale, free));
+    size[2] = Math.max(SNAP, snap(size[2] + liftBy(d.start, s, [p[0] + size[0] / 2, p[1] + size[1] / 2, p[2] + size[2]], state.view), free));
   } else {
     const a = axis === 0 ? 0 : 1;
     const delta = unproject(s[0], s[1], p[2] + size[2], state.view)[a] - d.plane[a];

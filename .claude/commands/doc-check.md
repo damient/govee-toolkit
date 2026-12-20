@@ -1,6 +1,6 @@
 ---
 description: Check the current branch's docs and comments against the code, then clean up what drifted
-allowed-tools: Bash, Read, Edit, Write, Glob, Grep
+allowed-tools: Bash, Read, Edit, Write, Glob, Grep, Agent
 ---
 
 Check the documentation and the comments on the current branch against the code
@@ -239,8 +239,23 @@ After editing any device file, run `cargo run -p xtask -- compat`. Never fill a
 `verified`, a capability or a measurement from inference — an unverified fact
 is `?` or a `TODO`.
 
+## Translate
+
+Run this step after the fixes, so that the translation starts from the
+corrected English. A feature or a fix edits only
+`apps/studio/src/assets/locales/en.json`, so the other languages fall behind.
+When a language file is not in line with `en.json`, run
+`node tools/locales.mjs todo`. For 5 keys or fewer to add or change,
+translate them yourself: write the patch and run
+`node tools/locales.mjs apply <file>`, with the rules of
+`.claude/agents/translator.md`. For more, start the `translator` agent with
+the Agent tool. It works on every language, also with a path argument. Check its result before you
+report it: the keys and their order match `en.json`, and each value keeps
+its placeholders.
+
 ## Report
 
 A table: file, what was wrong (drift / redundant comment / negative framing /
-missing doc), and the fix. Then list separately anything you did not fix and
+missing doc), and the fix. Then give the row of the translator for each language:
+keys added, changed and removed. List separately anything you did not fix and
 why. Do not commit or push.

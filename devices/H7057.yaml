@@ -1,0 +1,145 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+
+schema_version: 1
+requires: "1.24"
+
+sku: "H7057"
+family: "rgbic-flood-lights"
+name: "Outdoor Flood Lights 2 (4 Pack)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-segments
+  - lan-zone-brightness
+  - lan-music
+  - scene-rgbic
+  - ble-core
+  - ble-reads
+  - ble-zone-mask
+  - ble-segments
+  - ble-music
+  - cloud-openapi
+  - cloud-segments
+  - cloud-zone-settings
+  - cloud-music
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }
+  music:
+  segment_brightness:
+  segments:
+    count: 4              # one zone per light, see `verified:`
+    native_pixels: 4      # the phone controller's per-model configuration
+
+modes:
+  lan:
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. Four lights on one
+      cable, one zone per light. The segment channel of
+      docs/protocol/lan.md 2.3 paints the four zones, and so does the masked
+      zone color in `ptReal`. The per-zone brightness frame of `ble` goes in
+      `ptReal` too. The music frame and the scene transfer go in
+      `ptReal`: the device answers nothing, so look at it.
+  ble:
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Reaches these when the device is not on the network. Zones are
+      addressed through the mask, one bit per light. The status reads power
+      and brightness, not the color.
+  cloud:
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API. The account list declares 4 segments and the
+      music effects 0 to 5.
+
+overrides:
+  lan:
+    segment_brightness_masked:
+      args:
+        zones: { count: 4 }
+    segment_color_masked:
+      args:
+        zones: { count: 4 }
+      notes_append: >-
+        Zone 0 is the light at the controller, and zone 3 the light at the
+        free end.
+    segment_color:
+      args:
+        gradient: { default: 0 }
+        nb_seg: { range: [1, 4] }
+        colors: { max_len: 4 }
+  ble:
+    segment_brightness_masked:
+      args:
+        zones: { count: 4 }
+    color:
+      args:
+        zones: { count: 4 }
+    colortemp:
+      args:
+        zones: { count: 4 }
+    segment_color:
+      args:
+        zones: { count: 4 }
+  cloud:
+    segment_color:
+      args:
+        zones: { count: 4 }
+    segment_brightness:
+      args:
+        zones: { count: 4 }
+
+geometry:
+  units: 4
+  spacing_m: 3
+
+measurements:
+  zone_0_end: "controller"  # zone 0 at the light nearest the controller
+
+verified:
+  by: "damient"
+  firmware: "1.06.24"
+  date: "2026-12-18"
+  notes: >-
+    lan mode exercised over UDP on one pack of 4 lights, through the Rust
+    CLI, by eye. The unit answers the multicast discovery. Brightness, a
+    white of 2700 K then 6500 K, and status were sent and applied: the
+    status read back the kelvin sent, with no wait after the command.
+
+    Four zones painted red, green, blue and white through
+    `segment_color_masked` render in that order from the controller, one
+    color per light. A segment stream of four zones renders the same order.
+
+    The type 2 scene Aurora and the stored scene Rainbow played over lan,
+    from the library that `govee scenes fetch` stores. The library holds no
+    type 1 scene. Music effect 1, sensitivity 99, played on sound.
+
+    ble exercised on the same unit, by eye. The status read back the
+    brightness sent. A green, a mask that painted zone 1 alone, 2700 K and
+    music effect 1 rendered. The unit answered 4 segments, 4 ICs and the
+    software version 1.06.24.
+
+    cloud exercised on the same unit through the account. Power, brightness,
+    a color and 6500 K were applied, and the status read each one back.
+    Segments painted zones 0 and 1 red, then 2 and 3 blue. Music effect 1
+    played on sound.
+
+    Zone brightness: over lan and ble, a mask at 5 % or 10 % dimmed the
+    lights it named and left the others alone. Over cloud, zone 3 alone
+    dimmed.
+
+    Not exercised: a frame of more than 4 zones, the ble frame of every
+    zone brightness, gradient, and scenes over ble.

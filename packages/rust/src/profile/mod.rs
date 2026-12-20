@@ -243,14 +243,13 @@ impl Profile {
 /// The channel tables `device` serves over `lan`, in the order
 /// [`Personality::ALL`] lists them.
 ///
-/// A table here can still be wider than one universe, which is the error it
-/// carries.
+/// A table wider than one universe is left out: see [`Profile::of`].
 #[must_use]
 pub fn served(device: &Device) -> Vec<Result<Profile, Error>> {
     Personality::ALL
         .into_iter()
         .map(|personality| Profile::of(device, personality))
-        .filter(|table| !matches!(table, Err(Error::Unserved { .. })))
+        .filter(|table| !matches!(table, Err(Error::Unserved { .. } | Error::TooWide { .. })))
         .collect()
 }
 

@@ -14,6 +14,7 @@ import { alert } from "../../components/alert/alert.ts";
 import { notice } from "../../components/notice/notice.ts";
 import { MUSIC } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
+import { anySignal } from "../../core/signal.ts";
 import { failedToast, head } from "./head.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { gridEditor, showScreen } from "./grid.ts";
@@ -73,7 +74,7 @@ function scoped(signal: AbortSignal): () => AbortSignal {
   return () => {
     controller?.abort();
     controller = new AbortController();
-    return AbortSignal.any([signal, controller.signal]);
+    return anySignal([signal, controller.signal]);
   };
 }
 

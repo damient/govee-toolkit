@@ -1,4 +1,4 @@
-# Builds the desktop app on a desktop-vX.Y.Z tag. See docs/versioning.md.
+# Builds the desktop app on a desktop-vYY.M.N tag. See docs/versioning.md.
 # A manual run builds the installers as workflow artifacts and publishes nothing.
 name: Desktop release
 

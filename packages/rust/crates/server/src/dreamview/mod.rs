@@ -49,8 +49,7 @@ mod tests;
 
 use engine::Spread;
 pub(crate) use guard::guard;
-use rig::Light;
-pub(crate) use rig::{Hardware, Rig};
+pub(crate) use rig::{Hardware, Light, LightState, Rig, Sink};
 pub(crate) use routes::routes;
 use screen::{Mapper, ScreenBox, Target};
 pub(crate) use settings::Settings;

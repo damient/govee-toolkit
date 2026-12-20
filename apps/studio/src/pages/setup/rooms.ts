@@ -1,6 +1,7 @@
 import "./rooms.css";
 import { type Found, type Room, devices, rooms, saveRooms } from "../../core/api.ts";
-import { chipFace, nameInput, roomCard } from "./room.ts";
+import { chipFace, findButton, nameInput, roomCard, stateDot } from "./room.ts";
+import { Answers } from "./answers.ts";
 import { element } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { faultToast } from "../../components/toast/toast.ts";
@@ -34,13 +35,15 @@ class Board {
   private readonly lights: Found[];
   private readonly byId: Map<string, Found>;
   private picked: Source | null = null;
+  private readonly answers: Answers;
 
-  constructor(lights: Found[], saved: Room[]) {
+  constructor(lights: Found[], saved: Room[], signal: AbortSignal) {
     this.lights = lights;
     this.byId = new Map(lights.map((light) => [light.id, light]));
     this.draft = saved.map((room) => ({ ...room, devices: room.devices.filter((id) => this.byId.has(id)) }));
     this.root.addEventListener("click", this.click);
     this.root.addEventListener("keydown", this.key);
+    this.answers = new Answers(this.root, lights, signal);
     this.render();
   }
 
@@ -102,23 +105,17 @@ class Board {
     return node;
   };
 
-  /** Every light, with the number of its rooms. */
+  /** The icon of a light in no room takes the accent color. */
   private pool(): HTMLElement {
     const aside = element("aside", "rooms-pool");
     aside.dataset.drop = "pool";
     const h2 = element("h2", "section-title", t("setup.rooms.lights"));
     h2.append(help(t("setup.rooms.help")));
     const list = element("div", "pool-lights");
-    for (const light of this.lights) {
+    for (const light of this.answers.order(this.lights)) {
       const node = this.chip(light, null);
-      const count = this.draft.filter((room) => room.devices.includes(light.id)).length;
-      if (count > 0) {
-        const badge = element("span", "chip-badge", String(count));
-        badge.setAttribute("aria-label", count === 1 ? t("setup.rooms.in.one") : t("setup.rooms.in", { count: String(count) }));
-        node.append(badge);
-      } else {
-        node.classList.add("loose");
-      }
+      node.classList.toggle("loose", !this.draft.some((room) => room.devices.includes(light.id)));
+      node.append(stateDot(light.id, this.answers.get(light.id)), findButton(light));
       list.append(node);
     }
     aside.append(h2, list);
@@ -192,9 +189,11 @@ class Board {
 
   private render(): void {
     const grid = element("div", "rooms-grid");
-    grid.append(...this.draft.map((room, index) => this.card(room, index)), this.adder());
+    grid.append(...this.draft.map((room, index) => this.card(room, index)));
+    const main = element("div", "rooms-main");
+    main.append(grid, this.adder());
     this.root.classList.toggle("picking", this.picked !== null);
-    this.root.replaceChildren(this.pool(), grid);
+    this.root.replaceChildren(this.pool(), main);
   }
 
   /** A click on a target places the picked light. */
@@ -244,14 +243,14 @@ function filled(card: HTMLElement): HTMLElement {
   return fill;
 }
 
-export function roomsStep(): HTMLElement {
+export function roomsStep(signal: AbortSignal): HTMLElement {
   const section = element("section", "scan rooms");
   const run = (): void => {
     section.replaceChildren(loading({ block: true, text: t("setup.loading") }));
     Promise.all([devices(), rooms()]).then(
       ([lights, saved]) => {
         if (lights.length > 0) {
-          const board = new Board(lights, saved);
+          const board = new Board(lights, saved, signal);
           section.replaceChildren(board.root, finishRow(board));
           return;
         }

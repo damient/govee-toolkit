@@ -319,7 +319,7 @@ A rule that two pages apply has one source, which both pages call:
   that configuration.
 - Settings > Updates asks for the latest release at once (`update.ts` in
   `core/` and `shell/`). The source is the tags of the repository on
-  GitHub: `desktop-vX.Y.Z` in the desktop app, `server-vX.Y.Z` with
+  GitHub: `desktop-vYY.M.N` in the desktop app, `server-vX.Y.Z` with
   `govee-server`. A modal gives the download for the system of the server,
   the `cargo install` command, or a link to the site when the request
   fails. Studio also asks once a day, keeps the answer in `localStorage`,
@@ -341,10 +341,10 @@ A rule that two pages apply has one source, which both pages call:
   technical text goes under "More details" (`more()` in `fault.ts`). A
   failed action shows in a toast (`toast.ts`).
 - The text of the UI is in `src/assets/locales/<code>.json`. `en.json` is the
-  reference: it gives the keys, and a key that another file does not have
-  shows in English. A change of language shows the splash while the new
-  file loads. Studio speaks English, French, German, Spanish and
-  Italian.
+  reference: it gives the keys. A key that another file does not have, an
+  empty text and a file that does not load show in English. A change of
+  language shows the splash while the new file loads. Studio speaks
+  English, French, German, Spanish, Italian, Dutch, Polish and Greek.
 - Until the user picks a language in Settings, Studio takes the first
   language of `navigator.languages` that has a file, else English. In the
   desktop app, that list is the language of the system. A reset of the

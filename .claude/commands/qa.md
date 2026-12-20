@@ -15,6 +15,10 @@ was skipped for a missing tool. Pass a substring as `$1` to run one check
 
 Arguments: $ARGUMENTS — if a check name is given, run only that one.
 
+QA does not check the translations of Studio. A key that
+`apps/studio/src/assets/locales/en.json` has and another language does not
+is not a failure: do not translate it here. `/doc-check` does that.
+
 ## Report
 
 Report the summary as a table, one row per check, in the order the script ran

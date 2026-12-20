@@ -1,4 +1,4 @@
-import type { Vec3, Block, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Cue, Scene, Section, Music, Fixture } from "./stage-types.ts";
+import type { Vec3, Block, BlockKind, Placed, Stage, Pixel, SceneRef, FreeSceneRef, Track, Param, Effect, Module, Library, Layer, Cue, Scene, Section, Music, Fixture } from "./stage-types.ts";
 import { Failure } from "./http.ts";
 
 export type * from "./stage-types.ts";
@@ -18,13 +18,35 @@ const list = (value: unknown, key: string): unknown[] => {
   return inner;
 };
 
+const KINDS: readonly BlockKind[] = ["screen", "shelf", "chair", "sofa", "tree", "camera"];
+
 function block(value: unknown): Block | null {
   if (!isBag(value) || !isString(value.id) || !isVec3(value.position) || !isVec3(value.size)) return null;
   const label = isString(value.label) ? value.label : "";
   const found: Block = { id: value.id, label, color: isString(value.color) ? value.color : "#8b8f98", position: value.position, size: value.size };
-  if (value.kind === "screen") found.kind = "screen";
-  if (value.kind === "screen" && isVec3(value.facing)) found.facing = value.facing;
+  const kind = KINDS.find((k) => k === value.kind);
+  if (kind) found.kind = kind;
+  if (isVec3(value.facing)) found.facing = value.facing;
+  if (isNumber(value.levels) && Number.isInteger(value.levels) && value.levels >= 1 && value.levels <= 20) found.levels = value.levels;
+  if (value.leaves === false) found.leaves = false;
+  if (value.foliage === "cone" || value.foliage === "cylinder" || value.foliage === "box") found.foliage = value.foliage;
+  if (value.leaf === "needle") found.leaf = "needle";
+  if (value.shape === "cylinder" || value.shape === "sphere") found.shape = value.shape;
+  if (value.shape === "cylinder" && isNumber(value.wall) && value.wall > 0) found.wall = value.wall;
+  if (isNumber(value.trunk) && value.trunk >= 0 && value.trunk <= value.size[2]) found.trunk = value.trunk;
+  if (isNumber(value.fov) && value.fov >= 10 && value.fov <= 150) found.fov = value.fov;
+  if (value.portrait === true) found.portrait = true;
   return found;
+}
+
+function isAlong(value: unknown, joints: number): value is number[] {
+  if (!Array.isArray(value) || value.length !== joints) return false;
+  let last = 0;
+  return value.every((v: unknown) => {
+    const ok = isNumber(v) && v >= last && v <= 1;
+    if (ok) last = v;
+    return ok;
+  });
 }
 
 function placed(value: unknown): Placed | null {
@@ -34,6 +56,9 @@ function placed(value: unknown): Placed | null {
   if (isVec3(value.up)) light.up = value.up;
   if (isVec3(value.facing)) light.facing = value.facing;
   if (Array.isArray(value.path) && value.path.every((point) => isVec3(point))) light.path = value.path;
+  if (Array.isArray(value.facings) && value.facings.every((front) => isVec3(front))) light.facings = value.facings;
+  if (value.free === true && light.path) light.free = true;
+  if (light.free && isAlong(value.along, light.path?.length ?? 0)) light.along = value.along;
   return light.position === undefined && light.path === undefined ? null : light;
 }
 
@@ -44,6 +69,8 @@ function stageOf(value: unknown): Stage | null {
   return {
     room: value.room,
     size: value.size,
+    ...(value.outdoor === true ? { outdoor: true } : {}),
+    ...(value.floor === "gravel" || value.floor === "grass" ? { floor: value.floor } : {}),
     objects: objects.filter((item) => item !== null),
     lights: lights.filter((item) => item !== null),
   };
@@ -201,6 +228,9 @@ export function readFixtures(body: unknown): Fixture[] {
       return isString(value) ? value : null;
     };
     const length = isNumber(item.length_m) && item.length_m > 0 ? item.length_m : null;
-    return [{ id: item.id, name: text("name"), sku: text("sku"), family: text("family"), category: text("category"), length }];
+    const units = isNumber(item.units) && item.units >= 2 ? Math.round(item.units) : null;
+    const spacing = isNumber(item.spacing_m) && item.spacing_m > 0 ? item.spacing_m : null;
+    const chain = units !== null && spacing !== null ? { units, spacing } : null;
+    return [{ id: item.id, name: text("name"), sku: text("sku"), family: text("family"), category: text("category"), length, chain }];
   });
 }

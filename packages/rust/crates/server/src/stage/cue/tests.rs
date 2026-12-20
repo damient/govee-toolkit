@@ -128,6 +128,8 @@ fn the_check_refuses_what_the_mode_does_not_take() {
     assert!(refused(json!({ "lights": { "AA": { "zoom": 2 } } })).starts_with("lights.AA"));
     assert!(refused(json!({ "lights": { "AA": { "lead": 2 } } })).starts_with("lights.AA.lead"));
     assert!(scene(json!({ "lights": { "AA": { "lead": 0.2 } } })).is_ok());
+    assert!(refused(json!({ "lenses": { "cam": { "fov": 5 } } })).starts_with("lenses.cam.fov"));
+    assert!(scene(json!({ "lenses": { "cam": { "fov": 40, "portrait": true } } })).is_ok());
     let cue = |c: Value| refused(json!({ "cues": [c] }));
     assert!(cue(json!({ "id": "c", "at": 0, "set": {} })).contains("one value"));
     assert!(

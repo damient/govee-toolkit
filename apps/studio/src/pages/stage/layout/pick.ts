@@ -17,7 +17,7 @@ export function lightList(all: Fixture[]): HTMLElement {
     const input = element("input", "");
     Object.assign(input, { type: "checkbox", value: fixture.id, checked: state.devices.some((d) => d.id === fixture.id) });
     const mark = element("span", "chip-icon");
-    mark.append(familyIcon(fixture.family));
+    mark.append(familyIcon(fixture));
     row.append(input, mark, element("span", "chip-label", fixture.name ?? fixture.sku ?? fixture.id));
     list.append(row);
     return input;

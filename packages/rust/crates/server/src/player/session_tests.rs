@@ -52,7 +52,7 @@ impl Lights for Record {
     fn open(&mut self) {
         self.log.lock().unwrap().push("lights open".to_owned());
     }
-    fn frame(&mut self, t: f64, output: &Rendered, _: Option<u32>) {
+    fn frame(&mut self, t: f64, output: &Rendered, _: &Rendered, _: Option<u32>) {
         let lit = output.rgb().iter().any(|b| *b > 0);
         self.log
             .lock()

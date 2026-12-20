@@ -9,7 +9,7 @@ use govee_toolkit::{DeviceId, DeviceStatus, Govee, Verb};
 
 use super::deliver::{fault, lock, send};
 use super::engine::{FULL, Fault, Hold, Holds, scaled};
-use super::lights::{Entry, LightPlan, Lights, resample};
+use super::lights::{Entry, LightPlan, Lights, changed, resample};
 use super::outro::{self, Outro};
 use super::start::Before;
 use crate::devices::Sdk;
@@ -201,7 +201,7 @@ impl Lights for Lan {
         });
     }
 
-    fn frame(&mut self, t: f64, output: &Output, beat: Option<u32>) {
+    fn frame(&mut self, t: f64, now: &Output, ahead: &Output, beat: Option<u32>) {
         let Self {
             sdk,
             plans,
@@ -215,14 +215,16 @@ impl Lights for Lan {
         let mut slots = lock(&shared.slots);
         let each = plans.iter().zip(lights.iter_mut()).zip(slots.iter_mut());
         for (index, ((plan, light), slot)) in each.enumerate() {
-            let rgb = || output.light_at(index).unwrap_or_default();
+            fn rgb(output: &Output, index: usize) -> &[u8] {
+                output.light_at(index).unwrap_or_default()
+            }
             let to = i64::from(scaled(plan.brightness, *level));
             if plan.stream {
                 let Some(stream) = slot.stream.clone() else {
                     continue;
                 };
                 let painted = light.since.is_some();
-                let scene = resample(rgb(), plan.zones);
+                let scene = resample(rgb(now, index), plan.zones);
                 let Some((colors, mix)) = colors(slot, light, entry.transition, scene) else {
                     continue;
                 };
@@ -250,13 +252,23 @@ impl Lights for Lan {
                 continue;
             }
             let hold = held.get(&plan.device).copied();
-            if hold == Some(Hold::Out) || !light.pacer.due(t, beat, *last_beat) {
+            if hold == Some(Hold::Out) {
                 continue;
             }
-            let Some((colors, mix)) = colors(slot, light, entry.transition, resample(rgb(), 1))
-            else {
+            let Some((colors, mix)) = colors(
+                slot,
+                light,
+                entry.transition,
+                resample(rgb(ahead, index), 1),
+            ) else {
                 continue;
             };
+            let new = colors
+                .first()
+                .is_some_and(|c| changed(light.last.first().copied(), *c));
+            if !light.pacer.due(t, beat, *last_beat, new) {
+                continue;
+            }
             if let Some(color) = colors.first() {
                 let mut verbs = vec![Verb::Color(*color)];
                 match mix.and_then(|mix| mix.from.map(|from| (from, mix.f))) {

@@ -6,7 +6,7 @@ import { prefs } from "./prefs.ts";
 export type Key = keyof typeof en;
 
 /** Each code needs a file `locales/<code>.json`. */
-export const LANGUAGES = ["en", "fr", "de", "es", "it"] as const;
+export const LANGUAGES = ["en", "fr", "de", "es", "it", "nl", "pl", "el"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /** The name of each language, in that language. */
@@ -16,15 +16,13 @@ export const NAMES: Record<Language, string> = {
   de: "Deutsch",
   es: "Español",
   it: "Italiano",
+  nl: "Nederlands",
+  pl: "Polski",
+  el: "Ελληνικά",
 };
 
 // The bundled English text stays until a file loads, so that an error can show.
 let strings: Record<string, string> = en;
-
-function isStrings(value: unknown): value is Record<string, string> {
-  if (typeof value !== "object" || value === null) return false;
-  return Object.values(value).every((item) => typeof item === "string");
-}
 
 /** The text of `key`, with each `{name}` replaced by `vars[name]`. A missing key falls back to English. */
 export function t(key: Key, vars: Record<string, string> = {}): string {
@@ -51,14 +49,25 @@ export function language(): Language {
   return system() ?? "en";
 }
 
-/** The file is fetched each time, so that a change shows without a rebuild. */
+async function fetchStrings(code: Language): Promise<Record<string, string> | null> {
+  try {
+    const response = await fetch(`/locales/${code}.json`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data: unknown = await response.json();
+    if (typeof data !== "object" || data === null) throw new Error("not an object");
+    const entries = Object.entries(data).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "");
+    return Object.fromEntries(entries);
+  } catch (error) {
+    console.warn(`locales/${code}.json: ${String(error)}, the English text shows`);
+    return null;
+  }
+}
+
+/** Fetches the file each time, so that a change shows without a rebuild. A missing file, key or text shows in English. */
 export async function load(code: Language): Promise<void> {
-  const response = await fetch(`/locales/${code}.json`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`locales/${code}.json: HTTP ${response.status}`);
-  const data: unknown = await response.json();
-  if (!isStrings(data)) throw new Error(`locales/${code}.json: not a map of strings`);
-  strings = data;
-  document.documentElement.lang = code;
+  const loaded = await fetchStrings(code);
+  strings = loaded ?? en;
+  document.documentElement.lang = loaded === null ? "en" : code;
 }
 
 function isKey(value: string | undefined): value is Key {
@@ -77,11 +86,19 @@ export function translate(root: ParentNode = document): void {
   }
 }
 
+/** The codes of `/api/trace/*` and of the decode of a photo. */
+const TRACE: Partial<Record<string, Key>> = {
+  trace_no_stream: "error.trace.no_stream",
+  trace_photo_read: "error.trace.photo_read",
+};
+
 /** A plain sentence for the user about `error`. A string is one already. `detail` gives the technical text. */
 export function explain(error: unknown): string {
   if (typeof error === "string") return error;
   if (error instanceof Failure && error.code === "port_forbidden") return t("error.port");
   if (error instanceof Failure && error.code === "no_radio") return t("error.radio");
+  const trace = error instanceof Failure ? TRACE[error.code ?? ""] : undefined;
+  if (trace) return t(trace);
   return error instanceof Failure ? t(`error.${error.kind}`) : t("error.other");
 }
 

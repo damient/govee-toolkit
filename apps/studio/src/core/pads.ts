@@ -23,6 +23,8 @@ export interface Pad {
 export interface Grid {
   id: string;
   name: string;
+  /** Absent: the grid belongs to no room. */
+  room?: string;
   columns: number;
   rows: number;
   pads: Pad[];
@@ -52,6 +54,7 @@ function isPad(value: unknown): value is Pad {
 function isGrid(value: unknown): value is Grid {
   if (!isObject(value) || typeof value["id"] !== "string" || typeof value["name"] !== "string") return false;
   if (typeof value["columns"] !== "number" || typeof value["rows"] !== "number") return false;
+  if (!optional(value, "room")) return false;
   const pads = value["pads"];
   return Array.isArray(pads) && pads.every((pad) => isPad(pad));
 }

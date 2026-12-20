@@ -24,12 +24,14 @@ fn light(device: &str, points: &[[f64; 3]]) -> LightPixels {
             kind: Kind::Strip,
             light: 0,
             seed: 0,
+            level: false,
         })
         .collect();
     LightPixels {
         device: device.to_owned(),
         kind: Kind::Strip,
         pixels,
+        beams: Vec::new(),
     }
 }
 

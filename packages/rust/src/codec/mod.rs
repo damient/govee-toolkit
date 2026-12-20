@@ -46,6 +46,7 @@ pub mod music;
 pub mod reply;
 pub mod requires;
 pub mod spread;
+mod tolerant;
 pub mod tone;
 pub mod validate;
 pub mod white;
@@ -115,6 +116,7 @@ struct Inner {
     /// overlay resolves against these too.
     families: BTreeMap<String, Family>,
     listings: Vec<Listing>,
+    tolerant: bool,
 }
 
 impl Catalog {
@@ -172,17 +174,7 @@ impl Catalog {
         families: impl IntoIterator<Item = (&'b str, &'b str)>,
         listings: impl IntoIterator<Item = (&'c str, &'c str)>,
     ) -> Result<Self> {
-        let mut inner = Inner::default();
-        for (file, yaml) in families {
-            let family = load::parse_family(file, yaml)?;
-            inner.families.insert(family.family.clone(), family);
-        }
-        for (file, yaml) in sources {
-            let device = inner.parse_device(file, yaml)?;
-            inner.push(device, file)?;
-        }
-        inner.load_listings(listings)?;
-        Ok(Self(Arc::new(inner)))
+        Self::build(Inner::default(), sources, families, listings)
     }
 
     /// Replace catalog entries with locally supplied files.
@@ -287,7 +279,7 @@ impl Inner {
     /// Parse a device file, merge in every table it includes, then apply the
     /// patches the file declares against them.
     fn parse_device(&self, file: &str, yaml: &str) -> Result<Device> {
-        let mut device = load::parse(file, yaml)?;
+        let mut device = load::parse(file, &self.source(file, yaml)?)?;
         // Read before the merge, so an `overrides:` entry that names a local
         // command is refused rather than applied.
         let local = Mode::ALL.map(|mode| {

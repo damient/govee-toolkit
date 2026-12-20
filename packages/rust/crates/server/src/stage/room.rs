@@ -6,8 +6,10 @@ use std::f64::consts::TAU;
 
 use serde::{Deserialize, Serialize};
 
+use crate::stage::beam;
 use crate::stage::files::{Placement, Stage};
 use crate::stage::fx::{Bounds, Kind, Pixel};
+use crate::stage::vec3::{add, cross, len, mul, sub, unit};
 
 const LAMP_RADIUS: f64 = 0.06;
 const LAMP_HEIGHT: f64 = 0.28;
@@ -30,6 +32,9 @@ pub struct DeviceFacts {
     /// `measurements.zone_0_end` is `top`.
     #[serde(default)]
     pub zone_0_top: bool,
+    /// `geometry.units`: lights on one cable, one per joint of the path.
+    #[serde(default)]
+    pub units: Option<u32>,
 }
 
 /// A light of the room, as `rooms.json` lists it.
@@ -51,6 +56,9 @@ pub struct LightPixels {
     pub kind: Kind,
     /// Its pixels, in zone order.
     pub pixels: Vec<Pixel>,
+    /// The far end of the beam of each pixel, in pixel order, or `None` for a
+    /// level beam outdoors. Empty for a light without `facings`.
+    pub beams: Vec<Option<[f64; 3]>>,
 }
 
 /// The pixels of a room.
@@ -107,6 +115,7 @@ impl RoomPixels {
             out.push(LightPixels {
                 device: light.device.clone(),
                 kind,
+                beams: beam::ends(stage, place, light.facts.units, &pixels),
                 pixels,
             });
         }
@@ -176,6 +185,7 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>
             kind: Kind::Bulb,
             light: 0,
             seed: 0,
+            level: false,
         };
         return Some((Kind::Bulb, vec![one]));
     };
@@ -184,6 +194,17 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>
         && grid[1] > 0
     {
         return Some((Kind::Lamp, lamp(place, base, grid, facts)));
+    }
+    if let Some(path) = place.path.as_deref()
+        && facts.units.and_then(|n| usize::try_from(n).ok()) == Some(path.len())
+    {
+        return Some((Kind::Strip, chain(path, native)));
+    }
+    if let (Some(path), Some(knots)) = (place.path.as_deref(), place.along.as_deref())
+        && path.len() >= 2
+        && knots.len() == path.len()
+    {
+        return Some((Kind::Strip, sections(path, knots, native)));
     }
     if let Some(path) = place.path.as_deref()
         && path.len() >= 2
@@ -201,33 +222,10 @@ fn pixels_of(place: &Placement, facts: &DeviceFacts) -> Option<(Kind, Vec<Pixel>
             kind: Kind::Point,
             light: 0,
             seed: 0,
+            level: false,
         })
         .collect();
     Some((Kind::Point, point))
-}
-
-fn add(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn mul(a: [f64; 3], k: f64) -> [f64; 3] {
-    a.map(|x| x * k)
-}
-fn len(a: [f64; 3]) -> f64 {
-    a[0].hypot(a[1]).hypot(a[2])
-}
-fn unit(a: [f64; 3]) -> [f64; 3] {
-    let n = len(a);
-    mul(a, 1.0 / if n == 0.0 { 1.0 } else { n })
-}
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
 }
 
 fn lamp(
@@ -268,35 +266,29 @@ fn lamp(
                 kind: Kind::Lamp,
                 light: 0,
                 seed: 0,
+                level: false,
             }
         })
         .collect()
 }
 
-fn strip(points: &[[f64; 3]], n: u32) -> Vec<Pixel> {
-    let seg: Vec<f64> = points
-        .windows(2)
-        .map(|w| match w {
-            [a, b] => len(sub(*b, *a)),
-            _ => 0.0,
-        })
-        .collect();
-    let total: f64 = seg.iter().sum();
+/// The joint of pixel `i` of `n`, on a chain of `joints` lights.
+pub(crate) fn joint_of(i: usize, joints: usize, n: usize) -> usize {
+    i * joints / n
+}
+
+fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
+    let units = joints.len().max(1);
     (0..n)
         .map(|i| {
             let u = (f64::from(i) + 0.5) / f64::from(n);
-            let mut s = u * total;
-            let mut k = 0;
-            while k + 1 < seg.len() && s > seg.get(k).copied().unwrap_or(0.0) {
-                s -= seg.get(k).copied().unwrap_or(0.0);
-                k += 1;
-            }
-            let a = points.get(k).copied().unwrap_or_default();
-            let b = points.get(k + 1).copied().unwrap_or(a);
-            let l = seg.get(k).copied().filter(|l| *l != 0.0).unwrap_or(1.0);
-            let pos = add(a, mul(sub(b, a), s / l));
+            let k = joint_of(
+                usize::try_from(i).unwrap_or(0),
+                units,
+                usize::try_from(n).unwrap_or(1),
+            );
             Pixel {
-                pos,
+                pos: joints.get(k).copied().unwrap_or_default(),
                 u,
                 h: 0.5,
                 angle: u * TAU,
@@ -305,6 +297,69 @@ fn strip(points: &[[f64; 3]], n: u32) -> Vec<Pixel> {
                 kind: Kind::Strip,
                 light: 0,
                 seed: 0,
+                level: false,
+            }
+        })
+        .collect()
+}
+
+fn strip(points: &[[f64; 3]], n: u32) -> Vec<Pixel> {
+    let mut knots = vec![0.0];
+    for w in points.windows(2) {
+        if let [a, b] = w {
+            knots.push(knots.last().copied().unwrap_or(0.0) + len(sub(*b, *a)));
+        }
+    }
+    let total = knots.last().copied().unwrap_or(0.0);
+    if total > 0.0 {
+        for k in &mut knots {
+            *k /= total;
+        }
+    }
+    along(points, &knots, n, |i| (f64::from(i) + 0.5) / f64::from(n))
+}
+
+/// The first and the last pixels sit on the ends.
+fn sections(points: &[[f64; 3]], knots: &[f64], n: u32) -> Vec<Pixel> {
+    let last = f64::from(n.saturating_sub(1).max(1));
+    along(points, knots, n, |i| f64::from(i) / last)
+}
+
+/// A place outside `knots` stays at the nearest end.
+fn along(points: &[[f64; 3]], knots: &[f64], n: u32, place: impl Fn(u32) -> f64) -> Vec<Pixel> {
+    let first = points.first().copied().unwrap_or_default();
+    (0..n)
+        .map(|i| {
+            let s = place(i);
+            let mut k = 0;
+            while k + 2 < knots.len().min(points.len())
+                && s > knots.get(k + 1).copied().unwrap_or(f64::INFINITY)
+            {
+                k += 1;
+            }
+            let a = points.get(k).copied().unwrap_or(first);
+            let b = points.get(k + 1).copied().unwrap_or(a);
+            let (ka, kb) = (
+                knots.get(k).copied().unwrap_or(0.0),
+                knots.get(k + 1).copied().unwrap_or(1.0),
+            );
+            let f = if kb > ka {
+                ((s - ka) / (kb - ka)).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let u = (f64::from(i) + 0.5) / f64::from(n);
+            Pixel {
+                pos: add(a, mul(sub(b, a), f)),
+                u,
+                h: 0.5,
+                angle: u * TAU,
+                ring: 0,
+                col: i,
+                kind: Kind::Strip,
+                light: 0,
+                seed: 0,
+                level: false,
             }
         })
         .collect()

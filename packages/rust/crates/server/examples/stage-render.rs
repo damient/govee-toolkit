@@ -80,6 +80,7 @@ fn room(records: Vec<Record>) -> RoomPixels {
                 device: r.light.clone(),
                 kind: r.kind,
                 pixels: Vec::new(),
+                beams: Vec::new(),
             });
         }
         let light = u32::try_from(lights.len() - 1).unwrap_or(u32::MAX);
@@ -94,6 +95,7 @@ fn room(records: Vec<Record>) -> RoomPixels {
                 kind: r.kind,
                 light,
                 seed: r.seed,
+                level: false,
             });
         }
     }

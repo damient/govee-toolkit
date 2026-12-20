@@ -10,6 +10,7 @@ include:
   - lan-documented
   - lan-razer
   - lan-segments
+  - lan-zone-brightness
   - lan-music
   - cells-grid
   - scene-rgbic
@@ -44,16 +45,15 @@ capabilities:
 
 modes:
   lan:
-    support: capped
-    capabilities: [power, brightness, color, colortemp, segments, music]
-    unreachable:
-      segment_brightness: transport
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
     notes: >-
       Requires LAN Control enabled in the Govee Home app. The four documented
       commands answer and read back through `devStatus`, and the segment
       channel of docs/protocol/lan.md 2.3 paints. The 15 zones of the ble
-      mask paint through `ptReal` as well. Brightness is global here: the
-      segment channel carries color only. Music runs off the lamp's own
+      mask paint through `ptReal` as well. The segment channel carries color
+      only. Music runs off the lamp's own
       microphone, through the `ble` frame of sub-mode 19 in `ptReal`. See
       docs/protocol/lan.md 2.4.
   ble:
@@ -113,6 +113,11 @@ commands:
 
 overrides:
   lan:
+    segment_brightness_masked:
+      notes_append: >-
+        Send `segment_color_masked` first: over ble, it applies only in
+        sub-mode 21. The lan test followed that order.
+
     draw_cells:
       notes_append: >-
         The grid is 12 columns by 11 rows, around the cylinder: left and right
@@ -576,3 +581,8 @@ verified:
     `devStatus` kept the last solid color during each scene. Trap: a `color`
     sent right behind `colortemp`, with no wait, was dropped, and the lamp
     stayed white. With 500 ms between them, both applied.
+
+    `segment_brightness_masked` was exercised over lan, in `ptReal`, through
+    the CLI (2026-12-19), and judged by eye: zones 0 to 4 at 5 %. After 15
+    zones painted white by mask, the first five zones dimmed and the other ten
+    kept their brightness.

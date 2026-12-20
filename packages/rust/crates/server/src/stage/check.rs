@@ -45,6 +45,8 @@ fn at_least(path: &str, x: f64, lo: f64) -> Result<(), Problem> {
     }
 }
 
+const FOV: (f64, f64) = (10.0, 150.0);
+
 pub(super) fn inside(path: &str, x: f64, lo: f64, hi: f64) -> Result<(), Problem> {
     if x.is_finite() && (lo..=hi).contains(&x) {
         Ok(())
@@ -144,6 +146,9 @@ impl Scene {
         }
         for (id, l) in &self.lights {
             light(id, l)?;
+        }
+        for (id, l) in &self.lenses {
+            inside(&format!("lenses.{id}.fov"), l.fov, FOV.0, FOV.1)?;
         }
         let mut rows = HashSet::new();
         for (i, r) in self.rows.iter().enumerate() {
@@ -245,6 +250,26 @@ impl Stage {
             {
                 return fail(format!("objects[{i}]"), "position and size must be numbers");
             }
+            if o.levels.is_some_and(|n| !(1..=20).contains(&n)) {
+                return fail(format!("objects[{i}].levels"), "must be 1 to 20");
+            }
+            let thinner = o.size[0].min(o.size[1]) / 2.0;
+            if o.wall
+                .is_some_and(|w| !(w.is_finite() && w > 0.0 && w < thinner))
+            {
+                return fail(
+                    format!("objects[{i}].wall"),
+                    "must be above 0 and below half the thinner side",
+                );
+            }
+            if o.trunk
+                .is_some_and(|h| !(h.is_finite() && (0.0..=o.size[2]).contains(&h)))
+            {
+                return fail(format!("objects[{i}].trunk"), "must be 0 to the height");
+            }
+            if let Some(f) = o.fov {
+                inside(&format!("objects[{i}].fov"), f, FOV.0, FOV.1)?;
+            }
         }
         let screens = self.objects.iter().filter(|o| o.kind == ObjectKind::Screen);
         if screens.count() > 1 {
@@ -263,6 +288,32 @@ impl Stage {
                 }
                 (Some(pos), _) if !finite(pos) => return fail(p("position"), "must be numbers"),
                 _ => {}
+            }
+            if let Some(facings) = &l.facings {
+                let joints = l.path.as_ref().map_or(0, Vec::len);
+                if facings.len() != joints
+                    || facings
+                        .iter()
+                        .any(|v| !finite(v) || v.iter().all(|x| *x == 0.0))
+                {
+                    return fail(
+                        p("facings"),
+                        "needs one vector that is not 0 per joint of the path",
+                    );
+                }
+            }
+            if let Some(along) = &l.along {
+                let joints = l.path.as_ref().map_or(0, Vec::len);
+                let inside = along.iter().all(|t| (0.0..=1.0).contains(t));
+                if along.len() != joints
+                    || !inside
+                    || along.windows(2).any(|w| w.first() > w.last())
+                {
+                    return fail(
+                        p("along"),
+                        "needs one place from 0 to 1 per joint of the path, in order",
+                    );
+                }
             }
             for (k, v) in [("up", l.up), ("facing", l.facing)] {
                 if let Some(v) = v

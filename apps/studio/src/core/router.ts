@@ -54,6 +54,20 @@ export function go(path: string, replace = false, force = false): void {
   });
 }
 
+export function queryOf(name: string): string | null {
+  return new URLSearchParams(location.search).get(name);
+}
+
+/** Set `name` in the query of the current entry of the history, and draw nothing. `null` deletes it. */
+export function setQuery(name: string, value: string | null): void {
+  const query = new URLSearchParams(location.search);
+  if (value === null) query.delete(name);
+  else query.set(name, value);
+  const search = query.toString();
+  history.replaceState(null, "", location.pathname + (search === "" ? "" : `?${search}`));
+  here = where();
+}
+
 /** The link of `event` when Studio shows its page: same origin, no API, no new tab, no download. */
 function internal(event: MouseEvent): URL | null {
   if (event.defaultPrevented || event.button !== 0) return null;

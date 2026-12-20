@@ -185,7 +185,10 @@ impl Govee {
         }
         let mut stayed = Vec::new();
         if !walk.keep {
-            tokio::time::sleep(walk.hold).await;
+            // The hold lets a person read a lit device.
+            if lit.iter().any(|id| !failed.contains(id)) {
+                tokio::time::sleep(walk.hold).await;
+            }
             let rest: Vec<DeviceId> = blackout
                 .iter()
                 .filter(|id| !dark.contains(id))

@@ -23,10 +23,7 @@ pub(crate) fn run(sku: &str, personality: Option<&str>, writer: Writer) -> Resul
     Ok(())
 }
 
-/// The tables to print: the one asked for, or every personality the device
-/// serves. A personality wider than one universe stays in the list and
-/// carries its error, because the operator has to see that it is the width
-/// that refused it.
+/// A personality wider than one universe is left out, and fails by name.
 fn tables(
     device: &Device,
     personality: Option<&str>,

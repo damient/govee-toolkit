@@ -9,14 +9,14 @@ shipped.
 
 | Package | Changelog | Version |
 | ------- | --------- | ------- |
-| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.23.0 |
-| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.15.0 |
-| `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.6.0 |
-| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.7.0 |
+| `govee-toolkit` (Rust) | [`packages/rust/CHANGELOG.md`](packages/rust/CHANGELOG.md) | 1.24.0 |
+| `govee-toolkit-cli` (Rust) | [`packages/rust/crates/cli/CHANGELOG.md`](packages/rust/crates/cli/CHANGELOG.md) | 1.16.0 |
+| `govee-toolkit-dmx` (Rust) | [`packages/rust/crates/dmx/CHANGELOG.md`](packages/rust/crates/dmx/CHANGELOG.md) | 1.7.0 |
+| `govee-toolkit-server` (Rust) | [`packages/rust/crates/server/CHANGELOG.md`](packages/rust/crates/server/CHANGELOG.md) | 0.8.0 |
 | `govee-toolkit` (Python) | [`packages/python/CHANGELOG.md`](packages/python/CHANGELOG.md) | 1.12.0 |
 | `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.11.0 |
-| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 0.7.0 |
-| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 0.7.0 |
+| Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 26.12.0 |
+| Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 26.12.0 |
 | `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.5.0 |
 
 ## Catalog
@@ -26,6 +26,48 @@ at build time, and a `catalog-YYYY-MM-DD` tag publishes it as a signed
 bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
+
+### 2026-12-20
+
+#### Added
+
+- `H7057`, 4 flood lights, tested on a unit over `lan`, `ble` and `cloud`:
+  power, brightness, color, 2700 to 6500 K, 4 zones, music, scenes on `lan`.
+- `H8057`, the US version of `H7057`, and `H7058`, a pack of 6, take the
+  commands of `H7057`. Not tested on a unit.
+- `families/lan-zone-brightness.yaml`: zone brightness over `lan` in `ptReal`,
+  tested on `H7057`, `H6022` and `H61A0`. Files with zone brightness take it.
+- `geometry` takes `units` and `spacing_m`: lights on one cable, at most
+  `spacing_m` apart. `H7057` declares 4 lights, 3 m apart at most.
+- 72 listed strips and ropes get the `length_m` that their model name gives,
+  as `(5m)`. A kit as `(2*10m)` gets the sum.
+- `H619A` to `H619E`, `H619Z`, `H61C2`, `H61C3` and `H61F2` get the
+  `geometry.length_m` that their model name gives.
+- `H70C4`, a 20 m string of 200 LEDs, tested over every mode: 2700 to 9000 K,
+  10 zones, music, scenes on `lan`, and each LED through the segment channel.
+- `H80C4`, `H70C5`, `H80C5`, `H70C7` and `H70C9` take the commands of
+  `H70C4`, with their LED count, zones and length. Not tested on a unit.
+- `frame_gap_ms` in `measurements:`: `H70C4` records 50 ms over `lan` and
+  10 ms over `ble`, and its five siblings take the same values.
+- `listed/govee-lan-white-2700-9000.yaml` takes the 12 listed models with
+  that range.
+- 142 listed models get `colortemp`, which the phone controller offers in
+  their color tab, over the newest range that it gives each model.
+- `H6061`, `H6066`, `H6067`, `H619A` to `H619E` and `H619Z` get `colortemp`
+  from 2000 to 9000 K, from the same source. Not tested on a unit.
+
+#### Changed
+
+- `H7057`, `H8057` and `H7060` are named as packs of 4, and `H7058` as a pack
+  of 6. `H7063` is the Outdoor Triad Flood Light.
+- `listed/govee-lan.yaml`, `listed/govee-lan-white-1000-10000.yaml` and
+  the three flood light files require `govee-toolkit` 1.24. An earlier build
+  keeps its own.
+- `H6022` and `H61A0` over `lan` go from `capped` to `full`: they reach zone
+  brightness there.
+- `listed/govee-lan-white-2000-6500.yaml` requires `govee-toolkit` 1.23.
+  `-2000-9000`, `-2200-6500`, `-2700-6500` and `-2700-9000` require 1.24. An
+  earlier build keeps its own.
 
 ### 2026-12-15
 

@@ -45,8 +45,6 @@
 .stage-quiet { margin: 0; color: var(--muted); font: 500 12px/1.5 var(--mono); }
 .stage-chips { display: flex; flex-direction: column; gap: 6px; }
 .stage-chip { width: 100%; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.stage-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; }
-.stage-row-title { grid-column: 1 / -1; color: var(--muted); font: 500 11px/1.2 var(--mono); }
 .stage-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stage-field-name { overflow: hidden; color: var(--muted); font: 500 11px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
 .stage-input {
@@ -58,8 +56,11 @@
 .stage-field-error { margin: 0; color: var(--ember); font-size: 12px; }
 .stage-code { height: auto; padding-block: 6px; resize: vertical; }
 .stage-actions { display: flex; gap: 4px; }
+.stage-moves { display: flex; flex-wrap: wrap; gap: 6px; }
 .stage-danger:hover { color: var(--ember); }
 .stage-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.stage-draw-length { margin: 0 0 8px; }
+.stage-draw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .stage-select { width: 100%; }
 .stage-color { display: flex; gap: 6px; }
 .stage-swatch { flex: none; width: 40px; height: var(--control-h); padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }

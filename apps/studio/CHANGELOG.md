@@ -5,6 +5,202 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [26.12.0] — 2026-12-20
+
+### Added
+
+- In the room editor, the foliage of a tree takes a shape: round, cone,
+  cylinder or square, and a type: leaves or pine needles. The foliage fills
+  that shape, and the branches reach it. A tree grows a tapered trunk and
+  branches that climb, bend up and fork. The panel of a tree shows the
+  trunk first, then the size of the foliage, its shape, its type and the
+  leaves. The shape and the type show the chosen item, as the type of a
+  block does.
+- Studio speaks Dutch, Polish and Greek. Settings lists them, and a system
+  in one of these languages opens Studio in it.
+- In the room editor, a strip or a neon rope is drawn by hand: each click
+  adds a line, up to the length of the light, and the LEDs spread over the
+  part that is drawn. A point lands on the face under the pointer: the top
+  or a side of a block, a wall or the floor. "Straight", the default, keeps
+  each line along the width, the depth or the height of the room, and
+  "Free" lets it run in any direction. A drag moves the view and adds no
+  point. The drawing shows over the room, in a thick line with large
+  points. The panel of the light shows the drawing, and an icon takes back
+  the last point. The old shape of the light leaves the view while the user
+  draws, and comes back when the drawing ends with no line.
+- "Trace from a photo" in the panel of a strip or a neon rope gives the
+  light its real shape, in three steps: Photo, Room and Light. "Draw by
+  hand" and "Trace from a photo" show as two tiles under the light in the
+  list to place, and in the panel of the light. On the Photo step, the
+  light shows a rainbow with a white mark every 20 LEDs, and the user
+  uploads one photo taken from a camera block of the room. A light that
+  does not answer shows a warning with "Try again", and the user can go on
+  with a photo taken earlier. On the Room step, the user drags 4 corners of
+  the room onto the photo, and a dashed line shows how far each corner is
+  from the fit. A corner close to another one shows when the zoom pulls
+  them apart. On the Light step, "Shape" traces the light from the plug to
+  its far end, and "White dots" places each white mark with a click on the
+  line. The marks take their numbers from their order along the line, and
+  the 3D frame and the line of the light fade under them. A neon rope takes
+  the shape alone: its LEDs sit at one pitch along the cable. Each point
+  lands on the block, the wall or the floor behind it. The LEDs between two
+  known places fill the line between them, so the light keeps its full
+  length. The photo takes the full width, and the view zooms and moves past
+  its edges, so a corner outside the photo can be pinned. The app opens a
+  JPEG or a HEIC photo in every browser, and keeps no photo after the window
+  closes. The HEIC decoder is libheif (LGPL-3.0), served apart as
+  `heif/libheif.js` with its license, and loaded on the first HEIC photo.
+- The panel of a strip or a neon rope on the 25 cm grid swaps its ends.
+- The view tabs over a 3D view of a room take the background of the view,
+  in the room editor and in a scene.
+- In the room editor, a drag on a joint of a selected strip or neon rope
+  that was drawn by hand or traced moves that joint alone. Shift moves it
+  up and down. A click picks a joint, and Delete takes it away. A right
+  click on a joint takes it away too.
+- A traced light keeps its shape off the 25 cm grid. Its panel turns and
+  tips it by 15°, swaps its ends, scales a light of unknown length, and
+  takes it back to a straight line on the grid.
+- The iso view of a room, in the room editor and in the preview of a
+  scene, shows an arrow and the name of the front side on the floor.
+- In the live editor of a scene, the frame and the lens of a camera view
+  stay with the scene. The scene keeps them at once, without Save, and
+  without the other changes of the page. A drag that turns the camera
+  stays on the page.
+- Stage and Library keep their tab in the address (`?tab=`), so a reload
+  shows the same tab.
+- Stage and Library have a room select. Stage then shows the room, its pads
+  and its scenes, and leaves out the effects. Library shows the Home scenes
+  of the room, and leaves out the tracks and the presets. Home, Library and
+  Stage share the room that the user picked last, and `?room=` keeps it in
+  the address.
+- The form of a Home scene sets its room.
+- The edit mode of a pad grid sets its room. The room is optional.
+- A Stage block has a type: a plain block, a TV, a shelf, a chair, a sofa or
+  a tree. A tile with an icon picks each type. "Add a block", the first item
+  of the To place list, or the block tool, shows the type of the next block
+  alone in the side panel, with the shelf count of a shelf and the leaves of
+  a tree. The TV is one of these types and takes the place of the screen
+  section.
+- A Stage tree takes the height of its trunk, and the width and the height
+  of its foliage or of its branches. The foliage is a stack of flat
+  cylinders that fills that size.
+- A plain Stage block can be a box, a cylinder or a sphere, picked from a
+  tile with an icon. A cylinder can be hollow, with the thickness of its
+  wall.
+- Stage draws every strip and neon rope with a known length as a chain to
+  bend, also a model of the LAN list.
+- Every strip and neon rope shows the icon of a strip, also a model of the
+  LAN list.
+- Stage draws a pack of flood lights as one flat case per light, with the
+  color of the light on its front. Each light moves on its own, within the
+  cable length of its neighbours.
+- Flood lights show the icon of a flood light.
+- In the rooms step, each light of the list shows a green dot when it
+  answers, and a button to identify it.
+- A Stage room can be outdoors: the 3D views, the lit view included, draw
+  the ground and no walls.
+- In Stage, the selected light shows a handle above it that sets its height.
+  A pack of flood lights shows one handle per light, and the side panel
+  gives the position of each light.
+- A lamp takes any orientation. The panel gives its turn, tilt and spin in
+  degrees, next to the buttons that turn it by 90°. Its icon stays flat to the
+  viewer, and its arrow shows where it faces.
+- Each flood light has a front that the panel sets in degrees, and two
+  buttons turn or tilt every light of the pack. The lit view lights only
+  what is in front of a flood light.
+- A drag on the arrow of a lamp or of a flood light turns it about the
+  vertical, by steps of 15°. With Shift, the drag tilts it, and Alt turns
+  the steps off.
+- Every 3D view of a room, the layout and the lit view included, shows the
+  room from above or in perspective from the front, the right, the back or
+  the left. Each of these views edits the layout. A drag in a side view
+  moves a block across the screen and keeps its depth.
+- The group tool of the Stage layout (G) selects several blocks and lights,
+  by a click on each or by a frame, and a drag moves them together.
+- A Stage block can be a camera, with an aim. Stage draws it as a body and a
+  lens turned to its aim, with short lines that show its field of view. The
+  view picker shows the room as each camera sees it. A drag in that view
+  turns the camera, and the wheel changes its focal length. The bar of that
+  view sets the frame of the camera, 16:9 or 9:16, and its lens: a zoom of
+  0.5×, 1× or 2×, or a focal length in mm as a phone gives it. A new camera
+  stands 1.4 m high with the 1× zoom, and a camera keeps its aim when it
+  moves.
+- In the Stage room editor, the panel of a selected light identifies it, and
+  swaps it with another light of the same model. A light of the room takes
+  the place of the other one. A light from outside the room joins it, and
+  the old light leaves the room. The menu sorts the lights by name, and a
+  check marks the lights of the room.
+- The Room section of the Stage editor picks the floor: flat, gravel or
+  grass. Gravel and grass are stones and blades in 3D, so the light of
+  each pixel shows them from its own side.
+
+### Changed
+
+- On the home page, the brightness bar of a light that is off stays
+  active. A move of the bar turns the light on at that level.
+- The page names Autopilot, Stage and Live are translated in every
+  language, and French addresses the user as "vous" everywhere.
+- In the room editor, a room with no light shows "Choose lights" after
+  "Add a block", in place of the line that asked to choose the lights.
+- The version number gives the year and the month of the release:
+  `26.12.0` follows `0.7.0`. See
+  [`versioning.md`](../../docs/versioning.md#calendar-versioning).
+- The help of the anonymous statistics in Settings says that the app
+  sends the pages you open.
+- In the room editor, the swap menu of a light lists first the lights of
+  the same model that the room places, each with a check. A pick swaps the
+  two places.
+- In the 3D view, a tree with leaves shows a crown of real leaves in place
+  of a stack of discs. The light of a lamp goes through the gaps between
+  the leaves, and the shadow of the crown keeps those gaps.
+- In the lit view, each head of a flood light throws its own cone of light,
+  much stronger than a strip, in the direction it faces. Two heads that sit
+  close together and face apart both light the room, and the flood lights
+  keep their shadows when the room holds many lights. The lens on the face
+  of each case glows in the color of the head, and the light starts there.
+- On a computer, the rooms step fills the window. Each room is a column as
+  high as the list of lights. The rooms scroll across, and the card that adds
+  a room stays on the right.
+- The rooms step lists the lights that answer first, then the others. Each
+  group is in the order of the names.
+- The list of lights in the rooms step leaves out the number of rooms of each
+  light.
+- Stage draws the room with WebGL. The faces of the blocks hide each other
+  exactly, and in the lit view each light throws its color and its shadows
+  on the room.
+- The turn and straighten buttons of a Stage item are icons in the title of
+  its Placement group, with their names in a tooltip.
+- Each setting of the Stage side panel takes one line: the name on the left,
+  the fields on the right. A number field shows its axis letter or an icon
+  inside it, and its value on the right.
+- The panel of a Stage block shows the name first, then a Block group with
+  the type, the shape and the color, then the placement, then the options
+  of the type. The type and the shape show the current choice alone, and a
+  pencil opens the tiles.
+- Each light of a chain of flood lights has a group of its own in the side
+  panel. The angles show one decimal.
+- The 3D view of Stage builds again only the part that changed. A move of
+  the pointer with the block or the place tool redraws the draft alone,
+  and the grass, the gravel and the foliage stay.
+
+### Fixed
+
+- A new room or a new pad grid that the user leaves before a change leaves
+  at once. Save stays on, so the empty room or grid can be saved.
+- In the room editor, a click on another block or light shows it in the
+  panel, also while a field of the panel holds the cursor.
+- In the room editor, a click on a tile of a folded choice, such as the
+  type or the shape of a block, applies the tile before the choice folds.
+- A language file that does not load, or that holds an empty or a wrong
+  value, shows the English text in its place. Studio starts.
+- The view from above of Stage shows the room as it is. It showed the room
+  in a mirror.
+- The identify button shows a cross when the light does not answer, and the
+  message asks to check that the light is on and connected.
+- DreamView and the search for lights work in the desktop app on macOS before
+  14.4.
+- The anonymous statistics skip the resize warning of the browser.
+
 ## [0.7.0] — 2026-12-15
 
 ### Added

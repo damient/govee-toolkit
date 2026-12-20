@@ -23,44 +23,89 @@ pub enum Geometry {
         /// The height.
         height_m: f64,
     },
+    /// Separate lights on one cable, such as a pack of flood lights.
+    Chain {
+        /// The count of lights, 2 or more.
+        units: u32,
+        /// The longest cable between two neighbour lights.
+        spacing_m: f64,
+    },
 }
 
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-#[expect(
-    clippy::struct_field_names,
-    reason = "the fields are the keys a device file writes"
-)]
 struct Declared {
     length_m: Option<f64>,
     width_m: Option<f64>,
     height_m: Option<f64>,
+    units: Option<u32>,
+    spacing_m: Option<f64>,
 }
 
 impl TryFrom<Declared> for Geometry {
     type Error = String;
 
     fn try_from(declared: Declared) -> Result<Self, String> {
-        let geometry = match (declared.length_m, declared.width_m, declared.height_m) {
-            (Some(length_m), None, None) => Self::Line { length_m },
-            (None, Some(width_m), Some(height_m)) => Self::Surface { width_m, height_m },
-            (None, None, None) => {
-                return Err("declares nothing; give `length_m`, or `width_m` and \
-                            `height_m`, or leave the block out"
+        let geometry = match declared {
+            Declared {
+                units: Some(units),
+                spacing_m: Some(spacing_m),
+                length_m: None,
+                width_m: None,
+                height_m: None,
+            } => Self::Chain { units, spacing_m },
+            Declared { units: Some(_), .. }
+            | Declared {
+                spacing_m: Some(_), ..
+            } => {
+                return Err("a chain declares `units` and `spacing_m` together, and \
+                            no other size"
                     .to_owned());
             }
-            (Some(_), ..) => {
+            Declared {
+                length_m: Some(length_m),
+                width_m: None,
+                height_m: None,
+                ..
+            } => Self::Line { length_m },
+            Declared {
+                length_m: None,
+                width_m: Some(width_m),
+                height_m: Some(height_m),
+                ..
+            } => Self::Surface { width_m, height_m },
+            Declared {
+                length_m: None,
+                width_m: None,
+                height_m: None,
+                ..
+            } => {
+                return Err("declares nothing: give `length_m`, or `width_m` and \
+                            `height_m`, or `units` and `spacing_m`, or leave the block out"
+                    .to_owned());
+            }
+            Declared {
+                length_m: Some(_), ..
+            } => {
                 return Err("a line has no width or height; declare `length_m` or the \
                             pair, not both"
                     .to_owned());
             }
-            (None, ..) => {
+            Declared { .. } => {
                 return Err("a surface declares `width_m` and `height_m` together".to_owned());
             }
         };
+        if let Self::Chain { units, .. } = geometry
+            && units < 2
+        {
+            return Err(format!(
+                "`units` is {units}: a chain holds 2 lights or more"
+            ));
+        }
         let sizes: &[(&str, f64)] = match geometry {
             Self::Line { length_m } => &[("length_m", length_m)],
             Self::Surface { width_m, height_m } => &[("width_m", width_m), ("height_m", height_m)],
+            Self::Chain { spacing_m, .. } => &[("spacing_m", spacing_m)],
         };
         for &(field, value) in sizes {
             if !value.is_finite() || value <= 0.0 {
@@ -70,6 +115,16 @@ impl TryFrom<Declared> for Geometry {
             }
         }
         Ok(geometry)
+    }
+}
+
+impl Geometry {
+    /// Errors on a length that is not finite or not above zero.
+    pub(crate) fn line(length_m: f64) -> Result<Self, String> {
+        Self::try_from(Declared {
+            length_m: Some(length_m),
+            ..Declared::default()
+        })
     }
 }
 
@@ -86,7 +141,7 @@ impl<'de> Visitor<'de> for Shape {
     type Value = Geometry;
 
     fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("`length_m`, or `width_m` and `height_m`")
+        f.write_str("`length_m`, `width_m` and `height_m`, or `units` and `spacing_m`")
     }
 
     fn visit_map<A: MapAccess<'de>>(self, map: A) -> Result<Geometry, A::Error> {
@@ -126,6 +181,26 @@ mod tests {
                 height_m: 0.2
             })
         );
+    }
+
+    #[test]
+    fn a_chain_reads_its_count_and_its_spacing() {
+        assert_eq!(
+            read("{ units: 4, spacing_m: 3 }"),
+            Ok(Geometry::Chain {
+                units: 4,
+                spacing_m: 3.0
+            })
+        );
+        for yaml in [
+            "{ units: 4 }",
+            "{ spacing_m: 3 }",
+            "{ units: 1, spacing_m: 3 }",
+            "{ units: 4, spacing_m: 0 }",
+            "{ units: 4, spacing_m: 3, length_m: 1 }",
+        ] {
+            assert!(read(yaml).is_err(), "{yaml}");
+        }
     }
 
     #[test]

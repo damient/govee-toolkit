@@ -113,6 +113,13 @@ lose a command. The device file records the gap measured on a unit as
 `measurements.command_gap_ms`. This applies to a caller that sets several
 things at once, such as power, brightness and color for one look.
 
+**A device can lose frames that share one `ptReal`.** A paint of several
+colors sends one masked frame per color, and one `ptReal` can carry all of
+them. Some devices apply only part of them, with no error. The device file
+records the wait that such a device needs between two frames as
+`measurements.frame_gap_ms`. The SDK then sends each frame in its own
+`ptReal`, that far apart.
+
 ### Read after a command
 
 **A `devStatus` sent directly after a command can report the previous value.**
@@ -314,14 +321,16 @@ device only obeys. Audio capture is a host concern. On macOS, a capture of
 the system audio needs a loopback device, and a microphone is directly
 accessible.
 
-### 2.5 Per-segment brightness: not on this transport
+### 2.5 Per-segment brightness: through `ptReal`
 
-Over LAN, brightness is global. The segment channel of 2.3 carries color only,
-and no command changes that.
+The segment channel of 2.3 carries color only. The native `brightness`
+command of the documented protocol is global.
 
-`ptReal` (§2.9) carries `ble` frames, and `ble` has a per-zone brightness
-frame. Nobody has probed that frame inside `ptReal`. Until a unit renders it, a
-device file spells per-zone brightness over `lan` `capped`, not `partial`.
+`ptReal` (§2.9) carries the per-zone brightness frame of
+[`ble.md`](ble.md) 2.4, `33 05 15 02`, byte for byte. A unit rendered it: the
+zones that the mask names change, and the other zones keep their brightness.
+A device file declares the entry for its model. The model offers per-zone
+brightness over `lan` when `modes.lan.capabilities` lists `segment_brightness`.
 
 ### 2.6 Sensors / telemetry
 

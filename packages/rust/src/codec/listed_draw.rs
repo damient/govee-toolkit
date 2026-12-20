@@ -105,6 +105,7 @@ impl Inner {
             device.sku.clone_from(&listed.sku);
             device.name.clone_from(&listed.name);
             device.category.clone_from(&listed.category);
+            device.geometry = listed.geometry;
             device.listing = Some(listing);
             if let Some(slot) = self.devices.get_mut(at) {
                 *slot = device;

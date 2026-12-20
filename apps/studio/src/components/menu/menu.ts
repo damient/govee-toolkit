@@ -12,6 +12,7 @@ export interface MenuItem {
   tone?: "plain" | "danger";
   /** Makes the item a check box. The menu reads it each time it opens, and shows `icon` only when it is `true`. */
   checked?: () => boolean;
+  trailing?: string;
 }
 
 export interface Menu {
@@ -56,6 +57,11 @@ function entry(item: MenuItem, close: () => void): HTMLButtonElement {
   node.setAttribute("role", item.checked ? "menuitemcheckbox" : "menuitem");
   node.tabIndex = -1;
   node.append(icon(item.icon), item.text);
+  if (item.trailing !== undefined) {
+    const end = icon(item.trailing);
+    end.classList.add("menu-trailing");
+    node.append(end);
+  }
   node.addEventListener("click", () => {
     close();
     item.run();

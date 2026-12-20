@@ -33,7 +33,7 @@ function lightCard(found: Light, joined: () => void): HTMLElement {
   const card = element("article", "light-card nearby-card");
   const top = element("div", "light-top");
   const shape = element("span", "light-icon");
-  shape.append(familyIcon(found.family));
+  shape.append(familyIcon(found));
   const name = element("div", "nearby-name");
   name.append(element("span", "light-sku", found.sku), help(found.advertised, "i"));
   top.append(shape, name);

@@ -1,0 +1,152 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+
+schema_version: 1
+
+sku: "H70C4"
+family: "rgbic-strip"
+name: "Christmas String Lights 2 (20m)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-segments
+  - lan-zone-brightness
+  - lan-music
+  - scene-rgbic
+  - ble-core
+  - ble-reads
+  - ble-music
+  - ble-segments
+  - ble-zone-mask
+  - ble-wifi-provision
+  - cloud-openapi
+  - cloud-segments
+  - cloud-zone-settings
+  - cloud-music
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [1, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 9000] }
+  music:
+  segment_brightness:
+  segments:
+    count: 10             # the unit answered 10 segments over ble
+    native_pixels: 200    # one per LED, see `verified:`
+
+modes:
+  lan:
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. The segment channel
+      of docs/protocol/lan.md 2.3 reaches each of the 200 LEDs. The masked
+      zone color and brightness in `ptReal` reach the 10 zones. The music
+      frame and the scene transfer go in `ptReal`: the device answers
+      nothing, so look at it.
+  ble:
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Reaches these when the device is not on the network. Zones are
+      addressed through the mask, one bit per zone of 20 LEDs.
+  cloud:
+    support: full
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API.
+
+overrides:
+  lan:
+    segment_brightness_masked:
+      args:
+        zones: { count: 10 }
+      notes_append: >-
+        Trap: the level stays on the zones after a color, a white, a scene or
+        a stream. Send 100 to every zone to undo it.
+    segment_color_masked:
+      args:
+        zones: { count: 10 }
+      notes_append: >-
+        Zone 0 is at the controller. Trap: one `ptReal` that carries several
+        of these frames loses some of them. `measurements.frame_gap_ms` sends
+        each frame on its own.
+    segment_color:
+      args:
+        gradient: { default: 0 }
+        nb_seg: { range: [1, 200] }
+        colors: { max_len: 200 }
+  ble:
+    segment_brightness_masked:
+      args:
+        zones: { count: 10 }
+    color:
+      args:
+        zones: { count: 10 }
+    colortemp:
+      args:
+        zones: { count: 10 }
+    segment_color:
+      args:
+        zones: { count: 10 }
+      notes_append: >-
+        Trap: frames written back to back lose some of them.
+        `measurements.frame_gap_ms` puts a wait between them.
+  cloud:
+    segment_color:
+      args:
+        zones: { count: 10 }
+    segment_brightness:
+      args:
+        zones: { count: 10 }
+
+geometry:
+  length_m: 20
+
+measurements:
+  zone_0_end: "controller"  # zone 0 at the LEDs nearest the controller
+  frame_gap_ms: { lan: 50, ble: 10 }  # a paint of 4 colors over 10 zones, one
+                                     # trial per value. lan: 0 and 25 lost a
+                                     # frame, 50 lost none twice. ble: 0 lost
+                                     # frames, 10, 25 and 50 lost none
+
+verified:
+  by: "damient"
+  firmware: "1.06.13"
+  date: "2026-12-19"
+  notes: >-
+    Exercised on one 20 m unit of 200 LEDs, through the Rust CLI, by eye.
+
+    lan: 9000 K and 2700 K rendered, and the status read back the kelvin
+    sent. Ten zones painted through `segment_color_masked` render in order
+    from the controller. A mask that names zone 0 alone, or zone 9 alone,
+    paints those 20 LEDs and keeps the others. A zone brightness of 5 % on
+    zones 0 to 4 dimmed that half alone. A segment stream of 10 zones, then
+    of 200 zones, rendered one color per zone, so one per LED at 200. Music
+    effect 3, sensitivity 99, played on sound. The type 2 scene Aurora and
+    the stored scene Rainbow played.
+
+    Trap: a paint of 4 colors over 10 zones, sent as one `ptReal` of 4
+    frames, rendered 7 zones and lost the last color. Sent as 4 datagrams,
+    50 ms apart, it rendered the 10 zones. See `measurements:`.
+
+    ble: green and 2700 K rendered over the whole string. A mask that names
+    zone 9 alone paints the 20 LEDs at the free end. The same 4-color paint
+    lost frames when written back to back, and rendered the 10 zones with
+    10 ms between two frames. Music effect 3 played on sound. The unit answered 10
+    segments, 200 ICs, hardware 1.04.02 and software 1.06.13.
+
+    cloud: 6500 K rendered and the status read it back. Zones 0 to 4 painted
+    red and the others kept their color. Music effect 1 played on sound.
+
+    The library holds 69 scenes of type 5. Their parameters start with 49,
+    not with the 41 of a grid drawing, and no entry here carries them.
+
+    Not exercised: zone brightness over ble and cloud, gradient, scenes
+    over ble and cloud.

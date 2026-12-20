@@ -193,10 +193,10 @@ impl Shared {
     /// # Errors
     ///
     /// [`Error::ShutDown`] if the slot table is poisoned,
-    /// [`Error::Unreachable`] if the connection takes longer than
-    /// [`Options::connect_timeout`], or [`Error::Io`] if nothing advertises at
-    /// the handle after a scan, if the connection fails, or if an encoded
-    /// device does not answer the handshake.
+    /// [`Error::Unreachable`] if nothing advertises at the handle after a
+    /// scan, or if the connection takes longer than
+    /// [`Options::connect_timeout`], or [`Error::Io`] if the connection fails,
+    /// or if an encoded device does not answer the handshake.
     pub(super) async fn link(&self, id: &DeviceId, route: &Route) -> Result<Arc<Link>> {
         let endpoint = route.endpoint.as_str();
         let slot = self.links.slot(id)?;
@@ -211,7 +211,7 @@ impl Shared {
         // scan costs seconds, so it runs only once the handle is gone.
         let peripheral = match self.peripheral(endpoint).await? {
             Some(peripheral) => peripheral,
-            None => self.rediscover(endpoint).await?,
+            None => self.rediscover(id, endpoint).await?,
         };
         // A peripheral that never answers leaves `connect` pending for as long
         // as the platform waits, and every command to this device waits with
@@ -245,16 +245,19 @@ impl Shared {
     ///
     /// # Errors
     ///
-    /// [`Error::Io`] if the scan fails, or if nothing is advertising at the
-    /// handle once it has run.
-    async fn rediscover(&self, endpoint: &str) -> Result<Arc<dyn Peripheral>> {
-        self.scan(self.options.rescan_window).await?;
-        self.peripheral(endpoint).await?.ok_or_else(|| {
-            Error::io(
-                format!("{endpoint}: nothing at this handle is advertising"),
-                std::io::ErrorKind::NotFound.into(),
-            )
-        })
+    /// [`Error::Io`] if the scan fails, or [`Error::Unreachable`] if nothing
+    /// advertises at the handle after it: the device is off, out of range or
+    /// held by another controller.
+    async fn rediscover(&self, id: &DeviceId, endpoint: &str) -> Result<Arc<dyn Peripheral>> {
+        let window = self.options.rescan_window;
+        self.scan(window).await?;
+        self.peripheral(endpoint)
+            .await?
+            .ok_or_else(|| Error::Unreachable {
+                id: id.clone(),
+                endpoint: endpoint.to_owned(),
+                timeout_ms: crate::transport::millis(window),
+            })
     }
 
     /// The peripheral behind a handle, among those the adapter has seen, or

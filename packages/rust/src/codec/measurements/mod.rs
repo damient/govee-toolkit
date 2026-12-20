@@ -173,6 +173,11 @@ pub struct Measurements {
     /// the unit with which it lost none.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub command_gap_ms: BTreeMap<Mode, u64>,
+    /// Per mode, in milliseconds: the shortest gap between two frames of one
+    /// paint at which the unit lost none. Where recorded, each frame goes in
+    /// its own envelope.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub frame_gap_ms: BTreeMap<Mode, u64>,
     /// What one unit did over `ble`.
     #[serde(skip_serializing_if = "Ble::is_empty")]
     pub ble: Ble,
@@ -228,6 +233,14 @@ impl Measurements {
     #[must_use]
     pub fn command_gap(&self, mode: Mode) -> Option<Duration> {
         self.command_gap_ms
+            .get(&mode)
+            .map(|ms| Duration::from_millis(*ms))
+    }
+
+    /// [`Measurements::frame_gap_ms`] for `mode`. `None` where unmeasured.
+    #[must_use]
+    pub fn frame_gap(&self, mode: Mode) -> Option<Duration> {
+        self.frame_gap_ms
             .get(&mode)
             .map(|ms| Duration::from_millis(*ms))
     }

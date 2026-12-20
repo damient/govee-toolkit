@@ -2,7 +2,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use govee_toolkit::codec::{Catalog, Error, Mode, Role, Support, validate};
+use govee_toolkit::codec::{Catalog, Error, Geometry, Mode, Role, Support, validate};
 
 #[test]
 fn every_listed_model_is_well_formed() {
@@ -183,7 +183,7 @@ fn a_draw_row_bounds_the_drawing_of_its_model_alone() {
     assert!(listing.device.command_for(Mode::Lan, Role::Draw).is_none());
 
     let strip = catalog.device("H6173").unwrap();
-    assert_eq!(strip.listing.as_deref(), Some("govee-lan"));
+    assert_eq!(strip.listing.as_deref(), Some("govee-lan-white-2000-9000"));
     for mode in [Mode::Lan, Mode::Ble] {
         let draw = draw_entry(strip, mode);
         let cells = serde_json::to_value(draw.args.get("cells").unwrap()).unwrap();
@@ -260,4 +260,33 @@ fn a_draw_row_that_does_not_apply_is_an_error() {
     let error = with_draws("  - { sku: H0002, draw: { include: nothing, cells: 4 } }\n")
         .expect_err("an unknown family");
     assert!(matches!(error, Error::UnknownFamily { .. }), "{error}");
+}
+
+#[test]
+fn a_listed_strip_gets_the_length_of_its_row_as_its_geometry() {
+    let catalog = Catalog::embedded().expect("embedded catalog");
+    let lines = catalog
+        .listed()
+        .filter(|device| matches!(device.geometry, Some(Geometry::Line { .. })))
+        .count();
+    assert!(lines > 0, "no listed model has a length");
+}
+
+#[test]
+fn a_listing_refuses_a_length_that_is_not_above_zero() {
+    let listing = r#"
+schema_version: 1
+listing: "test"
+source: "test"
+device:
+  family: "test"
+  capabilities:
+    power:
+  modes: {}
+models:
+  - { sku: "HTEST", name: "Test (0m)", length_m: 0 }
+"#;
+    let error =
+        Catalog::from_parts([], [], [("listed/test.yaml", listing)]).expect_err("a length of zero");
+    assert!(error.to_string().contains("HTEST"), "{error}");
 }

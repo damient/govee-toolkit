@@ -158,11 +158,14 @@ watch(src, { recursive: true }, (_event, file) => {
   timer = setTimeout(() => {
     const files = [...pending];
     pending = new Set();
+    // A failure here must not end the process: the next change retries.
     void (async () => {
       if (files.some((f) => f.endsWith(".ts") || f.endsWith(".css"))) await context.rebuild().catch(() => null);
       await copyStatic();
       notify(kind(files));
-    })();
+    })().catch((error: unknown) => {
+      console.error("studio dev: rebuild failed", error);
+    });
   }, 50);
 });
 
@@ -190,6 +193,10 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
     stop(0);
   });
 }
+// A crash of this process skips `stop`. The `exit` event still fires, and a kill there is synchronous.
+process.on("exit", () => {
+  if (api?.exitCode === null) api.kill("SIGINT");
+});
 api?.on("exit", (code) => {
   if (stopping) return;
   console.error(`studio dev: govee-server stopped (code ${code ?? "none"})`);

@@ -67,6 +67,9 @@ pub struct Scene {
     /// The cues.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cues: Vec<Cue>,
+    /// The lens of each camera block, by block id. Only Studio reads it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub lenses: BTreeMap<String, Lens>,
 }
 
 impl Scene {
@@ -93,6 +96,17 @@ impl Scene {
             }]
         })
     }
+}
+
+/// `lenses.<block id>` of a scene. It replaces the lens of the camera block.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Lens {
+    /// The vertical field of view, in degrees.
+    pub fov: f64,
+    /// An upright 9:16 frame. `false` is 16:9.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub portrait: bool,
 }
 
 /// `master` of a scene.

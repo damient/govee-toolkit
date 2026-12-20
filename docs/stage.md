@@ -115,19 +115,59 @@ user placed the lights. It is the order of the pixels of the room.
 Units are metres. The origin is a floor corner. `x` runs along the width, `y`
 along the depth, `z` up. `position` of an object is its corner nearest to the
 origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
-of its chain, 25 cm apart, and the first joint is segment 1.
+of its chain, 25 cm apart, and the first joint is segment 1. `up` and
+`facing` of a lamp take any direction, square to each other.
 
-An object with `"kind": "screen"` is the screen that DreamView maps
-(`dreamview.md`, "Room"). A stage holds one screen at most. Its `facing` is
-the direction of its front on the floor, for example `[0, 1, 0]`. Without
-`facing`, the screen faces the middle of the room across its thinner side.
+A strip with `"free": true` carries any joints: the path follows the real
+light, as the user draws it or as a
+[trace from a photo](#trace-from-a-photo) gives it. A free path can carry
+`along`, the place of each joint along the light: 0 at the first LED, 1 at
+the last one, one number per joint, in order.
+
+A chain of lights, such as a pack of flood lights, carries `path` too, with
+one joint per light. A joint is at most `geometry.spacing_m` from the next,
+and the first joint is the light at the controller. The chain can carry
+`facings`, the front of each light, one vector per joint. A light without a
+front faces the middle of the room, level. For the effects, a light with a
+front lights its whole beam ([Beams](#beams)). In the lit view of Studio, it
+shines ahead only.
+
+`"outdoor": true` marks an outdoor area, such as a garden or a terrace. The
+views draw the ground and no walls. The height still bounds the layout.
+Without `outdoor`, the area is a room.
+
+`floor` gives the look of the floor in the views of Studio: `flat`,
+`gravel` or `grass`. Without `floor`, the floor is flat. The floor changes
+no light.
+
+The `kind` of an object gives what it stands for. Without `kind`, the
+object is a plain block. The `shape` of a plain block is `cylinder` (an
+upright cylinder) or `sphere` (an ellipsoid) inside its `size`. Without
+`shape`, the block is a box. `wall` makes a cylinder hollow: it gives the
+thickness of the wall in metres, above 0 and below half of the thinner side.
+In the lit view of Studio, a hollow cylinder stops no light.
+
+| `kind` | Object | Option |
+| ------ | ------ | ------ |
+| `screen` | The screen that DreamView maps (`dreamview.md`, "Room"). A stage holds one screen at most | |
+| `shelf` | A shelf unit | `levels`: the shelf count, 1 to 20, 4 by default |
+| `chair` | A chair | |
+| `sofa` | A sofa | |
+| `tree` | A tree | `leaves`: `false` for a tree without leaves, `true` by default. `foliage`: the shape of the crown, `round`, `cone`, `cylinder` or `box`, `round` by default. `leaf`: what covers the crown, `broad` leaves or `needle` for pine needles, `broad` by default. `trunk`: the trunk height under the crown in metres, 0 to the height of `size`, 35 % of that height by default |
+| `camera` | A camera that gives Studio a view of the room | `facing`: the direction of the view, which can point up or down. `fov`: the vertical field of view in degrees, 10 to 150, 60 by default. `portrait`: `true` gives an upright 9:16 frame, 16:9 by default |
+
+`facing` is the direction of the front of a screen, a shelf, a chair or a
+sofa, on the floor, for example `[0, 1, 0]`. Without `facing`, the object
+faces the middle of the room across its thinner side. A camera without
+`facing` looks at the middle of the room, level. Studio draws a piece of
+furniture as boxes inside its `size`, and the crown of a tree with leaves as
+clusters of leaves or needles in the shape of `foliage`, above `trunk`. In
+the lit view, these parts stop the light, and the rest of `size` does not.
 
 ### Pixels
 
 The `stage` module turns a layout into pixels, one per zone that the device
-streams. Each pixel has `pos` (metres), `u` (0 to 1 along the fixture), `h`
-(0 to 1 up a lamp), `angle` (radians about a lamp), `ring`, `col`, `kind`,
-`light` (the device id) and `seed` (its index in the room). The lights come in
+streams. [Script](#script) lists the keys of a pixel. The lights come in
 the order of `lights` in the layout, and the pixels of a light in zone order.
 A move of a light in the layout keeps its place in the order. A light placed
 again after its removal goes last.
@@ -136,6 +176,8 @@ again after its removal goes last.
 | ------ | ---- | ------ |
 | `bulb` | The family is a bulb, or the device file gives no native pixel count | One |
 | `lamp` | `measurements.segment_grid` is set and the light has `position` | The grid, in ring order, `segment_chain` and `zone_0_end` applied |
+| `strip` | The light has `path`, and the device file gives `geometry.units` equal to its joint count | `native_pixels`, shared by the lights in zone order, each at its joint |
+| `strip` | The light has `path` and `along` | `native_pixels`: pixel `i` of `n` at the place `i / (n - 1)`, on the line between the two joints that hold that place |
 | `strip` | The light has `path` | `native_pixels`, spread evenly along the path |
 | `point` | Any other | `native_pixels`, all at `position` |
 
@@ -143,6 +185,54 @@ The lamp geometry (radius 0.06 m, height 0.28 m) is an estimate, not in a
 device file. The direction of the ring (counter-clockwise about `up`, from
 `facing`) is an assumption. Only the look of a spatial effect on the lamp
 depends on them.
+
+### Trace from a photo
+
+Studio derives the `path` of a strip from one photo of the lit light and the
+room. The server fits the pose of the photo, and keeps no photo.
+
+1. `POST /trace/light` paints LED `k` of `n` in the hue `300 * k / (n - 1)`
+   degrees, over the `lan` stream. The light shows one hue per LED where the
+   stream reaches every LED, else one hue per zone. The scale stops at 300°,
+   so the two ends do not meet on the hue circle. With `every`, LED `k` is
+   white when `k` is a multiple of `every`: these are the marks. The server
+   sends the scale again each second, for 10 minutes at most.
+2. The user takes the photo from a camera block of the room. The pose of
+   the block is the first pose of the photo.
+3. Studio draws the edges of the room and of its blocks on the photo. The
+   user drags 4 corners or more onto their place on the photo.
+   `POST /trace/solve` fits the pose to these anchors (Levenberg-Marquardt on
+   the turn and the eye). From 6 anchors, the fit also finds the focal length.
+   The camera block pulls the fit, so anchors on one plane do not move the
+   pose far. The pull falls as `4 / n` with `n` anchors. A dashed line joins
+   each anchor to the place of its corner in the fit. A corner that sits close
+   to another one on the photo shows when the zoom pulls them apart.
+4. The user traces the shape: the plug, then points along the light to its
+   far end. A click on a line between two points adds a bend.
+5. Apart from the shape, the user places the white marks, in order, with a
+   click on the line of the shape. Each mark stays on the line and becomes a
+   joint there.
+6. Studio casts the ray of each point into the room: the first block it
+   enters, else the wall, the floor or the ceiling that it leaves by. A
+   camera block stops no ray.
+7. The points become the free `path`. The plug gives `along` 0 and the far
+   end 1. A mark gives its LED over `n - 1`. Each other joint takes its
+   place from its distance between the two known places around it.
+
+The shape holds the whole light: the LEDs between two known places fill the
+line between them, whatever its length. More marks give a closer match.
+When the light does not turn on, the user traces the shape alone, and the
+LEDs take their place from the distance along it. A neon rope takes no
+marks: its LEDs sit at one pitch along the cable.
+
+The light shows a white mark every 20 LEDs. It shows the scale on the photo
+step alone, and goes back as it was on the other steps. The wheel zooms the
+photo about the pointer. A drag moves the photo, and a click alone adds a
+point. The view goes past the edges of the photo, so the user can pin a
+corner of the room that the photo cuts off.
+
+The focal length is a 35 mm equivalent, as a phone gives it. The server
+reads no EXIF: Studio sends the size of the photo upright.
 
 ## `track.json`
 
@@ -227,13 +317,14 @@ that was probed (`devices/H6008.yaml`).
 | `offset_ms` | Moves the lights later (+) or earlier (-) against the sound | `0` |
 | `favorite` | Home and the menu bar panel of Studio show the scene. A copy is not a favorite | `false` |
 | `master` | `gain`, `gamma`, and the per-pixel low-pass: `attack` and `release`, time constants in seconds. `stream` only | as above |
-| `bulbs` | `lead`: the player sends a bulb its color this many seconds before each beat, 0 to 1. A bulb fades to a new color on its own, so the fade lands on the beat. The best value depends on the model. `stream` only | `{ "lead": 0.25 }` |
+| `bulbs` | `lead`: a bulb receives the color of the scene this many seconds early, 0 to 1. A bulb fades to a new color on its own, so the fade ends near the time of the color. The best value depends on the model. A change made while the scene plays reaches the lights this much later. `stream` only | `{ "lead": 0.25 }` |
 | `palettes` | A timeline: from `from`, the palette crosses to `stops` in `fade` seconds | `["#ff2a6d", "#7b2cff", "#05d9e8"]` |
 | `cycle` | Device ids that an effect walks, for example the origin of a ripple | every light of the room |
 | `lights.<id>` | `gain`, `zoom` (spreads the pixels of a light about its center for the effects, 5 for a lamp), `attack`, `release`, `brightness` (1-100, 100 by default), `rate_hz` (30), `gradient` (off), `zones` (a count, or `[{ from, zones }]`). Without `zones`, a light streams every pixel. When the device file measured a clean rate under 20 Hz for that count, it streams the largest measured count that keeps 20 Hz. In `cues` mode, `lights.<id>` takes `lead` alone (see [Cue](#cue)) | |
 | `rows` | The rows of the timeline, in order. A row has no effect on the render | one row per layer or cue, one row per light of the room in a `cues` scene |
 | `layers` | The layers. A `cues` scene must give none | `[]` |
 | `cues` | The cues. A `stream` scene must give none | `[]` |
+| `lenses.<id>` | The lens of the camera block `<id>` of the room for this scene: `fov`, 10 to 150, and `portrait`. It replaces the lens of the room in the views of Studio. The aim stays the one of the room. The player does not read it | the lens of the room |
 
 `palettes`, `cycle`, `master` and `bulbs` are for the effects: a `cues`
 scene must not give them.
@@ -446,8 +537,26 @@ pixel `px` holds:
 | `kind` | `bulb`, `lamp`, `strip` or `point` |
 | `light` | The index of its light in `ctx.lights` |
 | `seed` | The index of the pixel in the room, from 0 |
+| `level` | `true` outdoors on a light whose beam runs within 30 degrees of level: the beam lights no surface (see [Beams](#beams)) |
 
-A pixel is read only. The frame state `f` holds:
+A pixel is read only.
+
+#### Beams
+
+A light of a chain with `facings`, such as a flood light, shines along a
+beam. The beam starts at the light and ends on the first wall, floor or
+ceiling that it meets. Outdoors, only the ground stops it. A beam that meets
+nothing ends 4 m from the light. Outdoors, a beam within 30 degrees of level
+lights no surface: the effect receives the light pixel alone, with `level`
+set, and a spatial effect can leave it black.
+
+Any other beam gives the effect one pixel each 25 cm along the beam, 24 at
+most. Each pixel has its place on the beam and the other keys of the light
+pixel. The brightest of them gives the color of the light.
+`ctx.lights` counts these pixels. `GET /api/stages/{room}/pixels` lists the
+light pixel alone.
+
+The frame state `f` holds:
 
 | Key | Value |
 | --- | ----- |
@@ -577,6 +686,9 @@ bodies, the answers and the errors.
 | ----- | ------ |
 | `GET /stages`, `PUT /stages/{room}`, `DELETE /stages/{room}` | The layouts of `stages.json` |
 | `GET /stages/{room}/pixels` | `{ "pixels": [...] }`: the pixels of the room, as the engine sees them |
+| `POST /trace/light`, `DELETE /trace/light` | `{ "device", "every"? }`: shows the hue scale on the light, with a white LED each `every` LEDs, and answers `{ "zones", "leds", "every" }`. `DELETE` puts the light back as it was |
+| `GET /trace/scale?device=` | Answers `{ "zones", "leds" }` from the catalog: the hue count that `POST /trace/light` tries first. For a photo taken earlier, when the light does not answer |
+| `POST /trace/solve` | `{ "size", "focal_35mm", "camera": { "eye", "forward" }, "anchors"?: [{ "room", "px" }] }`. Answers `{ "camera", "error_px", "focal_35mm" }`: the pose of the photo |
 | `GET /library` | Tracks (with their scenes), `scenes` (the scenes with no track, with their `duration`) and effect modules (with their manifests) |
 | `POST /library/tracks` | Multipart: `audio` (mp3, wav, flac, ogg or m4a), optional `music` (`music.json`, which a scene needs), optional `title` (the name of the audio file by default) and `scene` files |
 | `GET /library/tracks/{track}/audio` | The audio file, with range requests |
@@ -650,11 +762,13 @@ Bluetooth output adds about 200 ms.
    music effect starts from the color of the light. The brightness ramps
    from its value before the scene to the one of the scene over the same
    time.
-3. Each tick renders the frame for the audio position minus `offset_ms`,
-   so that a positive offset moves the lights later, and sends it. A bulb
-   receives a color `bulbs.lead` before each beat, so that its own fade
-   lands on the beat, at most one each 0.45 s. After the last beat of the
-   music, a bulb receives a color each 0.45 s.
+3. Each tick renders the frame `bulbs.lead` seconds after the audio
+   position minus `offset_ms`. A positive offset moves the lights later. A
+   stream receives the frame of the audio position, kept until then. A bulb
+   receives the newest frame, so that its own fade ends near its time. A
+   bulb receives a color before each beat, at most one each 0.45 s. With no
+   beat, or after the last beat of the music, it receives a color when its
+   color changes, at most one each 0.45 s, and its color again each 2 s.
 4. `stop`: holds black with `blackout`, closes the streams, and puts each
    light back in the state that it had before `play`. A light that streams
    gets back its brightness and its power, and the close of the stream gives
@@ -725,15 +839,26 @@ menu of a scene card renames, duplicates or deletes the scene. The menu of a roo
 card renames the room. Each room has two pages:
 
 - **`/stage/<room>`**: the 3D editor. An isometric view of the room, blocks
-  for the furniture, the place tool, the joints of a strip, the turn of a
-  lamp. The lights of the room that have no position are in a list "to
-  place". The tools, undo and redo are in the title row. The Save button
+  for the furniture (a plain block, a TV, a shelf, a chair, a sofa, a tree
+  or a camera, picked in the side panel before the block is drawn), the
+  place tool, the joints of a strip, the turn of a lamp. The lights of the
+  room that have no position are in a list "to place". The view picker
+  also shows the room in perspective from the front, the right, the back
+  or the left, and from each camera. A side view edits the room as the
+  view from above does, but a drag keeps the depth of the block. A camera
+  view does not edit the room. The front view looks from +x toward -x, and
+  the right view looks from +y. The group tool (G) takes several blocks and
+  lights, by a click on each or by a frame, and a drag moves them together.
+  The tools, undo and redo are in the title row. The Save button
   writes the layout. A change stays on the page until a save, and the page
   asks before it goes with changes that are not saved.
 - **`/stage-live/<room>?track=<track>&scene=<scene>`**: the live editor of
   one scene. The title gives the names of the scene and of the room. The
   page shows the floor with the preview frames, the inspector of the
-  selected layer, and the timeline. The timeline shows a ruler, the level
+  selected layer, and the timeline. A change of the frame or of the lens of
+  a camera view goes into `lenses` of the file at once, without the other
+  changes of the page, and Undo does not take it back. A drag that turns
+  the camera stays on the page. The timeline shows a ruler, the level
   of the audio with a mark at the start of each section of the music (the
   label shows on hover), and one row per `rows` entry. A scene with no
   track shows no sections and no audio, and the inspector gives its

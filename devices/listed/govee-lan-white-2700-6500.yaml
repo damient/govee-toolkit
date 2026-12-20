@@ -1,6 +1,7 @@
 # Write `models:` by hand. `xtask lan` leaves these SKUs out of govee-lan.yaml.
 
 schema_version: 1
+requires: "1.24"
 
 listing: "govee-lan-white-2700-6500"
 source: "docs/lan-supported-devices.json"
@@ -61,6 +62,8 @@ models:
   - { sku: "H6010", name: "Wi-Fi+BLE RGBWW LED Bulb", category: "LED Bulbs" }
   - { sku: "H6020", name: "Table Lamp 2 Pro x Sound by JBL", category: "Table Lamps" }
   - { sku: "H6022", name: "Table Lamp 2", category: "Table Lamps" }
+  - { sku: "H6038", name: "Wall Sconce", category: "Wall Lights" }
+  - { sku: "H6039", name: "Wall Sconce", category: "Wall Lights" }
   - { sku: "H6076", name: "Floor Lamp", category: "Floor Lamps" }
   - { sku: "H60A1", name: "Ceiling Light (30cm)", category: "Ceiling Light" }
   - { sku: "H60A4", name: "Square Ceiling Light", category: "Ceiling Light" }
@@ -68,16 +71,57 @@ models:
   - { sku: "H60B1", name: "Torchiere Floor Lamp", category: "Floor Lamps" }
   - { sku: "H60B2", name: "Tree Floor Lamp", category: "Floor Lamps" }
   - { sku: "H60C1", name: "Pendant Light", category: "Pendant Light" }
+  - { sku: "H612A", name: "Strip Light RGBIC+W (5m)", category: "RGBIC Strip Lights", length_m: 5 }
+  - { sku: "H612B", name: "Strip Light RGBIC+W (7.5m)", category: "RGBIC Strip Lights", length_m: 7.5 }
+  - { sku: "H612C", name: "Strip Light RGBIC+W (10m)", category: "RGBIC Strip Lights", length_m: 10 }
+  - { sku: "H612D", name: "Strip Light RGBIC+W (2*7.5m)", category: "RGBIC Strip Lights", length_m: 15 }
+  - { sku: "H612E", name: "Strip Light RGBIC+W (2*10m)", category: "RGBIC Strip Lights", length_m: 20 }
+  - { sku: "H612F", name: "Strip Light RGBIC+W (3m)", category: "RGBIC Strip Lights", length_m: 3 }
+  - { sku: "H616C", name: "Outdoor Strip Lights 2 RGBIC (10m)", category: "Strip Lights", length_m: 10 }
+  - { sku: "H616D", name: "Outdoor Strip Lights 2 RGBIC (2*7.5m)", category: "Strip Lights", length_m: 15 }
+  - { sku: "H616E", name: "Outdoor Strip Lights 2 RGBIC (2*10m)", category: "Strip Lights", length_m: 20 }
+  - { sku: "H61A8", name: "Outdoor Neon Rope Light RGBIC (10m)", category: "Neon Rope Light", length_m: 10 }
+  - { sku: "H61A9", name: "Outdoor Neon Rope Light RGBIC (20m)", category: "Neon Rope Light", length_m: 20 }
   - { sku: "H61B8", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
   - { sku: "H61B9", name: "Strip Light with Skyline Kit", category: "RGBIC Strip Lights" }
-  - { sku: "H7057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
-  - { sku: "H7058", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
-  - { sku: "H7060", name: "Flood Lights RGBIC", category: "Landscape Lighting" }
-  - { sku: "H7063", name: "Outdoor Flood Light", category: "Landscape Lighting" }
+  - { sku: "H61D2", name: "Neon Rope Light 2 (2m)", category: "Neon Rope Light", length_m: 2 }
+  - { sku: "H61D3", name: "Neon Rope Light 2 (3m)", category: "Neon Rope Light", length_m: 3 }
+  - { sku: "H61D4", name: "Neon Rope Light 2 (4m)", category: "Neon Rope Light", length_m: 4 }
+  - { sku: "H61D5", name: "Neon Rope Light 2 (5m)", category: "Neon Rope Light", length_m: 5 }
+  - { sku: "H61D6", name: "Neon Rope Light 2 (10m)", category: "Neon Rope Light", length_m: 10 }
+  - { sku: "H61E5", name: "COB Strip Light Pro (3m)", category: "RGBIC Strip Lights", length_m: 3 }
+  - { sku: "H61E6", name: "COB Strip Light Pro (5m)", category: "RGBIC Strip Lights", length_m: 5 }
+  - { sku: "H7025", name: "LED Bulb String Lights", category: "String Lights" }
+  - { sku: "H7026", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
+  - { sku: "H7027", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
+  - { sku: "H702A", name: "Outdoor S14 Bulb String Lights 2", category: "String Lights" }
+  - { sku: "H702B", name: "Outdoor S14 Bulb String Lights 2", category: "String Lights" }
+  - { sku: "H702C", name: "Outdoor S14 Bulb String Lights 2", category: "String Lights" }
+  - { sku: "H703A", name: "Dots String Lights (15m)", category: "Landscape Lighting" }
+  - { sku: "H703B", name: "Dots String Lights (30m)", category: "Landscape Lighting" }
+  - { sku: "H7056", name: "Outdoor Pathway Lights 2", category: "Landscape Lighting" }
+  - { sku: "H7057", name: "Outdoor Flood Lights 2 (4 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7058", name: "Outdoor Flood Lights 2 (6 Pack)", category: "Landscape Lighting" }
+  - { sku: "H705D", name: "Permanent Outdoor Lights 2 (15m)", category: "Landscape Lighting" }
+  - { sku: "H705E", name: "Permanent Outdoor Lights 2 (30m)", category: "Landscape Lighting" }
+  - { sku: "H705F", name: "Permanent Outdoor Lights 2 (45m)", category: "Landscape Lighting" }
+  - { sku: "H7060", name: "Flood Lights RGBIC (4 Pack)", category: "Landscape Lighting" }
+  - { sku: "H7063", name: "Outdoor Triad Flood Light", category: "Landscape Lighting" }
   - { sku: "H7072", name: "Outdoor Lamp Post Lights", category: "Landscape Lighting" }
+  - { sku: "H7076", name: "Outdoor UpDown Wall Light", category: "Landscape Lighting" }
   - { sku: "H7086", name: "Outdoor Garden Lights", category: "Landscape Lighting" }
+  - { sku: "H7087", name: "Outdoor Tree Lights", category: "Landscape Lighting" }
+  - { sku: "H7093", name: "Outdoor Spotlights 2", category: "Landscape Lighting" }
+  - { sku: "H7094", name: "Outdoor Spotlights 2", category: "Landscape Lighting" }
   - { sku: "H8022", name: "Table Lamp 2S", category: "Table Lamps" }
-  - { sku: "H8057", name: "Outdoor Flood Lights 2", category: "Landscape Lighting" }
+  - { sku: "H8025", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
+  - { sku: "H8026", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
+  - { sku: "H8057", name: "Outdoor Flood Lights 2 (4 Pack)", category: "Landscape Lighting" }
+  - { sku: "H805A", name: "Permanent Outdoor Lights Elite (30m)", category: "Landscape Lighting" }
+  - { sku: "H805B", name: "Permanent Outdoor Lights Elite (15m)", category: "Landscape Lighting" }
+  - { sku: "H805C", name: "Permanent Outdoor Lights Elite (45m)", category: "Landscape Lighting" }
+  - { sku: "H805D", name: "Permanent Outdoor Lights Elite (55m)", category: "Landscape Lighting" }
+  - { sku: "H8066", name: "Smart Outdoor Spotlight", category: "Landscape Lighting" }
   - { sku: "H8076", name: "Floor Lamp (H8076A)", category: "Floor Lamps" }
   - { sku: "H80A1", name: "Ceiling Light (30cm)", category: "Ceiling Light" }
   - { sku: "H80A4", name: "Square Ceiling Light", category: "Ceiling Light" }

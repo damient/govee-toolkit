@@ -38,6 +38,9 @@ pub(crate) struct Grid {
     #[serde(default)]
     id: String,
     name: String,
+    /// `None`: every room.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    room: Option<String>,
     columns: u8,
     rows: u8,
     #[serde(default)]
@@ -127,6 +130,11 @@ impl Entry for Grid {
                 "`{name}` has 1 to {SIDE} columns and 1 to {SIDE} rows"
             ));
         }
+        if let Some(room) = &self.room
+            && !is_id(room)
+        {
+            return Err(format!("`{room}` is not a room id"));
+        }
         pads(self, name)?;
         self.pads.sort_by_key(|pad| pad.at);
         Ok(())
@@ -215,9 +223,12 @@ impl Pads {
     }
 }
 
-pub(crate) fn unlink(grids: &mut [Grid], gone: &Gone) {
+pub(crate) fn unlink(grids: &mut [Grid], gone: &Gone, room: &str) {
     for grid in grids {
         grid.pads.retain(|pad| !gone.names(pad));
+        if grid.room.as_deref() == Some(room) {
+            grid.room = None;
+        }
     }
 }
 

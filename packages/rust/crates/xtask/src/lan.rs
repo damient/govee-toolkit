@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use govee_toolkit::codec::Catalog;
+use govee_toolkit::codec::{Catalog, Geometry};
 use serde_json::Value;
 
 /// Everything after this line of `govee-lan.yaml` is generated.
@@ -53,14 +53,63 @@ pub(crate) fn listing(
         .into_iter()
         .filter(|model| !elsewhere.contains(&text(model, "sku").to_uppercase()))
     {
+        let length = length_m(model).map_or_else(String::new, |m| format!(", length_m: {m}"));
         updated.push_str(&format!(
-            "  - {{ sku: {}, name: {}, category: {} }}\n",
+            "  - {{ sku: {}, name: {}, category: {}{length} }}\n",
             quoted(text(model, "sku")),
             quoted(&model_name(text(model, "name"))),
             quoted(text(model, "category")),
         ));
     }
     updated
+}
+
+/// The categories of the source whose models are one strip or one rope.
+const LINES: [&str; 4] = [
+    "RGBIC Strip Lights",
+    "RGB Strip Lights",
+    "Strip Lights",
+    "Neon Rope Light",
+];
+
+/// A kit of two strips gives the sum: Studio draws it as one chain.
+pub(crate) fn length_m(model: &Value) -> Option<f64> {
+    if !LINES.contains(&text(model, "category")) {
+        return None;
+    }
+    let name = text(model, "name");
+    let inside = &name[name.rfind('(')? + 1..];
+    let inside = inside.strip_suffix(')')?.strip_suffix('m')?;
+    let (count, each) = inside.split_once('*').unwrap_or(("1", inside));
+    let length = count.parse::<f64>().ok()? * each.parse::<f64>().ok()?;
+    (length.is_finite() && length > 0.0).then_some(length)
+}
+
+/// The hand-written listings must carry `length_m` too.
+pub(crate) fn check_lengths(list: &Value, catalog: &Catalog) {
+    let wrong: Vec<String> = models(list)
+        .iter()
+        .filter_map(|model| {
+            let device = catalog.device(text(model, "sku")).ok()?;
+            device.listing.as_ref()?;
+            let found = match device.geometry {
+                Some(Geometry::Line { length_m }) => Some(length_m),
+                _ => None,
+            };
+            let expected = length_m(model);
+            (found != expected).then(|| {
+                format!(
+                    "{}: length_m {found:?}, the name gives {expected:?}",
+                    device.sku
+                )
+            })
+        })
+        .collect();
+    assert!(
+        wrong.is_empty(),
+        "devices/listed/:\n  {}",
+        wrong.join("\n  ")
+    );
 }
 
 fn model_name(name: &str) -> String {

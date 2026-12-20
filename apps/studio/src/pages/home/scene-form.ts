@@ -8,9 +8,13 @@ import { tooltip } from "../../components/tooltip/tooltip.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { type LightChoice, lightPicker } from "./scene-lights.ts";
+import { roomOf, roomSelect } from "../library/room-select.ts";
+import { rooms } from "../../core/api.ts";
 
 export interface SceneFields {
   name: string;
+  /** No room: the scene belongs to every room. */
+  room?: string;
   /** No track: the scene sets the lights alone. */
   track?: string;
   repeat: boolean;
@@ -194,6 +198,24 @@ function favoriteSwitch(on: boolean): { node: HTMLElement; value: () => boolean 
   return { node: row, value: () => toggle.getAttribute("aria-checked") === "true" };
 }
 
+/** The select stays disabled until the rooms load, and hides when there is no room. */
+function roomField(start: string | undefined): { node: HTMLElement; select: () => HTMLSelectElement } {
+  let select = roomSelect([], null, () => {});
+  select.disabled = true;
+  const node = field(t("stage.room"), select);
+  node.hidden = true;
+  void rooms().then(
+    (list) => {
+      const next = roomSelect(list, start ?? null, () => {});
+      select.replaceWith(next);
+      select = next;
+      node.hidden = list.length === 0;
+    },
+    () => null,
+  );
+  return { node, select: () => select };
+}
+
 /** `null` on a cancel. `lights` adds a check box per light. */
 export async function askScene(title: string, start: SceneFields, lights?: LightChoice[]): Promise<AskedScene | null> {
   const tracks = library().then(
@@ -215,7 +237,8 @@ export async function askScene(title: string, start: SceneFields, lights?: Light
   row.append(label, line);
   const form = element("div", "scene-form");
   const favorite = favoriteSwitch(start.favorite === true);
-  form.append(field(t("scene.name"), name), row, loop, favorite.node);
+  const room = roomField(start.room);
+  form.append(field(t("scene.name"), name), room.node, row, loop, favorite.node);
   const picker = lights === undefined ? null : lightPicker(lights);
   if (picker !== null) form.append(picker.node);
   const spec: Modal<boolean> = {
@@ -232,6 +255,13 @@ export async function askScene(title: string, start: SceneFields, lights?: Light
   if (!saved) return null;
   const track = music.value === NONE || music.value === ADD ? undefined : music.value;
   const repeats = track !== undefined && repeat.value();
-  const fields: SceneFields = { name: name.value.trim(), ...(track === undefined ? {} : { track }), repeat: repeats, favorite: favorite.value() };
+  const place = roomOf(room.select());
+  const fields: SceneFields = {
+    name: name.value.trim(),
+    ...(place === null ? {} : { room: place }),
+    ...(track === undefined ? {} : { track }),
+    repeat: repeats,
+    favorite: favorite.value(),
+  };
   return picker === null ? fields : { ...fields, chosen: picker.chosen() };
 }

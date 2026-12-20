@@ -1,7 +1,8 @@
 import "../library/library.css";
 import "./index.css";
 import { type Effects, watchEffects } from "./effects.ts";
-import { type Pads, watchPads } from "./pads.ts";
+import { type Pads, padCards, watchPads } from "./pads.ts";
+import { keepRoom, pickedRoom, roomSelect } from "../library/room-select.ts";
 import type { Grid } from "../../core/pads.ts";
 import { type Library, type SceneRef, type Stage, createScene, deleteScene } from "../../core/stage.ts";
 import { type Section, type ShelfSpec, shelf } from "../library/shelf.ts";
@@ -42,8 +43,8 @@ export function resetStage(): void {
   SPEC.memory.segment = "all";
 }
 
-function stageCards(data: IndexData): HTMLLIElement[] {
-  return data.rooms.map((room) => linkCard(ROOM, room.name, "", stageHref(room.id)));
+function stageCards(data: IndexData, only: string | null): HTMLLIElement[] {
+  return data.rooms.filter((room) => only === null || room.id === only).map((room) => linkCard(ROOM, room.name, "", stageHref(room.id)));
 }
 
 const reload = (): void => {
@@ -81,7 +82,7 @@ function byLastPlayed(a: SceneRef, b: SceneRef): number {
   );
 }
 
-function sceneSection(data: IndexData): Section<Segment> {
+function sceneSection(data: IndexData, only: string | null): Section<Segment> {
   if ("failure" in data.library) return { segment: "scenes", cards: [], none: t("stage.library.failed") };
   const name = (id: string): string => data.rooms.find((room) => room.id === id)?.name ?? id;
   const card = (track: string | null, scene: SceneRef, meta: string): HTMLLIElement => {
@@ -95,31 +96,52 @@ function sceneSection(data: IndexData): Section<Segment> {
   const entries = [
     ...data.library.tracks.flatMap((track) => track.scenes.map((scene) => ({ track: track.id, scene, meta: track.title }))),
     ...data.library.scenes.map((scene) => ({ track: null, scene, meta: t("stage.nomusic") })),
-  ];
+  ].filter((entry) => only === null || entry.scene.room === only);
   entries.sort((a, b) => byLastPlayed(a.scene, b.scene));
   const cards = entries.map((entry) => card(entry.track, entry.scene, entry.meta));
   return { segment: "scenes", cards, none: t("stage.index.scenes.none") };
 }
 
-export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLElement; body: HTMLElement } {
-  const { group, body, draw } = shelf({ ...SPEC, label: t("nav.stage") }, signal);
-  const stages: Section<Segment> = { segment: "stages", cards: stageCards(data) };
-  let scenes = sceneSection(data);
-  let pads: Section<Segment> = { segment: "pads", cards: [] };
+function padSection(read: Pads, only: string | null): Section<Segment> {
+  if (typeof read === "string") return { segment: "pads", cards: [], none: read };
+  const grids = read.filter((grid) => only === null || grid.room === only);
+  // With a room, All leaves the section out when no grid belongs to the room.
+  return { segment: "pads", cards: padCards(grids), none: t("stage.index.pads.none"), optional: only !== null };
+}
+
+export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLElement; filter: HTMLElement; body: HTMLElement } {
+  let room = pickedRoom(data.rooms);
+  let library = data.library;
+  let pads: Pads = [];
   let effect: Section<Segment> = { segment: "effects", cards: [] };
   const redraw = (): void => {
-    draw([stages, pads, scenes, effect]);
+    const stages: Section<Segment> = { segment: "stages", cards: stageCards(data, room) };
+    // The effects belong to no room.
+    const effects = room === null || SPEC.memory.segment === "effects" ? [effect] : [];
+    draw([stages, padSection(pads, room), sceneSection({ ...data, library }, room), ...effects]);
   };
+  const filter = roomSelect(data.rooms, room, (picked) => {
+    room = picked;
+    keepRoom(room);
+    redraw();
+  });
+  const show = (): void => {
+    filter.hidden = SPEC.memory.segment === "effects" || data.rooms.length < 2;
+    redraw();
+  };
+  keepRoom(room);
+  const { group, body, draw } = shelf({ ...SPEC, label: t("nav.stage"), changed: show }, signal);
+  show();
   watchPads(data.grids, signal, (read: Pads) => {
-    pads = typeof read === "string" ? { segment: "pads", cards: [], none: read } : { segment: "pads", cards: read, none: t("stage.index.pads.none") };
+    pads = read;
     redraw();
   });
   // A change of the library from another window redraws the scenes, as on the Library page.
   watchEffects(data.library, signal, (effects: Effects, read: Library | null) => {
-    if (read !== null) scenes = sceneSection({ ...data, library: read });
+    if (read !== null) library = read;
     effect = typeof effects === "string" ? { segment: "effects", cards: [], none: effects } : { segment: "effects", cards: effects };
     redraw();
   });
   body.classList.add("stage-index");
-  return { group, body };
+  return { group, filter, body };
 }

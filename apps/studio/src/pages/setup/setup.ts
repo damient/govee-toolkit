@@ -19,9 +19,9 @@ export function setup(view: HTMLElement): void {
   view.append(findStep());
 }
 
-export function rooms(view: HTMLElement): void {
+export function rooms(view: HTMLElement, signal: AbortSignal): void {
   stepHead(view, FLOW, 1, pathOf("setup"));
-  view.append(roomsStep());
+  view.append(roomsStep(signal));
 }
 
 export function protect(view: HTMLElement): void {

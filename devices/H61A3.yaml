@@ -13,6 +13,7 @@ include:
   - lan-documented
   - lan-razer
   - lan-segments
+  - lan-zone-brightness
   - lan-music
   - cells-strip
   - scene-rgbic
