@@ -11,7 +11,9 @@ export function anySignal(signals: AbortSignal[]): AbortSignal {
       controller.abort(signal.reason);
       break;
     }
-    signal.addEventListener("abort", () => controller.abort(signal.reason), {
+    signal.addEventListener("abort", () => {
+      controller.abort(signal.reason);
+    }, {
       once: true,
       signal: controller.signal,
     });

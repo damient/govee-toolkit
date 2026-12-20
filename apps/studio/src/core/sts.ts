@@ -150,7 +150,7 @@ export function startStats(): void {
   });
   addEventListener("error", (event) => {
     // The browser reports a resize that it defers to the next frame. Nothing fails.
-    if (event.error == null && event.message.startsWith("ResizeObserver loop")) return;
+    if ((event.error === null || event.error === undefined) && event.message.startsWith("ResizeObserver loop")) return;
     fault(event.error, event.message, place(event.filename, event.lineno));
   });
   addEventListener("unhandledrejection", (event) => {
