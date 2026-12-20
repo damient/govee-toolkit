@@ -1,4 +1,4 @@
-import type { Block, Fixture, Floor, Placed, Stage, Vec3 } from "../../../core/stage.ts";
+import type { Block, Fixture, Floor, Foliage, Leaf, Placed, Stage, Vec3 } from "../../../core/stage.ts";
 import type { Kind, Solid } from "./furniture.ts";
 import type { Drawing } from "./draw.ts";
 import { holdAim } from "./angles.ts";
@@ -113,7 +113,7 @@ export const state = {
   lit: false,
   choosing: false,
   /** What the block tool draws. */
-  next: { kind: "block" as Kind, shape: "box" as Solid, hollow: false, wall: 0.05, levels: 4, leaves: true, trunk: 0.7, width: 0.8, crown: 1.3 },
+  next: { kind: "block" as Kind, shape: "box" as Solid, hollow: false, wall: 0.05, levels: 4, leaves: true, foliage: "round" as Foliage, leaf: "broad" as Leaf, trunk: 0.7, width: 0.8, crown: 1.3 },
 };
 
 type Event = "render" | "panel" | "save";

@@ -1,5 +1,6 @@
 import "./tiles.css";
 import type { Kind, Solid } from "./furniture.ts";
+import type { Foliage, Leaf } from "../../../core/stage.ts";
 import { element } from "../../../core/dom.ts";
 import { icon } from "../../../components/icon/icon.ts";
 
@@ -19,6 +20,18 @@ export const SOLID_ICONS: Record<Solid, string> = {
   box: CUBE,
   cylinder: "M5 6a7 2.5 0 1 0 14 0a7 2.5 0 1 0-14 0zM5 6v12a7 2.5 0 0 0 14 0V6",
   sphere: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12a9 3 0 0 0 18 0",
+};
+
+export const FOLIAGE_ICONS: Record<Foliage, string> = {
+  round: SOLID_ICONS.sphere,
+  cone: "M12 3L5 18M12 3l7 15M5 18a7 2.5 0 0 0 14 0",
+  cylinder: SOLID_ICONS.cylinder,
+  box: CUBE,
+};
+
+export const LEAF_ICONS: Record<Leaf, string> = {
+  broad: "M5 19C5 10 11 5 19 5c0 8-5 14-14 14zM5 19l8-8",
+  needle: "M12 3v18M12 7L7 4M12 7l5-3M12 11L6 8M12 11l6-3M12 15l-6-3M12 15l6-3M12 19l-5-3M12 19l5-3",
 };
 
 export interface Tile<V extends string> {

@@ -1,6 +1,5 @@
 import type { Block, BlockKind, BlockShape, Vec3 } from "../../../core/stage.ts";
 import { facingOf } from "./tv.ts";
-import { type Piece, tree } from "./tree.ts";
 
 export type Kind = BlockKind | "block";
 
@@ -40,6 +39,12 @@ export interface Part {
   shape?: BlockShape;
   /** The wall thickness of a hollow cylinder, in metres. */
   wall?: number;
+}
+
+/** `a` along `x`, `d` along `y`, in the frame of the piece of furniture. */
+interface Piece {
+  box: [a0: number, a1: number, d0: number, d1: number, z0: number, z1: number];
+  color?: string;
 }
 
 /** `a` runs along the front, `d` from the back to the front. */
@@ -90,7 +95,8 @@ export function partsOf(o: Block): Part[] | null {
   const kind = kindOf(o);
   if (kind === "screen" || kind === "camera" || (kind === "block" && !o.shape)) return null;
   if (kind === "block") return [{ position: o.position, size: o.size, color: o.color, ...(o.shape ? { shape: o.shape } : {}), ...(o.wall === undefined ? {} : { wall: o.wall }) }];
-  if (kind === "tree") return place(o, tree(o), 0, 1);
+  // `limbs.ts` draws a tree.
+  if (kind === "tree") return [];
   const [fx, fy] = facingOf(o);
   const along = fx === 0 ? 0 : 1;
   const [w, d, h] = along === 0 ? o.size : [o.size[1], o.size[0], o.size[2]];
@@ -104,13 +110,11 @@ function place(o: Block, pieces: Piece[], along: 0 | 1, sign: number): Part[] {
   const d = along === 0 ? o.size[1] : o.size[0];
   return pieces
     .filter(({ box: [a0, a1, d0, d1, z0, z1] }) => a1 > a0 && d1 > d0 && z1 > z0)
-    .map(({ box: [a0, a1, d0, d1, z0, z1], color, shape }) => {
+    .map(({ box: [a0, a1, d0, d1, z0, z1], color }) => {
       const [x, y, z] = o.position;
       const back = sign > 0 ? d0 : d - d1;
       const position: Vec3 = along === 0 ? [x + a0, y + back, z + z0] : [x + back, y + a0, z + z0];
       const size: Vec3 = along === 0 ? [a1 - a0, d1 - d0, z1 - z0] : [d1 - d0, a1 - a0, z1 - z0];
-      const part: Part = { position, size, color: color ?? o.color };
-      if (shape) part.shape = shape;
-      return part;
+      return { position, size, color: color ?? o.color };
     });
 }

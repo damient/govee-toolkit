@@ -8,7 +8,8 @@ import { footprint } from "./edit.ts";
 import { tool } from "./keys.ts";
 import { line } from "../../../components/line/line.ts";
 import { marks } from "./marks.ts";
-import { kindName, kindSelect, leavesRow, nextLevels, nextNumber, shapeSelect, switchRow, treeRows, wallOf } from "./widgets.ts";
+import { kindItems, kindName, nextLevels, nextNumber, solidItems, switchRow, treeFields, wallOf } from "./widgets.ts";
+import { choice } from "./fold.ts";
 import { iconButton } from "../../../components/button/button.ts";
 import { CLOSE } from "../../../components/icon/icon.ts";
 import { element } from "../../../core/dom.ts";
@@ -20,7 +21,7 @@ const EYE = 1.4;
 
 /** The block that the block tool draws from `a` to `b`, as `state.next` sets it. */
 export function draftOf(a: Pt, b: Pt): Block {
-  const { kind, shape, levels, leaves, trunk, width, crown } = state.next;
+  const { kind, shape, levels, leaves, foliage, leaf, trunk, width, crown } = state.next;
   const base = DEFAULTS[kind];
   const size: Vec3 = kind === "tree" ? [width, width, round(trunk + crown)] : base.size;
   const draft: Block = { id: "", label: kind === "block" ? BLOCK.label : kindName(kind), color: base.color, ...footprint(a, b, size) };
@@ -33,6 +34,8 @@ export function draftOf(a: Pt, b: Pt): Block {
   if (kind === "shelf") draft.levels = levels;
   if (kind === "tree") {
     if (!leaves) draft.leaves = false;
+    if (foliage !== "round") draft.foliage = foliage;
+    if (leaf !== "broad") draft.leaf = leaf;
     draft.trunk = trunk;
     // A tree is round: a drag gives the width of its longer side.
     const side = Math.max(draft.size[0], draft.size[1]);
@@ -54,9 +57,15 @@ export function draftOf(a: Pt, b: Pt): Block {
 function nextBlock(): HTMLElement[] {
   const next = state.next;
   const fields = [
-    shapeSelect(next.shape, (shape) => {
-      next.shape = shape;
-      changed({ save: false });
+    choice({
+      title: t("stage.shape"),
+      items: solidItems(),
+      value: next.shape,
+      edit: t("stage.shape.change"),
+      change: (shape) => {
+        next.shape = shape;
+        changed({ save: false });
+      },
     }),
   ];
   if (next.shape !== "cylinder") return fields;
@@ -87,15 +96,23 @@ function nextBlock(): HTMLElement[] {
 
 function nextTree(): HTMLElement[] {
   const next = state.next;
-  return [
-    leavesRow(next.leaves, (on) => {
+  return treeFields(next, (mark, value, set, min) => nextNumber(mark, value, set, min, 0.05), {
+    leaves: (on) => {
       next.leaves = on;
       changed({ save: false });
-    }),
-    ...treeRows(next.leaves, (mark, value, set, min) => nextNumber(mark, value, set, min, 0.05), next, (key, v) => {
+    },
+    foliage: (shape) => {
+      next.foliage = shape;
+      changed({ save: false });
+    },
+    leaf: (leaf) => {
+      next.leaf = leaf;
+      changed({ save: false });
+    },
+    size: (key, v) => {
       next[key] = v;
-    }),
-  ];
+    },
+  });
 }
 
 /** The type of the next block and its options, alone in the panel while the block tool is on. */
@@ -111,15 +128,16 @@ export function blocksSection(): HTMLElement {
   section.append(head);
   const taken = state.objects.some((o) => isScreen(o));
   if (taken && state.next.kind === "screen") state.next.kind = "block";
-  const pick = kindSelect(
-    state.next.kind,
-    KINDS,
-    (kind) => {
+  const pick = choice({
+    title: t("stage.kind"),
+    items: kindItems(KINDS, taken),
+    value: state.next.kind,
+    edit: t("stage.kind.change"),
+    change: (kind) => {
       state.next.kind = kind;
       changed({ save: false });
     },
-    taken,
-  );
+  });
   section.append(pick);
   if (state.next.kind === "block") section.append(...nextBlock());
   if (state.next.kind === "shelf") section.append(nextLevels());

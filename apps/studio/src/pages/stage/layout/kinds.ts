@@ -8,9 +8,8 @@ import { cameraFields } from "./camera.ts";
 import { numberField } from "./fields.ts";
 import { line } from "../../../components/line/line.ts";
 import { marks } from "./marks.ts";
-import { kindName, kindSelect, leavesRow, levelsOf, shapeSelect, switchRow, treeRows, wallOf } from "./widgets.ts";
-import { KIND_ICONS, SOLID_ICONS } from "./tiles.ts";
-import { folded } from "./fold.ts";
+import { kindItems, levelsOf, solidItems, switchRow, treeFields, wallOf } from "./widgets.ts";
+import { choice } from "./fold.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** The width keeps the middle of the tree in place. The trunk and the crown stack up to the height. */
@@ -37,6 +36,8 @@ function setKind(o: Block, kind: Kind): void {
   }
   if (kind !== "tree") {
     delete o.leaves;
+    delete o.foliage;
+    delete o.leaf;
     delete o.trunk;
   }
   if (kind === "camera") {
@@ -54,15 +55,20 @@ function setKind(o: Block, kind: Kind): void {
 function shapeFields(o: Block): HTMLElement[] {
   const solid = o.shape ?? "box";
   const fields = [
-    folded(`${o.id}:shape`, t("stage.shape"), { icon: SOLID_ICONS[solid], label: t(`stage.shape.${solid}`) }, t("stage.shape.change"), () =>
-      shapeSelect(solid, (shape) => {
+    choice({
+      key: `${o.id}:shape`,
+      title: t("stage.shape"),
+      items: solidItems(),
+      value: solid,
+      edit: t("stage.shape.change"),
+      change: (shape) => {
         checkpoint();
         if (shape === "box") delete o.shape;
         else o.shape = shape;
         if (shape !== "cylinder") delete o.wall;
         changed();
-      }),
-    ),
+      },
+    }),
   ];
   if (o.shape !== "cylinder") return fields;
   fields.push(
@@ -94,17 +100,18 @@ function shapeFields(o: Block): HTMLElement[] {
 /** The type of a block, and the options of its type. A screen keeps its type. */
 function kindPick(o: Block): HTMLElement {
   const kind = kindOf(o);
-  return folded(`${o.id}:kind`, t("stage.kind"), { icon: KIND_ICONS[kind], label: kindName(kind) }, t("stage.kind.change"), () =>
-    kindSelect(
-      kind,
-      KINDS.filter((k) => k !== "screen"),
-      (next) => {
-        checkpoint();
-        setKind(o, next);
-        changed();
-      },
-    ),
-  );
+  return choice({
+    key: `${o.id}:kind`,
+    title: t("stage.kind"),
+    items: kindItems(KINDS.filter((k) => k !== "screen")),
+    value: kind,
+    edit: t("stage.kind.change"),
+    change: (next) => {
+      checkpoint();
+      setKind(o, next);
+      changed();
+    },
+  });
 }
 
 export interface KindFields {
@@ -134,16 +141,31 @@ export function kindFields(o: Block): KindFields {
     );
   }
   if (o.kind === "tree") {
+    const values = { leaves: o.leaves !== false, foliage: o.foliage ?? "round", leaf: o.leaf ?? "broad", trunk: trunkOf(o), width: o.size[0], crown: round(o.size[2] - trunkOf(o)) } as const;
     fields.push(
-      leavesRow(o.leaves !== false, (on) => {
-        checkpoint();
-        if (on) delete o.leaves;
-        else o.leaves = false;
-        changed();
-      }),
-      ...treeRows(o.leaves !== false, (mark, value, set, min) => numberField(mark, value, set, { min }), { trunk: trunkOf(o), width: o.size[0], crown: round(o.size[2] - trunkOf(o)) }, (key, v) => {
-        setTree(o, key, v);
-      }),
+      ...treeFields(values, (mark, value, set, min) => numberField(mark, value, set, { min }), {
+        leaves: (on) => {
+          checkpoint();
+          if (on) delete o.leaves;
+          else o.leaves = false;
+          changed();
+        },
+        foliage: (shape) => {
+          checkpoint();
+          if (shape === "round") delete o.foliage;
+          else o.foliage = shape;
+          changed();
+        },
+        leaf: (leaf) => {
+          checkpoint();
+          if (leaf === "broad") delete o.leaf;
+          else o.leaf = leaf;
+          changed();
+        },
+        size: (key, v) => {
+          setTree(o, key, v);
+        },
+      }, o.id),
     );
   }
   return { head, options: fields };

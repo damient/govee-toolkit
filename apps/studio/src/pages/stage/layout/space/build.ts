@@ -10,6 +10,7 @@ import { aimOf, centerOf, fovLines } from "../camera.ts";
 import { floorMaps, texturedFloor } from "./floor.ts";
 import { cover } from "./cover.ts";
 import { foliage } from "./foliage.ts";
+import { limbMesh } from "./limbs.ts";
 import { trunkOf } from "../tree.ts";
 
 const LENS = "#111216";
@@ -107,7 +108,9 @@ function blockMeshes(o: Block): THREE.Object3D[] {
   if (o.kind === "camera") return camera(o);
   const pieces = partsOf(o) ?? [{ position: o.position, size: o.size, color: o.color }];
   const meshes = pieces.map((q) => partMesh(q, o.id));
-  if (o.kind !== "tree" || o.leaves === false) return meshes;
+  if (o.kind !== "tree") return meshes;
+  meshes.push(limbMesh(o));
+  if (o.leaves === false) return meshes;
   const [x, y, z] = o.position;
   const base = trunkOf(o);
   return [...meshes, ...foliage(o, [x, y, z + base], [o.size[0], o.size[1], o.size[2] - base])];

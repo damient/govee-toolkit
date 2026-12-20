@@ -7,6 +7,13 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Added
 
+- In the room editor, the foliage of a tree takes a shape: round, cone,
+  cylinder or square, and a type: leaves or pine needles. The foliage fills
+  that shape, and the branches reach it. A tree grows a tapered trunk and
+  branches that climb, bend up and fork. The panel of a tree shows the
+  trunk first, then the size of the foliage, its shape, its type and the
+  leaves. The shape and the type show the chosen item, as the type of a
+  block does.
 - Studio speaks Dutch, Polish and Greek. Settings lists them, and a system
   in one of these languages opens Studio in it.
 - In the room editor, a strip or a neon rope is drawn by hand: each click
@@ -158,6 +165,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- In the room editor, a click on a tile of a folded choice, such as the
+  type or the shape of a block, applies the tile before the choice folds.
 - A language file that does not load, or that holds an empty or a wrong
   value, shows the English text in its place. Studio starts.
 - The view from above of Stage shows the room as it is. It showed the room

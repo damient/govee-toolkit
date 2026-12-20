@@ -6,6 +6,12 @@ export type BlockKind = "screen" | "shelf" | "chair" | "sofa" | "tree" | "camera
 /** The shape of a plain block inside its `size`. Absent: a box. */
 export type BlockShape = "cylinder" | "sphere";
 
+/** The shape of the crown of a `tree` inside its box. A cone points up. */
+export type Foliage = "round" | "cone" | "cylinder" | "box";
+
+/** What covers the crown of a `tree`. */
+export type Leaf = "broad" | "needle";
+
 export interface Block {
   id: string;
   label: string;
@@ -21,6 +27,10 @@ export interface Block {
   levels?: number;
   /** A `tree` with leaves. Absent: `true`. */
   leaves?: boolean;
+  /** The shape of the crown of a `tree`. Absent: `round`. */
+  foliage?: Exclude<Foliage, "round">;
+  /** What covers the crown of a `tree`. Absent: `broad` leaves. */
+  leaf?: "needle";
   /** The shape of a plain block. Absent: a box. */
   shape?: BlockShape;
   /** The wall thickness of a hollow `cylinder`, in metres, below half of its thinner side. Absent: a full cylinder. */

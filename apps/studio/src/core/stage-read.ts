@@ -29,6 +29,8 @@ function block(value: unknown): Block | null {
   if (isVec3(value.facing)) found.facing = value.facing;
   if (isNumber(value.levels) && Number.isInteger(value.levels) && value.levels >= 1 && value.levels <= 20) found.levels = value.levels;
   if (value.leaves === false) found.leaves = false;
+  if (value.foliage === "cone" || value.foliage === "cylinder" || value.foliage === "box") found.foliage = value.foliage;
+  if (value.leaf === "needle") found.leaf = "needle";
   if (value.shape === "cylinder" || value.shape === "sphere") found.shape = value.shape;
   if (value.shape === "cylinder" && isNumber(value.wall) && value.wall > 0) found.wall = value.wall;
   if (isNumber(value.trunk) && value.trunk >= 0 && value.trunk <= value.size[2]) found.trunk = value.trunk;
