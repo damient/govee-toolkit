@@ -21,11 +21,6 @@ export const NAMES: Record<Language, string> = {
 // The bundled English text stays until a file loads, so that an error can show.
 let strings: Record<string, string> = en;
 
-function isStrings(value: unknown): value is Record<string, string> {
-  if (typeof value !== "object" || value === null) return false;
-  return Object.values(value).every((item) => typeof item === "string");
-}
-
 /** The text of `key`, with each `{name}` replaced by `vars[name]`. A missing key falls back to English. */
 export function t(key: Key, vars: Record<string, string> = {}): string {
   const text = strings[key] ?? en[key];
@@ -51,14 +46,29 @@ export function language(): Language {
   return system() ?? "en";
 }
 
-/** The file is fetched each time, so that a change shows without a rebuild. */
+/** The texts of the file that are not empty. A file that does not load gives none. */
+async function fetchStrings(code: Language): Promise<Record<string, string> | null> {
+  try {
+    const response = await fetch(`/locales/${code}.json`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data: unknown = await response.json();
+    if (typeof data !== "object" || data === null) throw new Error("not an object");
+    const entries = Object.entries(data).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "");
+    return Object.fromEntries(entries);
+  } catch (error) {
+    console.warn(`locales/${code}.json: ${String(error)}, the English text shows`);
+    return null;
+  }
+}
+
+/**
+ * The file is fetched each time, so that a change shows without a rebuild. Does not fail: a missing file, key or text
+ * shows in English.
+ */
 export async function load(code: Language): Promise<void> {
-  const response = await fetch(`/locales/${code}.json`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`locales/${code}.json: HTTP ${response.status}`);
-  const data: unknown = await response.json();
-  if (!isStrings(data)) throw new Error(`locales/${code}.json: not a map of strings`);
-  strings = data;
-  document.documentElement.lang = code;
+  const loaded = await fetchStrings(code);
+  strings = loaded ?? en;
+  document.documentElement.lang = loaded === null ? "en" : code;
 }
 
 function isKey(value: string | undefined): value is Key {

@@ -151,6 +151,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
+- A language file that does not load, or that holds an empty or a wrong
+  value, shows the English text in its place. Studio starts.
 - The view from above of Stage shows the room as it is. It showed the room
   in a mirror.
 - The identify button shows a cross when the light does not answer, and the
