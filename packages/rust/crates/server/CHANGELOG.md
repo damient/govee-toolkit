@@ -75,6 +75,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   answer. It answered 200 for a light that is gone. The 503 of both identify
   routes carries `"code": "unreachable"`, and comes without the hold of 5 s
   when no light lit.
+- `POST /api/provision/{endpoint}` answers 503 with the code `unreachable`
+  when the light does not advertise over `ble`. The statistics skip it.
 
 ## [0.7.0] — 2026-12-15
 

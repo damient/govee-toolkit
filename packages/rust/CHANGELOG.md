@@ -18,6 +18,8 @@ workspace crates with `publish = false`, and the same entries cover them.
   `Unreachable` when a `lan` device does not answer a status request. A
   device that is gone no longer passes as identified.
 - The identify walk skips its closing hold when no device took the pass.
+- A `ble` command to a device that does not advertise after the rescan fails
+  with `Unreachable`, code `unreachable`. It failed with `Io`.
 
 ## [1.24.0] — 2026-12-18
 
