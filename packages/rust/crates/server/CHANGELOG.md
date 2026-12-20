@@ -6,6 +6,10 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Added
 
+- A `tree` of `stages.json` takes `foliage`, the shape of its crown:
+  `round`, `cone`, `cylinder` or `box`, and `leaf`, what covers it:
+  `broad` or `needle`
+  ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
 - A light of a chain with `facings`, such as a flood light, lights its whole
   beam for the effects. The engine renders one pixel each 25 cm from the
   light to the first wall, floor or ceiling, and the brightest gives the

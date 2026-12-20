@@ -151,7 +151,7 @@ In the lit view of Studio, a hollow cylinder stops no light.
 | `shelf` | A shelf unit | `levels`: the shelf count, 1 to 20, 4 by default |
 | `chair` | A chair | |
 | `sofa` | A sofa | |
-| `tree` | A tree | `leaves`: `false` for a tree without leaves, `true` by default. `trunk`: the trunk height under the crown in metres, 0 to the height of `size`, 35 % of that height by default |
+| `tree` | A tree | `leaves`: `false` for a tree without leaves, `true` by default. `foliage`: the shape of the crown, `round`, `cone`, `cylinder` or `box`, `round` by default. `leaf`: what covers the crown, `broad` leaves or `needle` for pine needles, `broad` by default. `trunk`: the trunk height under the crown in metres, 0 to the height of `size`, 35 % of that height by default |
 | `camera` | A camera that gives Studio a view of the room | `facing`: the direction of the view, which can point up or down. `fov`: the vertical field of view in degrees, 10 to 150, 60 by default. `portrait`: `true` gives an upright 9:16 frame, 16:9 by default |
 
 `facing` is the direction of the front of a screen, a shelf, a chair or a
@@ -159,7 +159,7 @@ sofa, on the floor, for example `[0, 1, 0]`. Without `facing`, the object
 faces the middle of the room across its thinner side. A camera without
 `facing` looks at the middle of the room, level. Studio draws a piece
 of furniture as boxes inside its `size`, and the crown of a tree with leaves
-as a stack of flat cylinders inside its `size`, above `trunk`. In the lit
+as clusters of leaves or needles in the shape of `foliage`, above `trunk`. In the lit
 view, these parts, not the whole `size`, stop the light.
 
 ### Pixels

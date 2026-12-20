@@ -187,6 +187,8 @@ fn the_screen_block_of_a_stage_gives_its_center_and_width() {
         facing: None,
         levels: None,
         leaves: None,
+        foliage: None,
+        leaf: None,
         shape: None,
         wall: None,
         trunk: None,

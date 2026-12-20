@@ -78,6 +78,14 @@ pub struct StageObject {
     /// A [`ObjectKind::Tree`] with leaves. `None` is `true`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leaves: Option<bool>,
+    /// The shape of the crown of a [`ObjectKind::Tree`]. `None` is
+    /// [`Foliage::Round`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub foliage: Option<Foliage>,
+    /// What covers the crown of a [`ObjectKind::Tree`]. `None` is
+    /// [`Leaf::Broad`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leaf: Option<Leaf>,
     /// The shape of a [`ObjectKind::Block`]. `None` is a box.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shape: Option<BlockShape>,
@@ -153,6 +161,30 @@ pub enum BlockShape {
     Cylinder,
     /// An ellipsoid, a sphere when the three sides are equal.
     Sphere,
+}
+
+/// The shape of the crown of a tree inside its box.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Foliage {
+    /// An ellipsoid.
+    Round,
+    /// An upright cone, the point at the top.
+    Cone,
+    /// An upright cylinder.
+    Cylinder,
+    /// A box.
+    Box,
+}
+
+/// What covers the crown of a tree.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Leaf {
+    /// Broad leaves.
+    Broad,
+    /// Pine needles.
+    Needle,
 }
 
 impl ObjectKind {
