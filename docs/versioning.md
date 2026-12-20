@@ -23,14 +23,33 @@ Studio keeps [its own changelog](../apps/studio/CHANGELOG.md) and a version in
 of their releases names the Studio version that it carries.
 
 Studio and `desktop` carry one version number, so that the app shows one
-number for the two. A cut of one is a cut of the other, and the bump is the
-highest of the two. The changelog that has no entries for that number gets no
-heading. `server` keeps its own number. `tools/release-notes.sh desktop`
-fails when the two manifests disagree.
+number for the two. A cut of one is a cut of the other. The changelog that has
+no entries for that number gets no heading. `server` keeps its own number.
+`tools/release-notes.sh desktop` fails when the two manifests disagree.
+
+## Calendar versioning
+
+Studio and `desktop` follow calendar versioning, `YY.M.N`:
+
+- `YY` is the year of the release, on two digits.
+- `M` is the month, with no leading zero.
+- `N` counts the releases of that month, from 0.
+
+The first release of December 2026 is `26.12.0`, the next one `26.12.1`. The
+first release of January 2027 is `27.1.0`. The number tells a user how recent
+the app is. It does not tell what changed: the changelog does.
+
+The year has two digits because a Windows installer refuses a first number
+above 255. `YY.M.N` is a valid semver number, so Cargo, npm and Tauri read it
+as one, and it sorts after `0.7.0`, the last semver release.
+
+`tools/release-notes.sh desktop` fails when `YY.M` is not the year and the
+month of the changelog heading.
 
 ## Semver
 
-Every package follows [semantic versioning](https://semver.org/). `rust`,
+Every package other than Studio and `desktop` follows
+[semantic versioning](https://semver.org/). `rust`,
 `cli`, `python`, `node` and `dmx` are at 1.x:
 
 - `x.y.z` → `(x+1).0.0` breaks the public API. It is the breaking bump.
@@ -66,7 +85,7 @@ the change again against the bumped manifest, before it publishes.
 | `python-vX.Y.Z` | `govee-toolkit` | PyPI |
 | `node-vX.Y.Z` | `govee-toolkit` | npm |
 | `mcp-vX.Y.Z` | `govee-toolkit-mcp` | npm |
-| `desktop-vX.Y.Z` | Studio desktop app | GitHub releases |
+| `desktop-vYY.M.N` | Studio desktop app | GitHub releases |
 
 Versions are **not** kept in lockstep. Eight packages that move at different
 speeds and share a version number would mean publishing seven no-op releases
@@ -231,7 +250,8 @@ what a release pins.
 Which number to bump comes from the commit types in the range: a `feat` is a
 minor bump, a `fix` a patch, and a `!` or a `BREAKING CHANGE:` trailer the
 breaking one: the major bump, or the minor bump for `mcp`. `CONTRIBUTING.md`
-has the convention.
+has the convention. Studio and `desktop` take the date instead, as
+[Calendar versioning](#calendar-versioning) says.
 
 ## MSRV
 

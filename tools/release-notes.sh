@@ -7,7 +7,7 @@
 #   tools/release-notes.sh dmx dmx-v0.1.0
 #   tools/release-notes.sh server server-v0.1.0
 #   tools/release-notes.sh mcp mcp-v0.1.0
-#   tools/release-notes.sh desktop desktop-v0.1.0
+#   tools/release-notes.sh desktop desktop-v26.12.0
 #
 # The tag, the version in the manifest and the changelog heading carry the same
 # number. A tag pushed past a manifest nobody bumped would otherwise publish a
@@ -63,6 +63,19 @@ if [ "$pkg" = desktop ]; then
   if [ "$studio" != "$version" ]; then
     echo "error: apps/studio/package.json at $studio, desktop at $version" >&2
     exit 1
+  fi
+  # Calendar versioning: YY.M.N, with YY.M the date of the changelog heading.
+  if ! printf '%s' "$version" | grep -Eq '^[0-9]{2}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)$'; then
+    echo "error: desktop at $version; expected YY.M.N (docs/versioning.md)" >&2
+    exit 1
+  fi
+  date=$(grep -F "## [$version] " "$dir/CHANGELOG.md" | head -1 | grep -Eo '[0-9]{4}-[0-9]{2}-[0-9]{2}' || true)
+  if [ -n "$date" ]; then
+    year=${date:2:2} month=${date:5:2}
+    if [ "$year.${month#0}" != "${version%.*}" ]; then
+      echo "error: desktop at $version, heading dated $date; expected $year.${month#0}.N" >&2
+      exit 1
+    fi
   fi
 fi
 

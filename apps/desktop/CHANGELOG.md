@@ -1,8 +1,14 @@
 # Changelog
 
 Changes to the desktop app in `apps/desktop`. It releases under
-`desktop-vX.Y.Z`. The policy is
+`desktop-vYY.M.N`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
+
+### Changed
+
+- The version number gives the year and the month of the release:
+  `26.12.0` follows `0.7.0`. See
+  [`versioning.md`](../../docs/versioning.md#calendar-versioning).
 
 ## [0.7.0] — 2026-12-15
 

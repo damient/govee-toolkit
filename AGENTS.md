@@ -313,7 +313,7 @@ a single crate. Do not weaken it.
 
 Node and Python wrap the crate (napi-rs, PyO3). Each package versions and
 releases independently (`rust-vX.Y.Z`, `cli-vX.Y.Z`, `dmx-vX.Y.Z`,
-`server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `desktop-vX.Y.Z`) through
+`server-vX.Y.Z`, `python-vX.Y.Z`, `node-vX.Y.Z`, `desktop-vYY.M.N`) through
 the workflows in `.github/workflows/`. The policy is `docs/versioning.md`.
 A `catalog-YYYY-MM-DD` tag publishes the device catalog alone, as a signed
 bundle that every package installs at run time: `docs/catalog-updates.md`.

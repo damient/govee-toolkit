@@ -117,6 +117,9 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The version number gives the year and the month of the release:
+  `26.12.0` follows `0.7.0`. See
+  [`versioning.md`](../../docs/versioning.md#calendar-versioning).
 - The help of the anonymous statistics in Settings says that the app
   sends the pages you open.
 - In the room editor, the swap menu of a light lists first the lights of
