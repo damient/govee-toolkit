@@ -135,6 +135,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- The page names Autopilot, Stage and Live are translated in every
+  language, and French addresses the user as "vous" everywhere.
 - In the room editor, a room with no light shows "Choose lights" after
   "Add a block", in place of the line that asked to choose the lights.
 - The version number gives the year and the month of the release:
