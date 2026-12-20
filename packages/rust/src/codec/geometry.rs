@@ -80,7 +80,7 @@ impl TryFrom<Declared> for Geometry {
                 height_m: None,
                 ..
             } => {
-                return Err("declares nothing; give `length_m`, `width_m` and \
+                return Err("declares nothing: give `length_m`, or `width_m` and \
                             `height_m`, or `units` and `spacing_m`, or leave the block out"
                     .to_owned());
             }
@@ -99,7 +99,7 @@ impl TryFrom<Declared> for Geometry {
             && units < 2
         {
             return Err(format!(
-                "`units` is {units}; a chain holds 2 lights or more"
+                "`units` is {units}: a chain holds 2 lights or more"
             ));
         }
         let sizes: &[(&str, f64)] = match geometry {

@@ -20,6 +20,9 @@ workspace crates with `publish = false`, and the same entries cover them.
 - The identify walk skips its closing hold when no device took the pass.
 - A `ble` command to a device that does not advertise after the rescan fails
   with `Unreachable`, code `unreachable`. It failed with `Io`.
+- A `geometry:` block that declares nothing gets an error that names the
+  three choices again: `length_m`, or `width_m` and `height_m`, or `units`
+  and `spacing_m`.
 
 ## [1.24.0] — 2026-12-18
 
