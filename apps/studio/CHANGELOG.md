@@ -5,6 +5,8 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [26.12.0] — 2026-12-20
+
 ### Added
 
 - In the room editor, the foliage of a tree takes a shape: round, cone,
@@ -85,7 +87,6 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - A plain Stage block can be a box, a cylinder or a sphere, picked from a
   tile with an icon. A cylinder can be hollow, with the thickness of its
   wall.
-
 - Stage draws every strip and neon rope with a known length as a chain to
   bend, also a model of the LAN list.
 - Every strip and neon rope shows the icon of a strip, also a model of the
@@ -149,7 +150,6 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - In the room editor, the swap menu of a light lists first the lights of
   the same model that the room places, each with a check. A pick swaps the
   two places.
-
 - In the 3D view, a tree with leaves shows a crown of real leaves in place
   of a stack of discs. The light of a lamp goes through the gaps between
   the leaves, and the shadow of the crown keeps those gaps.
@@ -163,8 +163,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   a room stays on the right.
 - The rooms step lists the lights that answer first, then the others. Each
   group is in the order of the names.
-- The list of lights in the rooms step no longer shows the number of rooms of
-  each light.
+- The list of lights in the rooms step leaves out the number of rooms of each
+  light.
 - Stage draws the room with WebGL. The faces of the blocks hide each other
   exactly, and in the lit view each light throws its color and its shadows
   on the room.
@@ -185,9 +185,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Fixed
 
-- A new room or a new pad grid that the user leaves before a change no
-  longer asks to stay or leave. Save stays on, so the empty room or grid
-  can be saved.
+- A new room or a new pad grid that the user leaves before a change leaves
+  at once. Save stays on, so the empty room or grid can be saved.
 - In the room editor, a click on another block or light shows it in the
   panel, also while a field of the panel holds the cursor.
 - In the room editor, a click on a tile of a folded choice, such as the
@@ -198,8 +197,6 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
   in a mirror.
 - The identify button shows a cross when the light does not answer, and the
   message asks to check that the light is on and connected.
-- `npm run dev` stops govee-server when it ends on an error, and a failed
-  rebuild no longer ends it.
 - DreamView and the search for lights work in the desktop app on macOS before
   14.4.
 - The anonymous statistics skip the resize warning of the browser.

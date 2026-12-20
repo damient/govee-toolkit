@@ -4,8 +4,12 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [0.8.0] — 2026-12-20
+
 ### Added
 
+- Carries Studio 26.12.0: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
 - A `tree` of `stages.json` takes `foliage`, the shape of its crown:
   `round`, `cone`, `cylinder` or `box`, and `leaf`, what covers it:
   `broad` or `needle`
@@ -48,7 +52,6 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   aim, `fov`, its vertical field of view in degrees, and `portrait`, `true`
   for a 9:16 frame. The check refuses `fov` outside 10 to 150
   ([`docs/stage.md`](../../../../docs/stage.md#stagesjson)).
-
 - `GET /api/devices` gives `units` and `spacing_m` of a chain of lights. A
   chain in a layout gets the pixels of each light at its joint
   ([`docs/stage.md`](../../../../docs/stage.md#pixels)).
@@ -69,8 +72,7 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   ([`docs/stage.md`](../../../../docs/stage.md#top-level)).
 - With no beat, or after the last beat, a bulb receives a color when its
   color changes, at most one each 0.45 s, and its color again each 2 s.
-  Two bulbs that one wave reaches together light together. A fixed step of
-  0.45 s put each bulb up to 0.45 s off the wave.
+  Two bulbs that one wave reaches together light together.
 - A route that cannot bind the reply port of `lan` answers `port_forbidden`
   with status 503. The statistics skip it.
 

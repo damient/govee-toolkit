@@ -6,6 +6,8 @@ releases under `dmx-vX.Y.Z`. The policy is
 [`../../../../docs/versioning.md`](../../../../docs/versioning.md). The design
 is [`../../../../docs/dmx.md`](../../../../docs/dmx.md).
 
+## [1.7.0] — 2026-12-20
+
 ### Changed
 
 - `govee-dmx profile <SKU>` lists no personality wider than 512 channels.

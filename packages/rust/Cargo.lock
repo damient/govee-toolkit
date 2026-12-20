@@ -1124,7 +1124,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-cli"
-version = "1.15.0"
+version = "1.16.0"
 dependencies = [
  "clap",
  "govee-toolkit",
@@ -1134,7 +1134,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-dmx"
-version = "1.6.0"
+version = "1.7.0"
 dependencies = [
  "clap",
  "govee-toolkit",
@@ -1150,7 +1150,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-server"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "async-trait",
  "axum",
