@@ -151,6 +151,12 @@ SKU.
   Studio are the one exception: `apps/studio/src/assets/locales/<lang>.json`.
 - **A translation follows its English text.** The rules of this section apply
   to a translation as they apply to the English text.
+- **A change to Studio writes `en.json` alone.** Do not edit the other files
+  of `apps/studio/src/assets/locales/` in a feature or a fix. A key that
+  they do not have shows in English. `/doc-check` translates the branch:
+  the `translator` agent adds the new keys, updates the changed ones and
+  deletes the removed ones in every language. QA does not check the
+  translations.
 - **Name no company.** Do not write "company", "manufacturer" or "vendor".
   The software a user drives these devices with is "the phone controller", or
   "another controller" where it competes for the link. "Govee" stays where it
