@@ -135,6 +135,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
+- On the home page, the brightness bar of a light that is off stays
+  active. A move of the bar turns the light on at that level.
 - The page names Autopilot, Stage and Live are translated in every
   language, and French addresses the user as "vous" everywhere.
 - In the room editor, a room with no light shows "Choose lights" after

@@ -87,11 +87,13 @@ export class HomeCard {
   private state: Status | null = null;
   /** The colors of the last drawing that Studio sent, one per LED. A solid color sets it back to `null`. */
   private drawing: string[] | null = null;
-  /** Sends the level while the knob moves. */
+  /** Sends the level while the knob moves. A light that is off turns on first, in the same request. */
   private readonly send = latest(
     async (level: number) => {
-      await applyOne(this.found.id, { brightness: level });
+      const wake = this.state?.on === false;
+      await applyOne(this.found.id, wake ? { brightness: level, power: true } : { brightness: level });
       this.dimmed(level);
+      if (wake) this.powered({ id: this.found.id, ok: true, error: null }, true);
     },
     (failure) => {
       this.fail(failure);
@@ -291,7 +293,6 @@ export class HomeCard {
       this.level.min = String(low);
       this.level.max = String(high);
       this.level.value = String(clamp(state.brightness ?? high, state.range));
-      this.level.disabled = state.on !== true;
     }
     this.power.set(state.on === true);
     if (this.power.button.parentNode !== this.slot) this.slot.replaceChildren(this.power.button);
