@@ -5,9 +5,4 @@
 .scene-art.off { background: linear-gradient(135deg, var(--panel-2), var(--ink)); }
 .scene-art-blobs {
   position: absolute; inset: -30%; z-index: -1; filter: blur(12px) saturate(1.4);
-  transition: transform .8s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scene-art-blobs { transition: none; }
 }

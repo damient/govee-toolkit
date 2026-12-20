@@ -5,6 +5,12 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+### Fixed
+
+- In the desktop app on macOS, a pointer over a scene card no longer shows a
+  shadow inside the other cards. On hover, the art of a card stays still and
+  the buttons show at once.
+
 ## [26.12.0] — 2026-12-20
 
 ### Added
