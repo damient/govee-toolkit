@@ -56,10 +56,20 @@ pub struct Output {
     /// The time of the frame, in seconds of the music.
     pub t: f64,
     rgb: Vec<u8>,
-    lights: Vec<(String, usize, usize)>,
+    /// The layout of a room does not change during a session: a copy of a
+    /// frame shares it.
+    lights: Arc<[(String, usize, usize)]>,
 }
 
 impl Output {
+    /// Copies `other` into the buffers of `self`, with no allocation when
+    /// the sizes match.
+    pub(crate) fn copy_from(&mut self, other: &Self) {
+        self.t = other.t;
+        self.rgb.clone_from(&other.rgb);
+        self.lights = Arc::clone(&other.lights);
+    }
+
     /// Every pixel of the room: the body of a preview frame.
     #[must_use]
     pub fn rgb(&self) -> &[u8] {
@@ -113,17 +123,18 @@ impl Engine {
     #[must_use]
     pub fn new(scene: Scene, room: &RoomPixels, music: Arc<Music>, modules: &Modules) -> Self {
         let n = room.len();
-        let mut out = Output {
-            t: 0.0,
-            rgb: vec![0; 3 * n],
-            lights: Vec::new(),
-        };
         let mut at = 0;
+        let mut lights = Vec::with_capacity(room.lights.len());
         for l in &room.lights {
             let len = 3 * l.pixels.len();
-            out.lights.push((l.device.clone(), at, at + len));
+            lights.push((l.device.clone(), at, at + len));
             at += len;
         }
+        let out = Output {
+            t: 0.0,
+            rgb: vec![0; 3 * n],
+            lights: lights.into(),
+        };
         let d = Derived::new(&scene, room, &music);
         let samples = 3 * d.pixels.len();
         let flat = if d.owner.is_empty() { 0 } else { 3 * n };
@@ -305,7 +316,7 @@ impl Engine {
             beams::reduce(&self.d.owner, &self.sharp, &mut self.flat.1);
             (&self.flat.0, &self.flat.1)
         };
-        for (tone, &(_, a, b)) in self.d.tones.iter().zip(&self.out.lights) {
+        for (tone, &(_, a, b)) in self.d.tones.iter().zip(self.out.lights.iter()) {
             if let (Some(target), Some(spark), Some(shown), Some(bytes)) = (
                 buf.get(a..b),
                 sharp.get(a..b),

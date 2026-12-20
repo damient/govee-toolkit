@@ -332,9 +332,10 @@ impl Govee {
         sku: &str,
         mode: Mode,
         commands: &[(&str, &Args)],
-    ) -> Result<Vec<crate::codec::Encoded>> {
+    ) -> Result<(Vec<crate::codec::Encoded>, Option<std::time::Duration>)> {
         let device = self.inner.catalog.device(sku)?;
-        Ok(crate::codec::encode_batch(device, mode, commands)?)
+        let batch = crate::codec::encode_batch(device, mode, commands)?;
+        Ok((batch, device.measurements.frame_gap(mode)))
     }
 
     /// The entry the file marks `role: status` for this mode, encoded. A file

@@ -163,7 +163,7 @@ impl<'a> Resolved<'a> {
             .iter()
             .map(|(command, args)| (command.as_str(), args))
             .collect();
-        let batch = self
+        let (batch, gap) = self
             .handle
             .govee
             .encode_batch(&self.sku, self.mode, &named)?;
@@ -171,13 +171,6 @@ impl<'a> Resolved<'a> {
             .last()
             .map(|(command, _)| command.as_str())
             .unwrap_or_default();
-        let gap = self
-            .handle
-            .govee
-            .catalog()
-            .device(&self.sku)
-            .ok()
-            .and_then(|device| device.measurements.frame_gap(self.mode));
         let mut served = None;
         for encoded in &batch {
             if let (Some(gap), Some(_)) = (gap, &served) {

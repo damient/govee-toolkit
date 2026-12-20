@@ -23,17 +23,20 @@ impl Ahead {
 
     /// Keeps `output`, rendered for a time at or after the frames kept.
     pub(crate) fn push(&mut self, output: &Output) {
+        let mut spare = None;
         if self
             .frames
             .back()
             .is_some_and(|last| output.t <= last.t + 1e-6)
         {
-            self.frames.pop_back();
+            spare = self.frames.pop_back();
         }
         if self.frames.len() >= MOST {
-            self.frames.pop_front();
+            spare = self.frames.pop_front();
         }
-        self.frames.push_back(output.clone());
+        let mut frame = spare.unwrap_or_default();
+        frame.copy_from(output);
+        self.frames.push_back(frame);
     }
 
     /// The last frame at or before `t`, and the newest frame. Before the first
