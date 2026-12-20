@@ -185,8 +185,7 @@ impl Govee {
         }
         let mut stayed = Vec::new();
         if !walk.keep {
-            // The hold gives a person time to read a lit device. With none lit,
-            // there is nothing to read.
+            // The hold lets a person read a lit device.
             if lit.iter().any(|id| !failed.contains(id)) {
                 tokio::time::sleep(walk.hold).await;
             }

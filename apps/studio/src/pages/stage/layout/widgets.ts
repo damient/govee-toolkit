@@ -23,7 +23,6 @@ export const solidItems = (): Tile<Solid>[] => SOLIDS.map((shape) => ({ value: s
 
 export const switchRow = (name: string, on: boolean, change: (on: boolean) => void): HTMLElement => line(name, toggle(on, change, name));
 
-/** The wall of a tube stays below half of its thinner side, by 1 cm. */
 export const wallOf = (v: number, size: Vec3): number => round(Math.max(0.005, Math.min(v, Math.min(size[0], size[1]) / 2 - 0.01)));
 
 /** A field of `state.next` changes no layout: it makes no undo step and saves nothing. */
@@ -62,10 +61,7 @@ export interface TreeChanges {
   size: (key: "trunk" | "width" | "crown", v: number) => void;
 }
 
-/**
- * The height of the trunk, the width and height of the crown, its shape and its type, then the leaves switch.
- * Bare branches follow the shape too. With `key`, the shape and the type show folded.
- */
+/** With `key`, the shape and the type show folded. */
 export function treeFields(values: TreeValues, field: (mark: Mark, value: number, set: (v: number) => void, min: number) => HTMLElement, change: TreeChanges, key?: string): HTMLElement[] {
   const one = (name: "trunk" | "width" | "crown", mark: Mark, min: number): HTMLElement =>
     field(

@@ -1,6 +1,4 @@
-// The zoom of the photo: the wheel zooms about the pointer, and a drag moves the view. A drag with the left button
-// starts after a move of `CLICK` pixels, so that a click stays a click. The photo keeps its place in the page: the frame
-// scales inside a box that clips it. The view can go past the edges of the photo, where a corner of the room can sit.
+// The photo keeps its place in the page: the frame scales inside a box that clips it.
 
 import { element } from "../../../../core/dom.ts";
 import { wheelScale, zoomAbout } from "../../../../core/math.ts";
@@ -10,10 +8,8 @@ export const CLICK = 5;
 
 const MAX = 8;
 const MIN = 0.4;
-/** The part of the box that the photo keeps in view, on each axis. */
 const KEEP = 0.25;
 
-/** The scale and the offset of the frame in its box, in screen pixels. */
 interface View {
   frame: HTMLElement;
   k: number;
@@ -73,7 +69,6 @@ function drag(box: HTMLElement, view: View): void {
   });
 }
 
-/** Wraps `frame` in a box that zooms it. `zoomed` gets the scale after each change. */
 export function zoomable(frame: HTMLElement, zoomed: (scale: number) => void): HTMLElement {
   const box = element("div", "trace-zoom");
   box.append(frame);

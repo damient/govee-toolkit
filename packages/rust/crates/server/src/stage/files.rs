@@ -35,11 +35,10 @@ pub struct Stage {
     pub room: String,
     /// `[width, depth, height]`.
     pub size: [f64; 3],
-    /// An outdoor area: the views draw no walls. The height still bounds the
-    /// layout.
+    /// No walls. The height still bounds the layout.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub outdoor: bool,
-    /// The look of the floor in the views of Studio.
+    /// The look of the floor.
     #[serde(default, skip_serializing_if = "Floor::is_flat")]
     pub floor: Floor,
     /// The furniture.
@@ -68,42 +67,35 @@ pub struct StageObject {
     /// What the block stands for.
     #[serde(default, skip_serializing_if = "ObjectKind::is_block")]
     pub kind: ObjectKind,
-    /// The front of a screen or of a piece of furniture, on the floor, or
-    /// the aim of a [`ObjectKind::Camera`]. `None` faces the room middle.
+    /// The front of a block on the floor, or the aim of a camera. `None`: the
+    /// room middle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<[f64; 3]>,
-    /// The shelf count of a [`ObjectKind::Shelf`], 1 to 20. `None` is 4.
+    /// The shelf count of a shelf unit. `None` is 4.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub levels: Option<u32>,
-    /// A [`ObjectKind::Tree`] with leaves. `None` is `true`.
+    /// A tree with leaves. `None` is `true`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leaves: Option<bool>,
-    /// The shape of the crown of a [`ObjectKind::Tree`]. `None` is
-    /// [`Foliage::Round`].
+    /// The crown of a tree. `None` is [`Foliage::Round`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub foliage: Option<Foliage>,
-    /// What covers the crown of a [`ObjectKind::Tree`]. `None` is
-    /// [`Leaf::Broad`].
+    /// `None` is [`Leaf::Broad`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leaf: Option<Leaf>,
-    /// The shape of a [`ObjectKind::Block`]. `None` is a box.
+    /// The shape of a plain block. `None` is a box.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shape: Option<BlockShape>,
-    /// The wall thickness of a hollow [`BlockShape::Cylinder`], in metres,
-    /// above 0 and below half of its thinner side. `None` is a full
-    /// cylinder.
+    /// The wall of a hollow cylinder, in metres. `None` is a full cylinder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wall: Option<f64>,
-    /// The trunk height of a [`ObjectKind::Tree`] under its crown, in
-    /// metres, 0 to the height of `size`. `None` is 35 % of that height.
+    /// The trunk height of a tree, in metres. `None` is 35 % of `size`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trunk: Option<f64>,
-    /// The vertical field of view of a [`ObjectKind::Camera`], in degrees,
-    /// 10 to 150. `None` is 60.
+    /// The vertical field of view of a camera, in degrees. `None` is 60.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fov: Option<f64>,
-    /// A [`ObjectKind::Camera`] with an upright 9:16 frame. `None` is
-    /// `false`, a 16:9 frame.
+    /// A camera with an upright 9:16 frame. `None` is 16:9.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub portrait: Option<bool>,
 }
@@ -148,8 +140,7 @@ pub enum ObjectKind {
     Sofa,
     /// A tree, with or without `leaves`.
     Tree,
-    /// A camera that looks along `facing`, with `fov`. It gives Studio a
-    /// view of the room.
+    /// A view of the room in Studio, along `facing`, with `fov`.
     Camera,
 }
 
@@ -212,15 +203,13 @@ pub struct Placement {
     /// The joints of a strip, 25 cm apart, or any joints when `free`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path: Option<Vec<[f64; 3]>>,
-    /// A `path` that follows the real light, as a photo trace gives it, off the
-    /// 25 cm grid.
+    /// A `path` off the 25 cm grid, as a photo trace gives it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub free: bool,
     /// The front of each light of a chain, one per joint of `path`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facings: Option<Vec<[f64; 3]>>,
-    /// The place of each joint of `path` along the light: 0 at the first LED,
-    /// 1 at the last one. A photo trace gives it from the marks of the light.
+    /// The place of each joint along the light, 0 at the first LED to 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub along: Option<Vec<f64>>,
 }

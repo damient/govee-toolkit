@@ -1,34 +1,25 @@
-//! The camera of the photo in the room: where it stands, where it looks, and
-//! the pose that the points the user placed on the photo give.
+//! The pose of the camera of a photo, fit from the anchors of the user.
 
 use serde::{Deserialize, Serialize};
 
 use super::geom::{M3, V3, add, apply, cross, dot, norm, rotation, solve, sub, transpose, unit};
 
-/// The diagonal of a 36 × 24 mm frame, which a 35 mm equivalent focal length
-/// refers to.
+/// The diagonal of a 36 x 24 mm frame: the base of a 35 mm equivalent.
 const FRAME_DIAGONAL_MM: f64 = 43.266_615;
-/// The rounds of the fit of the pose.
 const ROUNDS: usize = 60;
-/// The step of the numeric derivative, in radians and in metres.
 const STEP: f64 = 1e-6;
-/// The pull of the camera block on the fit, in pixels per metre of the eye
-/// and per unit of the turn matrix, at 4 anchors. Anchors that all sit on one
-/// plane leave the pose free along a curve: this pull keeps it near the block.
-/// It falls as `4 / n` with `n` anchors.
+/// The pull toward the camera block at 4 anchors, falling as `4 / n`. Anchors
+/// on one plane leave the pose free along a curve.
 const PULL_M: f64 = 20.0;
 const PULL_TURN: f64 = 60.0;
-/// From this many anchors, the fit also finds the focal length. Below it,
-/// `HOLD_FOCAL` keeps the focal length of the photo.
+/// Below this anchor count, `HOLD_FOCAL` keeps the focal length of the photo.
 const FREE_FOCAL: usize = 6;
-/// The pull on the focal length, in pixels per unit of its logarithm.
+/// Pixels per unit of the log of the focal length.
 const HOLD_FOCAL: f64 = 1e5;
 const LET_FOCAL: f64 = 5.0;
-/// The parameters of the fit: the turn, the eye and the log of the focal
-/// length.
 const PARAMS: usize = 7;
 
-/// Where the photo was taken from, in room metres: a camera block of the room.
+/// In room metres.
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub(crate) struct Eye {
     pub(crate) eye: V3,
@@ -42,11 +33,10 @@ pub(crate) struct Anchor {
     pub(crate) px: [f64; 2],
 }
 
-/// The pose that Studio draws the room with on the photo.
 #[derive(Debug, Clone, Copy, Serialize)]
 pub(crate) struct Seen {
     pub(crate) eye: V3,
-    /// The axes of the photo in the room: right, down and forward.
+    /// The axes of the photo in the room.
     pub(crate) right: V3,
     pub(crate) down: V3,
     pub(crate) forward: V3,
@@ -57,8 +47,7 @@ pub(crate) struct Seen {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Camera {
     eye: V3,
-    /// From the room to the frame of the photo: `x` right, `y` down, `z`
-    /// forward.
+    /// Room to photo frame: `x` right, `y` down, `z` forward.
     turn: M3,
     focal: f64,
     center: [f64; 2],
@@ -98,7 +87,6 @@ impl Camera {
         })
     }
 
-    /// The focal length as a 35 mm equivalent.
     pub(crate) fn focal_35mm(&self) -> f64 {
         self.focal * FRAME_DIAGONAL_MM / (2.0 * self.center[0]).hypot(2.0 * self.center[1])
     }
@@ -114,8 +102,6 @@ impl Camera {
         }
     }
 
-    /// This camera turned by the rotation vector of `step[0..3]`, moved by
-    /// `step[3..6]`, and its focal length scaled by `exp(step[6])`.
     fn moved(&self, step: [f64; PARAMS]) -> Self {
         let [wx, wy, wz, dx, dy, dz, ds] = step;
         Self {
@@ -126,7 +112,6 @@ impl Camera {
         }
     }
 
-    /// The pixel offsets of the anchors, two numbers each.
     fn residuals(&self, anchors: &[Anchor]) -> Vec<f64> {
         anchors
             .iter()
@@ -137,7 +122,6 @@ impl Camera {
             .collect()
     }
 
-    /// The anchor offsets, then the distance from `start` scaled by the pull.
     fn terms(&self, anchors: &[Anchor], start: &Self) -> Vec<f64> {
         let mut r = self.residuals(anchors);
         let fall = 4.0 / (anchors.len().max(4) as f64);
@@ -154,8 +138,7 @@ impl Camera {
         r
     }
 
-    /// The root mean square distance between the anchors and their room points,
-    /// in pixels.
+    /// The RMS distance of the anchors from their room points, in pixels.
     pub(crate) fn error(&self, anchors: &[Anchor]) -> f64 {
         if anchors.is_empty() {
             return 0.0;
@@ -164,9 +147,7 @@ impl Camera {
         (dot_n(&r, &r) / anchors.len() as f64).sqrt()
     }
 
-    /// The pose that puts the anchors on their pixels, from this one
-    /// (Levenberg-Marquardt). Fewer than 4 anchors keep this pose. From 6
-    /// anchors, the focal length moves too.
+    /// Levenberg-Marquardt from this pose. Fewer than 4 anchors keep it.
     pub(crate) fn fit(self, anchors: &[Anchor]) -> Self {
         if anchors.len() < 4 {
             return self;
@@ -232,7 +213,6 @@ fn dot_n(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
-/// `a b`.
 fn mul_m(a: &M3, b: &M3) -> M3 {
     let bt = transpose(b);
     a.map(|row| bt.map(|col| dot(row, col)))

@@ -158,7 +158,7 @@ watch(src, { recursive: true }, (_event, file) => {
   timer = setTimeout(() => {
     const files = [...pending];
     pending = new Set();
-    // A failure here must not end the process: the dev server keeps running and the next change retries.
+    // A failure here must not end the process: the next change retries.
     void (async () => {
       if (files.some((f) => f.endsWith(".ts") || f.endsWith(".css"))) await context.rebuild().catch(() => null);
       await copyStatic();

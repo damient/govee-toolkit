@@ -68,7 +68,6 @@ pub(crate) fn length_m(sku: Option<&str>) -> Option<f64> {
     }
 }
 
-/// `units` and `spacing_m` of a chain of lights.
 pub(crate) fn chain(sku: Option<&str>) -> Option<(u32, f64)> {
     match sku.and_then(device)?.geometry.as_ref()? {
         Geometry::Chain { units, spacing_m } => Some((*units, *spacing_m)),

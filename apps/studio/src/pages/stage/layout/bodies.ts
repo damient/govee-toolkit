@@ -1,5 +1,3 @@
-// The body of each light in room space, in metres. The 3D view draws it, and the overlay of the iso view frames it.
-
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { LAMP, base, orientation } from "./lamp.ts";
 import { points, shape, state } from "./model.ts";
@@ -7,7 +5,7 @@ import { add, cross } from "./strip.ts";
 import { fronts } from "./angles.ts";
 import { FACE, centerOf } from "./flood.ts";
 
-/** A sphere, a rod from `a` to `b`, or the case of a flood light at `center` that shines to `front`. */
+/** In room space, in metres: a sphere, a rod from `a` to `b`, or the case of a flood light that shines to `front`. */
 export type Body = { ball: Vec3; r: number } | { a: Vec3; b: Vec3; r: number } | { center: Vec3; front: Vec3 };
 
 /** A size to draw at, not a measurement. */
@@ -45,7 +43,6 @@ export function caseAxes(front: Vec3): [Vec3, Vec3, Vec3] {
   return [w, cross(front, w), front];
 }
 
-/** Points that bound the body: the overlay frames their projection. */
 export function hull(body: Body): Vec3[] {
   const signs = [-1, 1];
   if ("ball" in body) return signs.flatMap((x) => signs.flatMap((y) => signs.map((z): Vec3 => add(body.ball, [x, y, z], body.r))));

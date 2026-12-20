@@ -1,5 +1,4 @@
-// The cameras of the 3D view. The iso camera gives each point the place on the screen that `project` in `iso.ts` gives it,
-// so that the overlay and the pointer of the editor meet the 3D view.
+// The iso camera must give each point the screen place that `project` in `iso.ts` gives it: the overlay and the pointer use `project`.
 
 import * as THREE from "three";
 import { type Lens, type Look, type View, object, state } from "../model.ts";
@@ -12,18 +11,15 @@ const RAD = Math.PI / 180;
 
 type Side = "front" | "right" | "back" | "left";
 
-/** The direction from the room to the eye. The front faces +x. Seen from the front, the right side is +y. */
+/** The direction from the room to the eye. Seen from the front (+x), the right side is +y. */
 const SIDES: Record<Side, [number, number]> = { front: [1, 0], right: [0, 1], back: [-1, 0], left: [0, -1] };
 const SIDE_FOV = 40;
-/** The angle of the eye of a side view above the floor, in degrees. */
+/** Degrees above the floor. */
 const ELEVATION = 22;
 
 const isSide = (look: Look): look is Side => look in SIDES;
 
-/**
- * The projection matrix is the map from room space to clip space, times the place of the camera.
- * The renderer multiplies it by the inverse of that place, so the shaders still get a true view space.
- */
+/** The matrix includes the camera place: the renderer multiplies by its inverse, so the shaders get a true view space. */
 function aimIso(camera: THREE.OrthographicCamera, view: View, width: number, height: number): void {
   const [x, y, z] = state.size;
   const center = new THREE.Vector3(x / 2, y / 2, z / 2);
@@ -32,14 +28,12 @@ function aimIso(camera: THREE.OrthographicCamera, view: View, width: number, hei
   camera.up.set(0, 0, 1);
   camera.lookAt(center);
   camera.updateMatrixWorld();
-  // u and v as functions of x and y: the columns of the quarter turn.
   const [ux, vx] = rotate(1, 0, view.rot);
   const [uy, vy] = rotate(0, 1, view.rot);
   const k = view.scale;
   const [ax, ay] = [(2 * k * C) / width, (2 * k) / height];
-  // The depth runs from the viewer: a larger u + v + z is nearer. Every light and block stays inside `reach`.
+  // A larger u + v + z is nearer. `reach` must hold every light and block.
   const reach = 2 * (x + y + z) + 20;
-  // Screen x = ox + k C (v - u), screen y = oy + k (S (u + v) - z), then to -1 .. 1 with y up.
   const world = new THREE.Matrix4().set(
     ax * (vx - ux), ax * (vy - uy), 0, (2 * view.ox) / width - 1,
     -ay * S * (ux + vx), -ay * S * (uy + vy), ay, 1 - (2 * view.oy) / height,
@@ -50,10 +44,7 @@ function aimIso(camera: THREE.OrthographicCamera, view: View, width: number, hei
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 
-/**
- * The eye of a side, then the zoom and the pan of `view.side` on the screen.
- * Answers the lens that the editor reads to project, to pick and to drag.
- */
+/** Answers the lens that the editor reads to project, to pick and to drag. */
 function aimSide(camera: THREE.PerspectiveCamera, side: Side, view: View, width: number, height: number): Lens {
   const aspect = width / height;
   const [x, y, z] = state.size;

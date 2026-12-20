@@ -573,10 +573,10 @@ commands:
 overrides: {}
 
 # optional: the physical size of the SKU, in metres. `length_m` is the lit
-# length of a strip; `width_m` and `height_m` give a surface. `units` and
+# length of a strip. `width_m` and `height_m` give a surface. `units` and
 # `spacing_m` give separate lights on one cable: the count of lights, and the
 # longest cable between two neighbours. Take the size from the product
-# specification or measure it; never derive it from a pixel count. Leave the
+# specification or measure it. Never derive it from a pixel count. Leave the
 # block out where nobody knows the size.
 geometry: {}
 
@@ -644,10 +644,8 @@ measurements: {}        # optional: numbers taken from a physical unit:
                         #
                         # `frame_gap_ms` is, per mode, the shortest wait
                         # between two frames of one paint with which no frame
-                        # was lost. Where recorded, each frame of a paint goes
-                        # in its own command, that far apart. A mode with no
-                        # value sends the frames of a paint together: over
-                        # `lan`, in one `ptReal`.
+                        # was lost. Where recorded, each frame goes in its own
+                        # command, that far apart.
                         #
                         # `segment_grid` is `[columns, rows]` of the cells of
                         # the `role: draw` entry. The SDK ignores a grid whose
@@ -709,11 +707,9 @@ verified:
 #   models:             # required: one entry per SKU. `category` is
 #     - { sku: "", name: "", category: "" }   # optional: the category that
 #                       # the source gives the model
-#                       # `length_m` is optional: the lit length of a strip
-#                       # or a rope that the model name gives, as "(5m)".
-#                       # A kit "(2*10m)" gives the sum. The model gets it
-#                       # as its `geometry`. `xtask lan` writes it in
-#                       # govee-lan.yaml and checks it in the other listings.
+#                       # `length_m` is optional: the `geometry` that the
+#                       # model name gives, as "(5m)", or "(2*10m)" for 20 m.
+#                       # `xtask lan` writes it and checks it.
 #
 # A SKU or an `aliases:` entry of a device file wins over the listing. A SKU
 # that two listings name, or one listing twice, fails to load.

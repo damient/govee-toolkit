@@ -2,14 +2,13 @@ import { type Found } from "../../core/api.ts";
 import { status } from "../../core/control.ts";
 import { type Answer, byLabel, stateDot } from "./room.ts";
 
-/** The status answer of each light of the rooms step, and the order of the pool that follows from it. */
 export class Answers {
   private readonly answers = new Map<string, boolean>();
   private sorting: ReturnType<typeof setTimeout> | undefined;
   private readonly root: HTMLElement;
   private readonly lights: Found[];
 
-  /** Ask each light of `lights` for its state. `signal` cancels the requests: a light that does not answer holds a connection. */
+  /** A light that does not answer holds a connection: `signal` cancels the requests. */
   constructor(root: HTMLElement, lights: Found[], signal: AbortSignal) {
     this.root = root;
     this.lights = lights;
@@ -32,7 +31,6 @@ export class Answers {
     return this.answers.get(id);
   }
 
-  /** The lights that answer first, then by name. */
   order(lights: Found[]): Found[] {
     const late = (light: Found): number => (this.answers.get(light.id) === true ? 0 : 1);
     const sorted = [...lights];
@@ -50,7 +48,7 @@ export class Answers {
     }, 300);
   }
 
-  /** Move the chips of the pool to the order of `order`. A drag in progress puts the move off. */
+  /** A drag in progress delays the move. */
   private resort(): void {
     if (this.root.classList.contains("dragging")) {
       this.sorting = setTimeout(() => {

@@ -29,7 +29,6 @@ export const byLabel = (a: Found, b: Found): number => labelOf(a).localeCompare(
 /** `undefined` while the light has not answered the status request. */
 export type Answer = boolean | undefined;
 
-/** The dot of `id`: grey with a pulse while the status request runs, green when the light answers. */
 export function stateDot(id: string, answer: Answer): HTMLElement {
   const text = t(answer === undefined ? "light.checking" : answer ? "home.light.online" : "light.offline");
   const dot = element("span", answer === undefined ? "chip-dot checking" : answer ? "chip-dot online" : "chip-dot");

@@ -32,8 +32,7 @@ pub struct DeviceFacts {
     /// `measurements.zone_0_end` is `top`.
     #[serde(default)]
     pub zone_0_top: bool,
-    /// `geometry.units`: separate lights on one cable. Each joint of the path
-    /// is one light.
+    /// `geometry.units`: lights on one cable, one per joint of the path.
     #[serde(default)]
     pub units: Option<u32>,
 }
@@ -273,14 +272,11 @@ fn lamp(
         .collect()
 }
 
-/// The joint that pixel `i` of `n` sits at, on a chain of `joints` lights.
-/// The beams of a chain follow the same rule.
+/// The joint of pixel `i` of `n`, on a chain of `joints` lights.
 pub(crate) fn joint_of(i: usize, joints: usize, n: usize) -> usize {
     i * joints / n
 }
 
-/// The pixels share the lights in zone order: light k holds the pixels from
-/// `k * n / units` on, at its joint.
 fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
     let units = joints.len().max(1);
     (0..n)
@@ -307,7 +303,6 @@ fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
         .collect()
 }
 
-/// The pixels spread evenly along the length of `points`.
 fn strip(points: &[[f64; 3]], n: u32) -> Vec<Pixel> {
     let mut knots = vec![0.0];
     for w in points.windows(2) {
@@ -324,15 +319,13 @@ fn strip(points: &[[f64; 3]], n: u32) -> Vec<Pixel> {
     along(points, &knots, n, |i| (f64::from(i) + 0.5) / f64::from(n))
 }
 
-/// The pixels of a light whose joints give their place along it: pixel `i`
-/// sits at `i / (n - 1)`, between the two joints that hold that place.
+/// The first and the last pixels sit on the ends.
 fn sections(points: &[[f64; 3]], knots: &[f64], n: u32) -> Vec<Pixel> {
     let last = f64::from(n.saturating_sub(1).max(1));
     along(points, knots, n, |i| f64::from(i) / last)
 }
 
-/// `knots` holds one place per joint, 0 to 1, in order. `place` gives the
-/// place of pixel `i`. A place outside the knots stays at the nearest end.
+/// A place outside `knots` stays at the nearest end.
 fn along(points: &[[f64; 3]], knots: &[f64], n: u32, place: impl Fn(u32) -> f64) -> Vec<Pixel> {
     let first = points.first().copied().unwrap_or_default();
     (0..n)

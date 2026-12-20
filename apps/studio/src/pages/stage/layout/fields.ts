@@ -37,7 +37,6 @@ export function numberField(mark: Mark, value: number, set: (v: number) => void,
   return inset(mark, input);
 }
 
-/** One line of number fields, one per mark. */
 export function triple(title: string, marks: readonly Mark[], values: number[], set: (i: number, v: number) => void, spec: NumberSpec = {}): HTMLElement {
   return line(
     title,

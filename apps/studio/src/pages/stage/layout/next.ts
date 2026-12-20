@@ -19,7 +19,6 @@ import { t } from "../../../core/i18n.ts";
 /** The height of a new camera, in metres. */
 const EYE = 1.4;
 
-/** The block that the block tool draws from `a` to `b`, as `state.next` sets it. */
 export function draftOf(a: Pt, b: Pt): Block {
   const { kind, shape, levels, leaves, foliage, leaf, trunk, width, crown } = state.next;
   const base = DEFAULTS[kind];
@@ -53,7 +52,6 @@ export function draftOf(a: Pt, b: Pt): Block {
   return draft;
 }
 
-/** The shape of the next plain block. A cylinder can be hollow. */
 function nextBlock(): HTMLElement[] {
   const next = state.next;
   const fields = [
@@ -115,7 +113,6 @@ function nextTree(): HTMLElement[] {
   });
 }
 
-/** The type of the next block and its options, alone in the panel while the block tool is on. */
 export function blocksSection(): HTMLElement {
   const head = element("h2", "stage-section-title", t("stage.blocks"));
   const action = iconButton(CLOSE, t("modal.close"));

@@ -72,8 +72,7 @@ const LINES: [&str; 4] = [
     "Neon Rope Light",
 ];
 
-/// The lit length that the model name gives, as `(5m)` or `(2*10m)`, in
-/// metres. A kit of two strips gives the sum: Studio draws it as one chain.
+/// A kit of two strips gives the sum: Studio draws it as one chain.
 pub(crate) fn length_m(model: &Value) -> Option<f64> {
     if !LINES.contains(&text(model, "category")) {
         return None;
@@ -86,8 +85,7 @@ pub(crate) fn length_m(model: &Value) -> Option<f64> {
     (length.is_finite() && length > 0.0).then_some(length)
 }
 
-/// Panics when a listed model has no `length_m` that its name gives, or one
-/// that its name does not give. The hand-written listings carry it too.
+/// The hand-written listings must carry `length_m` too.
 pub(crate) fn check_lengths(list: &Value, catalog: &Catalog) {
     let wrong: Vec<String> = models(list)
         .iter()

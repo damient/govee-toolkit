@@ -1,5 +1,3 @@
-// The photo is taken from a camera block of the room: its place and aim are the first guess of the pose.
-
 import type { Block, Vec3 } from "../../../../core/stage.ts";
 import { aimOf, cameras, lensTip } from "../camera.ts";
 import { kindName } from "../widgets.ts";

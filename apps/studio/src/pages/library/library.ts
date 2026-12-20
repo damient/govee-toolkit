@@ -31,7 +31,7 @@ export function resetLibrary(): void {
 
 type Data = Library & { presets: readonly Preset[]; basic: BasicScene[] };
 
-/** `room` keeps the scenes of that room. The tracks and the presets belong to no room. */
+/** The tracks and the presets belong to no room. */
 function content(data: Data, context: Context, room: string | null): Section<Segment>[] {
   const basic = data.basic.filter((scene) => room === null || scene.room === room);
   const scenes: Section<Segment> = { segment: "scenes", cards: basic.map((scene) => basicSceneCard(scene, context)) };
@@ -72,7 +72,6 @@ const readAll = (data: Data | null, names: Names) =>
     rooms().catch(() => names.rooms),
   ]);
 
-/** The room filter shows when there is a room, on a segment that holds the scenes. */
 const filterHidden = (names: Names): boolean => names.rooms.length === 0 || ["tracks", "presets"].includes(SPEC.memory.segment);
 
 export function libraryPage(view: HTMLElement, signal: AbortSignal): void {

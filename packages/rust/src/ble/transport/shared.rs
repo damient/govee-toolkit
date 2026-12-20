@@ -246,8 +246,8 @@ impl Shared {
     /// # Errors
     ///
     /// [`Error::Io`] if the scan fails, or [`Error::Unreachable`] if nothing
-    /// is advertising at the handle once it has run: the device is off, out
-    /// of range or held by another controller.
+    /// advertises at the handle after it: the device is off, out of range or
+    /// held by another controller.
     async fn rediscover(&self, id: &DeviceId, endpoint: &str) -> Result<Arc<dyn Peripheral>> {
         let window = self.options.rescan_window;
         self.scan(window).await?;

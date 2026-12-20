@@ -34,14 +34,12 @@ function unrotate(u: number, v: number, r: number): Pt {
   }
 }
 
-/** The point in clip space through `m`, divided by w. */
 function apply(m: number[], [x, y, z]: Vec3): Vec3 {
   const at = (r: number): number => (m[r] ?? 0) * x + (m[r + 4] ?? 0) * y + (m[r + 8] ?? 0) * z + (m[r + 12] ?? 0);
   const w = at(3) || 1e-9;
   return [at(0) / w, at(1) / w, at(2) / w];
 }
 
-/** The ray under a point of the screen of a side view: its start on the near plane, and its direction. */
 function ray(sx: number, sy: number, lens: Lens): [Vec3, Vec3] {
   const [nx, ny] = [(2 * sx) / lens.width - 1, 1 - (2 * sy) / lens.height];
   const a = apply(lens.inverse, [nx, ny, -1]);
@@ -65,7 +63,6 @@ export function project(point: Vec3, view: View): Pt {
   return [view.ox + (v - u) * C * view.scale, view.oy + ((u + v) * S - z) * view.scale];
 }
 
-/** The point at height `z` under a point of the screen. */
 export function unproject(sx: number, sy: number, z: number, view: View): Pt {
   if (view.lens) {
     const [x, y] = meet(ray(sx, sy, view.lens), 2, z);
@@ -86,10 +83,7 @@ export function viewRay(s: Pt, view: View): [Vec3, Vec3] {
   return [[x0 + (x1 - x0) * high, y0 + (y1 - y0) * high, high], [x0 - x1, y0 - y1, -1]];
 }
 
-/**
- * The point under `s` on the plane that faces the view through `anchor`.
- * The iso view slides on the level of `anchor`, a side view on the plane square to its depth.
- */
+/** The iso view slides on the level of `anchor`, a side view on the plane square to its depth. */
 export function slide(s: Pt, anchor: Vec3, view: View): Vec3 {
   if (view.lens) return meet(ray(s[0], s[1], view.lens), view.lens.depth, anchor[view.lens.depth]);
   return [...unproject(s[0], s[1], anchor[2], view), anchor[2]];
@@ -102,13 +96,12 @@ export function scaleAt(at: Vec3, view: View): number {
   return Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]));
 }
 
-/** The rise in metres of a drag from `start` to `s` that lifts `at`. */
+/** In metres. */
 export function liftBy(start: Pt, s: Pt, at: Vec3, view: View): number {
   if (view.lens) return slide(s, at, view)[2] - slide(start, at, view)[2];
   return (start[1] - s[1]) / view.scale;
 }
 
-/** The direction from the room to the viewer, in room space. */
 export function toViewer(view: View): Vec3 {
   return [...unrotate(1, 1, view.rot), 1];
 }

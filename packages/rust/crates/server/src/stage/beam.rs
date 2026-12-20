@@ -1,23 +1,18 @@
-//! The beam of a light that has a front, such as a flood light:
-//! `docs/stage.md`, "Pixels".
+//! The beam of a light with a front: `docs/stage.md`, "Beams".
 
 use crate::stage::files::{Placement, Stage};
 use crate::stage::fx::Pixel;
 use crate::stage::room::joint_of;
 use crate::stage::vec3;
 
-/// A beam that reaches no wall, floor or ceiling ends this far from its light,
-/// in metres. Outdoors, only the ground stops a beam.
+/// The length of a beam that meets no surface, in metres.
 pub(crate) const THROW: f64 = 4.0;
 
-/// Outdoors, a beam closer to level than this lights no surface that the
-/// eye sees. The sine of 30 degrees: a flood light of a garden 16 degrees
-/// up lit nothing.
+/// Outdoors, a beam closer to level than this sine (30 degrees) lights no
+/// surface in view. A garden flood light 16 degrees up lit nothing.
 const LEVEL: f64 = 0.5;
 
-/// The far end of the beam of each pixel, in pixel order, or `None` for a
-/// level beam that lights no surface. Empty when the placement gives no
-/// `facings`, or when its pixels do not follow the joints of a chain.
+/// `None` for a level beam outdoors. Empty off a chain with `facings`.
 pub(crate) fn ends(
     stage: &Stage,
     place: &Placement,
@@ -46,8 +41,7 @@ pub(crate) fn ends(
         .collect()
 }
 
-/// Where a beam from `from` along `facing` meets the bounds of the area.
-/// `None` outdoors for a beam that is close to level.
+/// Where the beam meets the bounds of the area. `None`: see [`LEVEL`].
 pub(crate) fn end(stage: &Stage, from: [f64; 3], facing: [f64; 3]) -> Option<[f64; 3]> {
     let norm = vec3::len(facing);
     if norm == 0.0 || !norm.is_finite() {

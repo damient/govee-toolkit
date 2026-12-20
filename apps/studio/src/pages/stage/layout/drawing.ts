@@ -1,5 +1,3 @@
-// The group of the light page while the user draws a strip: the mode of the lines, what is drawn, and the end.
-
 import { drawn, endDrawing, setStraight, undoPoint } from "./draw.ts";
 import { state } from "./model.ts";
 import { group, line } from "../../../components/line/line.ts";

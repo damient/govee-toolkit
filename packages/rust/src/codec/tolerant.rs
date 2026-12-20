@@ -1,8 +1,6 @@
-//! An installed catalog release can carry a descriptive field that a later
-//! build added. A tolerant load drops that field and keeps the file, so the
-//! build keeps the rest of the release. Only the blocks below are tolerant: an
-//! unknown field anywhere else can change the bytes sent, and the file stays
-//! refused until its `requires:` holds it back. `docs/catalog-updates.md`.
+//! A tolerant load drops a key of `geometry:` or of a `models:` row that a
+//! later build added, and keeps the file. Elsewhere an unknown key can change
+//! the bytes sent, so the file stays refused. `docs/catalog-updates.md`.
 
 use std::borrow::Cow;
 
@@ -13,8 +11,6 @@ use super::load::device_file;
 use super::{Catalog, Inner};
 
 impl Catalog {
-    /// [`Catalog::from_parts`] for an installed release: an unknown key in
-    /// `geometry:` or in a row of `models:` goes, and the file loads.
     #[cfg(any(feature = "transport", test))]
     pub(crate) fn from_bundle_parts<'a, 'b, 'c>(
         sources: impl IntoIterator<Item = (&'a str, &'a str)>,
@@ -30,7 +26,6 @@ impl Catalog {
 }
 
 impl Inner {
-    /// The text to parse: `yaml`, trimmed for an installed release.
     pub(super) fn source<'a>(&self, file: &str, yaml: &'a str) -> Result<Cow<'a, str>> {
         if self.tolerant {
             trim(file, yaml)
@@ -40,19 +35,13 @@ impl Inner {
     }
 }
 
-/// Every key of `geometry:`. A key that `Geometry` reads goes here too.
+/// Every key that `Geometry` reads. Keep the two lists in step.
 pub(super) const GEOMETRY: &[&str] = &["length_m", "width_m", "height_m", "units", "spacing_m"];
 
-/// Every key of a row of `models:` in a listing. A key that the row reads goes
-/// here too.
+/// Every key that `ModelRow` reads. Keep the two lists in step.
 pub(super) const MODEL_ROW: &[&str] = &["sku", "name", "category", "length_m"];
 
-/// `yaml` without the keys that this build does not know in `geometry:` and
-/// in each row of `models:`. A `geometry:` left empty goes too.
-///
-/// # Errors
-///
-/// [`super::Error::DeviceFile`] if `yaml` does not parse.
+/// Errors with [`super::Error::DeviceFile`] if `yaml` does not parse.
 pub(super) fn trim<'a>(file: &str, yaml: &'a str) -> Result<Cow<'a, str>> {
     let mut value: Value = serde_norway::from_str(yaml).map_err(|e| device_file(file, e))?;
     let Some(root) = value.as_mapping_mut() else {

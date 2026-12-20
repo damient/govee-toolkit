@@ -13,7 +13,6 @@ const SAME: Record<string, string> = {
 
 export interface Kind {
   family: string | null;
-  /** The category of a listed model, whose family is the generic one of the listing. */
   category?: string | null;
 }
 

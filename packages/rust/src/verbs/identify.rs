@@ -60,22 +60,18 @@ impl Identify {
 impl DeviceHandle<'_> {
     /// Power the device on and paint one color.
     ///
-    /// Over a mode whose send acknowledges nothing, the pass first asks the
-    /// device for its status: the answer is what tells a person that the
-    /// device is there. A device file that marks no `role: status` skips
-    /// that question.
-    ///
-    /// The pass then sends the `power` role, the `brightness` role and the
-    /// `color` role, over the mode a send goes over now. It waits
+    /// The pass sends the `power` role, the `brightness` role and the `color`
+    /// role, over the mode a send goes over now. It waits
     /// [`DeviceHandle::command_gap`] between two of them, which one device
-    /// needs to apply all three.
+    /// needs to apply all three. Over a mode whose send acknowledges nothing,
+    /// it first asks for the status, unless the file marks no `role: status`.
     ///
     /// # Errors
     ///
-    /// [`crate::transport::Error::Unreachable`] if the device does not answer
-    /// that status request, and as for [`DeviceHandle::power`] and
-    /// [`DeviceHandle::color`]. A device file that marks no
-    /// `role: brightness` costs nothing: the pass leaves the brightness alone.
+    /// [`crate::transport::Error::Unreachable`] if the status gets no answer,
+    /// and as for [`DeviceHandle::power`] and [`DeviceHandle::color`]. A file
+    /// that marks no `role: brightness` is not an error: the pass leaves the
+    /// brightness alone.
     pub async fn identify(&self, options: &Identify) -> Result<()> {
         let gap = self.command_gap()?;
         if self.needs_answer()? {

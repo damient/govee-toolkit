@@ -7,9 +7,9 @@ use crate::codec::error::Result;
 /// Encode several commands of one device, in order.
 ///
 /// Consecutive commands share one envelope when they carry one `payload:`
-/// that names `${frames}` alone, and no frame expects an answer. A device
-/// that records `measurements.frame_gap_ms` for `mode` gets one envelope per
-/// command: it loses frames that share one.
+/// that names `${frames}` alone, and no frame expects an answer.
+/// A device that records `measurements.frame_gap_ms` for `mode` gets one
+/// envelope per command.
 ///
 /// # Errors
 ///

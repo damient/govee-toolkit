@@ -1,6 +1,5 @@
-// The steps of a trace: take the photo, line up the room with its corners on it, then trace the light. The light step has
-// two kinds of points. The shape points follow the cable from the plug to the far end. The white dots pin their LED to
-// a place on that line. Each point lands in the room where its ray meets a block, a wall or the floor.
+// The shape points follow the cable from the plug to the far end. The white dots pin their LED to a place on that line.
+// Each point lands where its ray meets a block, a wall or the floor.
 
 import type { Vec3 } from "../../../../core/stage.ts";
 import type { Seen } from "./api.ts";
@@ -16,13 +15,12 @@ type Px = [number, number];
 export type Step = "photo" | "room" | "light";
 export type Mode = "shape" | "marks";
 
-/** A white dot on the photo, and the LED that shows it. */
 export interface Ref {
   led: number;
   px: Px;
 }
 
-/** The joints of the light in the room, and the place of each one along it: 0 at the plug, 1 at the far end. */
+/** `along` runs from 0 at the plug to 1 at the far end. */
 export interface Traced {
   path: Vec3[];
   along: number[];
@@ -34,7 +32,6 @@ function button(text: string, run: () => void): HTMLButtonElement {
   return b;
 }
 
-/** The LEDs that show white between the two ends. */
 function marksOf(leds: number, every: number): number[] {
   const out: number[] = [];
   if (every > 0) for (let k = every; k < leds - 1; k += every) out.push(k);
@@ -42,7 +39,6 @@ function marksOf(leds: number, every: number): number[] {
 }
 
 
-/** The place on the line `line` nearest to `p`: the index of the part and the fraction along it. */
 function nearest(line: Px[], p: Px): { k: number; f: number } {
   let best = { k: 0, f: 0, d: Number.POSITIVE_INFINITY };
   for (let k = 0; k + 1 < line.length; k += 1) {
@@ -80,20 +76,16 @@ function fill(points: Vec3[], known: (number | null)[]): number[] {
 export class Steps {
   step: Step = "photo";
   mode: Mode = "shape";
-  /** The shape points, from the plug to the far end. */
   readonly taps: Px[] = [];
-  /** The white dots placed so far, in the order of their LEDs. */
+  /** In the order of their LEDs. */
   readonly refs: Ref[] = [];
-  /** The switch of the steps, shown once the photo is in. */
   readonly switch: HTMLElement;
-  /** The line of the light step: what to click next, with the buttons of the points. */
   readonly row = element("div", "trace-head");
   private readonly tools: HTMLElement[];
   /** The light takes white dots: a neon rope takes the shape alone. */
   private readonly dots: boolean;
   private readonly set: (step: Step) => void;
   private readonly changed: () => void;
-  /** The LEDs of the white dots, once the light shows them. */
   private marks: number[] = [];
   private count = 0;
 
@@ -139,7 +131,7 @@ export class Steps {
     this.tools = dots ? [mode.node, undo, clear] : [undo, clear];
   }
 
-  /** The white dots that the light shows: `leds` hues, a white one every `every`. A change clears the placed dots. */
+  /** A change clears the placed dots. */
   lit(leds: number, every: number): void {
     const marks = marksOf(leds, every);
     if (leds === this.count && marks.join() === this.marks.join()) return;
@@ -164,14 +156,12 @@ export class Steps {
     return this.taps.length > 1;
   }
 
-  /** A click off the line adds a shape point. A white dot goes on the line alone. */
   tap(px: Px): void {
     if (this.mode !== "shape") return;
     this.taps.push(px);
     this.changed();
   }
 
-  /** A click on the line between two shape points: a bend there, or the next white dot. */
   insert(index: number, px: Px): void {
     if (this.mode === "marks") {
       const led = this.marks[this.refs.length];
@@ -196,7 +186,6 @@ export class Steps {
     });
   }
 
-  /** The place on the shape nearest to `px`. */
   private onLine(px: Px): Px {
     if (this.taps.length < 2) return px;
     const { k, f } = nearest(this.taps, px);
@@ -218,7 +207,7 @@ export class Steps {
     this.changed();
   }
 
-  /** The shape in the room, with each white dot as a joint on it. A point that meets nothing drops out. */
+  /** A point that meets nothing drops out. */
   traced(seen: Seen, size: Px): Traced {
     const hits = this.taps.flatMap((px) => {
       const p = cast(seen, size, px);
@@ -240,14 +229,12 @@ export class Steps {
     return { path: joints.map((j) => j.p), along: along.map((v) => Math.round(v * 1e4) / 1e4) };
   }
 
-  /** Shows the step: the room step shows the corner line, the light step this row. */
   show(fitRow: HTMLElement): void {
     this.row.hidden = this.step !== "light";
     fitRow.hidden = this.step !== "room";
     this.row.replaceChildren(alert({ tone: "info", title: this.next(), body: t(this.dots ? "stage.trace.taps.help" : "stage.trace.taps.help.shape"), actions: this.tools }));
   }
 
-  /** What to click next. */
   private next(): string {
     const k = this.refs.length;
     const total = this.marks.length;

@@ -4,7 +4,6 @@ import { type Move, moving } from "./move.ts";
 import type { Paint } from "./paint.ts";
 import { project } from "./iso.ts";
 
-/** A drag of the group tool: a frame from `start`, or a move of the group. */
 export type GroupDrag = { kind: "frame"; start: Pt; add: boolean } | ({ kind: "move"; toggle?: Member } & Move);
 
 const same = (m: Member): ((g: Member) => boolean) => (g) => g.kind === m.kind && g.id === m.id;
@@ -26,10 +25,8 @@ function groupPoints(): Vec3[] {
   });
 }
 
-/**
- * A press on a member moves the group, and a click without a drag takes it out.
- * A press on another block or light adds it and moves the group. A press on the floor starts a frame: Shift adds to the group.
- */
+/** A press on a member moves the group, and a click without a drag takes it out. A press on another item adds it.
+ * A press on the floor starts a frame: Shift adds to the group. */
 export function groupBegin(s: Pt, member: Member | null, shift: boolean): GroupDrag {
   state.selection = null;
   if (!member) {
@@ -52,7 +49,6 @@ export function frameTo(s: Pt): void {
 
 const middle = (p: Vec3, size: Vec3): Vec3 => [p[0] + size[0] / 2, p[1] + size[1] / 2, p[2] + size[2] / 2];
 
-/** The blocks whose middle and the lights with a point inside the frame join the group. */
 export function frameEnd(drag: { start: Pt; add: boolean }): void {
   const [a, b] = state.marquee ?? [drag.start, drag.start];
   const inside = (q: Pt): boolean =>

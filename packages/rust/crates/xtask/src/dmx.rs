@@ -6,10 +6,7 @@
 use govee_toolkit::codec::{Catalog, Device};
 use govee_toolkit::profile::{Personality, Profile, Scale, Slot};
 
-/// How many channels `personality` takes on `device`, as a table cell.
-///
-/// `-` where the device serves it through nothing, or only wider than one
-/// universe.
+/// `-` where the device does not serve `personality` in one universe.
 fn width(device: &Device, personality: Personality) -> String {
     match Profile::of(device, personality) {
         Ok(profile) => profile.width().to_string(),

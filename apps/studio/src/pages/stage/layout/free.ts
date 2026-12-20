@@ -1,5 +1,4 @@
-// A free path comes from photos: its joints keep any spacing and any direction. The moves turn, scale and flip it
-// as one rigid shape, and keep it above the floor.
+// A free path comes from photos: its joints keep any spacing and any direction. A move keeps its shape.
 
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { count, cross, dist, dot, straight } from "./strip.ts";
@@ -16,7 +15,6 @@ const SHRINK = "M5 12h14";
 export const FLIP = "M4 8h14l-3-3M20 16H6l3 3";
 const STRAIGHT = "M4 12h16";
 
-/** The middle of the box around the path. */
 function center(path: Vec3[]): Vec3 {
   const c: Vec3 = [0, 0, 0];
   for (const k of [0, 1, 2] as const) {
@@ -41,7 +39,6 @@ function turn(v: Vec3, k: Vec3, angle: number): Vec3 {
   return [v[0] * c + kv[0] * s + k[0] * d, v[1] * c + kv[1] * s + k[1] * d, v[2] * c + kv[2] * s + k[2] * d];
 }
 
-/** The horizontal axis square to the line from the first joint to the last one. */
 function across(path: Vec3[]): Vec3 {
   const [a, b] = [path[0], path.at(-1)];
   const [dx, dy] = a && b ? [b[0] - a[0], b[1] - a[1]] : [0, 0];
@@ -49,7 +46,6 @@ function across(path: Vec3[]): Vec3 {
   return n < 1e-6 ? [1, 0, 0] : [dy / n, -dx / n, 0];
 }
 
-/** A turn of 15° about the vertical axis, or about a horizontal axis, through the middle of the path. */
 function turnFree(path: Vec3[], vertical: boolean): Vec3[] {
   const c = center(path);
   const axis: Vec3 = vertical ? across(path) : [0, 0, 1];

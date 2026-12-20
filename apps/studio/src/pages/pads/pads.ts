@@ -114,7 +114,6 @@ class PadsView {
     this.show(grids);
   }
 
-  /** The name that Save keeps: the field, or the name before the edit when the field is empty. */
   private name(): string {
     const typed = this.draft?.name.trim() ?? "";
     return typed === "" ? this.baseName : typed;

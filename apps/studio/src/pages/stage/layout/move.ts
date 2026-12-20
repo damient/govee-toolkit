@@ -14,7 +14,6 @@ export interface Move {
   keep?: boolean;
 }
 
-/** A move of `moved`, which the drag changes in place, from the pointer at `s`. */
 export function moving(moved: Vec3[], s: Pt): Move {
   return { start: s, moved, dirty: false, origin: moved.map((p) => [...p] as Vec3), plane: moved.map((p) => unproject(s[0], s[1], p[2], state.view)) };
 }
@@ -32,7 +31,6 @@ export function moveTo(drag: Move, s: Pt, event: PointerEvent): void {
     }
     const lens = state.view.lens;
     if (lens) {
-      // A side view keeps the depth: the point moves across the screen.
       const k = lens.depth === 0 ? 1 : 0;
       p[k] = to(o[k], slide(s, o, state.view)[k] - slide(drag.start, o, state.view)[k]);
       continue;

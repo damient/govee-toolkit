@@ -9,8 +9,7 @@ use crate::stage::scene::{LightSettings, Master, Scene};
 
 #[derive(Debug, Clone)]
 pub(super) struct Derived {
-    /// After `zoom`. A pixel with a beam gives one sample per place of
-    /// [`beams::samples`].
+    /// After `zoom`, one per sample of [`beams::samples`].
     pub(super) pixels: Vec<Pixel>,
     /// The pixel of the room of each sample. Empty when no light has a beam.
     pub(super) owner: Vec<usize>,

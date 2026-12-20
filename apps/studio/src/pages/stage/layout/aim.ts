@@ -1,5 +1,4 @@
-// A drag on the chevron of a flood light or of a lamp aims it. The pointer, on the level of the light, sets the turn about
-// the vertical. Shift tilts it instead. Alt turns the snap off. The spin of a lamp does not change.
+// A drag on the chevron sets the turn. Shift tilts instead. Alt turns the snap off. The spin of a lamp does not change.
 
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { type Pt, changed, checkpoint, state } from "./model.ts";
@@ -9,7 +8,6 @@ import { centerOf } from "./flood.ts";
 import { unproject } from "./iso.ts";
 import { clamp } from "../../../core/math.ts";
 
-/** The snap of an angle, in degrees. */
 const STEP = 15;
 /** Degrees of tilt per pixel of a Shift drag. */
 const TILT = 0.5;
@@ -32,7 +30,7 @@ export function aim(target: Placed, index: number, start: Pt): Aim {
 
 const snapAngle = (a: number, free: boolean): number => (free ? Math.round(a * 10) / 10 : Math.round(a / STEP) * STEP);
 
-/** The direction of `s` from `center` on the floor, in degrees, or `null` too near the center. */
+/** Degrees, or `null` too near the center. */
 function azimuth(s: Pt, center: Vec3): number | null {
   const [x, y] = unproject(s[0], s[1], center[2], state.view);
   if (Math.hypot(x - center[0], y - center[1]) < 0.02) return null;

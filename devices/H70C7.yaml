@@ -43,7 +43,9 @@ modes:
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
     unreachable: {}
     notes: >-
-      Requires LAN Control enabled in the Govee Home app. Nobody probed this model: the commands are the ones that H70C4 answered. The segment channel carries 255 zones at most, against 500 LEDs.
+      Requires LAN Control enabled in the Govee Home app. Nobody probed this
+      model: the commands are the ones that H70C4 answered. The segment
+      channel carries 255 zones at most, against 500 LEDs.
   ble:
     support: unknown
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]

@@ -49,7 +49,6 @@ function command(event: KeyboardEvent, key: string): void {
   event.preventDefault();
 }
 
-/** While the user draws a strip: Enter or Escape ends the drawing, Backspace takes back the last joint. */
 function drawKey(event: KeyboardEvent, key: string): void {
   if (key === "enter" || key === "escape") endDrawing();
   else if (key === "backspace" || key === "delete") undoPoint();

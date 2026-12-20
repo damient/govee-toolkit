@@ -1,13 +1,12 @@
-// The stones and the blades on a floor that is not flat: real geometry, so that each one takes the light of the pixels from its own side.
+// Real geometry: each stone and blade takes the light of the pixels from its own side.
 
 import * as THREE from "three";
 import type { Floor, Vec3 } from "../../../../core/stage.ts";
 
-/** Per square metre, and the most for one floor: each frame draws every instance. */
+/** Per square metre: each frame draws every instance. */
 const STONES = { density: 900, max: 70_000 };
 const BLADES = { density: 1400, max: 110_000 };
 
-/** A fixed seed: the floor looks the same at each build. */
 export function random(seed: number): () => number {
   let s = seed;
   return () => {
@@ -16,7 +15,6 @@ export function random(seed: number): () => number {
   };
 }
 
-/** A blade of unit height, its base on 0, with a bend at half height. */
 function blade(): THREE.BufferGeometry {
   const w = 0.5;
   const points = [-w, 0, 0, w, 0, 0, -w * 0.6, 0.06, 0.5, w * 0.6, 0.06, 0.5, 0, 0.2, 1];
@@ -30,14 +28,12 @@ function blade(): THREE.BufferGeometry {
 /** A mesh that the pointer goes through: a ray test on each instance would make the pick slow. */
 function deaf(mesh: THREE.InstancedMesh): THREE.InstancedMesh {
   mesh.raycast = () => {
-    // The pointer takes the floor under it.
   };
   mesh.receiveShadow = true;
   mesh.castShadow = false;
   return mesh;
 }
 
-/** `dark` is the color without light, in the lit view: the light of the pixels adds to it. */
 function material(lit: boolean, side: THREE.Side): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ roughness: 1, side, emissive: lit ? 0x0a_0a_0c : 0x000000 });
 }
@@ -80,7 +76,7 @@ function blades(x: number, y: number, lit: boolean): THREE.InstancedMesh {
   return mesh;
 }
 
-/** The stones or the blades of `floor` on a floor of `size`. Empty for a flat floor. */
+/** Empty for a flat floor. */
 export function cover(floor: Floor, size: Vec3, lit: boolean): THREE.Object3D[] {
   if (floor === "gravel") return [stones(size[0], size[1], lit)];
   if (floor === "grass") return [blades(size[0], size[1], lit)];

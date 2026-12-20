@@ -23,15 +23,12 @@ export interface View {
   oy: number;
   /** The perspective of a side view, from its last frame. `null` in the iso view. */
   lens: Lens | null;
-  /** The zoom and the pan of a side view on the screen, in pixels. */
   side: { k: number; dx: number; dy: number };
 }
 
-/** A perspective camera, as the 3D view drew its last frame. */
 export interface Lens {
   /** Room space to clip space, 16 values by column. */
   clip: number[];
-  /** Clip space to room space. */
   inverse: number[];
   width: number;
   height: number;
@@ -62,16 +59,12 @@ export interface LightHit {
   screen: Pt[];
   box?: [number, number, number, number];
   strip?: boolean;
-  /** A free path: once the light is selected, each joint moves on its own. */
   free?: boolean;
-  /** A chain of lights: each point is one light, which moves on its own. */
   chain?: boolean;
-  /** The tip of the chevron of a lamp, or of each light of a chain: a drag on it aims the light. */
   arrows?: Pt[];
 }
 
 export interface Hits {
-  /** The block in front at a point of the screen. */
   block: (s: Pt) => string | null;
   lights: LightHit[];
   handles: Handle[];
@@ -96,15 +89,12 @@ export const state = {
   view: freshView(),
   look: "iso" as Look,
   selection: null as Selection,
-  /** What the group tool holds. A drag on one of them moves them all. */
   group: [] as Member[],
-  /** The frame that the group tool draws, from its first corner to the pointer. */
   marquee: null as [Pt, Pt] | null,
   tool: "select" as Tool,
   placing: null as string | null,
   draft: null as Block | null,
   ghost: null as Placed | null,
-  /** The strip that the user draws line by line: `draw.ts`. */
   drawing: null as Drawing | null,
   /** The joint of a free path that a click picked: Delete takes it away. */
   joint: null as { id: string; index: number } | null,
@@ -112,7 +102,6 @@ export const state = {
   /** The Scene view: each light shows as its lit pixels, and no light or object shows its name. */
   lit: false,
   choosing: false,
-  /** What the block tool draws. */
   next: { kind: "block" as Kind, shape: "box" as Solid, hollow: false, wall: 0.05, levels: 4, leaves: true, foliage: "round" as Foliage, leaf: "broad" as Leaf, trunk: 0.7, width: 0.8, crown: 1.3 },
 };
 
@@ -158,7 +147,6 @@ export function points(l: Placed): Vec3[] {
 
 const same = (a: Member, b: Member): boolean => a.kind === b.kind && a.id === b.id;
 export const inGroup = (m: Member): boolean => state.group.some((g) => same(g, m));
-/** The selection or a member of the group: the views mark it. */
 export const marked = (m: Member): boolean => (state.selection !== null && same(state.selection, m)) || inGroup(m);
 const exists = (m: Member): boolean => (m.kind === "object" ? object(m.id) : light(m.id)) !== undefined;
 

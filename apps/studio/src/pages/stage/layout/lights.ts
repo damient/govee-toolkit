@@ -1,5 +1,4 @@
-// The overlay of a light in the iso view: its name, its chevron, the joints of a strip, and the targets of the pointer.
-// The 3D view draws the bodies (`bodies.ts`).
+// The overlay of a light in the iso view. The 3D view draws the bodies (`bodies.ts`).
 
 import type { Placed, Vec3 } from "../../../core/stage.ts";
 import { LAMP, base, orientation } from "./lamp.ts";
@@ -54,7 +53,6 @@ function chevron(ctx: CanvasRenderingContext2D, l: Placed, center: Vec3, facing:
   return at;
 }
 
-/** The box on the screen around the body of a light, at least `min` pixels on each side. */
 function frame(l: Placed, min: number): [number, number, number, number] {
   const pts = bodiesOf(l).flatMap((b) => hull(b)).map((v) => project(v, state.view));
   const xs = pts.map((c) => c[0]);
@@ -64,7 +62,6 @@ function frame(l: Placed, min: number): [number, number, number, number] {
   return [cx - hw, cy - hh, cx + hw, cy + hh];
 }
 
-/** A bulb, a lamp or a light with no shape: a box that takes the pointer, and the name beside it. */
 function drawBody(ctx: CanvasRenderingContext2D, l: Placed, selected: boolean, p: Paint): LightHit {
   const position = l.position ?? [0, 0, 0];
   const box = frame(l, 16);
@@ -133,8 +130,6 @@ export function drawLight(ctx: CanvasRenderingContext2D, l: Placed, p: Paint): L
   return drawBody(ctx, l, selected, p);
 }
 
-/** The path that the user draws, over everything else: a thick line with a dark edge, so that it stands out on a
- * block, and a white dot with a dark ring on each joint. */
 export function drawPath(ctx: CanvasRenderingContext2D, p: Paint): void {
   const path = state.ghost?.free === true ? state.ghost.path : state.drawing?.path;
   if (!path || path.length === 0) return;

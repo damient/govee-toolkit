@@ -1,21 +1,18 @@
-// The leaves of a tree in the 3D view: square cards that each show a cluster of leaves, in one instanced mesh.
-// `alphaTest` cuts each card to the shape of its leaves, also in the shadow map: the light of a lamp goes through the gaps.
+// Each card shows a cluster of leaves. `alphaTest` also cuts the shadow map: the light of a lamp goes through the gaps.
 
 import * as THREE from "three";
 import type { Block, Foliage, Leaf, Vec3 } from "../../../../core/stage.ts";
 import { random } from "./cover.ts";
 import { surface } from "./tone.ts";
 
-/** Cards per cubic metre of crown, and the bounds for one tree: each frame draws every card. */
+/** Per cubic metre of crown: each frame draws every card. */
 const CARDS = { density: 1400, min: 60, max: 3000 };
 /** The side of a card, in metres: it grows with the gap between two cards, so that a large crown stays full. */
 const SIDE = { min: 0.14, max: 0.6, gaps: 1.8 };
-/** The side of the texture, in pixels. */
 const PIXELS = 128;
 /** The leaves cover most of a card: a small mip level keeps an alpha above `alphaTest`, so a far crown stays full. */
 const PER_CARD = 9;
 
-/** The twigs of a card of needles. */
 const TWIGS = 7;
 
 const shared = new Map<Leaf, THREE.Texture>();
@@ -46,7 +43,7 @@ function broad(g: OffscreenCanvasRenderingContext2D): void {
   }
 }
 
-/** Twigs that leave the middle of the card, each with pairs of needles. A needle stays 3 px wide: a thinner one fades out of a far crown. */
+/** A needle stays 3 px wide: a thinner one fades out of a far crown. */
 function needles(g: OffscreenCanvasRenderingContext2D): void {
   const next = random(5);
   g.lineCap = "round";
@@ -78,7 +75,7 @@ function needles(g: OffscreenCanvasRenderingContext2D): void {
   }
 }
 
-/** Light leaves or needles on a clear ground: the instance color and the color of the block tint them. `free` does not dispose a texture, so all trees share it. */
+/** `free` does not dispose a texture, so all trees share it. */
 function texture(leaf: Leaf): THREE.Texture {
   const known = shared.get(leaf);
   if (known) return known;
@@ -91,14 +88,12 @@ function texture(leaf: Leaf): THREE.Texture {
   return made;
 }
 
-/** The same tree draws the same leaves at each build. */
 function seedOf(id: string): number {
   let h = 2_166_136_261;
   for (const ch of id) h = Math.imul(h ^ (ch.codePointAt(0) ?? 0), 16_777_619) >>> 0;
   return h;
 }
 
-/** The share of its box that each crown fills. */
 const FILL: Record<Foliage, number> = { round: Math.PI / 6, cone: Math.PI / 12, cylinder: Math.PI / 4, box: 1 };
 
 /** 1 on the surface of the crown, for `x`, `y` and `z` in half sides from its center. The cone points up. */
@@ -110,7 +105,7 @@ function gauge(shape: Foliage, x: number, y: number, z: number): number {
   return Math.hypot(across, z);
 }
 
-/** A direction from the center, on the surface of the crown. Each part of the crown gets cards in proportion to its volume. */
+/** Each part of the crown gets cards in proportion to its volume. */
 function onSurface(shape: Foliage, next: () => number): Vec3 {
   for (let k = 0; k < 20; k += 1) {
     const [x, y, z] = [2 * next() - 1, 2 * next() - 1, 2 * next() - 1];
@@ -145,13 +140,11 @@ function cards(o: Block, center: THREE.Vector3, size: Vec3): THREE.InstancedMesh
   const tint = new THREE.Color();
   for (let i = 0; i < count; i += 1) {
     const [x, y, z] = onSurface(shape, next);
-    // Most cards sit near the surface of the crown, as on a real tree.
     const reach = 1 - 0.6 * next() ** 2;
     at.set(center.x + x * reach * (w / 2), center.y + y * reach * (d / 2), center.z + z * reach * (c / 2));
     q.setFromEuler(turn.set(next() * Math.PI, next() * Math.PI, next() * Math.PI * 2));
     const side = across * (0.8 + next() * 0.4);
     mesh.setMatrixAt(i, m.compose(at, q, new THREE.Vector3(side, side, side)));
-    // A card deep in the crown is darker. The instance color multiplies the color of the block.
     const shade = (0.75 + next() * 0.4) * (0.55 + 0.45 * reach);
     const warm = (next() - 0.5) * 0.16;
     mesh.setColorAt(i, tint.setRGB(shade * (1 + warm), shade, shade * (1 - warm)));
@@ -159,7 +152,6 @@ function cards(o: Block, center: THREE.Vector3, size: Vec3): THREE.InstancedMesh
   return mesh;
 }
 
-/** A unit hull, centered on 0, with `z` up. */
 function hullOf(shape: Foliage): THREE.BufferGeometry {
   if (shape === "cone") return new THREE.ConeGeometry(0.5, 1, 16).rotateX(Math.PI / 2);
   if (shape === "cylinder") return new THREE.CylinderGeometry(0.5, 0.5, 1, 16).rotateX(Math.PI / 2);
@@ -167,7 +159,7 @@ function hullOf(shape: Foliage): THREE.BufferGeometry {
   return new THREE.SphereGeometry(0.5, 16, 10);
 }
 
-/** The leaves that fill the crown of `size` at `position`, and an invisible hull that the pointer takes as block `o`. */
+/** The pointer takes the invisible hull as block `o`. */
 export function foliage(o: Block, position: Vec3, size: Vec3): THREE.Object3D[] {
   if (size[2] <= 0) return [];
   const center = new THREE.Vector3(position[0] + size[0] / 2, position[1] + size[1] / 2, position[2] + size[2] / 2);

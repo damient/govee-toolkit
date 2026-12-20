@@ -28,10 +28,8 @@ export function onLens(run: (o: Block) => void, signal: AbortSignal): void {
   });
 }
 
-/** The width over the height of the frame: 16:9, or 9:16 upright. */
 export const ratioOf = (o: Block): number => (o.portrait ? 9 / 16 : 16 / 9);
 
-/** The height of the frame over its diagonal. */
 const heightShare = (ratio: number): number => 1 / Math.hypot(ratio, 1);
 
 const clampFov = (fov: number): number => clamp(fov, FOV_RANGE);
@@ -44,7 +42,6 @@ export function focalOf(o: Block): number {
   return (DIAGONAL * heightShare(ratioOf(o))) / (2 * Math.tan(((o.fov ?? FOV) * RAD) / 2));
 }
 
-/** A new camera takes the 1× zoom. */
 export function mainLens(o: Block): void {
   o.fov = fovOfFocal(MAIN, ratioOf(o));
 }
@@ -57,7 +54,6 @@ function setFrame(o: Block, portrait: boolean): void {
   o.fov = fovOfFocal(mm, ratioOf(o));
 }
 
-/** The focal length in mm. Each input changes the camera. */
 function focalField(lens: () => Block | null): { focal: HTMLElement; input: HTMLInputElement } {
   const focal = element("label", "stage-focal");
   const input = element("input", "");
@@ -78,7 +74,6 @@ function focalField(lens: () => Block | null): { focal: HTMLElement; input: HTML
   return { focal, input };
 }
 
-/** The bar of a camera view: the frame, the zoom and the focal length in mm. Hidden on the other looks. */
 export function lensBar(lens: () => Block | null): { node: HTMLElement; sync: () => void } {
   const node = element("div", "stage-lens");
   const edit = (apply: (o: Block) => void): void => {

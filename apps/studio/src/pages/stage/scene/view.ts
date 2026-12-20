@@ -10,7 +10,6 @@ export interface Lit {
   fit: () => void;
 }
 
-/** The room lit by its pixels. The 3D view draws the pixels and the light that they throw. */
 export function litView(host: HTMLElement, signal: AbortSignal): Lit {
   let rgb: Uint8Array | null = null;
   let pixels: Pixel[] = [];

@@ -156,8 +156,8 @@ impl<'a> Resolved<'a> {
             .await
     }
 
-    /// [`crate::codec::encode_batch`], then send, `measurements.frame_gap_ms`
-    /// apart where the file records it. `None` for an empty list.
+    /// [`crate::codec::encode_batch`], then send, `frame_gap_ms` apart. `None`
+    /// for an empty list.
     pub(crate) async fn send_batch(&self, commands: &[(String, Args)]) -> Result<Option<Served>> {
         let named: Vec<(&str, &Args)> = commands
             .iter()

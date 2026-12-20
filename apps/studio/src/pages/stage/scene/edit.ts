@@ -189,7 +189,6 @@ export class Editor {
     const { duration, lenses } = this.data;
     for (const key of Object.keys(this.data)) Reflect.deleteProperty(this.data, key);
     Object.assign(this.data, JSON.parse(text));
-    // The lenses are written apart, and an undo keeps them.
     if (lenses) this.data.lenses = lenses;
     else delete this.data.lenses;
     if (!this.layer() && !this.cue()) this.selected = null;

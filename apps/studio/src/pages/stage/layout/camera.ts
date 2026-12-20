@@ -15,17 +15,14 @@ export const isCamera = (o: Block): boolean => o.kind === "camera";
 
 export const centerOf = (o: Block): Vec3 => [o.position[0] + o.size[0] / 2, o.position[1] + o.size[1] / 2, o.position[2] + o.size[2] / 2];
 
-/** A unit vector. A camera without `facing` looks at the middle of the room, level. */
 export const aimOf = (o: Block): Vec3 => unit(o.facing) ?? defaultFront(centerOf(o), state.size);
 
 export const fovOf = (o: Block): number => o.fov ?? FOV;
 
-/** The look of a camera gives that camera, the other looks give `null`. */
 export const lensOf = (look: Look): Block | null => (look.startsWith("camera:") ? (object(look.slice(7)) ?? null) : null);
 
 export const cameras = (): Block[] => state.objects.filter(isCamera);
 
-/** The turn and the tilt of the aim. The lens is in the bar of the camera view. */
 export function cameraFields(o: Block): HTMLElement[] {
   const keys = ["turn", "tilt"] as const;
   const angles = frontAngles(aimOf(o));
@@ -45,7 +42,6 @@ export function lensTip(o: Block): Vec3 {
   return [c[0] + f[0] * d, c[1] + f[1] * d, c[2] + f[2] * d];
 }
 
-/** The four corners of the field of view at `reach` metres from the lens, in the frame of the camera. */
 function frustum(o: Block, reach: number): Vec3[] {
   const f = aimOf(o);
   const side = unit([f[1], -f[0], 0]) ?? [1, 0, 0];
@@ -58,7 +54,6 @@ function frustum(o: Block, reach: number): Vec3[] {
   return [corner(1, 1), corner(-1, 1), corner(-1, -1), corner(1, -1)];
 }
 
-/** The field of view as short segments from the lens, then the frame: pairs of ends. A wide lens gets shorter lines, so its frame stays small. */
 export function fovLines(o: Block): Vec3[] {
   const spread = Math.tan((fovOf(o) * Math.PI) / 360) * Math.max(1, ratioOf(o));
   const ends = frustum(o, Math.min(REACH, SPAN / spread));

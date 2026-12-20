@@ -1,5 +1,3 @@
-// The Save button of an editor, and the data of the last save that tells a change from a value that came back.
-
 import { faultToast, toast } from "../toast/toast.ts";
 import { confirmLeave } from "../modal/modal.ts";
 import { button } from "../button/button.ts";
@@ -22,7 +20,6 @@ export class Saved {
     return stable(this.read());
   }
 
-  /** Take `text` as the saved data. Without it, the data now. */
   take(text: string = this.text()): void {
     this.stored = text;
   }
@@ -42,19 +39,16 @@ export interface SaveSpec {
   label?: string;
   /** The title of the toast after a save. Without it, no toast. */
   saved?: string;
-  /** The title of the toast after a failure. */
   failed?: () => string | undefined;
-  /** The body of the question before a leave with changes that are not saved. */
   leave: string;
 }
 
 export interface SaveButton {
   button: HTMLButtonElement;
-  /** Call after each change. */
   update: () => void;
 }
 
-/** The Save button, also on Cmd or Ctrl and S, also from a field. A leave with changes that are not saved asks first. */
+/** Also on Cmd or Ctrl and S. A leave with changes that are not saved asks first. */
 export function saveButton(spec: SaveSpec, signal: AbortSignal): SaveButton {
   const node = button(spec.label ?? t("stage.save"), { primary: true });
   let busy = false;

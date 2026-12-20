@@ -22,7 +22,6 @@ export interface ShelfSpec<S extends string> {
   labels: Record<S | "all", Key>;
   /** The segment of the page. It stays while the user moves between pages. */
   memory: { segment: S | "all" };
-  /** Called after the user picks another segment. */
   changed?: (segment: S | "all") => void;
 }
 
@@ -44,7 +43,6 @@ function spacer(heading: HTMLElement): HTMLElement {
   return heading;
 }
 
-/** The segment of the address wins over the memory. The address then shows the segment. */
 function start<S extends string>(spec: ShelfSpec<S>): void {
   const asked = queryOf(TAB);
   const found = spec.order.find((value) => value === asked);

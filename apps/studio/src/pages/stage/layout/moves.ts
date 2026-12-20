@@ -1,5 +1,3 @@
-// The buttons that turn, tip and straighten the selected item.
-
 import type { Block, Placed, Vec3 } from "../../../core/stage.ts";
 import { changed, checkpoint, device, round, shape, state } from "./model.ts";
 import { count, links, rotateChain, straight, tilt } from "./strip.ts";
@@ -18,7 +16,6 @@ const SPIN = "M3 12a9 4.5 0 1 0 9-4.5M14.8 5.2L12 7.5l2.8 2.3";
 const TIP = "M12 3a4.5 9 0 1 1-4.5 9M5.2 14.8L7.5 12l2.3 2.8";
 const STRAIGHT = "M4 12h16";
 
-/** A block turns about its center on the floor, or tips onto its side. */
 function turnBlock(o: Block, vertical: boolean): void {
   const s: Vec3 = [...o.size];
   if (hasFront(o) && !vertical) turnFacing(o);
@@ -39,7 +36,6 @@ function turnLight(l: Placed, vertical: boolean): void {
   else spin(l);
 }
 
-/** The icon alone, with `text` as its tooltip. */
 function act(d: string, text: string, run: () => void): HTMLButtonElement {
   const button = iconButton(d, text);
   button.addEventListener("click", () => {

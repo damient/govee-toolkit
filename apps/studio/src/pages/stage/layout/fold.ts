@@ -1,5 +1,3 @@
-// A choice of tiles that shows the chosen tile alone, with a button that opens the tiles. A click on a tile closes them.
-
 import { changed } from "./model.ts";
 import { type Tile, tiles } from "./tiles.ts";
 import { element } from "../../../core/dom.ts";
@@ -15,13 +13,11 @@ export interface Choice<V extends string> {
   items: readonly Tile<V>[];
   value: V;
   change: (value: V) => void;
-  /** The name of the button that opens the tiles. */
   edit: string;
   /** Without a key, the tiles stay open. */
   key?: string;
 }
 
-/** A choice of tiles. With a key, it shows the chosen tile alone until the user opens the tiles. */
 export function choice<V extends string>(c: Choice<V>): HTMLElement {
   const all = (): HTMLElement => tiles(c.title, c.items, c.value, c.change);
   const chosen = c.items.find((item) => item.value === c.value);

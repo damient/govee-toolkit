@@ -1,5 +1,4 @@
-// A drag in a camera view turns the camera in place. The room follows the pointer, as a hand that grabs it.
-// The wheel changes the focal length: up zooms in.
+// A drag in a camera view turns the camera in place. The wheel changes the focal length: up zooms in.
 
 import { type FrontAngles, frontAngles, frontVector } from "./angles.ts";
 import { aimOf, fovOf, lensOf } from "./camera.ts";
@@ -21,7 +20,6 @@ function degreesPerPixel(fov: number, ratio: number, width: number, height: numb
   return fov / Math.min(height, width / ratio);
 }
 
-/** The wheel changes the focal length of the camera that is shown. */
 function zoomWheel(canvas: HTMLCanvasElement, signal: AbortSignal): void {
   // `fov` keeps 0.1°: the focal length of the gesture adds up the small steps of a trackpad, which a rounding would lose.
   let last = 0;

@@ -45,7 +45,6 @@ fn at_least(path: &str, x: f64, lo: f64) -> Result<(), Problem> {
     }
 }
 
-/// The field of view of a camera or a lens, in degrees.
 const FOV: (f64, f64) = (10.0, 150.0);
 
 pub(super) fn inside(path: &str, x: f64, lo: f64, hi: f64) -> Result<(), Problem> {

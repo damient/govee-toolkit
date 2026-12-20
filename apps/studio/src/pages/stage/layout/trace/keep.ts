@@ -1,5 +1,3 @@
-// The light in the layout: which lights a photo can trace, and how a traced shape becomes the path of one.
-
 import type { Vec3 } from "../../../../core/stage.ts";
 import { CATEGORIES, SHAPES, changed, checkpoint, device, light, round, state } from "../model.ts";
 
@@ -20,7 +18,6 @@ export function linear(id: string): boolean {
 export function keep(id: string, path: Vec3[], along: number[]): void {
   if (path.length < 2) return;
   checkpoint();
-  // A light that the user starts to place has no placement yet.
   const l = light(id) ?? { device: id };
   if (!state.lights.includes(l)) state.lights.push(l);
   l.path = path.map((p): Vec3 => [round(p[0]), round(p[1]), round(Math.max(0, p[2]))]);

@@ -1,12 +1,8 @@
 #!/usr/bin/env node
-// The work list of the translations of Studio, and the writer of the language files. The `translator` agent runs it, so
-// that it reads and writes no whole language file.
-//
+// The `translator` agent runs it, so that it reads and writes no whole language file of Studio.
 //   tools/locales.mjs todo [base]   the keys to add, change and delete, as JSON (base: main by default)
 //   tools/locales.mjs apply <file>  merges {lang: {key: value}} into each file, deletes the removed keys, checks
-//
-// A key is "changed" for a language when its English value differs between `base` or HEAD and the working tree, and
-// its translation does not: a second run after a translation finds nothing.
+// A key is "changed" when its English value differs between `base` or HEAD and the working tree, and its translation does not.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -43,7 +39,6 @@ function todo(base) {
       // A language with no file gets every key.
     }
     const before = revs.map((rev) => at(rev, lang));
-    // The English changed since `rev`, and the translation is still the one of `rev`.
     const stale = (k) => old.some((o, i) => k in o && o[k] !== en[k] && before[i][k] === file[k]);
     const add = Object.keys(en).filter((k) => !(k in file) || stale(k));
     const remove = Object.keys(file).filter((k) => !(k in en));
@@ -69,7 +64,6 @@ function apply(file) {
     try {
       current = read(lang);
     } catch {
-      // A new language starts empty.
     }
     const merged = { ...current, ...patch[lang] };
     const out = {};

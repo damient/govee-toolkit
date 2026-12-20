@@ -115,20 +115,22 @@ user placed the lights. It is the order of the pixels of the room.
 Units are metres. The origin is a floor corner. `x` runs along the width, `y`
 along the depth, `z` up. `position` of an object is its corner nearest to the
 origin. A lamp carries `up` and `facing`. A strip carries `path`, the joints
-of its chain, 25 cm apart, and the first joint is segment 1. A strip with
-`"free": true` carries any joints: the path follows the real light, as the
-user draws it line by line or as a trace from a photo gives it
-([Trace from a photo](#trace-from-a-photo)). A free path can carry `along`,
-the place of each joint along the light: 0 at the first LED, 1 at the last
-one, one number per joint, in order. A trace from a photo gives it. A chain of
-lights, such as a pack of flood lights, carries `path` too: one joint per light,
-at most `geometry.spacing_m` from the next, and the first joint is the light
-at the controller. It can also carry `facings`, the front of each light, one
-vector per joint. A light without a front faces the middle of the room, level.
-For the effects, a light with a front lights its whole beam: see
-[Beams](#beams).
-In the lit view of Studio, a light with a front shines ahead only. `up` and
+of its chain, 25 cm apart, and the first joint is segment 1. `up` and
 `facing` of a lamp take any direction, square to each other.
+
+A strip with `"free": true` carries any joints: the path follows the real
+light, as the user draws it or as a
+[trace from a photo](#trace-from-a-photo) gives it. A free path can carry
+`along`, the place of each joint along the light: 0 at the first LED, 1 at
+the last one, one number per joint, in order.
+
+A chain of lights, such as a pack of flood lights, carries `path` too, with
+one joint per light. A joint is at most `geometry.spacing_m` from the next,
+and the first joint is the light at the controller. The chain can carry
+`facings`, the front of each light, one vector per joint. A light without a
+front faces the middle of the room, level. For the effects, a light with a
+front lights its whole beam ([Beams](#beams)). In the lit view of Studio, it
+shines ahead only.
 
 `"outdoor": true` marks an outdoor area, such as a garden or a terrace. The
 views draw the ground and no walls. The height still bounds the layout.
@@ -157,17 +159,15 @@ In the lit view of Studio, a hollow cylinder stops no light.
 `facing` is the direction of the front of a screen, a shelf, a chair or a
 sofa, on the floor, for example `[0, 1, 0]`. Without `facing`, the object
 faces the middle of the room across its thinner side. A camera without
-`facing` looks at the middle of the room, level. Studio draws a piece
-of furniture as boxes inside its `size`, and the crown of a tree with leaves
-as clusters of leaves or needles in the shape of `foliage`, above `trunk`. In the lit
-view, these parts, not the whole `size`, stop the light.
+`facing` looks at the middle of the room, level. Studio draws a piece of
+furniture as boxes inside its `size`, and the crown of a tree with leaves as
+clusters of leaves or needles in the shape of `foliage`, above `trunk`. In
+the lit view, these parts stop the light, and the rest of `size` does not.
 
 ### Pixels
 
 The `stage` module turns a layout into pixels, one per zone that the device
-streams. Each pixel has `pos` (metres), `u` (0 to 1 along the fixture), `h`
-(0 to 1 up a lamp), `angle` (radians about a lamp), `ring`, `col`, `kind`,
-`light` (the device id) and `seed` (its index in the room). The lights come in
+streams. [Script](#script) lists the keys of a pixel. The lights come in
 the order of `lights` in the layout, and the pixels of a light in zone order.
 A move of a light in the layout keeps its place in the order. A light placed
 again after its removal goes last.
@@ -221,15 +221,15 @@ room. The server fits the pose of the photo, and keeps no photo.
 
 The shape holds the whole light: the LEDs between two known places fill the
 line between them, whatever its length. More marks give a closer match.
-When the light does not turn on, the user traces the shape alone: the LEDs
-take their place from the distance along it.
-A neon rope takes no marks: its LEDs sit at one pitch along the cable, so the
-shape alone places them.
-The wheel zooms the photo about the pointer. A drag moves the photo and adds
-no point: a point comes from a click alone. The view goes past the edges of
-the photo, so a corner of the room that the photo cuts off can be pinned.
+When the light does not turn on, the user traces the shape alone, and the
+LEDs take their place from the distance along it. A neon rope takes no
+marks: its LEDs sit at one pitch along the cable.
+
 The light shows a white mark every 20 LEDs. It shows the scale on the photo
-step alone, and goes back on the other steps.
+step alone, and goes back as it was on the other steps. The wheel zooms the
+photo about the pointer. A drag moves the photo, and a click alone adds a
+point. The view goes past the edges of the photo, so the user can pin a
+corner of the room that the photo cuts off.
 
 The focal length is a 35 mm equivalent, as a phone gives it. The server
 reads no EXIF: Studio sends the size of the photo upright.
@@ -548,9 +548,11 @@ beam. The beam starts at the light and ends on the first wall, floor or
 ceiling that it meets. Outdoors, only the ground stops it. A beam that meets
 nothing ends 4 m from the light. Outdoors, a beam within 30 degrees of level
 lights no surface: the effect receives the light pixel alone, with `level`
-set, and a spatial effect can leave it black. The effect receives one pixel each 25 cm
-along the beam, 24 at most, each with the place on the beam and the other
-keys of the light pixel. The brightest of them gives the color of the light.
+set, and a spatial effect can leave it black.
+
+Any other beam gives the effect one pixel each 25 cm along the beam, 24 at
+most. Each pixel has its place on the beam and the other keys of the light
+pixel. The brightest of them gives the color of the light.
 `ctx.lights` counts these pixels. `GET /api/stages/{room}/pixels` lists the
 light pixel alone.
 
@@ -844,11 +846,10 @@ card renames the room. Each room has two pages:
   also shows the room in perspective from the front, the right, the back
   or the left, and from each camera. A side view edits the room as the
   view from above does, but a drag keeps the depth of the block. A camera
-  view does not edit the room. The group tool (G) takes several blocks and
-  lights, by a click on each or by a frame, and a drag moves them
-  together. The front view looks from +x toward -x,
-  and the right view looks from +y. The
-  tools, undo and redo are in the title row. The Save button
+  view does not edit the room. The front view looks from +x toward -x, and
+  the right view looks from +y. The group tool (G) takes several blocks and
+  lights, by a click on each or by a frame, and a drag moves them together.
+  The tools, undo and redo are in the title row. The Save button
   writes the layout. A change stays on the page until a save, and the page
   asks before it goes with changes that are not saved.
 - **`/stage-live/<room>?track=<track>&scene=<scene>`**: the live editor of

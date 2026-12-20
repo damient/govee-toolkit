@@ -105,7 +105,7 @@ class Board {
     return node;
   };
 
-  /** Every light. The icon of a light in no room takes the accent color. */
+  /** The icon of a light in no room takes the accent color. */
   private pool(): HTMLElement {
     const aside = element("aside", "rooms-pool");
     aside.dataset.drop = "pool";

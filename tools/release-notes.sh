@@ -64,7 +64,6 @@ if [ "$pkg" = desktop ]; then
     echo "error: apps/studio/package.json at $studio, desktop at $version" >&2
     exit 1
   fi
-  # Calendar versioning: YY.M.N, with YY.M the date of the changelog heading.
   if ! printf '%s' "$version" | grep -Eq '^[0-9]{2}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)$'; then
     echo "error: desktop at $version; expected YY.M.N (docs/versioning.md)" >&2
     exit 1

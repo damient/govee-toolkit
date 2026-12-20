@@ -1,5 +1,3 @@
-//! The error answers that every route shares.
-
 use std::io;
 
 use axum::Json;
@@ -17,13 +15,11 @@ pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
     (status, Json(serde_json::json!({ "error": error }))).into_response()
 }
 
-/// A walk that a light did not take. The code is the one of a transport
-/// `Unreachable`, so a client explains both the same way.
+/// The code of a transport `Unreachable`: a client explains both alike.
 pub(crate) fn unanswered(error: &str) -> Response {
     coded(StatusCode::SERVICE_UNAVAILABLE, "unreachable", error)
 }
 
-/// An error answer with a `code` that a client reads.
 pub(crate) fn coded(status: StatusCode, code: &str, error: &str) -> Response {
     (
         status,

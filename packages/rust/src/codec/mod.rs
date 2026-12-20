@@ -116,7 +116,6 @@ struct Inner {
     /// overlay resolves against these too.
     families: BTreeMap<String, Family>,
     listings: Vec<Listing>,
-    /// An installed release: see `tolerant`.
     tolerant: bool,
 }
 

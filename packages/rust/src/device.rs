@@ -287,9 +287,7 @@ impl<'a> DeviceHandle<'a> {
         self.resolve()?.status().await
     }
 
-    /// Whether a send leaves the presence of the device unknown, and the
-    /// device file gives a status request that can settle it. A device with an
-    /// armed segment channel answers no status until the disarm
+    /// An armed segment channel answers no status until the disarm
     /// (`docs/protocol/lan.md` 2.3).
     pub(crate) fn needs_answer(&self) -> Result<bool> {
         let mode = self.mode()?;

@@ -1,5 +1,3 @@
-// The overlay of the iso view: names, handles, chevrons and the targets of the pointer. The 3D view under it draws the room.
-
 import type { Block, Vec3 } from "../../../core/stage.ts";
 import { project } from "./iso.ts";
 import { type Handle, type LightHit, type Pt, object, state } from "./model.ts";
@@ -24,7 +22,7 @@ function drawAxes(ctx: CanvasRenderingContext2D): void {
   }
 }
 
-/** An arrow on the floor out of the middle of the +x edge, the front of the room, and its name. The iso view only: a side view names its side. */
+/** The front of the room is the +x edge. A side view names its side. */
 function drawFront(ctx: CanvasRenderingContext2D, p: Paint): void {
   if (state.view.lens) return;
   const [w, d] = state.size;
@@ -55,7 +53,6 @@ function drawFront(ctx: CanvasRenderingContext2D, p: Paint): void {
   ctx.textBaseline = "alphabetic";
 }
 
-/** The label of a block, on the middle of its top, when it fits in the width of the top on the screen. */
 function drawLabel(ctx: CanvasRenderingContext2D, o: Block): void {
   if (o.label === "") return;
   const [x, y, z] = o.position;

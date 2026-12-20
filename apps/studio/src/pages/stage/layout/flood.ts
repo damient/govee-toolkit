@@ -17,7 +17,6 @@ export function chainOf(id: string): { units: number; spacing: number } | null {
   return device(id)?.chain ?? null;
 }
 
-/** A straight row from `start`, along the horizontal axis with the most room. */
 export function row(start: Vec3, units: number, spacing: number, size: Vec3): Vec3[] {
   const room: [Vec3, number][] = [
     [[1, 0, 0], size[0] - start[0]],
@@ -48,18 +47,15 @@ export interface Joint {
   origin: Vec3[];
   plane: Pt;
   dirty: boolean;
-  /** Moves up and down only, as Shift does. */
   lift?: boolean;
 }
 
-/** The height of the face of a flood light on the screen, in pixels. */
 export const faceHeight = (at: Vec3): number => FACE.height * scaleAt(at, state.view);
 
 /** Pixels that the pointer can move in a click. */
 const CLICK = 3;
 
-/** Shift, or a lift handle, moves up and down. Alt turns the snap off. In a chain, a place out of reach of a neighbour is
- * refused. A joint of a free path goes anywhere. */
+/** A joint of a free path goes anywhere. */
 export function jointTo(d: Joint, s: Pt, start: Pt, event: PointerEvent): void {
   const chain = chainOf(d.target.device);
   const o = d.origin[d.index];
@@ -87,12 +83,10 @@ export function jointTo(d: Joint, s: Pt, start: Pt, event: PointerEvent): void {
   changed({ save: false });
 }
 
-/** The middle of the face of a light that stands on `joint`. */
 export function centerOf(joint: Vec3): Vec3 {
   return [joint[0], joint[1], joint[2] + FACE.height / 2];
 }
 
-/** The tip of the chevron of a light, and its direction on the screen. */
 function tipOf(center: Vec3, front: Vec3): { at: Pt; u: Pt } {
   const from = project(center, state.view);
   const to = project(add(center, front, 0.2), state.view);
@@ -103,7 +97,6 @@ function tipOf(center: Vec3, front: Vec3): { at: Pt; u: Pt } {
   return { at: [from[0] + u[0] * Math.max(n, 22), from[1] + u[1] * Math.max(n, 22)], u };
 }
 
-/** A chevron ahead of the face, on the side that the light shines to. A drag on it aims the light. */
 function arrow(ctx: CanvasRenderingContext2D, center: Vec3, front: Vec3, color: string): void {
   const { at, u } = tipOf(center, front);
   if (at === NOWHERE) return;
@@ -118,7 +111,6 @@ function arrow(ctx: CanvasRenderingContext2D, center: Vec3, front: Vec3, color: 
   ctx.stroke();
 }
 
-/** The cables, the numbers from the controller and the chevrons of a chain. The 3D view draws the cases. */
 export function drawFlood(ctx: CanvasRenderingContext2D, l: Placed, selected: boolean, p: Paint): LightHit {
   const path = l.path ?? [];
   const front = fronts(path, l.facings, state.size);
@@ -147,7 +139,6 @@ export function drawFlood(ctx: CanvasRenderingContext2D, l: Placed, selected: bo
       ctx.fillText(label(l.device), at[0] + half + 3, at[1] - faceHeight(center) / 2 - 4);
     }
   }
-  // The pointer takes a light by the center of its face.
   const arrows = centers.map((c, i) => tipOf(c, front[i] ?? [1, 0, 0]).at);
   return { id: l.device, screen, chain: true, arrows };
 }

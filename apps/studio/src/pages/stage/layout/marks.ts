@@ -1,5 +1,3 @@
-// The marks inside the number fields of the panel: the axis letters, and an icon for each other value.
-
 import type { Mark } from "../../../components/line/line.ts";
 import { type Key, t } from "../../../core/i18n.ts";
 

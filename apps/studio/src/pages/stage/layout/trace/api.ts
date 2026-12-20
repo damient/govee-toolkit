@@ -1,10 +1,8 @@
-// The routes of the trace (`/api/trace/*`). The server lights the strip as a rainbow with white marks, and fits the pose
-// of the photo from the corners that the user places.
+// The server lights the strip as a rainbow with white marks, and fits the pose of the photo from the pinned corners.
 
 import type { Vec3 } from "../../../../core/stage.ts";
 import { CLIENT, Failure, request, send } from "../../../../core/http.ts";
 
-/** A point of the room and its place on the photo, in pixels. */
 export interface Anchor {
   room: Vec3;
   px: [number, number];
@@ -44,9 +42,7 @@ function seen(v: unknown): Seen {
 }
 
 export interface Lit {
-  /** The count of hues on the light. */
   zones: number;
-  /** The count of LEDs of the unit, when the catalog knows it. */
   leds: number | null;
 }
 
@@ -64,7 +60,7 @@ export async function scaleOf(device: string): Promise<number> {
   return body.zones;
 }
 
-/** Puts the light back as it was. A failure stays silent: the server lets the light go after 10 minutes. `keepalive` lets the request outlive the page. */
+/** A failure stays silent: the server lets the light go after 10 minutes. `keepalive` lets the request outlive the page. */
 export async function lightOff(keepalive = false): Promise<void> {
   try {
     await request("/api/trace/light", { method: "DELETE", keepalive, headers: { "X-Studio-Client": CLIENT } });

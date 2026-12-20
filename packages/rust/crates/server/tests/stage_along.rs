@@ -1,5 +1,4 @@
-//! A strip whose joints give their place along the light: `along` in
-//! `stages.json`.
+//! `along` in `stages.json`: joints that give their place along the light.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 

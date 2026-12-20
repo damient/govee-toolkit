@@ -5,7 +5,6 @@ const HEAD = 256 * 1024;
 const EXIF_IFD = 0x8769;
 const FOCAL_35 = 0xa405;
 
-/** The value of `tag` in the IFD at `at`, as a SHORT or a LONG, or `null`. */
 function entry(view: DataView, tiff: number, at: number, tag: number, le: boolean): number | null {
   if (tiff + at + 2 > view.byteLength) return null;
   const n = view.getUint16(tiff + at, le);
@@ -21,7 +20,6 @@ function entry(view: DataView, tiff: number, at: number, tag: number, le: boolea
   return null;
 }
 
-/** The focal length in the TIFF block at `tiff`. */
 function fromTiff(view: DataView, tiff: number): number | null {
   if (tiff + 8 > view.byteLength) return null;
   const le = view.getUint16(tiff) === 0x4949;

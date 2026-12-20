@@ -43,7 +43,6 @@ export interface Tile<V extends string> {
 
 let count = 0;
 
-/** A group of radio tiles, each an icon over its name. */
 export function tiles<V extends string>(title: string, items: readonly Tile<V>[], value: V, change: (value: V) => void): HTMLElement {
   const name = `stage-tiles-${String((count += 1))}`;
   const box = element("div", "stage-field wide stage-tiles-field");

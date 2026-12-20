@@ -20,7 +20,6 @@ function setLens(o: Block, lens: Partial<Lens>): void {
 
 const lensOf = (o: Block): Lens => ({ fov: o.fov ?? FOV, ...(o.portrait ? { portrait: true as const } : {}) });
 
-/** Give the cameras of the room the lenses of the scene. A change of lens goes into the file at once, apart from Save and Undo. */
 export function sceneLenses(editor: Editor, signal: AbortSignal): void {
   for (const o of state.objects.filter(isCamera)) {
     const lens = editor.data.lenses?.[o.id];

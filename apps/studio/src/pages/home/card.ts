@@ -87,7 +87,7 @@ export class HomeCard {
   private state: Status | null = null;
   /** The colors of the last drawing that Studio sent, one per LED. A solid color sets it back to `null`. */
   private drawing: string[] | null = null;
-  /** Sends the level while the knob moves. A light that is off turns on first, in the same request. */
+  /** A light that is off turns on first, in the same request. */
   private readonly send = latest(
     async (level: number) => {
       const wake = this.state?.on === false;

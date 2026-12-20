@@ -1,5 +1,3 @@
-// The two ways to give a strip its shape: draw it in the view, or trace it from a photo.
-
 import "../tiles.css";
 import { openTrace } from "./open.ts";
 import { startDrawing } from "../draw.ts";
@@ -15,7 +13,6 @@ function tile(path: string, text: string, run: () => void): HTMLButtonElement {
   return b;
 }
 
-/** Two tiles in the look of the block types. */
 export function shapeTiles(id: string): HTMLElement {
   const row = element("div", "stage-tiles stage-shape-tiles");
   row.append(

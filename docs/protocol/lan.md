@@ -114,11 +114,11 @@ lose a command. The device file records the gap measured on a unit as
 things at once, such as power, brightness and color for one look.
 
 **A device can lose frames that share one `ptReal`.** A paint of several
-colors sends one masked frame per color. One `ptReal` can carry all of them,
-and most devices apply each one. Some devices apply only part of them, with
-no error. The device file records the wait that such a device needs between
-two frames as `measurements.frame_gap_ms`. The SDK then sends each frame in
-its own `ptReal`, that far apart.
+colors sends one masked frame per color, and one `ptReal` can carry all of
+them. Some devices apply only part of them, with no error. The device file
+records the wait that such a device needs between two frames as
+`measurements.frame_gap_ms`. The SDK then sends each frame in its own
+`ptReal`, that far apart.
 
 ### Read after a command
 
@@ -329,8 +329,8 @@ command of the documented protocol is global.
 `ptReal` (§2.9) carries the per-zone brightness frame of
 [`ble.md`](ble.md) 2.4, `33 05 15 02`, byte for byte. A unit rendered it: the
 zones that the mask names change, and the other zones keep their brightness.
-A device file declares the entry where a unit of the model rendered it. A
-model that nobody probed keeps per-zone brightness over `lan` `capped`.
+A device file declares the entry for its model. The model offers per-zone
+brightness over `lan` when `modes.lan.capabilities` lists `segment_brightness`.
 
 ### 2.6 Sensors / telemetry
 

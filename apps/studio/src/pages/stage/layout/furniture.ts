@@ -7,12 +7,10 @@ export const KINDS: readonly Kind[] = ["block", "screen", "shelf", "chair", "sof
 
 export const kindOf = (o: Block): Kind => o.kind ?? "block";
 
-/** The shape of a plain block. */
 export type Solid = BlockShape | "box";
 
 export const SOLIDS: readonly Solid[] = ["box", "cylinder", "sphere"];
 
-/** What a kind of block is. A screen takes its size from `screen.ts`. */
 interface Traits {
   /** The size that a click gives, in metres. */
   size: Vec3;
@@ -47,13 +45,11 @@ export interface Part {
   position: Vec3;
   size: Vec3;
   color: string;
-  /** The cylinder or the ellipsoid that fills the box. */
   shape?: BlockShape;
   /** The wall thickness of a hollow cylinder, in metres. */
   wall?: number;
 }
 
-/** `a` along `x`, `d` along `y`, in the frame of the piece of furniture. */
 interface Piece {
   box: [a0: number, a1: number, d0: number, d1: number, z0: number, z1: number];
   color?: string;

@@ -8,11 +8,7 @@
 .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .rooms-grid:empty { display: none; }
 
-/*
- * Desktop: the board takes the height of the view. Each room is a column as high as the list
- * of lights. The columns scroll across when they do not fit, and the card that adds a room
- * stays on the right. The 2px padding keeps the focus ring of a chip inside the scroll box.
- */
+/* The 2px padding keeps the focus ring of a chip inside the scroll box. */
 @media (min-width: 901px) {
   .scan.rooms { min-height: 0; }
   .rooms-board { flex: 1 1 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 320px; }

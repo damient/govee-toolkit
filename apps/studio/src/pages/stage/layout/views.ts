@@ -1,5 +1,3 @@
-// The choice of view: the iso view, which edits the room, or a 3D view of one side or of a camera block.
-
 import "./views.css";
 import { type Seg, seg } from "../../../components/seg/seg.ts";
 import { element } from "../../../core/dom.ts";
@@ -18,7 +16,6 @@ export function turnLook(step: number): boolean {
   return true;
 }
 
-/** The look that is shown. A camera that left the room gives the iso view. */
 export function lookOf(): Look {
   if (state.look.startsWith("camera:") && !object(state.look.slice(7))) state.look = "iso";
   return state.look;
@@ -30,7 +27,6 @@ export interface Views {
   sync: () => void;
 }
 
-/** `fit` frames the room again after a change. */
 export function viewPicker(fit: () => void): Views {
   const node = element("div", "stage-views");
   const looks = element("div", "stage-looks");

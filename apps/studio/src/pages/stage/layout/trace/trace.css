@@ -23,7 +23,6 @@
 .trace-pin { fill: var(--ember); stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: grab; }
 .trace-corner:active, .trace-pin:active { cursor: grabbing; }
 .trace-frame svg[data-step="light"] { cursor: crosshair; }
-/* On the light step, the room only shows where each point lands: the light stays in front. */
 .trace-frame svg[data-step="light"] .trace-edge { stroke-opacity: 0.2; }
 .trace-frame svg[data-marks] .trace-tap-line { stroke-opacity: 0.35; }
 .trace-tap-line { stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }

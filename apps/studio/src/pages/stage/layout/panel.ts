@@ -77,7 +77,6 @@ function toPlace(all: Fixture[]): HTMLElement {
   return box;
 }
 
-/** The first chip of the list opens the block tool. */
 function blockChip(): HTMLButtonElement {
   const chip = element("button", "chip stage-chip");
   chip.type = "button";
@@ -90,7 +89,6 @@ function blockChip(): HTMLButtonElement {
   return chip;
 }
 
-/** A room with no light shows this chip after the block chip. */
 function lightsChip(): HTMLButtonElement {
   const chip = element("button", "chip stage-chip");
   chip.type = "button";
@@ -118,7 +116,6 @@ function actions(item: Block | Placed, all: Fixture[]): HTMLElement {
   return row;
 }
 
-/** The name, the look of the block, its place, then the options of its type. */
 function blockFields(o: Block): HTMLElement[] {
   const at = triple(t("stage.position"), XYZ, o.position, (i, v) => {
     o.position[i] = Math.max(0, v);
@@ -149,7 +146,7 @@ function blockFields(o: Block): HTMLElement[] {
   ];
 }
 
-/** One group per light of a chain, numbered from the controller. A place out of reach of a neighbour is refused. */
+/** Numbered from the controller. */
 function chainFields(l: Placed, path: Vec3[], units: number, spacing: number): HTMLElement[] {
   return path.map((joint, n) =>
     group(
@@ -188,7 +185,6 @@ function lightFields(l: Placed): HTMLElement[] {
   return shape(l.device) === "lamp" ? [at, lampOrientation(l)] : [at];
 }
 
-/** The moves of the light sit in the title of its placement. Each light of a chain has a group of its own below. */
 function lightGroups(l: Placed): HTMLElement[] {
   const drawing = state.drawing?.id === l.device ? drawingGroup() : null;
   if (drawing) return [drawing];
@@ -238,7 +234,6 @@ function room(): HTMLElement {
   );
 }
 
-/** What the side shows: a change of it redraws the side, also while a field holds the focus. */
 const shown = new WeakMap<HTMLElement, string>();
 
 /** Draw the side again. A field that holds the focus keeps its section while the side shows the same item: a redraw would take the focus away. */

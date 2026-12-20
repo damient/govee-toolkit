@@ -43,7 +43,8 @@ modes:
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
     unreachable: {}
     notes: >-
-      Requires LAN Control enabled in the Govee Home app. Nobody probed this model: the commands are the ones that H70C4 answered.
+      Requires LAN Control enabled in the Govee Home app. Nobody probed this
+      model: the commands are the ones that H70C4 answered.
   ble:
     support: unknown
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]

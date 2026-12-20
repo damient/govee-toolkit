@@ -3,7 +3,7 @@ import { t } from "../../core/i18n.ts";
 import { queryOf, setQuery } from "../../core/router.ts";
 import { readLocal, writeLocal } from "../../core/prefs.ts";
 
-/** A select of `rooms` with "All rooms" first. `null` is "All rooms". An unknown `value` shows "All rooms". */
+/** `null` and an unknown `value` show "All rooms". */
 export function roomSelect(rooms: readonly Room[], value: string | null, change: (room: string | null) => void): HTMLSelectElement {
   const node = document.createElement("select");
   node.setAttribute("aria-label", t("stage.room"));
@@ -16,7 +16,6 @@ export function roomSelect(rooms: readonly Room[], value: string | null, change:
   return node;
 }
 
-/** The room of the select. */
 export const roomOf = (node: HTMLSelectElement): string | null => (node.value === "" ? null : node.value);
 
 /** Home, Library and Stage share this choice. Home writes `""` for all the rooms. */
@@ -29,7 +28,6 @@ export function pickedRoom(rooms: readonly Room[]): string | null {
   return rooms.some((room) => room.id === asked) ? asked : null;
 }
 
-/** Keep `room` for the other pages, and show it in the address. */
 export function keepRoom(room: string | null): void {
   writeLocal(KEPT, room ?? "");
   setQuery(QUERY, room);

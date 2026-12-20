@@ -11,7 +11,6 @@ const SWAP = "M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7";
 const name = (f: Fixture): string => f.name ?? f.sku ?? f.id;
 const placed = (f: Fixture): number => (light(f.id) ? 0 : 1);
 
-/** The known lights of the model of `id`, `id` excepted: the lights placed in the room first, then the others, each part sorted by name. */
 function twins(id: string, all: Fixture[]): Fixture[] {
   const sku = device(id)?.sku ?? null;
   if (sku === null) return [];
@@ -21,11 +20,7 @@ function twins(id: string, all: Fixture[]): Fixture[] {
   return list;
 }
 
-/**
- * Give the place of `from` to `to`.
- * - A placed light of the room takes the place of `from`, and `from` takes its place.
- * - Another light takes the place of `from`, and `from` leaves the room.
- */
+/** A placed light trades places with `from`. Another light takes the place of `from`, and `from` leaves the room. */
 export function swap(from: string, to: Fixture): void {
   const here = light(from);
   if (!here) return;
@@ -49,7 +44,7 @@ export function swap(from: string, to: Fixture): void {
   changed();
 }
 
-/** A menu of the lights of the same model. A light placed in the room carries a check, and a pick swaps the two places. `null` when there is none. */
+/** The lights of the same model. `null` when there is none. */
 export function swapMenu(id: string, all: Fixture[]): HTMLElement | null {
   const others = twins(id, all);
   if (others.length === 0) return null;

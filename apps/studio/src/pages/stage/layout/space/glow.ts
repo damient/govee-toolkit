@@ -1,5 +1,4 @@
-// The pixels of the lit view and the light that they throw on the room.
-// The pixels of a light share one power. They throw it from a few sources along the light, which cast shadows.
+// The pixels of a light share one power, thrown from a few sources that cast shadows.
 
 import * as THREE from "three";
 import type { Pixel, Vec3 } from "../../../../core/stage.ts";
@@ -8,34 +7,26 @@ import { fronts } from "../angles.ts";
 import { caseAxes } from "../bodies.ts";
 import { FACE, centerOf } from "../flood.ts";
 
-/** The pixels of the room and their last frame. */
 export interface Glow {
   pixels: Pixel[];
   rgb: Uint8Array | null;
 }
 
-/** A pixel below this level is off: it throws no light. */
 const DARK = 6;
-/** The length of a light that one source stands for, in metres. A longer strip gets more sources. */
+/** Metres of light per source. */
 const REACH = 0.75;
 /** More sources make each frame slower, and each one that casts a shadow takes a texture unit. */
 const MAX_SOURCES = 24;
 const MAX_SHADOWS = 4;
 /** The candela of a whole light at full level. */
 const POWER = 2.5;
-/**
- * The candela of one head of a flood light at full level, on its axis. A value set by eye in the lit view, not a measurement:
- * a head lights a tree 5 m away about as a strip lights a wall 1 m away.
- */
+/** Candela of one flood head on its axis. Set by eye, not measured: a head at 5 m lights a tree as a strip at 1 m lights a wall. */
 const FLOOD = 40;
-/** The half angle of the beam of a flood light, and the share of it that fades. */
 const BEAM = { angle: Math.PI / 3, penumbra: 0.6 };
 /** A spot shadow covers a whole tree: a larger map keeps the gaps between the leaves. */
 const SPOT_SHADOW = 1024;
 const POINT_SHADOW = 256;
-/** The size of the glow around a pixel, in metres. */
 const HALO = { pixel: 0.09, bulb: 0.3, flood: 0.5 };
-/** The share of the face of a flood light that its lens takes, across and up. */
 const LENS = { across: 0.42, up: 0.38 };
 
 type Look = keyof typeof HALO;
@@ -43,7 +34,7 @@ type Look = keyof typeof HALO;
 interface Source {
   light: THREE.PointLight | THREE.SpotLight;
   members: number[];
-  /** The candela of the source when its members are at full level. */
+  /** Candela at full level. */
   power: number;
 }
 
@@ -72,7 +63,6 @@ function runs(pixels: Pixel[], aims: (Vec3 | null)[]): number[][] {
   return out;
 }
 
-/** A pixel of a chain of flood lights sits at the joint of its light: it shines ahead, as a spot. */
 function frontOf(p: Pixel): Vec3 | null {
   const l = state.lights.find((q) => q.device === p.light);
   if (!l?.path || !l.facings) return null;
@@ -103,7 +93,7 @@ function halo(where: Vec3[], looks: Look[], kind: Look, sprite: THREE.Texture): 
   return points;
 }
 
-/** The lens of a flood light: a flat disc on the face of its case, which `fixtures.ts` draws from the same joint. */
+/** `fixtures.ts` draws the case from the same joint. */
 function lens(joint: Vec3, front: Vec3): THREE.Matrix4 {
   const [w, h, f] = caseAxes(front).map((v) => new THREE.Vector3(...v));
   const m = new THREE.Matrix4();
@@ -118,7 +108,6 @@ const faceOf = (joint: Vec3, front: Vec3): Vec3 => {
   return [c[0] + front[0] * 0.003, c[1] + front[1] * 0.003, c[2] + front[2] * 0.003];
 };
 
-/** A soft round spot, white in the middle. */
 function spot(): THREE.Texture {
   const canvas = new OffscreenCanvas(64, 64);
   const ctx = canvas.getContext("2d");
@@ -163,10 +152,9 @@ export function glowParts(pixels: Pixel[]): GlowParts {
   return { dots, halos: (["pixel", "bulb", "flood"] as const).map((kind) => halo(where, looks, kind, SPRITE)), sources };
 }
 
-/** The objects that `glowParts` gives, for the scene. */
 export const glowObjects = (parts: GlowParts): THREE.Object3D[] => [parts.dots, ...parts.halos, ...parts.sources.flatMap((s) => (s.light instanceof THREE.SpotLight ? [s.light, s.light.target] : [s.light]))];
 
-/** A frame of colors, 3 bytes per pixel. */
+/** 3 bytes per pixel. */
 export function paintGlow(glow: Glow, parts: GlowParts): void {
   const { pixels, rgb } = glow;
   const c = new THREE.Color();

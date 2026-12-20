@@ -4,7 +4,6 @@
   position: relative; display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 8px 2px 6px;
   border: 1px solid var(--line); border-radius: 8px; color: var(--muted); cursor: pointer;
 }
-/* The tiles that start the shape of a strip are buttons. */
 .stage-shape-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 button.stage-tile { background: none; font: inherit; }
 .stage-tile input { position: absolute; opacity: 0; pointer-events: none; }
@@ -16,6 +15,5 @@ button.stage-tile { background: none; font: inherit; }
 .stage-tile:has(input:disabled) { opacity: .4; cursor: not-allowed; }
 .stage-tile:has(input:disabled):hover { background: none; color: var(--muted); }
 
-/* The type or the shape of a selected block, alone. */
 .stage-kind { display: flex; flex: 1; gap: 8px; align-items: center; min-width: 0; color: var(--text); }
 .stage-kind svg { flex: none; width: 18px; height: 18px; }

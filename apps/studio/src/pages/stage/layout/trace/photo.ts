@@ -1,5 +1,4 @@
-// A photo shows as a JPEG of 1600 px on its long side, turned as the camera held it. It stays in the browser: the server
-// gets its size alone. A HEIC photo that the browser does not open goes through `heic.ts`.
+// The photo stays in the browser: the server gets its size alone.
 
 import { Failure } from "../../../../core/http.ts";
 import { focal35 } from "./exif.ts";
@@ -17,7 +16,6 @@ export interface Photo {
   url: string;
   width: number;
   height: number;
-  /** The 35 mm equivalent focal length from the EXIF block, or `null`. */
   focal: number | null;
 }
 
@@ -56,7 +54,7 @@ export function drop(photo: Photo | null): void {
   if (photo) URL.revokeObjectURL(photo.url);
 }
 
-/** A drop zone with a button that opens the file picker. `pick` opens the picker from another button. `busy` shows the wait while a photo is read. */
+/** `pick` opens the picker from another button. `busy` shows the wait while a photo is read. */
 export function uploader(read: (file: File) => void): { node: HTMLElement; pick: () => void; busy: (on: boolean) => void } {
   const input = element("input", "");
   Object.assign(input, { type: "file", accept: "image/*,.heic,.heif", hidden: true });

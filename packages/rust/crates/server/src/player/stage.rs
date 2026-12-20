@@ -143,7 +143,6 @@ struct Playing {
     beats: Vec<crate::stage::fx::Event>,
     /// Without it, the lead-in sends the first frame of the scene.
     blackout: bool,
-    /// The frames rendered `bulbs.lead` seconds ahead of the clock.
     ahead: Ahead,
 }
 

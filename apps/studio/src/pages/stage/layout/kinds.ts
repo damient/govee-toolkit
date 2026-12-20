@@ -51,7 +51,6 @@ function setKind(o: Block, kind: Kind): void {
   if (!hasFront(o) && kind !== "camera") delete o.facing;
 }
 
-/** The shape of a plain block. A cylinder can be hollow, with a wall in metres. */
 function shapeFields(o: Block): HTMLElement[] {
   const solid = o.shape ?? "box";
   const fields = [
@@ -97,7 +96,7 @@ function shapeFields(o: Block): HTMLElement[] {
   return fields;
 }
 
-/** The type of a block, and the options of its type. A screen keeps its type. */
+/** A screen keeps its type. */
 function kindPick(o: Block): HTMLElement {
   const kind = kindOf(o);
   return choice({
@@ -115,9 +114,7 @@ function kindPick(o: Block): HTMLElement {
 }
 
 export interface KindFields {
-  /** The type, and the shape of a plain block with its options. */
   head: HTMLElement[];
-  /** The options of the other types. */
   options: HTMLElement[];
 }
 

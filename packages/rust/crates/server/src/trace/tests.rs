@@ -18,7 +18,6 @@ const GUESS: Eye = Eye {
     forward: [-0.1, 1.0, -0.45],
 };
 
-/// The corners of the room and of the bed top, where the true camera sees them.
 fn anchors(camera: &Camera) -> Vec<Anchor> {
     let [x, y, z] = SIZE;
     let [bx, by, bz] = BED_POSITION;

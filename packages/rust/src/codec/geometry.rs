@@ -119,8 +119,7 @@ impl TryFrom<Declared> for Geometry {
 }
 
 impl Geometry {
-    /// A line of `length_m` metres. Errors on a length that is not finite or
-    /// not above zero.
+    /// Errors on a length that is not finite or not above zero.
     pub(crate) fn line(length_m: f64) -> Result<Self, String> {
         Self::try_from(Declared {
             length_m: Some(length_m),

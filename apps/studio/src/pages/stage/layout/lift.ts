@@ -7,7 +7,6 @@ const STEM = 26;
 
 const cm = (v: number): number => Math.round(v * 100);
 
-/** One handle above the selected light, or one above each light of a chain. A drag on a handle changes the height only. */
 export function liftHandles(ctx: CanvasRenderingContext2D, hit: LightHit | undefined, p: Paint): Handle[] {
   const l = state.selection?.kind === "light" ? light(state.selection.id) : undefined;
   if (!l || !hit || state.lit) return [];

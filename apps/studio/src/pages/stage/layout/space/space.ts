@@ -1,4 +1,4 @@
-// The one renderer of the room: the iso view of the editor, a side of the room, or the view of a camera block.
+// One renderer draws every view: the iso view, a side of the room, or the view of a camera block.
 
 import * as THREE from "three";
 import type { Pixel } from "../../../../core/stage.ts";
@@ -21,7 +21,6 @@ export interface Space {
   dispose: () => void;
 }
 
-/** The light of the room in the lit view, before the pixels add theirs. */
 const DUSK = 0.15;
 
 type Builder = (look: Look, colors: Colors, g: Glow | undefined) => GlowParts | null;
@@ -40,7 +39,6 @@ function part(content: THREE.Group): (key: string, make: () => THREE.Object3D[])
   };
 }
 
-/** The light of the room: the pixels in the lit view, a sky and a sun in the editor. */
 function lighting(g: Glow | undefined): [THREE.Object3D[], GlowParts | null] {
   if (!state.lit) {
     const sun = new THREE.DirectionalLight(0xffffff, 0.6);
@@ -49,17 +47,13 @@ function lighting(g: Glow | undefined): [THREE.Object3D[], GlowParts | null] {
     sky.position.set(0, 0, 1);
     return [[sky, sun], null];
   }
-  // A dim light from above gives the walls and the floor a shade of their own before the pixels light them.
   const dusk = new THREE.HemisphereLight(0xc8_cc_ff, 0x20_20_28, DUSK);
   dusk.position.set(0, 0, 1);
   const parts = g ? glowParts(g.pixels) : null;
   return [[dusk, ...(parts ? glowObjects(parts) : [])], parts];
 }
 
-/**
- * Fills `content` again where the room, the look or the pixels change. Answers the pixels of the lit view.
- * The room, the blocks and lights, the marks and the light build apart: a pointer move changes only the marks.
- */
+/** A pointer move rebuilds only the marks. Answers the pixels of the lit view. */
 function builder(content: THREE.Group): Builder {
   const [base, items, marked, light] = [part(content), part(content), part(content), part(content)];
   let lit: GlowParts | null = null;
@@ -94,7 +88,6 @@ function sizeHalos(parts: GlowParts, camera: THREE.Camera): void {
   }
 }
 
-/** The renderer starts at the first call of `render`. `glow` gives the pixels of the lit view. */
 /** `[x, y, width, height]` of the view. A camera takes the largest frame of its shape at the middle of the area. */
 function frameOf(look: Look, width: number, height: number): [number, number, number, number] {
   const lens = lensOf(look);
@@ -104,7 +97,6 @@ function frameOf(look: Look, width: number, height: number): [number, number, nu
   return [(width - w) / 2, (height - h) / 2, w, h];
 }
 
-/** Clear the area to black, then draw only inside `frame`. */
 function inFrame(renderer: THREE.WebGLRenderer, frame: [number, number, number, number]): void {
   renderer.setScissorTest(false);
   renderer.setClearColor(0x000000);

@@ -27,7 +27,6 @@ import { place } from "./lamp.ts";
 import { type Joint, jointTo } from "./flood.ts";
 import { type Aim, aim, aimTo } from "./aim.ts";
 
-/** The block in front under `s`. */
 function topAt(s: Pt): { id: string } | undefined {
   const id = state.hit.block(s);
   return id === null ? undefined : { id };
@@ -195,7 +194,6 @@ function aimAt(s: Pt, id: string, point: number): Drag | null {
   return aimed ? { kind: "aim", ...aim(aimed, point, s) } : null;
 }
 
-/** A lift handle: `point` is a light of a chain, or `null` for the whole light. */
 function liftDrag(s: Pt, target: Placed, point: number | null): Drag | null {
   if (point !== null && target.path) {
     const joint = target.path[point];

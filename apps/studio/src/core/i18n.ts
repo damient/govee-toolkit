@@ -49,7 +49,6 @@ export function language(): Language {
   return system() ?? "en";
 }
 
-/** The texts of the file that are not empty. A file that does not load gives none. */
 async function fetchStrings(code: Language): Promise<Record<string, string> | null> {
   try {
     const response = await fetch(`/locales/${code}.json`, { cache: "no-store" });
@@ -64,10 +63,7 @@ async function fetchStrings(code: Language): Promise<Record<string, string> | nu
   }
 }
 
-/**
- * The file is fetched each time, so that a change shows without a rebuild. Does not fail: a missing file, key or text
- * shows in English.
- */
+/** Fetches the file each time, so that a change shows without a rebuild. A missing file, key or text shows in English. */
 export async function load(code: Language): Promise<void> {
   const loaded = await fetchStrings(code);
   strings = loaded ?? en;

@@ -56,7 +56,7 @@ modes:
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
     unreachable: {}
     notes: >-
-      Reaches these without the device being on the network. Music runs off
+      Reaches these when the device is not on the network. Music runs off
       the device's own microphone, at sub-mode 19, over two channels: one frame
       for the effects that need no parameters, and a chunked transfer for the
       ones that do. Segments are narrower here than over lan: zones are

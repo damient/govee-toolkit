@@ -2,7 +2,7 @@ pub(super) type V3 = [f64; 3];
 
 pub(super) use crate::stage::vec3::{add, cross, dot, len as norm, mul, sub, unit};
 
-/// Rows of a 3 × 3 matrix.
+/// A 3 x 3 matrix, by rows.
 pub(super) type M3 = [V3; 3];
 
 pub(super) fn apply(m: &M3, v: V3) -> V3 {
@@ -33,8 +33,7 @@ pub(super) fn rotation(w: V3) -> M3 {
     ]
 }
 
-/// Solves `a x = b` by Gauss elimination with partial pivoting. A singular
-/// system gives `None`.
+/// Gauss elimination with partial pivoting. `None` for a singular system.
 // Every index is below `N`.
 #[allow(clippy::indexing_slicing)]
 pub(super) fn solve<const N: usize>(mut a: [[f64; N]; N], mut b: [f64; N]) -> Option<[f64; N]> {

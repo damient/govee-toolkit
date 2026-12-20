@@ -319,7 +319,7 @@ A rule that two pages apply has one source, which both pages call:
   that configuration.
 - Settings > Updates asks for the latest release at once (`update.ts` in
   `core/` and `shell/`). The source is the tags of the repository on
-  GitHub: `desktop-vX.Y.Z` in the desktop app, `server-vX.Y.Z` with
+  GitHub: `desktop-vYY.M.N` in the desktop app, `server-vX.Y.Z` with
   `govee-server`. A modal gives the download for the system of the server,
   the `cargo install` command, or a link to the site when the request
   fails. Studio also asks once a day, keeps the answer in `localStorage`,

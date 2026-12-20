@@ -1,5 +1,4 @@
-//! A light with a front, such as a flood light: its beam, from `facings` in
-//! `stages.json`.
+//! The beam of a light from `facings` in `stages.json`.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
@@ -10,7 +9,6 @@ use govee_toolkit_server::stage::{
     DeviceFacts, EffectHost, Engine, Modules, Placement, RoomLight, RoomPixels, Scene, Stage,
 };
 
-/// White where `x` is over 3 m, black elsewhere.
 const FAR: &str = r#"
 local far = { id = "far", name = "Far" }
 function far.pixel(state, px)
@@ -25,7 +23,6 @@ end
 return { id = "beam", name = "Beam", version = "1.0.0", effects = { far, lit } }
 "#;
 
-/// Two floods at `x = 0.5`, on one cable.
 fn stage(facings: Option<Vec<[f64; 3]>>, outdoor: bool) -> Stage {
     Stage {
         room: "room".to_owned(),

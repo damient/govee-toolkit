@@ -18,7 +18,6 @@ export interface Toolbar {
   edit: () => void;
   rename: (name: string) => void;
   rooms: readonly Room[];
-  /** `null`: the grid belongs to no room. */
   setRoom: (room: string | null) => void;
   resize: () => void;
   remove: () => void;

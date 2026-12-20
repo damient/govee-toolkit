@@ -1,5 +1,3 @@
-// The window of the trace: it opens over the layout, and writes the shape that the user keeps.
-
 import { Trace } from "./trace.ts";
 import { lightOff } from "./api.ts";
 import { cameraPicker } from "./camera.ts";
@@ -13,7 +11,6 @@ import { t } from "../../../../core/i18n.ts";
 /** A reload or a closed tab ends the page with the window open: the light goes back all the same. */
 const leave = (): void => void lightOff(true);
 
-/** Opens the trace of light `id`. The light shows its rainbow on the photo step. */
 export async function openTrace(id: string): Promise<void> {
   let trace: Trace | null = null;
   const camera = cameraPicker(() => {

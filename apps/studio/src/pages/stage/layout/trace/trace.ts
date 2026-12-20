@@ -1,6 +1,3 @@
-// The trace of a strip from one photo of the lit light, taken from a camera block. The user pins corners of the room
-// on the photo and the server fits the pose. Then the user clicks the plug, each white mark and the far end.
-
 import "./trace.css";
 import { type Anchor, type Solved, lightOff, lightUp, scaleOf, solve } from "./api.ts";
 import { type Photo, drop, readPhoto, uploader } from "./photo.ts";
@@ -17,9 +14,7 @@ import { element } from "../../../../core/dom.ts";
 import { explain, t } from "../../../../core/i18n.ts";
 import { clamp } from "../../../../core/math.ts";
 
-/** The fewest pins that fit the pose. */
 const PINS = 4;
-/** The light shows a white LED every this many LEDs. */
 const EVERY = 20;
 
 /** The user judges the fit: a mean distance on the photo says little about a room that does not line up. */
@@ -30,7 +25,6 @@ function fitText(pins: number): string {
 export class Trace {
   readonly content = element("div", "trace");
   solved: Solved | null = null;
-  /** The 35 mm equivalent focal length that the next fit starts from. */
   private focal = MAIN;
   private photo: Photo | null = null;
   private view: Pane | null = null;
@@ -46,9 +40,7 @@ export class Trace {
   private readonly holder = element("div", "trace-photos");
   private readonly fitRow = element("div", "trace-head");
   private readonly reset = element("button", "button", t("stage.trace.reset"));
-  /** The step after this one, in the footer of the window. */
   private readonly next = element("button", "button primary");
-  /** The Save button of the window, shown on the last step alone. */
   private keep: HTMLElement | null = null;
   private readonly drop: HTMLElement;
   private readonly busy: (on: boolean) => void;
@@ -59,9 +51,7 @@ export class Trace {
   /** The gap of the white LEDs, 0 for a light that takes none. */
   private readonly every: number;
   private readonly steps: Steps;
-  /** The light shows its rainbow: on the photo step alone. */
   private glowing = false;
-  /** The state of the light, on the photo step. */
   private readonly head = element("div", "trace-head");
 
   constructor(id: string, camera: CameraPick) {
@@ -88,7 +78,6 @@ export class Trace {
     this.fitRow.hidden = true;
     this.steps.switch.hidden = true;
     this.steps.row.hidden = true;
-    // The line of the step sits above the photo.
     this.content.append(this.head, ...(camera.node ? [camera.node] : []), this.drop, this.fitRow, this.steps.row, this.holder);
   }
 
@@ -114,14 +103,12 @@ export class Trace {
     this.content.dispatchEvent(new Event("change"));
   }
 
-  /** Puts Next before the Save button of the window. */
   footer(buttons: HTMLElement): void {
     this.keep = buttons.querySelector(".primary");
     buttons.insertBefore(this.next, this.keep);
     this.refresh();
   }
 
-  /** The step tabs, which sit beside the title of the window. */
   get tabs(): HTMLElement {
     return this.steps.switch;
   }
@@ -130,7 +117,6 @@ export class Trace {
     return [this.photo?.width ?? 1, this.photo?.height ?? 1];
   }
 
-  /** The shape to keep, once every mark is on the photo. */
   shape(): Traced | null {
     const { solved, steps } = this;
     if (!solved || !steps.done()) return null;
@@ -138,7 +124,6 @@ export class Trace {
     return traced.path.length > 1 ? traced : null;
   }
 
-  /** Lights the rainbow on the photo step, and puts the light back on the other steps. */
   private light(on: boolean): void {
     if (on === this.glowing || !this.open) return;
     if (on) void this.glow();
@@ -174,7 +159,6 @@ export class Trace {
     }
   }
 
-  /** Solves again, after a change of the camera block. */
   again(): void {
     void this.runSolve();
   }
@@ -199,7 +183,7 @@ export class Trace {
     }
   }
 
-  /** Shows the wait while the photo opens: a HEIC photo takes seconds. */
+  /** A HEIC photo takes seconds to open. */
   private async read(file: File): Promise<void> {
     this.reading = true;
     this.busy(true);
@@ -253,7 +237,6 @@ export class Trace {
     }
   }
 
-  /** Puts the light back and frees the photo, whatever the answer. */
   close(): void {
     this.open = false;
     void lightOff();

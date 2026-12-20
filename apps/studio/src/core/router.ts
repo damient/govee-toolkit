@@ -54,7 +54,6 @@ export function go(path: string, replace = false, force = false): void {
   });
 }
 
-/** The value of `name` in the query of the address, or `null`. */
 export function queryOf(name: string): string | null {
   return new URLSearchParams(location.search).get(name);
 }

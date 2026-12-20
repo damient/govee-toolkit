@@ -53,7 +53,7 @@ modes:
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
     unreachable: {}
     notes: >-
-      Reaches these without the device being on the network. Zones are
+      Reaches these when the device is not on the network. Zones are
       addressed through the mask, one bit per zone of 20 LEDs.
   cloud:
     support: full

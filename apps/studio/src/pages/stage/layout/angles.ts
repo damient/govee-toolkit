@@ -1,4 +1,3 @@
-// The angles that the panel shows, in degrees, and the vectors that the layout stores.
 // A lamp: `turn` about the vertical, `tilt` of its axis from the vertical, `spin` about its own axis (z, x, z Euler angles).
 // A flood light: `turn` of its front about the vertical, from `x`, and `tilt` of its front above the horizontal.
 
@@ -12,7 +11,6 @@ const EPS = 1e-6;
 /** A unit vector keeps 4 decimals in the file: about 0.01°. */
 const fix = (c: number): number => Math.round(c * 1e4) / 1e4 || 0;
 const tidy = (v: Vec3): Vec3 => [fix(v[0]), fix(v[1]), fix(v[2])];
-/** One decimal, in [0, 360). */
 const degrees = (r: number): number => {
   const d = Math.round((r / RAD) * 10) / 10;
   return ((d % 360) + 360) % 360;
@@ -61,7 +59,6 @@ export function frontVector({ turn, tilt }: FrontAngles): Vec3 {
   return tidy([Math.cos(t) * Math.cos(a), Math.cos(t) * Math.sin(a), Math.sin(t)]);
 }
 
-/** A flood light without a front faces the middle of the room, level. */
 export function defaultFront(at: Vec3, size: Vec3): Vec3 {
   const d: Vec3 = [size[0] / 2 - at[0], size[1] / 2 - at[1], 0];
   const n = Math.hypot(d[0], d[1]);
@@ -74,12 +71,10 @@ export function holdAim(o: Block, size: Vec3): void {
   o.facing = defaultFront([o.position[0] + o.size[0] / 2, o.position[1] + o.size[1] / 2, 0], size);
 }
 
-/** One front per light of a chain. A front that is missing or 0 faces the middle of the room. */
 export function fronts(path: Vec3[], facings: Vec3[] | undefined, size: Vec3): Vec3[] {
   return path.map((at, k) => unit(facings?.[k]) ?? defaultFront(at, size));
 }
 
-/** A unit vector, or `null` for a vector that is 0 or not a number. */
 export function unit(v: Vec3 | undefined): Vec3 | null {
   if (!v || !v.every((c) => Number.isFinite(c))) return null;
   const n = Math.hypot(...v);

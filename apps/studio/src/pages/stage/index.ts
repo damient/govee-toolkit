@@ -82,7 +82,6 @@ function byLastPlayed(a: SceneRef, b: SceneRef): number {
   );
 }
 
-/** `only` keeps the scenes of that room. */
 function sceneSection(data: IndexData, only: string | null): Section<Segment> {
   if ("failure" in data.library) return { segment: "scenes", cards: [], none: t("stage.library.failed") };
   const name = (id: string): string => data.rooms.find((room) => room.id === id)?.name ?? id;
@@ -110,7 +109,6 @@ function padSection(read: Pads, only: string | null): Section<Segment> {
   return { segment: "pads", cards: padCards(grids), none: t("stage.index.pads.none"), optional: only !== null };
 }
 
-/** The effects belong to no room. */
 export function stageIndex(data: IndexData, signal: AbortSignal): { group: HTMLElement; filter: HTMLElement; body: HTMLElement } {
   let room = pickedRoom(data.rooms);
   let library = data.library;

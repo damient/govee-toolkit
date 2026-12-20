@@ -49,15 +49,12 @@ const BRIGHTNESS: u8 = 100;
 /// The shortest gap between two colors that a bulb receives, in seconds.
 pub(crate) const BULB_GAP: f64 = 0.45;
 
-/// A bulb that keeps one color receives it again after this many seconds,
-/// in case a datagram was lost.
+/// The resend period of a steady bulb, in seconds, for a lost datagram.
 const BULB_REFRESH: f64 = 2.0;
 
 /// A change of a channel up to this value does not count as a new color.
 const BULB_STEP: u8 = 2;
 
-/// `true` when `to` differs from `from` by more than [`BULB_STEP`] on a
-/// channel.
 pub(crate) fn changed(from: Option<[u8; 3]>, to: [u8; 3]) -> bool {
     from.is_none_or(|from| from.iter().zip(to).any(|(a, b)| a.abs_diff(b) > BULB_STEP))
 }
@@ -135,9 +132,8 @@ pub(crate) trait Lights: Send + fmt::Debug {
     /// Powers each light, sets the brightness, opens the streams, and paints
     /// black for a blackout.
     fn open(&mut self);
-    /// `t` in seconds of music. A stream takes `now`, the frame of `t`. A
-    /// bulb takes `ahead`, the frame of `t + bulbs.lead`, so that its own fade
-    /// ends near `t + bulbs.lead`. `beat` is a beat index within `bulbs.lead`.
+    /// `t` in seconds of music. `now` is the frame of `t`, `ahead` the frame of
+    /// `t + bulbs.lead`. `beat` is a beat index within `bulbs.lead`.
     fn frame(&mut self, t: f64, now: &Output, ahead: &Output, beat: Option<u32>);
     fn stop(&mut self);
     fn faults(&mut self) -> Vec<Fault>;
@@ -150,11 +146,8 @@ pub(crate) trait Lights: Send + fmt::Debug {
 }
 
 /// A bulb takes a color ahead of each beat, at most once per [`BULB_GAP`].
-/// After the last beat, or with no beat, it takes a color when the color
-/// changes, at most once per [`BULB_GAP`], and once per [`BULB_REFRESH`]
-/// when it does not. A send on a change starts at the change, not on a
-/// fixed grid, so two bulbs that the same wave reaches together light
-/// together.
+/// With no beat left, it takes a change at once, and a steady color once per
+/// [`BULB_REFRESH`]: two bulbs that one wave reaches light together.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Pacer {
     last: Option<f64>,
@@ -163,7 +156,6 @@ pub(crate) struct Pacer {
 
 impl Pacer {
     /// `last_beat` is the time of the last beat of the music, in seconds.
-    /// `changed`: the color differs from the last color sent.
     pub(crate) fn due(
         &mut self,
         t: f64,

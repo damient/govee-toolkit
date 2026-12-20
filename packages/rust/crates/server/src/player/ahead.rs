@@ -1,14 +1,11 @@
-//! The frames that the engine renders ahead of the clock. A bulb fades to a
-//! new color on its own, so it takes the newest frame, `bulbs.lead` seconds
-//! ahead. A stream shows a color at once, so it takes the frame of the clock
-//! from the same buffer.
+//! Frames rendered `bulbs.lead` seconds ahead of the clock. A bulb fades on its
+//! own and takes the newest frame. A stream takes the frame of the clock.
 
 use std::collections::VecDeque;
 
 use crate::stage::Output;
 
-/// A paused clock renders the same time again: the buffer keeps one frame of
-/// it. This bounds the buffer in any other case.
+/// A paused clock keeps one frame. This bounds a running clock.
 const MOST: usize = 600;
 
 #[derive(Debug, Default)]
@@ -21,7 +18,7 @@ impl Ahead {
         self.frames.clear();
     }
 
-    /// Keeps `output`, rendered for a time at or after the frames kept.
+    /// `output.t` must be at or after the frames kept.
     pub(crate) fn push(&mut self, output: &Output) {
         let mut spare = None;
         if self
@@ -39,8 +36,7 @@ impl Ahead {
         self.frames.push_back(frame);
     }
 
-    /// The last frame at or before `t`, and the newest frame. Before the first
-    /// frame reaches `t`, after a seek, both are the oldest frame kept.
+    /// The frame of `t` and the newest. After a seek back, both are the oldest.
     pub(crate) fn at(&mut self, t: f64) -> Option<(&Output, &Output)> {
         while self.frames.get(1).is_some_and(|next| next.t <= t + 1e-6) {
             self.frames.pop_front();

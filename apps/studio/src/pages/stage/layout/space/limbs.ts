@@ -3,7 +3,7 @@ import type { Block } from "../../../../core/stage.ts";
 import { BARK, TAPER, limbs } from "../tree.ts";
 import { surface } from "./tone.ts";
 
-/** The trunk and the branches of a tree, in one instanced mesh of tapered cylinders. The pointer takes it as block `o`. */
+/** The pointer takes the mesh as block `o`. */
 export function limbMesh(o: Block): THREE.InstancedMesh {
   const all = limbs(o);
   // A unit limb: 1 m long on `y`, 1 m wide at its base.

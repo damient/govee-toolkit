@@ -1,4 +1,4 @@
-// The meshes of the room and of its blocks. Room space is `x` right, `y` deep, `z` up, in metres: every view sets `z` as up.
+// Room space: `x` right, `y` deep, `z` up, in metres.
 
 import * as THREE from "three";
 import type { Block, Vec3 } from "../../../../core/stage.ts";
@@ -37,7 +37,7 @@ function place(mesh: THREE.Object3D, position: Vec3, size: Vec3): THREE.Object3D
   return mesh;
 }
 
-/** A tube of unit height and unit outer diameter. `wall` is in metres, on the thinner side. */
+/** `wall` is in metres, on the thinner side. */
 function tube(size: Vec3, wall: number): THREE.BufferGeometry {
   const inner = Math.max(0.01, 0.5 - wall / Math.max(1e-3, Math.min(size[0], size[1])));
   const ring = new THREE.Shape().absarc(0, 0, 0.5, 0, Math.PI * 2);
@@ -45,7 +45,6 @@ function tube(size: Vec3, wall: number): THREE.BufferGeometry {
   return new THREE.ExtrudeGeometry(ring, { depth: 1, bevelEnabled: false, curveSegments: 40 }).translate(0, 0, -0.5);
 }
 
-/** A mesh that the pointer can take as block `id`. */
 function solidMesh(geometry: THREE.BufferGeometry, material: THREE.Material, id: string, shadow = true): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.userData.block = id;
@@ -61,7 +60,6 @@ function partMesh(q: Part, id: string): THREE.Object3D {
   return place(solidMesh(geometry, surface(q.color), id, !hollow), q.position, q.size);
 }
 
-/** A screen: a dark body, and its panel on the front, in the color of the block. */
 function screen(o: Block): THREE.Object3D[] {
   const body = place(solidMesh(UNIT.box, surface(BODY), o.id), o.position, o.size);
   const [fx, fy] = facingOf(o);
@@ -74,14 +72,12 @@ function screen(o: Block): THREE.Object3D[] {
   return [body, panel];
 }
 
-/** A camera: a body and a lens in front, turned to its aim. `size` gives the side, the height and the depth of the body. */
 function camera(o: Block): THREE.Object3D[] {
   const [w, d, h] = o.size;
   const group = new THREE.Group();
   const at = centerOf(o);
   const aim = aimOf(o);
   group.position.set(...at);
-  // A camera that looks straight up or down takes `y` as the top of its body.
   group.up.set(0, Math.abs(aim[2]) > 0.999 ? 1 : 0, Math.abs(aim[2]) > 0.999 ? 0 : 1);
   group.lookAt(at[0] + aim[0], at[1] + aim[1], at[2] + aim[2]);
   // In the frame of the group, +z is the aim and +y is the top.
@@ -97,7 +93,6 @@ function camera(o: Block): THREE.Object3D[] {
   return [group];
 }
 
-/** The field of view of a camera, in blue. The depth test puts the lines behind the body of the camera. */
 function fovMesh(o: Block): THREE.Object3D {
   const geometry = new THREE.BufferGeometry().setFromPoints(fovLines(o).map((v) => new THREE.Vector3(...v)));
   return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: FOV_LINE }));
@@ -116,13 +111,11 @@ function blockMeshes(o: Block): THREE.Object3D[] {
   return [...meshes, ...foliage(o, [x, y, z + base], [o.size[0], o.size[1], o.size[2] - base])];
 }
 
-/** The edges of the box of the selected block. */
 function outline(o: Block, accent: string): THREE.Object3D {
   const lines = new THREE.LineSegments(new THREE.EdgesGeometry(UNIT.box), new THREE.LineBasicMaterial({ color: color(accent) }));
   return place(lines, o.position, o.size);
 }
 
-/** The block that the block tool draws, see-through. The pointer does not take it. */
 function draft(o: Block): THREE.Object3D[] {
   const meshes = blockMeshes(o);
   for (const mesh of meshes) {
@@ -135,16 +128,15 @@ function draft(o: Block): THREE.Object3D[] {
 
 const shownOf = (skip: string | null): Block[] => state.objects.filter((o) => o.id !== skip && (!state.lit || solid(o)));
 
-/** `skip` leaves out a block: the camera that a view looks through. The lit view leaves out the screen and the cameras. */
+/** `skip` is the camera that the view looks through. */
 export function blocks(skip: string | null): THREE.Object3D[] {
   const shown = shownOf(skip);
   const out = shown.flatMap((o) => blockMeshes(o));
-  // A camera view shows the room, not the field of view of the other cameras.
   if (!state.lit && skip === null) out.push(...shown.filter((o) => o.kind === "camera").map((o) => fovMesh(o)));
   return out;
 }
 
-/** The outlines of the marked blocks and the draft block. A pointer move changes them: they build apart from `blocks`. */
+/** A pointer move changes the marks: they build apart from `blocks`. */
 export function marks(skip: string | null, accent: string): THREE.Object3D[] {
   const out = !state.lit && skip === null ? shownOf(skip).filter((o) => marked({ kind: "object", id: o.id })).map((o) => outline(o, accent)) : [];
   if (state.draft) out.push(...draft(state.draft));
@@ -154,7 +146,6 @@ export function marks(skip: string | null, accent: string): THREE.Object3D[] {
 function plane(w: number, h: number, material: THREE.Material, at: Vec3, turn: Vec3): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
   mesh.position.set(...at);
-  // Order ZXY applies the turn about `x` first, then the turn about `z`.
   mesh.rotation.set(...turn, "ZXY");
   mesh.receiveShadow = true;
   return mesh;
@@ -166,7 +157,6 @@ const AXES: [Vec3, number][] = [
   [[0, 0, 0.6], 0x61_af_ef],
 ];
 
-/** The grid every 50 cm on the floor, and the axes at the origin. */
 function guides(grid: string): THREE.Object3D[] {
   const [x, y] = state.size;
   const lines: number[] = [];
@@ -181,11 +171,10 @@ function guides(grid: string): THREE.Object3D[] {
   return out;
 }
 
-/** The floor, the walls and the ceiling, which face the inside of the room: a view from outside sees through the near ones. */
+/** The surfaces face inward: a view from outside sees through the near ones. */
 export function room(colors: Colors): THREE.Object3D[] {
   const [x, y, z] = state.size;
   const lit = state.lit;
-  // The editor shows each surface of the room in the color of the theme, also in the shade: the light adds to it.
   const wall = (css: string, dark: string): THREE.Material => (lit ? surface(css, dark) : new THREE.MeshStandardMaterial({ color: color(css), emissive: color(css), roughness: 0.9 }));
   const maps = floorMaps(state.floor, x, y);
   const ground = maps ? texturedFloor(maps, lit) : wall(colors.floor, ROOM.floor);
@@ -206,9 +195,8 @@ export function room(colors: Colors): THREE.Object3D[] {
 export function free(group: THREE.Object3D): void {
   const shared = new Set<unknown>(Object.values(UNIT));
   group.traverse((node) => {
-    // An instanced mesh holds the buffer of its matrices apart from its geometry.
+    // An instanced mesh and a light with a shadow map hold buffers apart from the geometry.
     if (node instanceof THREE.InstancedMesh) node.dispose();
-    // A light that casts a shadow holds its shadow map apart.
     if (node instanceof THREE.Light) node.dispose();
     if (!("geometry" in node && "material" in node)) return;
     const geometry: unknown = node.geometry;

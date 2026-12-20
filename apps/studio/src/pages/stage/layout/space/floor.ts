@@ -1,17 +1,14 @@
-// The textures of a floor that is not flat. A canvas draws each one at the first use: the repository holds no image of a floor.
+// A canvas draws each texture at the first use: the repository holds no image of a floor.
 
 import * as THREE from "three";
 import type { Floor } from "../../../../core/stage.ts";
 
-/** The pixels of a tile. A tile covers `TILE` metres of the floor. */
 const SIDE = 512;
 const TILE = 1;
-/** The depth of the relief: the light of a pixel shows the stones and the blades. */
 const BUMP = 3;
 
 type Pen = OffscreenCanvasRenderingContext2D;
 
-/** A fixed seed: the floor looks the same at each build. */
 function random(seed: number): () => number {
   let s = seed;
   return () => {
@@ -25,7 +22,6 @@ function wrapped(x: number, y: number, draw: (x: number, y: number) => void): vo
   for (const dx of [-SIDE, 0, SIDE]) for (const dy of [-SIDE, 0, SIDE]) draw(x + dx, y + dy);
 }
 
-/** `color` gets the stones, `height` their relief: a dome per stone, the gaps low. */
 function gravel(color: Pen, height: Pen): void {
   const next = random(7);
   color.fillStyle = "rgb(58, 54, 49)";
@@ -55,7 +51,6 @@ function gravel(color: Pen, height: Pen): void {
   }
 }
 
-/** `color` gets the blades, `height` their relief: a blade stands above the soil. */
 function grass(color: Pen, height: Pen): void {
   const next = random(11);
   color.fillStyle = "rgb(60, 96, 42)";
@@ -103,7 +98,7 @@ function tiled(canvas: OffscreenCanvas): THREE.Texture {
 
 const made = new Map<Floor, Maps>();
 
-/** The textures of `floor` for a floor of `x` by `y` metres. `null` for a flat floor. */
+/** `x` and `y` are in metres. `null` for a flat floor. */
 export function floorMaps(floor: Floor, x: number, y: number): Maps | null {
   if (floor === "flat") return null;
   let maps = made.get(floor);
@@ -120,7 +115,6 @@ export function floorMaps(floor: Floor, x: number, y: number): Maps | null {
   return maps;
 }
 
-/** The floor with a texture. The lit view keeps it dark: the light of the pixels shows it. */
 export function texturedFloor(maps: Maps, lit: boolean): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ map: maps.color, bumpMap: maps.height, bumpScale: BUMP, roughness: 1, emissive: 0xffffff, emissiveMap: maps.color });
   if (lit) {

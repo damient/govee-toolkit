@@ -56,8 +56,7 @@ struct ModelRow {
     name: String,
     #[serde(default)]
     category: Option<String>,
-    /// The lit length that the source gives in the model name. It becomes
-    /// the `geometry` of the model.
+    /// The lit length that the model name gives, in metres.
     #[serde(default)]
     length_m: Option<f64>,
 }

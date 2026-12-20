@@ -1,5 +1,4 @@
-// The decoder of a HEIC photo for a browser that does not open one. It is libheif (LGPL-3.0), served apart as
-// `/heif/libheif.js` and loaded on the first HEIC photo: a user can replace the file.
+// libheif (LGPL-3.0) loads from `/heif/libheif.js` on the first HEIC photo. Do not bundle it: a user must be able to replace the file.
 
 const DECODER = "/heif/libheif.js";
 
@@ -33,14 +32,13 @@ async function load(): Promise<Heif> {
   return lib;
 }
 
-/** True for the bytes of a HEIF file: an `ftyp` box with a HEIC or HEIF brand. */
 export async function isHeic(file: Blob): Promise<boolean> {
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const text = String.fromCodePoint(...head.subarray(4, 12));
   return text.startsWith("ftyp") && ["heic", "heix", "heim", "heis", "mif1", "msf1"].includes(text.slice(4));
 }
 
-/** The first image of the file, turned as the camera held it. Throws when the decoder cannot read it. */
+/** Throws when the decoder cannot read the file. */
 export async function decodeHeic(file: Blob): Promise<ImageBitmap> {
   loaded ??= load();
   const lib = await loaded;

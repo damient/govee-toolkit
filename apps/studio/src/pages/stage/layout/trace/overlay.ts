@@ -1,7 +1,3 @@
-// The photo under the room. The lines are the edges of the room and of the blocks, as the pose sees them. In the room
-// step, a drag of a corner pins it where it is on the photo, and a double click lets it go. In the light step, a click
-// adds a shape point or the next white dot, and a click on a line adds a bend.
-
 import type { Vec3 } from "../../../../core/stage.ts";
 import type { Seen } from "./api.ts";
 import type { Photo } from "./photo.ts";
@@ -11,8 +7,7 @@ import { element } from "../../../../core/dom.ts";
 import { CLICK, zoomable } from "./zoom.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
-/** How far a corner can sit outside the photo, as a part of its width or height. A corner out of the frame of the camera
- * still pins the pose. */
+/** A part of the photo width or height: a corner out of the frame of the camera still pins the pose. */
 const REACH = 0.5;
 /** A corner closer than this to a shown one, in radii of a handle, stays hidden until the zoom pulls them apart. */
 const GAP = 3;
@@ -26,26 +21,19 @@ export interface View {
   seen: Seen;
   corners: Vec3[];
   edges: [Vec3, Vec3][];
-  /** The pinned corners: index in `corners`, place on the photo. */
   pins: Map<number, Px>;
-  /** The step: `room` moves the corners, `light` takes the clicks along the light. */
   step: "room" | "light";
   /** The light step places the white dots: the line of the light fades under them. */
   marks: boolean;
-  /** The points of the light that the user clicked, from the plug. */
   taps: Px[];
-  /** The white dots that the user placed. */
   refs: Ref[];
 }
 
 interface Hands {
   pin: (corner: number, px: Px) => void;
   unpin: (corner: number) => void;
-  /** A click on the photo: a point at the end of the light. */
   tap: (px: Px) => void;
-  /** A point of the light dragged to a new place. */
   move: (index: number, px: Px) => void;
-  /** A white dot dragged to a new place. */
   moveRef: (index: number, px: Px) => void;
   /** A click on the line between point `index - 1` and point `index`. */
   insert: (index: number, px: Px) => void;
@@ -62,7 +50,6 @@ function shape<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
   return node;
 }
 
-/** A shape point or a white dot under the pointer: its kind and its index. */
 function pointOf(target: EventTarget | null): { kind: "tap" | "ref"; corner: number } | null {
   if (!(target instanceof SVGCircleElement)) return null;
   const { tap, ref } = target.dataset;
@@ -70,8 +57,7 @@ function pointOf(target: EventTarget | null): { kind: "tap" | "ref"; corner: num
   return ref === undefined ? null : { kind: "ref", corner: Number(ref) };
 }
 
-/** The place of the pointer on the photo, in pixels of the photo. `reach` is the part of the photo that a point can
- * sit outside it. */
+/** In pixels of the photo. `reach` is the part of the photo that a point can sit outside it. */
 function pixelAt(svg: SVGSVGElement, photo: Photo, event: PointerEvent, reach = 0): Px {
   const box = svg.getBoundingClientRect();
   const x = ((event.clientX - box.left) / box.width) * photo.width;
@@ -90,7 +76,6 @@ function grab(svg: SVGSVGElement, photo: Photo, hands: Hands): void {
   /** A press on the photo or on a line, which adds a point if it ends as a click. */
   let press: { id: number; from: Px; gap: number | null } | null = null;
   svg.addEventListener("pointerdown", (event) => {
-    // The right and the middle buttons move the zoomed view.
     if (event.button !== 0) return;
     const target = event.target;
     const point = svg.dataset.step === "light" ? pointOf(target) : null;
@@ -133,8 +118,7 @@ function grab(svg: SVGSVGElement, photo: Photo, hands: Hands): void {
   });
 }
 
-/** The shape points, joined in the rainbow of the light, with a white dot at the plug. A wide clear line under each part
- * takes the clicks that add a point there. */
+/** A wide clear line under each part takes the clicks that add a point there. */
 function trail(taps: Px[], unit: number): SVGElement[] {
   const n = taps.length;
   const parts = taps.slice(1).flatMap((q, i) => {
@@ -152,7 +136,6 @@ function trail(taps: Px[], unit: number): SVGElement[] {
   return [...parts, ...dots];
 }
 
-/** The white dots that the user placed, each with the number of its LED. */
 function references(refs: Ref[], unit: number): SVGElement[] {
   return refs.flatMap(({ led, px: [x, y] }, i) => {
     const ring = shape("circle", { cx: x, cy: y, r: unit * 1.4, class: "trace-ref" });
@@ -163,7 +146,7 @@ function references(refs: Ref[], unit: number): SVGElement[] {
   });
 }
 
-/** The handles of the corners in reach. The pins come first, then the corners of the room, then those of the blocks. */
+/** The pins come first, then the corners of the room, then those of the blocks. */
 function corners(view: View, size: Px, unit: number): SVGElement[] {
   const [w, h] = [size[0] * REACH, size[1] * REACH];
   const all = view.corners.map((_, i) => i);
@@ -183,7 +166,6 @@ function corners(view: View, size: Px, unit: number): SVGElement[] {
   });
 }
 
-/** `hands` takes the drags of the corners and the clicks along the light. */
 export function pane(photo: Photo, label: string, hands: Hands): Pane {
   const node = element("figure", "trace-photo");
   const img = element("img", "");
@@ -195,7 +177,6 @@ export function pane(photo: Photo, label: string, hands: Hands): Pane {
   const frame = element("div", "trace-frame");
   frame.append(img, svg);
   const size: Px = [photo.width, photo.height];
-  // A radius in pixels of the photo that gives one size on the screen whatever the size of the photo and the zoom.
   const base = Math.max(photo.width, photo.height) / 200;
   let unit = base;
   let last: View | null = null;

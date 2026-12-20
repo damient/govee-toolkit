@@ -8,7 +8,6 @@ const TRUNK_SHARE = 0.35;
 export const TAPER = 0.6;
 /** The thinnest limb, in metres. */
 const TWIG = 0.004;
-/** The main branches of one tree. */
 const MAIN = 7;
 
 /** A tapered limb from `from` to `to`, in room space. `radius` is in metres at `from`. */
@@ -18,7 +17,6 @@ export interface Limb {
   radius: number;
 }
 
-/** The height of the trunk under the crown, in metres. */
 export const trunkOf = (o: Block): number => Math.min(o.size[2], o.trunk ?? round(o.size[2] * TRUNK_SHARE));
 
 /** The half width of the crown at `f`, from 0 at its base to 1 at its top, as a share of the half side. */
@@ -47,10 +45,7 @@ function seeded(id: string): () => number {
   };
 }
 
-/**
- * The trunk, a leader to the top, and main branches that climb around the trunk. Each main branch bends up and forks.
- * The tips reach the crown shape of `foliage`. With leaves, they stay inside the leaves.
- */
+/** The tips reach the crown shape of `foliage`. With leaves, they stay inside the leaves. */
 export function limbs(o: Block): Limb[] {
   const next = seeded(o.id);
   const [w, d, h] = o.size;
@@ -59,7 +54,6 @@ export function limbs(o: Block): Limb[] {
   const c = h - base;
   const shape = o.foliage ?? "round";
   const inside = o.leaves === false ? 0.95 : 0.8;
-  // About 5 cm for a tree of 2 m, and 13 cm for 7.5 m.
   const trunk = Math.min(0.02 + 0.015 * h, w * 0.08, d * 0.08);
   const top = base + c * 0.75;
   const at = (q: number, turn: number, f: number): Vec3 => [x + w / 2 + Math.cos(turn) * q * (w / 2), y + d / 2 + Math.sin(turn) * q * (d / 2), z + base + c * f];

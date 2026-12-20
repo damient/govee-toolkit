@@ -12,7 +12,6 @@ export interface MenuItem {
   tone?: "plain" | "danger";
   /** Makes the item a check box. The menu reads it each time it opens, and shows `icon` only when it is `true`. */
   checked?: () => boolean;
-  /** An icon at the right end of the item, for a state. */
   trailing?: string;
 }
 

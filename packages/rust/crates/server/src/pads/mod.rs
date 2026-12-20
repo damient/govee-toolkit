@@ -38,7 +38,7 @@ pub(crate) struct Grid {
     #[serde(default)]
     id: String,
     name: String,
-    /// The room that the grid belongs to. `None`: every room.
+    /// `None`: every room.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     room: Option<String>,
     columns: u8,
@@ -223,8 +223,6 @@ impl Pads {
     }
 }
 
-/// `room` is the room that goes: a grid of that room keeps its pads and belongs
-/// to every room.
 pub(crate) fn unlink(grids: &mut [Grid], gone: &Gone, room: &str) {
     for grid in grids {
         grid.pads.retain(|pad| !gone.names(pad));

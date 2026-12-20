@@ -41,13 +41,19 @@ modes:
     capabilities: [power, brightness, color, colortemp, segments, music]
     unreachable: {}
     notes: >-
-      Requires LAN Control enabled in the Govee Home app. Nobody probed this model: the commands are the ones that H70C4 answered. The segment channel carries 255 zones at most, against 1000 LEDs. The 20 zones need a mask wider than the 15 bits of the masked zone commands, so the file declares none.
+      Requires LAN Control enabled in the Govee Home app. Nobody probed this
+      model: the commands are the ones that H70C4 answered. The segment
+      channel carries 255 zones at most, against 1000 LEDs. The 20 zones need
+      a mask wider than the 15 bits of the masked zone commands, so the file
+      declares none.
   ble:
     support: unknown
     capabilities: [power, brightness, color, colortemp, music]
     unreachable: {}
     notes: >-
-      Nobody probed this model: the commands are the ones that H70C4 answered. The 20 zones need a mask wider than 15 bits, so color and white go over the whole string.
+      Nobody probed this model: the commands are the ones that H70C4 answered.
+      The 20 zones need a mask wider than 15 bits, so color and white go over
+      the whole string.
   cloud:
     support: unknown
     capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]

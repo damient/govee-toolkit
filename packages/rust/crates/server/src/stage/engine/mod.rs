@@ -56,14 +56,12 @@ pub struct Output {
     /// The time of the frame, in seconds of the music.
     pub t: f64,
     rgb: Vec<u8>,
-    /// The layout of a room does not change during a session: a copy of a
-    /// frame shares it.
+    /// Shared by every copy: the layout of a room is fixed for a session.
     lights: Arc<[(String, usize, usize)]>,
 }
 
 impl Output {
-    /// Copies `other` into the buffers of `self`, with no allocation when
-    /// the sizes match.
+    /// Allocates nothing when the sizes match.
     pub(crate) fn copy_from(&mut self, other: &Self) {
         self.t = other.t;
         self.rgb.clone_from(&other.rgb);
@@ -109,8 +107,7 @@ pub struct Engine {
     /// 3 values per sample of [`Derived::pixels`].
     buf: Vec<f32>,
     sharp: Vec<f32>,
-    /// [`Engine::buf`] and [`Engine::sharp`] with one value per pixel of the
-    /// room, when a light has a beam.
+    /// `buf` and `sharp` per room pixel, when a light has a beam.
     flat: (Vec<f32>, Vec<f32>),
     shown: Vec<f32>,
     state: FrameState,

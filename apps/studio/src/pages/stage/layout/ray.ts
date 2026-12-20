@@ -1,5 +1,4 @@
-// What a ray meets in the room: the first block that it enters, else the wall, the floor or the ceiling that it leaves
-// the room by. The trace casts the rays of a photo, and the drawing of a strip casts the ray under the pointer.
+// What a ray meets in the room: the first block that it enters, else the face that it leaves the room by.
 
 import type { Vec3 } from "../../../core/stage.ts";
 import { type Pt, round, snap, state } from "./model.ts";
@@ -17,7 +16,6 @@ export function blocks(): Box[] {
     .map((o): Box => ({ lo: o.position, hi: [o.position[0] + o.size[0], o.position[1] + o.size[1], o.position[2] + o.size[2]] }));
 }
 
-/** The distances along the ray to the entry and to the exit of the box, with the axis of each face, or `null`. */
 function span(o: Vec3, d: Vec3, b: Box): { near: number; nearAxis: 0 | 1 | 2; far: number; farAxis: 0 | 1 | 2 } | null {
   const out: { near: number; nearAxis: 0 | 1 | 2; far: number; farAxis: 0 | 1 | 2 } = { near: -Infinity, nearAxis: 0, far: Infinity, farAxis: 0 };
   for (const k of [0, 1, 2] as const) {
@@ -33,11 +31,9 @@ function span(o: Vec3, d: Vec3, b: Box): { near: number; nearAxis: 0 | 1 | 2; fa
 }
 
 export interface Hit {
-  /** The distance along the ray. */
   t: number;
   /** The axis square to the face that the ray meets. */
   axis: 0 | 1 | 2;
-  /** The block or the room that holds the face. */
   box: Box;
 }
 
@@ -58,8 +54,7 @@ export function hit(o: Vec3, d: Vec3): Hit | null {
   return s && s.far > 0 ? { t: s.far, axis: s.farAxis, box: room } : null;
 }
 
-/** The face under the pointer, for a point of a strip: the top or a side of a block, a wall or the floor. The point
- * snaps on the face, and Alt keeps it free. `null` when the ray meets nothing. */
+/** The point snaps on the face, and Alt keeps it free. `null` when the ray meets nothing. */
 export function faceAt(s: Pt, free: boolean): Vec3 | null {
   const [o, d] = viewRay(s, state.view);
   const h = hit(o, d);

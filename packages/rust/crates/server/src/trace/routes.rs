@@ -1,6 +1,4 @@
-//! `/trace/light` paints the hue scale over the LEDs of one light and holds
-//! it. `/trace/solve` gives the pose of the photo. A failure carries a `code`
-//! that Studio explains.
+//! A failure carries a `code` that Studio explains.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -24,7 +22,6 @@ use crate::{coded, unanswered};
 
 /// The scale goes off after this time, if Studio does not close it.
 const HOLD: Duration = Duration::from_secs(600);
-/// The scale is sent again at this period, so that the light keeps it.
 const RESEND: Duration = Duration::from_secs(1);
 
 struct Lit {
@@ -59,7 +56,6 @@ pub(crate) fn routes(sdk: &Arc<Sdk>) -> Router {
         .with_state(tracer)
 }
 
-/// Full saturation and value.
 // Each channel is 0 to 255 before the cast.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn rgb(hue: f64) -> [u8; 3] {
@@ -76,9 +72,8 @@ fn rgb(hue: f64) -> [u8; 3] {
     [r, g, b].map(|c: f64| (c * 255.0).round() as u8)
 }
 
-/// The hue counts to try, the most first: one per LED, then the zones that
-/// one paint states. The stream refuses a count that its command cannot
-/// carry, and the next count goes. Also gives the LED count of the unit.
+/// The hue counts to try, most first: one per LED, then the zones of one paint.
+/// Also the LED count of the unit.
 async fn counts_of(sdk: &Sdk, id: &DeviceId) -> Option<(Vec<usize>, Option<usize>)> {
     let govee = sdk.get().await.ok()?;
     let config = sdk.config(&govee)?;
@@ -100,15 +95,14 @@ async fn counts_of(sdk: &Sdk, id: &DeviceId) -> Option<(Vec<usize>, Option<usize
 #[derive(Debug, Deserialize)]
 struct LightAsk {
     device: String,
-    /// Each LED at a multiple of `every` shows white: a mark that the user
-    /// finds on the real light. 0 or none shows no mark.
+    /// Each LED at a multiple of `every` shows white, a mark on the real light.
+    /// 0 shows no mark.
     #[serde(default)]
     every: u32,
 }
 
 const WHITE: [u8; 3] = [255, 255, 255];
 
-/// The hue scale over `n` LEDs, with a white mark each `every` LEDs.
 fn scale(n: u32, every: u32) -> Vec<[u8; 3]> {
     (0..n)
         .map(|k| {
@@ -189,9 +183,8 @@ struct ScaleAsk {
     device: String,
 }
 
-/// The hue count that [`light`] tries first, from the catalog alone: the
-/// marks of a photo taken earlier stay in use when the light does not answer
-/// now. A stream that refuses this count paints the next one.
+/// The first count of [`light`], from the catalog alone: the marks of an older
+/// photo stay in use when the light does not answer.
 async fn scale_of(State(tracer): State<Arc<Tracer>>, Query(ask): Query<ScaleAsk>) -> Response {
     let counts = counts_of(&tracer.hardware.sdk, &DeviceId::new(&ask.device)).await;
     let Some((first, leds)) = counts.and_then(|(c, leds)| c.first().map(|n| (*n, leds))) else {

@@ -1,17 +1,14 @@
-//! A pixel with a beam renders as samples along the beam. The brightest
-//! sample gives the color of the pixel, so that an effect that crosses any
-//! part of the beam lights the light.
+//! A pixel with a beam takes the brightest of its samples along the beam.
 
 use crate::stage::fx::Pixel;
 use crate::stage::vec3::{add, len, mul, sub};
 
-/// The gap between two samples of a beam, in metres.
+/// In metres.
 const STEP: f64 = 0.25;
-/// The samples of one beam, its light and its far end included.
+/// Samples per beam, both ends included.
 const MOST: usize = 24;
 
-/// The places of the samples of pixel `k`, from the light to the end of its
-/// beam. With no `beams`, or with no end, the pixel alone.
+/// From the light to the end of its beam, or the pixel alone with no end.
 pub(super) fn samples(pixel: &Pixel, beams: &[Option<[f64; 3]>], k: usize) -> Vec<[f64; 3]> {
     if beams.is_empty() {
         return vec![pixel.pos];
@@ -28,7 +25,6 @@ pub(super) fn samples(pixel: &Pixel, beams: &[Option<[f64; 3]>], k: usize) -> Ve
         .collect()
 }
 
-/// Writes into `to`, 3 values per pixel, the brightest sample of each pixel.
 /// `owner` gives the pixel of each sample of `from`.
 pub(super) fn reduce(owner: &[usize], from: &[f32], to: &mut [f32]) {
     to.fill(0.0);
