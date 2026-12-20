@@ -1,4 +1,5 @@
 import type { Block, Foliage, Vec3 } from "../../../core/stage.ts";
+import { random } from "../../../core/math.ts";
 import { round } from "./model.ts";
 
 export const BARK = "#7a5a3a";
@@ -39,10 +40,7 @@ const thick = (r: number): number => Math.max(TWIG, r);
 function seeded(id: string): () => number {
   let s = 2_166_136_261;
   for (const ch of id) s = Math.imul(s ^ (ch.codePointAt(0) ?? 0), 16_777_619) >>> 0;
-  return () => {
-    s = (s * 1_664_525 + 1_013_904_223) % 4_294_967_296;
-    return s / 4_294_967_296;
-  };
+  return random(s);
 }
 
 /** The tips reach the crown shape of `foliage`. With leaves, they stay inside the leaves. */

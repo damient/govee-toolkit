@@ -1,6 +1,7 @@
 // A canvas draws each texture at the first use: the repository holds no image of a floor.
 
 import * as THREE from "three";
+import { random } from "../../../../core/math.ts";
 import type { Floor } from "../../../../core/stage.ts";
 
 const SIDE = 512;
@@ -8,14 +9,6 @@ const TILE = 1;
 const BUMP = 3;
 
 type Pen = OffscreenCanvasRenderingContext2D;
-
-function random(seed: number): () => number {
-  let s = seed;
-  return () => {
-    s = (s * 1_664_525 + 1_013_904_223) % 4_294_967_296;
-    return s / 4_294_967_296;
-  };
-}
 
 /** Draws `draw` at `x, y` and at its copies across the edges, so that the tile repeats without a seam. */
 function wrapped(x: number, y: number, draw: (x: number, y: number) => void): void {

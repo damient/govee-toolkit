@@ -1,19 +1,12 @@
 // Real geometry: each stone and blade takes the light of the pixels from its own side.
 
 import * as THREE from "three";
+import { random } from "../../../../core/math.ts";
 import type { Floor, Vec3 } from "../../../../core/stage.ts";
 
 /** Per square metre: each frame draws every instance. */
 const STONES = { density: 900, max: 70_000 };
 const BLADES = { density: 1400, max: 110_000 };
-
-export function random(seed: number): () => number {
-  let s = seed;
-  return () => {
-    s = (s * 1_664_525 + 1_013_904_223) % 4_294_967_296;
-    return s / 4_294_967_296;
-  };
-}
 
 function blade(): THREE.BufferGeometry {
   const w = 0.5;

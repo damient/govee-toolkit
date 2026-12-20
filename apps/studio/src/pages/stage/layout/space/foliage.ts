@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import type { Block, Foliage, Leaf, Vec3 } from "../../../../core/stage.ts";
-import { random } from "./cover.ts";
+import { random } from "../../../../core/math.ts";
 import { surface } from "./tone.ts";
 
 /** Per cubic metre of crown: each frame draws every card. */
