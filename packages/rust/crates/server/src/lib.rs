@@ -68,7 +68,7 @@ mod work;
 use axum::routing::{get, post};
 use axum::{Extension, Router, middleware};
 
-pub(crate) use crate::answer::{refuse, refuse_io, unanswered};
+pub(crate) use crate::answer::{coded, refuse, refuse_io, unanswered};
 pub(crate) use crate::dreamview::Capture;
 pub use crate::signals::{Awake, Welcomed};
 pub use crate::stats::flush;

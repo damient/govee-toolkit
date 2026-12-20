@@ -273,6 +273,12 @@ fn lamp(
         .collect()
 }
 
+/// The joint that pixel `i` of `n` sits at, on a chain of `joints` lights.
+/// The beams of a chain follow the same rule.
+pub(crate) fn joint_of(i: usize, joints: usize, n: usize) -> usize {
+    i * joints / n
+}
+
 /// The pixels share the lights in zone order: light k holds the pixels from
 /// `k * n / units` on, at its joint.
 fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
@@ -280,7 +286,11 @@ fn chain(joints: &[[f64; 3]], n: u32) -> Vec<Pixel> {
     (0..n)
         .map(|i| {
             let u = (f64::from(i) + 0.5) / f64::from(n);
-            let k = usize::try_from(i).unwrap_or(0) * units / usize::try_from(n).unwrap_or(1);
+            let k = joint_of(
+                usize::try_from(i).unwrap_or(0),
+                units,
+                usize::try_from(n).unwrap_or(1),
+            );
             Pixel {
                 pos: joints.get(k).copied().unwrap_or_default(),
                 u,

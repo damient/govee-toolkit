@@ -2,7 +2,7 @@
 
 use super::camera::{Anchor, Camera, Eye};
 use super::geom::{V3, norm, sub};
-use super::solve::{Ask, Fail, solve};
+use super::solve::{Ask, solve};
 
 const SIZE_PX: [f64; 2] = [1200.0, 1600.0];
 const FOCAL_35MM: f64 = 14.0;
@@ -92,8 +92,5 @@ fn a_photo_below_16_pixels_is_refused() {
         size: [8.0, 8.0],
         ..ask(TRUE_EYE, Vec::new())
     });
-    assert_eq!(
-        result.unwrap_err(),
-        Fail::Invalid("`size` must be 16 pixels or more")
-    );
+    assert_eq!(result.unwrap_err(), "`size` must be 16 pixels or more");
 }

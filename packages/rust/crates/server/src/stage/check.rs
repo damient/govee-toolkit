@@ -45,6 +45,9 @@ fn at_least(path: &str, x: f64, lo: f64) -> Result<(), Problem> {
     }
 }
 
+/// The field of view of a camera or a lens, in degrees.
+const FOV: (f64, f64) = (10.0, 150.0);
+
 pub(super) fn inside(path: &str, x: f64, lo: f64, hi: f64) -> Result<(), Problem> {
     if x.is_finite() && (lo..=hi).contains(&x) {
         Ok(())
@@ -146,7 +149,7 @@ impl Scene {
             light(id, l)?;
         }
         for (id, l) in &self.lenses {
-            inside(&format!("lenses.{id}.fov"), l.fov, 10.0, 150.0)?;
+            inside(&format!("lenses.{id}.fov"), l.fov, FOV.0, FOV.1)?;
         }
         let mut rows = HashSet::new();
         for (i, r) in self.rows.iter().enumerate() {
@@ -265,10 +268,8 @@ impl Stage {
             {
                 return fail(format!("objects[{i}].trunk"), "must be 0 to the height");
             }
-            if o.fov
-                .is_some_and(|f| !(f.is_finite() && (10.0..=150.0).contains(&f)))
-            {
-                return fail(format!("objects[{i}].fov"), "must be 10 to 150");
+            if let Some(f) = o.fov {
+                inside(&format!("objects[{i}].fov"), f, FOV.0, FOV.1)?;
             }
         }
         let screens = self.objects.iter().filter(|o| o.kind == ObjectKind::Screen);

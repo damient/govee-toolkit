@@ -3,6 +3,8 @@
 
 use crate::stage::files::{Placement, Stage};
 use crate::stage::fx::Pixel;
+use crate::stage::room::joint_of;
+use crate::stage::vec3;
 
 /// A beam that reaches no wall, floor or ceiling ends this far from its light,
 /// in metres. Outdoors, only the ground stops a beam.
@@ -35,8 +37,7 @@ pub(crate) fn ends(
     let n = pixels.len();
     (0..n)
         .map(|i| {
-            // The pixel to joint rule of `room::chain`.
-            let k = i * joints / n;
+            let k = joint_of(i, joints, n);
             match (path.get(k), facings.get(k)) {
                 (Some(from), Some(facing)) => end(stage, *from, *facing),
                 _ => pixels.get(i).map(|p| p.pos),
@@ -48,11 +49,11 @@ pub(crate) fn ends(
 /// Where a beam from `from` along `facing` meets the bounds of the area.
 /// `None` outdoors for a beam that is close to level.
 pub(crate) fn end(stage: &Stage, from: [f64; 3], facing: [f64; 3]) -> Option<[f64; 3]> {
-    let norm = facing[0].hypot(facing[1]).hypot(facing[2]);
+    let norm = vec3::len(facing);
     if norm == 0.0 || !norm.is_finite() {
         return Some(from);
     }
-    let d = facing.map(|x| x / norm);
+    let d = vec3::mul(facing, 1.0 / norm);
     if stage.outdoor && d[2].abs() < LEVEL {
         return None;
     }
@@ -77,9 +78,5 @@ pub(crate) fn end(stage: &Stage, from: [f64; 3], facing: [f64; 3]) -> Option<[f6
         Some(s) => s,
         None => THROW,
     };
-    let mut out = from;
-    for (o, dir) in out.iter_mut().zip(d) {
-        *o += dir * reach;
-    }
-    Some(out)
+    Some(vec3::add(from, vec3::mul(d, reach)))
 }

@@ -29,39 +29,32 @@ pub(crate) struct Trace {
     pub(crate) error_px: f64,
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum Fail {
-    Invalid(&'static str),
-}
-
 impl Ask {
-    fn check(&self) -> Result<(), Fail> {
+    fn check(&self) -> Result<(), &'static str> {
         let finite = |v: &[f64]| v.iter().all(|x| x.is_finite());
         if !finite(&self.size) || self.size.iter().any(|x| *x < 16.0) {
-            return Err(Fail::Invalid("`size` must be 16 pixels or more"));
+            return Err("`size` must be 16 pixels or more");
         }
         if !(5.0..=300.0).contains(&self.focal_35mm) {
-            return Err(Fail::Invalid("`focal_35mm` must be 5 to 300"));
+            return Err("`focal_35mm` must be 5 to 300");
         }
         let c = &self.camera;
         if !finite(&c.eye) || !finite(&c.forward) || c.forward.iter().all(|x| *x == 0.0) {
-            return Err(Fail::Invalid(
-                "`camera` must have an eye and a forward direction",
-            ));
+            return Err("`camera` must have an eye and a forward direction");
         }
         if !self
             .anchors
             .iter()
             .all(|a| finite(&a.room) && finite(&a.px))
         {
-            return Err(Fail::Invalid("a point must be numbers"));
+            return Err("a point must be numbers");
         }
         Ok(())
     }
 }
 
 /// The pose of the photo: see the module doc of [`super`].
-pub(crate) fn solve(ask: &Ask) -> Result<Trace, Fail> {
+pub(crate) fn solve(ask: &Ask) -> Result<Trace, &'static str> {
     ask.check()?;
     let camera = Camera::new(&ask.camera, ask.size, ask.focal_35mm).fit(&ask.anchors);
     Ok(Trace {

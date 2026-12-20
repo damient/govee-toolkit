@@ -20,7 +20,7 @@ use crate::fault::failed;
 use crate::rejoin::{lan_ids, on_lan};
 use crate::same::{Known, configured, ends_with, known, provisioned, wifi_mac};
 use crate::server::{Store, Wifi};
-use crate::{arp, refuse, wifi};
+use crate::{arp, coded, refuse, wifi};
 
 const ENABLES_BLE: &str = "defaults:\n  modes: [ble]\n";
 
@@ -161,7 +161,7 @@ pub(crate) async fn provision(
 ) -> Response {
     let Json(body) = body.unwrap_or_default();
     let Ok(_busy) = setup.busy.try_lock() else {
-        return refuse_code(StatusCode::CONFLICT, "busy", "another light is in setup");
+        return coded(StatusCode::CONFLICT, "busy", "another light is in setup");
     };
     let wifi = match body.network {
         Some(network) => Wifi {
@@ -171,7 +171,7 @@ pub(crate) async fn provision(
         None => match setup.store.get().settings.wifi.clone() {
             Some(wifi) => wifi,
             None => {
-                return refuse_code(
+                return coded(
                     StatusCode::CONFLICT,
                     "wifi_missing",
                     "no Wi-Fi network is saved",
@@ -267,10 +267,6 @@ impl Wanted {
         };
         by_mac.or_else(new).map(|device| &device.id)
     }
-}
-
-fn refuse_code(status: StatusCode, code: &str, error: &str) -> Response {
-    (status, Json(json!({ "error": error, "code": code }))).into_response()
 }
 
 #[cfg(test)]

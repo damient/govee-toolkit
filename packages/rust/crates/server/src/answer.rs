@@ -20,9 +20,14 @@ pub(crate) fn refuse(status: StatusCode, error: &str) -> Response {
 /// A walk that a light did not take. The code is the one of a transport
 /// `Unreachable`, so a client explains both the same way.
 pub(crate) fn unanswered(error: &str) -> Response {
+    coded(StatusCode::SERVICE_UNAVAILABLE, "unreachable", error)
+}
+
+/// An error answer with a `code` that a client reads.
+pub(crate) fn coded(status: StatusCode, code: &str, error: &str) -> Response {
     (
-        StatusCode::SERVICE_UNAVAILABLE,
-        Json(serde_json::json!({ "error": error, "code": "unreachable" })),
+        status,
+        Json(serde_json::json!({ "error": error, "code": code })),
     )
         .into_response()
 }

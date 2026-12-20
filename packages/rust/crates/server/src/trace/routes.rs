@@ -17,9 +17,10 @@ use serde_json::json;
 use tokio::sync::Mutex;
 
 use super::hue;
-use super::solve::{Ask, Fail, solve};
+use super::solve::{Ask, solve};
 use crate::devices::{MODE, Sdk};
 use crate::dreamview::{Hardware, LightState, Rig, Sink};
+use crate::{coded, unanswered};
 
 /// The scale goes off after this time, if Studio does not close it.
 const HOLD: Duration = Duration::from_secs(600);
@@ -34,7 +35,6 @@ struct Lit {
 }
 
 pub(crate) struct Tracer {
-    sdk: Arc<Sdk>,
     hardware: Hardware,
     lit: Mutex<Option<Lit>>,
 }
@@ -47,7 +47,6 @@ impl std::fmt::Debug for Tracer {
 
 pub(crate) fn routes(sdk: &Arc<Sdk>) -> Router {
     let tracer = Arc::new(Tracer {
-        sdk: Arc::clone(sdk),
         hardware: Hardware {
             sdk: Arc::clone(sdk),
         },
@@ -58,10 +57,6 @@ pub(crate) fn routes(sdk: &Arc<Sdk>) -> Router {
         .route("/trace/scale", get(scale_of))
         .route("/trace/solve", post(path))
         .with_state(tracer)
-}
-
-fn coded(status: StatusCode, code: &str, error: &str) -> Response {
-    (status, Json(json!({ "error": error, "code": code }))).into_response()
 }
 
 /// Full saturation and value.
@@ -126,22 +121,23 @@ fn scale(n: u32, every: u32) -> Vec<[u8; 3]> {
         .collect()
 }
 
+fn no_stream() -> Response {
+    coded(
+        StatusCode::CONFLICT,
+        "trace_no_stream",
+        "the light cannot show one color per zone over lan",
+    )
+}
+
 async fn light(State(tracer): State<Arc<Tracer>>, Json(ask): Json<LightAsk>) -> Response {
     close(&tracer).await;
-    let no_stream = || {
-        coded(
-            StatusCode::CONFLICT,
-            "trace_no_stream",
-            "the light cannot show one color per zone over lan",
-        )
-    };
     let lights = match tracer
         .hardware
         .lights(std::slice::from_ref(&ask.device))
         .await
     {
         Ok(lights) => lights,
-        Err(error) => return coded(StatusCode::SERVICE_UNAVAILABLE, "unreachable", &error),
+        Err(error) => return unanswered(&error),
     };
     let Some(mut found) = lights.into_iter().next() else {
         return coded(
@@ -150,7 +146,7 @@ async fn light(State(tracer): State<Arc<Tracer>>, Json(ask): Json<LightAsk>) -> 
             "there is no light with this id",
         );
     };
-    let counts = counts_of(&tracer.sdk, &DeviceId::new(&ask.device)).await;
+    let counts = counts_of(&tracer.hardware.sdk, &DeviceId::new(&ask.device)).await;
     let (LightState::Ok, Some((counts, leds))) =
         (found.state, counts.filter(|(c, _)| !c.is_empty()))
     else {
@@ -166,7 +162,7 @@ async fn light(State(tracer): State<Arc<Tracer>>, Json(ask): Json<LightAsk>) -> 
     }
     let sink = match opened {
         Ok(sink) => sink,
-        Err(error) => return coded(StatusCode::SERVICE_UNAVAILABLE, "unreachable", &error),
+        Err(error) => return unanswered(&error),
     };
     let n = u32::try_from(sink.zones()).unwrap_or(0);
     if n < 2 {
@@ -176,7 +172,7 @@ async fn light(State(tracer): State<Arc<Tracer>>, Json(ask): Json<LightAsk>) -> 
     let colors = scale(n, ask.every);
     if let Err(error) = sink.send(&colors) {
         sink.close().await;
-        return coded(StatusCode::SERVICE_UNAVAILABLE, "unreachable", &error);
+        return unanswered(&error);
     }
     *tracer.lit.lock().await = Some(Lit {
         device: ask.device.clone(),
@@ -197,13 +193,9 @@ struct ScaleAsk {
 /// marks of a photo taken earlier stay in use when the light does not answer
 /// now. A stream that refuses this count paints the next one.
 async fn scale_of(State(tracer): State<Arc<Tracer>>, Query(ask): Query<ScaleAsk>) -> Response {
-    let counts = counts_of(&tracer.sdk, &DeviceId::new(&ask.device)).await;
+    let counts = counts_of(&tracer.hardware.sdk, &DeviceId::new(&ask.device)).await;
     let Some((first, leds)) = counts.and_then(|(c, leds)| c.first().map(|n| (*n, leds))) else {
-        return coded(
-            StatusCode::CONFLICT,
-            "trace_no_stream",
-            "the light cannot show one color per zone over lan",
-        );
+        return no_stream();
     };
     Json(json!({ "zones": first, "leds": leds })).into_response()
 }
@@ -242,7 +234,7 @@ async fn dark(State(tracer): State<Arc<Tracer>>) -> StatusCode {
 async fn path(Json(ask): Json<Ask>) -> Response {
     match tokio::task::spawn_blocking(move || solve(&ask)).await {
         Ok(Ok(trace)) => Json(trace).into_response(),
-        Ok(Err(Fail::Invalid(error))) => coded(StatusCode::BAD_REQUEST, "invalid", error),
+        Ok(Err(error)) => coded(StatusCode::BAD_REQUEST, "invalid", error),
         Err(error) => crate::refuse(StatusCode::INTERNAL_SERVER_ERROR, &error.to_string()),
     }
 }

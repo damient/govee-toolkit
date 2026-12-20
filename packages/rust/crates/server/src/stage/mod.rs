@@ -13,7 +13,7 @@ mod layer;
 mod music;
 mod room;
 mod scene;
-mod vec3;
+pub(crate) mod vec3;
 
 pub use check::{DURATION_MAX, DURATION_MIN, Problem};
 pub use engine::{Engine, Fault, FaultKind, Output};
