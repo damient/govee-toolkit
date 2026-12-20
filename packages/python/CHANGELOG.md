@@ -4,6 +4,19 @@ Changes to `govee-toolkit` (Python), the binding over the Rust core in
 [`../rust`](../rust). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.13.0] — 2026-12-20
+
+### Added
+
+- The binding builds on `govee-toolkit` 1.24.0. It loads the catalog files
+  that require 1.23 or 1.24: the flood lights, the `H70C4` family, the white
+  range of the listed models. See [`CHANGELOG.md`](../../CHANGELOG.md#catalog).
+
+### Fixed
+
+- `DeviceHandle.identify()` over `lan`, and a `ble` command to a device that
+  does not advertise, fail with `TransportError`, code `unreachable`.
+
 ## [1.12.0] — 2026-12-08
 
 ### Added
