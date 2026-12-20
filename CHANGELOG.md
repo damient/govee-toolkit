@@ -27,6 +27,13 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
+### 2026-12-21
+
+#### Added
+
+- `H8022`, Table Lamp 2(S), takes the commands of `H6022`: the phone
+  controller gives the two models one configuration. Not tested on a unit.
+
 ### 2026-12-20
 
 #### Added

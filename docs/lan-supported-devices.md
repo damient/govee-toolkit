@@ -303,7 +303,7 @@ model in.
 | `H801A` | Govee Recessed Downlight | Downlight | listed, not verified |
 | `H801B` | Permanent Outdoor Lights (15m) | Landscape Lighting | listed, not verified |
 | `H801D` | Govee Recessed Downlight | Downlight | listed, not verified |
-| `H8022` | Govee Table Lamp 2S | Table Lamps | listed, not verified |
+| `H8022` | Govee Table Lamp 2(S) | Table Lamps | [`H8022`](../devices/H8022.yaml) |
 | `H8025` | Govee Outdoor Clear Bulb String Lights | String Lights | listed, not verified |
 | `H8026` | Govee Outdoor Clear Bulb String Lights | String Lights | listed, not verified |
 | `H802A` | Basic Strip Lights RGBIC with Alexa (5m) | RGBIC Strip Lights | listed, not verified |

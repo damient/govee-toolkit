@@ -68,7 +68,6 @@ models:
   - { sku: "H706A", draw: { include: cells-strip, cells: 120, defaults: { effect: 9, speed: 0 } } }
   - { sku: "H706B", draw: { include: cells-strip, cells: 120, defaults: { effect: 9, speed: 0 } } }
   - { sku: "H706C", draw: { include: cells-strip, cells: 120, defaults: { effect: 9, speed: 0 } } }
-  - { sku: "H8022", draw: { include: cells-grid, cells: 132, grid: [12, 11] } }
   - { sku: "H802A", draw: { include: cells-strip, cells: 15, defaults: { effect: 9, speed: 0 } } }
   - { sku: "H805A", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }
   - { sku: "H805B", draw: { include: cells-strip, cells: 108, defaults: { effect: 9, speed: 0 } } }

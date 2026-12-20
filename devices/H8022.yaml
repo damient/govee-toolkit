@@ -1,0 +1,114 @@
+# On Govee's official LAN-control list: see ../docs/lan-supported-devices.md.
+
+schema_version: 1
+
+sku: "H8022"
+family: "rgbic-table-lamp"
+name: "Table Lamp 2(S)"
+aliases: []
+include:
+  - lan-documented
+  - lan-razer
+  - lan-segments
+  - lan-zone-brightness
+  - lan-music
+  - cells-grid
+  - scene-rgbic
+  - scene-drawing
+  - ble-core
+  - ble-reads
+  - ble-color
+  - ble-music
+  - music-transfer
+  - ble-segments
+  - ble-version-06
+  - ble-wifi-mac
+  - ble-wifi-provision
+  - cloud-openapi
+  - cloud-segments
+  - cloud-music
+
+candidate_aliases: []
+
+capabilities:
+  power:
+  brightness:  { range: [0, 100] }
+  color:
+  colortemp:   { range_kelvin: [2700, 6500] }   # the phone controller's range
+  music:       # the phone controller offers it, over the lamp's own microphone
+  segment_brightness:
+  segments:
+    count: 132            # the phone controller paints a grid of 12 by 11
+    native_pixels: 132    # the phone controller's per-model configuration
+    groups: 15            # the H6022 value, not probed on this model
+
+modes:
+  lan:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Requires LAN Control enabled in the Govee Home app. The phone controller
+      gives this model the configuration of H6022, with Matter added. Nobody
+      probed this model: the commands are the ones that H6022 answered.
+  ble:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, segment_brightness, music]
+    unreachable: {}
+    notes: >-
+      Nobody probed this model: the commands are the ones that H6022
+      answered.
+  cloud:
+    support: unknown
+    capabilities: [power, brightness, color, colortemp, segments, music]
+    unreachable: {}
+    notes: >-
+      The documented HTTPS API. Nobody probed this model.
+
+commands:
+  ble:
+    colortemp:
+      role: color_temp
+      frame: "33 05 0D 00 00 00 ${kelvin:16} 00 00 00 <pad:20> <xor>"
+      args:
+        kelvin: { type: int, range: colortemp.range_kelvin, role: color_temp }
+      notes: >-
+        Sub-mode 13 with the colour triplet at zero: the H6022 layout. See
+        docs/protocol/ble.md 2.3.
+
+    wifi_joined:
+      role: wifi_joined
+      reply: "EE 11 ${status}"
+      args:
+        status: { type: int, range: [0, 255], role: join_status }
+      notes: >-
+        See docs/protocol/ble.md 4.
+
+overrides:
+  lan:
+    draw_cells:
+      notes_append: >-
+        The grid is 12 columns by 11 rows, around the cylinder.
+      args:
+        cells: { count: 132 }
+        colors: { max_len: 132 }
+    segment_color:
+      args:
+        nb_seg: { range: [1, 132] }
+        colors: { max_len: 132 }
+  ble:
+    draw_cells:
+      notes_append: >-
+        The grid is 12 columns by 11 rows, around the cylinder.
+      args:
+        cells: { count: 132 }
+        colors: { max_len: 132 }
+
+measurements:
+  segment_grid: [12, 11]    # the phone controller's per-model configuration
+
+verified:
+  by: ""
+  firmware: ""
+  date: ""
+  notes: ""
