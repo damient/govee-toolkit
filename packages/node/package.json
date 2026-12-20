@@ -1,6 +1,6 @@
 {
   "name": "govee-toolkit",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Take full control of your Govee lights from Node.js and TypeScript.",
   "license": "MIT",
   "author": "damient",
@@ -11,11 +11,25 @@
     "directory": "packages/node"
   },
   "bugs": "https://github.com/damient/govee-toolkit/issues",
-  "keywords": ["govee", "govee-api", "govee-lan", "lan", "led", "lighting", "dmx", "home-automation", "smart-home"],
+  "keywords": [
+    "govee",
+    "govee-api",
+    "govee-lan",
+    "lan",
+    "led",
+    "lighting",
+    "dmx",
+    "home-automation",
+    "smart-home"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist", "binding.cjs", "binding.d.cts"],
+  "files": [
+    "dist",
+    "binding.cjs",
+    "binding.d.cts"
+  ],
   "engines": {
     "node": ">=20"
   },
