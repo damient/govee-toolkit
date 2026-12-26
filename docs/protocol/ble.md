@@ -449,8 +449,8 @@ still says nothing about the network: watch the network for that.
 After the transfer, a device can report the join unasked, as `EE 11
 <status>` on the notify characteristic: `0` says that it joined. The report
 comes seconds after the closing frame. A device can then drop the link by
-itself, and a release written after that finds no link. The device file records
-whether the model sends the report.
+itself, and a release written after that finds no link. Nobody established that
+every model sends the report: a host that waits for it needs a limit.
 
 ## 5. Throughput
 

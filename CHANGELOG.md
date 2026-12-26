@@ -34,6 +34,17 @@ generated artifact, and it carries the schema revision that it was built at.
 - `H8022`, Table Lamp 2(S), takes the commands of `H6022`: the phone
   controller gives the two models one configuration. Not tested on a unit.
 
+#### Changed
+
+- `ble-wifi-provision` family: `wifi_joined` reads the join report `EE 11
+  <status>`, so `join_wifi()` waits for it, 60 s at most, on every model that
+  includes the family. `H6008` and `H6022` sent it. Other models: from the
+  layout.
+- `H6022`: `colortemp` over `ble` comes from the `ble-white` family, and
+  `color_temp()` fills the white triplet, as the phone controller does. The
+  triplet defaults to 0. On a unit, the lamp ignored it: zero and a filled
+  triplet read back the same.
+
 ### 2026-12-20
 
 #### Added

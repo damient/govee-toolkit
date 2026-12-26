@@ -1,5 +1,6 @@
 # A fictional device that declares every role around a Wi-Fi transfer. The
-# join report and LAN Control take frames of this fixture, not of a device.
+# join report and LAN Control take frames of this fixture, not of a device, so
+# the join report of the family is dropped.
 schema_version: 1
 sku: "HTEST6"
 family: "test"
@@ -37,3 +38,7 @@ commands:
       reply: "AA 71 ${on}"
       args:
         on: { type: int, range: [0, 1], role: enable }
+
+overrides:
+  ble:
+    wifi_joined: { drop: true }
