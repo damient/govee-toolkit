@@ -10,6 +10,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
   reload closes the SDK during the request. Other routes answer 503 `released`.
 - `POST /api/provision/{endpoint}` answers 503, not 500, when the light stops
   answering while the Bluetooth link opens.
+- A fault report replaces a UUID with `<uuid>`: macOS names a Bluetooth light
+  by one.
 
 ## [0.8.0] — 2026-12-20
 

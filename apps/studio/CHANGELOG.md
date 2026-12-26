@@ -10,6 +10,7 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - In the desktop app on macOS, a pointer over a scene card no longer shows a
   shadow inside the other cards. On hover, the art of a card stays still and
   the buttons show at once.
+- An error report replaces a UUID with `<uuid>`.
 
 ## [26.12.0] — 2026-12-20
 
