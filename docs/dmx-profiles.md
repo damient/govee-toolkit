@@ -64,6 +64,7 @@ fit.
 | [H70C5](../devices/H70C5.yaml) | Christmas String Lights 2 (30m) | 6 | 33 | - |
 | [H70C7](../devices/H70C7.yaml) | Christmas String Lights 2 (50m) | 6 | 33 | - |
 | [H70C9](../devices/H70C9.yaml) | Christmas String Lights 2 (100m) | 6 | 63 | - |
+| [H8022](../devices/H8022.yaml) | Table Lamp 2(S) | 6 | 48 | 399 |
 | [H8057](../devices/H8057.yaml) | Outdoor Flood Lights 2 (4 Pack) | 6 | - | 15 |
 | [H80C4](../devices/H80C4.yaml) | Christmas String Lights 2 (20m) | 6 | 33 | - |
 | [H80C5](../devices/H80C5.yaml) | Christmas String Lights 2 (30m) | 6 | 33 | - |
@@ -134,6 +135,7 @@ know it before the show.
 | H70C5 | 1 to 100 | 100 | 2700 to 9000 | 255 |
 | H70C7 | 1 to 100 | 100 | 2700 to 9000 | 255 |
 | H70C9 | 1 to 100 | 100 | 2700 to 9000 | 255 |
+| H8022 | 0 to 100 | 101 | 2700 to 6500 | 255 |
 | H8057 | 1 to 100 | 100 | 2700 to 6500 | 255 |
 | H80C4 | 1 to 100 | 100 | 2700 to 9000 | 255 |
 | H80C5 | 1 to 100 | 100 | 2700 to 9000 | 255 |
