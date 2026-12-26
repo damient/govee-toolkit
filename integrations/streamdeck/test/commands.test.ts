@@ -1,32 +1,18 @@
 import assert from "node:assert/strict";
-import { type TestContext, test } from "node:test";
+import { test } from "node:test";
 
 import { Dimmer, meanLevel, nextLevel } from "../src/commands/brightness.ts";
+import { isLit } from "../src/commands/lights.ts";
 import { playPause, stop } from "../src/commands/player.ts";
-import { power } from "../src/commands/power.ts";
+import { Switch } from "../src/commands/power.ts";
 import { playScene } from "../src/commands/scene.ts";
 import { candidates, originOf } from "../src/studio/address.ts";
 import { login } from "../src/studio/client.ts";
 import { events } from "../src/studio/events.ts";
 import { keyOf } from "../src/studio/model.ts";
-import { Studio } from "../src/studio/studio.ts";
 import { wrap } from "../src/title.ts";
-import { FakeStudio, until } from "./studio.ts";
-
-async function connected(t: TestContext): Promise<{ fake: FakeStudio; studio: Studio }> {
-  const fake = new FakeStudio();
-  const address = await fake.start();
-  const studio = new Studio(() => {}, 20);
-  studio.use({ address, cookie: "" });
-  const run = studio.run();
-  t.after(async () => {
-    studio.close();
-    fake.stop();
-    await run;
-  });
-  await until(() => studio.lights.size === 2 && studio.scenes.length === 3 && studio.players.length === 1, "first read");
-  return { fake, studio };
-}
+import { connected } from "./connected.ts";
+import { until } from "./studio.ts";
 
 const STAGE = keyOf({ kind: "stage", id: "storm", track: "rain" });
 
@@ -47,7 +33,7 @@ test("a step goes to the next multiple, in the bounds of the light", () => {
 });
 
 test("a long name breaks at its spaces", () => {
-  assert.equal(wrap("Movie night in the living room"), "Movie\nnight in\nthe");
+  assert.equal(wrap("Movie night in the living room"), "Movie night\nin the\nliving room");
   assert.equal(wrap(""), "");
 });
 
@@ -65,8 +51,9 @@ test("a silent event stream ends with an error", async () => {
 
 test("the toggle turns every light off when one is on, then on", async (t) => {
   const { fake, studio } = await connected(t);
-  await power(studio, "toggle");
-  await power(studio, "toggle");
+  const all = new Switch(studio);
+  await all.press("toggle");
+  await all.press("toggle");
   assert.deepEqual(
     fake.calls.map((call) => call.body),
     [
@@ -76,13 +63,34 @@ test("the toggle turns every light off when one is on, then on", async (t) => {
   );
 });
 
+test("the key shows the new state at once, and a silent light gets no command", async (t) => {
+  const { fake, studio } = await connected(t);
+  studio.lights.set("C", { id: "C", on: null, brightness: null, range: null, color: true, white: null });
+  const all = new Switch(studio);
+  const sent = all.press("toggle");
+  assert.equal(isLit(studio), false);
+  await Promise.all([sent, all.press("toggle"), all.press("toggle")]);
+  assert.equal(isLit(studio), false);
+  assert.deepEqual(
+    fake.calls.map((call) => call.body),
+    [{ ids: ["A", "B"], power: false, transition: true }, { ids: ["A", "B"], power: false, transition: true }],
+  );
+});
+
+test("a refused command puts the real state back", async (t) => {
+  const { fake, studio } = await connected(t);
+  fake.refuse = "dreamview";
+  await assert.rejects(new Switch(studio).press("off"));
+  await until(() => isLit(studio), "real state");
+});
+
 test("fast presses add up, and a light that is off stays off", async (t) => {
   const { fake, studio } = await connected(t);
   const dimmer = new Dimmer(studio);
   await Promise.all([dimmer.press(1, 10), dimmer.press(1, 10), dimmer.press(1, 10)]);
   assert.deepEqual(
     fake.calls.map((call) => call.body),
-    [{ ids: ["A"], brightness: 70 }],
+    [{ ids: ["A"], brightness: 50 }, { ids: ["A"], brightness: 70 }],
   );
   assert.equal(meanLevel(studio), 70);
   fake.lights = { A: { on: false, brightness: 70 } };
@@ -112,7 +120,8 @@ test("a basic scene plays through its route, and a scene that is gone fails", as
 
 test("play, pause and stop reach the player of each output", async (t) => {
   const { fake, studio } = await connected(t);
-  await assert.rejects(playPause(studio), /empty/u);
+  await playPause(studio);
+  assert.equal(fake.calls.length, 0);
   const paused = { state: "paused", track: "rain", scene: null, device: null };
   const playing = { ...paused, state: "playing", device: "usb 1" };
   fake.players = [paused, playing];
@@ -128,7 +137,7 @@ test("play, pause and stop reach the player of each output", async (t) => {
 test("a refusal of Studio reaches the key", async (t) => {
   const { fake, studio } = await connected(t);
   fake.refuse = "dreamview";
-  await assert.rejects(power(studio, "off"), { name: "Refused", status: 409, code: "dreamview" });
+  await assert.rejects(new Switch(studio).press("off"), { name: "Refused", status: 409, code: "dreamview" });
 });
 
 test("the link asks for the code, and opens again with the cookie", async (t) => {

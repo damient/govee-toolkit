@@ -31,6 +31,8 @@ export class FakeStudio {
   code: string | null = null;
   refuse: string | null = null;
   active: string | null = null;
+  dreamview = { state: "off", mode: "screen", fault: null as { code: string } | null };
+  running: string[] = [];
   lights: Record<string, { on: boolean; brightness: number }> = {
     A: { on: true, brightness: 40 },
     B: { on: false, brightness: 80 },
@@ -93,7 +95,7 @@ export class FakeStudio {
       send(response, 409, { error: this.refuse, code: this.refuse });
       return;
     }
-    this.#write(path, body, response);
+    this.#write(path, { ...body, client: request.headers["x-studio-client"] ?? null }, response);
   }
 
   #read(path: string, response: ServerResponse): void {
@@ -105,11 +107,17 @@ export class FakeStudio {
     const id = /^\/devices\/([^/]+)\/status$/u.exec(path)?.[1] ?? "";
     const light = this.lights[id];
     if (light !== undefined) {
-      send(response, 200, { online: true, id, ...light, brightness_range: [1, 100] });
+      send(response, 200, { online: true, id, ...light, brightness_range: [1, 100], features: { color: id === "A", color_temp: id === "A" ? [2700, 6500] : [2000, 4000] } });
       return;
     }
     const answers: Record<string, unknown> = {
       "/devices": { devices: Object.keys(this.lights).map((key) => ({ id: key, reachable: true })) },
+      "/rooms": { rooms: [{ id: "room-1", name: "Den", devices: ["B"] }] },
+      "/dreamview": this.dreamview,
+      "/autopilot": {
+        programs: [{ id: "p1", name: "Party" }, { id: "p2", name: "Night" }],
+        status: { state: "idle", running: this.running.map((program) => ({ program })) },
+      },
       "/players": { players: this.players },
       "/basic-scenes": { active: this.active, scenes: [{ id: "scene-1", name: "Evening" }] },
       "/library": {
@@ -135,6 +143,25 @@ export class FakeStudio {
       send(response, 200, { devices: ids.map((id) => ({ id, ok: true, error: null })) });
       return;
     }
+    if (path.startsWith("/dreamview/")) {
+      const start = path.endsWith("start");
+      const failed = start && body["mode"] === "music";
+      this.dreamview = { state: start ? (failed ? "failed" : "on") : "off", mode: start ? (failed ? "music" : "screen") : this.dreamview.mode, fault: failed ? { code: "permission" } : null };
+      send(response, 200, this.dreamview);
+      return;
+    }
+    if (path.startsWith("/autopilot/")) {
+      this.running = path.endsWith("start") ? [String(body["program"])] : [];
+      send(response, 200, {});
+      return;
+    }
+    if (path.startsWith("/basic-scenes/") && path.endsWith("/play")) {
+      this.active = path.split("/")[2] ?? null;
+      this.publish({ kind: "changed", what: "basic-scenes" });
+      send(response, 200, { devices: [] });
+      return;
+    }
+    if (path === "/basic-scenes/active") this.active = null;
     if (path === "/player/load" && player !== undefined) {
       Object.assign(player, { state: "stopped", track: body["track"] ?? null, scene: body["scene"] ?? null });
     } else if (path.startsWith("/player/") && player !== undefined) {

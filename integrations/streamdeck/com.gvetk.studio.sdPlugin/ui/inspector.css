@@ -22,6 +22,10 @@ label {
   display: grid;
 }
 
+.only.other {
+  display: none;
+}
+
 select,
 input {
   box-sizing: border-box;
@@ -48,6 +52,10 @@ summary {
 
 p {
   margin: 4px 0;
+}
+
+input[type="color"] {
+  padding: 2px;
 }
 
 #link::before {

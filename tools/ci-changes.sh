@@ -18,6 +18,8 @@ while IFS= read -r path; do
   packages/rust/crates/server/*) core=true apps=true ;;
   # Every package embeds devices/ and builds on the core.
   packages/rust/* | devices/* | tests/*) core=true ;;
+  # The plugin draws its keys from the icons of Studio.
+  apps/studio/src/components/icon/icon.ts | apps/studio/src/components/icon/pages.ts) apps=true streamdeck=true ;;
   apps/*) apps=true ;;
   # `xtask api` joins the Python and Node signatures for the MCP server.
   packages/python/*) python=true mcp=true ;;

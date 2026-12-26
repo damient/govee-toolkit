@@ -20,5 +20,5 @@
     "noUnusedParameters": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test", "build.ts"]
+  "include": ["src", "test", "build.ts", "icons.ts"]
 }

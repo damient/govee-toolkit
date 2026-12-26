@@ -9,13 +9,18 @@ and no device data.
 
 | Action | A press |
 | ------ | ------- |
-| Lights On / Off | Turns off every light when one is on, else turns on every light. A setting keeps On alone or Off alone |
+| Lights On / Off | Turns off every light when one is on, else turns on every light that answers. The settings keep On alone or Off alone, and take one room in place of the home |
 | Brightness Down, Brightness Up | Moves every light that is on to the next multiple of the step, 10% by default. The key shows the mean level |
+| Color / White | Turns on the lights of the home or of a room, with one color or one white. A light with no such look stays as it is, and a light takes the white of its range that is nearest |
 | Play Scene | Plays a scene of the Library, basic or Stage. A second press pauses or resumes a scene that the player holds |
-| Play / Pause | Pauses every player that plays. With none, resumes the paused ones, else starts what is loaded |
+| Play / Pause | Pauses every player that plays. With none, resumes the paused ones, else starts what is loaded. With nothing loaded, does nothing |
 | Stop | Stops every player |
+| DreamView | Starts Live on the screen or on the music, and stops it. A press while Live runs in the other mode changes the mode. The settings keep On alone, or Off alone, which stops both modes. The lights and the source of the sound are the ones of the Live page. A start stops the player of Studio: the music mode needs a sound from another app, or the microphone |
+| Autopilot | Starts or stops a program. With no program chosen, the key takes the only program, and its Off stops every program |
 
-The keys follow the changes that Studio and its other clients make. A key
+A press shows the new state before the lights take it. When they do not, the
+key shows the real state again. The keys also follow the changes that Studio
+and its other clients make. A key
 shows the alert of Stream Deck when a command fails. The reason is in the log
 of the plugin.
 
@@ -43,9 +48,16 @@ npm ci
 npm run link
 ```
 
-`npm run link` builds the plugin, links this folder into Stream Deck and
-starts the plugin again. `npm run pack` writes the installer
+`npm run link` builds the plugin and links this folder into Stream Deck. Quit
+and open Stream Deck after the first link. After a later change, the command
+restarts the plugin only when the developer mode of Stream Deck is on
+(`npx streamdeck dev`). Without it, quit and open Stream Deck again.
+
+`npm run pack` writes the installer
 `dist/com.gvetk.studio.streamDeckPlugin`.
+
+`npm run build` draws the images of the keys in `icons.ts`, from the icons of
+Studio (`apps/studio/src/components/icon/icon.ts`).
 
 ## Test
 

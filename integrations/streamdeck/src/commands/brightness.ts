@@ -1,9 +1,6 @@
 import type { Light } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
-import { check } from "./outcome.ts";
-
-/** A level read less than this long ago stays good for the next press. */
-const FRESH_MS = 5000;
+import { settle } from "./outcome.ts";
 
 /** The next multiple of `step`, in the bounds of the light. `steps` is negative to dim. */
 export function nextLevel(level: number, steps: number, step: number, [min, max]: readonly [number, number]): number {
@@ -22,13 +19,12 @@ export function meanLevel(studio: Studio): number | null {
   return lights.length === 0 ? null : Math.round(lights.reduce((sum, light) => sum + light.brightness, 0) / lights.length);
 }
 
-/** Dims every light that is on. Presses that come during a send add up in the next one. */
+/** Dims every light that is on. Presses that come during a send add up in the next one. The keys show the new level before the lights take it. */
 export class Dimmer {
   readonly #studio: Studio;
   #steps = 0;
   #size = 10;
   #sending: Promise<void> | null = null;
-  #read = 0;
 
   constructor(studio: Studio) {
     this.#studio = studio;
@@ -46,28 +42,29 @@ export class Dimmer {
   }
 
   async #drain(): Promise<void> {
-    if (Date.now() - this.#read > FRESH_MS) await this.#studio.readLights();
+    if (this.#studio.lights.size === 0) await this.#studio.readLights(false);
     while (this.#steps !== 0) {
       const steps = this.#steps;
       this.#steps = 0;
       // Each send starts from the levels of the last one.
       // oxlint-disable-next-line no-await-in-loop
       await this.#send(steps);
-      this.#read = Date.now();
     }
   }
 
   async #send(steps: number): Promise<void> {
     const lights = lit(this.#studio);
     if (lights.length === 0) throw new Error("no light is on");
-    const levels = Map.groupBy(lights, (light) => nextLevel(light.brightness, steps, this.#size, light.range));
+    const moves = lights
+      .map((light) => ({ light, level: nextLevel(light.brightness, steps, this.#size, light.range) }))
+      .filter(({ light, level }) => light.brightness !== level);
+    for (const { light, level } of moves) light.brightness = level;
+    this.#studio.changed();
+    const groups = Map.groupBy(moves, ({ level }) => level);
     await Promise.all(
-      [...levels].map(async ([level, members]) => {
-        const ids = members.filter((light) => light.brightness !== level).map((light) => light.id);
-        if (ids.length === 0) return;
-        check(await this.#studio.request("POST", "/apply", { ids, brightness: level }));
-        for (const light of members) light.brightness = level;
-      }),
+      [...groups].map(([level, members]) =>
+        settle(this.#studio, this.#studio.request("POST", "/apply", { ids: members.map(({ light }) => light.id), brightness: level })),
+      ),
     );
   }
 }

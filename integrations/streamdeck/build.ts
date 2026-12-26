@@ -2,8 +2,13 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as esbuild from "esbuild";
 
+import { drawIcons } from "./icons.ts";
+
 const root = import.meta.dirname;
-const bin = join(root, "com.gvetk.studio.sdPlugin/bin");
+const plugin = join(root, "com.gvetk.studio.sdPlugin");
+const bin = join(plugin, "bin");
+const icons = join(root, "../../apps/studio/src/components/icon");
+const studioIcons = join(icons, "icon.ts");
 
 /** The license of each package that the bundle carries. */
 async function licenses(inputs: string[]): Promise<string> {
@@ -32,4 +37,8 @@ const { metafile } = await esbuild.build({
   banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' },
 });
 await writeFile(join(bin, "package.json"), '{ "type": "module" }\n');
-await writeFile(join(bin, "THIRD-PARTY.txt"), await licenses(Object.keys(metafile.inputs)));
+await drawIcons(join(plugin, "imgs/actions"), [studioIcons, join(icons, "pages.ts")]);
+// The icon of a Stage scene carries a license notice.
+const notices = (await readFile(studioIcons, "utf8")).match(/(?<=\/\*!\n)[\s\S]*?(?=\n \*\/)/gu) ?? [];
+const texts = [await licenses(Object.keys(metafile.inputs)), ...notices.map((notice) => `${notice.replaceAll(/^ \* ?/gmu, "")}\n`)];
+await writeFile(join(bin, "THIRD-PARTY.txt"), texts.join("\n----\n\n"));

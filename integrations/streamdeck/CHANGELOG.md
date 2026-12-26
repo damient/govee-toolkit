@@ -8,7 +8,9 @@ Changes to the Stream Deck plugin in `integrations/streamdeck`. The policy is
 ### Added
 
 - Keys for a Stream Deck that control the lights through Studio: every light
-  on or off, brightness up and down, a basic or Stage scene, play or pause,
-  and stop.
+  on or off in the home or in one room, one color or one white, brightness up
+  and down, a basic or Stage scene, play or pause, and stop.
+- Keys that start and stop DreamView on the screen or on the music, and a
+  program of Autopilot.
 - Connection to Studio on this computer, or to another computer by its address
   and its access code.

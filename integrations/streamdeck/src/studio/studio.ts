@@ -1,10 +1,24 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { candidates } from "./address.ts";
-import { Refused, type Server, call, openEvents, probe } from "./client.ts";
+import { APPLIER, Refused, type Server, call, openEvents, probe } from "./client.ts";
 import { events } from "./events.ts";
 import { type Json, objects, text } from "./json.ts";
-import { type Light, type Player, type Scene, readBasicScenes, readLight, readPlayer, readStageScenes } from "./model.ts";
+import {
+  type Dreamview,
+  type Light,
+  type Player,
+  type Program,
+  type Room,
+  type Scene,
+  readBasicScenes,
+  readDreamview,
+  readLight,
+  readPlayer,
+  readPrograms,
+  readRooms,
+  readStageScenes,
+} from "./model.ts";
 
 const RETRY_MS = 5000;
 
@@ -28,6 +42,9 @@ export class Studio {
   scenes: Scene[] = [];
   /** The ID of the active basic scene. */
   active: string | null = null;
+  rooms: Room[] = [];
+  programs: Program[] = [];
+  dreamview: Dreamview = { state: "off", mode: "screen", fault: null };
   readonly lights = new Map<string, Light>();
   readonly #log: (message: string) => void;
   readonly #retry: number;
@@ -81,8 +98,8 @@ export class Studio {
     return this.players;
   }
 
-  /** The IDs of the lights. `reachable` keeps the ones that the server heard from: another one costs a scan. */
-  async lightIds(reachable = false): Promise<string[]> {
+  /** `reachable` keeps the lights that the server heard from: another one costs a scan. */
+  async #lightIds(reachable: boolean): Promise<string[]> {
     const body = await this.request("GET", "/devices");
     return objects(body["devices"])
       .filter((device) => !reachable || device["reachable"] === true)
@@ -97,8 +114,8 @@ export class Studio {
   }
 
   /** A light that does not answer keeps no state. */
-  async readLights(reachable = true): Promise<void> {
-    const ids = await this.lightIds(reachable);
+  async readLights(reachable: boolean): Promise<void> {
+    const ids = await this.#lightIds(reachable);
     await Promise.all(
       ids.map((id) =>
         this.readLight(id).catch(() => {
@@ -149,6 +166,8 @@ export class Studio {
     const kind = event["kind"];
     if (kind === "player") this.#player(readPlayer(event));
     else if (kind === "applied") this.#applied(event);
+    else if (kind === "dreamview") this.setDreamview(readDreamview(event));
+    else if (kind === "autopilot") this.#load("autopilot");
     else if (kind === "changed") this.#load(text(event["what"]) ?? "all");
     else if (kind === "status" && text(event["id"]) !== null) {
       const id = text(event["id"]) ?? "";
@@ -162,7 +181,17 @@ export class Studio {
     this.players = player.device === null ? [player, ...others] : [...others, player];
   }
 
+  /** DreamView turns the lights on, and puts them back at its stop. */
+  setDreamview(next: Dreamview): void {
+    const moved = next.state !== this.dreamview.state && next.state !== "starting";
+    this.dreamview = next;
+    if (moved) this.#load("devices");
+    this.changed();
+  }
+
   #applied(event: Json): void {
+    // The keys show it already, and a later press can have changed it since.
+    if (event["client"] === APPLIER) return;
     const { ids, power, brightness } = event;
     for (const id of Array.isArray(ids) ? ids : []) {
       const light = this.lights.get(String(id));
@@ -183,6 +212,24 @@ export class Studio {
     if (all) read(this.readPlayers());
     if (all || what === "basic-scenes" || what === "library") read(this.#readScenes());
     if (all || what === "devices") read(this.readLights(false));
+    if (all || what === "rooms") read(this.#readRooms());
+    if (all || what === "autopilot") read(this.readPrograms());
+    if (all) read(this.#readDreamview());
+  }
+
+  async readPrograms(): Promise<Program[]> {
+    this.programs = readPrograms(await this.request("GET", "/autopilot"));
+    this.changed();
+    return this.programs;
+  }
+
+  async #readRooms(): Promise<void> {
+    this.rooms = readRooms(await this.request("GET", "/rooms"));
+    this.changed();
+  }
+
+  async #readDreamview(): Promise<void> {
+    this.setDreamview(readDreamview(await this.request("GET", "/dreamview")));
   }
 
   async #readScenes(): Promise<void> {

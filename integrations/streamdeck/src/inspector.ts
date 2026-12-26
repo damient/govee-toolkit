@@ -12,7 +12,7 @@ function reason(error: unknown): string {
   return error.code === "access_wait" ? "Too many wrong codes. Wait a few minutes, then try again." : "Studio refused the code.";
 }
 
-/** The settings pane of a key: the state of the link, the list of scenes, the address and the access code. */
+/** The settings pane of a key: the state of the link, the lists of scenes, rooms and programs, the address and the access code. */
 export class Inspector {
   readonly #studio: Studio;
   #access: Access;
@@ -24,12 +24,14 @@ export class Inspector {
 
   async show(problem = ""): Promise<void> {
     if (streamDeck.ui.action === undefined) return;
-    const { link, server, scenes } = this.#studio;
+    const { link, server, scenes, rooms, programs } = this.#studio;
     await streamDeck.ui.sendToPropertyInspector({
       link,
       origin: server?.origin ?? "",
       address: this.#access.address,
       problem,
+      rooms: rooms.map(({ id, name }) => ({ key: id, name })),
+      programs: programs.map(({ id, name }) => ({ key: id, name })),
       scenes: scenes.map((scene) => ({ key: keyOf(scene), kind: scene.kind, name: scene.name, title: scene.title })),
     });
   }

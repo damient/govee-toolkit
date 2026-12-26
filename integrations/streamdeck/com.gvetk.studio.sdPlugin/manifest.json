@@ -32,7 +32,7 @@
     {
       "UUID": "com.gvetk.studio.power",
       "Name": "Lights On / Off",
-      "Tooltip": "Turns every light on or off.",
+      "Tooltip": "Turns the lights of the home or of a room on or off.",
       "Icon": "imgs/actions/power",
       "Controllers": [
         "Keypad"
@@ -41,11 +41,15 @@
       "States": [
         {
           "Name": "Off",
-          "Image": "imgs/actions/power-off"
+          "Image": "imgs/actions/power-off",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
         },
         {
           "Name": "On",
-          "Image": "imgs/actions/power-on"
+          "Image": "imgs/actions/power-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
         }
       ]
     },
@@ -76,6 +80,22 @@
         {
           "Image": "imgs/actions/brightness-up-key",
           "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.color",
+      "Name": "Color / White",
+      "Tooltip": "Gives the lights of the home or of a room one color or one white.",
+      "Icon": "imgs/actions/color",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/color-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
         }
       ]
     },
@@ -126,6 +146,54 @@
       "States": [
         {
           "Image": "imgs/actions/stop-key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.dreamview",
+      "Name": "DreamView",
+      "Tooltip": "Lights that follow the screen or the music (Live in Studio).",
+      "Icon": "imgs/actions/dreamview",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Name": "Off",
+          "Image": "imgs/actions/dreamview-off",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Name": "On",
+          "Image": "imgs/actions/dreamview-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.autopilot",
+      "Name": "Autopilot",
+      "Tooltip": "Starts or stops a program of Autopilot.",
+      "Icon": "imgs/actions/autopilot",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Name": "Off",
+          "Image": "imgs/actions/autopilot-off",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Name": "On",
+          "Image": "imgs/actions/autopilot-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
         }
       ]
     }

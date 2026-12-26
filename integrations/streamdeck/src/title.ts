@@ -1,5 +1,5 @@
-/** Characters that fit on a line of a key at the default font size. */
-const WIDTH = 9;
+/** Characters that fit on a line of a key at a font size of 11. */
+const WIDTH = 11;
 const LINES = 3;
 
 /** Stream Deck wraps no title. Breaks at the spaces, and cuts what does not fit. */

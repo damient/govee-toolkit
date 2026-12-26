@@ -8,7 +8,18 @@
   </head>
   <body hidden>
     <p id="link" role="status"></p>
-    <label class="only" data-action="power">
+    <label class="only" data-action="dreamview">
+      <span>Follows</span>
+      <select data-setting="mode">
+        <option value="screen">The screen</option>
+        <option value="music">The music</option>
+      </select>
+    </label>
+    <label class="only" data-action="autopilot">
+      <span>Program</span>
+      <select data-list="program"></select>
+    </label>
+    <label class="only" data-action="power dreamview autopilot">
       <span>Press</span>
       <select data-setting="power">
         <option value="toggle">Turns on or off</option>
@@ -25,9 +36,34 @@
         <option value="25">25%</option>
       </select>
     </label>
+    <label class="only" data-action="color">
+      <span>Light</span>
+      <select data-setting="look">
+        <option value="white">White</option>
+        <option value="color">Color</option>
+      </select>
+    </label>
+    <label class="only" data-action="color" data-look="white">
+      <span>White</span>
+      <select data-setting="kelvin">
+        <option value="2000">Candle (2000 K)</option>
+        <option value="2700" selected>Warm (2700 K)</option>
+        <option value="4000">Neutral (4000 K)</option>
+        <option value="5000">Bright (5000 K)</option>
+        <option value="6500">Daylight (6500 K)</option>
+      </select>
+    </label>
+    <label class="only" data-action="color" data-look="color">
+      <span>Color</span>
+      <input data-setting="color" type="color" value="#ff3d00" />
+    </label>
     <label class="only" data-action="scene">
       <span>Scene</span>
       <select id="scene"></select>
+    </label>
+    <label class="only" data-action="power color">
+      <span>Room</span>
+      <select data-list="room"></select>
     </label>
     <details id="server">
       <summary>Studio on another computer</summary>

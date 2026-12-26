@@ -86,8 +86,14 @@ test("the built plugin draws a key, and a press reaches Studio", async (t) => {
   await until(() => got("setState", "power", 1), "state of the power key");
   await until(() => got("setTitle", "scene", "Storm"), "title of the scene key");
 
+  // The request of the pane can come first.
+  say({ event: "sendToPlugin", action: "com.gvetk.studio.scene", context: "scene", payload: { ask: true } });
+  say({ event: "propertyInspectorDidAppear", action: "com.gvetk.studio.scene", context: "scene", device: "deck" });
+  const listed = (): unknown => seen.findLast((m) => m.event === "sendToPropertyInspector")?.payload?.["scenes"];
+  await until(() => Array.isArray(listed()) && (listed() as unknown[]).length === 3, "scenes of the settings pane");
+
   say(key("keyDown", "scene"));
-  await until(() => got("setImage", "scene", "imgs/actions/scene-active.svg"), "image of the scene that plays");
+  await until(() => got("setImage", "scene", "imgs/actions/scene-stage-active.svg"), "image of the scene that plays");
   say(key("keyDown", "power"));
   await until(() => fake.calls.at(-1)?.path === "/apply", "press");
   assert.deepEqual(fake.calls.at(-1)?.body, { ids: ["A", "B"], power: false, transition: true });

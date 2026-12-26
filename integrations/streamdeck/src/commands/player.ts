@@ -7,6 +7,7 @@ async function send(studio: Studio, verb: "play" | "pause" | "stop", players: Pl
 
 /**
  * Pauses what plays. With nothing that plays, resumes what is paused, else starts what a stop left loaded.
+ * With nothing loaded, does nothing.
  * `wanted` keeps one of the two, and does nothing when the player is there already.
  */
 export async function playPause(studio: Studio, wanted: "play" | "pause" | null = null): Promise<void> {
@@ -19,7 +20,6 @@ export async function playPause(studio: Studio, wanted: "play" | "pause" | null 
   }
   if (plays) return;
   const next = by("paused").length > 0 ? by("paused") : by("stopped").slice(0, 1);
-  if (next.length === 0) throw new Error("the player is empty");
   await send(studio, "play", next);
 }
 

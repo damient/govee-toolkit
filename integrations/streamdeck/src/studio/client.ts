@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { type Json, isObject, text } from "./json.ts";
 
 /** A light that does not answer holds `/api/apply` for the length of a scan. */
@@ -19,6 +21,9 @@ export class Refused extends Error {
   }
 }
 
+/** The `applied` event of an `/apply` of this plugin carries it as `client`. The other requests carry `streamdeck`. */
+export const APPLIER = `streamdeck-${randomUUID()}`;
+
 export interface Server {
   origin: string;
   /** The value of the access cookie, or an empty string. */
@@ -36,7 +41,7 @@ async function bodyOf(response: Response): Promise<unknown> {
 
 function ask(server: Server, path: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers);
-  headers.set("X-Studio-Client", "streamdeck");
+  headers.set("X-Studio-Client", path === "/apply" ? APPLIER : "streamdeck");
   if (server.cookie !== "") headers.set("Cookie", `${COOKIE}=${server.cookie}`);
   // A redirect would carry the cookie to another server.
   return fetch(`${server.origin}/api${path}`, { ...init, headers, redirect: "error" });

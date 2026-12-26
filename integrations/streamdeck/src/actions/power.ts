@@ -1,19 +1,35 @@
-import { type Power, isLit, power } from "../commands/power.ts";
+import { isLit } from "../commands/lights.ts";
+import { Switch } from "../commands/power.ts";
 import type { Studio } from "../studio/studio.ts";
-import { type Look, StudioKey } from "./base.ts";
+import { wrap } from "../title.ts";
+import { type Look, StudioKey, wantedOf } from "./base.ts";
 
-export class PowerKey extends StudioKey<{ power: string }> {
+/** The settings of a key for a room. `roomName` is for the title before Studio answers. */
+export interface RoomSettings extends Record<string, string> {
+  room: string;
+  roomName: string;
+}
+
+export const roomTitle = (studio: Studio, { room = "", roomName = "" }: Partial<RoomSettings>): string =>
+  room === "" ? "" : wrap(studio.rooms.find((item) => item.id === room)?.name ?? roomName);
+
+export class PowerKey extends StudioKey<RoomSettings & { power: string }> {
+  /** By room: two keys of one room share their commands. */
+  readonly #switches = new Map<string, Switch>();
+
   constructor(studio: Studio) {
     super("power", studio);
   }
 
-  look(): Look {
-    return { state: isLit(this.studio) ? 1 : 0 };
+  look(settings: Partial<RoomSettings>): Look {
+    const on = isLit(this.studio, settings.room);
+    const title = roomTitle(this.studio, settings);
+    return { state: on ? 1 : 0, image: title === "" ? null : `imgs/actions/power-${on ? "on" : "off"}-room.svg`, title };
   }
 
-  press(settings: { power?: string }, desired: 0 | 1 | null): Promise<void> {
-    if (desired !== null) return power(this.studio, desired === 1 ? "on" : "off");
-    const wanted: Power = settings.power === "on" || settings.power === "off" ? settings.power : "toggle";
-    return power(this.studio, wanted);
+  press({ power, room = "" }: Partial<RoomSettings & { power: string }>, desired: 0 | 1 | null): Promise<void> {
+    const found = this.#switches.get(room) ?? new Switch(this.studio, room);
+    this.#switches.set(room, found);
+    return found.press(wantedOf(power, desired));
   }
 }

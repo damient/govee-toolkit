@@ -7,16 +7,20 @@ const STEP = 10;
 export class BrightnessKey extends StudioKey<{ step: string }> {
   readonly #dimmer: Dimmer;
   readonly #way: 1 | -1;
+  /** Leaves the bottom of the key to the level. */
+  readonly #image: string;
 
   constructor(studio: Studio, dimmer: Dimmer, way: 1 | -1) {
-    super(way === 1 ? "brightness-up" : "brightness-down", studio);
+    const id = way === 1 ? "brightness-up" : "brightness-down";
+    super(id, studio);
+    this.#image = `imgs/actions/${id}-level.svg`;
     this.#dimmer = dimmer;
     this.#way = way;
   }
 
   look(): Look {
     const level = meanLevel(this.studio);
-    return { title: level === null ? "" : `${String(level)}%` };
+    return level === null ? { image: null, title: "" } : { image: this.#image, title: `${String(level)}%` };
   }
 
   press(settings: { step?: string }): Promise<void> {

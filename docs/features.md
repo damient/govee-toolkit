@@ -63,4 +63,4 @@ One core, in Rust. The other packages bind to it. See [`architecture.md`](archit
 | Feature |
 | ------- |
 | **MCP server** (`integrations/mcp`): a local server over stdio. It describes the catalog, the DMX channel tables, the API of each language and the docs, and drives the devices over `lan`, `ble` and `cloud` through the Node binding. See [`../integrations/mcp/README.md`](../integrations/mcp/README.md) |
-| **Stream Deck plugin** (`integrations/streamdeck`): keys that control the lights through Studio. It turns every light on or off, moves the brightness, plays a basic or Stage scene, and plays, pauses or stops the player. See [`../integrations/streamdeck/README.md`](../integrations/streamdeck/README.md) |
+| **Stream Deck plugin** (`integrations/streamdeck`): keys that control the lights through Studio. It turns the lights of the home or of a room on or off, gives them a color or a white, moves the brightness, plays a basic or Stage scene, plays, pauses or stops the player, and starts or stops DreamView and Autopilot. See [`../integrations/streamdeck/README.md`](../integrations/streamdeck/README.md) |

@@ -1,12 +1,10 @@
-import type { DidReceiveSettingsEvent } from "@elgato/streamdeck";
-
 import { findScene, playScene } from "../commands/scene.ts";
 import { shows } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
 import { wrap } from "../title.ts";
 import { type Look, StudioKey } from "./base.ts";
 
-const ACTIVE = "imgs/actions/scene-active.svg";
+const image = (kind: string, active: boolean): string => `imgs/actions/scene-${kind}${active ? "-active" : ""}.svg`;
 
 /** `name` is the last name of the scene, for the title before Studio answers. */
 interface SceneSettings extends Record<string, string> {
@@ -26,7 +24,9 @@ export class SceneKey extends StudioKey<SceneSettings> {
     const { scene: key = "", name = "" } = settings;
     const scene = findScene(this.studio, key);
     const active = scene !== undefined && shows(scene, this.studio.active, this.studio.players);
-    return { image: active ? ACTIVE : null, title: wrap(scene?.name ?? name) };
+    const title = wrap(scene?.name ?? name);
+    // Before Studio answers, a chosen scene has its name alone.
+    return { image: title === "" ? null : image(scene?.kind ?? "stage", active), title };
   }
 
   async press(settings: Partial<SceneSettings>): Promise<void> {
@@ -38,9 +38,5 @@ export class SceneKey extends StudioKey<SceneSettings> {
     } finally {
       this.#pressing.delete(key);
     }
-  }
-
-  override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<SceneSettings>): Promise<void> {
-    await this.draw(ev.action, ev.payload.settings);
   }
 }

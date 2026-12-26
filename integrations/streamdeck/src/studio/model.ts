@@ -9,12 +9,17 @@ export interface Player {
   device: string | null;
 }
 
+export type Bounds = readonly [number, number];
+
 export interface Light {
   id: string;
   /** `null` when the light did not answer. */
   on: boolean | null;
   brightness: number | null;
-  range: readonly [number, number] | null;
+  range: Bounds | null;
+  color: boolean;
+  /** In kelvin. `null` for a light with no white temperature. */
+  white: Bounds | null;
 }
 
 export interface Scene {
@@ -40,14 +45,20 @@ export function readPlayer(body: Json): Player {
 /** The query that names the player of this state. */
 export const ofPlayer = (player: Player): string => (player.device === null ? "" : `?device=${encodeURIComponent(player.device)}`);
 
+function boundsOf(value: unknown): Bounds | null {
+  const [min, max] = Array.isArray(value) ? [number(value[0]), number(value[1])] : [null, null];
+  return min === null || max === null ? null : [min, max];
+}
+
 export function readLight(id: string, status: Json): Light {
-  const range = status["brightness_range"];
-  const [min, max] = Array.isArray(range) ? [number(range[0]), number(range[1])] : [null, null];
+  const features = isObject(status["features"]) ? status["features"] : {};
   return {
     id,
     on: typeof status["on"] === "boolean" ? status["on"] : null,
     brightness: number(status["brightness"]),
-    range: min === null || max === null ? null : [min, max],
+    range: boundsOf(status["brightness_range"]),
+    color: features["color"] === true,
+    white: boundsOf(features["color_temp"]),
   };
 }
 
@@ -91,4 +102,48 @@ export function shows(scene: Scene, active: string | null, players: readonly Pla
 /** The player that plays or pauses a Stage scene. */
 export function holder(scene: Pick<Scene, "id" | "track">, players: readonly Player[]): Player | undefined {
   return players.find((player) => running(player) && player.scene === scene.id && player.track === scene.track);
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  devices: string[];
+}
+
+export function readRooms(body: Json): Room[] {
+  return objects(body["rooms"]).flatMap((room) => {
+    const id = text(room["id"]);
+    const devices: unknown = room["devices"];
+    return id === null ? [] : [{ id, name: text(room["name"]) ?? id, devices: Array.isArray(devices) ? devices.map(String) : [] }];
+  });
+}
+
+export type Mode = "screen" | "music";
+
+export interface Dreamview {
+  /** `off`, `starting`, `on` or `failed`. */
+  state: string;
+  mode: Mode;
+  /** The stable code of a fault, for the log. */
+  fault: string | null;
+}
+
+export function readDreamview(body: Json): Dreamview {
+  const fault = isObject(body["fault"]) ? text(body["fault"]["code"]) : null;
+  return { state: text(body["state"]) ?? "off", mode: body["mode"] === "music" ? "music" : "screen", fault };
+}
+
+export interface Program {
+  id: string;
+  name: string;
+  running: boolean;
+}
+
+export function readPrograms(body: Json): Program[] {
+  const status = isObject(body["status"]) ? body["status"] : {};
+  const active = new Set(objects(status["running"]).map((item) => text(item["program"])));
+  return objects(body["programs"]).flatMap((program) => {
+    const id = text(program["id"]);
+    return id === null ? [] : [{ id, name: text(program["name"]) ?? id, running: active.has(id) }];
+  });
 }
