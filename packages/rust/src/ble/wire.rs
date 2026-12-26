@@ -57,6 +57,17 @@ pub trait Peripheral: std::fmt::Debug + Send + Sync {
     /// Whatever the platform reports.
     async fn connect(&self) -> std::io::Result<()>;
 
+    /// Close the link. The transport calls this when an open fails after the
+    /// connection, so that the next one starts on a new link. The default does
+    /// nothing.
+    ///
+    /// # Errors
+    ///
+    /// Whatever the platform reports.
+    async fn disconnect(&self) -> std::io::Result<()> {
+        Ok(())
+    }
+
     /// Discover the services, and answer every characteristic they carry.
     ///
     /// # Errors

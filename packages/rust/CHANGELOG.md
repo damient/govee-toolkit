@@ -11,6 +11,15 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 - A `lan` request that `Govee::close` interrupts fails with
   `transport::Error::Released`, code `released`, in place of an `io` error.
+- `ble::wire::Peripheral` takes `disconnect`. The default does nothing.
+
+### Fixed
+
+- `Error::is_offline` is true for a `ble` device that does not answer the
+  handshake of an encoded link, and for one that Windows reports as not
+  connected after the connection.
+- A `ble` connection that fails to open is closed, so the next command starts
+  on a new link.
 
 ## [1.24.0] — 2026-12-20
 

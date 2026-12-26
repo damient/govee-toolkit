@@ -16,7 +16,7 @@ use crate::ble::wire::Peripheral;
 ///
 /// # Errors
 ///
-/// [`std::io::ErrorKind::TimedOut`] if the device does not answer a step
+/// [`std::io::ErrorKind::HostUnreachable`] if the device does not answer a step
 /// within `timeout`, [`std::io::ErrorKind::BrokenPipe`] if the reply stream
 /// closes, and whatever the platform reports for a write.
 pub(crate) async fn establish(
@@ -81,7 +81,8 @@ async fn await_reply<T>(
     match waited {
         Ok(result) => result,
         Err(_) => Err(std::io::Error::new(
-            std::io::ErrorKind::TimedOut,
+            // `Error::no_host` reads this kind as a device that is offline.
+            std::io::ErrorKind::HostUnreachable,
             format!(
                 "the device did not answer {what} within {} ms",
                 timeout.as_millis()

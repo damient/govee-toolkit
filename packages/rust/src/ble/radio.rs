@@ -183,6 +183,10 @@ impl crate::ble::wire::Peripheral for Device {
         self.peer.connect().await.map_err(|e| unreachable(&e))
     }
 
+    async fn disconnect(&self) -> std::io::Result<()> {
+        self.peer.disconnect().await.map_err(|e| io(&e))
+    }
+
     async fn discover(&self) -> std::io::Result<Vec<Uuid>> {
         self.peer.discover_services().await.map_err(|e| io(&e))?;
         let known: Vec<Characteristic> = self.peer.characteristics().into_iter().collect();
@@ -232,8 +236,14 @@ fn unreachable(source: &btleplug::Error) -> std::io::Error {
     std::io::Error::new(std::io::ErrorKind::HostUnreachable, source.to_string())
 }
 
+/// Windows answers `NotConnected` when the device stops answering on an open
+/// link, service discovery included.
 fn io(source: &btleplug::Error) -> std::io::Error {
-    std::io::Error::other(source.to_string())
+    if matches!(source, btleplug::Error::NotConnected) {
+        unreachable(source)
+    } else {
+        std::io::Error::other(source.to_string())
+    }
 }
 
 #[cfg(test)]
@@ -254,5 +264,13 @@ mod tests {
     fn a_connection_that_fails_is_no_host() {
         let gone = btleplug::Error::Other("Not connected".into());
         assert!(adapter("AA:BB", "connecting", unreachable(&gone)).no_host());
+    }
+
+    #[test]
+    fn a_link_that_drops_during_discovery_is_no_host() {
+        let dropped = io(&btleplug::Error::NotConnected);
+        assert!(adapter("AA:BB", "discovering services", dropped).no_host());
+        let other = io(&btleplug::Error::PermissionDenied);
+        assert!(!adapter("AA:BB", "discovering services", other).no_host());
     }
 }

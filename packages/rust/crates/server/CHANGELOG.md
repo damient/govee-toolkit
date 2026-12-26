@@ -8,6 +8,8 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 - `GET /api/devices/{id}/status` tries again once when a catalog update or a
   reload closes the SDK during the request. Other routes answer 503 `released`.
+- `POST /api/provision/{endpoint}` answers 503, not 500, when the light stops
+  answering while the Bluetooth link opens.
 
 ## [0.8.0] — 2026-12-20
 

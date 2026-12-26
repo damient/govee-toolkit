@@ -25,6 +25,10 @@ use crate::transport::error::{Error, Result};
 /// How many replies a subscriber may fall behind by before losing the oldest.
 const REPLY_BACKLOG: usize = 32;
 
+/// The longest wait for the platform to close a link. The caller already holds
+/// the error to report.
+const DISCONNECT_TIMEOUT: Duration = Duration::from_secs(2);
+
 /// The notification task, stopped when the link is dropped.
 #[derive(Debug)]
 struct Listener(JoinHandle<()>);
@@ -148,6 +152,16 @@ impl Link {
             .write(WRITE_CHARACTERISTIC, wire)
             .await
             .map_err(|e| adapter(endpoint, "writing a frame", e))
+    }
+}
+
+/// Close what a failed [`Link::open`] left connected. The next open skips the
+/// connection on a peripheral that is still connected.
+pub(crate) async fn hang_up(peripheral: &dyn Peripheral, endpoint: &str) {
+    match tokio::time::timeout(DISCONNECT_TIMEOUT, peripheral.disconnect()).await {
+        Ok(Ok(())) => {}
+        Ok(Err(error)) => tracing::debug!(endpoint, %error, "the disconnection failed"),
+        Err(_) => tracing::debug!(endpoint, "the disconnection got no answer"),
     }
 }
 
