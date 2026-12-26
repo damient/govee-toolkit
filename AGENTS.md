@@ -433,7 +433,9 @@ the run, since a tag moved to a new commit reruns the job.
   for such a line. The `Signed-off-by` of the person who commits is the only
   attribution.
 - A change to `packages/*/src/`, `apps/studio/src/`,
-  `apps/desktop/src-tauri/src/` or `devices/*.yaml` carries a changelog entry. `/changelog` writes it. CI enforces that too.
+  `apps/desktop/src-tauri/src/`, `integrations/*/src/`, the `.sdPlugin` folder
+  of the Stream Deck plugin or `devices/*.yaml` carries a changelog entry.
+  `/changelog` writes it. CI enforces that too.
 - Releasing is `docs/versioning.md`: the changelog section is the source, a
   signed `<pkg>-vX.Y.Z` tag starts the workflow, and `tools/release-notes.sh`
   fails the run when the tag, the manifest and the changelog heading disagree.
