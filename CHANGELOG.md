@@ -33,6 +33,9 @@ generated artifact, and it carries the schema revision that it was built at.
 
 - `H8022`, Table Lamp 2(S), takes the commands of `H6022`: the phone
   controller gives the two models one configuration. Not tested on a unit.
+- `H6056`, `H61F2`, `H7057`, `H7058` and `H8057` take `ble-wifi-provision`
+  and `ble-wifi-mac`, so `join_wifi()` and `wifi_mac()` reach them. The phone
+  controller sets them up with the same frames. Not tested on a unit.
 
 #### Changed
 

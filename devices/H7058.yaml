@@ -19,6 +19,8 @@ include:
   - ble-zone-mask
   - ble-segments
   - ble-music
+  - ble-wifi-mac
+  - ble-wifi-provision
   - cloud-openapi
   - cloud-segments
   - cloud-zone-settings
