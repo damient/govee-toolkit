@@ -58,6 +58,8 @@ function relay(upstream: IncomingMessage, response: ServerResponse): void {
   const headers = { ...upstream.headers, "cache-control": "no-store" };
   if (upstream.headers["content-type"]?.startsWith("text/html") !== true) {
     response.writeHead(upstream.statusCode ?? 502, headers);
+    // Node keeps the head until the first byte: `/api/events` can wait 15 s for it.
+    response.flushHeaders();
     upstream.pipe(response);
     return;
   }

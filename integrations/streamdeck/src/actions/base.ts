@@ -26,6 +26,8 @@ export abstract class StudioKey<T extends Settings = Settings> extends Singleton
   override readonly manifestId: string;
   protected readonly studio: Studio;
   readonly #drawn = new Map<string, string>();
+  /** A press waits for Studio. The next ones on this key would undo it. */
+  #waiting = false;
 
   constructor(id: string, studio: Studio) {
     super();
@@ -69,7 +71,14 @@ export abstract class StudioKey<T extends Settings = Settings> extends Singleton
   override async onKeyDown(ev: KeyDownEvent<T>): Promise<void> {
     const { payload } = ev;
     const desired = payload.isInMultiAction ? (payload.userDesiredState === 1 ? 1 : 0) : null;
+    if (this.#waiting) return;
     try {
+      if (this.studio.link === "offline") {
+        this.#waiting = true;
+        await this.studio.ready().finally(() => {
+          this.#waiting = false;
+        });
+      }
       await this.press(payload.settings, desired);
     } catch (error) {
       streamDeck.logger.error(`${this.manifestId}: ${String(error)}`);

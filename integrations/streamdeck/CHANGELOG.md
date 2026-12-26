@@ -14,3 +14,4 @@ Changes to the Stream Deck plugin in `integrations/streamdeck`. The policy is
   program of Autopilot.
 - Connection to Studio on this computer, or to another computer by its address
   and its access code.
+- A key that is pressed while Studio restarts waits for it, 5 seconds at most.

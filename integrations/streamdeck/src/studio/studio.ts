@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { candidates } from "./address.ts";
-import { APPLIER, Refused, type Server, call, openEvents, probe } from "./client.ts";
+import { APPLIER, type Link, Refused, type Server, call, find, openEvents } from "./client.ts";
 import { events } from "./events.ts";
 import { type Json, objects, text } from "./json.ts";
 import {
@@ -20,9 +20,13 @@ import {
   readStageScenes,
 } from "./model.ts";
 
-const RETRY_MS = 5000;
-
-export type Link = "offline" | "code" | "online";
+const RETRY_MS = 1000;
+/** A proxy can hold the head of the event stream until its first event, 15 s later. */
+const STREAM_MS = 500;
+/** A stream that ends sooner waits for the next retry. */
+const HELD_MS = 1000;
+/** How long a press waits for Studio, for example across a restart of the server. */
+const PRESS_MS = 5000;
 
 export interface Access {
   /** The address that the user typed. Empty for Studio on this computer. */
@@ -51,6 +55,9 @@ export class Studio {
   #access: Access = { address: "", cookie: "" };
   #round = new AbortController();
   #closed = false;
+  /** Everything but the lights, after a connection: an absent light takes a scan. */
+  #first: Promise<unknown> = Promise.resolve();
+  readonly #waiting = new Set<() => void>();
 
   constructor(log: (message: string) => void, retry = RETRY_MS) {
     this.#log = log;
@@ -75,14 +82,37 @@ export class Studio {
       const { signal } = this.#round;
       // One link at a time.
       // oxlint-disable-next-line no-await-in-loop
-      await this.#connect(signal).catch((error: unknown) => {
-        if (!signal.aborted) this.#log(`link: ${String(error)}`);
+      const held = await this.#connect(signal).catch((error: unknown) => {
+        if (!signal.aborted && this.link === "online") this.#log(`link: ${String(error)}`);
+        return false;
       });
+      if (signal.aborted) {
+        this.lights.clear();
+        this.#set("offline");
+      }
+      // The stream ended: the server restarts, or it is there and answers at once.
+      if (held) continue;
       if (this.link === "online") this.#set("offline");
       // `use` ends the wait.
       // oxlint-disable-next-line no-await-in-loop
       await sleep(this.#retry, null, { signal }).catch(() => null);
     }
+  }
+
+  /** Settles when Studio can take a command, or after `limit` at most. */
+  async ready(limit = PRESS_MS): Promise<void> {
+    if (this.link === "code") return;
+    const online = async (): Promise<void> => {
+      if (this.link !== "online") {
+        await new Promise<void>((resolve) => {
+          this.#waiting.add(resolve);
+        });
+      }
+      await this.#first;
+    };
+    const timer = new AbortController();
+    await Promise.race([online(), sleep(limit, null, { signal: timer.signal }).catch(() => null)]);
+    timer.abort();
   }
 
   /** Throws when no server answered yet. */
@@ -116,6 +146,7 @@ export class Studio {
   /** A light that does not answer keeps no state. */
   async readLights(reachable: boolean): Promise<void> {
     const ids = await this.#lightIds(reachable);
+    if (!reachable) for (const id of this.lights.keys()) if (!ids.includes(id)) this.lights.delete(id);
     await Promise.all(
       ids.map((id) =>
         this.readLight(id).catch(() => {
@@ -129,37 +160,38 @@ export class Studio {
     if (link === this.link) return;
     this.link = link;
     this.#log(link === "online" ? `online: ${this.server?.origin ?? ""}` : link);
+    if (link !== "offline") {
+      for (const resolve of this.#waiting) resolve();
+      this.#waiting.clear();
+    }
     this.changed();
   }
 
-  async #find(): Promise<Link> {
+  /** Answers whether the link was up: the caller then connects again at once. */
+  async #connect(signal: AbortSignal): Promise<boolean> {
     const { address, cookie } = this.#access;
-    for (const origin of candidates(address)) {
-      const server = { origin, cookie };
-      // The first server of the order wins.
-      // oxlint-disable-next-line no-await-in-loop
-      const answer = await probe(server);
-      if (answer !== "none") {
-        this.server = server;
-        return answer === "open" ? "online" : "code";
-      }
-    }
-    return "offline";
-  }
-
-  async #connect(signal: AbortSignal): Promise<void> {
-    const link = await this.#find();
-    if (signal.aborted) return;
+    const { server, link } = await find(candidates(address), cookie);
+    if (signal.aborted) return false;
+    this.server = server ?? this.server;
     if (link !== "online" || this.server === null) {
       this.#set(link);
-      return;
+      return false;
     }
     // Before the first read, so that no change falls between the two.
-    const stream = await openEvents(this.server, signal);
-    this.lights.clear();
+    const opening = openEvents(this.server, signal);
+    const quick = await Promise.race([opening.then(() => true), sleep(STREAM_MS, false)]);
     this.#set("online");
-    this.#load("all");
-    for await (const event of events(stream)) this.#take(event);
+    this.#first = this.#load("all");
+    const stream = await opening;
+    if (!quick) this.#first = this.#load("all");
+    const start = performance.now();
+    try {
+      for await (const event of events(stream)) this.#take(event);
+    } catch (error) {
+      if (signal.aborted) return false;
+      this.#log(`link: ${String(error)}`);
+    }
+    return performance.now() - start > HELD_MS;
   }
 
   #take(event: Json): void {
@@ -167,8 +199,8 @@ export class Studio {
     if (kind === "player") this.#player(readPlayer(event));
     else if (kind === "applied") this.#applied(event);
     else if (kind === "dreamview") this.setDreamview(readDreamview(event));
-    else if (kind === "autopilot") this.#load("autopilot");
-    else if (kind === "changed") this.#load(text(event["what"]) ?? "all");
+    else if (kind === "autopilot") void this.#load("autopilot");
+    else if (kind === "changed") void this.#load(text(event["what"]) ?? "all");
     else if (kind === "status" && text(event["id"]) !== null) {
       const id = text(event["id"]) ?? "";
       this.lights.set(id, readLight(id, event));
@@ -185,7 +217,7 @@ export class Studio {
   setDreamview(next: Dreamview): void {
     const moved = next.state !== this.dreamview.state && next.state !== "starting";
     this.dreamview = next;
-    if (moved) this.#load("devices");
+    if (moved) void this.#load("devices");
     this.changed();
   }
 
@@ -202,19 +234,25 @@ export class Studio {
     }
   }
 
-  #load(what: string): void {
+  /** Settles when all but the lights is read. Never rejects. */
+  async #load(what: string): Promise<void> {
     const all = what === "all";
+    const parts: Promise<unknown>[] = [];
     const read = (part: Promise<unknown>): void => {
-      part.catch((error: unknown) => {
-        this.#log(`read ${what}: ${String(error)}`);
-      });
+      parts.push(
+        part.catch((error: unknown) => {
+          this.#log(`read ${what}: ${String(error)}`);
+        }),
+      );
     };
     if (all) read(this.readPlayers());
     if (all || what === "basic-scenes" || what === "library") read(this.#readScenes());
-    if (all || what === "devices") read(this.readLights(false));
     if (all || what === "rooms") read(this.#readRooms());
     if (all || what === "autopilot") read(this.readPrograms());
     if (all) read(this.#readDreamview());
+    const rest = [...parts];
+    if (all || what === "devices") read(this.readLights(false));
+    await Promise.all(rest);
   }
 
   async readPrograms(): Promise<Program[]> {

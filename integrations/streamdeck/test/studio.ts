@@ -30,6 +30,8 @@ export class FakeStudio {
   calls: Call[] = [];
   code: string | null = null;
   refuse: string | null = null;
+  /** The head of the event stream waits, as behind a proxy. */
+  held = false;
   active: string | null = null;
   dreamview = { state: "off", mode: "screen", fault: null as { code: string } | null };
   running: string[] = [];
@@ -45,8 +47,8 @@ export class FakeStudio {
     });
   });
 
-  async start(): Promise<string> {
-    this.#server.listen(0, "127.0.0.1");
+  async start(port = 0): Promise<string> {
+    this.#server.listen(port, "127.0.0.1");
     await once(this.#server, "listening");
     return `http://127.0.0.1:${String((this.#server.address() as AddressInfo).port)}`;
   }
@@ -100,6 +102,7 @@ export class FakeStudio {
 
   #read(path: string, response: ServerResponse): void {
     if (path === "/events") {
+      if (this.held) return;
       response.writeHead(200, { "Content-Type": "text/event-stream" }).write(":\n\n");
       this.#streams.add(response);
       return;
