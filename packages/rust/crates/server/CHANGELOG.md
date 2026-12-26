@@ -11,6 +11,11 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 - The `error` of a device in the answer of `POST /api/apply` carries
   `offline`: `true` for a device that does not answer now.
 
+### Fixed
+
+- `GET /api/events` sends a comment line when it opens. Behind a proxy that
+  waits for the first byte, the stream took 15 s to open.
+
 ## [0.8.1] — 2026-12-26
 
 ### Fixed

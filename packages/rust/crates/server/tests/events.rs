@@ -19,6 +19,21 @@ async fn put_rooms(app: &Router, body: &str) -> StatusCode {
     app.clone().oneshot(request).await.unwrap().status()
 }
 
+/// The stream, after the comment that opens it before any event.
+async fn open_events(app: &Router) -> Body {
+    let stream = app
+        .clone()
+        .oneshot(Request::get("/api/events").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(stream.status(), StatusCode::OK);
+    assert_eq!(stream.headers()["content-type"], "text/event-stream");
+    let mut body = stream.into_body();
+    let first = body.frame().await.unwrap().unwrap().into_data().unwrap();
+    assert!(first.starts_with(b":"), "{first:?}");
+    body
+}
+
 async fn next_event(body: &mut Body) -> Value {
     let frame = body.frame().await.unwrap().unwrap();
     let text = String::from_utf8(frame.into_data().unwrap().to_vec()).unwrap();
@@ -37,14 +52,7 @@ async fn a_write_that_changes_the_state_reaches_every_reader() {
         ..Options::default()
     })
     .unwrap();
-    let stream = app
-        .clone()
-        .oneshot(Request::get("/api/events").body(Body::empty()).unwrap())
-        .await
-        .unwrap();
-    assert_eq!(stream.status(), StatusCode::OK);
-    assert_eq!(stream.headers()["content-type"], "text/event-stream");
-    let mut body = stream.into_body();
+    let mut body = open_events(&app).await;
 
     assert_eq!(put_rooms(&app, "{").await, StatusCode::BAD_REQUEST);
     assert_eq!(put_rooms(&app, r#"{"rooms":[]}"#).await, StatusCode::OK);
@@ -65,12 +73,7 @@ async fn a_change_of_the_player_reaches_every_reader() {
         ..Options::default()
     })
     .unwrap();
-    let stream = app
-        .clone()
-        .oneshot(Request::get("/api/events").body(Body::empty()).unwrap())
-        .await
-        .unwrap();
-    let mut body = stream.into_body();
+    let mut body = open_events(&app).await;
     let request = Request::put("/api/player/output")
         .header("content-type", "application/json")
         .body(Body::from(r#"{"lights":false}"#))
