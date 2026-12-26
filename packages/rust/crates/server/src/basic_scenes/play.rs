@@ -11,8 +11,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::inproc::{Api, Refused, at, basic, basic_scene, changes, of_room, program_show};
+use crate::refuse;
 use crate::share::Share;
-use crate::{events, refuse};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -32,14 +32,8 @@ pub(crate) async fn play(
     Path(id): Path<String>,
     Json(press): Json<Press>,
 ) -> Response {
-    let Some(app) = share.app() else {
+    let Some(api) = Api::of(&share, &headers) else {
         return refuse(StatusCode::SERVICE_UNAVAILABLE, "the server is starting");
-    };
-    let client = events::client(&headers).unwrap_or_default().to_owned();
-    let api = Api {
-        app,
-        client: client.into(),
-        origin: None,
     };
     match run(&api, &id, press.transition).await {
         Ok(answer) => Json(answer).into_response(),

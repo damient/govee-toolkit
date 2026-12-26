@@ -79,6 +79,11 @@ function read(path: string): unknown {
   return fixture(path.replaceAll("/", "-"));
 }
 
+function firstPlayer(): unknown {
+  const players: unknown = table("players")["players"];
+  return Array.isArray(players) ? (players as unknown[])[0] : {};
+}
+
 async function api(incoming: IncomingMessage, response: ServerResponse, path: string): Promise<void> {
   if (path === "events") {
     response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
@@ -103,11 +108,13 @@ async function api(incoming: IncomingMessage, response: ServerResponse, path: st
     json(response, settings);
     return;
   }
-  // A press of a basic scene answers the player as it is, and sends to no light.
+  // A press of a scene answers the player as it is, and sends to no light.
   if (/^basic-scenes\/[^/]+\/play$/u.test(path)) {
-    const players: unknown = table("players")["players"];
-    const player: unknown = Array.isArray(players) ? (players as unknown[])[0] : {};
-    json(response, { player, devices: [] });
+    json(response, { player: firstPlayer(), devices: [] });
+    return;
+  }
+  if (path === "player/press") {
+    json(response, firstPlayer());
     return;
   }
   json(response, read(path) ?? {});

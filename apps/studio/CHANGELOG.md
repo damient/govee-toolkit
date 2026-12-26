@@ -18,6 +18,11 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 - The brightness and the power of every light, on Home and in the menu bar
   panel, show no error for a light that does not answer.
 
+### Fixed
+
+- In the menu bar panel, a click on a favorite Stage scene shows an error only
+  when the scene does not play.
+
 ## [26.12.1] — 2026-12-26
 
 ### Fixed

@@ -5,11 +5,12 @@ use std::fmt::Write as _;
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::http::{Method, Request, StatusCode, header};
+use axum::http::{HeaderMap, Method, Request, StatusCode, header};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-use crate::events::CLIENT;
+use crate::events::{self, CLIENT};
+use crate::share::Share;
 
 /// A list of basic scenes can hold 256 scenes of 512 lights.
 const BODY_MAX: usize = 32 * 1024 * 1024;
@@ -26,6 +27,17 @@ pub(crate) struct Api {
 pub(crate) struct Refused(pub(crate) StatusCode, pub(crate) String);
 
 impl Api {
+    /// For a route that calls other routes: their events carry the client of
+    /// `headers`. `None` while the server starts.
+    pub(crate) fn of(share: &Share, headers: &HeaderMap) -> Option<Self> {
+        let client = events::client(headers).unwrap_or_default().to_owned();
+        Some(Self {
+            app: share.app()?,
+            client: client.into(),
+            origin: None,
+        })
+    }
+
     /// A request in process carries no peer, so the share guard admits it.
     pub(crate) async fn call(
         &self,
@@ -144,6 +156,23 @@ pub(crate) async fn play(api: &Api, load: Value, room: Option<&str>) -> Result<(
     api.post(&of_room("/player/play", room), json!({}))
         .await
         .map(drop)
+}
+
+/// Loads and plays on the player of the room of the scene. The mark of the
+/// basic scene goes after the load, so a scene that does not load keeps it.
+pub(crate) async fn stage_scene(
+    api: &Api,
+    track: Option<&str>,
+    scene: &str,
+) -> Result<Value, Refused> {
+    let loaded = api.post("/player/load", stage_load(track, scene)).await?;
+    // A failed clear leaves the mark on the card. The scene plays.
+    api.put("/basic-scenes/active", json!({ "id": null }))
+        .await
+        .ok();
+    let device = at(&loaded, "device").as_str();
+    api.post(&of_player("/player/play", "device", device), json!({}))
+        .await
 }
 
 /// A track starts or resumes. No track stops a Stage scene, unless `keep_show`.

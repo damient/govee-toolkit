@@ -259,7 +259,7 @@ fn routes(
         .route("/apply", apply::route(&server, &players))
         .route("/scan", get(devices::scan))
         .with_state(Arc::clone(&sdk))
-        .merge(share::routes(&share))
+        .merge(share::routes(&share).merge(player::press_route(&share)))
         .merge(rooms::routes(links))
         .merge(stage.layer(middleware::from_fn_with_state(
             Arc::clone(&autopilot),

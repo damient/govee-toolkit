@@ -10,9 +10,13 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 - The `error` of a device in the answer of `POST /api/apply` carries
   `offline`: `true` for a device that does not answer now.
+- `POST /api/player/press` plays a Stage scene, or pauses or resumes it when a
+  player holds it ([`docs/server.md`](../../../../docs/server.md)).
 
 ### Fixed
 
+- A remote action that plays a Stage scene reaches the audio output of the room
+  of the scene, not the default one.
 - `GET /api/events` sends a comment line when it opens. Behind a proxy that
   waits for the first byte, the stream took 15 s to open.
 
