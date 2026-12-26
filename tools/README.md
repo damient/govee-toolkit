@@ -7,6 +7,7 @@
 | Local CI mirror, Python only | [`qa-python.sh`](qa-python.sh) |
 | Local CI mirror, Node only | [`qa-node.sh`](qa-node.sh) |
 | Local CI mirror, MCP server only | [`qa-mcp.sh`](qa-mcp.sh) |
+| Local CI mirror, Stream Deck plugin only | [`qa-streamdeck.sh`](qa-streamdeck.sh) |
 | Pass/fail reporter the four share | [`lib/qa.sh`](lib/qa.sh) |
 | Build artifact sweep | [`clean-target.sh`](clean-target.sh) |
 | Redaction check | [`check-captures.sh`](check-captures.sh) |

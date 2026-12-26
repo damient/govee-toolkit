@@ -1,0 +1,42 @@
+{
+  "name": "govee-toolkit-streamdeck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Control your Govee lights from a Stream Deck, through Studio.",
+  "license": "MIT",
+  "author": "damient",
+  "homepage": "https://gvetk.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damient/govee-toolkit.git",
+    "directory": "integrations/streamdeck"
+  },
+  "bugs": "https://github.com/damient/govee-toolkit/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "link": "npm run build && streamdeck link com.gvetk.studio.sdPlugin && streamdeck restart com.gvetk.studio",
+    "pack": "npm run build && streamdeck pack com.gvetk.studio.sdPlugin --output dist --force",
+    "validate": "streamdeck validate com.gvetk.studio.sdPlugin --no-update-check",
+    "lint": "npm run lint:types && npm run lint:js",
+    "lint:types": "tsc -p tsconfig.json",
+    "lint:js": "oxlint --type-aware",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.9"
+  },
+  "devDependencies": {
+    "@elgato/cli": "1.10.8",
+    "@types/node": "26.6.12",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "7.1.2",
+    "ws": "8.23.4"
+  }
+}

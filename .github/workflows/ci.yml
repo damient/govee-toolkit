@@ -41,6 +41,7 @@ jobs:
       python: ${{ steps.zones.outputs.python }}
       node: ${{ steps.zones.outputs.node }}
       mcp: ${{ steps.zones.outputs.mcp }}
+      streamdeck: ${{ steps.zones.outputs.streamdeck }}
       docs: ${{ steps.zones.outputs.docs }}
       apps: ${{ steps.zones.outputs.apps }}
       deps: ${{ steps.zones.outputs.deps }}
@@ -59,7 +60,7 @@ jobs:
             && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             git diff --name-only "$BASE_SHA...$HEAD_SHA" | tools/ci-changes.sh
           else
-            printf '%s\n' core=true python=true node=true mcp=true docs=true apps=true \
+            printf '%s\n' core=true python=true node=true mcp=true streamdeck=true docs=true apps=true \
               deps=true
           fi | tee -a "$GITHUB_OUTPUT"
 
@@ -502,6 +503,22 @@ jobs:
         run: npm ci && npm run link:binding
       - run: tools/qa-mcp.sh
 
+  streamdeck:
+    name: Stream Deck plugin
+    needs: changes
+    if: needs.changes.outputs.streamdeck == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: integrations/streamdeck/package-lock.json
+      - run: npm ci
+        working-directory: integrations/streamdeck
+      - run: tools/qa-streamdeck.sh
+
   docs:
     name: Documentation
     needs: changes
@@ -575,6 +592,7 @@ jobs:
       - python
       - node
       - mcp
+      - streamdeck
       - docs
       - apps
     runs-on: ubuntu-latest

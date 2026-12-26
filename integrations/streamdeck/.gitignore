@@ -1,0 +1,4 @@
+# `build.ts` writes it.
+/com.gvetk.studio.sdPlugin/bin/
+# The Stream Deck SDK writes its log there.
+/com.gvetk.studio.sdPlugin/logs/

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.gvetk.studio",
+  "Name": "Govee Toolkit Studio",
+  "Version": "0.1.0.0",
+  "Author": "damient",
+  "Description": "Control your Govee lights through Govee Toolkit Studio: power, brightness, scenes and music. An independent project, not affiliated with Govee.",
+  "URL": "https://gvetk.com",
+  "Icon": "imgs/plugin",
+  "Category": "Govee Toolkit Studio",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "Nodejs": {
+    "Version": "24"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.gvetk.studio.power",
+      "Name": "Lights On / Off",
+      "Tooltip": "Turns every light on or off.",
+      "Icon": "imgs/actions/power",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Name": "Off",
+          "Image": "imgs/actions/power-off"
+        },
+        {
+          "Name": "On",
+          "Image": "imgs/actions/power-on"
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.brightness-down",
+      "Name": "Brightness Down",
+      "Tooltip": "Dims every light that is on.",
+      "Icon": "imgs/actions/brightness-down",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/brightness-down-key",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.brightness-up",
+      "Name": "Brightness Up",
+      "Tooltip": "Brightens every light that is on.",
+      "Icon": "imgs/actions/brightness-up",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/brightness-up-key",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.scene",
+      "Name": "Play Scene",
+      "Tooltip": "Plays a scene of your Library. Press again to pause its music.",
+      "Icon": "imgs/actions/scene",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/scene-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.play-pause",
+      "Name": "Play / Pause",
+      "Tooltip": "Pauses or resumes what plays in Studio.",
+      "Icon": "imgs/actions/play-pause",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Name": "Pause",
+          "Image": "imgs/actions/play"
+        },
+        {
+          "Name": "Play",
+          "Image": "imgs/actions/pause"
+        }
+      ]
+    },
+    {
+      "UUID": "com.gvetk.studio.stop",
+      "Name": "Stop",
+      "Tooltip": "Stops what plays in Studio.",
+      "Icon": "imgs/actions/stop",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/stop-key"
+        }
+      ]
+    }
+  ]
+}

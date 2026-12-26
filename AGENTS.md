@@ -50,6 +50,7 @@ chooses a transport.
 | Full feature list | `docs/features.md` |
 | The DMX bridge: channels, patch, send policy | `docs/dmx.md` |
 | The MCP server | `integrations/mcp/` |
+| The Stream Deck plugin, a client of the API of `govee-server` | `integrations/streamdeck/` |
 | Studio, the app that controls the lights: server, capture, web UI, desktop app | `packages/rust/crates/server/`, `apps/studio/`, `apps/desktop/` |
 | Why the code is shaped this way | `docs/architecture.md` |
 | Arguments in, exact bytes out | `tests/fixtures/golden/<mode>/<SKU>.json` |
@@ -382,6 +383,7 @@ push:
 | `packages/python/` | `tools/qa-python.sh` |
 | `packages/node/` | `tools/qa-node.sh` |
 | `integrations/mcp/` | `tools/qa-mcp.sh` |
+| `integrations/streamdeck/` | `tools/qa-streamdeck.sh` |
 | `apps/studio/` | `tools/qa.sh studio` |
 | `apps/desktop/` | `tools/qa.sh desktop` |
 | `tools/*.sh` | `tools/qa.sh "shell"` |

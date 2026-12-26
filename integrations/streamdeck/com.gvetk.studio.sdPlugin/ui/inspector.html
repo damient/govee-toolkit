@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Govee Toolkit Studio</title>
+    <link rel="stylesheet" href="inspector.css" />
+    <script src="inspector.js"></script>
+  </head>
+  <body hidden>
+    <p id="link" role="status"></p>
+    <label class="only" data-action="power">
+      <span>Press</span>
+      <select data-setting="power">
+        <option value="toggle">Turns on or off</option>
+        <option value="on">Turns on</option>
+        <option value="off">Turns off</option>
+      </select>
+    </label>
+    <label class="only" data-action="brightness-up brightness-down">
+      <span>Step</span>
+      <select data-setting="step">
+        <option value="5">5%</option>
+        <option value="10" selected>10%</option>
+        <option value="20">20%</option>
+        <option value="25">25%</option>
+      </select>
+    </label>
+    <label class="only" data-action="scene">
+      <span>Scene</span>
+      <select id="scene"></select>
+    </label>
+    <details id="server">
+      <summary>Studio on another computer</summary>
+      <label>
+        <span>Address</span>
+        <input id="address" type="text" placeholder="This computer" spellcheck="false" />
+      </label>
+    </details>
+    <label id="access" hidden>
+      <span>Access code</span>
+      <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="off" />
+    </label>
+    <p id="problem" role="alert"></p>
+  </body>
+</html>

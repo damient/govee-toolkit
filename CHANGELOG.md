@@ -18,6 +18,7 @@ shipped.
 | Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 26.12.1 |
 | Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 26.12.1 |
 | `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.5.1 |
+| Stream Deck plugin | [`integrations/streamdeck/CHANGELOG.md`](integrations/streamdeck/CHANGELOG.md) | Unreleased |
 
 ## Catalog
 
