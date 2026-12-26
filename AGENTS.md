@@ -149,7 +149,8 @@ SKU.
 - **A kept comment states its fact and stops.** No preamble, no second sentence
   repeating the first, no re-describing the mechanism the reader is looking at.
 - **English throughout**, including code comments. The translations of
-  Studio are the one exception: `apps/studio/src/assets/locales/<lang>.json`.
+  Studio (`apps/studio/src/assets/locales/<lang>.json`) and of the Stream Deck
+  plugin (`<lang>.json` in its `.sdPlugin` folder) are the exceptions.
 - **A translation follows its English text.** The rules of this section apply
   to a translation as they apply to the English text.
 - **A change to Studio writes `en.json` alone.** Do not edit the other files

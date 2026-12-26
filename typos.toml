@@ -13,6 +13,9 @@ extend-exclude = [
   "**/apps/studio/src/assets/locales/nl.json",
   "**/apps/studio/src/assets/locales/pl.json",
   "**/apps/studio/src/assets/locales/el.json",
+  "**/com.gvetk.studio.sdPlugin/de.json",
+  "**/com.gvetk.studio.sdPlugin/es.json",
+  "**/com.gvetk.studio.sdPlugin/fr.json",
   # The fixtures of the Studio mock carry the names of each language.
   "**/apps/studio/mock/names.json",
   "**/apps/studio/mock/api/devices/*.json",

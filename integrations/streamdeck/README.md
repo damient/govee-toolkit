@@ -38,6 +38,14 @@ open the settings of a key, open "Studio on another computer" and type the
 address. When Studio has an access code, the settings ask for it. The plugin
 keeps the access cookie in its Stream Deck settings, and not the code.
 
+## Languages
+
+The keys and the settings follow the language of Stream Deck: English, French,
+German and Spanish. `<language>.json` in the plugin folder holds the texts,
+by their English text for the settings. The build writes `en.json` from the
+manifest. Stream Deck also takes Japanese,
+Korean and Chinese, which show in English.
+
 ## Build and install
 
 The plugin needs Stream Deck 7.1 or newer. The build needs Node.js 24 or

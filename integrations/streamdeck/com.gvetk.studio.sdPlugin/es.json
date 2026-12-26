@@ -1,0 +1,116 @@
+{
+  "Name": "Govee Toolkit",
+  "Description": "Controla tus luces Govee: encendido, brillo, escenas y música. Requiere la app gratuita Govee Toolkit Studio. Un proyecto independiente, no afiliado a Govee.",
+  "com.gvetk.studio.power": {
+    "Name": "Encender / Apagar",
+    "Tooltip": "Enciende o apaga las luces de la casa o de una habitación.",
+    "States": [
+      {
+        "Name": "Apagadas"
+      },
+      {
+        "Name": "Encendidas"
+      }
+    ]
+  },
+  "com.gvetk.studio.brightness-down": {
+    "Name": "Bajar el brillo",
+    "Tooltip": "Baja el brillo de cada luz encendida."
+  },
+  "com.gvetk.studio.brightness-up": {
+    "Name": "Subir el brillo",
+    "Tooltip": "Sube el brillo de cada luz encendida."
+  },
+  "com.gvetk.studio.color": {
+    "Name": "Color / Blanco",
+    "Tooltip": "Da un color o un blanco a las luces de la casa o de una habitación."
+  },
+  "com.gvetk.studio.scene": {
+    "Name": "Reproducir escena",
+    "Tooltip": "Reproduce una escena de tu Biblioteca. Pulsa otra vez para pausar su música."
+  },
+  "com.gvetk.studio.play-pause": {
+    "Name": "Reproducir / Pausa",
+    "Tooltip": "Pausa o reanuda lo que suena en Studio.",
+    "States": [
+      {
+        "Name": "Pausa"
+      },
+      {
+        "Name": "Reproducir"
+      }
+    ]
+  },
+  "com.gvetk.studio.stop": {
+    "Name": "Detener",
+    "Tooltip": "Detiene lo que suena en Studio."
+  },
+  "com.gvetk.studio.dreamview": {
+    "Name": "DreamView",
+    "Tooltip": "Luces que siguen la pantalla o la música (Directo en Studio).",
+    "States": [
+      {
+        "Name": "Apagado"
+      },
+      {
+        "Name": "Encendido"
+      }
+    ]
+  },
+  "com.gvetk.studio.autopilot": {
+    "Name": "Piloto automático",
+    "Tooltip": "Inicia o detiene un programa de Piloto automático.",
+    "States": [
+      {
+        "Name": "Detenido"
+      },
+      {
+        "Name": "Iniciado"
+      }
+    ]
+  },
+  "Localization": {
+    "Stop": "Detener",
+    "Music": "Música",
+    "Screen": "Pantalla",
+    "Follows": "Sigue",
+    "The screen": "La pantalla",
+    "The music": "La música",
+    "Program": "Programa",
+    "Press": "Al pulsar",
+    "Turns on or off": "Enciende o apaga",
+    "Turns on": "Enciende",
+    "Turns off": "Apaga",
+    "Step": "Paso",
+    "Light": "Luz",
+    "White": "Blanco",
+    "Color": "Color",
+    "Candle (2000 K)": "Vela (2000 K)",
+    "Warm (2700 K)": "Cálido (2700 K)",
+    "Neutral (4000 K)": "Neutro (4000 K)",
+    "Bright (5000 K)": "Intenso (5000 K)",
+    "Daylight (6500 K)": "Luz de día (6500 K)",
+    "Scene": "Escena",
+    "Scenes": "Escenas",
+    "Stage": "Escenario",
+    "Room": "Habitación",
+    "All rooms": "Todas las habitaciones",
+    "Choose a scene": "Elige una escena",
+    "Choose a program": "Elige un programa",
+    "Unknown scene": "Escena desconocida",
+    "Unknown": "Desconocido",
+    "Studio on another computer": "Studio en otro ordenador",
+    "Address": "Dirección",
+    "This computer": "Este ordenador",
+    "Access code": "Código de acceso",
+    "6 digits": "6 cifras",
+    "Connected to Studio": "Conectado a Studio",
+    "Studio does not answer. Open Studio, then wait a few seconds.": "Studio no responde. Abre Studio y espera unos segundos.",
+    "Studio asks for its access code.": "Studio pide su código de acceso.",
+    "Studio does not answer at this address.": "Studio no responde en esta dirección.",
+    "This code is not the right one.": "Este código no es el correcto.",
+    "Too many wrong codes. Wait a few minutes, then try again.": "Demasiados códigos incorrectos. Espera unos minutos y vuelve a intentarlo.",
+    "Studio refused the code.": "Studio rechazó el código.",
+    "This address is not valid. Example: 192.168.1.20:4080": "Esta dirección no es válida. Ejemplo: 192.168.1.20:4080"
+  }
+}

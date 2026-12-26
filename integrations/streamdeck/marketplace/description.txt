@@ -1,0 +1,23 @@
+Control your Govee lights from your Stream Deck. This plugin requires Govee Toolkit Studio, a free app for macOS and Windows: install it from gvetk.com, and keep it open while you use the keys.
+
+Turn a room on or off, pick a color or a white, change the brightness and start a scene with one press. The keys show the state of your lights and follow the changes that you make in the app.
+
+What the keys do:
+- Lights On / Off, for the whole home or one room
+- Color / White, for the whole home or one room
+- Brightness up and down, with the step that you choose
+- Play Scene: a saved scene, or a Stage scene with its music
+- Play / Pause and Stop for the music
+- DreamView: the lights follow your screen or your music
+- Autopilot: start and stop a light program
+
+What you need:
+- Govee Toolkit Studio, open on this computer or on another one of your network
+- Govee lights with "LAN Control" switched on in the Govee Home app
+- Stream Deck 7.1 or newer
+
+For Studio on another computer, type its address in the settings of a key.
+
+Languages: English, French, German and Spanish.
+
+Govee Toolkit is an independent, open source project. It is not affiliated with Govee. Govee is a trademark of its owner.

@@ -32,6 +32,25 @@ test("each action has its images", () => {
   }
 });
 
+test("each language has every text of the manifest and of the settings pane", () => {
+  const manifest = read(join(folder, "manifest.json"))["Actions"] as { UUID: string; States: { Name?: string }[] }[];
+  const html = readFileSync(join(folder, "ui/inspector.html"), "utf8");
+  const code = ["com.gvetk.studio.sdPlugin/ui/inspector.js", "src/inspector.ts", "src/actions/dreamview.ts"].map((path) => readFileSync(join(root, path), "utf8")).join("\n");
+  const texts = [...html.matchAll(/<(?:span|option|summary)[^>]*>([^<]+)</gu), ...html.matchAll(/placeholder="([^"]+)"/gu)].map((found) => found[1] ?? "");
+  const wanted = texts.filter((text) => !/^\d+%$/u.test(text));
+  for (const language of ["de", "en", "es", "fr"]) {
+    const file = read(join(folder, `${language}.json`));
+    const known = file["Localization"] as Record<string, string>;
+    for (const text of wanted) assert.ok(text in known, `${language}: ${text}`);
+    for (const text of Object.keys(known)) assert.ok(wanted.includes(text) || code.includes(`"${text}"`), `${language}: "${text}" has no use`);
+    for (const { UUID, States } of manifest) {
+      const action = file[UUID] as { Name: string; Tooltip: string; States?: unknown[] };
+      assert.ok(action.Name !== "" && action.Tooltip !== "", `${language}: ${UUID}`);
+      assert.equal(action.States?.length ?? 0, States.filter((state) => state.Name !== undefined).length, `${language}: ${UUID}`);
+    }
+  }
+});
+
 test("the built plugin draws a key, and a press reaches Studio", async (t) => {
   const fake = new FakeStudio();
   const address = await fake.start();

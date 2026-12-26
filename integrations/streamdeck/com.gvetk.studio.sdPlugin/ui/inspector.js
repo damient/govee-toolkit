@@ -4,6 +4,18 @@ const LINKS = {
   code: "Studio asks for its access code.",
 };
 
+/** The texts of the language of Stream Deck, by their English text. `build.ts` writes `STRINGS` from the language files. */
+let strings = {};
+const t = (english) => String(strings[english] ?? english);
+
+/** The texts of the page itself. Runs before the lists get the names of the user. */
+function translate(language) {
+  strings = globalThis.STRINGS?.[language] ?? {};
+  document.documentElement.lang = Object.keys(strings).length === 0 ? "en" : language;
+  for (const node of document.querySelectorAll("span, option, summary")) node.textContent = t(node.textContent);
+  for (const node of document.querySelectorAll("[placeholder]")) node.placeholder = t(node.placeholder);
+}
+
 const byId = (id) => document.querySelector(`#${id}`);
 
 /** The address that the plugin gave last. `null` before its first answer. */
@@ -35,12 +47,12 @@ function fillSelect(select, { items, chosen, lost, nodes }) {
 }
 
 function drawScenes(scenes, settings) {
-  const nodes = [option("", "Choose a scene")];
+  const nodes = [option("", t("Choose a scene"))];
   const basic = scenes.filter((scene) => scene.kind === "basic");
   const stage = scenes.filter((scene) => scene.kind === "stage");
-  if (basic.length > 0) nodes.push(group("Scenes", basic));
-  if (stage.length > 0) nodes.push(group("Stage", stage));
-  fillSelect(byId("scene"), { items: scenes, chosen: settings.scene ?? "", lost: settings.name ?? "Unknown scene", nodes });
+  if (basic.length > 0) nodes.push(group(t("Scenes"), basic));
+  if (stage.length > 0) nodes.push(group(t("Stage"), stage));
+  fillSelect(byId("scene"), { items: scenes, chosen: settings.scene ?? "", lost: settings.name ?? t("Unknown scene"), nodes });
 }
 
 /** The first choice of each list, and what the plugin sends for it. */
@@ -55,8 +67,8 @@ function drawLists(view, settings) {
     const { list } = select.dataset;
     const { none, items: key } = LISTS[list];
     const items = view[key] ?? [];
-    const nodes = [option("", none), ...items.map((item) => option(item.key, item.name))];
-    fillSelect(select, { items, chosen: settings[list] ?? "", lost: settings[`${list}Name`] ?? "Unknown", nodes });
+    const nodes = [option("", t(none)), ...items.map((item) => option(item.key, item.name))];
+    fillSelect(select, { items, chosen: settings[list] ?? "", lost: settings[`${list}Name`] ?? t("Unknown"), nodes });
   }
 }
 
@@ -68,9 +80,9 @@ function drawLook(settings) {
 function drawLink(view) {
   const link = byId("link");
   link.className = view.link;
-  link.textContent = LINKS[view.link] ?? "";
+  link.textContent = t(LINKS[view.link] ?? "");
   byId("access").hidden = view.link !== "code";
-  byId("problem").textContent = view.problem;
+  byId("problem").textContent = t(view.problem);
   if (known !== view.address) {
     known = view.address;
     byId("address").value = view.address;
@@ -108,7 +120,8 @@ function bindServer(tell) {
 }
 
 /** Stream Deck calls it when the pane opens. */
-globalThis.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, _info, actionInfo) => {
+globalThis.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
+  translate(JSON.parse(info).application.language);
   const { action, payload } = JSON.parse(actionInfo);
   let settings = payload.settings ?? {};
   let scenes = [];
