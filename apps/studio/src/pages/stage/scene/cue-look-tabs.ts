@@ -1,18 +1,17 @@
 // The tabs of the panel of Home. A pick sets the one Look key of the cue.
 
-import "../../home/panel/panel.css";
-import { BASE, ColorPart, DRAW_BASE, WHITE } from "../../home/panel/color.ts";
+import { BASE, ColorPart, DRAW_BASE, WHITE } from "../../../components/look/color.ts";
 import { BRUSH, PALETTE } from "../../../components/icon/icon.ts";
 import type { Change } from "../../../core/control.ts";
 import type { CueSet } from "../../../core/stage.ts";
 import { type Marks, type Shown, tabOf } from "../../../core/shown.ts";
-import { type Tab, tabs } from "../../home/panel/tabs.ts";
+import { type Tab, tabs } from "../../../components/look/tabs.ts";
 import type { Common } from "./cue-lights.ts";
 import { element } from "../../../core/dom.ts";
-import { scenesTab } from "../../home/panel/scene-list.ts";
+import { scenesTab } from "../../../components/look/scene-list.ts";
 import { t } from "../../../core/i18n.ts";
-import { whiteSlider } from "../../home/panel/fields.ts";
-import { zonesPart } from "../../home/panel/zones.ts";
+import { whiteSlider } from "../../../components/look/fields.ts";
+import { zonesPart } from "../../../components/look/zones.ts";
 
 /** A LED or a zone that the cue does not paint. */
 const UNLIT = "#000000";

@@ -129,7 +129,6 @@ export interface Outcome {
   id: string;
   ok: boolean;
   error: string | null;
-  /** The light does not answer now. */
   offline?: boolean;
 }
 
@@ -184,7 +183,6 @@ export function meanLevel(states: (Status | null)[]): number {
   return levels.length > 0 ? Math.round(levels.reduce((sum, level) => sum + level, 0) / levels.length) : 100;
 }
 
-/** What to do with the answer for each item. */
 export interface Target<T, C extends Change> {
   id: (item: T) => string;
   took: (item: T, change: C) => void;
@@ -193,10 +191,7 @@ export interface Target<T, C extends Change> {
   failed: (item: T, message: string | null) => void;
 }
 
-/**
- * The items that take one change share one request. `changeOf` gives `null` for an item that stays out.
- * `extra` adds to the request of a group. `took` does not get it.
- */
+/** The items that take one change share one request. `null` leaves an item out. `took` does not get `extra`. */
 export async function applyEach<T, C extends Change>(
   items: T[],
   changeOf: (item: T) => C | null,

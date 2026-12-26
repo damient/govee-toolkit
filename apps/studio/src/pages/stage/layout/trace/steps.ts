@@ -4,7 +4,7 @@
 import type { Vec3 } from "../../../../core/stage.ts";
 import type { Seen } from "./api.ts";
 import { cast } from "./scene.ts";
-import { add, dist, sub } from "../strip.ts";
+import { add, dist, sub } from "../../../../components/room-view/strip.ts";
 import { button as shared } from "../../../../components/button/button.ts";
 import { seg } from "../../../../components/seg/seg.ts";
 import { alert } from "../../../../components/alert/alert.ts";

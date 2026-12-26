@@ -14,7 +14,7 @@ import { readLocal, writeLocal } from "../../core/prefs.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { title } from "../../components/title/title.ts";
-import { setupFirst } from "../setup/first.ts";
+import { setupFirst } from "../../components/setup-first/setup-first.ts";
 import { pathOf } from "../../core/router.ts";
 import { PLUS, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
@@ -24,7 +24,7 @@ import { updateAlert } from "../../shell/update.ts";
 import { runningAlert } from "./running.ts";
 import { saveScene } from "./save-scene.ts";
 import { type Favorites, favorites } from "./favorites.ts";
-import type { Context } from "../library/cards.ts";
+import type { Context } from "../../components/cards/cards.ts";
 import type { LightState } from "../../core/basic-scenes.ts";
 
 function welcome(view: HTMLElement): void {

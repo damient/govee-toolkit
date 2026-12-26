@@ -6,19 +6,17 @@ import { labelOf } from "../../core/api.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { latest } from "../../core/latest.ts";
 import { lightFault } from "../../components/fault/fault.ts";
-import { lookPicker } from "../home/panel/look-picker.ts";
+import { lookPicker } from "../../components/look/look-picker.ts";
 import { t } from "../../core/i18n.ts";
 
 export interface PanelColor {
   button: HTMLButtonElement;
-  /** Under the controls. A bubble would go out of the window. */
+  /** A bubble would go out of the window. */
   box: HTMLElement;
-  /** After each answer of a light. */
   draw(): void;
   close(): void;
 }
 
-/** How the panel takes an answer that is not a success. */
 export const misses = {
   id: (light: Light): string => light.found.id,
   gone: (light: Light): void => {
@@ -38,7 +36,6 @@ const paint = (lights: Light[], look: Look): Promise<void> =>
     },
   });
 
-/** One color or one white for every light that answers. */
 export function panelColor(lights: () => Light[], fail: (failure: unknown) => void): PanelColor {
   const button = element("button", "icon-button panel-palette");
   button.type = "button";

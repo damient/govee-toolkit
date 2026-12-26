@@ -92,7 +92,8 @@ SKU.
   put a card in a card. Use the shared parts before a new one: `title.ts`,
   `loading.ts`, `notice.ts`, `alert.ts`, `help.ts`, `tooltip.ts`,
   `menu.ts`, `popover.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`,
-  `seg.ts`.
+  `seg.ts`, the controls of a light in `look/`, and the cards of the Library
+  in `cards/`.
 - **Studio speaks to a user who is not technical.** This applies to every
   string of `apps/studio/src/assets/locales/`:
   - Use everyday words. Say what the user gets or does, not how it works.

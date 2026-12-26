@@ -1,10 +1,10 @@
 import type { Fixture, Stage } from "../../core/stage.ts";
-import { close, on, open, state } from "../stage/layout/model.ts";
+import { close, on, open, state } from "../../components/room-view/model.ts";
 import type { Room } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
-import { install } from "../stage/layout/input.ts";
-import { isoCanvas } from "../stage/layout/canvas.ts";
-import { normalize } from "../stage/layout/lamp.ts";
+import { install } from "../../components/room-view/input.ts";
+import { isoCanvas } from "../../components/room-view/canvas.ts";
+import { normalize } from "../../components/room-view/lamp.ts";
 
 export interface Layouts {
   stages: Stage[];

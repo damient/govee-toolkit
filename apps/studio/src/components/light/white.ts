@@ -12,7 +12,7 @@ function mix(from: Rgb, to: Rgb, ratio: number): Rgb {
   return [at(0), at(1), at(2)];
 }
 
-/** The color of a white temperature, for a swatch. The steps are approximate. The Stream Deck plugin bundles it. */
+/** For a swatch: the steps are approximate. The Stream Deck plugin bundles it. */
 export const whiteRgb = (kelvin: number): Rgb =>
   kelvin <= 6500 ? mix(WARM, NEUTRAL, (kelvin - 2000) / 4500) : mix(NEUTRAL, COLD, (kelvin - 6500) / 2500);
 

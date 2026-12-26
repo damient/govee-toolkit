@@ -1,6 +1,6 @@
 import { type Credentials, type Nearby as Light, type Provisioned, identifyNearby, nearby, provision, wifi } from "../../core/ble.ts";
 import { alert } from "../../components/alert/alert.ts";
-import { askWifi } from "../settings/wifi-form.ts";
+import { askWifi } from "../../components/wifi-form/wifi-form.ts";
 import { button } from "../../components/button/button.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { Failure } from "../../core/http.ts";
@@ -9,7 +9,7 @@ import { familyIcon } from "../../components/family/family.ts";
 import { help } from "../../components/help/help.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { REFRESH, SEARCH, WIFI, icon } from "../../components/icon/icon.ts";
-import { identifyButton } from "./light.ts";
+import { identifyButton } from "../../components/light/card.ts";
 import { element } from "../../core/dom.ts";
 
 type Scan = { kind: "scanning" } | { kind: "found"; list: Light[] } | { kind: "failed"; failure: unknown };

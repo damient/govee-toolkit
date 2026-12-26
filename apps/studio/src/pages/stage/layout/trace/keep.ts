@@ -1,5 +1,5 @@
 import type { Vec3 } from "../../../../core/stage.ts";
-import { CATEGORIES, SHAPES, changed, checkpoint, device, light, round, state } from "../model.ts";
+import { CATEGORIES, SHAPES, changed, checkpoint, device, light, round, state } from "../../../../components/room-view/model.ts";
 
 /** A strip or a neon rope: one light along a cable, not a chain of separate lights. */
 export function traceable(id: string): boolean {

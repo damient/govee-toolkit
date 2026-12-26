@@ -1,7 +1,7 @@
 import { type Preset, onPresets, presets } from "../../../core/presets.ts";
-import { type PresetLight, fits, snapshot } from "./presets.ts";
+import { type PresetLight, fits, snapshot } from "../../../components/look/presets.ts";
 import { BOOKMARK, EDIT, TRASH } from "../../../components/icon/icon.ts";
-import type { Tab } from "./tabs.ts";
+import type { Tab } from "../../../components/look/tabs.ts";
 import { element } from "../../../core/dom.ts";
 import { menu } from "../../../components/menu/menu.ts";
 import { t } from "../../../core/i18n.ts";

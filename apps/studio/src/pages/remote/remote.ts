@@ -15,7 +15,7 @@ import { button } from "../../components/button/button.ts";
 import { linkCard, statusLine } from "./link.ts";
 import { actionList, pauseLimit, singleLimit } from "./actions.ts";
 import { addButton } from "./add.ts";
-import { type Targets, none, targets } from "./targets.ts";
+import { type Targets, none, targets } from "../../core/targets.ts";
 import { CONTACT } from "../../core/version.ts";
 
 function intro(open: () => void): HTMLElement {

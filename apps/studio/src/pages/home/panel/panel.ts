@@ -1,21 +1,22 @@
+import "../../../components/look/look.css";
 import "./panel.css";
 import { type Change, type Status, applyOne } from "../../../core/control.ts";
-import { type Memory, type ZonesPart, memory, zonesPart } from "./zones.ts";
+import { type Memory, type ZonesPart, memory, zonesPart } from "../../../components/look/zones.ts";
 import { t } from "../../../core/i18n.ts";
-import { BASE, ColorPart, DRAW_BASE, WHITE, startColor as start } from "./color.ts";
+import { BASE, ColorPart, DRAW_BASE, WHITE, startColor as start } from "../../../components/look/color.ts";
 import { head } from "./head.ts";
 import type { HomeCard } from "../card.ts";
 import { latest } from "../../../core/latest.ts";
 import { BRUSH, PALETTE } from "../../../components/icon/icon.ts";
-import { type Tab, type Tabs, tabs } from "./tabs.ts";
+import { type Tab, type Tabs, tabs } from "../../../components/look/tabs.ts";
 import { loadPresets } from "../../../core/presets.ts";
-import type { Look } from "./presets.ts";
+import type { Look } from "../../../components/look/presets.ts";
 import { PresetsUi } from "./preset-ui.ts";
 import { sheet } from "../../../components/sheet/sheet.ts";
 import { element } from "../../../core/dom.ts";
-import { type Slider, type Switch, slider, switchRow, whiteSlider } from "./fields.ts";
+import { type Slider, type Switch, slider, switchRow, whiteSlider } from "../../../components/look/fields.ts";
 import { type MusicTab, musicTab } from "./music.ts";
-import { type ScenesTab, scenesTab } from "./scene-list.ts";
+import { type ScenesTab, scenesTab } from "../../../components/look/scene-list.ts";
 import { type Marks, type Shown, lookFields, shownAfter, shownOf, tabOf } from "../../../core/shown.ts";
 
 /** Each change goes to the light at once, with one request in flight at most. */

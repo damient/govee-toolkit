@@ -2,12 +2,12 @@
 
 import type { Pixel } from "../../core/stage.ts";
 import type { Room } from "../../core/api.ts";
-import { close, open } from "../stage/layout/model.ts";
+import { close, open } from "../../components/room-view/model.ts";
 import { type Layouts, withoutScreen } from "./room.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { litView } from "../stage/scene/view.ts";
-import { normalize } from "../stage/layout/lamp.ts";
+import { litView } from "../../components/room-view/lit.ts";
+import { normalize } from "../../components/room-view/lamp.ts";
 import { pixels } from "../../core/stage.ts";
 import { t } from "../../core/i18n.ts";
 

@@ -1,5 +1,5 @@
 import { type Stage, saveStage } from "../../../core/stage.ts";
-import { current, state } from "./model.ts";
+import { current, state } from "../../../components/room-view/model.ts";
 import type { Room } from "../../../core/api.ts";
 import { writeRoom } from "../members.ts";
 import { Saved, saveButton } from "../../../components/save/save.ts";

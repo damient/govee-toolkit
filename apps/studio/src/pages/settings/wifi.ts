@@ -1,6 +1,6 @@
 import { type Wifi, saveWifi, wifi } from "../../core/ble.ts";
 import { faultToast, toast } from "../../components/toast/toast.ts";
-import { askWifi } from "./wifi-form.ts";
+import { askWifi } from "../../components/wifi-form/wifi-form.ts";
 import { button } from "../../components/button/button.ts";
 import { t } from "../../core/i18n.ts";
 import { element } from "../../core/dom.ts";

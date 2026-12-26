@@ -1,5 +1,5 @@
-import { drawn, endDrawing, setStraight, undoPoint } from "./draw.ts";
-import { state } from "./model.ts";
+import { drawn, endDrawing, setStraight, undoPoint } from "../../../components/room-view/draw.ts";
+import { state } from "../../../components/room-view/model.ts";
 import { group, line } from "../../../components/line/line.ts";
 import { seg } from "../../../components/seg/seg.ts";
 import { help } from "../../../components/help/help.ts";

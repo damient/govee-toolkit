@@ -53,6 +53,14 @@ A rule that two pages apply has one source, which both pages call:
 - The mark of a scene or a track: `core/marks.ts`.
 - The reload of a page after an event: `core/reload.ts`.
 - The lights that a change goes to: `reachableIds()` in `core/api.ts`.
+- One change for many lights, with one request for each group of equal
+  changes: `applyEach()` in `core/control.ts`.
+- One color or one white for many lights: `core/look-all.ts`.
+- The colors, the white, the zones and the scenes of a light:
+  `components/look/`.
+- The cards of a scene, a track, an effect and a preset: `components/cards/`.
+- The form of a scene: `components/scene-form/`.
+- The 3D view of a room, and its edit: `components/room-view/`.
 - The toasts of the lights that failed a change: `failedToasts()` in
   `components/toast/toast.ts`.
 
@@ -66,10 +74,11 @@ A rule that two pages apply has one source, which both pages call:
   network. Then Studio sends `POST /api/welcomed`. Five fast clicks on the
   version line of Settings show the welcome again.
 - `/panel` is the menu bar panel of the desktop app, with no shell
-  (`pages/panel/`): the player bar, power, brightness and color for every light, and
-  the favorite scenes of Home and of Stage (`scenes.ts`). The page writes the
-  height of its content as its title, and the desktop app sizes the panel to
-  it. A link to `/open` shows the main window. The event `studio:panel` reads the lights again.
+  (`pages/panel/`): the player bar, power, brightness and color for every
+  light, and the favorite scenes of Home and of Stage (`scenes.ts`). The page
+  writes the height of its content as its title, and the desktop app sizes the
+  panel to it. A link to `/open` shows the main window. The event
+  `studio:panel` closes the colors and reads the lights again.
 - The shell has a rail, with the logo above the navigation, and one view per
   space: Home, Library (scenes), Live and Stage (rooms in 3D, the scene
   timeline and the grids of pads). After a gap come Autopilot, Remote and
@@ -104,7 +113,7 @@ A rule that two pages apply has one source, which both pages call:
     can still answer `on: false`. The open panel does not follow these
     events.
   - A card after the lights opens the setup. With no light, Home and Live
-    show the block of `setup/first.ts`, which opens the setup. Settings also
+    show the block of `components/setup-first/`, which opens the setup. Settings also
     opens the setup.
 - A click on a light that answers opens its panel (`panel/`), on the right of
   the page, or full screen on a phone (`components/sheet/`):
@@ -139,7 +148,7 @@ A rule that two pages apply has one source, which both pages call:
   - The status gives the last drawing and the last paint of the segments
     that the server sent, with the gradient.
 - The bookmark button of the Home bar saves the lights shown as a basic
-  scene (`save-scene.ts`, `scene-form.ts`, `core/basic-scenes.ts`). The
+  scene (`save-scene.ts`, `components/scene-form/`, `core/basic-scenes.ts`). The
   scene keeps the power, the brightness, and what each light shows: the
   drawing on the screen, the paint of the segments, the scene of the device,
   the music effect with its settings, or the color or white. It also keeps
@@ -156,7 +165,7 @@ A rule that two pages apply has one source, which both pages call:
     pauses or resumes the track. The card shows Pause while the track
     waits, and on hover while it plays.
 - "Add preset" under Color and Draw saves the look of the tab and the
-  brightness as a preset (`presets.ts`, `preset-ui.ts`, `preset-list.ts`).
+  brightness as a preset (`components/look/presets.ts`, `preset-ui.ts`, `preset-list.ts`).
   `govee-server` keeps it in `presets.json`:
   - The Presets tab shows while the light can apply a preset: a drawing or a
     segment paint of its SKU, and every color and white that its mode takes.
@@ -224,7 +233,7 @@ A rule that two pages apply has one source, which both pages call:
 - `/setup` has no entry in the navigation. Its first step shows the
   lights of `config.yaml` at once (`/api/devices`), and runs a `lan` scan
   in the background (`/api/scan`). It shows one card per light
-  (`light.ts`), in two groups: the new lights, and the lights of
+  (`components/light/card.ts`), in two groups: the new lights, and the lights of
   `config.yaml`. While the scan runs, a light of `config.yaml` shows a
   wait mark. Then a light that did not answer shows as offline. A card shows the
   icon of its family, and its name or its SKU. A card selects the light,
@@ -246,7 +255,7 @@ A rule that two pages apply has one source, which both pages call:
   empty. The card at the end adds a room. Continue writes every room in one `PUT /api/rooms` and goes
   to the third step.
   Delete in the menu of a saved room asks first, with the counts of `GET /api/rooms/{id}/links`, and
-  sends `DELETE /api/rooms/{id}` at once (`deleteRoom()` of `stage/room-delete.ts`). A new room leaves
+  sends `DELETE /api/rooms/{id}` at once (`deleteRoom()` of `components/room-delete/`). A new room leaves
   the page with no question.
   The drag uses the pointer events, so that a mouse and a touch use one
   path.

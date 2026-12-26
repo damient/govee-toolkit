@@ -5,9 +5,9 @@ import {
   type TransferControls,
   localName,
 } from "../../../core/music.ts";
-import { BASE, ColorPart, WHITE } from "./color.ts";
+import { BASE, ColorPart, WHITE } from "../../../components/look/color.ts";
 import { CLOSE, PLUS, SPARKLES, icon } from "../../../components/icon/icon.ts";
-import { slider, switchRow } from "./fields.ts";
+import { slider, switchRow } from "../../../components/look/fields.ts";
 import { dismiss } from "./dismiss.ts";
 import { element } from "../../../core/dom.ts";
 import { t } from "../../../core/i18n.ts";

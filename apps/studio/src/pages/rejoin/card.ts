@@ -7,7 +7,7 @@ import { loading } from "../../components/loading/loading.ts";
 import { icon } from "../../components/icon/icon.ts";
 import { statusMark } from "../../components/light/mark.ts";
 import { element } from "../../core/dom.ts";
-import { ONLINE, identifyButton } from "../setup/light.ts";
+import { ONLINE, identifyButton } from "../../components/light/card.ts";
 import { type Phase, progress } from "./progress.ts";
 
 export type Scan = { kind: "scanning" } | { kind: "found" } | { kind: "failed"; failure: unknown };

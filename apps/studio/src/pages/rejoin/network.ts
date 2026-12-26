@@ -5,7 +5,7 @@ import { t } from "../../core/i18n.ts";
 import { go, pathOf } from "../../core/router.ts";
 import { ARROW } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
-import { type Fields, wifiFields } from "../settings/wifi-form.ts";
+import { type Fields, wifiFields } from "../../components/wifi-form/wifi-form.ts";
 
 function load(fields: Fields, done: (state: Wifi) => void): void {
   wifi().then(

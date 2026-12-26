@@ -18,7 +18,6 @@ export interface Bar {
   node: HTMLElement;
   /** Show the action of the power button. `null` disables it. */
   show(action: Action): void;
-  /** Whether a light shown takes a color. `false` disables the color button. */
   colors(on: boolean): void;
   /** Show the wait of the power button. */
   busy(on: boolean): void;
@@ -39,7 +38,7 @@ export interface BarOptions {
   /** The start value of the slider, in percent. */
   level(): number;
   dim(percent: number): void;
-  /** A click on the color button. `anchor` is the button, and a second click closes its bubble. */
+  /** `anchor` is the color button. A second click must close its bubble. */
   color(anchor: HTMLElement): void;
   /** A click on the scene button: save the lights shown. `anchor` is the button. */
   save(anchor: HTMLElement): void;

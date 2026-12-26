@@ -2,7 +2,7 @@ import "./trace.css";
 import { type Anchor, type Solved, lightOff, lightUp, scaleOf, solve } from "./api.ts";
 import { type Photo, drop, readPhoto, uploader } from "./photo.ts";
 import { type Pane, pane } from "./overlay.ts";
-import { MAIN } from "../lens.ts";
+import { MAIN } from "../../../../components/room-view/lens.ts";
 import type { CameraPick } from "./camera.ts";
 import { corners, edges } from "./scene.ts";
 import { Steps, type Traced } from "./steps.ts";

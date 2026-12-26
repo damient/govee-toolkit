@@ -6,9 +6,8 @@ import { faultToast } from "../../components/toast/toast.ts";
 import { inList } from "./tools.ts";
 import { latest } from "../../core/latest.ts";
 import { lightFault } from "../../components/fault/fault.ts";
-import { lookPicker } from "./panel/look-picker.ts";
+import { lookPicker } from "../../components/look/look-picker.ts";
 
-/** Whether a light of `cards` answers and takes a color or a white. */
 export const takesColor = (cards: HomeCard[]): boolean => cards.some((card) => takesLook(card.snapshot()));
 
 function took(card: HomeCard, look: Look): void {
@@ -35,7 +34,6 @@ const failed = (failure: unknown): void => {
   faultToast(failure);
 };
 
-/** One color or one white for `cards`, in a bubble at `anchor`. */
 export function colorAll(cards: HomeCard[], anchor: HTMLElement): void {
   if (unpop(anchor)) return;
   const lights = cards.flatMap((card) => {
