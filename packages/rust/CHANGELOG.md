@@ -9,8 +9,9 @@ workspace crates with `publish = false`, and the same entries cover them.
 
 ### Changed
 
-- A `lan` request that `Govee::close` interrupts fails with
-  `transport::Error::Released`, code `released`, in place of an `io` error.
+- A `lan` status request or scan that `Govee::close` interrupts fails at once
+  with `transport::Error::Released`, code `released`. A status request failed
+  with `io` or `unreachable`, and a scan returned what it had heard.
 - `ble::wire::Peripheral` takes `disconnect`. The default does nothing.
 
 ### Fixed

@@ -82,3 +82,50 @@ async fn a_silent_device_gets_two_requests_and_one_failure() {
     let health = transport.health(&id()).expect("the device is known");
     assert_eq!(health.failures, 1);
 }
+
+/// A caller that joined the request of another one never sends, so no failed
+/// send tells it about the close.
+#[tokio::test]
+async fn a_close_ends_every_status_request_and_the_breaker_does_not_count_it() {
+    let (transport, simulator) = start().await;
+    simulator.set_silent(true);
+
+    let request = status_request();
+    let device = id();
+    let (sender, joined, ()) = tokio::join!(
+        transport.status(&device, &request),
+        transport.status(&device, &request),
+        async {
+            tokio::time::sleep(Duration::from_millis(30)).await;
+            transport.close().await;
+        }
+    );
+
+    assert_eq!(sender.expect_err("the close ends it").code(), "released");
+    assert_eq!(joined.expect_err("the close ends it").code(), "released");
+    assert_eq!(status_requests(&simulator), 1);
+    let health = transport.health(&id()).expect("the device is known");
+    assert_eq!(health.failures, 0);
+}
+
+#[tokio::test]
+async fn a_close_ends_a_scan_and_the_next_scan_sends_its_own_request() {
+    let (transport, _simulator) = start().await;
+    // Past half of the next window, in which a scan shares the last replies.
+    let window = Duration::from_secs(1);
+    tokio::time::sleep(window * 6 / 10).await;
+
+    let started = std::time::Instant::now();
+    let (scan, ()) = tokio::join!(transport.scan(window), async {
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        transport.close().await;
+    });
+
+    assert_eq!(scan.expect_err("the close ends it").code(), "released");
+    assert!(started.elapsed() < window / 2);
+    let found = transport
+        .scan(Duration::from_millis(300))
+        .await
+        .expect("the scan goes out");
+    assert_eq!(found.len(), 1);
+}

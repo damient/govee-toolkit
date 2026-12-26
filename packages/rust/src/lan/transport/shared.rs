@@ -130,6 +130,7 @@ impl Shared {
         let bytes = datagram(request)?;
         let now = Instant::now();
         let (addr, _) = self.route_and_claim(id, now, false)?;
+        let mut closed = self.socket.closed()?;
 
         // Subscribe before sending, or a reply that arrives first is missed.
         let (mut watcher, send_it) = {
@@ -153,7 +154,15 @@ impl Shared {
                 self.record_no_host(id, &e);
                 return Err(e);
             }
-            outcome = tokio::time::timeout(timeout, watcher.changed()).await;
+            outcome = tokio::select! {
+                biased;
+                answer = tokio::time::timeout(timeout, watcher.changed()) => answer,
+                // The breaker does not count it: the device was not silent.
+                released = closed.released() => {
+                    self.clear_probe(id);
+                    return Err(released);
+                }
+            };
             if outcome.is_ok() {
                 break;
             }

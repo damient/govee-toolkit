@@ -226,7 +226,8 @@ impl Transport {
     ///
     /// # Errors
     ///
-    /// [`Error::Io`] if the request cannot be sent.
+    /// [`Error::Io`] if the request cannot be sent, or [`Error::Released`] if
+    /// [`Transport::close`] runs during the scan.
     pub async fn scan(&self, window: Duration) -> Result<Vec<DiscoveredDevice>> {
         self.reopen().await?;
         let found = self.shared.scan(window).await;
@@ -241,7 +242,8 @@ impl Transport {
     ///
     /// # Errors
     ///
-    /// [`Error::Io`] if the request cannot be sent.
+    /// [`Error::Io`] if the request cannot be sent, or [`Error::Released`] if
+    /// [`Transport::close`] runs during the scan.
     pub async fn scan_for(
         &self,
         id: &DeviceId,

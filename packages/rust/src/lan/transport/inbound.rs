@@ -45,6 +45,7 @@ impl Shared {
         window: Duration,
         until: Option<&DeviceId>,
     ) -> Result<Vec<DiscoveredDevice>> {
+        let mut closed = self.socket.closed()?;
         // Subscribe before the join: a reply between the two is in both.
         let mut replies = self.replies.subscribe();
         let Joined {
@@ -65,7 +66,15 @@ impl Shared {
         let already = until.is_some_and(|id| found.contains_key(id));
         if !already {
             loop {
-                match tokio::time::timeout_at(deadline, replies.recv()).await {
+                let reply = tokio::select! {
+                    biased;
+                    reply = tokio::time::timeout_at(deadline, replies.recv()) => reply,
+                    released = closed.released() => {
+                        self.flight.abandon(deadline);
+                        return Err(released);
+                    }
+                };
+                match reply {
                     Ok(Ok(device)) => {
                         let wanted = until == Some(&device.id);
                         found.insert(device.id.clone(), device);

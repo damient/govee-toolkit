@@ -95,7 +95,8 @@ impl Flight {
             .unwrap_or_default()
     }
 
-    /// End the scan that ends at `deadline`: its request did not go out.
+    /// End the scan that ends at `deadline`: its request did not go out, or
+    /// a close cut its replies.
     pub(super) fn abandon(&self, deadline: Instant) {
         if let Ok(mut running) = self.0.lock()
             && running
