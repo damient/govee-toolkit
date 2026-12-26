@@ -38,7 +38,7 @@ export interface BarOptions {
   /** The start value of the slider, in percent. */
   level(): number;
   dim(percent: number): void;
-  /** `anchor` is the color button. A second click must close its bubble. */
+  /** `anchor` is the color button. */
   color(anchor: HTMLElement): void;
   /** A click on the scene button: save the lights shown. `anchor` is the button. */
   save(anchor: HTMLElement): void;
@@ -86,23 +86,19 @@ function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
   return button;
 }
 
-function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
-  const button = toolButton(BOOKMARK_ADD, t("home.tool.save"));
-  button.setAttribute("aria-haspopup", "dialog");
+/** A second click closes the bubble that `open` anchors to the button. */
+function bubbleButton(path: string, label: string, open: (anchor: HTMLElement) => void): HTMLButtonElement {
+  const button = toolButton(path, label);
   button.setAttribute("aria-expanded", "false");
   button.addEventListener("click", () => {
-    if (!unpop(button)) save(button);
+    if (!unpop(button)) open(button);
   });
   return button;
 }
 
-function colorButton(open: (anchor: HTMLElement) => void): HTMLButtonElement {
-  const button = toolButton(PALETTE, t("panel.tab.color"));
-  button.setAttribute("aria-expanded", "false");
-  button.disabled = true;
-  button.addEventListener("click", () => {
-    open(button);
-  });
+function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
+  const button = bubbleButton(BOOKMARK_ADD, t("home.tool.save"), save);
+  button.setAttribute("aria-haspopup", "dialog");
   return button;
 }
 
@@ -169,9 +165,10 @@ export function bar(options: BarOptions): Bar {
     options.power();
   });
   set(null);
-  const palette = colorButton((anchor) => {
+  const palette = bubbleButton(PALETTE, t("panel.tab.color"), (anchor) => {
     options.color(anchor);
   });
+  palette.disabled = true;
   const end = element("div", "home-end");
   const find = search((value) => {
     query = value;

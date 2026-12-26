@@ -1,5 +1,5 @@
 import { type Status, type Target, applyEach } from "./control.ts";
-import { type Shown, lookFields, shownAfter, shownOf } from "./shown.ts";
+import { type Shown, shownOf } from "./shown.ts";
 import { clamp } from "./math.ts";
 
 const WHITE = "#ffffff";
@@ -20,10 +20,9 @@ function aim(state: Status, look: Look): Look | null {
 
 export const takesLook = (state: Status | null): boolean => state !== null && (state.features.color || state.features.colorTemp !== null);
 
-export function lookStatus(look: Look): Partial<Status> {
-  const shown = shownAfter(look);
-  return { ...("color" in look ? { color: look.color, kelvin: 0 } : look), ...(shown === undefined ? {} : lookFields(shown)), drawing: null };
-}
+const PLAIN = { scene: null, hue: null, music: null, musicChange: null, zones: null, drawing: null };
+
+export const lookStatus = (look: Look): Partial<Status> => ({ ...("color" in look ? { color: look.color, kelvin: 0 } : look), ...PLAIN });
 
 export interface LookTarget<T> extends Target<T, Look> {
   /** `null` leaves the light out: it would cost a scan. */

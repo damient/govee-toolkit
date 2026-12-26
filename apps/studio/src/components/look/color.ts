@@ -3,7 +3,7 @@ import { FAVORITES, load, prefs, save } from "../../core/prefs.ts";
 import { type Wheel, wheel } from "./wheel.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../tooltip/tooltip.ts";
-import type { Shown } from "../../core/shown.ts";
+import { type Shown, isSolid } from "../../core/shown.ts";
 import { CLOSE, STAR, icon } from "../icon/icon.ts";
 
 export const WHITE = "#ffffff";
@@ -187,7 +187,7 @@ export class ColorPart {
 
   /** Sends nothing, and leaves the wheel where it is: a late answer must not move a drag. */
   follow(shown: Shown | null): void {
-    this.marked = shown?.kind === "color" || shown?.kind === "white";
+    this.marked = isSolid(shown);
     this.mark();
   }
 

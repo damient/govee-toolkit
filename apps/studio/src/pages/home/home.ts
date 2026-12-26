@@ -1,14 +1,13 @@
 import "./home.css";
 import { ALL, type Action, type BarOptions, bar } from "./bar.ts";
 import { type Found, type Room, devices, rooms } from "../../core/api.ts";
-import { type Status, apply, applyEach, meanLevel } from "../../core/control.ts";
+import { type Status, applyEach, meanLevel } from "../../core/control.ts";
 import { loadPresets } from "../../core/presets.ts";
 import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
 import { HomeCard } from "./card.ts";
-import { colorAll, takesColor } from "./color-all.ts";
+import { colorAll, misses, takesColor } from "./color-all.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { lightFault } from "../../components/fault/fault.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { readLocal, writeLocal } from "../../core/prefs.ts";
 import { alert } from "../../components/alert/alert.ts";
@@ -51,15 +50,9 @@ const dimAll = (cards: HomeCard[], percent: number): Promise<void> =>
       return level === null ? null : { brightness: level };
     },
     {
-      id: (card) => card.found.id,
+      ...misses,
       took: (card, { brightness }) => {
         card.dimmed(brightness);
-      },
-      gone: (card) => {
-        card.settle(null);
-      },
-      failed: (card, message) => {
-        card.fail(lightFault(message));
       },
     },
   );
@@ -90,21 +83,19 @@ let turnedOff: string[] = [];
 
 /** Answer the IDs that took the change. A failure of the request shows in a toast. */
 async function switchAll(cards: HomeCard[], on: boolean): Promise<string[]> {
+  const done: string[] = [];
   try {
-    const answers = await apply(
-      cards.map((card) => card.found.id),
-      { power: on },
-    );
-    for (const answer of answers) {
-      const card = cards.find((item) => item.found.id === answer.id);
-      if (answer.offline === true) card?.settle(null);
-      else card?.powered(answer, on, true);
-    }
-    return answers.filter((answer) => answer.ok).map((answer) => answer.id);
+    await applyEach(cards, () => ({ power: on }), {
+      ...misses,
+      took: (card) => {
+        card.powered(on, true);
+        done.push(card.found.id);
+      },
+    });
   } catch (failure) {
     faultToast(failure);
-    return [];
   }
+  return done;
 }
 
 async function pressPower(cards: HomeCard[], shown: HomeCard[]): Promise<void> {

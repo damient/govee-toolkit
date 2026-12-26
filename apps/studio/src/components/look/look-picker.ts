@@ -1,5 +1,6 @@
 import { BASE, ColorPart, startColor } from "./color.ts";
 import { type Lit, type Look, commonLook, whiteBounds } from "../../core/look-all.ts";
+import { isSolid } from "../../core/shown.ts";
 import { whiteSlider } from "./fields.ts";
 
 export function lookPicker(lights: Lit[], send: (look: Look) => void, failed: (failure: unknown) => void): HTMLElement | null {
@@ -9,9 +10,8 @@ export function lookPicker(lights: Lit[], send: (look: Look) => void, failed: (f
   });
   if (!lights.some((light) => light.state.features.color)) return white?.row ?? null;
   const start = startColor(shown?.kind === "color" ? shown.hex : null);
-  const marked = shown?.kind === "color" || shown?.kind === "white";
   const pick = (color: string): void => {
     send({ color });
   };
-  return new ColorPart(start, pick, failed, white, false, BASE, marked).node;
+  return new ColorPart(start, pick, failed, white, false, BASE, isSolid(shown)).node;
 }

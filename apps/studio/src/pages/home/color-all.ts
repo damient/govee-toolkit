@@ -1,5 +1,5 @@
 import { type Look, lookAll, lookStatus, takesLook } from "../../core/look-all.ts";
-import { bubble, unpop } from "../../components/popover/popover.ts";
+import { bubble } from "../../components/popover/popover.ts";
 import type { HomeCard } from "./card.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
@@ -12,22 +12,26 @@ export const takesColor = (cards: HomeCard[]): boolean => cards.some((card) => t
 
 function took(card: HomeCard, look: Look): void {
   card.clear();
-  if (card.on() === false) card.powered({ id: card.found.id, ok: true, error: null }, true);
+  if (card.on() === false) card.powered(true);
   card.drawn(null);
   card.update(lookStatus(look));
 }
 
+export const misses = {
+  id: (card: HomeCard): string => card.found.id,
+  gone: (card: HomeCard): void => {
+    card.settle(null);
+  },
+  failed: (card: HomeCard, message: string | null): void => {
+    card.fail(lightFault(message));
+  },
+};
+
 const paint = (cards: HomeCard[], look: Look): Promise<void> =>
   lookAll(cards, look, {
-    id: (card) => card.found.id,
+    ...misses,
     state: (card) => card.snapshot(),
     took,
-    gone: (card) => {
-      card.settle(null);
-    },
-    failed: (card, message) => {
-      card.fail(lightFault(message));
-    },
   });
 
 const failed = (failure: unknown): void => {
@@ -35,7 +39,6 @@ const failed = (failure: unknown): void => {
 };
 
 export function colorAll(cards: HomeCard[], anchor: HTMLElement): void {
-  if (unpop(anchor)) return;
   const lights = cards.flatMap((card) => {
     const state = card.snapshot();
     return state === null ? [] : [{ state, drawn: card.drawingNow() !== null }];
