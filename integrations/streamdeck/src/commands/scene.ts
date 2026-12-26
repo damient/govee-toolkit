@@ -1,6 +1,7 @@
-import { type Scene, holder, keyOf, ofPlayer, readPlayer, shows } from "../studio/model.ts";
+import { type Scene, holder, keyOf, readPlayer } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
 import { check } from "./outcome.ts";
+import { command } from "./player.ts";
 
 export const findScene = (studio: Studio, key: string): Scene | undefined => studio.scenes.find((scene) => keyOf(scene) === key);
 
@@ -14,13 +15,13 @@ export async function playScene(studio: Studio, key: string): Promise<void> {
     return;
   }
   const players = await studio.readPlayers();
-  const held = shows(scene, studio.active, players) ? holder(scene, players) : undefined;
+  const held = studio.active === null ? holder(scene, players) : undefined;
   if (held !== undefined) {
-    await studio.request("POST", `/player/${held.state === "playing" ? "pause" : "play"}${ofPlayer(held)}`, {});
+    await command(studio, held.state === "playing" ? "pause" : "play", [held]);
     return;
   }
   await studio.request("PUT", "/basic-scenes/active", { id: null });
   const { id, track } = scene;
   const loaded = await studio.request("POST", "/player/load", track === null ? { scene: id } : { track, scene: id });
-  await studio.request("POST", `/player/play${ofPlayer(readPlayer(loaded))}`, {});
+  await command(studio, "play", [readPlayer(loaded)]);
 }

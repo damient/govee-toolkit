@@ -15,7 +15,7 @@ export const answering = (studio: Studio, room: string): Light[] => lightsOf(stu
 
 /** Reads the lights again when none answers. Throws when none does after it. */
 export async function awake(studio: Studio, room: string): Promise<Light[]> {
-  if (answering(studio, room).length === 0) await studio.readLights(false);
+  if (answering(studio, room).length === 0) await studio.readLights();
   const lights = answering(studio, room);
   if (lights.length === 0) throw new Error("no light answers");
   return lights;

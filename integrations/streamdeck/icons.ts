@@ -68,7 +68,7 @@ function lightImages(of: Icon): Record<string, string> {
   ];
   return {
     power: listed(power),
-    "power-off": key(INK, [center(power, { color: "#9aa3b8" })]),
+    "power-off": key(INK, [center(power, { color: MUTED })]),
     "power-on": key(CYAN, [center(power)]),
     "power-off-room": key(INK, [{ ...above(power), color: MUTED }]),
     "power-on-room": key(CYAN, [above(power)]),

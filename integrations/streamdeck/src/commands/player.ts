@@ -1,7 +1,7 @@
-import { type Player, ofPlayer } from "../studio/model.ts";
+import { type Player, ofPlayer, running } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
 
-async function send(studio: Studio, verb: "play" | "pause" | "stop", players: Player[]): Promise<void> {
+export async function command(studio: Studio, verb: "play" | "pause" | "stop", players: Player[]): Promise<void> {
   await Promise.all(players.map((player) => studio.request("POST", `/player/${verb}${ofPlayer(player)}`, {})));
 }
 
@@ -15,21 +15,21 @@ export async function playPause(studio: Studio, wanted: "play" | "pause" | null 
   const by = (state: string): Player[] => players.filter((player) => player.state === state);
   const plays = by("playing").length > 0;
   if (wanted === "pause" || (plays && wanted === null)) {
-    await send(studio, "pause", by("playing"));
+    await command(studio, "pause", by("playing"));
     return;
   }
   if (plays) return;
   const next = by("paused").length > 0 ? by("paused") : by("stopped").slice(0, 1);
-  await send(studio, "play", next);
+  await command(studio, "play", next);
 }
 
 /** Stops every player. A player that plays nothing stays as it is. */
 export async function stop(studio: Studio): Promise<void> {
   const players = await studio.readPlayers();
-  await send(
+  await command(
     studio,
     "stop",
-    players.filter((player) => player.state === "playing" || player.state === "paused"),
+    players.filter((player) => running(player)),
   );
 }
 

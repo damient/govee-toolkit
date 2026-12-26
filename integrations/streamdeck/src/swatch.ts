@@ -1,16 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-type Rgb = [number, number, number];
-
-/** How a white looks on a screen, by temperature in kelvin. */
-const WHITES: readonly (readonly [number, Rgb])[] = [
-  [2000, [255, 147, 41]],
-  [2700, [255, 180, 107]],
-  [4000, [255, 217, 176]],
-  [6500, [255, 249, 253]],
-  [9000, [214, 228, 255]],
-];
+import { type Rgb, whiteRgb } from "../../../apps/studio/src/components/light/white.ts";
 
 function mix(from: Rgb, to: Rgb, part: number): Rgb {
   const at = (i: 0 | 1 | 2): number => Math.round(from[i] + (to[i] - from[i]) * part);
@@ -18,16 +9,6 @@ function mix(from: Rgb, to: Rgb, part: number): Rgb {
 }
 
 const hex = (rgb: Rgb): string => `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
-
-export function whiteOf(kelvin: number): Rgb {
-  const next = WHITES.findIndex(([at]) => at >= kelvin);
-  const high = WHITES.at(next);
-  const low = WHITES[next - 1];
-  if (high === undefined) return [255, 255, 255];
-  // Below the first one, or above the last one.
-  if (low === undefined || next === -1) return high[1];
-  return mix(low[1], high[1], (kelvin - low[0]) / (high[0] - low[0]));
-}
 
 /** The images of the keys that show a color. */
 export class Swatch {
@@ -46,7 +27,7 @@ export class Swatch {
   }
 
   white(kelvin: number, titled: boolean): string {
-    return this.#image(titled ? "white-template-room" : "white-template", whiteOf(kelvin));
+    return this.#image(titled ? "white-template-room" : "white-template", whiteRgb(kelvin));
   }
 
   #image(name: string, rgb: Rgb): string {

@@ -7,23 +7,6 @@ import { Studio } from "../src/studio/studio.ts";
 import { connected } from "./connected.ts";
 import { FakeStudio, until } from "./studio.ts";
 
-test("the link is up while a proxy holds the event stream", async (t) => {
-  const fake = new FakeStudio();
-  fake.held = true;
-  const studio = new Studio(() => {}, 20);
-  studio.use({ address: await fake.start(), cookie: "" });
-  const run = studio.run();
-  t.after(async () => {
-    studio.close();
-    fake.stop();
-    await run;
-  });
-  await studio.ready(2000);
-  assert.equal(studio.link, "online");
-  assert.equal(studio.scenes.length, 3);
-  await until(() => studio.lights.size === 2, "the lights");
-});
-
 test("a command waits for a server that restarts, and the lights stay", async (t) => {
   const { fake, studio } = await connected(t);
   const port = Number(new URL(studio.server?.origin ?? "").port);

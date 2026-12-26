@@ -30,8 +30,6 @@ export class FakeStudio {
   calls: Call[] = [];
   code: string | null = null;
   refuse: string | null = null;
-  /** The head of the event stream waits, as behind a proxy. */
-  held = false;
   active: string | null = null;
   dreamview = { state: "off", mode: "screen", fault: null as { code: string } | null };
   running: string[] = [];
@@ -102,7 +100,6 @@ export class FakeStudio {
 
   #read(path: string, response: ServerResponse): void {
     if (path === "/events") {
-      if (this.held) return;
       response.writeHead(200, { "Content-Type": "text/event-stream" }).write(":\n\n");
       this.#streams.add(response);
       return;
@@ -114,7 +111,7 @@ export class FakeStudio {
       return;
     }
     const answers: Record<string, unknown> = {
-      "/devices": { devices: Object.keys(this.lights).map((key) => ({ id: key, reachable: true })) },
+      "/devices": { devices: Object.keys(this.lights).map((key) => ({ id: key })) },
       "/rooms": { rooms: [{ id: "room-1", name: "Den", devices: ["B"] }] },
       "/dreamview": this.dreamview,
       "/autopilot": {

@@ -23,22 +23,24 @@ function group(label, scenes) {
   return node;
 }
 
-function drawScenes(scenes, settings) {
-  const select = byId("scene");
+/** `lost` names the choice when `items` does not have it: Studio can be closed, and the choice must stay. */
+function fillSelect(select, { items, chosen, lost, nodes }) {
   // A new list under the pointer closes the open menu.
-  const drawn = JSON.stringify([scenes, settings.scene]);
+  const drawn = JSON.stringify([items, chosen]);
   if (select.dataset.drawn === drawn) return;
   select.dataset.drawn = drawn;
+  const gone = chosen !== "" && !items.some((item) => item.key === chosen);
+  select.replaceChildren(...nodes, ...(gone ? [option(chosen, lost)] : []));
+  select.value = chosen;
+}
+
+function drawScenes(scenes, settings) {
   const nodes = [option("", "Choose a scene")];
   const basic = scenes.filter((scene) => scene.kind === "basic");
   const stage = scenes.filter((scene) => scene.kind === "stage");
   if (basic.length > 0) nodes.push(group("Scenes", basic));
   if (stage.length > 0) nodes.push(group("Stage", stage));
-  const chosen = settings.scene ?? "";
-  // Studio can be closed, and the choice must stay.
-  if (chosen !== "" && !scenes.some((scene) => scene.key === chosen)) nodes.push(option(chosen, settings.name ?? "Unknown scene"));
-  select.replaceChildren(...nodes);
-  select.value = chosen;
+  fillSelect(byId("scene"), { items: scenes, chosen: settings.scene ?? "", lost: settings.name ?? "Unknown scene", nodes });
 }
 
 /** The first choice of each list, and what the plugin sends for it. */
@@ -51,17 +53,10 @@ const LISTS = {
 function drawLists(view, settings) {
   for (const select of document.querySelectorAll("[data-list]")) {
     const { list } = select.dataset;
-    const { none, items } = LISTS[list];
-    const choices = view[items] ?? [];
-    const chosen = settings[list] ?? "";
-    const drawn = JSON.stringify([choices, chosen]);
-    if (select.dataset.drawn !== drawn) {
-      select.dataset.drawn = drawn;
-      const nodes = [option("", none), ...choices.map((item) => option(item.key, item.name))];
-      if (chosen !== "" && !choices.some((item) => item.key === chosen)) nodes.push(option(chosen, settings[`${list}Name`] ?? "Unknown"));
-      select.replaceChildren(...nodes);
-      select.value = chosen;
-    }
+    const { none, items: key } = LISTS[list];
+    const items = view[key] ?? [];
+    const nodes = [option("", none), ...items.map((item) => option(item.key, item.name))];
+    fillSelect(select, { items, chosen: settings[list] ?? "", lost: settings[`${list}Name`] ?? "Unknown", nodes });
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Light } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
-import { settle } from "./outcome.ts";
+import { applyMoves } from "./outcome.ts";
 
 /** The next multiple of `step`, in the bounds of the light. `steps` is negative to dim. */
 export function nextLevel(level: number, steps: number, step: number, [min, max]: readonly [number, number]): number {
@@ -42,7 +42,7 @@ export class Dimmer {
   }
 
   async #drain(): Promise<void> {
-    if (this.#studio.lights.size === 0) await this.#studio.readLights(false);
+    if (this.#studio.lights.size === 0) await this.#studio.readLights();
     while (this.#steps !== 0) {
       const steps = this.#steps;
       this.#steps = 0;
@@ -60,11 +60,9 @@ export class Dimmer {
       .filter(({ light, level }) => light.brightness !== level);
     for (const { light, level } of moves) light.brightness = level;
     this.#studio.changed();
-    const groups = Map.groupBy(moves, ({ level }) => level);
-    await Promise.all(
-      [...groups].map(([level, members]) =>
-        settle(this.#studio, this.#studio.request("POST", "/apply", { ids: members.map(({ light }) => light.id), brightness: level })),
-      ),
+    await applyMoves(
+      this.#studio,
+      moves.map(({ light, level }) => ({ light, change: { brightness: level } })),
     );
   }
 }

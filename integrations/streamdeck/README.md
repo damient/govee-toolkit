@@ -11,7 +11,7 @@ and no device data.
 | ------ | ------- |
 | Lights On / Off | Turns off every light when one is on, else turns on every light that answers. The settings keep On alone or Off alone, and take one room in place of the home |
 | Brightness Down, Brightness Up | Moves every light that is on to the next multiple of the step, 10% by default. The key shows the mean level |
-| Color / White | Turns on the lights of the home or of a room, with one color or one white. A light with no such look stays as it is, and a light takes the white of its range that is nearest |
+| Color / White | Turns on the lights of the home or of a room, with one color or one white. A light takes the white of its range that is nearest, and a light with colors alone takes white as a color. A light with no such look stays as it is |
 | Play Scene | Plays a scene of the Library, basic or Stage. A second press pauses or resumes a scene that the player holds |
 | Play / Pause | Pauses every player that plays. With none, resumes the paused ones, else starts what is loaded. With nothing loaded, does nothing |
 | Stop | Stops every player |
@@ -57,7 +57,8 @@ restarts the plugin only when the developer mode of Stream Deck is on
 `dist/com.gvetk.studio.streamDeckPlugin`.
 
 `npm run build` draws the images of the keys in `icons.ts`, from the icons of
-Studio (`apps/studio/src/components/icon/icon.ts`).
+Studio (`apps/studio/src/components/icon/icon.ts`). The bundle takes the tint of
+a white from `apps/studio/src/components/light/white.ts`.
 
 ## Test
 

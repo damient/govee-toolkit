@@ -68,7 +68,7 @@ streamDeck.ui.onSendToPlugin((event) => {
 });
 setInterval(() => {
   const shown = [power, ...levels].some((key) => [...key.actions].length > 0);
-  if (shown && studio.link === "online") studio.readLights(false).catch(report);
+  if (shown && studio.link === "online") studio.readLights().catch(report);
 }, REFRESH_MS);
 
 studio.use(access);

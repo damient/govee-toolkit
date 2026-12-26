@@ -21,8 +21,6 @@ import {
 } from "./model.ts";
 
 const RETRY_MS = 1000;
-/** A proxy can hold the head of the event stream until its first event, 15 s later. */
-const STREAM_MS = 500;
 /** A stream that ends sooner waits for the next retry. */
 const HELD_MS = 1000;
 /** How long a press waits for Studio, for example across a restart of the server. */
@@ -43,13 +41,14 @@ export class Studio {
   /** The server that answers, or the last one that did. */
   server: Server | null = null;
   players: Player[] = [];
-  scenes: Scene[] = [];
   /** The ID of the active basic scene. */
   active: string | null = null;
   rooms: Room[] = [];
   programs: Program[] = [];
   dreamview: Dreamview = { state: "off", mode: "screen", fault: null };
   readonly lights = new Map<string, Light>();
+  #basic: Scene[] = [];
+  #stage: Scene[] = [];
   readonly #log: (message: string) => void;
   readonly #retry: number;
   #access: Access = { address: "", cookie: "" };
@@ -62,6 +61,10 @@ export class Studio {
   constructor(log: (message: string) => void, retry = RETRY_MS) {
     this.#log = log;
     this.#retry = retry;
+  }
+
+  get scenes(): Scene[] {
+    return [...this.#basic, ...this.#stage];
   }
 
   /** Drops the link and opens it again, to this address. */
@@ -128,14 +131,6 @@ export class Studio {
     return this.players;
   }
 
-  /** `reachable` keeps the lights that the server heard from: another one costs a scan. */
-  async #lightIds(reachable: boolean): Promise<string[]> {
-    const body = await this.request("GET", "/devices");
-    return objects(body["devices"])
-      .filter((device) => !reachable || device["reachable"] === true)
-      .flatMap((device) => text(device["id"]) ?? []);
-  }
-
   async readLight(id: string): Promise<Light> {
     const light = readLight(id, await this.request("GET", `/devices/${encodeURIComponent(id)}/status`));
     this.lights.set(id, light);
@@ -144,9 +139,10 @@ export class Studio {
   }
 
   /** A light that does not answer keeps no state. */
-  async readLights(reachable: boolean): Promise<void> {
-    const ids = await this.#lightIds(reachable);
-    if (!reachable) for (const id of this.lights.keys()) if (!ids.includes(id)) this.lights.delete(id);
+  async readLights(): Promise<void> {
+    const body = await this.request("GET", "/devices");
+    const ids = objects(body["devices"]).flatMap((device) => text(device["id"]) ?? []);
+    for (const id of this.lights.keys()) if (!ids.includes(id)) this.lights.delete(id);
     await Promise.all(
       ids.map((id) =>
         this.readLight(id).catch(() => {
@@ -178,12 +174,9 @@ export class Studio {
       return false;
     }
     // Before the first read, so that no change falls between the two.
-    const opening = openEvents(this.server, signal);
-    const quick = await Promise.race([opening.then(() => true), sleep(STREAM_MS, false)]);
+    const stream = await openEvents(this.server, signal);
     this.#set("online");
     this.#first = this.#load("all");
-    const stream = await opening;
-    if (!quick) this.#first = this.#load("all");
     const start = performance.now();
     try {
       for await (const event of events(stream)) this.#take(event);
@@ -246,12 +239,14 @@ export class Studio {
       );
     };
     if (all) read(this.readPlayers());
-    if (all || what === "basic-scenes" || what === "library") read(this.#readScenes());
+    if (all || what === "basic-scenes") read(this.#readBasic());
+    // The server parses every scene file for it.
+    if (all || what === "library") read(this.#readLibrary());
     if (all || what === "rooms") read(this.#readRooms());
     if (all || what === "autopilot") read(this.readPrograms());
     if (all) read(this.#readDreamview());
     const rest = [...parts];
-    if (all || what === "devices") read(this.readLights(false));
+    if (all || what === "devices") read(this.readLights());
     await Promise.all(rest);
   }
 
@@ -270,17 +265,20 @@ export class Studio {
     this.setDreamview(readDreamview(await this.request("GET", "/dreamview")));
   }
 
-  async #readScenes(): Promise<void> {
-    const [basic, library] = await Promise.all([
-      this.request("GET", "/basic-scenes"),
-      this.request("GET", "/library").catch((error: unknown) => {
-        // A server that keeps no files has no library.
-        if (error instanceof Refused && error.status === 404) return {};
-        throw error;
-      }),
-    ]);
-    this.active = text(basic["active"]);
-    this.scenes = [...readBasicScenes(basic), ...readStageScenes(library)];
+  async #readBasic(): Promise<void> {
+    const body = await this.request("GET", "/basic-scenes");
+    this.active = text(body["active"]);
+    this.#basic = readBasicScenes(body);
+    this.changed();
+  }
+
+  async #readLibrary(): Promise<void> {
+    const library = await this.request("GET", "/library").catch((error: unknown) => {
+      // A server that keeps no files has no library.
+      if (error instanceof Refused && error.status === 404) return {};
+      throw error;
+    });
+    this.#stage = readStageScenes(library);
     this.changed();
   }
 }
