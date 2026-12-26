@@ -1,7 +1,6 @@
 import { clamp } from "../../../core/math.ts";
 import { element } from "../../../core/dom.ts";
 import { range } from "../../../components/range/range.ts";
-import type { Status } from "../../../core/control.ts";
 import type { White } from "./color.ts";
 import { t } from "../../../core/i18n.ts";
 
@@ -59,12 +58,11 @@ export function slider(
   return { row, track, set };
 }
 
-/** The white temperature slider, or `null` when the mode has none. The white swatch sends its value. */
-export function whiteSlider(state: Status, send: (kelvin: number) => void): White | null {
-  const bounds = state.features.colorTemp;
+/** The white temperature slider, or `null` with no `bounds`. A `start` of `null` or 0 is a light that shows no white. The white swatch sends its value. */
+export function whiteSlider(bounds: [number, number] | null, start: number | null, send: (kelvin: number) => void): White | null {
   if (bounds === null) return null;
-  const on = state.kelvin !== null && state.kelvin > 0;
-  let kelvin = on && state.kelvin !== null ? state.kelvin : Math.round((bounds[0] + bounds[1]) / 2);
+  const on = start !== null && start > 0;
+  let kelvin = on ? start : Math.round((bounds[0] + bounds[1]) / 2);
   const { row, track, set } = slider(null, t("panel.white"), bounds, kelvin, (value) => {
     kelvin = value;
     send(kelvin);

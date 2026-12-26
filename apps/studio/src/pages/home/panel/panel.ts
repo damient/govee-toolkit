@@ -57,7 +57,7 @@ class LightPanel {
     this.id = card.found.id;
     const { draw } = state.features;
     this.leds = draw !== null;
-    this.base = start(state);
+    this.base = start(state.color);
     const count = draw?.cells ?? state.features.segments;
     this.kept = count === null ? null : memory(this.id, count);
     const drawn = this.card.drawingNow();
@@ -126,12 +126,12 @@ class LightPanel {
     const split = this.zones !== null && color;
     const panes: Tab[] = [];
     const solid = element("div", "panel-pane");
-    const white = whiteSlider(state, (kelvin) => {
+    const white = whiteSlider(state.features.colorTemp, state.kelvin, (kelvin) => {
       this.send({ kelvin });
     });
     if (color) {
       const lit = this.shown?.kind === "color" || this.shown?.kind === "white";
-      const part = new ColorPart(start(state), this.paintAll, this.fail, white, !split, BASE, lit);
+      const part = new ColorPart(start(state.color), this.paintAll, this.fail, white, !split, BASE, lit);
       this.marks.push({
         show: (shown) => {
           part.follow(shown);

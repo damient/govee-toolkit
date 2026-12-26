@@ -15,8 +15,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 ### Changed
 
-- The brightness of Home and of the menu bar panel shows no error for a light
-  that does not answer.
+- The brightness and the power of every light, on Home and in the menu bar
+  panel, show no error for a light that does not answer.
 
 ## [26.12.1] — 2026-12-26
 

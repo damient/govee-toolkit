@@ -1,14 +1,14 @@
 import "./panel.css";
 import { type Found, devices, labelOf } from "../../core/api.ts";
-import { type Status, apply, byLevel, meanLevel, status } from "../../core/control.ts";
-import { failedToasts, faultToast } from "../../components/toast/toast.ts";
+import { type Status, applyEach, meanLevel, status } from "../../core/control.ts";
+import { faultToast } from "../../components/toast/toast.ts";
 import { t } from "../../core/i18n.ts";
 import { POWER, REFRESH, SUN, icon } from "../../components/icon/icon.ts";
 import { clamp } from "../../core/math.ts";
 import { element } from "../../core/dom.ts";
 import { fill, range as rangeInput } from "../../components/range/range.ts";
 import { latest } from "../../core/latest.ts";
-import { panelColor } from "./color.ts";
+import { misses, panelColor } from "./color.ts";
 import { panelScenes } from "./scenes.ts";
 import { playerBar } from "../../shell/player.ts";
 
@@ -25,37 +25,27 @@ function summary(lights: Light[]): string {
   return connected === 1 ? t("panel.connected.one") : t("panel.connected", { count: String(connected) });
 }
 
-const lightName = (lights: Light[]) => (id: string): string => nameOf(lights, id);
-
 /** As on Home, a toast names each light that failed. */
-async function dim(lights: Light[], percent: number): Promise<void> {
-  const groups = byLevel(lights, (light) => {
-    const range = light.state?.on === true ? light.state.range : null;
-    return range === null || range === undefined ? null : clamp(percent, range);
-  });
-  await Promise.all(
-    [...groups].map(async ([level, members]) => {
-      const answers = await apply(members.map((light) => light.found.id), { brightness: level });
-      for (const light of members) {
-        const answer = answers.find((one) => one.id === light.found.id);
-        if (answer?.ok === true && light.state) light.state.brightness = level;
-        else if (answer?.offline === true) light.state = null;
-      }
-      failedToasts(answers.filter((answer) => answer.offline !== true), lightName(lights));
-    }),
+const dim = (lights: Light[], percent: number): Promise<void> =>
+  applyEach(
+    lights,
+    ({ state }) => (state?.on === true && state.range !== null ? { brightness: clamp(percent, state.range) } : null),
+    {
+      ...misses,
+      took: (light, { brightness }) => {
+        if (light.state) light.state.brightness = brightness;
+      },
+    },
   );
-}
 
 /** A light that did not answer stays out: it would fail after a scan. */
-async function switchAll(lights: Light[], on: boolean): Promise<void> {
-  const reached = lights.filter((light) => light.state !== null);
-  if (reached.length === 0) return;
-  const answers = await apply(reached.map((light) => light.found.id), { power: on });
-  for (const light of reached) {
-    if (answers.find((answer) => answer.id === light.found.id)?.ok === true && light.state) light.state.on = on;
-  }
-  failedToasts(answers, lightName(lights));
-}
+const switchAll = (lights: Light[], on: boolean): Promise<void> =>
+  applyEach(lights, ({ state }) => (state === null ? null : { power: on }), {
+    ...misses,
+    took: (light) => {
+      if (light.state) light.state.on = on;
+    },
+  });
 
 function powerButtons(run: (on: boolean) => void): HTMLElement {
   const node = element("div", "panel-power");

@@ -18,18 +18,23 @@ export interface PanelColor {
   close(): void;
 }
 
+/** How the panel takes an answer that is not a success. */
+export const misses = {
+  id: (light: Light): string => light.found.id,
+  gone: (light: Light): void => {
+    light.state = null;
+  },
+  failed: (light: Light, message: string | null): void => {
+    faultToast(lightFault(message), labelOf(light.found));
+  },
+};
+
 const paint = (lights: Light[], look: Look): Promise<void> =>
   lookAll(lights, look, {
-    id: (light) => light.found.id,
+    ...misses,
     state: (light) => light.state,
     took: (light, taken) => {
       if (light.state !== null) light.state = { ...light.state, ...lookStatus(taken), on: true };
-    },
-    gone: (light) => {
-      light.state = null;
-    },
-    failed: (light, message) => {
-      faultToast(lightFault(message), labelOf(light.found));
     },
   });
 

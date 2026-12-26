@@ -2,7 +2,6 @@ import { FAVORITES, load, prefs, save } from "../../../core/prefs.ts";
 import { type Wheel, wheel } from "./wheel.ts";
 import { t } from "../../../core/i18n.ts";
 import { tooltip } from "../../../components/tooltip/tooltip.ts";
-import type { Status } from "../../../core/control.ts";
 import type { Shown } from "../../../core/shown.ts";
 import { CLOSE, STAR, icon } from "../../../components/icon/icon.ts";
 
@@ -18,8 +17,8 @@ function announce(): void {
 }
 
 /** White when the light reports black: white mode or off. */
-export function startColor(state: Status): string {
-  const hex = state.color?.toLowerCase() ?? "#000000";
+export function startColor(color: string | null): string {
+  const hex = color?.toLowerCase() ?? "#000000";
   return hex === "#000000" ? WHITE : hex;
 }
 

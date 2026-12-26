@@ -1,6 +1,6 @@
 // One color or one white for many lights.
 
-import { type Change, type Status, apply } from "./control.ts";
+import { type Status, type Target, applyEach } from "./control.ts";
 import { type Shown, lookFields, shownAfter, shownOf } from "./shown.ts";
 import { clamp } from "./math.ts";
 
@@ -31,42 +31,18 @@ export function lookStatus(look: Look): Partial<Status> {
   return { ...("color" in look ? { color: look.color, kelvin: 0 } : look), ...(shown === undefined ? {} : lookFields(shown)), drawing: null };
 }
 
-export interface Target<T> {
-  id: (item: T) => string;
+export interface LookTarget<T> extends Target<T, Look> {
   /** `null` leaves the light out: it would cost a scan. */
   state: (item: T) => Status | null;
-  took: (item: T, look: Look) => void;
-  /** The light does not answer now. */
-  gone: (item: T) => void;
-  failed: (item: T, message: string | null) => void;
 }
 
-/** The lights that take one value share one request. A light that is off turns on in the same request. */
-export async function lookAll<T>(items: T[], look: Look, target: Target<T>): Promise<void> {
-  const groups = new Map<string, { change: Look; members: T[]; wake: boolean }>();
-  for (const item of items) {
+/** A light that is off turns on in the same request. */
+export function lookAll<T>(items: T[], look: Look, target: LookTarget<T>): Promise<void> {
+  const changeOf = (item: T): Look | null => {
     const state = target.state(item);
-    const change = state === null ? null : aim(state, look);
-    if (change !== null) {
-      const key = JSON.stringify(change);
-      const group = groups.get(key) ?? { change, members: [], wake: false };
-      group.members.push(item);
-      group.wake ||= state?.on === false;
-      groups.set(key, group);
-    }
-  }
-  await Promise.all(
-    [...groups.values()].map(async ({ change, members, wake }) => {
-      const sent: Change = wake ? { ...change, power: true } : change;
-      const answers = await apply(members.map((item) => target.id(item)), sent);
-      for (const item of members) {
-        const answer = answers.find((one) => one.id === target.id(item));
-        if (answer?.ok === true) target.took(item, change);
-        else if (answer?.offline === true) target.gone(item);
-        else target.failed(item, answer?.error ?? null);
-      }
-    }),
-  );
+    return state === null ? null : aim(state, look);
+  };
+  return applyEach(items, changeOf, target, (members) => (members.some((item) => target.state(item)?.on === false) ? { power: true } : {}));
 }
 
 /** The look that every light that is on shows, or `null` when they differ. */

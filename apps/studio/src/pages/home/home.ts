@@ -1,7 +1,7 @@
 import "./home.css";
 import { ALL, type Action, type BarOptions, bar } from "./bar.ts";
 import { type Found, type Room, devices, rooms } from "../../core/api.ts";
-import { type Status, apply, byLevel, meanLevel } from "../../core/control.ts";
+import { type Status, apply, applyEach, meanLevel } from "../../core/control.ts";
 import { loadPresets } from "../../core/presets.ts";
 import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
@@ -43,22 +43,26 @@ function addCard(): HTMLAnchorElement {
   return link;
 }
 
-async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
-  await Promise.all(
-    [...byLevel(cards, (card) => card.aim(percent))].map(async ([level, members]) => {
-      const answers = await apply(
-        members.map((card) => card.found.id),
-        { brightness: level },
-      );
-      for (const answer of answers) {
-        const card = members.find((member) => member.found.id === answer.id);
-        if (answer.ok) card?.dimmed(level);
-        else if (answer.offline === true) card?.settle(null);
-        else card?.fail(lightFault(answer.error));
-      }
-    }),
+const dimAll = (cards: HomeCard[], percent: number): Promise<void> =>
+  applyEach(
+    cards,
+    (card) => {
+      const level = card.aim(percent);
+      return level === null ? null : { brightness: level };
+    },
+    {
+      id: (card) => card.found.id,
+      took: (card, { brightness }) => {
+        card.dimmed(brightness);
+      },
+      gone: (card) => {
+        card.settle(null);
+      },
+      failed: (card, message) => {
+        card.fail(lightFault(message));
+      },
+    },
   );
-}
 
 /** `room` gives the tab of the bar. */
 function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string): Pick<BarOptions, "refresh" | "level" | "dim" | "color" | "save"> {
@@ -91,7 +95,11 @@ async function switchAll(cards: HomeCard[], on: boolean): Promise<string[]> {
       cards.map((card) => card.found.id),
       { power: on },
     );
-    for (const answer of answers) cards.find((card) => card.found.id === answer.id)?.powered(answer, on, true);
+    for (const answer of answers) {
+      const card = cards.find((item) => item.found.id === answer.id);
+      if (answer.offline === true) card?.settle(null);
+      else card?.powered(answer, on, true);
+    }
     return answers.filter((answer) => answer.ok).map((answer) => answer.id);
   } catch (failure) {
     faultToast(failure);

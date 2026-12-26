@@ -3,7 +3,7 @@
 import "../../home/panel/panel.css";
 import { BASE, ColorPart, DRAW_BASE, WHITE } from "../../home/panel/color.ts";
 import { BRUSH, PALETTE } from "../../../components/icon/icon.ts";
-import { type Change, NONE, type Status } from "../../../core/control.ts";
+import type { Change } from "../../../core/control.ts";
 import type { CueSet } from "../../../core/stage.ts";
 import { type Marks, type Shown, tabOf } from "../../../core/shown.ts";
 import { type Tab, tabs } from "../../home/panel/tabs.ts";
@@ -28,33 +28,13 @@ function shownOfSet(set: CueSet): Shown | null {
   return null;
 }
 
-/** A status that holds only what `whiteSlider` reads. */
-const whiteStatus = (bounds: [number, number], kelvin: number | undefined): Status => ({
-  on: null,
-  brightness: null,
-  color: null,
-  kelvin: kelvin ?? null,
-  range: null,
-  features: { ...NONE, colorTemp: bounds },
-  drawing: null,
-  scene: null,
-  hue: null,
-  music: null,
-  musicChange: null,
-  zones: null,
-});
-
 /** `look` replaces the Look keys of the cue with `next`. */
 type SetLook = (next: CueSet) => void;
 
 function colorPane(set: CueSet, common: Common, look: SetLook, fail: (failure: unknown) => void, marks: Marks[]): Tab | null {
-  const bounds = common.colorTemp;
-  const white =
-    bounds === null
-      ? null
-      : whiteSlider(whiteStatus(bounds, set.color_temp), (kelvin) => {
-          look({ color_temp: kelvin });
-        });
+  const white = whiteSlider(common.colorTemp, set.color_temp ?? null, (kelvin) => {
+    look({ color_temp: kelvin });
+  });
   const pane = element("div", "panel-pane");
   if (common.color) {
     const lit = set.color !== undefined || set.color_temp !== undefined;
