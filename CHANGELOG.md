@@ -28,6 +28,13 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
+### 2026-12-27
+
+#### Changed
+
+- `H6022`: `command_gap_ms` over `lan` is 100, not 50. After a rest, the lamp
+  lost the color sent behind a power and a brightness more often at 50 ms.
+
 ### 2026-12-26
 
 #### Added
