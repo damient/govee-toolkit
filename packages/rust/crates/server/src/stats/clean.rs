@@ -66,28 +66,20 @@ fn drive(head: &str) -> &str {
 fn uuids(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
-    let mut previous: Option<char> = None;
     while let Some(c) = rest.chars().next() {
-        if !previous.is_some_and(is_word)
+        if !out.chars().next_back().is_some_and(is_word)
             && let Some((head, tail)) = rest.split_at_checked(UUID_LEN)
-            && is_uuid(head)
+            && uuid::Uuid::try_parse(head).is_ok()
             && !tail.chars().next().is_some_and(is_word)
         {
             out.push_str("<uuid>");
             rest = tail;
-            previous = Some('>');
             continue;
         }
         out.push(c);
         rest = rest.get(c.len_utf8()..).unwrap_or_default();
-        previous = Some(c);
     }
     out
-}
-
-fn is_uuid(text: &str) -> bool {
-    text.split('-').map(str::len).eq([8, 4, 4, 4, 12])
-        && text.bytes().all(|b| b == b'-' || b.is_ascii_hexdigit())
 }
 
 fn is_word(c: char) -> bool {
