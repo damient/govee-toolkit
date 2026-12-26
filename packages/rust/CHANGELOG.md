@@ -7,20 +7,20 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
-### Changed
+## [1.25.0] — 2026-12-26
 
-- A `lan` status request or scan that `Govee::close` interrupts fails at once
-  with `transport::Error::Released`, code `released`. A status request failed
-  with `io` or `unreachable`, and a scan returned what it had heard.
-- `ble::wire::Peripheral` takes `disconnect`. The default does nothing.
+### Added
+
+- `transport::Error::Released`, code `released`: a `lan` status request or
+  scan that `Govee::close` interrupts fails with it at once.
+- `ble::wire::Peripheral::disconnect` closes a link. The default does nothing.
 
 ### Fixed
 
-- `Error::is_offline` is true for a `ble` device that does not answer the
-  handshake of an encoded link, and for one that Windows reports as not
-  connected after the connection.
-- A `ble` connection that fails to open, or that a write fails on, is closed,
-  so the next command starts on a new link.
+- `Error::is_offline` is true for a `ble` device that goes silent while its
+  link opens. The code stays `io`.
+- A `ble` link that fails to open, or that a write fails on, is closed, so the
+  next command starts on a new link.
 - `Govee::close` disconnects each `ble` device, so another controller can
   connect to it. A command that arrives during the close waits for it.
 

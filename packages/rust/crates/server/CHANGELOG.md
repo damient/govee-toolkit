@@ -4,11 +4,16 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [0.8.1] — 2026-12-26
+
 ### Fixed
 
-- A read of a light tries again once when a catalog update or a reload closes
-  the SDK during it: the status, the scan, the scene list, the start of a fade
-  and the start of DreamView. Other routes answer 503 `released`.
+- Carries Studio 26.12.1: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
+- A status, a scan, a scene list, or the start of a fade or of DreamView tries
+  again once when a catalog update or a reload closes the SDK during it.
+- An error with the code `released` answers 503
+  ([`docs/server.md`](../../../../docs/server.md#errors)).
 - `POST /api/provision/{endpoint}` answers 503, not 500, when the light stops
   answering while the Bluetooth link opens.
 - A fault report replaces a UUID with `<uuid>`: macOS names a Bluetooth light
