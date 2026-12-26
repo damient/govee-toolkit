@@ -1,10 +1,10 @@
 import type { Placed, Vec3 } from "../../../core/stage.ts";
-import { frontAngles, frontVector, fronts, lampAngles, lampVectors } from "./angles.ts";
-import { orientation } from "./lamp.ts";
-import { state } from "./model.ts";
-import { triple } from "./fields.ts";
+import { frontAngles, frontVector, fronts, lampAngles, lampVectors } from "../../../components/room-view/angles.ts";
+import { orientation } from "../../../components/room-view/lamp.ts";
+import { state } from "../../../components/room-view/model.ts";
+import { triple } from "../../../components/room-view/fields.ts";
 import type { Mark } from "../../../components/line/line.ts";
-import { marks } from "./marks.ts";
+import { marks } from "../../../components/room-view/marks.ts";
 import { t } from "../../../core/i18n.ts";
 
 const LAMP_KEYS = ["turn", "tilt", "spin"] as const;

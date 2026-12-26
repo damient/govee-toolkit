@@ -1,4 +1,4 @@
-import "../library/library.css";
+import "../../components/cards/cards.css";
 import "./pads.css";
 import { type Catalog, loadCatalog, refreshCatalog } from "./items.ts";
 import { START, askSize, confirmDelete, confirmShrink, lostPads } from "./grid-form.ts";
@@ -11,7 +11,7 @@ import { alert } from "../../components/alert/alert.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
 import { type SaveButton, Saved, saveButton } from "../../components/save/save.ts";
-import { NEW_GRID, gridOfPath, padsHref } from "./paths.ts";
+import { NEW_GRID, gridOfPath, padsHref } from "../../core/pads-paths.ts";
 import { head } from "./toolbar.ts";
 import { listen } from "../../core/events.ts";
 import { loading } from "../../components/loading/loading.ts";

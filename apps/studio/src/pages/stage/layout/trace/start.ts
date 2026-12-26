@@ -1,6 +1,6 @@
-import "../tiles.css";
+import "../../../../components/room-view/tiles.css";
 import { openTrace } from "./open.ts";
-import { startDrawing } from "../draw.ts";
+import { startDrawing } from "../../../../components/room-view/draw.ts";
 import { PHOTO, SQUIGGLE, icon } from "../../../../components/icon/icon.ts";
 import { element } from "../../../../core/dom.ts";
 import { t } from "../../../../core/i18n.ts";

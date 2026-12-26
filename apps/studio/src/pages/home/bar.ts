@@ -2,7 +2,7 @@ import type { Room } from "../../core/api.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { t } from "../../core/i18n.ts";
 import { tooltip } from "../../components/tooltip/tooltip.ts";
-import { BOOKMARK_ADD, FADE, POWER, REFRESH, icon } from "../../components/icon/icon.ts";
+import { BOOKMARK_ADD, FADE, PALETTE, POWER, REFRESH, icon } from "../../components/icon/icon.ts";
 import { brightness, dismiss, search, slide, toolButton } from "./tools.ts";
 import { seg } from "../../components/seg/seg.ts";
 import { button as textButton } from "../../components/button/button.ts";
@@ -18,6 +18,7 @@ export interface Bar {
   node: HTMLElement;
   /** Show the action of the power button. `null` disables it. */
   show(action: Action): void;
+  colors(on: boolean): void;
   /** Show the wait of the power button. */
   busy(on: boolean): void;
 }
@@ -37,6 +38,7 @@ export interface BarOptions {
   /** The start value of the slider, in percent. */
   level(): number;
   dim(percent: number): void;
+  color(anchor: HTMLElement): void;
   /** A click on the scene button: save the lights shown. `anchor` is the button. */
   save(anchor: HTMLElement): void;
 }
@@ -83,13 +85,18 @@ function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
   return button;
 }
 
-function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
-  const button = toolButton(BOOKMARK_ADD, t("home.tool.save"));
-  button.setAttribute("aria-haspopup", "dialog");
+function bubbleButton(path: string, label: string, open: (anchor: HTMLElement) => void): HTMLButtonElement {
+  const button = toolButton(path, label);
   button.setAttribute("aria-expanded", "false");
   button.addEventListener("click", () => {
-    if (!unpop(button)) save(button);
+    if (!unpop(button)) open(button);
   });
+  return button;
+}
+
+function saveButton(save: (anchor: HTMLElement) => void): HTMLButtonElement {
+  const button = bubbleButton(BOOKMARK_ADD, t("home.tool.save"), save);
+  button.setAttribute("aria-haspopup", "dialog");
   return button;
 }
 
@@ -128,25 +135,15 @@ function transitionSlide(): HTMLElement {
   });
 }
 
-export function bar(options: BarOptions): Bar {
-  let room = options.room;
-  let query = "";
-  let action: Action = null;
-  const { button, set } = powerButton(() => {
-    options.power();
-  });
-  set(null);
-  const end = element("div", "home-end");
+function toolRow(options: BarOptions, find: HTMLElement, palette: HTMLElement): HTMLElement {
   const tools = element("div", "home-tools");
   tools.append(
-    search((value) => {
-      query = value;
-      options.pick(room, query);
-    }),
+    find,
     saveButton((anchor) => {
       options.save(anchor);
     }),
     transitionSlide(),
+    palette,
     brightness(
       () => options.level(),
       (percent) => {
@@ -155,6 +152,27 @@ export function bar(options: BarOptions): Bar {
     ),
     refreshButton(() => options.refresh()),
   );
+  return tools;
+}
+
+export function bar(options: BarOptions): Bar {
+  let room = options.room;
+  let query = "";
+  let action: Action = null;
+  const { button, set } = powerButton(() => {
+    options.power();
+  });
+  set(null);
+  const palette = bubbleButton(PALETTE, t("panel.tab.color"), (anchor) => {
+    options.color(anchor);
+  });
+  palette.disabled = true;
+  const end = element("div", "home-end");
+  const find = search((value) => {
+    query = value;
+    options.pick(room, query);
+  });
+  const tools = toolRow(options, find, palette);
   end.append(optionsButton(end), tools, button);
   const pick = (value: string): void => {
     room = value;
@@ -167,6 +185,9 @@ export function bar(options: BarOptions): Bar {
     show(next) {
       action = next;
       set(next);
+    },
+    colors(on) {
+      palette.disabled = !on;
     },
     busy(on) {
       button.replaceChildren(on ? loading({ size: "s" }) : icon(POWER));

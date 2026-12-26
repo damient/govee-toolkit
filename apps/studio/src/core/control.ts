@@ -129,6 +129,7 @@ export interface Outcome {
   id: string;
   ok: boolean;
   error: string | null;
+  offline?: boolean;
 }
 
 export function readOutcome(value: unknown): Outcome {
@@ -139,7 +140,8 @@ export function readOutcome(value: unknown): Outcome {
   const failure = "error" in value && typeof value.error === "object" && value.error !== null ? value.error : null;
   const message =
     failure !== null && "message" in failure && typeof failure.message === "string" ? failure.message : null;
-  return { id: value.id, ok, error: ok ? null : (message ?? "?") };
+  const offline = failure !== null && "offline" in failure && failure.offline === true;
+  return { id: value.id, ok, error: ok ? null : (message ?? "?"), offline };
 }
 
 export interface Change {
@@ -181,12 +183,39 @@ export function meanLevel(states: (Status | null)[]): number {
   return levels.length > 0 ? Math.round(levels.reduce((sum, level) => sum + level, 0) / levels.length) : 100;
 }
 
-/** The items that take one level share one request. `level` gives `null` for an item that stays out. */
-export function byLevel<T>(items: T[], level: (item: T) => number | null): Map<number, T[]> {
-  const groups = new Map<number, T[]>();
+export interface Target<T, C extends Change> {
+  id: (item: T) => string;
+  took: (item: T, change: C) => void;
+  gone: (item: T) => void;
+  failed: (item: T, message: string | null) => void;
+}
+
+/** The items that take one change share one request. `null` leaves an item out. `took` does not get `extra`. */
+export async function applyEach<T, C extends Change>(
+  items: T[],
+  changeOf: (item: T) => C | null,
+  target: Target<T, C>,
+  extra: (members: T[]) => Change = () => ({}),
+): Promise<void> {
+  const groups = new Map<string, { change: C; members: T[] }>();
   for (const item of items) {
-    const aim = level(item);
-    if (aim !== null) groups.set(aim, [...(groups.get(aim) ?? []), item]);
+    const change = changeOf(item);
+    if (change !== null) {
+      const key = JSON.stringify(change);
+      const group = groups.get(key) ?? { change, members: [] };
+      group.members.push(item);
+      groups.set(key, group);
+    }
   }
-  return groups;
+  await Promise.all(
+    [...groups.values()].map(async ({ change, members }) => {
+      const answers = await apply(members.map((item) => target.id(item)), { ...change, ...extra(members) });
+      for (const item of members) {
+        const answer = answers.find((one) => one.id === target.id(item));
+        if (answer?.ok === true) target.took(item, change);
+        else if (answer?.offline === true) target.gone(item);
+        else target.failed(item, answer?.error ?? null);
+      }
+    }),
+  );
 }

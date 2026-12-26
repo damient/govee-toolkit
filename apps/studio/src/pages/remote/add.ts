@@ -1,6 +1,6 @@
 import { t } from "../../core/i18n.ts";
 import { type NewAction, type Remote, type Run, addAction } from "../../core/remote.ts";
-import { CHOICES, type Choice, KINDS, type Target, type Targets } from "./targets.ts";
+import { CHOICES, type Choice, KINDS, type Target, type Targets } from "../../core/targets.ts";
 import { PLUS } from "../../components/icon/icon.ts";
 import { button } from "../../components/button/button.ts";
 import { faultToast } from "../../components/toast/toast.ts";

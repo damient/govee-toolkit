@@ -5,7 +5,7 @@ import { ask } from "../../components/modal/modal.ts";
 import { button, iconButton } from "../../components/button/button.ts";
 import { element } from "../../core/dom.ts";
 import { help } from "../../components/help/help.ts";
-import { type Choice, dayName, hoursOf, keyOf, secondsOf } from "./labels.ts";
+import { type Choice, dayName, hoursOf, keyOf, secondsOf } from "../../core/autopilot-labels.ts";
 
 type Choices = Choice[];
 

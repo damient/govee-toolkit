@@ -1,9 +1,8 @@
-import "../library/library.css";
 import { onBasicScenes } from "../../core/basic-scenes.ts";
-import type { Context } from "../library/cards.ts";
-import { basicSceneCard } from "../library/basic-card.ts";
+import type { Context } from "../../components/cards/cards.ts";
+import { basicSceneCard } from "../../components/cards/basic-card.ts";
 import { element } from "../../core/dom.ts";
-import { grid } from "../library/grid.ts";
+import { grid } from "../../components/cards/grid.ts";
 import { t } from "../../core/i18n.ts";
 import { favoriteScenes, loadFavorites, onStageFavorites, stageFavorites } from "../../core/stage-favorites.ts";
 import { stageFavoriteCard } from "./stage-favorite.ts";

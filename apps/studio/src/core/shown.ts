@@ -35,6 +35,8 @@ export function shownOf(state: Status, drawn: boolean): Shown | null {
   return null;
 }
 
+export const isSolid = (shown: Shown | null): boolean => shown?.kind === "color" || shown?.kind === "white";
+
 /** `musicChange` and `zones` are `null`: the caller sets them from the change. */
 export function lookFields(shown: Shown): Pick<Status, "scene" | "hue" | "music" | "musicChange" | "zones"> {
   return {

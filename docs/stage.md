@@ -704,6 +704,7 @@ bodies, the answers and the errors.
 | `DELETE /library/effects/{module}` | Moves the module to the trash |
 | `GET /player` | The state of the player |
 | `POST /player/load` | `{ track, scene }`: loads, opens nothing yet. Without `scene`, the track plays alone: audio only, no light. Without `track`, `scene` is a scene with no track. With `mix: true`, a scene with no track and a track alone play together: the track goes on under the scene |
+| `POST /player/press` | `{ track, scene }`: plays the scene, or pauses or resumes it when a player holds it |
 | `POST /player/lift` | Stops the scene and keeps the track under it |
 | `POST /player/play`, `POST /player/pause`, `POST /player/stop` | Starts, holds (the held frame goes again each 20 s, so that the streams stay armed), or stops and closes the streams |
 | `POST /player/seek` | `{ t }`, from 0 to the duration. The engine renders the 1.5 s before `t` first, so that the low-pass reaches the colors of the scene |

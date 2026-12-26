@@ -4,6 +4,26 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [0.9.0] — 2026-12-27
+
+### Added
+
+- Carries Studio 26.12.2: see
+  [`apps/studio/CHANGELOG.md`](../../../../apps/studio/CHANGELOG.md).
+- The `error` of a device in the answer of `POST /api/apply` carries
+  `offline`: `true` for a device that does not answer now.
+- `POST /api/player/press` plays a Stage scene, or pauses or resumes it when a
+  player holds it ([`docs/server.md`](../../../../docs/server.md)).
+
+### Fixed
+
+- A remote action that plays a Stage scene reaches the audio output of the room
+  of the scene, not the default one.
+- `GET /api/events` sends a comment line when it opens. Behind a proxy that
+  waits for the first byte, the stream took 15 s to open.
+- Over `lan`, a change of several values is verified after its last command,
+  with `govee-toolkit` 1.25.1. Some devices lost the last value.
+
 ## [0.8.1] — 2026-12-26
 
 ### Fixed

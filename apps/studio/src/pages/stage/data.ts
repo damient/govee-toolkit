@@ -7,7 +7,7 @@ import { element } from "../../core/dom.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { empty as emptyBlock } from "../../components/empty/empty.ts";
 import { PAGE_ICONS } from "../../components/icon/pages.ts";
-import { NEW_ROOM, stageHref } from "./paths.ts";
+import { NEW_ROOM, stageHref } from "../../core/stage-paths.ts";
 import { partOfPath } from "../../core/router.ts";
 import { t } from "../../core/i18n.ts";
 

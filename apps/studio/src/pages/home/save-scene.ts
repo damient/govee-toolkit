@@ -3,8 +3,8 @@ import { faultToast, toast } from "../../components/toast/toast.ts";
 import { pop } from "../../components/popover/popover.ts";
 import { ALL } from "./bar.ts";
 import type { HomeCard } from "./card.ts";
-import { askScene } from "./scene-form.ts";
-import type { LightChoice } from "./scene-lights.ts";
+import { askScene } from "../../components/scene-form/scene-form.ts";
+import type { LightChoice } from "../../components/scene-form/scene-lights.ts";
 import { inList } from "./tools.ts";
 import { freeName, t } from "../../core/i18n.ts";
 

@@ -120,7 +120,9 @@ fn outcome(id: &DeviceId, error: Option<&Error>) -> Value {
     json!({
         "id": id.to_string(),
         "ok": error.is_none(),
-        "error": error.map(|error| json!({ "code": error.code(), "message": error.to_string() })),
+        "error": error.map(|error| {
+            json!({ "code": error.code(), "message": error.to_string(), "offline": error.is_offline() })
+        }),
     })
 }
 
@@ -341,4 +343,23 @@ fn applied_event(
         Effect::Clear | Effect::Paint(..) => Look::fields(None, &mut fields),
     }
     Value::Object(fields)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_outcome_tells_an_absent_light_from_a_refusal() {
+        let id = DeviceId::new("AA:BB");
+        let absent = Error::NoModeAvailable {
+            id: id.clone(),
+            modes: vec![govee_toolkit::Mode::Lan],
+        };
+        let offline = |error| outcome(&id, Some(error)).pointer("/error/offline").cloned();
+        assert_eq!(offline(&absent), Some(json!(true)));
+        let refused = Error::Codec(govee_toolkit::codec::Error::UnknownSku { sku: "H0".into() });
+        assert_eq!(offline(&refused), Some(json!(false)));
+        assert_eq!(outcome(&id, None).get("error"), Some(&Value::Null));
+    }
 }

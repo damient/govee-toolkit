@@ -5,6 +5,26 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [26.12.2] — 2026-12-27
+
+### Added
+
+- The bar of Home has a color button. It gives one color or one white to the
+  lights shown, and turns on the ones that are off.
+- On macOS, the menu bar panel has the same color button, for every light.
+
+### Changed
+
+- The brightness and the power of every light, on Home and in the menu bar
+  panel, show no error for a light that does not answer.
+
+### Fixed
+
+- In the menu bar panel, a click on a favorite Stage scene shows an error only
+  when the scene does not play.
+- Some lights at rest missed the color of a change that also sets the
+  brightness. They now take both.
+
 ## [26.12.1] — 2026-12-26
 
 ### Fixed

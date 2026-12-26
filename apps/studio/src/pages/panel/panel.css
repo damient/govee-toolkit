@@ -24,6 +24,10 @@ body:has(> .panel) { background: transparent; }
 .panel-level { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .panel-level svg { flex: none; width: 20px; height: 20px; }
 .panel-range { flex: 1; min-width: 0; }
+.panel-palette { flex: none; width: 28px; height: 28px; }
+.panel-palette:disabled { cursor: default; opacity: .5; }
+.panel-palette[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
+.panel-colors[hidden] { display: none; }
 .panel-empty { margin: 0; padding: 16px; font-size: 13px; color: var(--muted); }
 .panel-foot {
   display: grid;
@@ -71,3 +75,6 @@ body:has(> .panel) { background: transparent; }
 .panel .player .icon-button { grid-row: 1; width: 28px; height: 28px; }
 .panel .player-seek { display: block; grid-column: 1; grid-row: 2; }
 .panel .player-time { display: block; grid-column: 2 / 4; grid-row: 2; text-align: end; }
+/* The window stops at 640px: the open wheel takes the room of the scenes. */
+.panel .panel-wheel { width: 120px; }
+.panel:has(.panel-wheel:not([hidden])) .tray-scenes-list { max-height: calc(1.5 * 34px + 2px); }

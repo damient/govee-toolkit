@@ -1,6 +1,6 @@
 import { type Key, t } from "../../core/i18n.ts";
 import { PAUSE_MAX, type Remote, type RemoteAction, deleteAction, updateAction } from "../../core/remote.ts";
-import { type Target, type Targets, isTimed, labelOf } from "./targets.ts";
+import { type Target, type Targets, isTimed, labelOf } from "../../core/targets.ts";
 import { switchButton } from "../../components/switch/switch.ts";
 import {
   BULB,

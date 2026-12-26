@@ -2,11 +2,11 @@ import { type Autopilot, type Program, runningOf, startProgram } from "../../cor
 import { PLAY } from "../../components/icon/icon.ts";
 import { ask } from "../../components/modal/modal.ts";
 import type { Room } from "../../core/api.ts";
-import type { Targets } from "../remote/targets.ts";
+import type { Targets } from "../../core/targets.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { iconButton } from "../../components/button/button.ts";
-import { scheduleLine } from "./labels.ts";
+import { scheduleLine } from "../../core/autopilot-labels.ts";
 import { t } from "../../core/i18n.ts";
 
 export interface Context {

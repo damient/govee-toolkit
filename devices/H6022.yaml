@@ -268,9 +268,9 @@ measurements:
   segment_chain: "snake"    # the chain folds back at each ring: zone 12 is the
                             # LED above zone 11, not the one above zone 0
   status_settle_ms: { lan: 400 }
-  command_gap_ms: { lan: 50 } # power, brightness and white temperature sent
-                              # in a row lost the third: 3 times of 6 at 5 ms,
-                              # 1 of 10 at 30 ms, 0 of 10 at 50 ms
+  command_gap_ms: { lan: 100 } # power, brightness and color in a row, after
+                               # 6 s at rest, lost the color 7 times of 22 at
+                               # 50 ms and 1 of 18 at 100 ms
   reactive_zones: 12        # DreamView at 25 Hz, the clean rate of 12 zones,
                             # followed the sound and the screen with no
                             # visible lag (2026-12-12, judged by eye). Above

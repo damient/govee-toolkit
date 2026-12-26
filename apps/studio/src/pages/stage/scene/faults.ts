@@ -6,7 +6,7 @@ import { lightFault, more } from "../../../components/fault/fault.ts";
 import { type Library, effectOf } from "../../../core/stage.ts";
 import type { Fault } from "../../../core/library.ts";
 import { element } from "../../../core/dom.ts";
-import { label } from "../layout/model.ts";
+import { label } from "../../../components/room-view/model.ts";
 import { place, tooltip } from "../../../components/tooltip/tooltip.ts";
 import { t } from "../../../core/i18n.ts";
 

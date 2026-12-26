@@ -8,7 +8,7 @@ use axum::http::HeaderMap;
 use axum::middleware::Next;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
-use futures_util::stream;
+use futures_util::{StreamExt, stream};
 use serde_json::{Value, json};
 use tokio::sync::broadcast;
 use tokio::sync::broadcast::error::RecvError;
@@ -78,7 +78,9 @@ pub(crate) async fn stream(State(events): State<Events>) -> Response {
         };
         Some((Ok::<_, Infallible>(Event::default().data(&*data)), receiver))
     });
-    Sse::new(events)
+    // A proxy can hold the head of the answer until the first byte of the body.
+    let open = stream::iter([Ok(Event::default().comment("open"))]);
+    Sse::new(open.chain(events))
         .keep_alive(KeepAlive::default())
         .into_response()
 }
