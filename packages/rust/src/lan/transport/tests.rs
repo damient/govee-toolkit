@@ -3,9 +3,23 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::time::Duration;
 
+use super::verify::VERIFY_DELAY;
 use super::*;
+use crate::codec::{Catalog, Mode};
 use crate::lan::Options;
 use crate::transport::error::Error;
+
+#[test]
+fn a_verification_waits_long_enough_for_every_device_file() {
+    let catalog = Catalog::embedded().unwrap();
+    for device in catalog.devices() {
+        let measured = &device.measurements;
+        let settle = measured.status_settle(Mode::Lan).unwrap_or_default();
+        let gap = measured.command_gap(Mode::Lan).unwrap_or_default();
+        assert!(settle <= VERIFY_DELAY, "{}: {settle:?}", device.sku);
+        assert!(gap < VERIFY_DELAY, "{}: {gap:?}", device.sku);
+    }
+}
 
 async fn transport(scan_target: SocketAddr) -> Transport {
     Transport::start(Options {
