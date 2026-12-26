@@ -99,12 +99,11 @@ pub enum Error {
     #[error("the transport has been shut down")]
     ShutDown,
 
-    /// A close of the transport released the socket while this request used
-    /// it. Nothing more was sent. A call on a transport that is still in use
-    /// binds the socket again.
+    /// A close interrupted this request, which can have reached the device. The
+    /// next call opens the transport again.
     #[error("`{mode}`: the transport was closed during this request")]
     Released {
-        /// The mode whose transport was closed.
+        /// The mode that was closed.
         mode: Mode,
     },
 

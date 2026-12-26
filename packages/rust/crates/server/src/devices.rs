@@ -54,9 +54,8 @@ impl Sdk {
         Ok(started)
     }
 
-    /// Runs `ask` on the SDK, and once more on the SDK that replaces it when a
-    /// catalog update or a reload closes the first one. `ask` must only read:
-    /// it can run twice.
+    /// Runs `ask` again when a catalog update or a reload closes the SDK during
+    /// it. `ask` must only read.
     pub(crate) async fn read<T, F>(&self, ask: impl Fn(Arc<Govee>) -> F) -> govee_toolkit::Result<T>
     where
         F: Future<Output = govee_toolkit::Result<T>>,

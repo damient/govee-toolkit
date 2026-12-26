@@ -110,7 +110,7 @@ async fn a_provision_reports_each_step() {
     let body = json!({ "network": "Home", "password": "pw", "save": true }).to_string();
     let (status, answer) = call(&app, "POST", &uri, &body).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
-    // The listing has no join report and no LAN Control. No light is on `lan`.
+    // The simulator sends no join report, and the listing has no LAN Control.
     assert_eq!(
         answer,
         json!({ "id": null, "joined": "unknown", "lan_control": "manual", "reachable": false })

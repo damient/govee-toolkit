@@ -25,7 +25,7 @@ use crate::transport::error::{Error, Result};
 /// How many replies a subscriber may fall behind by before losing the oldest.
 const REPLY_BACKLOG: usize = 32;
 
-/// The longest wait for the platform to close a link.
+/// macOS can leave a disconnection of a closed link with no answer.
 const DISCONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// The notification task, stopped when the link is dropped.
@@ -155,10 +155,8 @@ impl Link {
             .map_err(|e| adapter(endpoint, "writing a frame", e))
     }
 
-    /// Close the connection, if the platform still holds it. A caller that
-    /// shares this link loses it too.
+    /// A caller that shares this link loses it too.
     pub(crate) async fn close(&self) {
-        // macOS can leave a disconnection of a closed link with no answer.
         let closing = async {
             if self.peripheral.is_connected().await? {
                 self.peripheral.disconnect().await?;
@@ -169,13 +167,11 @@ impl Link {
     }
 }
 
-/// Close what a failed [`Link::open`] left connected, or still connecting. The
-/// next open skips the connection on a peripheral that is still connected.
+/// After a failed [`Link::open`]: the next open reuses a live connection.
 pub(crate) async fn hang_up(peripheral: &dyn Peripheral, endpoint: &str) {
     bounded(endpoint, peripheral.disconnect()).await;
 }
 
-/// The caller has nothing to do about a failure, so it goes to the log.
 async fn bounded(endpoint: &str, closing: impl Future<Output = std::io::Result<()>>) {
     match tokio::time::timeout(DISCONNECT_TIMEOUT, closing).await {
         Ok(Ok(())) => {}

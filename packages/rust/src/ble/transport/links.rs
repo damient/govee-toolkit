@@ -42,8 +42,7 @@ impl Links {
     }
 
     /// Empty the device's slot and close `link`, if the slot still holds it.
-    /// The slot stays locked during the close, so the next open starts after
-    /// it.
+    /// The next open waits for the close.
     ///
     /// A slot another caller holds is left alone: that caller is opening a
     /// connection to put in it, and `link` is the one it replaces.

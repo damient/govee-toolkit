@@ -192,14 +192,11 @@ impl Transport {
         self.shared.devices.last_status(id)
     }
 
-    /// Close every open link, and hold each one open first for as long as its
-    /// device needs.
-    ///
-    /// A link closed too early loses the last frame in silence. The wait
-    /// comes from each device file's `measurements.ble.write_drain_ms`, and
-    /// from [`Options::write_drain`] for a unit whose file records none. A
-    /// command that arrives during the close waits for it, then opens its own
-    /// connection, which costs seconds.
+    /// Close every open link, each one after a wait: a link closed too early
+    /// loses the last frame in silence. The wait comes from each device file's
+    /// `measurements.ble.write_drain_ms`, and from [`Options::write_drain`] for
+    /// a unit whose file records none. A command that arrives during the close
+    /// opens a new link after it.
     ///
     /// # Errors
     ///

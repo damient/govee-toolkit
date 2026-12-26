@@ -1,6 +1,4 @@
-//! What an event loses before it leaves the computer: the name of the user
-//! in a path, the IP addresses, the MAC addresses and the UUIDs
-//! (`docs/stats.md`).
+//! What an event loses before it leaves the computer: `docs/stats.md`.
 
 const UUID_LEN: usize = 36;
 
@@ -62,7 +60,7 @@ fn drive(head: &str) -> &str {
     }
 }
 
-/// Replaces each UUID with `<uuid>`: macOS names a Bluetooth light by one.
+/// macOS names a Bluetooth light by a UUID.
 fn uuids(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;

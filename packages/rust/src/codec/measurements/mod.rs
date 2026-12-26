@@ -78,7 +78,7 @@ impl FrameRates {
 /// The `measurements.ble` block: what one unit did over Bluetooth.
 ///
 /// The `ble` transport paces its writes to [`Ble::write_budget_hz`], and holds
-/// a link open for [`Ble::write_drain_ms`] before it drops it. It reads no
+/// a link open for [`Ble::write_drain_ms`] before it closes it. It reads no
 /// other field here.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default)]

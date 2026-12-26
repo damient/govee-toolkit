@@ -8,7 +8,7 @@
   border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
 }
 .library-art { display: grid; place-items: center; height: 64px; color: var(--muted); }
-/* No opacity or transform transition on a card: while one runs, WebKit cuts the blur of the art of the other cards at their edge. */
+/* No opacity or transform transition on a card: while one runs, WebKit clips the blurred art of the other cards. */
 .library-art > * { grid-area: 1 / 1; }
 .library-art svg { width: 44px; height: 44px; }
 .library-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

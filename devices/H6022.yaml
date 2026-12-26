@@ -134,7 +134,7 @@ overrides:
       notes: >-
         The firmware renders the temperature itself and ignores the white
         triplet: zero or filled, it reads back the same. It clamps a value
-        outside the range above in silence. See docs/protocol/ble.md 2.3.
+        outside the range in silence. See docs/protocol/ble.md 2.3.
       args:
         white_r: { default: 0 }
         white_g: { default: 0 }

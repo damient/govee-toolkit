@@ -4,8 +4,8 @@ family: "ble-wifi-provision"
 
 description: >-
   The four entries `provision_wifi()` runs: read the endpoint the device asks
-  for, wake the Wi-Fi module, send the credentials, release the module. Then
-  the join report, which `join_wifi()` waits for.
+  for, wake the Wi-Fi module, send the credentials, release the module. One
+  more reads the join report, which `join_wifi()` waits for.
   A device file includes it where somebody provisioned the SKU. A listing
   includes it with its `ble` mode `unknown`. See docs/protocol/ble.md 4.
 

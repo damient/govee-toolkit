@@ -81,7 +81,7 @@ async fn await_reply<T>(
     match waited {
         Ok(result) => result,
         Err(_) => Err(std::io::Error::new(
-            // `Error::no_host` reads this kind as a device that is offline.
+            // `Error::no_host` reads this kind as offline.
             std::io::ErrorKind::HostUnreachable,
             format!(
                 "the device did not answer {what} within {} ms",

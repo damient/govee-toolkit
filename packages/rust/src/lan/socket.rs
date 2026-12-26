@@ -30,7 +30,6 @@ pub(crate) struct Socket {
     closes: watch::Sender<()>,
 }
 
-/// A wait for the next [`Socket::close`].
 pub(crate) struct Closed(watch::Receiver<()>);
 
 impl Closed {
@@ -77,8 +76,7 @@ impl Socket {
             .ok_or(Error::Released { mode: Mode::Lan })
     }
 
-    /// Take it before the request goes out. A closed socket is
-    /// [`Error::Released`].
+    /// Take it before the request goes out. Fails on a closed socket.
     pub(crate) fn closed(&self) -> Result<Closed> {
         // Subscribe before the check: a close between the two is in both.
         let closed = Closed(self.closes.subscribe());

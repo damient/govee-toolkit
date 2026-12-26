@@ -345,9 +345,9 @@ impl Error {
     }
 
     /// The device does not answer now: no mode reaches it, nothing knows it,
-    /// or the system finds no route to it. A later call can succeed.
-    /// [`Error::code`] keeps `io` for the last case, and the message keeps the
-    /// error of the system.
+    /// the system finds no route to it, or it goes silent while its `ble` link
+    /// opens. A later call can succeed. [`Error::code`] keeps `io` for the last
+    /// two cases, and the message keeps the cause.
     #[must_use]
     pub fn is_offline(&self) -> bool {
         matches!(self, Self::Transport(error) if error.no_host())

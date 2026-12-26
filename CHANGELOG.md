@@ -27,7 +27,7 @@ bundle that `govee catalog update` installs
 ([`docs/catalog-updates.md`](docs/catalog-updates.md)). `catalog.json` is the
 generated artifact, and it carries the schema revision that it was built at.
 
-### 2026-12-21
+### 2026-12-26
 
 #### Added
 

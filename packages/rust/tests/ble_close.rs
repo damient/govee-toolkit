@@ -1,6 +1,4 @@
-//! What a `ble` transport does with a connection that it gives up. A device
-//! takes one connection at a time, so one left open keeps the device from
-//! every other controller.
+//! A connection left open keeps every other controller out.
 
 #![cfg(feature = "ble")]
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
@@ -56,8 +54,6 @@ async fn a_close_disconnects_the_device() {
     assert!(!device.is_connected());
 }
 
-/// The platform still reports the connection, so without the disconnection
-/// the next command would write into the same one.
 #[tokio::test]
 async fn a_failed_write_disconnects_the_device_and_the_next_command_reconnects() {
     let (transport, device, id, power) = connected().await;

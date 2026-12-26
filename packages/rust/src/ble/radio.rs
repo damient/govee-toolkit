@@ -236,8 +236,7 @@ fn unreachable(source: &btleplug::Error) -> std::io::Error {
     std::io::Error::new(std::io::ErrorKind::HostUnreachable, source.to_string())
 }
 
-/// Windows answers `NotConnected` when the device stops answering on an open
-/// link, service discovery included.
+/// Windows answers `NotConnected` when a device goes silent on an open link.
 fn io(source: &btleplug::Error) -> std::io::Error {
     if matches!(source, btleplug::Error::NotConnected) {
         unreachable(source)

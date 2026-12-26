@@ -83,8 +83,7 @@ async fn a_silent_device_gets_two_requests_and_one_failure() {
     assert_eq!(health.failures, 1);
 }
 
-/// A caller that joined the request of another one never sends, so no failed
-/// send tells it about the close.
+/// A caller that joined a request sends nothing, so no send fails for it.
 #[tokio::test]
 async fn a_close_ends_every_status_request_and_the_breaker_does_not_count_it() {
     let (transport, simulator) = start().await;
