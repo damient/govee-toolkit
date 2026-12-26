@@ -1,11 +1,12 @@
+import { clamp } from "../../../../apps/studio/src/core/math.ts";
 import type { Light } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
 import { applyMoves } from "./outcome.ts";
 
 /** The next multiple of `step`. `steps` is negative to dim. */
-export function nextLevel(level: number, steps: number, step: number, [min, max]: readonly [number, number]): number {
+export function nextLevel(level: number, steps: number, step: number, range: readonly [number, number]): number {
   const at = steps > 0 ? Math.floor(level / step) : Math.ceil(level / step);
-  return Math.min(max, Math.max(min, (at + steps) * step));
+  return clamp((at + steps) * step, range);
 }
 
 type Lit = Light & { brightness: number; range: readonly [number, number] };

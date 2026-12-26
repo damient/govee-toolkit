@@ -1,3 +1,4 @@
+import { clamp } from "../../../../apps/studio/src/core/math.ts";
 import type { Json } from "../studio/json.ts";
 import type { Studio } from "../studio/studio.ts";
 import { awake } from "./lights.ts";
@@ -13,8 +14,7 @@ export async function show(studio: Studio, room: string, look: Look): Promise<vo
   const moves = lights.flatMap((light): { light: typeof light; change: Json }[] => {
     if ("color" in look) return light.color ? [{ light, change: { color: look.color } }] : [];
     if (light.white === null) return light.color ? [{ light, change: { color: WHITE } }] : [];
-    const [min, max] = light.white;
-    return [{ light, change: { color_temp: Math.min(max, Math.max(min, look.kelvin)) } }];
+    return [{ light, change: { color_temp: clamp(look.kelvin, light.white) } }];
   });
   if (moves.length === 0) throw new Error("no light takes this look");
   for (const { light } of moves) light.on = true;

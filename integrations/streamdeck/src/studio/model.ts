@@ -133,9 +133,14 @@ export interface Program {
   running: boolean;
 }
 
-export function readPrograms(body: Json): Program[] {
+/** The IDs of the programs that run, from an answer or an event of Autopilot. */
+export function runningIds(body: Json): Set<string | null> {
   const status = isObject(body["status"]) ? body["status"] : {};
-  const active = new Set(objects(status["running"]).map((item) => text(item["program"])));
+  return new Set(objects(status["running"]).map((item) => text(item["program"])));
+}
+
+export function readPrograms(body: Json): Program[] {
+  const active = runningIds(body);
   return objects(body["programs"]).flatMap((program) => {
     const id = text(program["id"]);
     return id === null ? [] : [{ id, name: text(program["name"]) ?? id, running: active.has(id) }];

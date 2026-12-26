@@ -84,6 +84,17 @@ test("a refused command puts the real state back", async (t) => {
   await until(() => isLit(studio), "real state");
 });
 
+test("a light that refuses a change stays, and one that does not answer stays out", async (t) => {
+  const { fake, studio } = await connected(t);
+  fake.failing = { B: { offline: false } };
+  await new Switch(studio).press("on");
+  await until(() => studio.lights.get("B")?.on === false, "real state");
+  fake.failing = { B: { offline: true } };
+  await new Switch(studio).press("on");
+  assert.equal(studio.lights.get("B")?.on, null);
+  assert.equal(studio.lights.get("A")?.on, true);
+});
+
 test("fast presses add up, and a light that is off stays off", async (t) => {
   const { fake, studio } = await connected(t);
   const dimmer = new Dimmer(studio);
@@ -99,16 +110,13 @@ test("fast presses add up, and a light that is off stays off", async (t) => {
   await assert.rejects(dimmer.press(1, 10), /no light is on/u);
 });
 
-test("a Stage scene loads, plays, then pauses at a second press", async (t) => {
+test("a Stage scene plays, then pauses at a second press", async (t) => {
   const { fake, studio } = await connected(t);
   await playScene(studio, STAGE);
   await playScene(studio, STAGE);
-  assert.deepEqual(fake.calls, [
-    { method: "PUT", path: "/basic-scenes/active", body: { id: null } },
-    { method: "POST", path: "/player/load", body: { track: "rain", scene: "storm" } },
-    { method: "POST", path: "/player/play", body: {} },
-    { method: "POST", path: "/player/pause", body: {} },
-  ]);
+  const press = { method: "POST", path: "/player/press", body: { track: "rain", scene: "storm" } };
+  assert.deepEqual(fake.calls, [press, press]);
+  assert.equal(fake.players[0]?.state, "paused");
 });
 
 test("a basic scene plays through its route, and a scene that is gone fails", async (t) => {

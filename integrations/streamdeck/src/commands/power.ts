@@ -42,7 +42,7 @@ export class Switch {
       this.#next = null;
       const ids = this.#show(on).map((light) => light.id);
       // oxlint-disable-next-line no-await-in-loop -- the last press wins
-      await settle(this.#studio, this.#studio.request("POST", "/apply", { ids, power: on, transition: true }));
+      await settle(this.#studio, this.#studio.apply({ ids, power: on, transition: true }));
     }
   }
 }

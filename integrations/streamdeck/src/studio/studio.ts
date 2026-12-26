@@ -18,6 +18,7 @@ import {
   readPrograms,
   readRooms,
   readStageScenes,
+  runningIds,
 } from "./model.ts";
 
 const RETRY_MS = 1000;
@@ -108,9 +109,14 @@ export class Studio {
   }
 
   /** Rejects while the link is not `online`. */
-  request(method: string, path: string, body?: Json): Promise<Json> {
+  request(method: string, path: string, body?: Json, client?: string): Promise<Json> {
     if (this.server === null || this.link !== "online") return Promise.reject(new Error("Studio does not answer"));
-    return call(this.server, method, path, body);
+    return call(this.server, method, path, body, client);
+  }
+
+  /** For a change that the keys show already: `#applied` skips its event. */
+  apply(change: Json): Promise<Json> {
+    return this.request("POST", "/apply", change, APPLIER);
   }
 
   async readPlayers(): Promise<Player[]> {
@@ -120,11 +126,9 @@ export class Studio {
     return this.players;
   }
 
-  async readLight(id: string): Promise<Light> {
-    const light = readLight(id, await this.request("GET", `/devices/${encodeURIComponent(id)}/status`));
-    this.lights.set(id, light);
+  async readLight(id: string): Promise<void> {
+    this.lights.set(id, readLight(id, await this.request("GET", `/devices/${encodeURIComponent(id)}/status`)));
     this.changed();
-    return light;
   }
 
   async readLights(): Promise<void> {
@@ -177,21 +181,25 @@ export class Studio {
 
   #take(event: Json): void {
     const kind = event["kind"];
+    const id = text(event["id"]);
     if (kind === "player") this.#player(readPlayer(event));
     else if (kind === "applied") this.#applied(event);
     else if (kind === "dreamview") this.setDreamview(readDreamview(event));
-    else if (kind === "autopilot") void this.#load("autopilot");
+    else if (kind === "autopilot") this.#autopilot(event);
     else if (kind === "changed") void this.#load(text(event["what"]) ?? "all");
-    else if (kind === "status" && text(event["id"]) !== null) {
-      const id = text(event["id"]) ?? "";
-      this.lights.set(id, readLight(id, event));
-    } else return;
+    else if (kind === "status" && id !== null) this.lights.set(id, readLight(id, event));
+    else return;
     this.changed();
   }
 
   #player(player: Player): void {
     const others = this.players.filter((item) => item.device !== player.device);
     this.players = player.device === null ? [player, ...others] : [...others, player];
+  }
+
+  #autopilot(event: Json): void {
+    const active = runningIds(event);
+    this.programs = this.programs.map((program) => ({ ...program, running: active.has(program.id) }));
   }
 
   /** DreamView turns the lights on, and puts them back at its stop. */
@@ -238,10 +246,14 @@ export class Studio {
     await Promise.all(rest);
   }
 
-  async readPrograms(): Promise<Program[]> {
-    this.programs = readPrograms(await this.request("GET", "/autopilot"));
+  async readPrograms(): Promise<void> {
+    this.setPrograms(await this.request("GET", "/autopilot"));
+  }
+
+  /** `body` is an answer of an Autopilot route: they all carry the programs. */
+  setPrograms(body: Json): void {
+    this.programs = readPrograms(body);
     this.changed();
-    return this.programs;
   }
 
   async #readRooms(): Promise<void> {
@@ -250,7 +262,9 @@ export class Studio {
   }
 
   async #readDreamview(): Promise<void> {
-    this.setDreamview(readDreamview(await this.request("GET", "/dreamview")));
+    // Not `setDreamview`, which reads the lights: `#load` reads them too.
+    this.dreamview = readDreamview(await this.request("GET", "/dreamview"));
+    this.changed();
   }
 
   async #readBasic(): Promise<void> {

@@ -65,7 +65,8 @@ restarts the plugin only when the developer mode of Stream Deck is on
 `npm run build` draws the images of the keys in `icons.ts`, from the icons of
 Studio (`icon.ts` and `pages.ts` in `apps/studio/src/components/icon/`). The
 bundle takes the tint of a white from
-`apps/studio/src/components/light/white.ts`.
+`apps/studio/src/components/light/white.ts`, and `clamp` from
+`apps/studio/src/core/math.ts`.
 
 ## Test
 

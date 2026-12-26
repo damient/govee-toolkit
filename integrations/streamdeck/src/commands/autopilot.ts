@@ -20,6 +20,5 @@ export async function autopilot(studio: Studio, id: string, wanted: Power): Prom
   if (on === isActive(studio, id)) return;
   const program = findProgram(studio, id);
   if (program === undefined && (on || id !== "")) throw new Error(id === "" ? "the key has no program" : "the program is gone");
-  await studio.request("POST", `/autopilot/${on ? "start" : "stop"}`, program === undefined ? {} : { program: program.id });
-  await studio.readPrograms();
+  studio.setPrograms(await studio.request("POST", `/autopilot/${on ? "start" : "stop"}`, program === undefined ? {} : { program: program.id }));
 }

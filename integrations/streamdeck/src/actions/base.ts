@@ -3,7 +3,7 @@ import streamDeck, { type Action, type DidReceiveSettingsEvent, type KeyAction, 
 import type { Power } from "../commands/power.ts";
 import type { Studio } from "../studio/studio.ts";
 
-export const PLUGIN = "com.gvetk.studio";
+const PLUGIN = "com.gvetk.studio";
 
 type Settings = Record<string, string>;
 

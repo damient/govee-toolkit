@@ -29,6 +29,8 @@ export class FakeStudio {
   calls: Call[] = [];
   code: string | null = null;
   refuse: string | null = null;
+  /** The lights that fail a change. `offline`: the light does not answer. */
+  failing: Record<string, { offline: boolean }> = {};
   active: string | null = null;
   dreamview = { state: "off", mode: "screen", fault: null as { code: string } | null };
   running: string[] = [];
@@ -97,6 +99,13 @@ export class FakeStudio {
     this.#write(path, { ...body, client: request.headers["x-studio-client"] ?? null }, response);
   }
 
+  #autopilot(): object {
+    return {
+      programs: [{ id: "p1", name: "Party" }, { id: "p2", name: "Night" }],
+      status: { state: "idle", running: this.running.map((program) => ({ program })) },
+    };
+  }
+
   #read(path: string, response: ServerResponse): void {
     if (path === "/events") {
       response.writeHead(200, { "Content-Type": "text/event-stream" }).write(":\n\n");
@@ -113,10 +122,7 @@ export class FakeStudio {
       "/devices": { devices: Object.keys(this.lights).map((key) => ({ id: key })) },
       "/rooms": { rooms: [{ id: "room-1", name: "Den", devices: ["B"] }] },
       "/dreamview": this.dreamview,
-      "/autopilot": {
-        programs: [{ id: "p1", name: "Party" }, { id: "p2", name: "Night" }],
-        status: { state: "idle", running: this.running.map((program) => ({ program })) },
-      },
+      "/autopilot": this.#autopilot(),
       "/players": { players: this.players },
       "/basic-scenes": { active: this.active, scenes: [{ id: "scene-1", name: "Evening" }] },
       "/library": {
@@ -133,13 +139,13 @@ export class FakeStudio {
     const [player] = this.players;
     if (path === "/apply") {
       const ids = body["ids"] as string[];
-      for (const id of ids) {
+      for (const id of ids.filter((item) => this.failing[item] === undefined)) {
         const light = this.lights[id];
         if (light !== undefined && typeof body["power"] === "boolean") light.on = body["power"];
         if (light !== undefined && typeof body["brightness"] === "number") light.brightness = body["brightness"];
       }
       this.publish({ kind: "applied", ...body });
-      send(response, 200, { devices: ids.map((id) => ({ id, ok: true, error: null })) });
+      send(response, 200, { devices: ids.map((id) => ({ id, ok: this.failing[id] === undefined, error: this.failing[id] ?? null })) });
       return;
     }
     if (path.startsWith("/dreamview/")) {
@@ -151,7 +157,7 @@ export class FakeStudio {
     }
     if (path.startsWith("/autopilot/")) {
       this.running = path.endsWith("start") ? [String(body["program"])] : [];
-      send(response, 200, {});
+      send(response, 200, this.#autopilot());
       return;
     }
     if (path.startsWith("/basic-scenes/") && path.endsWith("/play")) {
@@ -160,9 +166,9 @@ export class FakeStudio {
       send(response, 200, { devices: [] });
       return;
     }
-    if (path === "/basic-scenes/active") this.active = null;
-    if (path === "/player/load" && player !== undefined) {
-      Object.assign(player, { state: "stopped", track: body["track"] ?? null, scene: body["scene"] ?? null });
+    if (path === "/player/press" && player !== undefined) {
+      const held = player.scene === body["scene"] && player.state === "playing";
+      Object.assign(player, { state: held ? "paused" : "playing", track: body["track"], scene: body["scene"] });
     } else if (path.startsWith("/player/") && player !== undefined) {
       player.state = { play: "playing", pause: "paused", stop: "stopped" }[path.slice(8)] ?? player.state;
     }

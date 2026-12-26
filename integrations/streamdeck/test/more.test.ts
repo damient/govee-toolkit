@@ -9,7 +9,7 @@ import { show } from "../src/commands/look.ts";
 import { Switch } from "../src/commands/power.ts";
 import { Swatch } from "../src/swatch.ts";
 import { connected } from "./connected.ts";
-import type { FakeStudio } from "./studio.ts";
+import { type FakeStudio, until } from "./studio.ts";
 
 const bodies = (fake: FakeStudio): unknown[] => fake.calls.map((call) => call.body);
 const paths = (fake: FakeStudio): string[] => fake.calls.map((call) => call.path);
@@ -72,6 +72,13 @@ test("Autopilot starts and stops a program, and stops all with none", async (t) 
   assert.equal(isActive(studio, ""), false);
   assert.deepEqual(paths(fake), ["/autopilot/start", "/autopilot/stop"]);
   assert.deepEqual(bodies(fake), [{ program: "p1" }, {}]);
+});
+
+test("an event of Autopilot marks the programs that run", async (t) => {
+  const { fake, studio } = await connected(t);
+  fake.publish({ kind: "autopilot", status: { state: "running", running: [{ program: "p2" }] } });
+  await until(() => isActive(studio, "p2"), "running program");
+  assert.equal(isActive(studio, "p1"), false);
 });
 
 test("the image of a color key takes its color", () => {

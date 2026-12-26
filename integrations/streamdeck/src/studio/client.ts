@@ -21,8 +21,10 @@ export class Refused extends Error {
   }
 }
 
-/** The `applied` event of an `/apply` of this plugin carries it as `client`. */
+/** The client of a change that the keys show before its answer: its `applied` event brings nothing new. */
 export const APPLIER = `streamdeck-${randomUUID()}`;
+
+const CLIENT = "streamdeck";
 
 export interface Server {
   origin: string;
@@ -38,46 +40,46 @@ async function bodyOf(response: Response): Promise<unknown> {
   }
 }
 
-function ask(server: Server, path: string, init: RequestInit): Promise<Response> {
+function ask(server: Server, path: string, init: RequestInit, client = CLIENT): Promise<Response> {
   const headers = new Headers(init.headers);
-  headers.set("X-Studio-Client", path === "/apply" ? APPLIER : "streamdeck");
+  headers.set("X-Studio-Client", client);
   if (server.cookie !== "") headers.set("Cookie", `${COOKIE}=${server.cookie}`);
   // A redirect would carry the cookie to another server.
   return fetch(`${server.origin}/api${path}`, { ...init, headers, redirect: "error" });
 }
 
 /** Throws `Refused` on an HTTP error, and the error of `fetch` when nothing answers. */
-export async function call(server: Server, method: string, path: string, body?: Json): Promise<Json> {
+export async function call(server: Server, method: string, path: string, body?: Json, client = CLIENT): Promise<Json> {
   const init: RequestInit = { method, signal: AbortSignal.timeout(TIMEOUT_MS) };
   if (body !== undefined) {
     init.body = JSON.stringify(body);
     init.headers = { "Content-Type": "application/json" };
   }
-  const response = await ask(server, path, init);
+  const response = await ask(server, path, init, client);
   const answer = await bodyOf(response);
   if (!response.ok) throw new Refused(response.status, answer);
   return isObject(answer) ? answer : {};
 }
 
-async function probe(server: Server): Promise<"none" | "code" | "open"> {
+export type Link = "offline" | "code" | "online";
+
+async function probe(server: Server): Promise<Link> {
   try {
     const response = await ask(server, "/access", { signal: AbortSignal.timeout(PROBE_MS) });
     const answer = await bodyOf(response);
-    if (!response.ok || !isObject(answer) || typeof answer["granted"] !== "boolean") return "none";
-    return answer["granted"] ? "open" : "code";
+    if (!response.ok || !isObject(answer) || typeof answer["granted"] !== "boolean") return "offline";
+    return answer["granted"] ? "online" : "code";
   } catch {
-    return "none";
+    return "offline";
   }
 }
-
-export type Link = "offline" | "code" | "online";
 
 export async function find(origins: string[], cookie: string): Promise<{ server: Server | null; link: Link }> {
   for (const origin of origins) {
     const server = { origin, cookie };
     // oxlint-disable-next-line no-await-in-loop -- the first server of the order wins
-    const answer = await probe(server);
-    if (answer !== "none") return { server, link: answer === "open" ? "online" : "code" };
+    const link = await probe(server);
+    if (link !== "offline") return { server, link };
   }
   return { server: null, link: "offline" };
 }

@@ -26,10 +26,11 @@ const studio = new Studio((message) => {
 const dimmer = new Dimmer(studio);
 const power = new PowerKey(studio);
 const levels = [new BrightnessKey(studio, dimmer, 1), new BrightnessKey(studio, dimmer, -1)];
+const color = new ColorKey(studio, new Swatch(join(import.meta.dirname, "../imgs/actions")));
 const keys = [
   power,
   ...levels,
-  new ColorKey(studio, new Swatch(join(import.meta.dirname, "../imgs/actions"))),
+  color,
   new SceneKey(studio),
   new PlayPauseKey(studio),
   new StopKey(studio),
@@ -67,7 +68,7 @@ streamDeck.ui.onSendToPlugin((event) => {
   inspector.take(event.payload).catch(report);
 });
 setInterval(() => {
-  const shown = [power, ...levels].some((key) => [...key.actions].length > 0);
+  const shown = [power, ...levels, color].some((key) => [...key.actions].length > 0);
   if (shown && studio.link === "online") studio.readLights().catch(report);
 }, REFRESH_MS);
 

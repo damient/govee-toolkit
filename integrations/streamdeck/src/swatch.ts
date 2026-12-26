@@ -1,12 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Rgb, whiteRgb } from "../../../apps/studio/src/components/light/white.ts";
-
-function mix(from: Rgb, to: Rgb, part: number): Rgb {
-  const at = (i: 0 | 1 | 2): number => Math.round(from[i] + (to[i] - from[i]) * part);
-  return [at(0), at(1), at(2)];
-}
+import { type Rgb, mix, whiteRgb } from "../../../apps/studio/src/components/light/white.ts";
 
 const hex = (rgb: Rgb): string => `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 
