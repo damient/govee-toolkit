@@ -54,6 +54,19 @@ impl Sdk {
         Ok(started)
     }
 
+    /// Runs `ask` on the SDK, and once more on the SDK that replaces it when a
+    /// catalog update or a reload closes the first one. `ask` must only read:
+    /// it can run twice.
+    pub(crate) async fn read<T, F>(&self, ask: impl Fn(Arc<Govee>) -> F) -> govee_toolkit::Result<T>
+    where
+        F: Future<Output = govee_toolkit::Result<T>>,
+    {
+        match ask(self.get().await?).await {
+            Err(error) if error.code() == "released" => ask(self.get().await?).await,
+            answer => answer,
+        }
+    }
+
     /// Current, because every write of the server calls [`Sdk::reload`].
     pub(crate) fn config<'a>(&self, govee: &'a Govee) -> Option<&'a Config> {
         self.storage.is_some().then(|| govee.config())
@@ -200,18 +213,17 @@ pub(crate) async fn list(State(sdk): State<Arc<Sdk>>) -> Response {
 }
 
 pub(crate) async fn scan(State(sdk): State<Arc<Sdk>>) -> Response {
-    let found = async {
-        let govee = sdk.get().await?;
-        let devices = govee.scan(Some(&[MODE])).await?;
-        let config = sdk.config(&govee);
-        govee_toolkit::Result::Ok(
-            devices
+    let sdk = &sdk;
+    let found = sdk
+        .read(|govee| async move {
+            let devices = govee.scan(Some(&[MODE])).await?;
+            let config = sdk.config(&govee);
+            Ok(devices
                 .iter()
                 .map(|device| scanned(&govee, device, config))
-                .collect::<Vec<_>>(),
-        )
-    }
-    .await;
+                .collect::<Vec<_>>())
+        })
+        .await;
     match found {
         Ok(devices) => Json(json!({ "devices": devices })).into_response(),
         Err(error) => failed(&error),
@@ -255,5 +267,39 @@ devices:
         let mut ids: Vec<String> = reached(&config).map(|(id, _)| id.to_string()).collect();
         ids.sort();
         assert_eq!(ids, ["AA:BB:CC:DD:EE:01", "AA:BB:CC:DD:EE:02"]);
+    }
+
+    #[tokio::test]
+    async fn a_read_runs_again_only_when_the_sdk_closed_during_it() {
+        use govee_toolkit::transport::Error;
+
+        let catalog = govee_toolkit::Catalog::embedded().unwrap();
+        let sdk = Sdk::default();
+        *sdk.govee.lock().await = Some(Arc::new(
+            Govee::attach(Config::default(), catalog, []).unwrap(),
+        ));
+
+        let calls = std::cell::Cell::new(0);
+        let count = &calls;
+        let answer = sdk
+            .read(|_| async move {
+                count.set(count.get() + 1);
+                match count.get() {
+                    1 => Err(Error::Released { mode: MODE }.into()),
+                    call => Ok(call),
+                }
+            })
+            .await;
+        assert_eq!(answer.unwrap(), 2);
+
+        calls.set(0);
+        let answer: govee_toolkit::Result<()> = sdk
+            .read(|_| async move {
+                count.set(count.get() + 1);
+                Err(Error::ShutDown.into())
+            })
+            .await;
+        assert_eq!(answer.unwrap_err().code(), "shut_down");
+        assert_eq!(calls.get(), 1);
     }
 }

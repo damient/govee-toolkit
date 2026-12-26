@@ -6,8 +6,9 @@ is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
 ### Fixed
 
-- `GET /api/devices/{id}/status` tries again once when a catalog update or a
-  reload closes the SDK during the request. Other routes answer 503 `released`.
+- A read of a light tries again once when a catalog update or a reload closes
+  the SDK during it: the status, the scan, the scene list, the start of a fade
+  and the start of DreamView. Other routes answer 503 `released`.
 - `POST /api/provision/{endpoint}` answers 503, not 500, when the light stops
   answering while the Bluetooth link opens.
 - A fault report replaces a UUID with `<uuid>`: macOS names a Bluetooth light

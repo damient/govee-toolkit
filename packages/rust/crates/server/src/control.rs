@@ -23,15 +23,17 @@ pub(crate) async fn status(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut answer = ask(&sdk, &id).await;
-    // A catalog update or a reload closes the SDK that the request holds. The
-    // next `get` gives the SDK that replaces it.
-    if answer
-        .as_ref()
-        .is_err_and(|error| error.code() == "released")
-    {
-        answer = ask(&sdk, &id).await;
-    }
+    let device = &DeviceId::new(&id);
+    let answer = sdk
+        .read(|govee| async move {
+            let handle = govee.device(device, Some(MODE))?;
+            handle.ensure_known().await?;
+            let call = handle.resolve()?;
+            let supported = Supported::of(call.spec(), call.mode());
+            let features = apply::features(&supported, &call.spec().sku);
+            Ok((call.status().await?, supported, features))
+        })
+        .await;
     match answer {
         Ok((status, supported, features)) => {
             let mut record = status.to_json();
@@ -39,9 +41,8 @@ pub(crate) async fn status(
                 fields.insert("online".to_owned(), json!(true));
                 fields.insert("brightness_range".to_owned(), json!(supported.brightness));
                 fields.insert("features".to_owned(), features);
-                let device = DeviceId::new(&id);
-                Look::fields(sdk.shown().get(&device).as_ref(), fields);
-                sdk.fades().status(&device, fields);
+                Look::fields(sdk.shown().get(device).as_ref(), fields);
+                sdk.fades().status(device, fields);
             }
             if headers.contains_key(events::SHARE) {
                 let mut event = record.clone();
@@ -60,17 +61,4 @@ pub(crate) async fn status(
         .into_response(),
         Err(error) => failed(&error),
     }
-}
-
-async fn ask(
-    sdk: &Sdk,
-    id: &str,
-) -> govee_toolkit::Result<(govee_toolkit::DeviceStatus, Supported, serde_json::Value)> {
-    let govee = sdk.get().await?;
-    let handle = govee.device(&DeviceId::new(id), Some(MODE))?;
-    handle.ensure_known().await?;
-    let call = handle.resolve()?;
-    let supported = Supported::of(call.spec(), call.mode());
-    let features = apply::features(&supported, &call.spec().sku);
-    Ok((call.status().await?, supported, features))
 }
