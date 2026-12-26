@@ -25,6 +25,9 @@ use crate::transport::error::{Error, Result};
 /// How many replies a subscriber may fall behind by before losing the oldest.
 const REPLY_BACKLOG: usize = 32;
 
+/// macOS can leave a disconnection of a closed link with no answer.
+const DISCONNECT_TIMEOUT: Duration = Duration::from_secs(2);
+
 /// The notification task, stopped when the link is dropped.
 #[derive(Debug)]
 struct Listener(JoinHandle<()>);
@@ -38,6 +41,7 @@ impl Drop for Listener {
 #[derive(Debug)]
 pub(crate) struct Link {
     peripheral: Arc<dyn Peripheral>,
+    endpoint: String,
     replies: broadcast::Sender<Vec<u8>>,
     /// The session codec, once the handshake has run. Empty on a plaintext
     /// link. Shared with the listener, which decodes replies under it.
@@ -114,6 +118,7 @@ impl Link {
 
         Ok(Self {
             peripheral,
+            endpoint: endpoint.to_owned(),
             replies,
             session,
             _listener: listener,
@@ -148,6 +153,30 @@ impl Link {
             .write(WRITE_CHARACTERISTIC, wire)
             .await
             .map_err(|e| adapter(endpoint, "writing a frame", e))
+    }
+
+    /// A caller that shares this link loses it too.
+    pub(crate) async fn close(&self) {
+        let closing = async {
+            if self.peripheral.is_connected().await? {
+                self.peripheral.disconnect().await?;
+            }
+            Ok(())
+        };
+        bounded(&self.endpoint, closing).await;
+    }
+}
+
+/// After a failed [`Link::open`]: the next open reuses a live connection.
+pub(crate) async fn hang_up(peripheral: &dyn Peripheral, endpoint: &str) {
+    bounded(endpoint, peripheral.disconnect()).await;
+}
+
+async fn bounded(endpoint: &str, closing: impl Future<Output = std::io::Result<()>>) {
+    match tokio::time::timeout(DISCONNECT_TIMEOUT, closing).await {
+        Ok(Ok(())) => {}
+        Ok(Err(error)) => tracing::debug!(endpoint, %error, "the disconnection failed"),
+        Err(_) => tracing::debug!(endpoint, "the disconnection got no answer"),
     }
 }
 

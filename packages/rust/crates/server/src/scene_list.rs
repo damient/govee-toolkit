@@ -108,12 +108,14 @@ fn entry(device: &Device, mode: Mode, scene: &Scene) -> Value {
 }
 
 async fn resolve(sdk: &Sdk, id: &str) -> govee_toolkit::Result<(String, Device, Supported)> {
-    let govee = sdk.get().await?;
-    let handle = govee.device(&DeviceId::new(id), Some(MODE))?;
-    handle.ensure_known().await?;
-    let call = handle.resolve()?;
-    let supported = Supported::of(call.spec(), call.mode());
-    Ok((call.sku().to_owned(), call.spec().clone(), supported))
+    sdk.read(|govee| async move {
+        let handle = govee.device(&DeviceId::new(id), Some(MODE))?;
+        handle.ensure_known().await?;
+        let call = handle.resolve()?;
+        let supported = Supported::of(call.spec(), call.mode());
+        Ok((call.sku().to_owned(), call.spec().clone(), supported))
+    })
+    .await
 }
 
 /// A library that cannot load or fetch gives an empty list.

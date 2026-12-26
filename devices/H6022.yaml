@@ -18,6 +18,7 @@ include:
   - ble-core
   - ble-reads
   - ble-color
+  - ble-white
   - ble-music
   - music-transfer
   - ble-segments
@@ -86,31 +87,6 @@ modes:
       other two modes do in silence. It opens no segment stream: it takes one
       request every few seconds. See docs/protocol/cloud.md 5 and 6.
 
-commands:
-  # Every frame here is 20 bytes: proType, commandType, payload, then a XOR of
-  # the 19 bytes before it. See docs/protocol/ble.md 1.2.
-  ble:
-    colortemp:
-      role: color_temp
-      frame: "33 05 0D 00 00 00 ${kelvin:16} 00 00 00 <pad:20> <xor>"
-      args:
-        kelvin: { type: int, range: colortemp.range_kelvin, role: color_temp }
-      notes: >-
-        Sub-mode 13 with the colour triplet at zero. The firmware renders the
-        temperature itself, so the frame carries no white triplet and zeroes
-        that field: a frame sent with the field at zero reads back with the
-        rendering the firmware computed. It clamps a value outside the range
-        above in silence. See docs/protocol/ble.md 2.3.
-
-    wifi_joined:
-      role: wifi_joined
-      reply: "EE 11 ${status}"
-      args:
-        status: { type: int, range: [0, 255], role: join_status }
-      notes: >-
-        Sent unasked about 9 s after the closing frame of the transfer, then
-        the link drops. See docs/protocol/ble.md 4.
-
 overrides:
   lan:
     segment_brightness_masked:
@@ -154,6 +130,21 @@ overrides:
         and docs/protocol/lan.md 2.3.
 
   ble:
+    colortemp:
+      notes: >-
+        The firmware renders the temperature itself and ignores the white
+        triplet: zero or filled, it reads back the same. It clamps a value
+        outside the range in silence. See docs/protocol/ble.md 2.3.
+      args:
+        white_r: { default: 0 }
+        white_g: { default: 0 }
+        white_b: { default: 0 }
+
+    wifi_joined:
+      notes: >-
+        Sent unasked about 9 s after the closing frame of the transfer, then
+        the link drops. See docs/protocol/ble.md 4.
+
     draw_cells:
       notes_append: >-
         The grid is 12 columns by 11 rows, around the cylinder: left and right
@@ -435,7 +426,9 @@ verified:
     Colour and the white temperature share sub-mode 13, one colour over every
     ring. The firmware renders the temperature itself: a frame sent with the
     white triplet at `00 00 00` reads back at `read_mode` with the triplet the
-    firmware computed, 2700 K as `ff 8d 0b` and 6500 K as `ff f1 e7`. The white
+    firmware computed, 2700 K as `ff 8d 0b` and 6500 K as `ff f1 e7`. A filled
+    triplet changes nothing (2026-12-26): 4000 K sent with `ff ce a6`, then
+    with zero, read back as `ff c3 7c` both times. The white
     range was measured by anchoring the lamp at 4000 K and then asking for
     another temperature. 2000 and 1000 K each read back as 2700, and 9000 and
     12000 K each read back as 6500, with the anchor holding between each step.
@@ -568,7 +561,9 @@ verified:
     (2026-12-04), and judged by eye. Aurora (code 8481) played over a solid
     blue. The layouts of `scene_rgb` and `scene_rgbic` with type 5 changed
     nothing.
-    TODO: `scene_drawing` over ble is the lan frames, not exercised.
+    `scene_drawing` was sent over ble through the CLI (2026-12-26): after
+    Kitchen Aromas (code 8504), `read_mode` reported sub-mode 4 and that code.
+    Nobody judged the render by eye.
 
     `music` was exercised over lan, in `ptReal`, through the CLI
     (2026-11-25), and judged by eye with sound in the room. Effect 4 with

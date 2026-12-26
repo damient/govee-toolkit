@@ -5,6 +5,15 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [26.12.1] — 2026-12-26
+
+### Fixed
+
+- In the desktop app on macOS, a pointer over a scene card no longer shows a
+  shadow inside the other cards.
+- An error report replaces the ID that macOS gives a Bluetooth light with
+  `<uuid>`.
+
 ## [26.12.0] — 2026-12-20
 
 ### Added

@@ -116,7 +116,7 @@ export async function reachable(id: string): Promise<boolean> {
   return body.reachable;
 }
 
-/** Answers within a minute. No `credentials`: the saved network. `search: false` answers at the join report. */
+/** Takes two minutes or more when the light stays silent. No `credentials`: the saved network. `search: false` skips the search on `lan`. */
 export async function provision(endpoint: string, credentials?: Credentials & { save: boolean }, search = true): Promise<Provisioned> {
   const body = await send(`/api/provision/${encodeURIComponent(endpoint)}`, "POST", JSON.stringify({ ...credentials, ...(search ? {} : { search: false }) }));
   if (!isProvisioned(body)) throw new Failure("unreadable");

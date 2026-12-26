@@ -95,6 +95,11 @@ impl Peripheral for Peer {
         self.device.connect()
     }
 
+    async fn disconnect(&self) -> std::io::Result<()> {
+        self.device.disconnect();
+        Ok(())
+    }
+
     async fn discover(&self) -> std::io::Result<Vec<Uuid>> {
         Ok(self.device.characteristics())
     }

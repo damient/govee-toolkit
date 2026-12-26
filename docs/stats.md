@@ -35,6 +35,8 @@ Before an event leaves the computer, the web UI and the server clean it:
 - A path under a home folder starts with `~`.
 - An IP address becomes `<ip>`.
 - A MAC address, and the ID of a light, becomes `<mac>`.
+- A UUID, such as the name that macOS gives a Bluetooth light, becomes
+  `<uuid>`.
 
 ## The queue
 

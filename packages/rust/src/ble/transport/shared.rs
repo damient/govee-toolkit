@@ -11,7 +11,7 @@ use std::time::Instant;
 
 use tokio::sync::{Mutex, broadcast, watch};
 
-use crate::ble::link::{Link, adapter as adapter_error};
+use crate::ble::link::{Link, adapter as adapter_error, hang_up};
 use crate::ble::pace::{Budget, Pacer};
 use crate::ble::transport::Options;
 use crate::ble::transport::drain::Drains;
@@ -218,27 +218,26 @@ impl Shared {
         // it.
         let timeout = self.options.connect_timeout;
         let opening = Link::open(
-            peripheral,
+            Arc::clone(&peripheral),
             endpoint,
             route.encoded,
             self.options.handshake_timeout,
         );
-        let link =
-            tokio::time::timeout(timeout, opening)
-                .await
-                .map_err(|_| Error::Unreachable {
+        let opened = tokio::time::timeout(timeout, opening)
+            .await
+            .unwrap_or_else(|_| {
+                Err(Error::Unreachable {
                     id: id.clone(),
                     endpoint: endpoint.to_owned(),
                     timeout_ms: crate::transport::millis(timeout),
-                })??;
-        let link = Arc::new(link);
+                })
+            });
+        if opened.is_err() {
+            hang_up(peripheral.as_ref(), endpoint).await;
+        }
+        let link = Arc::new(opened?);
         *open = Some(Arc::clone(&link));
         Ok(link)
-    }
-
-    /// Forget a device's connection, so the next command opens a new one.
-    pub(super) fn drop_link(&self, id: &DeviceId, link: &Arc<Link>) {
-        self.links.forget(id, link);
     }
 
     /// Scan again, and answer with the peripheral that came back.

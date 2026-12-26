@@ -16,6 +16,7 @@ mod shared;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use futures_util::future::join_all;
 use tokio::sync::{broadcast, watch};
 
 use self::drain::Drains;
@@ -191,36 +192,26 @@ impl Transport {
         self.shared.devices.last_status(id)
     }
 
-    /// Drop every open link, and hold them open first for as long as the
-    /// slowest of them needs.
-    ///
-    /// A link dropped too early loses the last frame in silence. The wait
-    /// comes from each device file's `measurements.ble.write_drain_ms`, and
-    /// from [`Options::write_drain`] for a unit whose file records none. A
-    /// command that arrives afterwards opens its own connection, which costs
-    /// seconds.
+    /// Close every open link, each one after a wait: a link closed too early
+    /// loses the last frame in silence. The wait comes from each device file's
+    /// `measurements.ble.write_drain_ms`, and from [`Options::write_drain`] for
+    /// a unit whose file records none. A command that arrives during the close
+    /// opens a new link after it.
     ///
     /// # Errors
     ///
     /// Nothing. It answers a `Result` because the trait does.
     pub async fn close(&self) -> Result<()> {
-        let taken = self.shared.links.take_all();
-        let fallback = self.shared.options.write_drain;
-        let mut open = Vec::with_capacity(taken.len());
-        // Links closed together are held open once, for the slowest of them.
-        let mut wait = Duration::ZERO;
-        for (id, slot) in &taken {
-            if let Some(link) = slot.lock().await.take() {
-                open.push(link);
-                let sku = self.shared.devices.sku(id);
-                wait = wait.max(self.shared.drains.get(sku.as_deref(), fallback));
+        let closing = self.shared.links.all().into_iter().map(async |(id, slot)| {
+            let mut open = slot.lock().await;
+            if let Some(link) = open.take() {
+                let sku = self.shared.devices.sku(&id);
+                let fallback = self.shared.options.write_drain;
+                tokio::time::sleep(self.shared.drains.get(sku.as_deref(), fallback)).await;
+                link.close().await;
             }
-        }
-        if open.is_empty() {
-            return Ok(());
-        }
-        tokio::time::sleep(wait).await;
-        drop(open);
+        });
+        join_all(closing).await;
         Ok(())
     }
 

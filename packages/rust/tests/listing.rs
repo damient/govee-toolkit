@@ -196,10 +196,10 @@ fn a_draw_row_bounds_the_drawing_of_its_model_alone() {
         assert!(strip.command_for(Mode::Lan, role).is_some(), "{role:?}");
     }
 
-    let grid = catalog.device("H8022").unwrap();
+    let grid = catalog.device("H3751").unwrap();
     assert_eq!(
         grid.measurements.extra.get("segment_grid"),
-        Some(&serde_json::json!([12, 11]))
+        Some(&serde_json::json!([6, 12]))
     );
     assert!(
         catalog

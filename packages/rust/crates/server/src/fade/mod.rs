@@ -178,14 +178,18 @@ pub(crate) async fn resume(
 }
 
 async fn start_of(sdk: &Sdk, id: &DeviceId, want: &Want) -> Option<(Start, i64, Option<[u8; 3]>)> {
-    let govee = sdk.get().await.ok()?;
-    let handle = govee.device(id, Some(MODE)).ok()?;
-    let call = handle.resolve().ok()?;
-    let low = Supported::of(call.spec(), call.mode())
-        .brightness
-        .map_or(1, |[lo, _]| lo.max(1));
-    let main = main_of(want, call.sku(), call.spec()).await;
-    let status = call.status().await.ok()?;
+    let (low, main, status) = sdk
+        .read(|govee| async move {
+            let handle = govee.device(id, Some(MODE))?;
+            let call = handle.resolve()?;
+            let low = Supported::of(call.spec(), call.mode())
+                .brightness
+                .map_or(1, |[lo, _]| lo.max(1));
+            let main = main_of(want, call.sku(), call.spec()).await;
+            Ok((low, main, call.status().await?))
+        })
+        .await
+        .ok()?;
     let tone = tone_of(&status);
     let start = Start {
         on: status.on?,

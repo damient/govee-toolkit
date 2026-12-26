@@ -113,7 +113,7 @@ models:
   - { sku: "H7087", name: "Outdoor Tree Lights", category: "Landscape Lighting" }
   - { sku: "H7093", name: "Outdoor Spotlights 2", category: "Landscape Lighting" }
   - { sku: "H7094", name: "Outdoor Spotlights 2", category: "Landscape Lighting" }
-  - { sku: "H8022", name: "Table Lamp 2S", category: "Table Lamps" }
+  - { sku: "H8022", name: "Table Lamp 2(S)", category: "Table Lamps" }
   - { sku: "H8025", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
   - { sku: "H8026", name: "Outdoor Clear Bulb String Lights", category: "String Lights" }
   - { sku: "H8057", name: "Outdoor Flood Lights 2 (4 Pack)", category: "Landscape Lighting" }

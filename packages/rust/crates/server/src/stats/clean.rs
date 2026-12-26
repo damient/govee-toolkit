@@ -1,5 +1,6 @@
-//! What an event loses before it leaves the computer: the name of the user
-//! in a path, the IP addresses and the MAC addresses (`docs/stats.md`).
+//! What an event loses before it leaves the computer: `docs/stats.md`.
+
+const UUID_LEN: usize = 36;
 
 const ROOTS: [&str; 3] = ["/Users/", "/home/", "\\Users\\"];
 
@@ -11,7 +12,7 @@ pub(crate) fn scrub(text: &str, home: Option<&str>) -> String {
             .replace(home, "~")
             .replace(&home.replace('\\', "/"), "~");
     }
-    addresses(&users(&text))
+    addresses(&uuids(&users(&text)))
 }
 
 pub(crate) fn cut(text: &mut String, max: usize) {
@@ -57,6 +58,26 @@ fn drive(head: &str) -> &str {
         }
         _ => head,
     }
+}
+
+/// macOS names a Bluetooth light by a UUID.
+fn uuids(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        if !out.chars().next_back().is_some_and(is_word)
+            && let Some((head, tail)) = rest.split_at_checked(UUID_LEN)
+            && uuid::Uuid::try_parse(head).is_ok()
+            && !tail.chars().next().is_some_and(is_word)
+        {
+            out.push_str("<uuid>");
+            rest = tail;
+            continue;
+        }
+        out.push(c);
+        rest = rest.get(c.len_utf8()..).unwrap_or_default();
+    }
+    out
 }
 
 fn is_word(c: char) -> bool {
@@ -185,6 +206,18 @@ mod tests {
     }
 
     #[test]
+    fn a_uuid_becomes_a_token() {
+        assert_eq!(
+            clean("c4d5f145-df3c-0bd7-6a68-0123456789ab: opening"),
+            "<uuid>: opening"
+        );
+        assert_eq!(
+            clean("é (C4D5F145-DF3C-0BD7-6A68-0123456789AB)"),
+            "é (<uuid>)"
+        );
+    }
+
+    #[test]
     fn code_paths_times_and_versions_stay() {
         for text in [
             "player/engine.rs:120",
@@ -193,6 +226,8 @@ mod tests {
             "version 1.21.0",
             "deadbeef",
             "x192.168.1.2",
+            "c4d5f145-df3c-0bd7-6a68-0123456789abc",
+            "c4d5f145-df3c-0bd7-6a68",
         ] {
             assert_eq!(clean(text), text);
         }

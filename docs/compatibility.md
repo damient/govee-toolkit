@@ -122,6 +122,7 @@ such in the device file until someone verifies them.
 | [H70C5](../devices/H70C5.yaml) | rgbic-strip | Christmas String Lights 2 (30m) | ? | ? | ? | ? |
 | [H70C7](../devices/H70C7.yaml) | rgbic-strip | Christmas String Lights 2 (50m) | ? | ? | ? | ? |
 | [H70C9](../devices/H70C9.yaml) | rgbic-strip | Christmas String Lights 2 (100m) | ? | ? | ? | ? |
+| [H8022](../devices/H8022.yaml) | rgbic-table-lamp | Table Lamp 2(S) | ? | ? | ? | ? |
 | [H8057](../devices/H8057.yaml) | rgbic-flood-lights | Outdoor Flood Lights 2 (4 Pack) | ? | ? | ? | ? |
 | [H80C4](../devices/H80C4.yaml) | rgbic-strip | Christmas String Lights 2 (20m) | ? | ? | ? | ? |
 | [H80C5](../devices/H80C5.yaml) | rgbic-strip | Christmas String Lights 2 (30m) | ? | ? | ? | ? |
@@ -174,6 +175,7 @@ such in the device file until someone verifies them.
 | H70C5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H70C7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H70C9 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H8022 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H8057 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H80C4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | H80C5 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

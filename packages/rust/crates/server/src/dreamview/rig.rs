@@ -197,9 +197,15 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
         .unwrap_or_default();
     let zones = u16::try_from(streamed(file.as_ref(), logical)).map_err(|e| e.to_string())?;
     sdk.fades().stop(&id);
-    let handle = govee.device(&id, Some(MODE)).map_err(text)?;
+    let light_id = &id;
     // Before the arm: a lamp answers no status while its channel is armed.
-    let status = handle.status().await.map_err(text)?;
+    let (govee, status) = sdk
+        .read(|govee| async move {
+            let status = govee.device(light_id, Some(MODE))?.status().await?;
+            Ok((govee, status))
+        })
+        .await
+        .map_err(text)?;
     let mut verbs = Vec::new();
     if status.on != Some(true) {
         verbs.push(Verb::Power(true));
@@ -223,6 +229,7 @@ async fn open(sdk: &Sdk, light: &Light, hz: f64) -> Result<Box<dyn Sink>, String
         rate: Rate::Fixed(rate),
         gradient: file.as_ref().is_some_and(gradient),
     };
+    let handle = govee.device(&id, Some(MODE)).map_err(text)?;
     let stream = handle.open_stream(options).await.map_err(text)?;
     Ok(Box::new(Stream {
         channel: stream,

@@ -156,9 +156,9 @@ impl Govee {
     }
 
     /// Release what every transport holds. Call it before the program ends,
-    /// or `ble` loses the last frame it wrote. `lan` frees its reply port
-    /// before this call returns. The next call acquires each transport again
-    /// and keeps the known devices.
+    /// or `ble` loses the last frame it wrote. `ble` disconnects each device,
+    /// and `lan` frees its reply port, before this call returns. The next call
+    /// acquires each transport again and keeps the known devices.
     ///
     /// # Errors
     ///

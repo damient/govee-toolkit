@@ -191,8 +191,9 @@ plays nothing: see §1.4. Read §3 back to tell the two apart.
 
 Color and white are mutually exclusive. A color temperature zeroes the leading
 RGB triplet and carries the RGB **rendering** of that temperature in the second
-triplet. The firmware does not compute that rendering. The host must send both:
-the kelvin value alone leaves the strip dark. Kelvin range 2000..9000.
+triplet. The host must send both. Some firmware computes the rendering itself
+and ignores the triplet. On other firmware, the kelvin value alone leaves the
+light dark. Kelvin range 2000..9000.
 
 The layouts with no mask carry one colour for the whole device.
 
@@ -449,8 +450,9 @@ still says nothing about the network: watch the network for that.
 After the transfer, a device can report the join unasked, as `EE 11
 <status>` on the notify characteristic: `0` says that it joined. The report
 comes seconds after the closing frame. A device can then drop the link by
-itself, and a release written after that finds no link. The device file records
-whether the model sends the report.
+itself, and a release written after that finds no link. The phone
+controller reads the report the same way for every light. Nobody established
+that every model sends it, so a host that waits for it needs a limit.
 
 ## 5. Throughput
 
@@ -729,10 +731,8 @@ characteristic. Each is a 20-byte frame of §1.2 under `proType` `0xEE`.
 | `ee 11 <status>` | the join report: `0` says that the device joined the network |
 | `ee 20 01` | seen once, about ten seconds after the join report. Not established |
 
-The join report comes seconds after the closing frame of the transfer. The
-phone controller waits up to 60 s for it. One model then dropped the link by
-itself, so a release written after the report found no link. Another model
-kept the link, and took the release.
+The phone controller waits up to 60 s for the join report. After the report,
+one model dropped the link. Another model kept the link, and took the release.
 
 ## 8. Colour from the host: `proType` `0xA5`
 

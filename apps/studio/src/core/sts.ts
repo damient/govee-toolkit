@@ -72,12 +72,14 @@ function session(now: number): string {
 
 const ROOTS = /(?:[A-Za-z]:)?(?:\/Users\/|\/home\/|\\Users\\)[^/\\\s"')]+/gu;
 const MAC = /(?<![\w:])[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}(?:(?::[0-9A-Fa-f]{2}){2})?(?![\w:])/gu;
+const UUID = /(?<!\w)[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}(?!\w)/gu;
 const IPV4 = /(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\.?\w)/gu;
 const IPV6 = /(?<![\w:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])/gu;
 
 export function scrub(text: string): string {
   return text
     .replaceAll(ROOTS, "~")
+    .replaceAll(UUID, "<uuid>")
     .replaceAll(MAC, "<mac>")
     .replaceAll(IPV4, "<ip>")
     .replaceAll(IPV6, (match) => (match.includes("::") || match.split(":").length === 8 ? "<ip>" : match));

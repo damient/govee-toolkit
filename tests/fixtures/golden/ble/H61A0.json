@@ -4,6 +4,13 @@
   "mode": "ble",
   "vectors": [
     {
+      "name": "the join report, sent unasked",
+      "command": "wifi_joined",
+      "args": {},
+      "frames_hex": [],
+      "source": "docs/protocol/ble.md 4: the entry sends nothing. The layout is the one that H6008 and H6022 sent. Not captured on this model"
+    },
+    {
       "name": "music, effect 3 with the colors left to the firmware",
       "command": "music",
       "args": {

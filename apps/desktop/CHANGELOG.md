@@ -4,6 +4,12 @@ Changes to the desktop app in `apps/desktop`. It releases under
 `desktop-vYY.M.N`. The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [26.12.1] — 2026-12-26
+
+### Fixed
+
+- Carries Studio 26.12.1: see [`CHANGELOG.md`](../studio/CHANGELOG.md).
+
 ## [26.12.0] — 2026-12-20
 
 ### Added

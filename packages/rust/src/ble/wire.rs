@@ -57,6 +57,15 @@ pub trait Peripheral: std::fmt::Debug + Send + Sync {
     /// Whatever the platform reports.
     async fn connect(&self) -> std::io::Result<()>;
 
+    /// Close the link, or stop a pending connection. The default does nothing.
+    ///
+    /// # Errors
+    ///
+    /// Whatever the platform reports.
+    async fn disconnect(&self) -> std::io::Result<()> {
+        Ok(())
+    }
+
     /// Discover the services, and answer every characteristic they carry.
     ///
     /// # Errors

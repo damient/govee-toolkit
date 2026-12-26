@@ -11,7 +11,9 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use socket2::{Domain, Protocol, Socket as Socket2, Type};
 use tokio::net::UdpSocket;
+use tokio::sync::watch;
 
+use crate::codec::Mode;
 use crate::lan::discovery::Endpoints;
 use crate::transport::error::{Error, Result};
 
@@ -25,6 +27,17 @@ pub(crate) struct Socket {
     /// port.
     inner: RwLock<Option<Arc<UdpSocket>>>,
     held_elsewhere: AtomicBool,
+    closes: watch::Sender<()>,
+}
+
+pub(crate) struct Closed(watch::Receiver<()>);
+
+impl Closed {
+    pub(crate) async fn released(&mut self) -> Error {
+        // The one failure is a dropped socket, which is released too.
+        let _ = self.0.changed().await;
+        Error::Released { mode: Mode::Lan }
+    }
 }
 
 impl Socket {
@@ -33,6 +46,7 @@ impl Socket {
         let socket = Self {
             inner: RwLock::new(None),
             held_elsewhere: AtomicBool::new(false),
+            closes: watch::Sender::new(()),
         };
         socket.reopen(endpoints)?;
         Ok(socket)
@@ -59,21 +73,25 @@ impl Socket {
             .read()
             .ok()
             .and_then(|inner| inner.clone())
-            .ok_or_else(|| {
-                Error::io(
-                    "the lan socket is released",
-                    std::io::ErrorKind::NotConnected.into(),
-                )
-            })
+            .ok_or(Error::Released { mode: Mode::Lan })
+    }
+
+    /// Take it before the request goes out. Fails on a closed socket.
+    pub(crate) fn closed(&self) -> Result<Closed> {
+        // Subscribe before the check: a close between the two is in both.
+        let closed = Closed(self.closes.subscribe());
+        self.open()?;
+        Ok(closed)
     }
 
     /// Until [`Socket::reopen`], every send and receive fails with
-    /// [`Error::Io`].
+    /// [`Error::Released`]. Each [`Closed`] ends.
     pub(crate) fn close(&self) {
         self.inner
             .write()
             .unwrap_or_else(PoisonError::into_inner)
             .take();
+        self.closes.send_replace(());
     }
 
     pub(crate) fn held_elsewhere(&self) -> bool {

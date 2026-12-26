@@ -134,7 +134,9 @@ async fn an_encoded_device_that_does_not_answer_the_handshake_is_reported() {
         .expect_err("the handshake gets no answer");
 
     assert_eq!(error.code(), "io");
+    assert!(error.is_offline());
     assert!(error.to_string().contains("encoded link"));
+    assert!(!device.is_connected());
     // No command frame went out: the link never opened.
     assert!(device.received().is_empty(), "{:?}", device.received());
     assert!(device.session_seed().is_none());
