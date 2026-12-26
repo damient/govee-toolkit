@@ -1,11 +1,12 @@
 import "./home.css";
-import { ALL, type BarOptions, bar } from "./bar.ts";
+import { ALL, type Action, type BarOptions, bar } from "./bar.ts";
 import { type Found, type Room, devices, rooms } from "../../core/api.ts";
 import { type Status, apply, byLevel, meanLevel } from "../../core/control.ts";
 import { loadPresets } from "../../core/presets.ts";
 import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
 import { HomeCard } from "./card.ts";
+import { colorAll, takesColor } from "./color-all.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { lightFault } from "../../components/fault/fault.ts";
 import { faultToast } from "../../components/toast/toast.ts";
@@ -52,6 +53,7 @@ async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
       for (const answer of answers) {
         const card = members.find((member) => member.found.id === answer.id);
         if (answer.ok) card?.dimmed(level);
+        else if (answer.offline === true) card?.settle(null);
         else card?.fail(lightFault(answer.error));
       }
     }),
@@ -59,7 +61,7 @@ async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
 }
 
 /** `room` gives the tab of the bar. */
-function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string): Pick<BarOptions, "refresh" | "level" | "dim" | "save"> {
+function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string): Pick<BarOptions, "refresh" | "level" | "dim" | "color" | "save"> {
   const send = latest(
     (percent: number) => dimAll(shown(), percent),
     (failure) => {
@@ -72,6 +74,9 @@ function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string
     },
     level: () => meanLevel(shown().map((card) => card.snapshot())),
     dim: send,
+    color: (anchor) => {
+      colorAll(shown(), anchor);
+    },
     save: (anchor) => void saveScene(shown(), room(), anchor),
   };
 }
@@ -107,6 +112,12 @@ async function pressPower(cards: HomeCard[], shown: HomeCard[]): Promise<void> {
   }
   // A light that does not answer has no state: it stays out.
   await switchAll(shown.filter((card) => card.on() === false), true);
+}
+
+function powerOf(shown: HomeCard[]): Action {
+  if (turnedOff.length > 0) return "on";
+  if (shown.some((card) => card.on() === true)) return "off";
+  return shown.some((card) => card.on() === false) ? "all" : null;
 }
 
 /** The banner goes before `anchor`: the favorites, under the bar. */
@@ -190,9 +201,8 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
   const none = element("p", "home-none", t("home.none"));
   const shown = (): HomeCard[] => cards.filter((card) => card.node.hidden !== true);
   const refresh = (): void => {
-    if (turnedOff.length > 0) top.show("on");
-    else if (shown().some((card) => card.on() === true)) top.show("off");
-    else top.show(shown().some((card) => card.on() === false) ? "all" : null);
+    top.colors(takesColor(shown()));
+    top.show(powerOf(shown()));
   };
   const filter = (current: string, query: string): void => {
     writeLocal("home.room", current);

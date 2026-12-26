@@ -16,6 +16,7 @@
 .home-tool { width: var(--control-h); height: var(--control-h); border-radius: 50%; }
 .home-more, .home-tool-text { display: none; }
 .home-tool:disabled { cursor: default; }
+.home-tool:disabled:not(.spin) { opacity: .5; }
 .home-tool.spin svg { animation: home-spin .8s linear infinite; }
 
 @keyframes home-spin { to { transform: rotate(360deg); } }

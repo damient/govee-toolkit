@@ -8,13 +8,14 @@ import { clamp } from "../../core/math.ts";
 import { element } from "../../core/dom.ts";
 import { fill, range as rangeInput } from "../../components/range/range.ts";
 import { latest } from "../../core/latest.ts";
+import { panelColor } from "./color.ts";
 import { panelScenes } from "./scenes.ts";
 import { playerBar } from "../../shell/player.ts";
 
 /** The desktop app sends it each time that it shows the panel. */
 export const SHOWN = "studio:panel";
 
-interface Light {
+export interface Light {
   found: Found;
   state: Status | null;
 }
@@ -35,8 +36,12 @@ async function dim(lights: Light[], percent: number): Promise<void> {
   await Promise.all(
     [...groups].map(async ([level, members]) => {
       const answers = await apply(members.map((light) => light.found.id), { brightness: level });
-      for (const light of members) if (answers.find((answer) => answer.id === light.found.id)?.ok === true && light.state) light.state.brightness = level;
-      failedToasts(answers, lightName(lights));
+      for (const light of members) {
+        const answer = answers.find((one) => one.id === light.found.id);
+        if (answer?.ok === true && light.state) light.state.brightness = level;
+        else if (answer?.offline === true) light.state = null;
+      }
+      failedToasts(answers.filter((answer) => answer.offline !== true), lightName(lights));
     }),
   );
 }
@@ -170,8 +175,10 @@ export function panel(root: HTMLElement): void {
     switchAll(lights, on).catch(fail);
   };
   const slider = levelSlider(() => lights, fail);
+  const color = panelColor(() => lights, fail);
+  slider.node.append(color.button);
   const controls = element("div", "panel-controls");
-  controls.append(powerButtons(power), slider.node);
+  controls.append(powerButtons(power), slider.node, color.box);
   const again = element("button", "icon-button panel-refresh");
   const scenes = panelScenes((id) => nameOf(lights, id));
   build(root, [controls, scenes.node, empty, footer(again, count)]);
@@ -184,6 +191,7 @@ export function panel(root: HTMLElement): void {
   const answered = (list: Light[]): void => {
     lights = list;
     show(list);
+    color.draw();
     slider.set(meanLevel(list.map((light) => light.state)));
   };
   const reread = rereader((signal) => read(signal, answered), fail, again);
@@ -193,7 +201,10 @@ export function panel(root: HTMLElement): void {
     reread();
   };
   again.addEventListener("click", refresh);
-  addEventListener(SHOWN, refresh);
+  addEventListener(SHOWN, () => {
+    color.close();
+    refresh();
+  });
   show(null);
   refresh();
 }

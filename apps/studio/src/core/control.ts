@@ -129,6 +129,8 @@ export interface Outcome {
   id: string;
   ok: boolean;
   error: string | null;
+  /** The light does not answer now. */
+  offline?: boolean;
 }
 
 export function readOutcome(value: unknown): Outcome {
@@ -139,7 +141,8 @@ export function readOutcome(value: unknown): Outcome {
   const failure = "error" in value && typeof value.error === "object" && value.error !== null ? value.error : null;
   const message =
     failure !== null && "message" in failure && typeof failure.message === "string" ? failure.message : null;
-  return { id: value.id, ok, error: ok ? null : (message ?? "?") };
+  const offline = failure !== null && "offline" in failure && failure.offline === true;
+  return { id: value.id, ok, error: ok ? null : (message ?? "?"), offline };
 }
 
 export interface Change {

@@ -66,7 +66,7 @@ A rule that two pages apply has one source, which both pages call:
   network. Then Studio sends `POST /api/welcomed`. Five fast clicks on the
   version line of Settings show the welcome again.
 - `/panel` is the menu bar panel of the desktop app, with no shell
-  (`pages/panel/`): the player bar, power and brightness for every light, and
+  (`pages/panel/`): the player bar, power, brightness and color for every light, and
   the favorite scenes of Home and of Stage (`scenes.ts`). The page writes the
   height of its content as its title, and the desktop app sizes the panel to
   it. A link to `/open` shows the main window. The event `studio:panel` reads the lights again.
@@ -165,10 +165,16 @@ A rule that two pages apply has one source, which both pages call:
     confirmation. An edit applies the preset and opens its tab with its
     values, and "Update preset" saves into it.
 - The bar of Home (`bar.ts`) holds the rooms, then a search button, the
-  save button, a transition button, a brightness button, a refresh button
-  and a power button:
+  save button, a transition button, a color button, a brightness button, a
+  refresh button and a power button:
   - On a phone, a dropdown replaces the tabs of the rooms.
   - The search button opens a field for the name or the SKU (`tools.ts`).
+  - The color button opens the colors, the favorites and the white of the
+    light panel (`color-all.ts`). A pick goes to the lights shown that
+    answer, and turns on the ones that are off. Each light takes the nearest
+    white of its range. A light with color and no white temperature takes
+    `#ffffff` for a white. A light with white alone ignores a color. A light
+    that does not answer goes gray, with no error, as for the brightness.
   - The brightness button opens a slider in percent. The slider sends the
     level to the lights shown that are on, each in the range of its device
     file.

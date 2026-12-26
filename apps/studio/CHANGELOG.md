@@ -5,6 +5,19 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- The bar of Home has a color button. It gives one color or one white to the
+  lights shown, and turns on the ones that are off.
+- On macOS, the menu bar panel has the same color button, for every light.
+
+### Changed
+
+- The brightness of Home and of the menu bar panel shows no error for a light
+  that does not answer.
+
 ## [26.12.1] — 2026-12-26
 
 ### Fixed

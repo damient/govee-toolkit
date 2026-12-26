@@ -4,6 +4,13 @@ Changes to `govee-toolkit-server`, the crate of the `govee-server` binary in
 `packages/rust/crates/server`. It releases under `server-vX.Y.Z`. The policy
 is [`../../../../docs/versioning.md`](../../../../docs/versioning.md).
 
+## [Unreleased]
+
+### Added
+
+- The `error` of a device in the answer of `POST /api/apply` carries
+  `offline`: `true` for a device that does not answer now.
+
 ## [0.8.1] — 2026-12-26
 
 ### Fixed
