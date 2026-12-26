@@ -7,6 +7,17 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
+### Fixed
+
+- `lan`: the status request that verifies a command goes out 400 ms after the
+  last command to the device. It went out between two commands, and a device
+  that drops the third datagram in a row lost the color of a change that set
+  the brightness and the color.
+- `lan`: a segment stream that opens cancels the verification that waits. An
+  armed device answers no status, and the breaker counted that silence.
+
 ## [1.25.0] — 2026-12-26
 
 ### Added

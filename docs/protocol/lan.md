@@ -113,6 +113,9 @@ lose a command. The device file records the gap measured on a unit as
 `measurements.command_gap_ms`. This applies to a caller that sets several
 things at once, such as power, brightness and color for one look.
 
+A `devStatus` request counts as one of the datagrams. Do not send one between
+two commands.
+
 **A device can lose frames that share one `ptReal`.** A paint of several
 colors sends one masked frame per color, and one `ptReal` can carry all of
 them. Some devices apply only part of them, with no error. The device file
@@ -143,6 +146,7 @@ the device as unreachable.
   request, and a burst of requests delays the `devStatus` answers of the
   devices past a short status timeout.
 - Fire-and-verify: send without waiting for an ACK, verify state asynchronously.
+  Send the `devStatus` request when the commands stop, not behind the first one.
 
 Measuring a device's headroom: see [2.7](#27-throughput).
 

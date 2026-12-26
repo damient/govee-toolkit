@@ -167,11 +167,14 @@ pub(crate) fn timing() -> Timing {
     }
 }
 
+/// The commands the device got, without the status requests: each verification
+/// goes out some time after its command.
 pub(crate) fn cmds(simulator: &Simulator) -> Vec<String> {
     simulator
         .received()
         .into_iter()
         .map(|received| received.cmd)
+        .filter(|cmd| cmd != "devStatus")
         .collect()
 }
 

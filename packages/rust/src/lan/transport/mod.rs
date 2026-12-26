@@ -16,6 +16,7 @@ mod options;
 mod shared;
 #[cfg(test)]
 mod tests;
+mod verify;
 
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
@@ -305,7 +306,7 @@ impl Transport {
         let now = Instant::now();
         let (addr, verifying) =
             self.shared
-                .route_and_claim(id, now, matches!(&verify, Verify::With(_)))?;
+                .route_command(id, now, matches!(&verify, Verify::With(_)))?;
         let bytes = datagram(command)?;
 
         self.reopen().await?;
@@ -326,14 +327,8 @@ impl Transport {
         if let Verify::With(request) = verify
             && verifying
         {
-            let shared = Arc::clone(&self.shared);
-            let id = id.clone();
-            let timeout = self.shared.status_timeout;
-            tokio::spawn(async move {
-                // The result is already recorded against the breaker and
-                // published as an event; nothing here needs it.
-                let _ = shared.request_status(&id, &request, timeout).await;
-            });
+            let shared = Arc::downgrade(&self.shared);
+            tokio::spawn(verify::verify(shared, id.clone(), request, now));
         }
 
         Ok(sent)
