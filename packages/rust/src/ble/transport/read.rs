@@ -132,8 +132,8 @@ impl Shared {
     ) -> Result<()> {
         route.pacer.acquire().await;
         if let Err(e) = link.write_frame(cmd, &route.endpoint, frame).await {
-            self.drop_link(id, link);
             self.record(id, false, Instant::now());
+            self.links.forget(id, link).await;
             return Err(e);
         }
         Ok(())

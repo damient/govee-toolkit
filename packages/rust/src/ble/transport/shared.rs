@@ -232,20 +232,12 @@ impl Shared {
                     timeout_ms: crate::transport::millis(timeout),
                 })
             });
-        let link = match opened {
-            Ok(link) => Arc::new(link),
-            Err(error) => {
-                hang_up(peripheral.as_ref(), endpoint).await;
-                return Err(error);
-            }
-        };
+        if opened.is_err() {
+            hang_up(peripheral.as_ref(), endpoint).await;
+        }
+        let link = Arc::new(opened?);
         *open = Some(Arc::clone(&link));
         Ok(link)
-    }
-
-    /// Forget a device's connection, so the next command opens a new one.
-    pub(super) fn drop_link(&self, id: &DeviceId, link: &Arc<Link>) {
-        self.links.forget(id, link);
     }
 
     /// Scan again, and answer with the peripheral that came back.

@@ -19,8 +19,10 @@ workspace crates with `publish = false`, and the same entries cover them.
 - `Error::is_offline` is true for a `ble` device that does not answer the
   handshake of an encoded link, and for one that Windows reports as not
   connected after the connection.
-- A `ble` connection that fails to open is closed, so the next command starts
-  on a new link.
+- A `ble` connection that fails to open, or that a write fails on, is closed,
+  so the next command starts on a new link.
+- `Govee::close` disconnects each `ble` device, so another controller can
+  connect to it. A command that arrives during the close waits for it.
 
 ## [1.24.0] — 2026-12-20
 

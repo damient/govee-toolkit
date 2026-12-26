@@ -31,32 +31,37 @@ impl Links {
         Ok(Arc::clone(links.entry(id.clone()).or_default()))
     }
 
-    /// Take every slot out of the map. A command that arrives afterwards
-    /// finds it empty and opens its own connection.
-    pub(super) fn take_all(&self) -> Vec<(DeviceId, Arc<Slot>)> {
-        let Ok(mut links) = self.0.lock() else {
+    pub(super) fn all(&self) -> Vec<(DeviceId, Arc<Slot>)> {
+        let Ok(links) = self.0.lock() else {
             return Vec::new();
         };
-        links.drain().collect()
+        links
+            .iter()
+            .map(|(id, slot)| (id.clone(), Arc::clone(slot)))
+            .collect()
     }
 
-    /// Empty the device's slot, if it still holds `link`.
+    /// Empty the device's slot and close `link`, if the slot still holds it.
+    /// The slot stays locked during the close, so the next open starts after
+    /// it.
     ///
     /// A slot another caller holds is left alone: that caller is opening a
     /// connection to put in it, and `link` is the one it replaces.
-    pub(super) fn forget(&self, id: &DeviceId, link: &Arc<Link>) {
-        let Ok(links) = self.0.lock() else {
+    pub(super) async fn forget(&self, id: &DeviceId, link: &Arc<Link>) {
+        let Some(slot) = self
+            .0
+            .lock()
+            .ok()
+            .and_then(|links| links.get(id).map(Arc::clone))
+        else {
             return;
         };
-        let Some(slot) = links.get(id).map(Arc::clone) else {
-            return;
-        };
-        drop(links);
         let Ok(mut open) = slot.try_lock() else {
             return;
         };
         if open.as_ref().is_some_and(|held| Arc::ptr_eq(held, link)) {
             *open = None;
+            link.close().await;
         }
     }
 }
