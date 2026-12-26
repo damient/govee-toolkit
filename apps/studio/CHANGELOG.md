@@ -5,7 +5,7 @@ own: `govee-server` and the desktop app carry it, and their changelogs name
 the Studio version that each release carries. Settings shows the version.
 The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
-## [Unreleased]
+## [26.12.2] — 2026-12-27
 
 ### Added
 
@@ -22,6 +22,8 @@ The policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
 - In the menu bar panel, a click on a favorite Stage scene shows an error only
   when the scene does not play.
+- Some lights at rest missed the color of a change that also sets the
+  brightness. They now take both.
 
 ## [26.12.1] — 2026-12-26
 

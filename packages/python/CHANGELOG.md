@@ -4,6 +4,20 @@ Changes to `govee-toolkit` (Python), the binding over the Rust core in
 [`../rust`](../rust). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.13.1] — 2026-12-27
+
+### Changed
+
+- The binding builds on `govee-toolkit` 1.25.1. A `lan` status request or scan
+  that `Govee.close()` interrupts fails at once with the code `released`.
+
+### Fixed
+
+- Over `lan`, the status request that verifies a change goes out after its last
+  command. Some devices lost the last value, such as the color.
+- A `ble` link that fails to open or to write is closed, and `Govee.close()`
+  disconnects each `ble` device, so another controller can connect to it.
+
 ## [1.13.0] — 2026-12-20
 
 ### Added

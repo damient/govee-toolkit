@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit"
-version = "1.25.0"
+version = "1.25.1"
 dependencies = [
  "aes",
  "async-trait",
@@ -496,7 +496,7 @@ dependencies = [
 
 [[package]]
 name = "govee-toolkit-python"
-version = "1.13.0"
+version = "1.13.1"
 dependencies = [
  "govee-toolkit",
  "libdbus-sys",
