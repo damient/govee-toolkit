@@ -59,7 +59,7 @@ export function slider(
   return { row, track, set };
 }
 
-/** A `start` of `null` or 0 is a light that shows no white. The white swatch sends the value of the slider. */
+/** A `start` of `null` or 0 is a light that shows no white. */
 export function whiteSlider(bounds: [number, number] | null, start: number | null, send: (kelvin: number) => void): White | null {
   if (bounds === null) return null;
   const on = start !== null && start > 0;

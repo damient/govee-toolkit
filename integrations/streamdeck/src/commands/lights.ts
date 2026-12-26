@@ -12,7 +12,7 @@ function lightsOf(studio: Studio, room: string): Light[] {
 /** A light that does not answer costs a scan of 2 s: a command leaves it out. */
 export const answering = (studio: Studio, room: string): Light[] => lightsOf(studio, room).filter((light) => light.on !== null);
 
-/** Reads the lights again when none answers. Throws when none does after it. */
+/** Throws when no light answers after a new read. */
 export async function awake(studio: Studio, room: string): Promise<Light[]> {
   if (answering(studio, room).length === 0) await studio.readLights();
   const lights = answering(studio, room);

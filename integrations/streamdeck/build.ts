@@ -63,7 +63,7 @@ const { metafile } = await esbuild.build({
 });
 await writeFile(join(bin, "package.json"), '{ "type": "module" }\n');
 const texts = await translations();
-// A page of a file cannot read a JSON file.
+// A `file:` page cannot fetch a JSON file.
 await writeFile(join(plugin, "ui/strings.js"), `globalThis.STRINGS = ${JSON.stringify(texts)};\n`);
 await writeFile(join(plugin, "en.json"), await english(texts));
 await drawIcons(join(plugin, "imgs/actions"), [studioIcons, join(icons, "pages.ts")]);

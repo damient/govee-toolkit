@@ -7,6 +7,8 @@ workspace crates with `publish = false`, and the same entries cover them.
 [cli](crates/cli/CHANGELOG.md). The policy is
 [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [Unreleased]
+
 ### Fixed
 
 - `lan`: the status request that verifies a command goes out 400 ms after the

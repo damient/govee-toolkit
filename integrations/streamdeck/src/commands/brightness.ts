@@ -3,7 +3,7 @@ import type { Light } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
 import { applyMoves } from "./outcome.ts";
 
-/** The next multiple of `step`. `steps` is negative to dim. */
+/** `steps` is negative to dim. */
 export function nextLevel(level: number, steps: number, step: number, range: readonly [number, number]): number {
   const at = steps > 0 ? Math.floor(level / step) : Math.ceil(level / step);
   return clamp((at + steps) * step, range);
@@ -19,7 +19,6 @@ export function meanLevel(studio: Studio): number | null {
   return lights.length === 0 ? null : Math.round(lights.reduce((sum, light) => sum + light.brightness, 0) / lights.length);
 }
 
-/** Presses that come during a send add up in the next one. */
 export class Dimmer {
   readonly #studio: Studio;
   #steps = 0;

@@ -1,4 +1,4 @@
-/** The desktop app of Studio, then `govee-server`, on this computer. */
+/** The desktop app, then `govee-server`. */
 const LOCAL = ["http://127.0.0.1:4090", "http://127.0.0.1:4080"];
 const SERVER_PORT = "4080";
 

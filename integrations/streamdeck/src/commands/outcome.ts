@@ -7,7 +7,7 @@ export function check(answer: Json): void {
   if (devices.length > 0 && devices.every((device) => device["ok"] !== true)) throw new Error("no light took the change");
 }
 
-/** A light that does not answer stays out until a read. A light that refused is there: its real state comes back. */
+/** A light that does not answer stays out until the next read. */
 function put(studio: Studio, device: Json): void {
   const light = studio.lights.get(text(device["id"]) ?? "");
   if (device["ok"] === true || light === undefined) return;

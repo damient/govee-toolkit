@@ -13,7 +13,6 @@ export function isActive(studio: Studio, id: string): boolean {
   return program === undefined ? id === "" && studio.programs.some((item) => item.running) : program.running;
 }
 
-/** `off` with no program stops every program. */
 export async function autopilot(studio: Studio, id: string, wanted: Power): Promise<void> {
   await studio.readPrograms();
   const on = wanted === "toggle" ? !isActive(studio, id) : wanted === "on";

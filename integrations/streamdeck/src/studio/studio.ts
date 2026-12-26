@@ -48,7 +48,6 @@ export class Studio {
   #access: Access = { address: "", cookie: "" };
   #round = new AbortController();
   #closed = false;
-  /** Everything but the lights, after a connection: an absent light takes a scan. */
   #first: Promise<unknown> = Promise.resolve();
   readonly #waiting = new Set<() => void>();
 
@@ -108,13 +107,11 @@ export class Studio {
     timer.abort();
   }
 
-  /** Rejects while the link is not `online`. */
   request(method: string, path: string, body?: Json, client?: string): Promise<Json> {
     if (this.server === null || this.link !== "online") return Promise.reject(new Error("Studio does not answer"));
     return call(this.server, method, path, body, client);
   }
 
-  /** For a change that the keys show already: `#applied` skips its event. */
   apply(change: Json): Promise<Json> {
     return this.request("POST", "/apply", change, APPLIER);
   }
@@ -211,7 +208,7 @@ export class Studio {
   }
 
   #applied(event: Json): void {
-    // The keys show it already, and a later press can have changed it since.
+    // A later press can have changed the keys since.
     if (event["client"] === APPLIER) return;
     const { ids, power, brightness } = event;
     for (const id of Array.isArray(ids) ? ids : []) {
@@ -223,7 +220,7 @@ export class Studio {
     }
   }
 
-  /** Does not wait for the lights. Never rejects. */
+  /** Does not wait for the lights: an absent one takes a scan. Never rejects. */
   async #load(what: string): Promise<void> {
     const all = what === "all";
     const parts: Promise<unknown>[] = [];
@@ -250,7 +247,6 @@ export class Studio {
     this.setPrograms(await this.request("GET", "/autopilot"));
   }
 
-  /** `body` is an answer of an Autopilot route: they all carry the programs. */
   setPrograms(body: Json): void {
     this.programs = readPrograms(body);
     this.changed();

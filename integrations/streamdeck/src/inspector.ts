@@ -6,7 +6,6 @@ import { isObject, text } from "./studio/json.ts";
 import { keyOf } from "./studio/model.ts";
 import type { Access, Studio } from "./studio/studio.ts";
 
-/** In English: the pane translates it. */
 function reason(error: unknown): string {
   if (!(error instanceof Refused)) return "Studio does not answer at this address.";
   if (error.code === "access_wrong") return "This code is not the right one.";

@@ -64,14 +64,12 @@ impl Rig {
             .expect("the command goes out");
     }
 
-    /// Whether each datagram the device got is a status request.
     fn requests(&self) -> Vec<bool> {
         let received = self.simulator.received();
         received.iter().map(|r| r.cmd == self.status.cmd).collect()
     }
 }
 
-/// A device can drop the command that follows a command and a status request.
 #[tokio::test]
 async fn the_verification_goes_out_behind_the_last_command() {
     let rig = Rig::start().await;
@@ -85,7 +83,6 @@ async fn the_verification_goes_out_behind_the_last_command() {
     assert_eq!(rig.requests(), [false, false, false, true]);
 }
 
-/// An armed device answers no status, and its silence is not a failure.
 #[tokio::test]
 async fn a_stream_frame_cancels_the_verification_that_waits() {
     let rig = Rig::start().await;

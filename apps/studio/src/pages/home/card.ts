@@ -212,10 +212,7 @@ export class HomeCard {
     this.draw();
   }
 
-  /**
-   * The light took a power change. `bar` is `true` for a change
-   * from the power button of the bar: any other power on runs `events.turnedOn`.
-   */
+  /** `bar` is `true` for the power button of the bar: any other power on runs `events.turnedOn`. */
   powered(on: boolean, bar = false): void {
     if (on && !bar) this.events.turnedOn();
     this.clear();
@@ -234,8 +231,7 @@ export class HomeCard {
       ...this.state,
       on,
     };
-    // A light that is off still reports its color: the state of the last
-    // read holds it. A read just after power on can still answer `on: false`.
+    // No read: just after power on, a light can still answer `on: false`.
     this.draw();
     this.events.changed();
   }

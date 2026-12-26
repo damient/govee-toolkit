@@ -8,7 +8,7 @@ const WHITE = "#ffffff";
 
 export type Look = { color: string } | { kelvin: number };
 
-/** An empty `room` is the home. A light that takes the look also turns on. Throws when none takes it. */
+/** An empty `room` is the home. Throws when no light takes the look. */
 export async function show(studio: Studio, room: string, look: Look): Promise<void> {
   const lights = await awake(studio, room);
   const moves = lights.flatMap((light): { light: typeof light; change: Json }[] => {

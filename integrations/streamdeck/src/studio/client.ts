@@ -7,7 +7,6 @@ const TIMEOUT_MS = 30_000;
 const PROBE_MS = 2000;
 const COOKIE = "studio_access";
 
-/** `code` is the stable code of the error, when the route gives one. */
 export class Refused extends Error {
   readonly status: number;
   readonly code: string | null;
@@ -21,7 +20,7 @@ export class Refused extends Error {
   }
 }
 
-/** The client of a change that the keys show before its answer: its `applied` event brings nothing new. */
+/** The client of a change that the keys show before its answer: they skip its `applied` event. */
 export const APPLIER = `streamdeck-${randomUUID()}`;
 
 const CLIENT = "streamdeck";

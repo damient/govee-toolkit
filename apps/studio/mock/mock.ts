@@ -108,7 +108,6 @@ async function api(incoming: IncomingMessage, response: ServerResponse, path: st
     json(response, settings);
     return;
   }
-  // A press of a scene answers the player as it is, and sends to no light.
   if (/^basic-scenes\/[^/]+\/play$/u.test(path)) {
     json(response, { player: firstPlayer(), devices: [] });
     return;

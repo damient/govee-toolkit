@@ -77,7 +77,8 @@ npm test
 ```
 
 The tests run the commands against a fake Studio, and the built plugin against
-a fake Stream Deck too. They reach no light. `tools/qa-streamdeck.sh` runs every check.
+a fake Stream Deck too. They reach no light.
+`tools/qa-streamdeck.sh` runs every check.
 
 `GOVEE_CONFIG` moves `config.yaml` alone. To test against a real
 `govee-server` without a change to your own rooms and scenes, start it with

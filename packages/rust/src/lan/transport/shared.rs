@@ -39,7 +39,7 @@ pub(super) struct Tracked {
     /// When verification last ran, so a burst of commands does not turn into a
     /// burst of probes.
     pub(super) verified_at: Option<Instant>,
-    /// When the verification that waits can go out. Each command sets it.
+    /// When the verification that waits can go out.
     pub(super) verify_at: Option<Instant>,
 }
 

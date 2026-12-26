@@ -4,7 +4,6 @@ import { check } from "./outcome.ts";
 
 export const findScene = (studio: Studio, key: string): Scene | undefined => studio.scenes.find((scene) => keyOf(scene) === key);
 
-/** As a click on its card in Studio: a second press pauses or resumes a scene that the player holds. */
 export async function playScene(studio: Studio, key: string): Promise<void> {
   const scene = findScene(studio, key);
   if (scene === undefined) throw new Error("the scene is gone");

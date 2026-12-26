@@ -5,7 +5,7 @@ export interface Player {
   state: string;
   track: string | null;
   scene: string | null;
-  /** The audio output of the player, or `null` for the default one. */
+  /** `null` for the default audio output. */
   device: string | null;
 }
 
@@ -133,7 +133,6 @@ export interface Program {
   running: boolean;
 }
 
-/** The IDs of the programs that run, from an answer or an event of Autopilot. */
 export function runningIds(body: Json): Set<string | null> {
   const status = isObject(body["status"]) ? body["status"] : {};
   return new Set(objects(status["running"]).map((item) => text(item["program"])));

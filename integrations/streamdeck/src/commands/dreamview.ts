@@ -7,7 +7,6 @@ export function isRunning(studio: Studio, mode: Mode | null): boolean {
   return (state === "on" || state === "starting") && (mode === null || mode === current);
 }
 
-/** A toggle in the other mode changes the mode. `off` stops a run in any mode. */
 export async function dreamview(studio: Studio, mode: Mode, wanted: Power): Promise<void> {
   // As in Studio: a start goes to its end.
   if (studio.dreamview.state === "starting") return;

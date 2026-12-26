@@ -29,7 +29,6 @@ export interface LookTarget<T> extends Target<T, Look> {
   state: (item: T) => Status | null;
 }
 
-/** A light that is off turns on in the same request. */
 export function lookAll<T>(items: T[], look: Look, target: LookTarget<T>): Promise<void> {
   const changeOf = (item: T): Look | null => {
     const state = target.state(item);

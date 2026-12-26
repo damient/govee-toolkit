@@ -95,9 +95,8 @@ A rule that two pages apply has one source, which both pages call:
     answers and gray when it does not.
   - When the light answers, the card shows a power button and the color.
     When the device file gives a range, the card also shows a brightness
-    slider on the color bar, which sends the level while the knob moves. A
-    light turned on is read again for its color. The bar of a light that
-    plays a scene takes the colors of its color choice from the kept list
+    slider on the color bar, which sends the level while the knob moves. The
+    bar of a light that plays a scene takes the colors of its color choice from the kept list
     of scenes, else the vivid colors of the icon of the scene
     (`pages/home/swatch.ts`).
   - Every change goes through `/api/apply`. A change goes to the light at
@@ -205,20 +204,18 @@ A rule that two pages apply has one source, which both pages call:
   Stage scene or a track, or runs an action: On or Off for every light,
   Pause or Stop for the player. The server keeps the grids (`/api/pads`), so
   every client shows the same ones.
-  - With no grid, an intro shows a small preview of a grid, a title and
-    an Add button (`intro.ts`). Add makes a grid of 4 × 3 cells
-    with a default name, and opens it in Edit mode.
+  - The plus of Stage makes a grid of 4 × 3 cells with a default name, and
+    opens it in Edit mode. Each grid has a card on Stage.
   - In Play mode, the title is the name of the grid. The right of the title
-    row holds a tab per grid, a pencil that opens Edit mode and a "+" that
-    adds a grid. A click on a pad or its key plays it. A second press
+    row holds a pencil that opens Edit mode. A click on a pad or its key plays it. A second press
     pauses a scene with music or a track, as in the Library. A Stage
     scene with no music plays over the track that plays alone, and a track
     plays under such a scene (`play.ts`). The keys are
     the first four rows of the keyboard, by the place of the key
     (`keys.ts`).
   - Edit mode changes a draft of the grid. The title becomes a field for
-    the name. The right of the title row holds Size, Delete, Cancel and
-    Save. Delete asks first. Save writes the draft, and Cancel drops it.
+    the name. The right of the title row holds the room, Size, Delete and
+    Save. Delete asks first. Save writes the draft.
     The page asks before it leaves a draft with changes.
   - In Edit mode, a panel on the right of the grid lists the items that no
     other pad of the grid plays (`panel.ts`). A click on a cell selects it,

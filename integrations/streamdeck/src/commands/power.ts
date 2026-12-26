@@ -5,7 +5,6 @@ import { settle } from "./outcome.ts";
 
 export type Power = "toggle" | "on" | "off";
 
-/** The keys show the new state before the lights take it. */
 export class Switch {
   readonly #studio: Studio;
   readonly #room: string;

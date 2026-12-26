@@ -38,7 +38,6 @@ export interface BarOptions {
   /** The start value of the slider, in percent. */
   level(): number;
   dim(percent: number): void;
-  /** `anchor` is the color button. */
   color(anchor: HTMLElement): void;
   /** A click on the scene button: save the lights shown. `anchor` is the button. */
   save(anchor: HTMLElement): void;
@@ -86,7 +85,6 @@ function refreshButton(refresh: () => Promise<void>): HTMLButtonElement {
   return button;
 }
 
-/** A second click closes the bubble that `open` anchors to the button. */
 function bubbleButton(path: string, label: string, open: (anchor: HTMLElement) => void): HTMLButtonElement {
   const button = toolButton(path, label);
   button.setAttribute("aria-expanded", "false");

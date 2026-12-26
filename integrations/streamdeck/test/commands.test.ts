@@ -37,7 +37,7 @@ test("a long name breaks at its spaces", () => {
   assert.equal(wrap(""), "");
 });
 
-test("a silent event stream ends with an error", async () => {
+test("a silent event stream ends", async () => {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(new TextEncoder().encode('data: {"kind":"pla'));

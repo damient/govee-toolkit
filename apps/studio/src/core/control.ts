@@ -186,7 +186,6 @@ export function meanLevel(states: (Status | null)[]): number {
 export interface Target<T, C extends Change> {
   id: (item: T) => string;
   took: (item: T, change: C) => void;
-  /** The light does not answer now. */
   gone: (item: T) => void;
   failed: (item: T, message: string | null) => void;
 }

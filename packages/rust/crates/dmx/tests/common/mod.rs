@@ -167,8 +167,7 @@ pub(crate) fn timing() -> Timing {
     }
 }
 
-/// The commands the device got, without the status requests: each verification
-/// goes out some time after its command.
+/// Without the status requests: a verification goes out later than its command.
 pub(crate) fn cmds(simulator: &Simulator) -> Vec<String> {
     simulator
         .received()

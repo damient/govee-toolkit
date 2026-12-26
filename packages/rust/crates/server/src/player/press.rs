@@ -57,8 +57,7 @@ async fn run(api: &Api, track: Option<&str>, scene: &str) -> Result<Value, Refus
         .await
 }
 
-/// The player that holds the scene. An active basic scene took its lights, so
-/// a press then loads the scene again.
+/// `None` also with an active basic scene, which took the lights of the scene.
 async fn holder(api: &Api, track: Option<&str>, scene: &str) -> Result<Option<Value>, Refused> {
     let list = api.get("/players").await?;
     let held = at(&list, "players").as_array().and_then(|players| {

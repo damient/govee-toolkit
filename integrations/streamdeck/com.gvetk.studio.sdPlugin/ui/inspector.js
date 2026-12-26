@@ -34,7 +34,7 @@ function group(label, scenes) {
   return node;
 }
 
-/** `lost` names the choice when `items` does not have it: Studio can be closed, and the choice must stay. */
+/** `lost` names a choice that `items` does not have: it must stay while Studio is closed. */
 function fillSelect(select, { items, chosen, lost, nodes }) {
   // A new list under the pointer closes the open menu.
   const drawn = JSON.stringify([items, chosen]);
@@ -114,7 +114,6 @@ function bindServer(tell) {
   });
 }
 
-/** Stream Deck calls it when the pane opens. */
 globalThis.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
   translate(JSON.parse(info).application.language);
   const { action, payload } = JSON.parse(actionInfo);

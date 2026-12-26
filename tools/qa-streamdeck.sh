@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Runs the checks of integrations/streamdeck. Install the dependencies first:
-# `npm ci`.
+# Runs the checks of integrations/streamdeck. Run `npm ci` there first.
 
 set -uo pipefail
 

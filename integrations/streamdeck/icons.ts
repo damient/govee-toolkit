@@ -44,12 +44,11 @@ const template = (marks: Mark[]): string =>
   '<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="FROM"/><stop offset="1" stop-color="TO"/></linearGradient>' +
   `</defs><rect width="72" height="72" fill="url(#g)"/>${marks.map((item) => mark({ ...item, color: "MARK" })).join("")}</svg>\n`;
 
-/** Stream Deck takes a white icon in its list of actions. */
+/** For the list of actions: Stream Deck wants white icons there. */
 const listed = (d: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">${mark({ d, size: 24, x: 0, y: 0 })}</svg>\n`;
 
 const center = (d: string, more: Partial<Mark> = {}): Mark => ({ d, size: 38, x: 17, y: 17, ...more });
-/** Leaves the bottom of the key to its title. */
 const above = (d: string, size = 28): Mark => ({ d, size, x: 36 - size / 2, y: 9 });
 
 type Icon = (name: string) => string;

@@ -13,7 +13,7 @@ function eventOf(line: string): Json | null {
   }
 }
 
-/** Throws when the stream goes silent. */
+/** Ends with no error when the stream goes silent. */
 export async function* events(stream: ReadableStream<Uint8Array>, silence = SILENCE_MS): AsyncGenerator<Json> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();

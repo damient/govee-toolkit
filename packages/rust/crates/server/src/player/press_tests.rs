@@ -12,7 +12,6 @@ async fn press(app: &Router, body: &str) -> (StatusCode, Value) {
     call(app, "POST", "/api/player/press", body).await
 }
 
-/// Adds the basic scene `scene-1` and marks it as active.
 async fn mark(app: &Router) {
     let scene = json!({ "name": "Red", "lights": [{ "device": "AA" }] }).to_string();
     call(app, "POST", "/api/basic-scenes", &scene).await;

@@ -14,7 +14,6 @@ export const roomTitle = (studio: Studio, { room = "", roomName = "" }: Partial<
   room === "" ? "" : wrap(studio.rooms.find((item) => item.id === room)?.name ?? roomName);
 
 export class PowerKey extends StudioKey<RoomSettings & { power: string }> {
-  /** By room: two keys of one room share their commands. */
   readonly #switches = new Map<string, Switch>();
 
   constructor(studio: Studio) {

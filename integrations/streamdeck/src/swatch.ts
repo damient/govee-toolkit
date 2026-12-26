@@ -27,7 +27,6 @@ export class Swatch {
     this.#templates.set(name, template);
     const [red, green, blue] = rgb;
     const light = 0.299 * red + 0.587 * green + 0.114 * blue > 150;
-    // The title is white: the bottom of the key stays dark.
     const svg = template
       .replaceAll("FROM", hex(rgb))
       .replaceAll("TO", hex(mix(rgb, [10, 13, 20], 0.75)))

@@ -27,8 +27,7 @@ pub(crate) struct Api {
 pub(crate) struct Refused(pub(crate) StatusCode, pub(crate) String);
 
 impl Api {
-    /// For a route that calls other routes: their events carry the client of
-    /// `headers`. `None` while the server starts.
+    /// `None` while the server starts.
     pub(crate) fn of(share: &Share, headers: &HeaderMap) -> Option<Self> {
         let client = events::client(headers).unwrap_or_default().to_owned();
         Some(Self {
@@ -158,8 +157,7 @@ pub(crate) async fn play(api: &Api, load: Value, room: Option<&str>) -> Result<(
         .map(drop)
 }
 
-/// Loads and plays on the player of the room of the scene. The mark of the
-/// basic scene goes after the load, so a scene that does not load keeps it.
+/// A scene that does not load keeps the mark of the basic scene.
 pub(crate) async fn stage_scene(
     api: &Api,
     track: Option<&str>,

@@ -5,7 +5,6 @@ export async function command(studio: Studio, verb: "play" | "pause" | "stop", p
   await Promise.all(players.map((player) => studio.request("POST", `/player/${verb}${ofPlayer(player)}`, {})));
 }
 
-/** A toggle, or one way alone with `wanted`. With nothing loaded, does nothing. */
 export async function playPause(studio: Studio, wanted: "play" | "pause" | null = null): Promise<void> {
   const players = await studio.readPlayers();
   const by = (state: string): Player[] => players.filter((player) => player.state === state);
