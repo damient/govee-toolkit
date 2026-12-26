@@ -5,11 +5,7 @@ export async function command(studio: Studio, verb: "play" | "pause" | "stop", p
   await Promise.all(players.map((player) => studio.request("POST", `/player/${verb}${ofPlayer(player)}`, {})));
 }
 
-/**
- * Pauses what plays. With nothing that plays, resumes what is paused, else starts what a stop left loaded.
- * With nothing loaded, does nothing.
- * `wanted` keeps one of the two, and does nothing when the player is there already.
- */
+/** A toggle, or one way alone with `wanted`. With nothing loaded, does nothing. */
 export async function playPause(studio: Studio, wanted: "play" | "pause" | null = null): Promise<void> {
   const players = await studio.readPlayers();
   const by = (state: string): Player[] => players.filter((player) => player.state === state);
@@ -23,7 +19,6 @@ export async function playPause(studio: Studio, wanted: "play" | "pause" | null 
   await command(studio, "play", next);
 }
 
-/** Stops every player. A player that plays nothing stays as it is. */
 export async function stop(studio: Studio): Promise<void> {
   const players = await studio.readPlayers();
   await command(

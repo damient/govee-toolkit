@@ -105,7 +105,6 @@ test("the built plugin draws a key, and a press reaches Studio", async (t) => {
   await until(() => got("setState", "power", 1), "state of the power key");
   await until(() => got("setTitle", "scene", "Storm"), "title of the scene key");
 
-  // The request of the pane can come first.
   say({ event: "sendToPlugin", action: "com.gvetk.studio.scene", context: "scene", payload: { ask: true } });
   say({ event: "propertyInspectorDidAppear", action: "com.gvetk.studio.scene", context: "scene", device: "deck" });
   const listed = (): unknown => seen.findLast((m) => m.event === "sendToPropertyInspector")?.payload?.["scenes"];

@@ -2,7 +2,7 @@
 const WIDTH = 11;
 const LINES = 3;
 
-/** Stream Deck wraps no title. Breaks at the spaces, and cuts what does not fit. */
+/** Stream Deck wraps no title. */
 export function wrap(name: string): string {
   const lines: string[] = [];
   for (const word of name.trim().split(/\s+/u)) {

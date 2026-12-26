@@ -1,7 +1,6 @@
 import type { Light } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
 
-/** The lights of a room, or of the home for an empty ID. Throws when the room is gone. */
 function lightsOf(studio: Studio, room: string): Light[] {
   const lights = [...studio.lights.values()];
   if (room === "") return lights;
@@ -22,7 +21,7 @@ export async function awake(studio: Studio, room: string): Promise<Light[]> {
 }
 
 export function isLit(studio: Studio, room = ""): boolean {
-  // A key of a room that is gone shows its lights off.
+  // `answering` throws for a room that is gone.
   if (room !== "" && !studio.rooms.some((item) => item.id === room)) return false;
   return answering(studio, room).some((light) => light.on === true);
 }

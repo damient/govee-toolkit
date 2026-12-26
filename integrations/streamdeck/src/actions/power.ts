@@ -4,7 +4,7 @@ import type { Studio } from "../studio/studio.ts";
 import { wrap } from "../title.ts";
 import { type Look, StudioKey, wantedOf } from "./base.ts";
 
-/** The settings of a key for a room. `roomName` is for the title before Studio answers. */
+/** `roomName` is for the title before Studio answers. */
 export interface RoomSettings extends Record<string, string> {
   room: string;
   roomName: string;

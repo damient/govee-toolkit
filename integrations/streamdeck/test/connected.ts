@@ -3,7 +3,6 @@ import type { TestContext } from "node:test";
 import { Studio } from "../src/studio/studio.ts";
 import { FakeStudio, until } from "./studio.ts";
 
-/** A `Studio` that read everything from a fake one. */
 export async function connected(t: TestContext): Promise<{ fake: FakeStudio; studio: Studio }> {
   const fake = new FakeStudio();
   const address = await fake.start();

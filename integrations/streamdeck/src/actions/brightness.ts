@@ -7,7 +7,6 @@ const STEP = 10;
 export class BrightnessKey extends StudioKey<{ step: string }> {
   readonly #dimmer: Dimmer;
   readonly #way: 1 | -1;
-  /** Leaves the bottom of the key to the level. */
   readonly #image: string;
 
   constructor(studio: Studio, dimmer: Dimmer, way: 1 | -1) {

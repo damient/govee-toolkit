@@ -25,7 +25,6 @@ const send = (response: ServerResponse, status: number, body: unknown): void => 
   response.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
 };
 
-/** Studio with the routes that the plugin calls. `calls` keeps the writes. */
 export class FakeStudio {
   calls: Call[] = [];
   code: string | null = null;
@@ -172,7 +171,6 @@ export class FakeStudio {
   }
 }
 
-/** Waits for a condition that an event brings. */
 export async function until(ready: () => boolean, what: string): Promise<void> {
   const end = Date.now() + 5000;
   while (!ready()) {

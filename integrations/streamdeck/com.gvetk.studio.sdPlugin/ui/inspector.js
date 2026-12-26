@@ -4,11 +4,11 @@ const LINKS = {
   code: "Studio asks for its access code.",
 };
 
-/** The texts of the language of Stream Deck, by their English text. `build.ts` writes `STRINGS` from the language files. */
+/** By the English text. `build.ts` writes `STRINGS`. */
 let strings = {};
 const t = (english) => String(strings[english] ?? english);
 
-/** The texts of the page itself. Runs before the lists get the names of the user. */
+/** Call it before the lists get the names of the user. */
 function translate(language) {
   strings = globalThis.STRINGS?.[language] ?? {};
   document.documentElement.lang = Object.keys(strings).length === 0 ? "en" : language;
@@ -18,7 +18,6 @@ function translate(language) {
 
 const byId = (id) => document.querySelector(`#${id}`);
 
-/** The address that the plugin gave last. `null` before its first answer. */
 let known = null;
 
 function option(value, label) {
@@ -55,13 +54,11 @@ function drawScenes(scenes, settings) {
   fillSelect(byId("scene"), { items: scenes, chosen: settings.scene ?? "", lost: settings.name ?? t("Unknown scene"), nodes });
 }
 
-/** The first choice of each list, and what the plugin sends for it. */
 const LISTS = {
   room: { none: "All rooms", items: "rooms" },
   program: { none: "Choose a program", items: "programs" },
 };
 
-/** The key keeps the name too, for its title while Studio is closed. */
 function drawLists(view, settings) {
   for (const select of document.querySelectorAll("[data-list]")) {
     const { list } = select.dataset;
@@ -72,7 +69,6 @@ function drawLists(view, settings) {
   }
 }
 
-/** A key has a white or a color. */
 function drawLook(settings) {
   for (const node of document.querySelectorAll("[data-look]")) node.classList.toggle("other", node.dataset.look !== (settings.look ?? "white"));
 }
@@ -90,7 +86,6 @@ function drawLink(view) {
   }
 }
 
-/** The fields that write one setting of the key. */
 function bindSelects(settings, save) {
   for (const select of document.querySelectorAll("[data-setting]")) {
     const key = select.dataset.setting;

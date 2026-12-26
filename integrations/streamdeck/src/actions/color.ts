@@ -5,7 +5,6 @@ import { type Look, StudioKey } from "./base.ts";
 import { type RoomSettings, roomTitle } from "./power.ts";
 
 interface ColorSettings extends RoomSettings {
-  /** `white` or `color`. */
   look: string;
   color: string;
   kelvin: string;

@@ -10,7 +10,6 @@ export async function playScene(studio: Studio, key: string): Promise<void> {
   const scene = findScene(studio, key);
   if (scene === undefined) throw new Error("the scene is gone");
   if (scene.kind === "basic") {
-    // The server pauses or resumes the track of the active scene.
     check(await studio.request("POST", `/basic-scenes/${encodeURIComponent(scene.id)}/play`, { transition: true }));
     return;
   }

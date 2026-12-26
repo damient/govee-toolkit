@@ -6,7 +6,6 @@ import { type Look, StudioKey } from "./base.ts";
 
 const image = (kind: string, active: boolean): string => `imgs/actions/scene-${kind}${active ? "-active" : ""}.svg`;
 
-/** `name` is the last name of the scene, for the title before Studio answers. */
 interface SceneSettings extends Record<string, string> {
   scene: string;
   name: string;
@@ -25,7 +24,6 @@ export class SceneKey extends StudioKey<SceneSettings> {
     const scene = findScene(this.studio, key);
     const active = scene !== undefined && shows(scene, this.studio.active, this.studio.players);
     const title = wrap(scene?.name ?? name);
-    // Before Studio answers, a chosen scene has its name alone.
     return { image: title === "" ? null : image(scene?.kind ?? "stage", active), title };
   }
 

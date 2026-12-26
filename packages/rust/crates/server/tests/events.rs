@@ -19,7 +19,6 @@ async fn put_rooms(app: &Router, body: &str) -> StatusCode {
     app.clone().oneshot(request).await.unwrap().status()
 }
 
-/// The stream, after the comment that opens it before any event.
 async fn open_events(app: &Router) -> Body {
     let stream = app
         .clone()

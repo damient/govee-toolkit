@@ -13,12 +13,11 @@ export type Bounds = readonly [number, number];
 
 export interface Light {
   id: string;
-  /** `null` when the light did not answer. */
   on: boolean | null;
   brightness: number | null;
   range: Bounds | null;
   color: boolean;
-  /** In kelvin. `null` for a light with no white temperature. */
+  /** In kelvin. */
   white: Bounds | null;
 }
 
@@ -27,7 +26,6 @@ export interface Scene {
   id: string;
   track: string | null;
   name: string;
-  /** The title of the track of a Stage scene. */
   title: string | null;
 }
 
@@ -42,7 +40,6 @@ export function readPlayer(body: Json): Player {
   };
 }
 
-/** The query that names the player of this state. */
 export const ofPlayer = (player: Player): string => (player.device === null ? "" : `?device=${encodeURIComponent(player.device)}`);
 
 function boundsOf(value: unknown): Bounds | null {
@@ -72,7 +69,6 @@ export function readBasicScenes(body: Json): Scene[] {
 function stageScenes(list: unknown, track: string | null, title: string | null): Scene[] {
   return objects(list).flatMap((scene) => {
     const id = text(scene["id"]);
-    // An item with an error does not load.
     return id === null || isObject(scene["error"]) || text(scene["error"]) !== null
       ? []
       : [{ kind: "stage", id, track, name: text(scene["name"]) ?? id, title }];
@@ -87,11 +83,11 @@ export function readStageScenes(library: Json): Scene[] {
   return [...stageScenes(library["scenes"], null, null), ...tracks];
 }
 
-/** The value of a scene in the settings of a key. Two tracks can have a scene with the same ID. */
+/** Two tracks can have a scene with the same ID. */
 export const keyOf = (scene: Pick<Scene, "kind" | "id" | "track">): string =>
   JSON.stringify(scene.kind === "basic" ? ["basic", scene.id] : ["stage", scene.id, scene.track]);
 
-/** Whether the lights show the scene now. A basic scene with music stops with its track. */
+/** A basic scene with music stops with its track. */
 export function shows(scene: Scene, active: string | null, players: readonly Player[]): boolean {
   if (scene.kind === "basic") {
     return active === scene.id && (scene.track === null || players.some((player) => running(player) && player.track === scene.track && player.scene === null));
@@ -99,7 +95,6 @@ export function shows(scene: Scene, active: string | null, players: readonly Pla
   return active === null && holder(scene, players) !== undefined;
 }
 
-/** The player that plays or pauses a Stage scene. */
 export function holder(scene: Pick<Scene, "id" | "track">, players: readonly Player[]): Player | undefined {
   return players.find((player) => running(player) && player.scene === scene.id && player.track === scene.track);
 }
@@ -124,7 +119,6 @@ export interface Dreamview {
   /** `off`, `starting`, `on` or `failed`. */
   state: string;
   mode: Mode;
-  /** The stable code of a fault, for the log. */
   fault: string | null;
 }
 

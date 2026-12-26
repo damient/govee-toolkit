@@ -5,13 +5,9 @@ import { applyMoves } from "./outcome.ts";
 
 const WHITE = "#ffffff";
 
-/** A color as `#rrggbb`, or a white temperature in kelvin. */
 export type Look = { color: string } | { kelvin: number };
 
-/**
- * Turns on every light of the room that takes the look, and gives it the look. An empty `room` is the home.
- * A light takes the white of its own range that is nearest, and a light with colors alone takes white as a color.
- */
+/** An empty `room` is the home. A light that takes the look also turns on. Throws when none takes it. */
 export async function show(studio: Studio, room: string, look: Look): Promise<void> {
   const lights = await awake(studio, room);
   const moves = lights.flatMap((light): { light: typeof light; change: Json }[] => {

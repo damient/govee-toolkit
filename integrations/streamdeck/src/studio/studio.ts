@@ -21,27 +21,20 @@ import {
 } from "./model.ts";
 
 const RETRY_MS = 1000;
-/** A stream that ends sooner waits for the next retry. */
 const HELD_MS = 1000;
-/** How long a press waits for Studio, for example across a restart of the server. */
 const PRESS_MS = 5000;
 
 export interface Access {
-  /** The address that the user typed. Empty for Studio on this computer. */
   address: string;
-  /** The access cookie of that address. */
   cookie: string;
 }
 
-/** One link to Studio, and what it last said. */
 export class Studio {
-  /** Runs when a key must draw itself again. */
   changed: () => void = () => {};
   link: Link = "offline";
   /** The server that answers, or the last one that did. */
   server: Server | null = null;
   players: Player[] = [];
-  /** The ID of the active basic scene. */
   active: string | null = null;
   rooms: Room[] = [];
   programs: Program[] = [];
@@ -67,7 +60,6 @@ export class Studio {
     return [...this.#basic, ...this.#stage];
   }
 
-  /** Drops the link and opens it again, to this address. */
   use(access: Access): void {
     this.#access = access;
     this.#round.abort();
@@ -78,12 +70,10 @@ export class Studio {
     this.#round.abort();
   }
 
-  /** Keeps the link open until `close`. */
   async run(): Promise<void> {
     while (!this.#closed) {
       this.#round = new AbortController();
       const { signal } = this.#round;
-      // One link at a time.
       // oxlint-disable-next-line no-await-in-loop
       const held = await this.#connect(signal).catch((error: unknown) => {
         if (!signal.aborted && this.link === "online") this.#log(`link: ${String(error)}`);
@@ -96,13 +86,12 @@ export class Studio {
       // The stream ended: the server restarts, or it is there and answers at once.
       if (held) continue;
       if (this.link === "online") this.#set("offline");
-      // `use` ends the wait.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- `use` ends the wait
       await sleep(this.#retry, null, { signal }).catch(() => null);
     }
   }
 
-  /** Settles when Studio can take a command, or after `limit` at most. */
+  /** Settles when Studio can take a command, or after `limit`. Never rejects. */
   async ready(limit = PRESS_MS): Promise<void> {
     if (this.link === "code") return;
     const online = async (): Promise<void> => {
@@ -118,7 +107,7 @@ export class Studio {
     timer.abort();
   }
 
-  /** Throws when no server answered yet. */
+  /** Rejects while the link is not `online`. */
   request(method: string, path: string, body?: Json): Promise<Json> {
     if (this.server === null || this.link !== "online") return Promise.reject(new Error("Studio does not answer"));
     return call(this.server, method, path, body);
@@ -138,7 +127,6 @@ export class Studio {
     return light;
   }
 
-  /** A light that does not answer keeps no state. */
   async readLights(): Promise<void> {
     const body = await this.request("GET", "/devices");
     const ids = objects(body["devices"]).flatMap((device) => text(device["id"]) ?? []);
@@ -163,7 +151,7 @@ export class Studio {
     this.changed();
   }
 
-  /** Answers whether the link was up: the caller then connects again at once. */
+  /** Answers whether the link held: the caller then connects again at once. */
   async #connect(signal: AbortSignal): Promise<boolean> {
     const { address, cookie } = this.#access;
     const { server, link } = await find(candidates(address), cookie);
@@ -227,7 +215,7 @@ export class Studio {
     }
   }
 
-  /** Settles when all but the lights is read. Never rejects. */
+  /** Does not wait for the lights. Never rejects. */
   async #load(what: string): Promise<void> {
     const all = what === "all";
     const parts: Promise<unknown>[] = [];

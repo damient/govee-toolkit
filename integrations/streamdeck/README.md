@@ -20,9 +20,8 @@ and no device data.
 
 A press shows the new state before the lights take it. When they do not, the
 key shows the real state again. The keys also follow the changes that Studio
-and its other clients make. A key
-shows the alert of Stream Deck when a command fails. The reason is in the log
-of the plugin.
+and its other clients make. A key shows the alert of Stream Deck when a
+command fails. The reason is in the log of the plugin.
 
 While Live is on, Studio refuses the commands to the lights, and the key shows
 the alert.
@@ -43,8 +42,7 @@ keeps the access cookie in its Stream Deck settings, and not the code.
 The keys and the settings follow the language of Stream Deck: English, French,
 German and Spanish. `<language>.json` in the plugin folder holds the texts,
 by their English text for the settings. The build writes `en.json` from the
-manifest. Stream Deck also takes Japanese,
-Korean and Chinese, which show in English.
+manifest. In another language, the keys and the settings show in English.
 
 ## Build and install
 
@@ -65,8 +63,9 @@ restarts the plugin only when the developer mode of Stream Deck is on
 `dist/com.gvetk.studio.streamDeckPlugin`.
 
 `npm run build` draws the images of the keys in `icons.ts`, from the icons of
-Studio (`apps/studio/src/components/icon/icon.ts`). The bundle takes the tint of
-a white from `apps/studio/src/components/light/white.ts`.
+Studio (`icon.ts` and `pages.ts` in `apps/studio/src/components/icon/`). The
+bundle takes the tint of a white from
+`apps/studio/src/components/light/white.ts`.
 
 ## Test
 
@@ -76,8 +75,8 @@ npm run lint
 npm test
 ```
 
-The tests start the built plugin against a fake Stream Deck and a fake Studio.
-They reach no light. `tools/qa-streamdeck.sh` runs every check.
+The tests run the commands against a fake Studio, and the built plugin against
+a fake Stream Deck too. They reach no light. `tools/qa-streamdeck.sh` runs every check.
 
 `GOVEE_CONFIG` moves `config.yaml` alone. To test against a real
 `govee-server` without a change to your own rooms and scenes, start it with

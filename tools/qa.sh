@@ -163,7 +163,7 @@ fi
 # The Python binding, the Node binding and the integrations each carry
 # a script of their own. One check here runs one script there, and its summary
 # prints inside this one when it fails.
-if outside_scope "other packages" "the bindings, the MCP server and the apps; run tools/qa.sh"; then
+if outside_scope "other packages" "the bindings, the integrations and the apps; run tools/qa.sh"; then
   :
 else
   check_script python "$root/tools/qa-python.sh"

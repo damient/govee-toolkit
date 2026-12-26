@@ -13,7 +13,7 @@ function eventOf(line: string): Json | null {
   }
 }
 
-/** Each `data:` line of a stream of server-sent events. Throws when the stream goes silent. */
+/** Throws when the stream goes silent. */
 export async function* events(stream: ReadableStream<Uint8Array>, silence = SILENCE_MS): AsyncGenerator<Json> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
@@ -23,7 +23,6 @@ export async function* events(stream: ReadableStream<Uint8Array>, silence = SILE
       const timer = setTimeout(() => {
         reader.cancel(new Error("the event stream is silent")).catch(() => null);
       }, silence);
-      // The events come in order, one read at a time.
       // oxlint-disable-next-line no-await-in-loop
       const { done, value } = await reader.read().finally(() => {
         clearTimeout(timer);

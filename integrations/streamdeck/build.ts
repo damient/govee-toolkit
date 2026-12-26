@@ -13,7 +13,6 @@ const studioIcons = join(icons, "icon.ts");
 
 type Texts = Record<string, Record<string, unknown>>;
 
-/** The texts of the settings pane, by language. */
 async function translations(): Promise<Texts> {
   const files = (await readdir(plugin)).filter((name) => /^[a-z]{2}\.json$/u.test(name) && name !== "en.json");
   const texts = files.toSorted().map(async (name) => {
@@ -37,7 +36,6 @@ async function english(texts: Texts): Promise<string> {
   return JSON.stringify({ Name, Description, ...Object.fromEntries(actions), Localization: Object.fromEntries(keys) }, null, 2);
 }
 
-/** The license of each package that the bundle carries. */
 async function licenses(inputs: string[]): Promise<string> {
   const folders = new Set(inputs.flatMap((input) => /^(?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/]+/u.exec(input)?.[0] ?? []));
   const texts = [...folders].toSorted().map(async (folder) => {

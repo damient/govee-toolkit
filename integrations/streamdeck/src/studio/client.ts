@@ -7,7 +7,7 @@ const TIMEOUT_MS = 30_000;
 const PROBE_MS = 2000;
 const COOKIE = "studio_access";
 
-/** An answer of Studio that is not a success. `code` is the stable code of the error, when the route gives one. */
+/** `code` is the stable code of the error, when the route gives one. */
 export class Refused extends Error {
   readonly status: number;
   readonly code: string | null;
@@ -21,12 +21,11 @@ export class Refused extends Error {
   }
 }
 
-/** The `applied` event of an `/apply` of this plugin carries it as `client`. The other requests carry `streamdeck`. */
+/** The `applied` event of an `/apply` of this plugin carries it as `client`. */
 export const APPLIER = `streamdeck-${randomUUID()}`;
 
 export interface Server {
   origin: string;
-  /** The value of the access cookie, or an empty string. */
   cookie: string;
 }
 
@@ -60,7 +59,6 @@ export async function call(server: Server, method: string, path: string, body?: 
   return isObject(answer) ? answer : {};
 }
 
-/** Whether Studio answers there, and whether it takes a request of this plugin. */
 async function probe(server: Server): Promise<"none" | "code" | "open"> {
   try {
     const response = await ask(server, "/access", { signal: AbortSignal.timeout(PROBE_MS) });
@@ -74,19 +72,16 @@ async function probe(server: Server): Promise<"none" | "code" | "open"> {
 
 export type Link = "offline" | "code" | "online";
 
-/** The first server of `origins` that answers. */
 export async function find(origins: string[], cookie: string): Promise<{ server: Server | null; link: Link }> {
   for (const origin of origins) {
     const server = { origin, cookie };
-    // The first server of the order wins.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- the first server of the order wins
     const answer = await probe(server);
     if (answer !== "none") return { server, link: answer === "open" ? "online" : "code" };
   }
   return { server: null, link: "offline" };
 }
 
-/** Trades the access code for the value of the cookie. Throws `Refused` on a wrong code. */
 export async function login(origin: string, code: string): Promise<string> {
   const response = await ask({ origin, cookie: "" }, "/access/login", {
     method: "POST",

@@ -2,7 +2,6 @@ import { type Mode, readDreamview } from "../studio/model.ts";
 import type { Studio } from "../studio/studio.ts";
 import type { Power } from "./power.ts";
 
-/** With no `mode`, a run in any mode counts. */
 export function isRunning(studio: Studio, mode: Mode | null): boolean {
   const { state, mode: current } = studio.dreamview;
   return (state === "on" || state === "starting") && (mode === null || mode === current);

@@ -13,7 +13,6 @@ function reason(error: unknown): string {
   return error.code === "access_wait" ? "Too many wrong codes. Wait a few minutes, then try again." : "Studio refused the code.";
 }
 
-/** The settings pane of a key: the state of the link, the lists of scenes, rooms and programs, the address and the access code. */
 export class Inspector {
   readonly #studio: Studio;
   #access: Access;

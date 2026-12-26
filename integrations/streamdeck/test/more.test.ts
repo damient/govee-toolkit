@@ -54,7 +54,6 @@ test("DreamView starts, stops, and changes its mode", async (t) => {
   await dreamview(studio, "screen", "on");
   assert.equal(isRunning(studio, "screen"), true);
   assert.equal(isRunning(studio, "music"), false);
-  // The off of a key stops a run in the other mode.
   await dreamview(studio, "music", "off");
   await assert.rejects(dreamview(studio, "music", "on"), /permission/u);
   assert.equal(isRunning(studio, null), false);

@@ -3,5 +3,4 @@
 /com.gvetk.studio.sdPlugin/imgs/actions/
 /com.gvetk.studio.sdPlugin/ui/strings.js
 /com.gvetk.studio.sdPlugin/en.json
-# The Stream Deck SDK writes its log there.
 /com.gvetk.studio.sdPlugin/logs/

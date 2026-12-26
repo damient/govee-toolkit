@@ -6,7 +6,6 @@
     "moduleResolution": "nodenext",
     "types": ["node"],
     "noEmit": true,
-    // `node` runs the `.ts` imports as they are, and esbuild bundles them.
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,

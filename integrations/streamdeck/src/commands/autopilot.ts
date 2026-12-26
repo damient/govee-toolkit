@@ -8,7 +8,6 @@ export function findProgram(studio: Studio, id: string): Program | undefined {
   return studio.programs.length === 1 ? studio.programs[0] : undefined;
 }
 
-/** Whether the program runs, or any of them for a key with no program. */
 export function isActive(studio: Studio, id: string): boolean {
   const program = findProgram(studio, id);
   return program === undefined ? id === "" && studio.programs.some((item) => item.running) : program.running;

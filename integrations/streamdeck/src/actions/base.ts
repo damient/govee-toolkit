@@ -8,20 +8,17 @@ export const PLUGIN = "com.gvetk.studio";
 type Settings = Record<string, string>;
 
 export interface Look {
-  /** For a key with two states in the manifest. */
   state?: 0 | 1;
-  /** A path in the plugin, or a data URI. `null` for the image of the manifest. */
+  /** A path in the plugin or a data URI. `null` shows the image of the manifest. */
   image?: string | null;
   title?: string;
 }
 
-/** `desired` wins: it is the state of a key in a multi-action. */
 export function wantedOf(setting: string | undefined, desired: 0 | 1 | null): Power {
   if (desired !== null) return desired === 1 ? "on" : "off";
   return setting === "on" || setting === "off" ? setting : "toggle";
 }
 
-/** A key that draws itself from the state of Studio and sends one command at a press. */
 export abstract class StudioKey<T extends Settings = Settings> extends SingletonAction<T> {
   override readonly manifestId: string;
   protected readonly studio: Studio;

@@ -10,17 +10,14 @@ function mix(from: Rgb, to: Rgb, part: number): Rgb {
 
 const hex = (rgb: Rgb): string => `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 
-/** The images of the keys that show a color. */
 export class Swatch {
   readonly #folder: string;
   readonly #templates = new Map<string, string>();
 
-  /** `folder` holds the templates, which `build.ts` writes. */
   constructor(folder: string) {
     this.#folder = folder;
   }
 
-  /** `color` is `#rrggbb`. `titled` leaves the bottom of the key to a title. */
   color(color: string, titled: boolean): string {
     const at = (from: number): number => Number.parseInt(color.slice(from, from + 2), 16);
     return this.#image(titled ? "color-template-room" : "color-template", [at(1), at(3), at(5)]);

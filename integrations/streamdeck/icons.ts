@@ -18,7 +18,6 @@ type Gradient = readonly [string, string];
 
 interface Mark {
   d: string;
-  /** The side of the icon, on a key of 72. */
   size: number;
   x: number;
   y: number;
@@ -29,7 +28,6 @@ interface Mark {
 const mark = ({ d, size, x, y, solid = false, color = "#fff" }: Mark): string =>
   `<path transform="translate(${String(x)} ${String(y)}) scale(${String(size / 24)})" d="${d}" fill="${solid ? color : "none"}" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-/** `lit` adds the ring of a scene that plays. */
 function key([from, to]: Gradient, marks: Mark[], lit = false): string {
   const ring = lit ? '<rect x="2" y="2" width="68" height="68" rx="9" fill="none" stroke="#fff" stroke-width="3"/>' : "";
   return (
@@ -51,7 +49,7 @@ const listed = (d: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">${mark({ d, size: 24, x: 0, y: 0 })}</svg>\n`;
 
 const center = (d: string, more: Partial<Mark> = {}): Mark => ({ d, size: 38, x: 17, y: 17, ...more });
-/** For a key with a title: leaves the bottom to it. The other images are for a key with none. */
+/** Leaves the bottom of the key to its title. */
 const above = (d: string, size = 28): Mark => ({ d, size, x: 36 - size / 2, y: 9 });
 
 type Icon = (name: string) => string;
@@ -112,7 +110,6 @@ function sceneImages(of: Icon): Record<string, string> {
   };
 }
 
-/** The `d` of each icon of Studio, by name. */
 async function iconsOf(files: string[]): Promise<Icon> {
   const modules: unknown[] = await Promise.all(files.map((file) => import(pathToFileURL(file).href)));
   const paths = Object.assign({}, ...modules) as unknown;
@@ -126,7 +123,6 @@ async function iconsOf(files: string[]): Promise<Icon> {
   };
 }
 
-/** Draws the images of the actions from the paths of the icons of Studio. */
 export async function drawIcons(folder: string, files: string[]): Promise<void> {
   const of = await iconsOf(files);
   const images = { ...lightImages(of), ...sceneImages(of) };
