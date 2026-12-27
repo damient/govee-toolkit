@@ -1,6 +1,5 @@
-import "../home/scene-form.css";
 import { type Library, type SceneMode, type Track, createScene, library } from "../../core/stage.ts";
-import { field, nameInput, pickAudio } from "../home/scene-form.ts";
+import { field, nameInput, pickAudio } from "../../components/scene-form/scene-form.ts";
 import { DURATION } from "./scene/inspector.ts";
 import { PADS, PLUS } from "../../components/icon/icon.ts";
 import type { Room } from "../../core/api.ts";
@@ -11,8 +10,8 @@ import { go } from "../../core/router.ts";
 import { menu } from "../../components/menu/menu.ts";
 import { ROOM, SCENE } from "./index.ts";
 import { importTrack } from "../../core/library.ts";
-import { NEW_GRID, padsHref } from "../pads/paths.ts";
-import { NEW_ROOM, liveHref, stageHref } from "./paths.ts";
+import { NEW_GRID, padsHref } from "../../core/pads-paths.ts";
+import { NEW_ROOM, liveHref, stageHref } from "../../core/stage-paths.ts";
 import { freeName, t } from "../../core/i18n.ts";
 
 const ADD = "+add";

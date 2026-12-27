@@ -1,7 +1,7 @@
 // A control shows only when every light of the cue takes it.
 
 import { LOOK_KEYS, lookTabs } from "./cue-look-tabs.ts";
-import { slider, switchRow } from "../../home/panel/fields.ts";
+import { slider, switchRow } from "../../../components/look/fields.ts";
 import type { Common } from "./cue-lights.ts";
 import type { CueSet } from "../../../core/stage.ts";
 import { element } from "../../../core/dom.ts";

@@ -7,7 +7,8 @@
 | Local CI mirror, Python only | [`qa-python.sh`](qa-python.sh) |
 | Local CI mirror, Node only | [`qa-node.sh`](qa-node.sh) |
 | Local CI mirror, MCP server only | [`qa-mcp.sh`](qa-mcp.sh) |
-| Pass/fail reporter the four share | [`lib/qa.sh`](lib/qa.sh) |
+| Local CI mirror, Stream Deck plugin only | [`qa-streamdeck.sh`](qa-streamdeck.sh) |
+| Pass/fail reporter that the `qa` scripts share | [`lib/qa.sh`](lib/qa.sh) |
 | Build artifact sweep | [`clean-target.sh`](clean-target.sh) |
 | Redaction check | [`check-captures.sh`](check-captures.sh) |
 | Art-Net capture recorder | [`record-artnet.py`](record-artnet.py) |
@@ -125,7 +126,12 @@ then the build, the types, the lint and the tests of `integrations/mcp`. It
 needs `npm ci && npm run link:binding` in `integrations/mcp`, and reports a
 missing install as skipped.
 
-`lib/qa.sh` holds what the four scripts share: the check runner, the skip rule
+`qa-streamdeck.sh` mirrors the `streamdeck` job of `ci.yml`: the build, the
+types, the lint, the manifest, the tests and the file length of
+`integrations/streamdeck`. It needs `npm ci` in `integrations/streamdeck`, and
+reports a missing install as skipped.
+
+`lib/qa.sh` holds what the `qa` scripts share: the check runner, the skip rule
 and the summary. Each script sources it and declares its own checks, so the
 report reads the same either way. It carries no shebang, so it names its shell
 with a `# shellcheck shell=bash` directive.

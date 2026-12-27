@@ -1,8 +1,8 @@
 import type { Vec3 } from "../../../../core/stage.ts";
 import type { Seen } from "./api.ts";
-import { state } from "../model.ts";
-import { type Box, blocks, hit } from "../ray.ts";
-import { dot, sub } from "../strip.ts";
+import { state } from "../../../../components/room-view/model.ts";
+import { type Box, blocks, hit } from "../../../../components/room-view/ray.ts";
+import { dot, sub } from "../../../../components/room-view/strip.ts";
 
 type Px = [number, number];
 

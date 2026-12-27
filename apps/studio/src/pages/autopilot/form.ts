@@ -3,10 +3,10 @@ import { type Key, t } from "../../core/i18n.ts";
 import { TRANSITION_MAX } from "../../core/prefs.ts";
 import { NAME_MAX } from "../../core/basic-scenes.ts";
 import type { Room } from "../../core/api.ts";
-import type { Targets } from "../remote/targets.ts";
+import type { Targets } from "../../core/targets.ts";
 import { element } from "../../core/dom.ts";
 import { help } from "../../components/help/help.ts";
-import { choices } from "./labels.ts";
+import { choices } from "../../core/autopilot-labels.ts";
 import { type Played, randomRow, scheduleRow, section, timedRow } from "./rows.ts";
 
 function field(label: Key, control: HTMLElement, hint?: Key): HTMLLabelElement {

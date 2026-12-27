@@ -1,15 +1,15 @@
 import type { Block } from "../../../core/stage.ts";
-import { holdAim } from "./angles.ts";
-import { mainLens } from "./lens.ts";
-import { changed, checkpoint, round, state } from "./model.ts";
-import { trunkOf } from "./tree.ts";
-import { DEFAULTS, KINDS, type Kind, LEVELS, hasFront, kindOf } from "./furniture.ts";
-import { cameraFields } from "./camera.ts";
-import { numberField } from "./fields.ts";
+import { holdAim } from "../../../components/room-view/angles.ts";
+import { mainLens } from "../../../components/room-view/lens.ts";
+import { changed, checkpoint, round, state } from "../../../components/room-view/model.ts";
+import { trunkOf } from "../../../components/room-view/tree.ts";
+import { DEFAULTS, KINDS, type Kind, LEVELS, hasFront, kindOf } from "../../../components/room-view/furniture.ts";
+import { cameraFields } from "../../../components/room-view/camera.ts";
+import { numberField } from "../../../components/room-view/fields.ts";
 import { line } from "../../../components/line/line.ts";
-import { marks } from "./marks.ts";
-import { kindItems, levelsOf, solidItems, switchRow, treeFields, wallOf } from "./widgets.ts";
-import { choice } from "./fold.ts";
+import { marks } from "../../../components/room-view/marks.ts";
+import { kindItems, levelsOf, solidItems, switchRow, treeFields, wallOf } from "../../../components/room-view/widgets.ts";
+import { choice } from "../../../components/room-view/fold.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** The width keeps the middle of the tree in place. The trunk and the crown stack up to the height. */

@@ -1,5 +1,5 @@
 import { type Outputs, audioOutputs } from "../../../core/audio.ts";
-import { changed, checkpoint, state } from "./model.ts";
+import { changed, checkpoint, state } from "../../../components/room-view/model.ts";
 import { element } from "../../../core/dom.ts";
 import { help } from "../../../components/help/help.ts";
 import { t } from "../../../core/i18n.ts";

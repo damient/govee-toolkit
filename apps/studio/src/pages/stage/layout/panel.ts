@@ -1,23 +1,23 @@
 import type { Block, Fixture, Placed, Vec3 } from "../../../core/stage.ts";
-import { label, round, select, selected, shape, state } from "./model.ts";
+import { label, round, select, selected, shape, state } from "../../../components/room-view/model.ts";
 import { choose, lightList } from "./pick.ts";
-import { chainOf, valid } from "./flood.ts";
-import { erase, tool } from "./keys.ts";
-import { textField, triple } from "./fields.ts";
+import { chainOf, valid } from "../../../components/room-view/flood.ts";
+import { erase, tool } from "../../../components/room-view/keys.ts";
+import { textField, triple } from "../../../components/room-view/fields.ts";
 import { moves } from "./moves.ts";
-import { XYZ } from "./marks.ts";
+import { XYZ } from "../../../components/room-view/marks.ts";
 import { group } from "../../../components/line/line.ts";
-import { isScreen, screenSize } from "./screen.ts";
-import { kindOf } from "./furniture.ts";
+import { isScreen, screenSize } from "../../../components/room-view/screen.ts";
+import { kindOf } from "../../../components/room-view/furniture.ts";
 import { kindFields } from "./kinds.ts";
-import { isCamera } from "./camera.ts";
-import { blocksSection } from "./next.ts";
-import { kindName } from "./widgets.ts";
+import { isCamera } from "../../../components/room-view/camera.ts";
+import { blocksSection } from "../../../components/room-view/next.ts";
+import { kindName } from "../../../components/room-view/widgets.ts";
 import { findButton, swapMenu } from "./swap.ts";
 import { soundSection } from "./audio.ts";
 import { frontOrientation, lampOrientation } from "./orient.ts";
 import { BACK, BULB, CLOSE, PLUS, TRASH, icon } from "../../../components/icon/icon.ts";
-import { KIND_ICONS } from "./tiles.ts";
+import { KIND_ICONS } from "../../../components/room-view/tiles.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
 import { help } from "../../../components/help/help.ts";
@@ -27,7 +27,7 @@ import { t } from "../../../core/i18n.ts";
 import { traceable } from "./trace/keep.ts";
 import { shapeTiles } from "./trace/start.ts";
 import { drawingGroup } from "./drawing.ts";
-import { endDrawing } from "./draw.ts";
+import { endDrawing } from "../../../components/room-view/draw.ts";
 
 
 function section(title: string, ...nodes: (Node | null)[]): HTMLElement {

@@ -7,7 +7,7 @@ import type { Grid, Pad, PadAction } from "../../core/pads.ts";
 import { cellOf } from "./keys.ts";
 import { apply } from "../../core/control.ts";
 import { failedToasts, faultToast } from "../../components/toast/toast.ts";
-import { pressTrack } from "../library/active.ts";
+import { pressTrack } from "../../components/cards/active.ts";
 
 const stageOf = (player: Player | null, pad: Pad): Mark => stageMark(player, pad.track ?? null, pad.scene ?? "");
 

@@ -50,6 +50,7 @@ chooses a transport.
 | Full feature list | `docs/features.md` |
 | The DMX bridge: channels, patch, send policy | `docs/dmx.md` |
 | The MCP server | `integrations/mcp/` |
+| The Stream Deck plugin, a client of the API of `govee-server` | `integrations/streamdeck/` |
 | Studio, the app that controls the lights: server, capture, web UI, desktop app | `packages/rust/crates/server/`, `apps/studio/`, `apps/desktop/` |
 | Why the code is shaped this way | `docs/architecture.md` |
 | Arguments in, exact bytes out | `tests/fixtures/golden/<mode>/<SKU>.json` |
@@ -91,7 +92,8 @@ SKU.
   put a card in a card. Use the shared parts before a new one: `title.ts`,
   `loading.ts`, `notice.ts`, `alert.ts`, `help.ts`, `tooltip.ts`,
   `menu.ts`, `popover.ts`, `family.ts`, `fault.ts`, `toast.ts`, `button.ts`,
-  `seg.ts`.
+  `seg.ts`, the controls of a light in `look/`, and the cards of the Library
+  in `cards/`.
 - **Studio speaks to a user who is not technical.** This applies to every
   string of `apps/studio/src/assets/locales/`:
   - Use everyday words. Say what the user gets or does, not how it works.
@@ -148,7 +150,8 @@ SKU.
 - **A kept comment states its fact and stops.** No preamble, no second sentence
   repeating the first, no re-describing the mechanism the reader is looking at.
 - **English throughout**, including code comments. The translations of
-  Studio are the one exception: `apps/studio/src/assets/locales/<lang>.json`.
+  Studio (`apps/studio/src/assets/locales/<lang>.json`) and of the Stream Deck
+  plugin (`<lang>.json` in its `.sdPlugin` folder) are the exceptions.
 - **A translation follows its English text.** The rules of this section apply
   to a translation as they apply to the English text.
 - **A change to Studio writes `en.json` alone.** Do not edit the other files
@@ -382,6 +385,7 @@ push:
 | `packages/python/` | `tools/qa-python.sh` |
 | `packages/node/` | `tools/qa-node.sh` |
 | `integrations/mcp/` | `tools/qa-mcp.sh` |
+| `integrations/streamdeck/` | `tools/qa-streamdeck.sh` |
 | `apps/studio/` | `tools/qa.sh studio` |
 | `apps/desktop/` | `tools/qa.sh desktop` |
 | `tools/*.sh` | `tools/qa.sh "shell"` |
@@ -429,7 +433,9 @@ the run, since a tag moved to a new commit reruns the job.
   for such a line. The `Signed-off-by` of the person who commits is the only
   attribution.
 - A change to `packages/*/src/`, `apps/studio/src/`,
-  `apps/desktop/src-tauri/src/` or `devices/*.yaml` carries a changelog entry. `/changelog` writes it. CI enforces that too.
+  `apps/desktop/src-tauri/src/`, `integrations/*/src/`, the `.sdPlugin` folder
+  of the Stream Deck plugin or `devices/*.yaml` carries a changelog entry.
+  `/changelog` writes it. CI enforces that too.
 - Releasing is `docs/versioning.md`: the changelog section is the source, a
   signed `<pkg>-vX.Y.Z` tag starts the workflow, and `tools/release-notes.sh`
   fails the run when the tag, the manifest and the changelog heading disagree.

@@ -64,6 +64,10 @@ An MCP server, `govee-toolkit-mcp`, lets an AI assistant on your machine read
 the device catalog and drive the lights. See
 [the MCP guide](https://gvetk.com/docs/mcp/).
 
+A Stream Deck plugin gives you keys that control the lights through Studio, on
+Windows and macOS. It builds from the repository. See
+[`integrations/streamdeck/README.md`](integrations/streamdeck/README.md).
+
 Studio controls the lights from a window: the desktop app on Windows and
 macOS, or `govee-server` in a browser. Its Stage view plays a light scene on
 the lights of a room, in sync with a music track. Its Live view sends the colors

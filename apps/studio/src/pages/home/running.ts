@@ -1,5 +1,5 @@
 import { IDLE, type Program, type Status, autopilot } from "../../core/autopilot.ts";
-import { stopButton } from "../autopilot/now.ts";
+import { stopButton } from "../../components/autopilot-now/autopilot-now.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";
 import { listen } from "../../core/events.ts";

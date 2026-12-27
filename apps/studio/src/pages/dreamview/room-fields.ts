@@ -3,7 +3,7 @@ import { bar, list, option, row, select } from "./fields.ts";
 import { changed, model } from "./model.ts";
 import type { Room } from "../../core/api.ts";
 import { element } from "../../core/dom.ts";
-import { stageHref } from "../stage/paths.ts";
+import { stageHref } from "../../core/stage-paths.ts";
 import { t } from "../../core/i18n.ts";
 
 function stageLink(room: string, placed: boolean): HTMLAnchorElement {

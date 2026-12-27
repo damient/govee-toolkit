@@ -1,6 +1,6 @@
 import type { Block, Vec3 } from "../../../../core/stage.ts";
-import { aimOf, cameras, lensTip } from "../camera.ts";
-import { kindName } from "../widgets.ts";
+import { aimOf, cameras, lensTip } from "../../../../components/room-view/camera.ts";
+import { kindName } from "../../../../components/room-view/widgets.ts";
 import { line } from "../../../../components/line/line.ts";
 import { element } from "../../../../core/dom.ts";
 import { t } from "../../../../core/i18n.ts";

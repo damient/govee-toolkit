@@ -167,11 +167,13 @@ pub(crate) fn timing() -> Timing {
     }
 }
 
+/// Without the status requests: a verification goes out later than its command.
 pub(crate) fn cmds(simulator: &Simulator) -> Vec<String> {
     simulator
         .received()
         .into_iter()
         .map(|received| received.cmd)
+        .filter(|cmd| cmd != "devStatus")
         .collect()
 }
 

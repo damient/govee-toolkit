@@ -146,6 +146,9 @@ export async function playScene(track: string | null, scene: string): Promise<Pl
   return play(targetOf(await loadScene(track, scene)));
 }
 
+/** A click on the card of a Stage scene: plays it, or pauses or resumes it when a player holds it. */
+export const pressScene = (track: string | null, scene: string): Promise<Player> => command("press", { track, scene });
+
 /** The track alone, with no light. `repeat` starts it again at its end. `mix` puts it under the scene that plays. */
 export async function playTrack(track: string, repeat = false, mix = false, target?: Target): Promise<Player> {
   return play(targetOf(await command("load", { track, repeat, mix }, target)));

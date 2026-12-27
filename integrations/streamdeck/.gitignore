@@ -1,0 +1,6 @@
+# `build.ts` writes them.
+/com.gvetk.studio.sdPlugin/bin/
+/com.gvetk.studio.sdPlugin/imgs/actions/
+/com.gvetk.studio.sdPlugin/ui/strings.js
+/com.gvetk.studio.sdPlugin/en.json
+/com.gvetk.studio.sdPlugin/logs/

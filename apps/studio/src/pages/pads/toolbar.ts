@@ -5,7 +5,7 @@ import type { SaveButton } from "../../components/save/save.ts";
 import { t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
 import type { Room } from "../../core/api.ts";
-import { roomSelect } from "../library/room-select.ts";
+import { roomSelect } from "../../components/room-select/room-select.ts";
 
 const SIZE = "M4 4h16v16H4zM4 12h16M12 4v16";
 

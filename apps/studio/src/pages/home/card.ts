@@ -1,5 +1,5 @@
 import "../../components/light/light.css";
-import { NONE, type Outcome, type Status, apply, applyOne, status } from "../../core/control.ts";
+import { NONE, type Status, apply, applyOne, status } from "../../core/control.ts";
 import { type Found, labelOf } from "../../core/api.ts";
 import { lightFault } from "../../components/fault/fault.ts";
 import { faultToast } from "../../components/toast/toast.ts";
@@ -93,7 +93,7 @@ export class HomeCard {
       const wake = this.state?.on === false;
       await applyOne(this.found.id, wake ? { brightness: level, power: true } : { brightness: level });
       this.dimmed(level);
-      if (wake) this.powered({ id: this.found.id, ok: true, error: null }, true);
+      if (wake) this.powered(true);
     },
     (failure) => {
       this.fail(failure);
@@ -147,7 +147,8 @@ export class HomeCard {
     const press = (wanted: boolean): Promise<void> =>
       apply([this.found.id], { power: wanted }).then(
         ([answer]) => {
-          if (answer) this.powered(answer, wanted);
+          if (answer?.ok === true) this.powered(wanted);
+          else if (answer) this.fail(lightFault(answer.error));
         },
         (failure: unknown) => {
           this.fail(failure);
@@ -211,36 +212,27 @@ export class HomeCard {
     this.draw();
   }
 
-  /**
-   * Show what `apply` answered to a power change of this light. `wanted` is the state that it
-   * asked for. `bar` is `true` for a change
-   * from the power button of the bar: any other power on runs `events.turnedOn`.
-   */
-  powered(answer: Outcome, wanted: boolean, bar = false): void {
-    if (answer.ok && wanted && !bar) this.events.turnedOn();
-    if (answer.ok) {
-      this.clear();
-      this.state = {
-        brightness: null,
-        color: null,
-        kelvin: null,
-        range: null,
-        features: NONE,
-        drawing: null,
-        scene: null,
-        hue: null,
-        music: null,
-        musicChange: null,
-        zones: null,
-        ...this.state,
-        on: wanted,
-      };
-      // A light that is off still reports its color: the state of the last
-      // read holds it. A read just after power on can still answer `on: false`.
-      this.draw();
-    } else {
-      this.fail(lightFault(answer.error));
-    }
+  /** `bar` is `true` for the power button of the bar: any other power on runs `events.turnedOn`. */
+  powered(on: boolean, bar = false): void {
+    if (on && !bar) this.events.turnedOn();
+    this.clear();
+    this.state = {
+      brightness: null,
+      color: null,
+      kelvin: null,
+      range: null,
+      features: NONE,
+      drawing: null,
+      scene: null,
+      hue: null,
+      music: null,
+      musicChange: null,
+      zones: null,
+      ...this.state,
+      on,
+    };
+    // No read: just after power on, a light can still answer `on: false`.
+    this.draw();
     this.events.changed();
   }
 

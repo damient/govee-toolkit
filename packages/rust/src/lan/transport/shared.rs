@@ -39,6 +39,8 @@ pub(super) struct Tracked {
     /// When verification last ran, so a burst of commands does not turn into a
     /// burst of probes.
     pub(super) verified_at: Option<Instant>,
+    /// When the verification that waits can go out.
+    pub(super) verify_at: Option<Instant>,
 }
 
 impl crate::transport::registry::Tracked for Tracked {
@@ -72,6 +74,7 @@ impl Tracked {
             status: watch::Sender::new(None),
             probing: false,
             verified_at: None,
+            verify_at: None,
         }
     }
 }
@@ -107,20 +110,6 @@ impl Shared {
         }
     }
 
-    /// Where to send, and whether this command should pay for a verification.
-    pub(super) fn route_and_claim(
-        &self,
-        id: &DeviceId,
-        now: Instant,
-        claim: bool,
-    ) -> Result<(SocketAddr, bool)> {
-        let interval = if claim { self.verify_interval } else { None };
-        self.devices
-            .route_and_claim(id, Mode::Lan, now, interval, |tracked| {
-                SocketAddr::new(tracked.ip, self.endpoints.control_port)
-            })
-    }
-
     pub(super) async fn request_status(
         &self,
         id: &DeviceId,
@@ -129,7 +118,11 @@ impl Shared {
     ) -> Result<DeviceStatus> {
         let bytes = datagram(request)?;
         let now = Instant::now();
-        let (addr, _) = self.route_and_claim(id, now, false)?;
+        let (addr, _) = self
+            .devices
+            .route_and_claim(id, Mode::Lan, now, None, |tracked| {
+                SocketAddr::new(tracked.ip, self.endpoints.control_port)
+            })?;
         let mut closed = self.socket.closed()?;
 
         // Subscribe before sending, or a reply that arrives first is missed.

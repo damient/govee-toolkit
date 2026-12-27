@@ -1,8 +1,8 @@
 import type { Fixture } from "../../../core/stage.ts";
-import { changed, checkpoint, regroup, state } from "./model.ts";
+import { changed, checkpoint, regroup, state } from "../../../components/room-view/model.ts";
 import { element } from "../../../core/dom.ts";
 import { familyIcon } from "../../../components/family/family.ts";
-import { normalize } from "./lamp.ts";
+import { normalize } from "../../../components/room-view/lamp.ts";
 
 function candidates(all: Fixture[]): Fixture[] {
   return [...all, ...state.devices.filter((d) => !all.some((f) => f.id === d.id))];

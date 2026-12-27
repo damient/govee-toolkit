@@ -5,8 +5,8 @@ import type { Marks, Shown } from "../../../core/shown.ts";
 import { MUSIC, icon } from "../../../components/icon/icon.ts";
 import { clamp } from "../../../core/math.ts";
 import { element } from "../../../core/dom.ts";
-import { slider } from "./fields.ts";
-import type { Tab } from "./tabs.ts";
+import { slider } from "../../../components/look/fields.ts";
+import type { Tab } from "../../../components/look/tabs.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** The sensitivity that the core sends when the caller gives none. */

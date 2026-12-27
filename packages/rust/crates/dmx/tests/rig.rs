@@ -15,7 +15,7 @@ use govee_toolkit::codec::Catalog;
 use govee_toolkit_dmx::apply::{Applier, Look};
 
 use self::common::{
-    GONE, REACHED, SILENCE, govee, lit, rig, simulator, timing, wait_for, wait_for_lit,
+    GONE, REACHED, SILENCE, cmds, govee, lit, rig, simulator, timing, wait_for, wait_for_lit,
 };
 
 /// The device that never answered reports its failure, and the one that did
@@ -62,7 +62,7 @@ async fn a_silent_sender_holds_the_last_look() {
 
     simulator.clear();
     tokio::time::sleep(SILENCE * 3).await;
-    assert_eq!(simulator.received_count(), 0, "`hold` writes nothing");
+    assert!(cmds(&simulator).is_empty(), "`hold` writes nothing");
     applier.close().await;
 }
 

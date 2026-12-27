@@ -57,9 +57,12 @@ function basicRow(scene: BasicScene, light: (id: string) => string): Row {
 
 function stageRow(item: StageFavorite): Row {
   const run = (): Promise<void> =>
-    pressStageScene(item).then((failure: unknown) => {
-      faultToast(failure, item.name);
-    });
+    pressStageScene(item).then(
+      () => {},
+      (failure: unknown) => {
+        faultToast(failure, item.name);
+      },
+    );
   const art = seededArt((item.track ?? "") + item.id);
   return { node: button(art, item.name, item.track !== null, run), mark: () => stageMark(playerState(), item.track, item.id) };
 }

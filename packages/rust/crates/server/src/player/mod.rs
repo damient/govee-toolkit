@@ -37,6 +37,9 @@ mod listen;
 mod outro;
 pub(crate) mod palettes;
 mod players;
+mod press;
+#[cfg(test)]
+mod press_tests;
 mod routes;
 #[cfg(test)]
 mod session_tests;
@@ -55,6 +58,7 @@ mod ws;
 pub(crate) use engine::{Engine, FULL, Hold, Holds, scaled};
 use engine::{Fault, Output, Session};
 pub(crate) use players::Players;
+pub(crate) use press::press_route;
 pub(crate) use routes::{Sources, routes};
 #[cfg(feature = "audio")]
 pub(crate) use speaker::outputs;

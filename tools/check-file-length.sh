@@ -8,15 +8,16 @@ set -euo pipefail
 
 RUST_LIMIT=${RUST_LIMIT:-400}
 MCP_LIMIT=${MCP_LIMIT:-300}
+STREAMDECK_LIMIT=${STREAMDECK_LIMIT:-300}
 STUDIO_LIMIT=${STUDIO_LIMIT:-300}
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 # One group, or every group when no argument is given.
 group=${1:-all}
 case $group in
-all | rust | mcp | studio) ;;
+all | rust | mcp | streamdeck | studio) ;;
 *)
-  echo "usage: $(basename "$0") [rust|mcp|studio]" >&2
+  echo "usage: $(basename "$0") [rust|mcp|streamdeck|studio]" >&2
   exit 2
   ;;
 esac
@@ -44,6 +45,11 @@ fi
 
 if [ "$group" = all ] || [ "$group" = mcp ]; then
   over "$MCP_LIMIT" integrations/mcp/src integrations/mcp/scripts -name '*.ts'
+fi
+
+if [ "$group" = all ] || [ "$group" = streamdeck ]; then
+  over "$STREAMDECK_LIMIT" integrations/streamdeck/src integrations/streamdeck/com.gvetk.studio.sdPlugin/ui \
+    \( -name '*.ts' -o -name '*.js' -o -name '*.css' -o -name '*.html' \)
 fi
 
 if [ "$group" = all ] || [ "$group" = studio ]; then

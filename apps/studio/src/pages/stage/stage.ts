@@ -7,14 +7,14 @@ import { go, partOfPath } from "../../core/router.ts";
 import { addMenu } from "./create.ts";
 import { layout } from "./layout/layout.ts";
 import { readState } from "../../core/library.ts";
-import { NEW_ROOM, backOfQuery, stageHref } from "./paths.ts";
+import { NEW_ROOM, backOfQuery, stageHref } from "../../core/stage-paths.ts";
 import { element } from "../../core/dom.ts";
 import { stageIndex } from "./index.ts";
 
 export { resetStage } from "./index.ts";
 import { freeName, t } from "../../core/i18n.ts";
 import { title } from "../../components/title/title.ts";
-import { trashButton } from "./room-delete.ts";
+import { trashButton } from "../../components/room-delete/room-delete.ts";
 
 function roomOf(data: Data, id: string): Room | undefined {
   if (id !== NEW_ROOM) return data.rooms.find((item) => item.id === id);

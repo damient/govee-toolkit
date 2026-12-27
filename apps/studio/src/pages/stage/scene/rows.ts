@@ -2,7 +2,7 @@ import { pointerDrag } from "./drag.ts";
 import type { Editor } from "./edit.ts";
 import type { Row } from "../../../core/stage.ts";
 import { element } from "../../../core/dom.ts";
-import { nameInput } from "../../setup/room.ts";
+import { nameInput } from "../../../components/name-input/name-input.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** A press must move this far before it drags the row. */

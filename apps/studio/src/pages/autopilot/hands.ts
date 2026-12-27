@@ -2,9 +2,9 @@ import { type Running, type Status, type Takeover, giveBack, runningOf, setLevel
 import { type Found, devices, labelOf as lightName } from "../../core/api.ts";
 import { type Key, t } from "../../core/i18n.ts";
 import { type RemoteAction, remote } from "../../core/remote.ts";
-import { type Targets, labelOf as runName } from "../remote/targets.ts";
+import { type Targets, labelOf as runName } from "../../core/targets.ts";
 import { button } from "../../components/button/button.ts";
-import { clockOf } from "./labels.ts";
+import { clockOf } from "../../core/autopilot-labels.ts";
 import { element } from "../../core/dom.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { help } from "../../components/help/help.ts";

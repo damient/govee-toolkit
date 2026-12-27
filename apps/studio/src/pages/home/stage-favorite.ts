@@ -1,10 +1,10 @@
 import { type StageFavorite, loadStageFavorites, pressStageScene, setStageFavorite } from "../../core/stage-favorites.ts";
 import { EDIT, MUSIC, STAGE, STAR, icon } from "../../components/icon/icon.ts";
-import { actions, card, nameEnd } from "../library/cards.ts";
+import { actions, card, nameEnd } from "../../components/cards/cards.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { go } from "../../core/router.ts";
-import { liveHref } from "../stage/paths.ts";
-import { markStageScene } from "../library/active.ts";
+import { liveHref } from "../../core/stage-paths.ts";
+import { markStageScene } from "../../components/cards/active.ts";
 import { element } from "../../core/dom.ts";
 import { seededArt } from "../../components/scene-art/scene-art.ts";
 import { t } from "../../core/i18n.ts";

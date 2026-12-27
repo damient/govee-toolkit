@@ -113,6 +113,9 @@ lose a command. The device file records the gap measured on a unit as
 `measurements.command_gap_ms`. This applies to a caller that sets several
 things at once, such as power, brightness and color for one look.
 
+A `devStatus` request counts as one of the datagrams. Send it when the commands
+stop, not between two of them.
+
 **A device can lose frames that share one `ptReal`.** A paint of several
 colors sends one masked frame per color, and one `ptReal` can carry all of
 them. Some devices apply only part of them, with no error. The device file

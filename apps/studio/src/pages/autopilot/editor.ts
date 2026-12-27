@@ -3,7 +3,7 @@ import { type Room, rooms } from "../../core/api.ts";
 import { blank, programForm } from "./form.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { go, partOfPath } from "../../core/router.ts";
-import { type Targets, targets } from "../remote/targets.ts";
+import { type Targets, targets } from "../../core/targets.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { Saved, saveButton } from "../../components/save/save.ts";

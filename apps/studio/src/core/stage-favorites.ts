@@ -1,8 +1,8 @@
 // The favorite Stage scenes, for Home and the menu bar panel. The flag lives in the scene file.
 
-import { type Player, loadScene, pause, play, playScene, readState, running, sharedLibrary, targetOf } from "./library.ts";
+import { type Player, pressScene, sharedLibrary } from "./library.ts";
 import { saveScene, scene } from "./stage.ts";
-import { type BasicScene, basicScenes, clearActiveScene, loadBasicScenes } from "./basic-scenes.ts";
+import { type BasicScene, basicScenes, forgetActiveScene, loadBasicScenes } from "./basic-scenes.ts";
 
 export interface StageFavorite {
   /** `null` for a scene with no track. */
@@ -43,22 +43,11 @@ export async function setStageFavorite(track: string | null, id: string, favorit
   await saveScene(track, id, { ...data, favorite });
 }
 
-export function holdsStage(player: Player | null, item: StageFavorite): boolean {
-  return running(player) && player.track === item.track && player.scene === item.id;
-}
-
-/** Play `item`. When the player holds it, pause the scene that plays or resume the scene that waits. */
+/** A scene with no track stops the track that plays. This differs on purpose from a pad, which mixes it over the track. */
 export async function pressStageScene(item: StageFavorite): Promise<Player> {
-  const target = { room: item.room };
-  const now = await readState(target);
-  if (holdsStage(now, item)) {
-    if (now.state === "playing") return pause(target);
-    if (now.state === "paused") return play(target);
-  }
-  clearActiveScene();
-  if (item.track !== null) return playScene(item.track, item.id);
-  // A scene with no track stops the track that plays. This differs on purpose from a pad, which mixes it over the track.
-  return play(targetOf(await loadScene(null, item.id)));
+  const player = await pressScene(item.track, item.id);
+  forgetActiveScene();
+  return player;
 }
 
 /** Read the basic scenes and the Stage scenes again. A read that fails keeps the list as it is. */

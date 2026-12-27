@@ -22,7 +22,7 @@ import { roomSection } from "./room-fields.ts";
 import { type Layouts, roomView } from "./room.ts";
 import { type LitRoom, litRoom } from "./room-live.ts";
 import { fixtures, stages } from "../../core/stage.ts";
-import { setupFirst } from "../setup/first.ts";
+import { setupFirst } from "../../components/setup-first/setup-first.ts";
 import { title } from "../../components/title/title.ts";
 
 interface Found {

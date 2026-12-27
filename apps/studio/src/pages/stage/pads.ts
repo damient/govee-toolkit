@@ -1,8 +1,8 @@
 import { type Grid, loadGrids } from "../../core/pads.ts";
 import { explain } from "../../core/i18n.ts";
-import { linkCard } from "../library/cards.ts";
+import { linkCard } from "../../components/cards/cards.ts";
 import { listen } from "../../core/events.ts";
-import { padsHref } from "../pads/paths.ts";
+import { padsHref } from "../../core/pads-paths.ts";
 import { pageIcon } from "../../components/icon/pages.ts";
 import { reloader } from "../../core/reload.ts";
 

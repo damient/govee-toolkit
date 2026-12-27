@@ -22,6 +22,11 @@ Studio keeps [its own changelog](../apps/studio/CHANGELOG.md) and a version in
 `apps/studio/package.json`, with no tag. `server` and `desktop` carry it. Each
 of their releases names the Studio version that it carries.
 
+The Stream Deck plugin keeps
+[its own changelog](../integrations/streamdeck/CHANGELOG.md) and a version in
+`integrations/streamdeck/package.json` and in the `manifest.json` of the
+plugin. It has no tag and no release workflow.
+
 Studio and `desktop` carry one version number, so that the app shows one
 number for the two. A cut of one is a cut of the other. The changelog that has
 no entries for that number gets no heading. `server` keeps its own number.

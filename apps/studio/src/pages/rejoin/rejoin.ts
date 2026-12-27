@@ -1,7 +1,7 @@
 import "./rejoin.css";
 import { wifi } from "../../core/ble.ts";
 import { go, pathOf } from "../../core/router.ts";
-import { type Flow, stepHead } from "../setup/steps.ts";
+import { type Flow, stepHead } from "../../components/steps/steps.ts";
 import { lightsStep } from "./lights.ts";
 import { networkStep } from "./network.ts";
 

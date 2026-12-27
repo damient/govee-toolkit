@@ -1,8 +1,9 @@
+import "./setup.css";
 import { findStep } from "./find.ts";
 import { roomsStep } from "./rooms.ts";
 import { protectStep } from "./protect.ts";
 import { pathOf } from "../../core/router.ts";
-import { type Flow, stepHead } from "./steps.ts";
+import { type Flow, stepHead } from "../../components/steps/steps.ts";
 
 const FLOW: Flow = {
   title: "setup.title",

@@ -183,6 +183,19 @@ verbs and the stream resolutions, as the binding types do.
   destroys no data.
 - A method added to the Node `Catalog` is also added to the Python `Catalog`.
 
+## The Stream Deck plugin
+
+`integrations/streamdeck` is a client of the HTTP API of `govee-server`
+([`server.md`](server.md)). It wraps no binding, and it holds no device data
+and no protocol logic.
+
+- `src/studio/` holds the link: it finds the server, reads the state and
+  follows `GET /api/events`.
+- `src/commands/` turns a press into requests.
+- `src/actions/` draws the keys from the state.
+- The build takes the icons and the whites of Studio from `apps/studio/src/`,
+  so a change to one of them also changes the keys.
+
 ## Studio and the desktop app
 
 Studio, the app that controls the lights, has these parts:

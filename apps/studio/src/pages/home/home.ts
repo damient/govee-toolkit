@@ -1,19 +1,19 @@
 import "./home.css";
-import { ALL, type BarOptions, bar } from "./bar.ts";
+import { ALL, type Action, type BarOptions, bar } from "./bar.ts";
 import { type Found, type Room, devices, rooms } from "../../core/api.ts";
-import { type Status, apply, byLevel, meanLevel } from "../../core/control.ts";
+import { type Status, applyEach, meanLevel } from "../../core/control.ts";
 import { loadPresets } from "../../core/presets.ts";
 import { type Applied, listen } from "../../core/events.ts";
 import { openPanel } from "./panel/panel.ts";
 import { HomeCard } from "./card.ts";
+import { colorAll, misses, takesColor } from "./color-all.ts";
 import { explain, t } from "../../core/i18n.ts";
-import { lightFault } from "../../components/fault/fault.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { readLocal, writeLocal } from "../../core/prefs.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { title } from "../../components/title/title.ts";
-import { setupFirst } from "../setup/first.ts";
+import { setupFirst } from "../../components/setup-first/setup-first.ts";
 import { pathOf } from "../../core/router.ts";
 import { PLUS, icon } from "../../components/icon/icon.ts";
 import { element } from "../../core/dom.ts";
@@ -23,7 +23,7 @@ import { updateAlert } from "../../shell/update.ts";
 import { runningAlert } from "./running.ts";
 import { saveScene } from "./save-scene.ts";
 import { type Favorites, favorites } from "./favorites.ts";
-import type { Context } from "../library/cards.ts";
+import type { Context } from "../../components/cards/cards.ts";
 import type { LightState } from "../../core/basic-scenes.ts";
 
 function welcome(view: HTMLElement): void {
@@ -42,24 +42,23 @@ function addCard(): HTMLAnchorElement {
   return link;
 }
 
-async function dimAll(cards: HomeCard[], percent: number): Promise<void> {
-  await Promise.all(
-    [...byLevel(cards, (card) => card.aim(percent))].map(async ([level, members]) => {
-      const answers = await apply(
-        members.map((card) => card.found.id),
-        { brightness: level },
-      );
-      for (const answer of answers) {
-        const card = members.find((member) => member.found.id === answer.id);
-        if (answer.ok) card?.dimmed(level);
-        else card?.fail(lightFault(answer.error));
-      }
-    }),
+const dimAll = (cards: HomeCard[], percent: number): Promise<void> =>
+  applyEach(
+    cards,
+    (card) => {
+      const level = card.aim(percent);
+      return level === null ? null : { brightness: level };
+    },
+    {
+      ...misses,
+      took: (card, { brightness }) => {
+        card.dimmed(brightness);
+      },
+    },
   );
-}
 
 /** `room` gives the tab of the bar. */
-function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string): Pick<BarOptions, "refresh" | "level" | "dim" | "save"> {
+function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string): Pick<BarOptions, "refresh" | "level" | "dim" | "color" | "save"> {
   const send = latest(
     (percent: number) => dimAll(shown(), percent),
     (failure) => {
@@ -72,6 +71,9 @@ function together(cards: HomeCard[], shown: () => HomeCard[], room: () => string
     },
     level: () => meanLevel(shown().map((card) => card.snapshot())),
     dim: send,
+    color: (anchor) => {
+      colorAll(shown(), anchor);
+    },
     save: (anchor) => void saveScene(shown(), room(), anchor),
   };
 }
@@ -81,17 +83,19 @@ let turnedOff: string[] = [];
 
 /** Answer the IDs that took the change. A failure of the request shows in a toast. */
 async function switchAll(cards: HomeCard[], on: boolean): Promise<string[]> {
+  const done: string[] = [];
   try {
-    const answers = await apply(
-      cards.map((card) => card.found.id),
-      { power: on },
-    );
-    for (const answer of answers) cards.find((card) => card.found.id === answer.id)?.powered(answer, on, true);
-    return answers.filter((answer) => answer.ok).map((answer) => answer.id);
+    await applyEach(cards, () => ({ power: on }), {
+      ...misses,
+      took: (card) => {
+        card.powered(on, true);
+        done.push(card.found.id);
+      },
+    });
   } catch (failure) {
     faultToast(failure);
-    return [];
   }
+  return done;
 }
 
 async function pressPower(cards: HomeCard[], shown: HomeCard[]): Promise<void> {
@@ -107,6 +111,12 @@ async function pressPower(cards: HomeCard[], shown: HomeCard[]): Promise<void> {
   }
   // A light that does not answer has no state: it stays out.
   await switchAll(shown.filter((card) => card.on() === false), true);
+}
+
+function powerOf(shown: HomeCard[]): Action {
+  if (turnedOff.length > 0) return "on";
+  if (shown.some((card) => card.on() === true)) return "off";
+  return shown.some((card) => card.on() === false) ? "all" : null;
 }
 
 /** The banner goes before `anchor`: the favorites, under the bar. */
@@ -190,9 +200,8 @@ function board(box: HTMLElement, lights: Found[], start: Room[], cards: HomeCard
   const none = element("p", "home-none", t("home.none"));
   const shown = (): HomeCard[] => cards.filter((card) => card.node.hidden !== true);
   const refresh = (): void => {
-    if (turnedOff.length > 0) top.show("on");
-    else if (shown().some((card) => card.on() === true)) top.show("off");
-    else top.show(shown().some((card) => card.on() === false) ? "all" : null);
+    top.colors(takesColor(shown()));
+    top.show(powerOf(shown()));
   };
   const filter = (current: string, query: string): void => {
     writeLocal("home.room", current);

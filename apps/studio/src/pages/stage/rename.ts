@@ -1,4 +1,4 @@
-import { field, nameInput } from "../home/scene-form.ts";
+import { field, nameInput } from "../../components/scene-form/scene-form.ts";
 import { saveScene, scene } from "../../core/stage.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";

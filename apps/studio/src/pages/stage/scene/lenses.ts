@@ -1,11 +1,11 @@
 // The lens of each camera for one scene. The aim of a camera stays the one of the room: a drag in the view does not reach the scene.
 
 import type { Block, Lens } from "../../../core/stage.ts";
-import { FOV, onLens } from "../layout/lens.ts";
-import { redraw, state } from "../layout/model.ts";
+import { FOV, onLens } from "../../../components/room-view/lens.ts";
+import { redraw, state } from "../../../components/room-view/model.ts";
 import type { Editor } from "./edit.ts";
 import { faultToast } from "../../../components/toast/toast.ts";
-import { isCamera } from "../layout/camera.ts";
+import { isCamera } from "../../../components/room-view/camera.ts";
 import { t } from "../../../core/i18n.ts";
 
 /** The focal field changes the lens at each key: the write waits for a pause. */

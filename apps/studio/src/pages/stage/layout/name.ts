@@ -1,4 +1,4 @@
-import { changed, checkpoint, on, state } from "./model.ts";
+import { changed, checkpoint, on, state } from "../../../components/room-view/model.ts";
 import type { TitleEdit } from "../../../components/title/title.ts";
 import { t } from "../../../core/i18n.ts";
 

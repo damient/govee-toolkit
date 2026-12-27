@@ -1,13 +1,14 @@
 import "./rooms.css";
 import { type Found, type Room, devices, rooms, saveRooms } from "../../core/api.ts";
-import { chipFace, findButton, nameInput, roomCard, stateDot } from "./room.ts";
+import { chipFace, findButton, roomCard, stateDot } from "./room.ts";
+import { nameInput } from "../../components/name-input/name-input.ts";
 import { Answers } from "./answers.ts";
 import { element } from "../../core/dom.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { faultToast } from "../../components/toast/toast.ts";
 import { go, pathOf } from "../../core/router.ts";
 import { draggable } from "./drag.ts";
-import { deleteRoom } from "../stage/room-delete.ts";
+import { deleteRoom } from "../../components/room-delete/room-delete.ts";
 import { help } from "../../components/help/help.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";

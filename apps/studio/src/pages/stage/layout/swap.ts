@@ -1,7 +1,7 @@
 import type { Fixture } from "../../../core/stage.ts";
-import { type Member, changed, checkpoint, device, label, light, state } from "./model.ts";
+import { type Member, changed, checkpoint, device, label, light, state } from "../../../components/room-view/model.ts";
 import { identify } from "../../../core/api.ts";
-import { identifyButton } from "../../setup/light.ts";
+import { identifyButton } from "../../../components/light/card.ts";
 import { type MenuItem, menu } from "../../../components/menu/menu.ts";
 import { BULB, CHECK, SEARCH, icon } from "../../../components/icon/icon.ts";
 import { t } from "../../../core/i18n.ts";

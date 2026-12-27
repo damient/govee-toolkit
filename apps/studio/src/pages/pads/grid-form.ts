@@ -1,6 +1,6 @@
 import { type Grid, SIDE } from "../../core/pads.ts";
 import { TRASH } from "../../components/icon/icon.ts";
-import { field } from "../home/scene-form.ts";
+import { field } from "../../components/scene-form/scene-form.ts";
 import { ask } from "../../components/modal/modal.ts";
 import { element } from "../../core/dom.ts";
 import { t } from "../../core/i18n.ts";

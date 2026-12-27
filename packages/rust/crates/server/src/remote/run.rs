@@ -12,7 +12,7 @@ use super::action::{Action, Kind};
 use super::guard::{Guard, Limits, Load, Refusal};
 use crate::inproc::{
     self, Api, Refused, apply_one, at, basic, changes, of_player, of_room, play, program_show,
-    running, segment, stage_load,
+    running, segment, stage_scene,
 };
 
 pub(crate) type Progress = mpsc::UnboundedSender<Value>;
@@ -128,8 +128,7 @@ async fn start(
             Ok(lights(api, changes(&scene), out).await)
         }
         Kind::StageScene { track, scene } => {
-            clear(api).await;
-            play(api, stage_load(track.as_deref(), scene), None)
+            stage_scene(api, track.as_deref(), scene)
                 .await
                 .map_err(|e| failed(&e))?;
             Ok(done)

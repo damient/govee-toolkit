@@ -1,8 +1,8 @@
 import type { Floor } from "../../../core/stage.ts";
-import { changed, checkpoint, state } from "./model.ts";
+import { changed, checkpoint, state } from "../../../components/room-view/model.ts";
 import { line } from "../../../components/line/line.ts";
 import { seg } from "../../../components/seg/seg.ts";
-import { switchRow } from "./widgets.ts";
+import { switchRow } from "../../../components/room-view/widgets.ts";
 import { t } from "../../../core/i18n.ts";
 
 const FLOORS: readonly Floor[] = ["flat", "gravel", "grass"];

@@ -7,7 +7,7 @@ import type { Layer } from "../../../core/stage.ts";
 import { cueRows, markCue } from "./cues.ts";
 import { element } from "../../../core/dom.ts";
 import { removeCue } from "./cue-ops.ts";
-import { hue } from "../layout/model.ts";
+import { hue } from "../../../components/room-view/model.ts";
 import { rowLabel } from "./rows.ts";
 import { t } from "../../../core/i18n.ts";
 

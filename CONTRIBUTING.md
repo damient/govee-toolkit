@@ -137,7 +137,7 @@ Full text: <https://developercertificate.org/>.
 | `packages/rust/` | The protocol core, and the reference implementation |
 | `packages/` | SDKs (python, node) plus the DMX bridge |
 | `apps/` | The web UI of Studio, which `govee-server` embeds, and its Tauri desktop app, released as installers on GitHub |
-| `integrations/` | The MCP server |
+| `integrations/` | The MCP server and the Stream Deck plugin |
 | `tools/` | Local CI mirror and pointers to the development tools |
 | `tests/fixtures/` | Real UDP / BLE captures per SKU, and the conformance vectors |
 
@@ -360,6 +360,10 @@ npm ci` once. `qa.sh` runs it as one check too.
 `tools/qa-mcp.sh` mirrors the `mcp` job for `integrations/mcp`. It needs
 `npm ci && npm run link:binding` in that directory once. `qa.sh` runs it as one
 check too.
+
+`tools/qa-streamdeck.sh` mirrors the `streamdeck` job for
+`integrations/streamdeck`. It needs `npm ci` in that directory once. `qa.sh`
+runs it as one check too.
 
 ```bash
 tools/qa-python.sh            # every Python check

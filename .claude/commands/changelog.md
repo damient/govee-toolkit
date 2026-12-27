@@ -18,6 +18,7 @@ title and body in step with the same set of changes.
 | ------ | ---- |
 | A package's public API, features, behavior | `packages/<pkg>/CHANGELOG.md` |
 | What a user sees or does in Studio (`apps/studio/`) | `apps/studio/CHANGELOG.md` |
+| The MCP server, the Stream Deck plugin | `integrations/<name>/CHANGELOG.md` |
 | `devices/*.yaml`, `devices/schema.yaml`, the conformance vectors | `CHANGELOG.md` |
 
 The catalog is shared, so its changelog is shared: one entry serves the three
@@ -34,7 +35,8 @@ in its own file. The `server` file keeps the HTTP API, and the `desktop` file
 keeps the window, the installers and the menu.
 
 CI draws the same line: a pull request touching `packages/*/src/`,
-`apps/studio/src/`, `apps/desktop/src-tauri/src/`, a `build.rs` or a
+`apps/studio/src/`, `apps/desktop/src-tauri/src/`, `integrations/*/src/`, the
+`.sdPlugin` folder of the Stream Deck plugin, a `build.rs` or a
 `devices/*.yaml` fails without a changed `CHANGELOG.md`, and the
 `no-changelog` label is the exception. A branch that touches none of them owes
 nothing. Say so and stop rather than inventing an entry.

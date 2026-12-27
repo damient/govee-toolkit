@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error", "pedantic": "error" },
+  "env": { "node": true, "es2024": true },
+  "ignorePatterns": ["dist", "node_modules", "com.gvetk.studio.sdPlugin/bin"],
+  "rules": {
+    "typescript/prefer-readonly-parameter-types": "off"
+  },
+  "overrides": [
+    {
+      "files": ["test/**"],
+      "rules": {
+        "eslint/max-lines-per-function": "off",
+        "typescript/no-floating-promises": "off",
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    },
+    {
+      "files": ["com.gvetk.studio.sdPlugin/ui/**"],
+      "env": { "browser": true },
+      "rules": {
+        "typescript/strict-boolean-expressions": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off"
+      }
+    }
+  ]
+}

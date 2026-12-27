@@ -3,7 +3,7 @@ import { type Found, type Keep, afterAnswer, devices, saveDevices, scan } from "
 import { help } from "../../components/help/help.ts";
 import { explain, t } from "../../core/i18n.ts";
 import { faultToast } from "../../components/toast/toast.ts";
-import { type Draft, lightCard } from "./light.ts";
+import { type Draft, lightCard } from "../../components/light/card.ts";
 import { nearbyStep } from "./nearby.ts";
 import { loading } from "../../components/loading/loading.ts";
 import { notice } from "../../components/notice/notice.ts";

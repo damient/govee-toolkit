@@ -1,6 +1,6 @@
 import "./stage.css";
 import { type Data, boot, devicesOf, stageOf } from "./data.ts";
-import { type Pick, liveHref, pickOfQuery } from "./paths.ts";
+import { type Pick, liveHref, pickOfQuery } from "../../core/stage-paths.ts";
 import type { Library } from "../../core/stage.ts";
 import { alert } from "../../components/alert/alert.ts";
 import { element } from "../../core/dom.ts";

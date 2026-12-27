@@ -1,4 +1,4 @@
-import { type Context, effectCard } from "../library/cards.ts";
+import { type Context, effectCard } from "../../components/cards/cards.ts";
 import { explain } from "../../core/i18n.ts";
 import { type Library, library } from "../../core/library.ts";
 import { listen } from "../../core/events.ts";

@@ -41,6 +41,7 @@ jobs:
       python: ${{ steps.zones.outputs.python }}
       node: ${{ steps.zones.outputs.node }}
       mcp: ${{ steps.zones.outputs.mcp }}
+      streamdeck: ${{ steps.zones.outputs.streamdeck }}
       docs: ${{ steps.zones.outputs.docs }}
       apps: ${{ steps.zones.outputs.apps }}
       deps: ${{ steps.zones.outputs.deps }}
@@ -59,7 +60,7 @@ jobs:
             && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             git diff --name-only "$BASE_SHA...$HEAD_SHA" | tools/ci-changes.sh
           else
-            printf '%s\n' core=true python=true node=true mcp=true docs=true apps=true \
+            printf '%s\n' core=true python=true node=true mcp=true streamdeck=true docs=true apps=true \
               deps=true
           fi | tee -a "$GITHUB_OUTPUT"
 
@@ -179,7 +180,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
+      - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
       # -x follows `# shellcheck source=`, which is how tools/lib/qa.sh is read.
       - name: Lint the shell scripts
         run: shellcheck -x tools/*.sh tools/lib/*.sh
@@ -252,7 +253,7 @@ jobs:
         run: |
           changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
           needs_entry=$(printf '%s\n' "$changed" \
-            | grep -E '^(packages/[^/]+/(crates/[^/]+/)?(src/|build.rs)|apps/studio/src/|apps/desktop/src-tauri/(src/|build.rs)|devices/[^/]+\.yaml)' \
+            | grep -E '^(packages/[^/]+/(crates/[^/]+/)?(src/|build.rs)|apps/studio/src/|apps/desktop/src-tauri/(src/|build.rs)|integrations/[^/]+/(src/|[^/]+\.sdPlugin/)|devices/[^/]+\.yaml)' \
             || true)
           if [ -z "$needs_entry" ]; then
             echo "No code or catalog change in this range."
@@ -265,7 +266,8 @@ jobs:
           echo "::error::this range changes code or the catalog and no CHANGELOG.md"
           echo "A package's behavior goes in packages/<pkg>/CHANGELOG.md, the UI"
           echo "of Studio in apps/studio/CHANGELOG.md, the desktop app in"
-          echo "apps/desktop/CHANGELOG.md, the catalog in the root CHANGELOG.md. Run /changelog, or label the"
+          echo "apps/desktop/CHANGELOG.md, an integration in integrations/<name>/CHANGELOG.md,"
+          echo "the catalog in the root CHANGELOG.md. Run /changelog, or label the"
           echo "pull request 'no-changelog' when an entry is genuinely not owed."
           exit 1
 
@@ -294,7 +296,7 @@ jobs:
             | grep -qE '^[a-z]+(\([a-z0-9-]+\))?!: |^BREAKING[ -]CHANGE: '; then
             echo "release-type=major" >> "$GITHUB_OUTPUT"
           fi
-      - uses: obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239 # v2.9
+      - uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
         with:
           package: govee-toolkit
           manifest-path: packages/rust/Cargo.toml
@@ -436,7 +438,7 @@ jobs:
       RUSTUP_TOOLCHAIN: stable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -478,7 +480,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -501,6 +503,22 @@ jobs:
         working-directory: integrations/mcp
         run: npm ci && npm run link:binding
       - run: tools/qa-mcp.sh
+
+  streamdeck:
+    name: Stream Deck plugin
+    needs: changes
+    if: needs.changes.outputs.streamdeck == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: integrations/streamdeck/package-lock.json
+      - run: npm ci
+        working-directory: integrations/streamdeck
+      - run: tools/qa-streamdeck.sh
 
   docs:
     name: Documentation
@@ -538,7 +556,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
           cache: npm
@@ -575,6 +593,7 @@ jobs:
       - python
       - node
       - mcp
+      - streamdeck
       - docs
       - apps
     runs-on: ubuntu-latest

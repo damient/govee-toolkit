@@ -1,11 +1,11 @@
 import { type Preset, addPreset, deletePreset, updatePreset } from "../../../core/presets.ts";
-import { type Look, type PresetLight, playPreset } from "./presets.ts";
+import { type Look, type PresetLight, playPreset } from "../../../components/look/presets.ts";
 import { type PresetButton, presetButton } from "./preset-button.ts";
 import { confirmDelete, defaultName } from "./preset-form.ts";
 import type { Change } from "../../../core/control.ts";
-import { type ColorPart, type White, WHITE } from "./color.ts";
-import type { Slider } from "./fields.ts";
-import type { Tab, Tabs } from "./tabs.ts";
+import { type ColorPart, type White, WHITE } from "../../../components/look/color.ts";
+import type { Slider } from "../../../components/look/fields.ts";
+import type { Tab, Tabs } from "../../../components/look/tabs.ts";
 import { presetsTab } from "./preset-list.ts";
 
 

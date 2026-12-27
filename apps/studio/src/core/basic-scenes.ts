@@ -157,6 +157,11 @@ export function stateOf(device: string, state: Status | null, drawing: string[] 
   return light;
 }
 
+/** The server cleared the active scene itself, and its event does not reach the page that asked for it. */
+export const forgetActiveScene = (): void => {
+  mark(null);
+};
+
 /** Clear the active scene: the player takes a track or a Stage scene from another card. */
 export function clearActiveScene(): void {
   if (active === null) return;
