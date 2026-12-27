@@ -17,7 +17,7 @@ shipped.
 | `govee-toolkit` (Node) | [`packages/node/CHANGELOG.md`](packages/node/CHANGELOG.md) | 1.12.1 |
 | Studio (web UI) | [`apps/studio/CHANGELOG.md`](apps/studio/CHANGELOG.md) | 26.12.2 |
 | Studio desktop app | [`apps/desktop/CHANGELOG.md`](apps/desktop/CHANGELOG.md) | 26.12.2 |
-| `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 0.5.1 |
+| `govee-toolkit-mcp` (MCP server) | [`integrations/mcp/CHANGELOG.md`](integrations/mcp/CHANGELOG.md) | 1.6.0 |
 | Stream Deck plugin | [`integrations/streamdeck/CHANGELOG.md`](integrations/streamdeck/CHANGELOG.md) | 0.1.0 |
 
 ## Catalog

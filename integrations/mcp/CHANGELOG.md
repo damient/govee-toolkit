@@ -4,6 +4,21 @@ Changes to `govee-toolkit-mcp`, the MCP server in `integrations/mcp`. It
 versions apart from the binding it wraps and releases under `mcp-vX.Y.Z`. The
 policy is [`../../docs/versioning.md`](../../docs/versioning.md).
 
+## [1.6.0] — 2026-12-27
+
+### Changed
+
+- The version moves to 1.x: a breaking change now raises the major number. See
+  [`docs/versioning.md`](../../docs/versioning.md#semver).
+- The server wraps the Node binding `govee-toolkit` 1.12.1.
+
+### Fixed
+
+- Over `lan`, `set` and `send` keep the last value of a change. Some devices
+  lost it, such as the color.
+- A `ble` link that fails to open or to write is closed, so another controller
+  can connect to the device.
+
 ## [0.5.1] — 2026-12-20
 
 ### Changed
