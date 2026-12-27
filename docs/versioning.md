@@ -55,13 +55,13 @@ month of the changelog heading.
 
 Every package other than Studio and `desktop` follows
 [semantic versioning](https://semver.org/). `rust`,
-`cli`, `python`, `node` and `dmx` are at 1.x:
+`cli`, `python`, `node`, `dmx` and `mcp` are at 1.x:
 
 - `x.y.z` → `(x+1).0.0` breaks the public API. It is the breaking bump.
 - `x.y.z` → `x.(y+1).0` adds to the public API.
 - `x.y.z` → `x.y.(z+1)` fixes a fault and does not change the public API.
 
-`mcp` is pre-1.0. For it, `0.x.y` → `0.(x+1).0` is the breaking bump, and
+`server` is pre-1.0. For it, `0.x.y` → `0.(x+1).0` is the breaking bump, and
 `0.x.y` → `0.x.(y+1)` does not break the public API.
 
 The first 1.x version of a package keeps the minor number of its last 0.x
@@ -254,7 +254,7 @@ what a release pins.
 
 Which number to bump comes from the commit types in the range: a `feat` is a
 minor bump, a `fix` a patch, and a `!` or a `BREAKING CHANGE:` trailer the
-breaking one: the major bump, or the minor bump for `mcp`. `CONTRIBUTING.md`
+breaking one: the major bump, or the minor bump for `server`. `CONTRIBUTING.md`
 has the convention. Studio and `desktop` take the date instead, as
 [Calendar versioning](#calendar-versioning) says.
 

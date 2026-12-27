@@ -348,7 +348,7 @@ what does not need a paragraph.
 Report the files touched and the entries added, as a list. Then the bump the
 commit types imply, so the version is a reading rather than a guess: a `!` or a
 `BREAKING CHANGE:` trailer is the breaking bump (the major one, and `0.x`
-to `0.(x+1)` for `mcp`), a `feat` is the minor one, a `fix` or a `perf` the
+to `0.(x+1)` for `server`), a `feat` is the minor one, a `fix` or a `perf` the
 patch. Name the highest one in the range and the commit that forces it.
 
 Then the catalog cut: the date, the `requires:` that the task wrote, and
